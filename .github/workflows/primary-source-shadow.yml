@@ -2,10 +2,11 @@ name: Primary-source newsroom shadow pilot
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - ".github/workflows/primary-source-shadow.yml"
+    inputs:
+      public_review_artifact:
+        description: "Allow unencrypted draft artifact on this public repo (not the live site)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -19,6 +20,16 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
+      - name: Require private review or explicit unencrypted opt-in
+        env:
+          REVIEW_PASSWORD: ${{ secrets.TCT_SHADOW_REVIEW_PASSWORD }}
+          PUBLIC_REVIEW: ${{ inputs.public_review_artifact }}
+        shell: bash
+        run: |
+          if [[ -z "$REVIEW_PASSWORD" && "$PUBLIC_REVIEW" != "true" ]]; then
+            echo "::error::Set TCT_SHADOW_REVIEW_PASSWORD in Actions secrets or explicitly opt in to a public review artifact. No model calls made."
+            exit 1
+          fi
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
@@ -26,18 +37,44 @@ jobs:
         with:
           python-version: "3.11"
       - name: Install research-only dependencies
-        run: python -m pip install 'openai>=2,<3' requests beautifulsoup4 pypdf pytest
+        run: python -m pip install 'openai>=2,<3' requests beautifulsoup4 pypdf pytest pyzipper
       - name: Verify pilot safeguards
         run: python -m pytest tests/test_primary_source_shadow.py -q
       - name: Run isolated research desk
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: python scripts/primary_source_shadow.py --output "$RUNNER_TEMP/tct-primary-source-shadow"
-      - name: Upload nonpublic draft review
+      - name: Package draft review
+        if: always()
+        env:
+          REVIEW_PASSWORD: ${{ secrets.TCT_SHADOW_REVIEW_PASSWORD }}
+          PUBLIC_REVIEW: ${{ inputs.public_review_artifact }}
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          root = Path(os.environ["RUNNER_TEMP"]) / "tct-primary-source-shadow"
+          if not root.is_dir():
+              raise SystemExit(0)
+          password = os.environ.get("REVIEW_PASSWORD", "")
+          public = os.environ.get("PUBLIC_REVIEW") == "true"
+          if not password and not public:
+              raise SystemExit("Refusing to expose shadow drafts")
+          import pyzipper
+          output = root.parent / "tct-shadow-review.zip"
+          with pyzipper.AESZipFile(output, "w", compression=pyzipper.ZIP_DEFLATED) as archive:
+              if password:
+                  archive.setpassword(password.encode("utf-8"))
+                  archive.setencryption(pyzipper.WZ_AES, nbits=256)
+              for file in sorted(root.glob("*.json")) + sorted(root.glob("*.md")):
+                  archive.write(file, arcname=file.name)
+          print("Review package created; no production files were changed.")
+          PY
+      - name: Upload isolated draft review
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: tct-primary-source-shadow-${{ github.run_id }}
-          path: ${{ runner.temp }}/tct-primary-source-shadow/
+          path: ${{ runner.temp }}/tct-shadow-review.zip
           if-no-files-found: warn
           retention-days: 14
