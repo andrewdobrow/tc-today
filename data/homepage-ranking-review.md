@@ -12,7 +12,7 @@
 
 | Rank | Current | Recommended | Score | Why |
 | ---: | --- | --- | ---: | --- |
-| 1 | Deputies seek help identifying suspects in Lakewood Park overnight vehicle burglaries | Deputies seek help identifying suspects in Lakewood Park overnight vehicle burglaries | 40 | importance 0; freshness 68.38; urgency 2/10 |
+| 1 | Deputies seek help identifying suspects in Lakewood Park overnight vehicle burglaries | Deputies seek help identifying suspects in Lakewood Park overnight vehicle burglaries | 39 | importance 0; freshness 63.37; urgency 2/10 |
 
 ## Recommended moves
 
