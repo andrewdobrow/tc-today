@@ -501,6 +501,7 @@ jobs:
           # audience build. Prune only those expired inactive event leaf pages
           # before final SEO/lifecycle verification, without rebuilding articles.
           python scripts/build_audience_features.py --prune-expired-events
+          python scripts/sync_search_identity.py
           python scripts/validate_seo_contracts.py
           python scripts/build_audience_features.py --validate-only
 
@@ -616,6 +617,11 @@ jobs:
 
       - name: Refresh article donation assurances (including deploy-only)
         run: python scripts/sync_article_reader_support.py
+
+      - name: Normalize search identity before Pages deployment
+        run: |
+          python scripts/sync_search_identity.py
+          python scripts/sync_search_identity.py --check
 
       - name: Validate shared JavaScript syntax
         run: node --check main.js

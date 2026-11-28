@@ -34,6 +34,7 @@ if str(_REPO_ROOT) not in sys.path:
 
 from scripts.sanitize_generation_cache import sanitize_cache_payload
 from scripts.compact_editorial_audit import compact_editorial_audit_log
+from scripts.sync_search_identity import publisher as search_publisher, site_schema_tags
 from tct_engine.model_usage import ModelUsageTracker, instrument_anthropic_client
 from tct_engine.model_bakeoff import write_bakeoff_artifacts
 from tct_engine.assignment_editor_shadow import normalize_assignment_plan, write_assignment_editor_artifacts
@@ -20189,17 +20190,7 @@ def render_article_page(hero, category_label, category_key, pub_date, slug, rela
             "name":  _guest_author or "Andrew Dobrow",
             "url":   _sponsor_url if _guest_author else f"{SITE_URL}/author/andrew-dobrow.html",
         },
-        "publisher": {
-            "@type": "Organization",
-            "name":  SITE_NAME,
-            "url":   SITE_URL,
-            "logo":  {
-                "@type": "ImageObject",
-                "url":    f"{SITE_URL}/logo.png",
-                "width":  1200,
-                "height": 120,
-            },
-        },
+        "publisher": search_publisher(),
         "articleSection": category_label,
         "url":            f"{SITE_URL}/articles/{slug}.html",
         "mainEntityOfPage": {
@@ -20406,8 +20397,8 @@ def render_article_page(hero, category_label, category_key, pub_date, slug, rela
         structured_data=structured_data,
         image_url=image_url,
         article_meta={
-            "published": _pub_raw or pub_date,
-            "modified":  _pub_raw or pub_date,
+            "published": _published_dt.isoformat() if _published_dt else (_pub_raw or pub_date),
+            "modified":  _updated_raw or (_published_dt.isoformat() if _published_dt else (_pub_raw or pub_date)),
             "section":   category_label,
             "author":    _guest_author or "Andrew Dobrow",
         },
@@ -25641,12 +25632,14 @@ def find_canonical_event_entry(item, archive):
 
 
 def _page_head(title, description, canonical_path="", structured_data=None, image_url="", article_meta=None):
-    canonical = f"{SITE_URL}{canonical_path}" if canonical_path else SITE_URL
+    canonical = f"{SITE_URL}{canonical_path}" if canonical_path else SITE_URL + "/"
     og_image  = image_url if image_url else f"{SITE_URL}/og-image.png"
     schema = ""
     if structured_data:
         import json as _json
         schema = f'  <script type="application/ld+json">{_json.dumps(structured_data)}</script>'
+    if not canonical_path or canonical_path == "/":
+        schema += "\n" + site_schema_tags()
     # Articles declare og:type=article with published/modified/author/section so news
     # crawlers correctly identify them as articles, not generic pages. Everything else
     # stays og:type=website.
@@ -25670,6 +25663,7 @@ def _page_head(title, description, canonical_path="", structured_data=None, imag
   <meta property="og:title" content="{title}">
   <meta property="og:description" content="{description}">
   <meta property="og:url" content="{canonical}">
+  <meta property="og:site_name" content="{SITE_NAME}">
 {og_article_tags}  <meta property="og:image" content="{og_image}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
