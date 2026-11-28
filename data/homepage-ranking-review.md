@@ -4,15 +4,15 @@
 
 ## Hero
 
-- Current: **Deputies seek help identifying suspects in Lakewood Park overnight vehicle burglaries**
-- Recommended: **Deputies seek help identifying suspects in Lakewood Park overnight vehicle burglaries**
+- Current: **Applications open for free temporary RV housing for Martin County flood survivors**
+- Recommended: **Applications open for free temporary RV housing for Martin County flood survivors**
 - Recommendation: KEEP (not enforced)
 
 ## Top Stories deck
 
 | Rank | Current | Recommended | Score | Why |
 | ---: | --- | --- | ---: | --- |
-| 1 | Applications open for free temporary RV housing for Martin County flood survivors | Applications open for free temporary RV housing for Martin County flood survivors | 41 | importance 0; freshness 69.81; urgency 2/10 |
+| 1 | Deputies seek help identifying suspects in Lakewood Park overnight vehicle burglaries | Deputies seek help identifying suspects in Lakewood Park overnight vehicle burglaries | 37 | importance 0; freshness 56.7; urgency 2/10 |
 
 ## Recommended moves
 
