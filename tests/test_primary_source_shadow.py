@@ -44,3 +44,39 @@ def test_actual_usage_is_reported():
     assert budget.ask("selection", "instructions", {}, 1000) == {"ok":True}
     assert budget.spent == pytest.approx(0.003)
     assert budget.calls[0]["input_tokens"] == 1000
+
+
+def test_json_mode_instruction_is_in_input_and_not_only_system():
+    class Responses:
+        def create(self, **kwargs):
+            assert kwargs["text"]["format"]["type"] == "json_object"
+            assert "json" in kwargs["input"].lower()
+            assert kwargs["input"].startswith("Return a valid JSON object")
+            return SimpleNamespace(status="completed", output_text='{"assignments":[]}', usage=SimpleNamespace(input_tokens=1000,output_tokens=100))
+    budget = Budget(SimpleNamespace(responses=Responses()))
+    assert budget.ask("assignment", "Choose assignments", {"candidates":[]}, 1000) == {"assignments":[]}
+
+
+def test_invalid_request_not_counted_as_completed_model_spend():
+    class InvalidRequest(Exception):
+        status_code = 400
+    class Responses:
+        def create(self, **kwargs):
+            raise InvalidRequest("invalid request")
+    budget = Budget(SimpleNamespace(responses=Responses()))
+    with pytest.raises(InvalidRequest):
+        budget.ask("assignment", "Select", {}, 1000)
+    assert budget.spent == pytest.approx(0.0)
+    assert budget.calls[0]["status"] == "rejected"
+    assert budget.calls[0]["estimated_usd"] == 0.0
+
+
+def test_ambiguous_transport_error_preserves_budget_reservation():
+    class Responses:
+        def create(self, **kwargs):
+            raise TimeoutError("unknown usage")
+    budget = Budget(SimpleNamespace(responses=Responses()))
+    with pytest.raises(TimeoutError):
+        budget.ask("assignment", "Select", {}, 1000)
+    assert budget.spent > 0.0
+    assert budget.calls[0]["status"] == "usage_unknown_reservation_retained"
