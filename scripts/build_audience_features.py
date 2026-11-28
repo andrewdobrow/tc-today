@@ -59,6 +59,7 @@ def _page_head(title: str, description: str, canonical_path: str = "", structure
 <meta property="og:title" content="{esc(title, quote=True)}">
 <meta property="og:description" content="{esc(description, quote=True)}">
 <meta property="og:url" content="{esc(canonical, quote=True)}">
+<meta property="og:site_name" content="Treasure Coast Today">
 <meta property="og:image" content="{SITE_URL}/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="{SITE_URL}/og-image.png">

@@ -24,6 +24,11 @@ def _jsonld(soup: BeautifulSoup):
 
 
 def validate() -> dict:
+    try:
+        from scripts.sync_search_identity import validate_homepage
+    except ModuleNotFoundError:
+        from sync_search_identity import validate_homepage
+    validate_homepage((ROOT/"index.html").read_text(encoding="utf-8"))
     failures=[]; articles=0; paywalled=0; events=0; cities=0
     archive=json.loads((ROOT/"archive.json").read_text(encoding="utf-8"))
     slugs={str(r.get("canonical_slug") or r.get("slug") or "") for r in archive if isinstance(r,dict)}

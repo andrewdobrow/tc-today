@@ -394,6 +394,11 @@ def test_workflow_runs_features_before_paywall_and_validates_after_paywall():
 
 
 def test_final_seo_contract_accepts_recently_ended_event_without_active_event_schema(tmp_path, monkeypatch):
+    from scripts.sync_search_identity import normalize
+    (tmp_path / "index.html").write_text(
+        normalize('<head><link rel="canonical" href="https://treasurecoast.today/"></head>', homepage=True),
+        encoding="utf-8",
+    )
     (tmp_path / "archive.json").write_text("[]", encoding="utf-8")
     (tmp_path / "events").mkdir()
     ended = tmp_path / "events" / "0123456789abcdef12-stuart-art-walk.html"
@@ -414,6 +419,11 @@ def test_final_seo_contract_accepts_recently_ended_event_without_active_event_sc
 
 def test_final_seo_contract_still_requires_event_schema_for_active_event_page(tmp_path, monkeypatch):
     import pytest
+    from scripts.sync_search_identity import normalize
+    (tmp_path / "index.html").write_text(
+        normalize('<head><link rel="canonical" href="https://treasurecoast.today/"></head>', homepage=True),
+        encoding="utf-8",
+    )
     (tmp_path / "archive.json").write_text("[]", encoding="utf-8")
     (tmp_path / "events").mkdir()
     active = tmp_path / "events" / "0123456789abcdef12-stuart-art-walk.html"
