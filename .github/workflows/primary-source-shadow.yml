@@ -1,0 +1,43 @@
+name: Primary-source newsroom shadow pilot
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/primary-source-shadow.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tct-primary-source-shadow
+  cancel-in-progress: false
+
+jobs:
+  shadow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install research-only dependencies
+        run: python -m pip install 'openai>=2,<3' requests beautifulsoup4 pypdf pytest
+      - name: Verify pilot safeguards
+        run: python -m pytest tests/test_primary_source_shadow.py -q
+      - name: Run isolated research desk
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: python scripts/primary_source_shadow.py --output "$RUNNER_TEMP/tct-primary-source-shadow"
+      - name: Upload nonpublic draft review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tct-primary-source-shadow-${{ github.run_id }}
+          path: ${{ runner.temp }}/tct-primary-source-shadow/
+          if-no-files-found: warn
+          retention-days: 14
