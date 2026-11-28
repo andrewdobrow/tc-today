@@ -47,6 +47,8 @@ def _set_meta(head, property_name, value):
 
 
 def _article_schema(head):
+    article_dates = {}
+
     def replace(match):
         try:
             data = json.loads(match.group(2))
@@ -61,11 +63,18 @@ def _article_schema(head):
             if isinstance(old, dict) and old.get("name") not in (None, "", NAME):
                 continue
             obj["publisher"] = {**(old or {}), **publisher()} if isinstance(old, dict) else publisher()
+            for field, prop in (("datePublished", "article:published_time"), ("dateModified", "article:modified_time")):
+                value = obj.get(field)
+                if isinstance(value, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})", value):
+                    article_dates[prop] = value
             changed = True
         if not changed:
             return match.group(0)
         return match.group(1) + json.dumps(data, ensure_ascii=True, separators=(",", ":")).replace("</", "<\\/") + match.group(3)
-    return SCHEMA_RE.sub(replace, head)
+    head = SCHEMA_RE.sub(replace, head)
+    for prop, value in article_dates.items():
+        head = _set_meta(head, prop, value)
+    return head
 
 
 def normalize(text, *, homepage=False, article=False):

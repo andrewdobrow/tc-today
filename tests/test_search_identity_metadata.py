@@ -20,6 +20,8 @@ def test_article_identity_preserves_dates_author_and_body():
     assert found["author"] == data["author"]
     assert found["datePublished"] == data["datePublished"]
     assert found["dateModified"] == data["dateModified"]
+    assert '<meta property="article:published_time" content="2026-11-27T16:49:16-05:00">' in new
+    assert '<meta property="article:modified_time" content="2026-11-27T17:00:00-05:00">' in new
     assert "max-image-preview:large" in new
     assert new == normalize(new, article=True)
     assert new.split("</head>")[1] == old.split("</head>")[1]
