@@ -80,3 +80,31 @@ def test_ambiguous_transport_error_preserves_budget_reservation():
         budget.ask("assignment", "Select", {}, 1000)
     assert budget.spent > 0.0
     assert budget.calls[0]["status"] == "usage_unknown_reservation_retained"
+
+
+def test_freshness_requires_real_recent_hook():
+    from scripts.primary_source_shadow import freshness
+    today = date(2026, 11, 28)
+    assert freshness({"meeting":{"date":"2026-11-17"}}, today)["kind"] == "background_only"
+    assert freshness({"meeting":{"date":"2026-11-25"}}, today)["kind"] == "recent_meeting"
+    assert freshness({"meeting":{"date":"2026-12-02"}}, today)["kind"] == "upcoming_or_today"
+    assert freshness({"meeting":{"date":"2026-11-17"}}, today, [date(2026,11,27)])["kind"] == "recent_record_change"
+    assert freshness({"meeting":{"date":"2026-11-17"}}, today, [date(2026,11,29)])["kind"] == "background_only"
+
+
+def test_official_dates_exclude_file_creation_and_future_dates():
+    from bs4 import BeautifulSoup
+    from scripts.primary_source_shadow import official_record_dates
+    soup = BeautifulSoup("<table><tr><td>File created:</td><td>11/28/2026</td></tr><tr><td>Final Action:</td><td>11/27/2026</td></tr><tr><td>Last updated:</td><td>12/01/2026</td></tr></table>", "html.parser")
+    assert official_record_dates(soup, date(2026,11,28)) == [date(2026,11,27)]
+
+
+def test_attachment_discovery_includes_bulletin_and_full_text_and_blocks_external():
+    from bs4 import BeautifulSoup
+    from scripts.primary_source_shadow import attachment_choices
+    soup = BeautifulSoup('<a href="View.ashx?ID=1">2026 Population Technical Bulletin</a><a href="LegislationText.aspx?ID=2">Legislation Text</a><a href="View.ashx?ID=3">Appendix A</a><a href="https://example.com/View.ashx?ID=4">Staff report</a>', "html.parser")
+    result = attachment_choices(soup, "https://martin.legistar.com/LegislationDetail.aspx", "martin", "2026 Population Technical Bulletin")
+    assert len(result) == 3
+    assert any("Bulletin" in label for _, label in result)
+    assert any("LegislationText.aspx" in url for url, _ in result)
+    assert all("example.com" not in url for url, _ in result)
