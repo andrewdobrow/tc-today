@@ -131,7 +131,8 @@ class Budget:
     def __init__(self, client, cap=MAX_COST):
         self.client, self.cap, self.spent, self.calls = client, min(cap, MAX_COST), 0.0, []
     def ask(self, stage, system, payload, limit):
-        prompt = json.dumps(payload, ensure_ascii=True, separators=(",", ":"))
+        # JSON mode requires the literal instruction in the input message, not just instructions.
+        prompt = "Return a valid JSON object only, following the requested schema.\n" + json.dumps(payload, ensure_ascii=True, separators=(",", ":"))
         # Conservative byte-based preflight, not a prediction of tokenizer counts.
         input_bound = len((system + prompt).encode("utf-8")) + 512
         reserve = input_bound * INPUT_RATE + limit * OUTPUT_RATE
@@ -140,9 +141,19 @@ class Budget:
         self.spent += reserve
         log = {"stage": stage, "reserved_usd": round(reserve, 6), "status": "reserved"}
         self.calls.append(log)
-        response = self.client.responses.create(model=MODEL, instructions=system, input=prompt,
-                    max_output_tokens=limit, reasoning={"effort": "low"},
-                    text={"format": {"type": "json_object"}}, store=False)
+        try:
+            response = self.client.responses.create(model=MODEL, instructions=system, input=prompt,
+                        max_output_tokens=limit, reasoning={"effort": "low"},
+                        text={"format": {"type": "json_object"}}, store=False)
+        except Exception as exc:
+            # An explicit invalid-request rejection is not a completed model call.
+            # Retain the conservative reservation on ambiguous transport failures.
+            if getattr(exc, "status_code", None) == 400:
+                self.spent -= reserve
+                log.update(status="rejected", estimated_usd=0.0, http_status=400)
+            else:
+                log.update(status="usage_unknown_reservation_retained")
+            raise
         usage = response.usage
         actual = int(usage.input_tokens) * INPUT_RATE + int(usage.output_tokens) * OUTPUT_RATE
         self.spent += actual - reserve
@@ -259,7 +270,8 @@ def main():
         lines.extend(["", "## Held assignments"] + ["- " + str(h.get("item", "")) + ": " + str(h.get("reason", "")) for h in report["holds"]])
         lines.extend(["", "## Source errors"] + ["- " + x["url"] + ": " + x["error"] for x in report["source_errors"]])
         (out / "review.md").write_text("\n".join(lines), encoding="utf-8")
-        print("\n".join(lines[:10]))
+        # Do not emit draft text or headlines into the public Actions log.
+        print("\n".join(lines[:5 + len(report["sources"])]))
 
 if __name__ == "__main__":
     main()
