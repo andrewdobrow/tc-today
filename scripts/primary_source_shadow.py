@@ -304,6 +304,10 @@ def packet_support(item, pages):
     ids = set(re.findall(r"\b(?:[a-z]{0,3}-?\d{2,}-[a-z0-9-]+|\d{7,})\b", title))
     ranked = []
     for number, raw in enumerate(pages, 1):
+        # A list of other agenda items is not independent support. Require
+        # staff analysis or action evidence, not mere repetition of the title.
+        if any(AGENDA_MARKER.match(line) for line in raw.splitlines()[:25]):
+            continue
         text = clean(raw)
         if not text or len(text) < 220:
             continue
@@ -746,7 +750,14 @@ def main():
             pool = [x for x in unique.values() if x["client"] == client]
             shortlist.extend(sorted(pool, key=lambda x: (x["freshness"]["kind"] != "background_only", x["meeting"]["date"], x["score"]), reverse=True)[:10])
         report["discovered_candidates"] = len(unique)
-        shortlist = sorted(shortlist, key=lambda x: (x["freshness"]["kind"] != "background_only", x["meeting"]["date"], x["score"]), reverse=True)[:MAX_SHORTLIST]
+        # Balance jurisdictions and impact before the global cap; do not let a
+        # distant future packet displace recent, high-impact legislative records.
+        eligible_first = research_order([c for c in shortlist if c["freshness"]["kind"] != "background_only"], today)
+        background = research_order([c for c in shortlist if c["freshness"]["kind"] == "background_only"], today)
+        shortlist = (eligible_first + background)[:MAX_SHORTLIST]
+        kept = {(c["client"], c["file"] or c["url"]) for c in shortlist}
+        report["discovery_exclusions"] = [{"item":c["title"],"jurisdiction":c["jurisdiction"],"reason":"Outside bounded discovery shortlist"}
+                                           for key,c in unique.items() if key not in kept]
         # Check official timestamps on older shortlisted records before spending AI tokens.
         eligible = []
         for c in shortlist:
@@ -791,7 +802,7 @@ def main():
                 # Agenda entries without substantive supporting text cannot establish
                 # an independent story. Minutes must contain an actual action.
                 if item.get("kind") == "agenda_packet" and len(docs) == 1:
-                    if item.get("document_type") != "minutes" or not re.search(r"\\b(?:motion|vote|approved|adopted|denied|passed)\\b", docs[0]["text"], re.I):
+                    if item.get("document_type") != "minutes" or not re.search(r"\b(?:motion|vote|approved|adopted|denied|passed)\b", docs[0]["text"], re.I):
                         raise ValueError("Agenda listing without item-specific supporting evidence")
                 evidence = {"today": str(today), "item": {k:v for k,v in item.items() if k != "packet_support"}, "documents":docs}
                 (out / f"evidence-{idx}.json").write_text(json.dumps(evidence, indent=2, ensure_ascii=False), encoding="utf-8")
@@ -850,6 +861,7 @@ def main():
             lines.extend([p["text"] + "\n" for p in draft["draft"]["paragraphs"]])
             lines.append("Reporting note: " + str(draft["draft"].get("reporting_note", "")))
             lines.extend(["", "Official records:"] + ["- " + d["url"] for d in draft["sources"]])
+        lines.extend(["", "## Discovery exclusions"] + ["- " + d["item"] + ": " + d["reason"] for d in report.get("discovery_exclusions", [])])
         lines.extend(["", "## Assignment decisions"] + ["- " + str(d.get("item", "")) + " [" + str(d.get("status", "")) + "]: " + str(d.get("reason", "")) for d in report.get("assignment_decisions", [])])
         lines.extend(["", "## Held assignments"] + ["- " + str(h.get("item", "")) + ": " + str(h.get("reason", "")) for h in report["holds"]])
         lines.extend(["", "## Source errors"] + ["- " + x["url"] + ": " + x["error"] for x in report["source_errors"]])
