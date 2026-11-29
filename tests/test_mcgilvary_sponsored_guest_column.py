@@ -50,7 +50,11 @@ def test_active_queue_matches_sponsor_fixture_when_queued():
     """Enforce this release's exact copy, without blocking the next custom story."""
     queue = json.loads((ROOT / "custom_articles.json").read_text(encoding="utf-8"))
     assert isinstance(queue, list)
-    assert len(queue) <= 1, "the rotating queue must contain at most one custom release"
+    assert len(queue) <= 2, "the rotating queue must contain at most one authorized release batch"
+    if len(queue) > 1:
+        assert len({row.get("editorial_batch") for row in queue}) == 1
+        assert all(row.get("editorial_batch") for row in queue)
+        assert len({row["custom_id"] for row in queue}) == len(queue)
     matches = [row for row in queue if row.get("custom_id") == CUSTOM_ID]
     if matches:
         assert len(matches) == 1

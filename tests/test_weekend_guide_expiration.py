@@ -1,4 +1,4 @@
-"""Weekend-guide expiration contracts independent of the one-item editorial queue."""
+"""Weekend-guide expiration contracts independent of the rotating editorial queue."""
 from __future__ import annotations
 
 import importlib
@@ -138,16 +138,25 @@ def test_november_13_15_roundup_remains_published_after_queue_turnover():
 
 
 def test_current_custom_queue_contains_only_one_new_editorial_request():
-    """The editorial queue rotates; tests must not freeze a superseded request."""
+    """One editor-approved release may contain two distinct stories."""
     entries = _items()
-    assert len(entries) == 1
-    article = entries[0]
-    assert article["custom_id"]
-    assert article["slug"]
-    assert article["headline"]
-    assert article["body"]
-    assert article["publish_on"]
-    assert article["sponsored"] is False
+    assert 1 <= len(entries) <= 2
+    if len(entries) == 2:
+        assert entries[0].get("editorial_batch")
+        assert entries[0]["editorial_batch"] == entries[1].get("editorial_batch")
+        assert len({row["publish_on"] for row in entries}) == 1
+    assert len({row["custom_id"] for row in entries}) == len(entries)
+    assert len({row["slug"] for row in entries}) == len(entries)
+    for article in entries:
+        assert article["custom_id"]
+        assert article["slug"]
+        assert article["headline"]
+        assert article["body"]
+        assert article["publish_on"]
+        assert article["sponsored"] is False
+        if article["custom_id"] == "indian-river-2050-transportation-plan-amendment-2026-11-28":
+            assert article["image_url"] == "https://treasurecoast.today/images/CR512.webp"
+            assert (ROOT / "images/CR512.webp").is_file()
 
 
 def test_november_13_15_roundup_preserves_original_event_sources():
