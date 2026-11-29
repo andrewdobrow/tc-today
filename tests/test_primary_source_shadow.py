@@ -292,3 +292,73 @@ def test_action_required_on_numbered_item_is_not_discarded():
     packet = {"client":"irc_clerk","url":"https://example.org/agenda","meeting":{"date":"2026-12-04"}}
     rows = packet_items("CITY COUNCIL MEETING AGENDA\n1. Consideration of an Amendment to the 2050 Long Range Transportation Plan Action Required\n2. Adjournment", packet)
     assert len(rows) == 1 and rows[0]["title"].endswith("Transportation Plan")
+
+
+def test_minimum_body_length_and_structure():
+    from scripts.primary_source_shadow import article_length_hold, article_word_count
+    draft={"headline":"Road proposal","paragraphs":[{"text":"The project is proposed. It remains pending."}]}
+    assert article_word_count(draft)==7
+    assert "minimum 150" in article_length_hold(draft)
+    paragraphs=[{"text":("Evidence-supported facts about "+str(n)+" are described here. ")*8} for n in range(3)]
+    assert not article_length_hold({"paragraphs":paragraphs})
+    assert "Repeated" in article_length_hold({"paragraphs":[paragraphs[0]]*3})
+    assert "paragraphs" in article_length_hold({"paragraphs":[{"text":"words "*160}]})
+
+
+def test_image_fallback_uses_curated_pool_without_state_write(tmp_path):
+    import json
+    from scripts.primary_source_images import fallback_image
+    folder=tmp_path/"images/editorial/topics/roads-transportation"
+    folder.mkdir(parents=True)
+    for name in ("traffic.webp","florida-road-closed.webp"):
+        (folder/name).write_bytes(b"fixture")
+    (tmp_path/"data").mkdir()
+    manifest={"pools":{"topics/roads-transportation":["/images/editorial/topics/roads-transportation/traffic.webp","/images/editorial/topics/roads-transportation/florida-road-closed.webp"]}}
+    (tmp_path/"data/editorial-image-library.json").write_text(json.dumps(manifest))
+    choice=fallback_image(tmp_path,{"jurisdiction":"Indian River County"},{"headline":"Transportation plan amendment"},set())
+    assert choice["url"].endswith("/traffic.webp")
+    assert choice["kind"]=="categorized_fallback"
+    assert not (tmp_path/"data/editorial-image-rotation.json").exists()
+
+
+def test_official_image_discovery_requires_specific_caption_and_allowed_host():
+    from scripts.primary_source_images import html_visuals
+    from scripts.primary_source_shadow import allowed
+    item={"client":"sebastian","title":"Liberty Park annexation"}
+    draft={"headline":"Sebastian to consider Liberty Park annexation"}
+    raw=b'<main><figure><img src="/liberty.jpg" alt="Liberty Park aerial photo"><figcaption>Liberty Park site</figcaption></figure><img src="/seal.jpg" alt="Liberty Park city seal"><img src="https://example.org/photo.jpg" alt="Liberty Park aerial photo"><img src="/random.jpg" alt="City Hall"></main>'
+    found,_=html_visuals(raw,"https://www.cityofsebastian.org/project",item,draft,allowed)
+    assert len(found)==1
+    assert found[0]["url"].endswith("/liberty.jpg")
+    assert found[0]["kind"]=="official_photo"
+
+
+def test_archive_image_requires_specific_local_file_not_fallback(tmp_path):
+    from scripts.primary_source_images import archive_image
+    (tmp_path/"images").mkdir()
+    (tmp_path/"images/liberty-park.webp").write_bytes(b"fixture")
+    item={"title":"Liberty Park annexation"}
+    draft={"headline":"Sebastian Liberty Park annexation"}
+    rows=[{"headline":"Liberty Park development","date":"2026-11-01","image_url":"/images/liberty-park.webp"}]
+    # 'Liberty' alone is not sufficient; project name should be an anchor.
+    result=archive_image(tmp_path,item,draft,rows)
+    assert result is not None and result["review_required"]
+
+
+def test_pdf_map_visual_is_real_and_item_specific(tmp_path):
+    import pymupdf
+    from scripts.primary_source_images import pdf_visual_pages,render_pdf_preview
+    doc=pymupdf.open()
+    page=doc.new_page(width=800,height=500)
+    page.insert_text((40,40),"Liberty Park Annexation Map")
+    for n in range(12):
+        page.draw_rect(pymupdf.Rect(30+n*30,80,55+n*30,400))
+    page2=doc.new_page()
+    page2.insert_text((40,40),"Staff report mentions Liberty Park annexation map in a sentence.")
+    raw=doc.tobytes()
+    item={"title":"Liberty Park annexation"}
+    draft={"headline":"Sebastian Liberty Park annexation"}
+    rows=pdf_visual_pages(raw,item,draft)
+    assert len(rows)==1 and rows[0][1]==0
+    render_pdf_preview(raw,0,tmp_path/"preview.png")
+    assert (tmp_path/"preview.png").read_bytes().startswith(b"\x89PNG")
