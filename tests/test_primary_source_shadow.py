@@ -427,3 +427,39 @@ def test_st_lucie_research_priority_is_not_publication_quota():
     assert len(result)==len(items)
     assert sum(x["jurisdiction"] in {"St. Lucie County","Port St. Lucie","Fort Pierce"} for x in result[:8])==4
     assert result[1]["jurisdiction"] not in {"St. Lucie County","Port St. Lucie","Fort Pierce"}
+
+
+def test_queued_articles_are_included_and_shared_packet_is_adjudicated(monkeypatch):
+    from scripts.primary_source_shadow import merge_queued_articles,duplicate_review
+    from tct_engine import semantic_publication_gate as gate
+    today=date(2026,11,28)
+    url="https://indianrivercofl.api.civicclerk.com/v1/Meetings/GetMeetingFileStream(fileId=3466,plainText=false)"
+    queue=[{"slug":"queued-road","headline":"Indian River transportation proposal would advance Aviation Boulevard, CR 512 construction schedules","body":"Proposed Aviation Boulevard and CR 512 schedule changes.","source_url":url,"publish_on":"2026-11-28"}]
+    queued=merge_queued_articles([],queue,today)
+    assert queued[0]["queued_custom"] and queued[0]["date"]=="2026-11-28"
+    assert not merge_queued_articles(queued,queue,today)
+    monkeypatch.setattr(gate,"retrieve_recent_candidates",lambda *a,**k:[])
+    def judge(*args,**kwargs):
+        assert kwargs["candidates"][0]["slug"]=="queued-road"
+        assert kwargs["candidates"][0]["evidence"]["shared_official_record"]
+        return {"action":gate.ACTION_DUPLICATE,"reason":"Same pending plan amendment"}
+    monkeypatch.setattr(gate,"adjudicate_candidates",judge)
+    item={"title":"Consideration of an Amendment to the 2050 Long Range Transportation Plan","url":url}
+    draft={"headline":"Indian River transportation proposal would move Aviation Boulevard, CR 512 projects earlier","paragraphs":[{"text":"Proposal to move road projects earlier."}]}
+    assert duplicate_review(item,draft,queued,None,today)["action"]==gate.ACTION_DUPLICATE
+
+
+def test_inline_consent_agenda_items_split():
+    from scripts.primary_source_shadow import packet_items
+    packet={"client":"slc_clerk","url":"https://stluciecofl.api.civicclerk.com/packet","meeting":{"date":"2026-12-01"}}
+    text="COUNTY COMMISSION MEETING AGENDA\n9.A. Resolution approving road drainage funding 9.B. Approval of a housing development plan\n10. Adjournment"
+    rows=packet_items(text,packet)
+    assert len(rows)==2
+    assert "housing" not in rows[0]["title"]
+
+
+def test_fort_pierce_rss_freshness_and_allowed_host():
+    from scripts.primary_source_shadow import notice_items,NOTICE_SOURCES
+    raw=b'<rss><channel><item><title>Fort Pierce approves new road drainage funding</title><link>https://cityoffortpierce.com/CivicAlerts.aspx?AID=1</link><pubDate>Fri, 27 Nov 2026 12:00:00 -0500</pubDate><description>Official announcement</description></item><item><title>Fort Pierce housing project funding</title><link>https://example.org/news</link><pubDate>Fri, 27 Nov 2026 12:00:00 -0500</pubDate></item></channel></rss>'
+    rows=notice_items(raw,NOTICE_SOURCES["fort_pierce_news"][1],"fort_pierce_news",date(2026,11,28))
+    assert len(rows)==1 and rows[0]["published_date"]=="2026-11-27"

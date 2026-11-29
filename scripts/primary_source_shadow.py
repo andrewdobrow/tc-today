@@ -23,6 +23,7 @@ CIVICCLERK_SOURCES = {
 DESTINY_SOURCES = {"fort_pierce": ("Fort Pierce", "https://public.destinyhosted.com/36787/agenda/")}
 NOTICE_SOURCES = {
     "psl_news": ("Port St. Lucie", "https://www.cityofpsl.com/Residents/Connect/News"),
+    "fort_pierce_news": ("Fort Pierce", "https://cityoffortpierce.com/RSSFeed.aspx?CID=All-newsflash.xml&ModID=1"),
     "irc_notices": ("Indian River County", "https://www.indianriver.gov/public_notices.php"),
     # Public works endpoint returned HTTP 403 from the Actions runner; keep the
     # official commission records rather than repeatedly retrying a blocked endpoint.
@@ -31,10 +32,10 @@ ALL_SOURCES = {**SOURCES, **{key: value[0] for group in
                (AGENDA_SOURCES, CIVICCLERK_SOURCES, DESTINY_SOURCES, NOTICE_SOURCES) for key, value in group.items()}}
 MAX_PACKET_BYTES = 32_000_000
 MAX_PACKET_PAGES = 90
-LARGE_PACKET_BYTES = 128_000_000
+LARGE_PACKET_BYTES = 256_000_000
 LARGE_PACKET_PAGES = 500
-PACKET_DOWNLOAD_SECONDS = 45
-PACKET_SCAN_SECONDS = 35
+PACKET_DOWNLOAD_SECONDS = 60
+PACKET_SCAN_SECONDS = 45
 SLC_RESEARCH_TARGET = 4
 MAX_NOTICE_FETCHES = 6
 MAX_PACKET_DOWNLOADS = 3
@@ -255,15 +256,13 @@ def destiny_items(raw, meeting):
     soup=BeautifulSoup(raw,"html.parser")
     rows={}
     for tr in soup.select("tr"):
-        if tr.find("tr"):
-            continue
-        cells=[clean(td.get_text(" ",strip=True)) for td in tr.find_all("td",recursive=False)]
+        cells=[clean(td.get_text(" ",strip=True)) for td in tr.find_all("td",recursive=False) if not td.find("tr")]
         if not cells:
             continue
         title=max(cells,key=len)
         if len(title)<30 or len(title)>1500 or not substantial_candidate(title) or ROUTINE.search(title):
             continue
-        if not re.search(r"\b(?:approval|approve|ordinance|resolution|hearing|consider|award|request|proposed|amendment|discussion|motion|adopt|authoriz)\b",title,re.I):
+        if not re.search(r"\b(?:approval|approve|ordinance|resolution|hearing|consider(?:ation)?|award|request|proposed|amendment|discussion|motion|adopt(?:ion)?|authoriz(?:e|ation|ing))\b",title,re.I):
             continue
         if re.search(r"comments from the public|postponed to|proclamations",title,re.I):
             continue
@@ -311,9 +310,38 @@ def psl_news_items(raw,base,today):
     return list(rows.values())[:MAX_NOTICE_FETCHES]
 
 
+def civic_rss_items(raw,base,client,today):
+    from xml.etree import ElementTree as ET
+    from email.utils import parsedate_to_datetime
+    from bs4 import BeautifulSoup
+    root=ET.fromstring(raw)
+    results={}
+    for entry in root.findall("./channel/item"):
+        title=clean(entry.findtext("title"))
+        url=urljoin(base,clean(entry.findtext("link")))
+        if not allowed(url,client) or not substantial_candidate(title) or len(title)<22:
+            continue
+        try:
+            stamp=parsedate_to_datetime(entry.findtext("pubDate") or "")
+            if stamp.tzinfo is None:
+                continue
+            day=stamp.astimezone(ZoneInfo("America/New_York")).date()
+        except (ValueError,TypeError,OverflowError):
+            continue
+        if not today-timedelta(days=RECENT_DECISION_DAYS)<=day<=today:
+            continue
+        description=clean(BeautifulSoup(entry.findtext("description") or "","html.parser").get_text(" ",strip=True))
+        results[url]={"client":client,"jurisdiction":NOTICE_SOURCES[client][0],"file":url,"title":title[:450],"url":url,
+                      "meeting":{"url":base,"date":day.isoformat(),"label":"Official dated news release"},
+                      "agenda_row":description[:4000],"kind":"dated_notice","published_date":day.isoformat(),"score":len(TOPIC.findall(title))}
+    return sorted(results.values(),key=lambda r:(r["published_date"],r["score"]),reverse=True)[:MAX_NOTICE_FETCHES]
+
+
 def notice_items(raw, base, client, today):
     if client=="psl_news":
         return psl_news_items(raw,base,today)
+    if client=="fort_pierce_news":
+        return civic_rss_items(raw,base,client,today)
     """Only dated, item-specific notices, never index crawl dates."""
     from bs4 import BeautifulSoup
     soup = BeautifulSoup(raw, "html.parser")
@@ -385,6 +413,7 @@ def packet_items(raw_text, packet, pages=None):
     """Extract actionable items only from the front agenda, never the appended packet."""
     pages = list(pages) if pages is not None else raw_text.split("\f")
     front = "\n".join(pages[:MAX_AGENDA_PAGES])
+    front = re.sub(r"(?<!\n)\s+(?=\d{1,2}\.[A-Z][.)]\s+(?:Resolution|Ordinance|Approval|Approve|Adoption|Adopt|Award|Authorization|Consideration|Request|Discussion|Acceptance)\b)", "\n", front, flags=re.I)
     lines = front.splitlines()
     # Require the actual agenda structure for live packets; synthetic fixture callers
     # without page boundaries can still supply a standalone numbered agenda.
@@ -531,9 +560,9 @@ def packet_support(item, pages):
 
 
 
-def packet_text_pages(session,url,client,large=False,deadline=None):
+def packet_text_pages(session,url,client,large=False,deadline=None,packet=None):
     """Stream official PDFs to an ephemeral file; never archive the raw packet.
-    PyMuPDF reads from disk and extracts text without rasterizing images."""
+    Use proven pypdf agenda layout first; PyMuPDF handles later pages quickly."""
     from tempfile import TemporaryDirectory
     import pymupdf
     if not allowed(url,client):
@@ -560,6 +589,25 @@ def packet_text_pages(session,url,client,large=False,deadline=None):
                 raise ValueError("Official agenda did not return a PDF")
         scan_end=min(deadline or float("inf"),time.monotonic()+PACKET_SCAN_SECONDS)
         pages=[]
+        classic={}
+        # pypdf is the proven parser for agenda numbering and staff-report layout.
+        # Open a file handle (not a filename) so it need not copy the PDF to BytesIO.
+        # Limit classic extraction to the front agenda for very large packets.
+        from pypdf import PdfReader
+        classic_end=min(scan_end,time.monotonic()+18)
+        try:
+            with path.open("rb") as handle:
+                reader=PdfReader(handle)
+                count_classic=min(len(reader.pages),MAX_PACKET_PAGES if count<=MAX_PACKET_BYTES else MAX_AGENDA_PAGES)
+                for i in range(count_classic):
+                    if time.monotonic()>=classic_end:
+                        break
+                    try:
+                        classic[i]=(reader.pages[i].extract_text() or "")[:40000]
+                    except Exception:
+                        continue
+        except Exception:
+            pass
         with pymupdf.open(str(path)) as doc:
             total=len(doc)
             for i in range(min(total,page_cap)):
@@ -567,7 +615,20 @@ def packet_text_pages(session,url,client,large=False,deadline=None):
                     break
                 # Bound pathological extracted text per page; retain line boundaries.
                 pages.append(doc[i].get_text(sort=False)[:40000])
-        return pages,{"bytes":count,"pages_total":total,"pages_scanned":len(pages),"truncated":len(pages)<total}
+        hybrid=list(pages)
+        for i,value in classic.items():
+            if i<len(hybrid) and value.strip():
+                hybrid[i]=value
+        mode="pypdf_front_hybrid"
+        if packet is not None:
+            # Compare the two layouts using the actual agenda parser; prefer the
+            # proven classic layout when it finds at least as many distinct items.
+            old_items=packet_items("",packet,pages=hybrid)
+            fast_items=packet_items("",packet,pages=pages)
+            if len(fast_items)>len(old_items):
+                hybrid=pages
+                mode="pymupdf"
+        return hybrid,{"bytes":count,"pages_total":total,"pages_scanned":len(hybrid),"truncated":len(hybrid)<total,"extraction":mode,"classic_pages":len(classic)}
 
 
 def read_packet(session, packet, notes, metrics=None, deadline=None):
@@ -578,7 +639,8 @@ def read_packet(session, packet, notes, metrics=None, deadline=None):
         try:
             # Give the county's oversized packets a larger local-only scan budget.
             # Other jurisdictions also benefit from disk-backed extraction.
-            pages, stats = packet_text_pages(session,choice["url"],packet["client"],large=True,deadline=deadline)
+            actual = {**packet, **choice, "file":choice["url"]}
+            pages, stats = packet_text_pages(session,choice["url"],packet["client"],large=True,deadline=deadline,packet=actual)
             if metrics is not None:
                 metrics.append({"url":choice["url"],**stats})
             actual = {**packet, **choice, "file":choice["url"]}
@@ -847,6 +909,26 @@ def article_length_hold(draft):
     return ""
 
 
+def merge_queued_articles(archive,queue,today):
+    if not isinstance(queue,list):
+        raise ValueError("Invalid custom article queue; cannot safely check duplicates")
+    known={r.get("slug") for r in archive if isinstance(r,dict)}
+    rows=[]
+    for entry in queue:
+        if not isinstance(entry,dict) or not entry.get("slug") or not entry.get("headline") or not entry.get("body"):
+            raise ValueError("Invalid queued article; cannot safely check duplicates")
+        if entry["slug"] in known:
+            continue
+        # Future approved releases also count: they may be published before this
+        # shadow draft is reviewed. Use scheduled date, not a crawl timestamp.
+        day=date.fromisoformat(entry["publish_on"])
+        if entry.get("expires") and date.fromisoformat(entry["expires"])<=today:
+            continue
+        rows.append({**entry,"date":day.isoformat(),"queued_custom":True})
+        known.add(entry["slug"])
+    return rows
+
+
 def duplicate_review(item, draft, archive, budget, today):
     """Reuse production semantic retrieval and its validated adjudicator.
     Shadow never mutates the canonical registry, including on UPDATE."""
@@ -879,6 +961,14 @@ def duplicate_review(item, draft, archive, budget, today):
             candidates.insert(0, {"slug": row["slug"], "headline": row.get("headline", ""),
                                   "article": row, "evidence": {"exact_official_item": True}})
             known.add(row["slug"])
+    # An official packet may contain unrelated items: force queued stories
+    # from the same packet into semantic adjudication, never infer duplication.
+    incoming_url=item.get("url","").split("#",1)[0]
+    for row in archive:
+        if isinstance(row,dict) and row.get("queued_custom") and row.get("slug") and incoming_url and str(row.get("source_url","")).split("#",1)[0]==incoming_url:
+            candidates=[x for x in candidates if x["slug"]!=row["slug"]]
+            candidates.insert(0,{"slug":row["slug"],"headline":row.get("headline",""),"article":row,
+                                 "evidence":{"shared_official_record":True,"queued_custom":True}})
     candidates = candidates[:4]
     # The production adjudicator's Anthropic-shaped interface is adapted to
     # the same budgeted OpenAI call as the shadow desk. No unmetered calls.
@@ -1025,6 +1115,10 @@ def main():
         archive = json.loads(archive_path.read_text())
         if not isinstance(archive, list) or not archive:
             raise ValueError("Published archive missing or empty; cannot safely check duplicates")
+        queue_path=archive_path.parent/"custom_articles.json"
+        queued=merge_queued_articles(archive,json.loads(queue_path.read_text()),today)
+        report["queued_custom_articles_checked"]=len(queued)
+        archive=archive+queued
         candidates = []
         for client, label in SOURCES.items():
             url = "https://" + client + ".legistar.com/Calendar.aspx"
@@ -1059,6 +1153,8 @@ def main():
                     items=destiny_items(get(session,meeting["url"],client,max_bytes=4_000_000),meeting)
                     candidates.extend(items)
                     row["items"]+=len(items)
+                    if not items:
+                        report["source_errors"].append({"url":meeting["url"],"error":"No actionable Fort Pierce agenda rows; review layout or meeting content"})
                 except Exception as exc:
                     report["source_errors"].append({"url":meeting["url"],"error":str(exc)[:180]})
         report["packet_scans"]=[]
@@ -1073,12 +1169,15 @@ def main():
                 packets = civicclerk_packets(raw, client, today) if client in CIVICCLERK_SOURCES else municipal_packets(raw, url, client, today)
                 row["meetings"] = len(packets)
                 for packet in packets:
-                    items = read_packet(session, packet, report["source_errors"],report["packet_scans"],deadline=time.monotonic()+80)
+                    items = read_packet(session, packet, report["source_errors"],report["packet_scans"],deadline=time.monotonic()+110)
                     row["items"] += len(items)
                     candidates.extend(items)
             except Exception as exc:
                 report["source_errors"].append({"url": url, "error": str(exc)[:180]})
         for client, (label, url) in NOTICE_SOURCES.items():
+            if client=="psl_news":
+                report.setdefault("disabled_sources",[]).append({"url":url,"reason":"HTTP 403 in previous Actions run; PSL Legistar remains active"})
+                continue
             row = {"jurisdiction": label, "url": url, "meetings": 0, "items": 0}
             report["sources"].append(row)
             try:
