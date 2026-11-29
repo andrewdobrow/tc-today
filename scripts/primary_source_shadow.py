@@ -20,15 +20,22 @@ CIVICCLERK_SOURCES = {
     "slc_clerk": ("St. Lucie County", "https://stluciecofl.api.civicclerk.com"),
     "irc_clerk": ("Indian River County", "https://indianrivercofl.api.civicclerk.com"),
 }
+DESTINY_SOURCES = {"fort_pierce": ("Fort Pierce", "https://public.destinyhosted.com/36787/agenda/")}
 NOTICE_SOURCES = {
+    "psl_news": ("Port St. Lucie", "https://www.cityofpsl.com/Residents/Connect/News"),
     "irc_notices": ("Indian River County", "https://www.indianriver.gov/public_notices.php"),
     # Public works endpoint returned HTTP 403 from the Actions runner; keep the
     # official commission records rather than repeatedly retrying a blocked endpoint.
 }
 ALL_SOURCES = {**SOURCES, **{key: value[0] for group in
-               (AGENDA_SOURCES, CIVICCLERK_SOURCES, NOTICE_SOURCES) for key, value in group.items()}}
+               (AGENDA_SOURCES, CIVICCLERK_SOURCES, DESTINY_SOURCES, NOTICE_SOURCES) for key, value in group.items()}}
 MAX_PACKET_BYTES = 32_000_000
 MAX_PACKET_PAGES = 90
+LARGE_PACKET_BYTES = 128_000_000
+LARGE_PACKET_PAGES = 500
+PACKET_DOWNLOAD_SECONDS = 45
+PACKET_SCAN_SECONDS = 35
+SLC_RESEARCH_TARGET = 4
 MAX_NOTICE_FETCHES = 6
 MAX_PACKET_DOWNLOADS = 3
 MAX_SHORTLIST = 30
@@ -55,7 +62,7 @@ def clean(value):
 
 def allowed(url, client):
     u = urlsplit(url)
-    configured = {**AGENDA_SOURCES, **CIVICCLERK_SOURCES, **NOTICE_SOURCES}
+    configured = {**AGENDA_SOURCES, **CIVICCLERK_SOURCES, **DESTINY_SOURCES, **NOTICE_SOURCES}
     host = urlsplit(configured[client][1]).hostname if client in configured else client + ".legistar.com"
     return u.scheme == "https" and u.hostname == host and not u.username and not u.password and u.port in (None, 443)
 
@@ -195,7 +202,118 @@ def civicclerk_packets(raw, client, today):
     return sorted(packets, key=lambda p: (abs((date.fromisoformat(p["meeting"]["date"])-today).days), p["url"]))[:MAX_PACKET_DOWNLOADS]
 
 
+def destiny_months(today):
+    first = today - timedelta(days=RECENT_DECISION_DAYS)
+    last = today + timedelta(days=UPCOMING_DAYS)
+    return sorted({(first.year,first.month),(today.year,today.month),(last.year,last.month)})
+
+
+def destiny_meetings(raw, base, today):
+    from bs4 import BeautifulSoup
+    soup = BeautifulSoup(raw,"html.parser")
+    results = {}
+    for h in soup.find_all(["h2","h3","h4","h5","h6"]):
+        match = re.match(r"^([A-Za-z]+ \d{1,2}, 20\d{2}):\s*(.+)",clean(h.get_text(" ",strip=True)))
+        if not match:
+            continue
+        try:
+            day = datetime.strptime(match.group(1),"%B %d, %Y").date()
+        except ValueError:
+            continue
+        label = match.group(2)
+        if not today-timedelta(days=RECENT_DECISION_DAYS)<=day<=today+timedelta(days=UPCOMING_DAYS):
+            continue
+        if re.search(r"cancel|special magistrate|negotiation|retirement board|arts and culture|keep fort pierce beautiful|youth council|executive session",label,re.I):
+            continue
+        if not re.search(r"commission|planning|housing|redevelopment|FPRA|utilities|FPUA",label,re.I):
+            continue
+        # Associate only links between this and the next meeting heading.
+        files = {}
+        for element in h.find_all_next(["h2","h3","h4","h5","h6","a"]):
+            if element.name.startswith("h"):
+                break
+            url = urljoin(base,element.get("href",""))
+            name = clean(element.get_text(" ",strip=True)).lower()
+            if not allowed(url,"fort_pierce") or not urlsplit(url).path.startswith("/36787/agenda/"):
+                continue
+            if "agenda" in name and "agenda.cfm" in urlsplit(url).path.lower():
+                files.setdefault("agenda",url)
+            if "minutes" in name and "minutes.cfm" in urlsplit(url).path.lower():
+                files.setdefault("minutes",url)
+        typ = "minutes" if day<today and "minutes" in files else "agenda"
+        if typ not in files:
+            continue
+        url=files[typ]
+        results[url]={"url":url,"date":day.isoformat(),"label":label,"document_type":typ}
+    return list(results.values())
+
+
+def destiny_items(raw, meeting):
+    """Find substantive agenda rows and retain only attachments in that same row.
+    Agenda prose alone is not evidence of approval."""
+    from bs4 import BeautifulSoup
+    soup=BeautifulSoup(raw,"html.parser")
+    rows={}
+    for tr in soup.select("tr"):
+        if tr.find("tr"):
+            continue
+        cells=[clean(td.get_text(" ",strip=True)) for td in tr.find_all("td",recursive=False)]
+        if not cells:
+            continue
+        title=max(cells,key=len)
+        if len(title)<30 or len(title)>1500 or not substantial_candidate(title) or ROUTINE.search(title):
+            continue
+        if not re.search(r"\b(?:approval|approve|ordinance|resolution|hearing|consider|award|request|proposed|amendment|discussion|motion|adopt|authoriz)\b",title,re.I):
+            continue
+        if re.search(r"comments from the public|postponed to|proclamations",title,re.I):
+            continue
+        attachments=[]
+        for a in tr.select("a[href]"):
+            url=urljoin(meeting["url"],a["href"])
+            path=urlsplit(url).path.lower()
+            if allowed(url,"fort_pierce") and (path.startswith("/fortpdocs/") or (path.startswith("/36787/agenda/") and re.search(r"item|detail|attachment",path))):
+                attachments.append({"url":url,"title":clean(a.get_text(" ",strip=True))})
+        key=title[:450]
+        rows.setdefault(key,{"client":"fort_pierce","jurisdiction":"Fort Pierce","file":meeting["url"]+"#"+str(len(rows)+1),
+             "title":key,"url":meeting["url"],"meeting":meeting,"agenda_row":title[:1500],
+             "kind":"destiny_item","document_type":meeting["document_type"],"attachments":attachments[:4],"score":len(TOPIC.findall(title))})
+    return list(rows.values())[:15]
+
+
+def psl_news_items(raw,base,today):
+    from bs4 import BeautifulSoup
+    soup=BeautifulSoup(raw,"html.parser")
+    rows={}
+    for a in soup.select("a[href]"):
+        url=urljoin(base,a["href"])
+        if not allowed(url,"psl_news") or not urlsplit(url).path.startswith("/News-Stories/"):
+            continue
+        for card in [a,*list(a.parents)[:3]]:
+            body=clean(card.get_text(" ",strip=True))
+            if len(body)>1800:
+                break
+            dates=re.findall(r"Published on\s+([A-Za-z]+ \d{1,2}, 20\d{2})",body,re.I)
+            if len(dates)!=1:
+                continue
+            try:
+                day=datetime.strptime(dates[0],"%B %d, %Y").date()
+            except ValueError:
+                continue
+            title=clean(body.split("Published on",1)[0])
+            if not 22<=len(title)<=450 or not substantial_candidate(title) or not today-timedelta(days=RECENT_DECISION_DAYS)<=day<=today:
+                break
+            if len({urljoin(base,x["href"]) for x in card.select("a[href]") if "/News-Stories/" in x["href"]})>1:
+                break
+            rows[url]={"client":"psl_news","jurisdiction":"Port St. Lucie","file":url,"title":title,"url":url,
+                      "meeting":{"url":base,"date":day.isoformat(),"label":"Official news release"},
+                      "agenda_row":body,"kind":"dated_notice","published_date":day.isoformat(),"score":len(TOPIC.findall(title))}
+            break
+    return list(rows.values())[:MAX_NOTICE_FETCHES]
+
+
 def notice_items(raw, base, client, today):
+    if client=="psl_news":
+        return psl_news_items(raw,base,today)
     """Only dated, item-specific notices, never index crawl dates."""
     from bs4 import BeautifulSoup
     soup = BeautifulSoup(raw, "html.parser")
@@ -413,24 +531,62 @@ def packet_support(item, pages):
 
 
 
-def read_packet(session, packet, notes):
-    from io import BytesIO
-    from pypdf import PdfReader
-    # Keep the 32 MB hard limit; try the separately published compact agenda or
-    # minutes if the full packet is oversized, without claiming its missing evidence.
+def packet_text_pages(session,url,client,large=False,deadline=None):
+    """Stream official PDFs to an ephemeral file; never archive the raw packet.
+    PyMuPDF reads from disk and extracts text without rasterizing images."""
+    from tempfile import TemporaryDirectory
+    import pymupdf
+    if not allowed(url,client):
+        raise ValueError("Unapproved source URL")
+    byte_cap=LARGE_PACKET_BYTES if large else MAX_PACKET_BYTES
+    page_cap=LARGE_PACKET_PAGES if large else MAX_PACKET_PAGES
+    end=min(deadline or float("inf"),time.monotonic()+PACKET_DOWNLOAD_SECONDS)
+    with TemporaryDirectory(prefix="tct-shadow-packet-") as tmp:
+        path=Path(tmp)/"packet.pdf"
+        count=0
+        with session.get(url,timeout=(8,15),stream=True,allow_redirects=False) as response:
+            if response.status_code!=200:
+                raise ValueError("Source HTTP "+str(response.status_code))
+            with path.open("wb") as f:
+                for chunk in response.iter_content(65536):
+                    if time.monotonic()>=end:
+                        raise ValueError("Packet download deadline exceeded")
+                    count+=len(chunk)
+                    if count>byte_cap:
+                        raise ValueError("Source exceeds download cap")
+                    f.write(chunk)
+        with path.open("rb") as f:
+            if f.read(4)!=b"%PDF":
+                raise ValueError("Official agenda did not return a PDF")
+        scan_end=min(deadline or float("inf"),time.monotonic()+PACKET_SCAN_SECONDS)
+        pages=[]
+        with pymupdf.open(str(path)) as doc:
+            total=len(doc)
+            for i in range(min(total,page_cap)):
+                if time.monotonic()>=scan_end:
+                    break
+                # Bound pathological extracted text per page; retain line boundaries.
+                pages.append(doc[i].get_text(sort=False)[:40000])
+        return pages,{"bytes":count,"pages_total":total,"pages_scanned":len(pages),"truncated":len(pages)<total}
+
+
+def read_packet(session, packet, notes, metrics=None, deadline=None):
     choices = [{"url":packet["url"], "document_type":packet.get("document_type", "agenda")}] + packet.get("alternate_documents", [])
     for choice in choices:
+        if deadline is not None and time.monotonic()>=deadline:
+            break
         try:
-            data = get(session, choice["url"], packet["client"], max_bytes=MAX_PACKET_BYTES)
-            if not data.startswith(b"%PDF"):
-                raise ValueError("Official agenda did not return a PDF")
-            reader = PdfReader(BytesIO(data))
-            pages = [(p.extract_text() or "") for p in reader.pages[:MAX_PACKET_PAGES]]
+            # Give the county's oversized packets a larger local-only scan budget.
+            # Other jurisdictions also benefit from disk-backed extraction.
+            pages, stats = packet_text_pages(session,choice["url"],packet["client"],large=True,deadline=deadline)
+            if metrics is not None:
+                metrics.append({"url":choice["url"],**stats})
             actual = {**packet, **choice, "file":choice["url"]}
             items = packet_items("", actual, pages=pages)
             if items:
                 for item in items:
                     item["packet_support"] = packet_support(item, pages)
+                    item["packet_scan"] = stats
                 return items
             notes.append({"url":choice["url"], "error":"No verified actionable items in front agenda"})
         except Exception as exc:
@@ -519,6 +675,22 @@ def record(session, item, notes, deadline=None):
     url, client = item["url"], item["client"]
     if item.get("kind") == "agenda_packet":
         return [{"id": "record", "url": url, "text": item["packet_excerpt"], "document_type": item.get("document_type", "agenda")}] + item.get("packet_support", [])
+    if item.get("kind") == "destiny_item":
+        docs=[{"id":"record","url":url,"text":item["agenda_row"],"document_type":item["document_type"]}]
+        for n,a in enumerate(item.get("attachments",[])[:4]):
+            if deadline is not None and time.monotonic()>=deadline:
+                break
+            try:
+                if urlsplit(a["url"]).path.lower().endswith(".pdf"):
+                    pages,_=packet_text_pages(session,a["url"],client,large=True,deadline=deadline)
+                    text=clean(" ".join(pages))[:10000]
+                else:
+                    text=clean(BeautifulSoup(get(session,a["url"],client),"html.parser").get_text(" ",strip=True))[:10000]
+                if len(text)>=150:
+                    docs.append({"id":f"attachment{n+1}","url":a["url"],"text":text,"title":a["title"]})
+            except Exception as exc:
+                notes.append({"url":a["url"],"error":str(exc)[:180]})
+        return docs
     if item.get("kind") == "dated_notice":
         raw = get(session, url, client, max_bytes=MAX_PACKET_BYTES)
         if raw.startswith(b"%PDF"):
@@ -776,6 +948,24 @@ def research_order(items, today):
     return result
 
 
+def county_research_order(items,today):
+    """Spend up to half the existing research slots on St. Lucie leads.
+    The remainder stays open to every county; editorial selection is unchanged."""
+    ordered=research_order(items,today)
+    slc={"St. Lucie County","Port St. Lucie","Fort Pierce"}
+    preferred=[x for x in ordered if x["jurisdiction"] in slc][:SLC_RESEARCH_TARGET]
+    rest=[x for x in ordered if x not in preferred]
+    # Keep other counties in the first research wave so a slow source can't
+    # consume the entire wall-clock allowance.
+    result=[]
+    while preferred or rest:
+        if preferred:
+            result.append(preferred.pop(0))
+        if rest:
+            result.append(rest.pop(0))
+    return result
+
+
 def selection_evidence(item, docs):
     # Separate and label evidence. Reserve space for actual actions and staff
     # attachments so a long boilerplate record cannot crowd out useful findings.
@@ -852,8 +1042,26 @@ def main():
                         report["source_errors"].append({"url": meeting["url"], "error": str(exc)[:180]})
             except Exception as exc:
                 report["source_errors"].append({"url": url, "error": str(exc)[:180]})
-        from io import BytesIO
-        from pypdf import PdfReader
+        for client,(label,base) in DESTINY_SOURCES.items():
+            row={"jurisdiction":label,"url":base,"meetings":0,"items":0}
+            report["sources"].append(row)
+            meetings={}
+            for year,month in destiny_months(today):
+                url=base+"default.cfm?"+urlencode({"month":month,"mt":"ALL","year":year})
+                try:
+                    for meeting in destiny_meetings(get(session,url,client,max_bytes=4_000_000),url,today):
+                        meetings[meeting["url"]]=meeting
+                except Exception as exc:
+                    report["source_errors"].append({"url":url,"error":str(exc)[:180]})
+            row["meetings"]=len(meetings)
+            for meeting in sorted(meetings.values(),key=lambda m:abs((date.fromisoformat(m["date"])-today).days))[:MAX_PACKET_DOWNLOADS]:
+                try:
+                    items=destiny_items(get(session,meeting["url"],client,max_bytes=4_000_000),meeting)
+                    candidates.extend(items)
+                    row["items"]+=len(items)
+                except Exception as exc:
+                    report["source_errors"].append({"url":meeting["url"],"error":str(exc)[:180]})
+        report["packet_scans"]=[]
         packet_sources = {**AGENDA_SOURCES, **CIVICCLERK_SOURCES}
         for client, (label, url) in packet_sources.items():
             if client in CIVICCLERK_SOURCES:
@@ -865,7 +1073,7 @@ def main():
                 packets = civicclerk_packets(raw, client, today) if client in CIVICCLERK_SOURCES else municipal_packets(raw, url, client, today)
                 row["meetings"] = len(packets)
                 for packet in packets:
-                    items = read_packet(session, packet, report["source_errors"])
+                    items = read_packet(session, packet, report["source_errors"],report["packet_scans"],deadline=time.monotonic()+80)
                     row["items"] += len(items)
                     candidates.extend(items)
             except Exception as exc:
@@ -925,7 +1133,7 @@ def main():
         deadline = time.monotonic() + MAX_RESEARCH_SECONDS
         researched = {}
         distinct, report["research_duplicates"] = dedup_research_candidates(shortlist)
-        ordered = research_order(distinct, today)
+        ordered = county_research_order(distinct, today)
         report["research_attempted"] = 0
         report["assignment_decisions"] = []
         for item in ordered:
@@ -943,7 +1151,7 @@ def main():
                     raise ValueError("Insufficient official record text")
                 # Agenda entries without substantive supporting text cannot establish
                 # an independent story. Minutes must contain an actual action.
-                if item.get("kind") == "agenda_packet" and len(docs) == 1:
+                if item.get("kind") in {"agenda_packet","destiny_item"} and len(docs) == 1:
                     if item.get("document_type") != "minutes" or not re.search(r"\b(?:motion|vote|approved|adopted|denied|passed)\b", docs[0]["text"], re.I):
                         raise ValueError("Agenda listing without item-specific supporting evidence")
                 evidence = {"today": str(today), "item": {k:v for k,v in item.items() if k != "packet_support"}, "documents":docs}
@@ -1038,6 +1246,7 @@ def main():
         lines.extend(["", "## Consolidated research candidates"] + ["- " + d["item"] + ": " + d["reason"] for d in report.get("research_duplicates", [])])
         lines.extend(["", "## Assignment decisions"] + ["- " + str(d.get("item", "")) + " [" + str(d.get("status", "")) + "]: " + str(d.get("reason", "")) for d in report.get("assignment_decisions", [])])
         lines.extend(["", "## Held assignments"] + ["- " + str(h.get("item", "")) + ": " + str(h.get("reason", "")) for h in report["holds"]])
+        lines.extend(["", "## Local PDF extraction"] + [f"- {p['url']}: {p['bytes']:,} bytes; {p['pages_scanned']}/{p['pages_total']} pages scanned; temporary PDF deleted" for p in report.get("packet_scans",[])])
         lines.extend(["", "## Source errors"] + ["- " + x["url"] + ": " + x["error"] for x in report["source_errors"]])
         (out / "review.md").write_text("\n".join(lines), encoding="utf-8")
         # Do not emit draft text or headlines into the public Actions log.
