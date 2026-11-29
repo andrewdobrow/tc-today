@@ -463,3 +463,48 @@ def test_fort_pierce_rss_freshness_and_allowed_host():
     raw=b'<rss><channel><item><title>Fort Pierce approves new road drainage funding</title><link>https://cityoffortpierce.com/CivicAlerts.aspx?AID=1</link><pubDate>Fri, 27 Nov 2026 12:00:00 -0500</pubDate><description>Official announcement</description></item><item><title>Fort Pierce housing project funding</title><link>https://example.org/news</link><pubDate>Fri, 27 Nov 2026 12:00:00 -0500</pubDate></item></channel></rss>'
     rows=notice_items(raw,NOTICE_SOURCES["fort_pierce_news"][1],"fort_pierce_news",date(2026,11,28))
     assert len(rows)==1 and rows[0]["published_date"]=="2026-11-27"
+
+
+def test_civic_structured_agenda_only_item_attachments_and_no_signed_urls():
+    import json
+    from scripts.primary_source_shadow import civicclerk_packets,civic_structured_items,civic_attachment_allowed
+    today=date(2026,11,28)
+    event={"id":111,"agendaId":22,"eventName":"County Commission","startDateTime":"2026-12-01T18:00:00Z","publishedFiles":[{"type":"Agenda Packet","fileId":12911}]}
+    packet=civicclerk_packets(json.dumps({"value":[event]}),"slc_clerk",today)[0]
+    good="https://stluciecofl.blob.core.windows.net/stream/staff.pdf?sig=secret"
+    raw={"id":22,"items":[{"id":1,"isSection":1,"agendaObjectItemName":"Housing section","childItems":[{"id":2,"isSection":0,"agendaObjectItemName":"Resolution approving affordable housing infrastructure grant","attachmentsList":[{"id":7,"fileName":"Staff report","pdfVersionFullPath":good},{"id":8,"fileName":"Bad","pdfVersionFullPath":"https://example.org/file.pdf"},{"id":9,"fileName":"Other tenant","pdfVersionFullPath":"https://othercity.blob.core.windows.net/stream/file.pdf"}]}]}]}
+    rows=civic_structured_items(json.dumps(raw),packet)
+    assert len(rows)==1 and rows[0]["civic_item_id"]=="2"
+    assert rows[0]["attachment_refs"]==[{"id":"7","title":"Staff report"}]
+    assert "sig=secret" not in json.dumps(rows)
+    assert not civic_attachment_allowed("https://stluciecofl.blob.core.windows.net.example.org/file.pdf","slc_clerk")
+    assert not civic_attachment_allowed("http://stluciecofl.blob.core.windows.net/file.pdf","slc_clerk")
+
+
+def test_civic_plain_text_fallback_avoids_binary_or_fake_pages(monkeypatch):
+    from scripts.primary_source_shadow import civic_plain_text
+    url="https://stluciecofl.api.civicclerk.com/v1/Meetings/GetMeetingFileStream(fileId=12911,plainText=false)"
+    packet={"client":"slc_clerk","url":url,"document_type":"agenda packet","meeting":{"date":"2026-12-01"}}
+    monkeypatch.setattr("scripts.primary_source_shadow.get",lambda *args,**kwargs:b"%PDF-1.7")
+    rows,stats=civic_plain_text(None,packet,[])
+    assert not rows and "binary" in stats["error"]
+    raw=("COUNTY COMMISSION MEETING AGENDA\n1. Resolution approving affordable housing infrastructure grant\n2. Adjournment\nSTAFF REPORT\nSubject: affordable housing infrastructure grant\n"+("The affordable housing infrastructure grant funds eligible homes and staff recommends approval. "*8)).encode()
+    monkeypatch.setattr("scripts.primary_source_shadow.get",lambda *args,**kwargs:raw)
+    rows,stats=civic_plain_text(None,packet,[])
+    assert len(rows)==1 and stats["method"]=="civicclerk_plain_text"
+    assert not stats["paginated"]
+    assert rows[0]["packet_support"]
+    assert all("page" not in d for d in rows[0]["packet_support"])
+
+
+def test_civic_structured_shortlist_avoids_packet_download(monkeypatch):
+    import json
+    from scripts.primary_source_shadow import read_packet
+    packet={"client":"slc_clerk","url":"https://stluciecofl.api.civicclerk.com/v1/Meetings/GetMeetingFileStream(fileId=12911,plainText=false)","agenda_id":"22","document_type":"agenda packet","meeting":{"date":"2026-12-01"}}
+    raw={"id":22,"items":[{"id":2,"agendaObjectItemName":"Resolution approving affordable housing infrastructure grant","attachmentsList":[{"id":7,"fileName":"Staff report","pdfVersionFullPath":"https://stluciecofl.blob.core.windows.net/stream/staff.pdf?sig=secret"}]}]}
+    monkeypatch.setattr("scripts.primary_source_shadow.get",lambda *args,**kwargs:json.dumps(raw).encode())
+    def no_pdf(*args,**kwargs): raise AssertionError("full packet must not be downloaded")
+    monkeypatch.setattr("scripts.primary_source_shadow.packet_text_pages",no_pdf)
+    metrics=[]
+    rows=read_packet(None,packet,[],civic_metrics=metrics)
+    assert len(rows)==1 and metrics[0]["items_with_attachments"]==1

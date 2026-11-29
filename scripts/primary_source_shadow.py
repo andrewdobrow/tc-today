@@ -161,6 +161,17 @@ def civicclerk_url(base, today):
     return base + "/v1/Events?" + urlencode(params)
 
 
+CIVIC_TEXT_CAP = 6_000_000
+CIVIC_ATTACHMENT_CAP = 16_000_000
+# Signed attachment links are ephemeral. Never put them in review artifacts,
+# evidence URLs, model prompts, logs or the published archive.
+_CIVIC_ATTACHMENT_LINKS = {}
+
+
+def civic_id(value):
+    return str(value) if re.fullmatch(r"[1-9][0-9]{0,15}",str(value)) else None
+
+
 def civicclerk_packets(raw, client, today):
     data = json.loads(raw)
     if not isinstance(data.get("value"), list):
@@ -195,6 +206,7 @@ def civicclerk_packets(raw, client, today):
         alternatives = [base + f"/v1/Meetings/GetMeetingFileStream(fileId={files[x]},plainText=false)"
                         for x in order if x in files and x != typ]
         packets.append({"client": client, "jurisdiction": label, "file": url, "title": name,
+                        "agenda_id": civic_id(event.get("agendaId")),"event_id": civic_id(event.get("id")),
                         "alternate_documents": [{"url": u, "document_type": x} for x, u in
                             zip((x for x in order if x in files and x != typ), alternatives)],
                         "url": url, "meeting": {"url": base + "/v1/Events", "date": day.isoformat(), "label": name},
@@ -631,7 +643,178 @@ def packet_text_pages(session,url,client,large=False,deadline=None,packet=None):
         return hybrid,{"bytes":count,"pages_total":total,"pages_scanned":len(hybrid),"truncated":len(hybrid)<total,"extraction":mode,"classic_pages":len(classic)}
 
 
-def read_packet(session, packet, notes, metrics=None, deadline=None):
+def civic_attachment_allowed(url,client):
+    """Only the configured tenant API or its public Azure blob documents.
+    Do not follow arbitrary links, redirects, credentials or nonstandard ports."""
+    if client not in CIVICCLERK_SOURCES:
+        return False
+    u=urlsplit(url)
+    if u.scheme!="https" or not u.hostname or u.username or u.password or u.port not in (None,443):
+        return False
+    tenant=urlsplit(CIVICCLERK_SOURCES[client][1]).hostname.split(".")[0]
+    if allowed(url,client):
+        return True
+    # The vendor uses signed Azure blob URLs. Constrain to a tenant-named
+    # storage account OR a tenant path segment on a public blob host.
+    if not re.fullmatch(r"[a-z0-9]{3,24}\.blob\.core\.windows\.net",u.hostname):
+        return False
+    from urllib.parse import unquote
+    segments=unquote(u.path).lower().split("/")
+    return u.hostname.split(".")[0]==tenant or tenant in segments
+
+
+def civic_structured_items(raw,packet):
+    data=json.loads(raw)
+    if not isinstance(data,dict) or civic_id(data.get("id"))!=packet.get("agenda_id") or not isinstance(data.get("items"),list):
+        raise ValueError("No verified structured CivicClerk agenda")
+    client=packet["client"]
+    base=CIVICCLERK_SOURCES[client][1]
+    agenda_url=base+"/v1/Meetings/"+packet["agenda_id"]
+    result=[]
+    visited=set()
+    def walk(nodes,depth=0):
+        if not isinstance(nodes,list) or depth>12:
+            return
+        for node in nodes[:300]:
+            if not isinstance(node,dict):
+                continue
+            iid=civic_id(node.get("id"))
+            if not iid or iid in visited:
+                continue
+            visited.add(iid)
+            title=clean(node.get("agendaObjectItemName"))
+            if not node.get("isSection") and 22<=len(title)<=1800 and substantial_candidate(title) and not ROUTINE.search(title):
+                refs=[]
+                for att in (node.get("attachmentsList") or [])[:30]:
+                    if not isinstance(att,dict) or att.get("isLink"):
+                        continue
+                    aid=civic_id(att.get("id"))
+                    link=att.get("pdfVersionFullPath")
+                    if not aid or not isinstance(link,str) or not civic_attachment_allowed(link,client):
+                        continue
+                    label=clean(att.get("fileName"))[:250]
+                    if not label:
+                        continue
+                    refs.append({"id":aid,"title":label})
+                    _CIVIC_ATTACHMENT_LINKS[(client,packet["agenda_id"],iid,aid)]=link
+                # Staff reports/resolutions first, not plans or photo exhibits.
+                refs.sort(key=lambda a: (bool(re.search(r"staff report|memorandum|agenda item|executive summary|resolution|ordinance|agreement|contract",a["title"],re.I)),not bool(re.search(r"map|photo|drawing|survey",a["title"],re.I))),reverse=True)
+                result.append({**packet,"url":agenda_url,"original_packet_url":packet["url"],"file":agenda_url+"#item-"+iid,
+                    "kind":"civic_item","document_type":"structured agenda; proposal, not vote evidence",
+                    "title":title[:450],"agenda_row":title[:1800],"civic_item_id":iid,
+                    "attachment_refs":refs[:8],"score":len(TOPIC.findall(title))})
+            walk(node.get("childItems"),depth+1)
+    walk(data["items"])
+    return sorted(result,key=lambda x:(bool(x["attachment_refs"]),x["score"]),reverse=True)[:15]
+
+
+def civic_plain_text(session,actual,notes,deadline=None):
+    """Best-effort vendor text extraction, bounded independently of PDF size.
+    Do not invent PDF page numbers when the service returns unpaginated text."""
+    url=actual["url"]
+    if actual["client"] not in CIVICCLERK_SOURCES or "plainText=false" not in url:
+        return [],None
+    if deadline is not None and time.monotonic()>=deadline:
+        return [],None
+    text_url=url.replace("plainText=false","plainText=true",1)
+    try:
+        raw=get(session,text_url,actual["client"],max_bytes=CIVIC_TEXT_CAP)
+        if raw.startswith(b"%PDF") or b"\x00" in raw[:1024]:
+            raise ValueError("Plain-text endpoint returned binary data")
+        txt=raw.decode("utf-8-sig")
+        if len(txt.strip())<200 or txt.lstrip().startswith(("<","{","[")):
+            raise ValueError("No usable plain text published")
+        paginated="\f" in txt
+        if paginated:
+            pages=txt.split("\f")[:LARGE_PACKET_PAGES]
+        else:
+            # Retain agenda boundaries, then divide explicitly titled supporting
+            # reports into sections. Never label these virtual sections PDF pages.
+            split=re.split(r"(?im)(?=^\s*(?:staff report|agenda memorandum|executive summary|business impact estimate)\s*:?\s*$)",txt)
+            pages=[v[:40000] for v in split if v.strip()][:LARGE_PACKET_PAGES]
+        items=packet_items("",actual,pages=pages)
+        for item in items:
+            docs=packet_support(item,pages)
+            for doc in docs:
+                doc["url"]=text_url
+                if not paginated:
+                    doc.pop("page",None)
+                    doc["document_type"]="supporting text section; confirm date and action status"
+            item["packet_support"]=docs
+            item["text_source_url"]=text_url
+        stats={"url":url,"method":"civicclerk_plain_text","bytes":len(raw),"items":len(items),
+               "supported_items":sum(bool(x["packet_support"]) for x in items),"paginated":paginated}
+        return items,stats
+    except Exception as exc:
+        # A vendor may return no text for a perfectly valid PDF. Fall back.
+        return [],{"url":url,"method":"civicclerk_plain_text","error":type(exc).__name__+": "+str(exc)[:120]}
+
+
+def civic_attachment_docs(session,item,notes,deadline=None):
+    """Retrieve only item-associated published attachments after shortlisting."""
+    from io import BytesIO
+    from pypdf import PdfReader
+    docs=[{"id":"record","url":item["url"],"text":item["agenda_row"],
+           "document_type":item["document_type"]}]
+    client=item["client"]
+    for n,ref in enumerate(item.get("attachment_refs",[])[:4]):
+        if deadline is not None and time.monotonic()>=deadline:
+            break
+        if sum(len(d["text"]) for d in docs)>=MAX_DOCUMENT_CHARS:
+            break
+        link=_CIVIC_ATTACHMENT_LINKS.get((client,item["agenda_id"],item["civic_item_id"],ref["id"]))
+        if not link or not civic_attachment_allowed(link,client):
+            continue
+        try:
+            end=min(deadline or float("inf"),time.monotonic()+25)
+            buf=bytearray()
+            with session.get(link,timeout=(8,15),stream=True,allow_redirects=False) as response:
+                if response.status_code!=200:
+                    raise ValueError("Attachment HTTP "+str(response.status_code))
+                for chunk in response.iter_content(65536):
+                    if time.monotonic()>=end:
+                        raise ValueError("Attachment time limit exceeded")
+                    buf.extend(chunk)
+                    if len(buf)>CIVIC_ATTACHMENT_CAP:
+                        raise ValueError("Attachment exceeds download cap")
+            if not buf.startswith(b"%PDF"):
+                raise ValueError("Attachment is not a PDF")
+            reader=PdfReader(BytesIO(buf))
+            pages=[]
+            for page in reader.pages[:30]:
+                if time.monotonic()>=end:
+                    break
+                pages.append((page.extract_text() or "")[:20000])
+            excerpt=clean(" ".join(pages))[:min(10000,MAX_DOCUMENT_CHARS-sum(len(d["text"]) for d in docs))]
+            if len(excerpt)<150:
+                raise ValueError("Insufficient attachment text")
+            docs.append({"id":f"attachment{n+1}","url":item["url"],"title":ref["title"],
+                         "attachment_id":ref["id"],"civic_item_id":item["civic_item_id"],
+                         "document_type":"published item attachment; not proof of vote","text":excerpt})
+        except Exception as exc:
+            # Never log a signed URL or raw exception that could contain it.
+            notes.append({"url":item["url"],"attachment_id":ref["id"],"error":"CivicClerk item attachment unavailable: "+type(exc).__name__})
+    return docs
+
+
+def read_packet(session, packet, notes, metrics=None, deadline=None, civic_metrics=None):
+    if packet["client"] in CIVICCLERK_SOURCES:
+        # For a recent meeting, preserve actual minutes/action evidence rather
+        # than replacing them with an agenda. Structured discovery is preferred
+        # for future agendas and when no published minutes exist.
+        if packet.get("agenda_id") and packet.get("document_type")!="minutes":
+            url=CIVICCLERK_SOURCES[packet["client"]][1]+"/v1/Meetings/"+packet["agenda_id"]
+            try:
+                items=civic_structured_items(get(session,url,packet["client"],max_bytes=4_000_000),packet)
+                available=sum(bool(x["attachment_refs"]) for x in items)
+                if civic_metrics is not None:
+                    civic_metrics.append({"url":url,"method":"structured_items","items":len(items),"items_with_attachments":available})
+                # Avoid replacing working full-packet extraction with bare titles.
+                if available:
+                    return items
+            except Exception as exc:
+                if civic_metrics is not None:
+                    civic_metrics.append({"url":url,"method":"structured_items","error":type(exc).__name__+": "+str(exc)[:120]})
     choices = [{"url":packet["url"], "document_type":packet.get("document_type", "agenda")}] + packet.get("alternate_documents", [])
     for choice in choices:
         if deadline is not None and time.monotonic()>=deadline:
@@ -640,6 +823,12 @@ def read_packet(session, packet, notes, metrics=None, deadline=None):
             # Give the county's oversized packets a larger local-only scan budget.
             # Other jurisdictions also benefit from disk-backed extraction.
             actual = {**packet, **choice, "file":choice["url"]}
+            if packet["client"] in CIVICCLERK_SOURCES:
+                text_items,text_stats=civic_plain_text(session,actual,notes,deadline)
+                if civic_metrics is not None and text_stats:
+                    civic_metrics.append(text_stats)
+                if text_items and (any(x.get("packet_support") for x in text_items) or actual["document_type"]=="minutes"):
+                    return text_items
             pages, stats = packet_text_pages(session,choice["url"],packet["client"],large=True,deadline=deadline,packet=actual)
             if metrics is not None:
                 metrics.append({"url":choice["url"],**stats})
@@ -735,8 +924,10 @@ def record(session, item, notes, deadline=None):
     from io import BytesIO
     from pypdf import PdfReader
     url, client = item["url"], item["client"]
+    if item.get("kind") == "civic_item":
+        return civic_attachment_docs(session,item,notes,deadline)
     if item.get("kind") == "agenda_packet":
-        return [{"id": "record", "url": url, "text": item["packet_excerpt"], "document_type": item.get("document_type", "agenda")}] + item.get("packet_support", [])
+        return [{"id": "record", "url": item.get("text_source_url",url), "text": item["packet_excerpt"], "document_type": item.get("document_type", "agenda")}] + item.get("packet_support", [])
     if item.get("kind") == "destiny_item":
         docs=[{"id":"record","url":url,"text":item["agenda_row"],"document_type":item["document_type"]}]
         for n,a in enumerate(item.get("attachments",[])[:4]):
@@ -963,9 +1154,10 @@ def duplicate_review(item, draft, archive, budget, today):
             known.add(row["slug"])
     # An official packet may contain unrelated items: force queued stories
     # from the same packet into semantic adjudication, never infer duplication.
-    incoming_url=item.get("url","").split("#",1)[0]
+    incoming_urls={str(item.get("url","")).split("#",1)[0],str(item.get("original_packet_url","")).split("#",1)[0]}
+    incoming_urls.discard("")
     for row in archive:
-        if isinstance(row,dict) and row.get("queued_custom") and row.get("slug") and incoming_url and str(row.get("source_url","")).split("#",1)[0]==incoming_url:
+        if isinstance(row,dict) and row.get("queued_custom") and row.get("slug") and str(row.get("source_url","")).split("#",1)[0] in incoming_urls:
             candidates=[x for x in candidates if x["slug"]!=row["slug"]]
             candidates.insert(0,{"slug":row["slug"],"headline":row.get("headline",""),"article":row,
                                  "evidence":{"shared_official_record":True,"queued_custom":True}})
@@ -1158,6 +1350,7 @@ def main():
                 except Exception as exc:
                     report["source_errors"].append({"url":meeting["url"],"error":str(exc)[:180]})
         report["packet_scans"]=[]
+        report["civicclerk_retrieval"]=[]
         packet_sources = {**AGENDA_SOURCES, **CIVICCLERK_SOURCES}
         for client, (label, url) in packet_sources.items():
             if client in CIVICCLERK_SOURCES:
@@ -1169,7 +1362,7 @@ def main():
                 packets = civicclerk_packets(raw, client, today) if client in CIVICCLERK_SOURCES else municipal_packets(raw, url, client, today)
                 row["meetings"] = len(packets)
                 for packet in packets:
-                    items = read_packet(session, packet, report["source_errors"],report["packet_scans"],deadline=time.monotonic()+110)
+                    items = read_packet(session, packet, report["source_errors"],report["packet_scans"],deadline=time.monotonic()+110,civic_metrics=report["civicclerk_retrieval"])
                     row["items"] += len(items)
                     candidates.extend(items)
             except Exception as exc:
@@ -1250,7 +1443,7 @@ def main():
                     raise ValueError("Insufficient official record text")
                 # Agenda entries without substantive supporting text cannot establish
                 # an independent story. Minutes must contain an actual action.
-                if item.get("kind") in {"agenda_packet","destiny_item"} and len(docs) == 1:
+                if item.get("kind") in {"agenda_packet","destiny_item","civic_item"} and len(docs) == 1:
                     if item.get("document_type") != "minutes" or not re.search(r"\b(?:motion|vote|approved|adopted|denied|passed)\b", docs[0]["text"], re.I):
                         raise ValueError("Agenda listing without item-specific supporting evidence")
                 evidence = {"today": str(today), "item": {k:v for k,v in item.items() if k != "packet_support"}, "documents":docs}
