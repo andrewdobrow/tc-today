@@ -202,7 +202,12 @@ def notice_items(raw, base, client, today):
             body = clean(card.get_text(" ", strip=True))
             if len(body) > 1600:
                 break
-            dates = set(re.findall(r"\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+\d{1,2},\s+20\d{2}\b", body, re.I))
+            # A hearing date inside the description is not the release date.
+            # Require the card's date before the title, or an explicitly labeled publication date.
+            date_pattern = r"\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+\d{1,2},\s+20\d{2}\b"
+            prefix = body.split(title, 1)[0]
+            dates = set(re.findall(date_pattern, prefix, re.I))
+            dates.update(re.findall(r"(?:published|posted|released)(?:\s+on)?\s*:?\s*(" + date_pattern + ")", body, re.I))
             if not dates:
                 continue
             if len(dates) != 1:

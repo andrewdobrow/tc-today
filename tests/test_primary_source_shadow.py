@@ -186,7 +186,7 @@ def test_notice_date_is_item_specific_and_bounded():
     <article>Nov 21, 2026 <a href="/notice/2">Public hearing on housing development</a></article>
     <article>Nov 29, 2026 <a href="/notice/3">Public hearing on sewer rates</a></article>
     <article>Nov 28, 2026 <a href="https://example.org/4">Public hearing on road expansion</a></article>
-    <article><a href="/notice/5">Proposed road expansion and utility funding</a></article>"""
+    <article><a href="/notice/5">Proposed road expansion and utility funding</a> Hearing date Nov 28, 2026</article>"""
     rows = notice_items(html, base, "irc_notices", date(2026,11,28))
     assert len(rows) == 1 and rows[0]["url"].endswith("/notice/1")
     assert freshness(rows[0], date(2026,11,28))["kind"] == "recent_notice"
