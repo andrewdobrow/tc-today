@@ -44,7 +44,7 @@ MAX_DOCUMENT_CHARS = 32000
 RECENT_DECISION_DAYS = 5
 UPCOMING_DAYS = 14
 INPUT_RATE, OUTPUT_RATE = 2 / 1_000_000, 10 / 1_000_000
-TOPIC = re.compile(r"contract|award|budget|funding|million|rezon|development|housing|intersection|drainage|utility|utilities|infrastructure|road|tax|fee|ordinance|acquisition|population|land use|school|flood|capital|construction|sewer|water|traffic|permit|grant|resolution", re.I)
+TOPIC = re.compile(r"contract|award|budget|funding|million|rezon|development|housing|intersection|drainage|stormwater|ditch|erosion|transportation|utility|utilities|infrastructure|road|tax|fee|ordinance|acquisition|population|land use|school|flood|capital|construction|sewer|water|traffic|permit|grant|resolution", re.I)
 ROUTINE = re.compile(r"approval of (?:the )?(?:minutes|agenda)|proclamation|award presentation|swearing.in|roll call|adjourn|warrant list|noted items", re.I)
 
 def clean(value):
@@ -623,7 +623,7 @@ def research_order(items, today):
         pools.setdefault(item["jurisdiction"], []).append(item)
     def priority(item):
         title = item["title"]
-        impact = 5 if re.search(r"affordable housing|intersection improvements|rate increase|flood|public comment|transportation plan|drainage|public safety", title, re.I) else 0
+        impact = 5 if re.search(r"affordable housing|intersection improvements|rate increase|flood|public comment|transportation plan|drainage|stormwater|erosion repair|public safety", title, re.I) else 0
         routine = 5 if re.search(r"mowing|cleaning supplies|striping machine|attorney.client session|utility easement|lot size", title, re.I) else 0
         return (impact - routine + min(item["score"], 6), -abs((date.fromisoformat(item["meeting"]["date"])-today).days))
     for pool in pools.values():
