@@ -12,13 +12,14 @@
 
 | Rank | Current | Recommended | Score | Why |
 | ---: | --- | --- | ---: | --- |
-| 1 | Indian River transportation proposal would advance Aviation Boulevard, CR 512 construction schedules | Indian River transportation proposal would advance Aviation Boulevard, CR 512 construction schedules | 47 | importance 0; freshness 83.15; urgency 5/10 |
-| 2 | Applications open for free temporary RV housing for Martin County flood survivors | Applications open for free temporary RV housing for Martin County flood survivors | 34 | importance 0; freshness 43.09; urgency 2/10 |
-| 3 | Deputies seek help identifying suspects in Lakewood Park overnight vehicle burglaries | Deputies seek help identifying suspects in Lakewood Park overnight vehicle burglaries | 32 | importance 0; freshness 33.32; urgency 2/10 |
+| 1 | Applications open for free temporary RV housing for Martin County flood survivors | Indian River transportation proposal would advance Aviation Boulevard, CR 512 construction schedules | 46 | importance 0; freshness 78.17; urgency 5/10 |
+| 2 | Indian River transportation proposal would advance Aviation Boulevard, CR 512 construction schedules | Applications open for free temporary RV housing for Martin County flood survivors | 46 | importance 0; freshness 38.11; urgency 8/10 |
+| 3 | Deputies seek help identifying suspects in Lakewood Park overnight vehicle burglaries | Deputies seek help identifying suspects in Lakewood Park overnight vehicle burglaries | 30 | importance 0; freshness 28.35; urgency 2/10 |
 
 ## Recommended moves
 
-No top-deck moves recommended.
+- **Indian River transportation proposal would advance Aviation Boulevard, CR 512 construction schedules**: 2 → 1 — importance 0; freshness 78.17; urgency 5/10
+- **Applications open for free temporary RV housing for Martin County flood survivors**: 1 → 2 — importance 0; freshness 38.11; urgency 8/10
 
 ## Guardrails
 
