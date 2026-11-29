@@ -376,7 +376,8 @@ def packet_support(item, pages):
     for i, raw in enumerate(pages):
         number = i + 1
         lines = raw.splitlines()
-        if any(AGENDA_MARKER.match(line) or AGENDA_SECTION.match(line) for line in lines[:25]):
+        if any(AGENDA_MARKER.match(line) or (AGENDA_SECTION.match(line) and not SUPPORT_START.match(line))
+               for line in lines[:25]):
             continue
         # Front agenda pages often have a page heading but no word "agenda".
         if i < MAX_AGENDA_PAGES and sum(bool(ITEM_MARKER.match(line)) for line in lines) >= 3:
