@@ -362,3 +362,68 @@ def test_pdf_map_visual_is_real_and_item_specific(tmp_path):
     assert len(rows)==1 and rows[0][1]==0
     render_pdf_preview(raw,0,tmp_path/"preview.png")
     assert (tmp_path/"preview.png").read_bytes().startswith(b"\x89PNG")
+
+
+def test_temp_pdf_cleanup_and_late_packet_pages(monkeypatch,tmp_path):
+    import pymupdf
+    import tempfile
+    from pathlib import Path
+    from scripts.primary_source_shadow import packet_text_pages
+    doc=pymupdf.open()
+    for n in range(104):
+        page=doc.new_page()
+        page.insert_text((40,40),"Late project evidence" if n==103 else "Official record")
+    raw=doc.tobytes()
+    doc.close()
+    class Response:
+        status_code=200
+        def __enter__(self): return self
+        def __exit__(self,*args): pass
+        def iter_content(self,size):
+            yield raw
+    session=SimpleNamespace(get=lambda *args,**kwargs:Response())
+    original=tempfile.TemporaryDirectory
+    locations=[]
+    def temporary(*args,**kwargs):
+        obj=original(dir=tmp_path,*args,**kwargs)
+        locations.append(Path(obj.name))
+        return obj
+    monkeypatch.setattr(tempfile,"TemporaryDirectory",temporary)
+    url="https://stluciecofl.api.civicclerk.com/v1/Meetings/GetMeetingFileStream(fileId=12911,plainText=false)"
+    pages,stats=packet_text_pages(session,url,"slc_clerk",large=True)
+    assert stats["pages_scanned"]==104
+    assert "Late project evidence" in pages[-1]
+    assert all(not p.exists() for p in locations)
+    monkeypatch.setattr("scripts.primary_source_shadow.LARGE_PACKET_BYTES",10)
+    with pytest.raises(ValueError,match="download cap"):
+        packet_text_pages(session,url,"slc_clerk",large=True)
+    assert all(not p.exists() for p in locations)
+
+
+def test_fort_pierce_month_and_agenda_discovery():
+    from scripts.primary_source_shadow import destiny_months,destiny_meetings,destiny_items
+    assert destiny_months(date(2026,11,28))==[(2026,11),(2026,12)]
+    html='<h3>December 7, 2026: City Commission Regular Meeting</h3><a href="agenda.cfm?seq=11">Agenda</a><h3>December 8, 2026: Planning Board - CANCELED</h3><a href="agenda.cfm?seq=12">Agenda</a>'
+    base="https://public.destinyhosted.com/36787/agenda/default.cfm"
+    rows=destiny_meetings(html,base,date(2026,11,28))
+    assert len(rows)==1 and rows[0]["url"].endswith("seq=11")
+    body='<table><tr><td>A.</td><td>Consider approval of major housing development with 488 units <a href="/fortpdocs/2026/site.pdf">Staff report</a></td></tr><tr><td>Approval of minutes</td></tr></table>'
+    items=destiny_items(body,rows[0])
+    assert len(items)==1 and items[0]["attachments"][0]["url"].endswith("site.pdf")
+
+
+def test_psl_news_requires_explicit_release_date():
+    from scripts.primary_source_shadow import notice_items,NOTICE_SOURCES
+    base=NOTICE_SOURCES["psl_news"][1]
+    raw='<article><a href="/News-Stories/2026/road">County reopens portion of Glades Cut Off Road</a><span>Published on November 25, 2026</span></article><article><a href="/News-Stories/2026/old">Old road project funding</a><span>Published on November 2, 2026</span></article>'
+    items=notice_items(raw,base,"psl_news",date(2026,11,28))
+    assert len(items)==1 and items[0]["published_date"]=="2026-11-25"
+
+
+def test_st_lucie_research_priority_is_not_publication_quota():
+    from scripts.primary_source_shadow import county_research_order
+    items=[{"index":i,"jurisdiction":j,"title":"Road funding project","score":4,"meeting":{"date":"2026-11-28"}} for i,j in enumerate(["Martin County","Indian River County","Sebastian","St. Lucie County","Port St. Lucie","Fort Pierce","St. Lucie County","Stuart","Vero Beach"])]
+    result=county_research_order(items,date(2026,11,28))
+    assert len(result)==len(items)
+    assert sum(x["jurisdiction"] in {"St. Lucie County","Port St. Lucie","Fort Pierce"} for x in result[:8])==4
+    assert result[1]["jurisdiction"] not in {"St. Lucie County","Port St. Lucie","Fort Pierce"}
