@@ -4,22 +4,22 @@
 
 ## Hero
 
-- Current: **Sebastian to consider 404-acre Liberty Park annexation Dec. 2**
-- Recommended: **Sebastian to consider 404-acre Liberty Park annexation Dec. 2**
+- Current: **Martin County approves Indiantown fairgrounds plan as Stuart prepares for final fair**
+- Recommended: **Martin County approves Indiantown fairgrounds plan as Stuart prepares for final fair**
 - Recommendation: KEEP (not enforced)
 
 ## Top Stories deck
 
 | Rank | Current | Recommended | Score | Why |
 | ---: | --- | --- | ---: | --- |
-| 1 | Applications open for free temporary RV housing for Martin County flood survivors | Indian River transportation proposal would advance Aviation Boulevard, CR 512 construction schedules | 46 | importance 0; freshness 78.17; urgency 5/10 |
-| 2 | Indian River transportation proposal would advance Aviation Boulevard, CR 512 construction schedules | Applications open for free temporary RV housing for Martin County flood survivors | 46 | importance 0; freshness 38.11; urgency 8/10 |
-| 3 | Deputies seek help identifying suspects in Lakewood Park overnight vehicle burglaries | Deputies seek help identifying suspects in Lakewood Park overnight vehicle burglaries | 30 | importance 0; freshness 28.35; urgency 2/10 |
+| 1 | Sebastian to consider 404-acre Liberty Park annexation Dec. 2 | Sebastian to consider 404-acre Liberty Park annexation Dec. 2 | 45 | importance 0; freshness 73.17; urgency 5/10 |
+| 2 | Indian River transportation proposal would advance Aviation Boulevard, CR 512 construction schedules | Indian River transportation proposal would advance Aviation Boulevard, CR 512 construction schedules | 45 | importance 0; freshness 73.17; urgency 5/10 |
+| 3 | Applications open for free temporary RV housing for Martin County flood survivors | Applications open for free temporary RV housing for Martin County flood survivors | 32 | importance 0; freshness 33.11; urgency 2/10 |
+| 4 | Deputies seek help identifying suspects in Lakewood Park overnight vehicle burglaries | Deputies seek help identifying suspects in Lakewood Park overnight vehicle burglaries | 29 | importance 0; freshness 23.34; urgency 2/10 |
 
 ## Recommended moves
 
-- **Indian River transportation proposal would advance Aviation Boulevard, CR 512 construction schedules**: 2 → 1 — importance 0; freshness 78.17; urgency 5/10
-- **Applications open for free temporary RV housing for Martin County flood survivors**: 1 → 2 — importance 0; freshness 38.11; urgency 8/10
+No top-deck moves recommended.
 
 ## Guardrails
 

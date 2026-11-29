@@ -7,7 +7,7 @@
     "resolver_version": "3.0",
     "relationship_engine_version": "1.5"
   },
-  "generated_at": "2026-11-29T16:49:22Z",
+  "generated_at": "2026-11-29T19:49:27Z",
   "mode": "enforce",
   "publication_behavior_changed": false,
   "activation": {
@@ -23,8 +23,8 @@
     "enforceable_recommendation_count": 0,
     "applied_action_count": 0,
     "circuit_breaker_tripped": false,
-    "placements_before": 4,
-    "placements_after": 4,
+    "placements_before": 3,
+    "placements_after": 3,
     "publication_behavior_changed": false,
     "current_regression_gate_passed": true,
     "recommendations": [],
@@ -49,27 +49,36 @@
   },
   "registry_path": "data/editorial_story_registry.json",
   "audit": {
-    "candidates_processed": 174,
+    "candidates_processed": 171,
     "routes": {
-      "generate_new": 28,
-      "skip": 146
+      "generate_new": 32,
+      "skip": 139
     },
     "eligibility": {
-      "listing": 1,
-      "low_value": 137,
-      "publishable": 36
+      "listing": 2,
+      "low_value": 131,
+      "publishable": 38
     },
     "source_classes": {
-      "aggregator": 138,
-      "local_news": 29,
-      "regional_news": 6,
+      "aggregator": 133,
+      "local_news": 30,
+      "regional_news": 7,
       "unknown": 1
     },
-    "rejected_count": 1,
+    "rejected_count": 2,
     "rejected_examples": [
       {
         "headline": "3290 SW Island Way, Palm City, FL 34990 - Realtor.com",
         "source_url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxPbU85MTdyTkh6Mlc1YWQwN2U3czVWcU9PWlRYQnRrT1FPS2ItS2ZOcWRESE1XYmwtbFBmNEs5eVZud2tkVWRpeE5WNEF3OGZKbUp0Ym9xbXBnRzR0c3VOZHBBQ0F4Z19MN1NpY2N3Q1lWNnN5SHlsS1ZZOXdWR3d5b05leGljNVhLWXhwcVVtclBEdHpL?oc=5",
+        "status": "listing",
+        "reasons": [
+          "Headline matches listing pattern 'realtor.com'"
+        ],
+        "source_class": "aggregator"
+      },
+      {
+        "headline": "2137 SW Glenrock Ter Unit 1, Port Saint Lucie, FL 34952 - Realtor.com",
+        "source_url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxPX3dLbm9ER3ZoTkVPQVlkTUNKWGFtbk85N0RMY2dGMG54ZTFwU0JfZHlTQVotZ0FXcVJ2aU96VVY0SEJ4bWp5OWVOVDd0LVdaWnM4X0V2aXg5eDVPZ05mLUplV3pNTWtiblp3djBGa185Q2NDVTNIdDVPMUVWMkZ4MDRQWjVfRWhzMDZjNHFrS0J2NlFsbldSMWRsMDVSeVREOC13X01LZ3hhUQ?oc=5",
         "status": "listing",
         "reasons": [
           "Headline matches listing pattern 'realtor.com'"
@@ -80,10 +89,34 @@
   },
   "relationships": {
     "counts": {
-      "new_story": 23,
-      "same_event": 151
+      "new_story": 28,
+      "same_event": 143
     },
     "examples": [
+      {
+        "story_id": "story_030521",
+        "title": "Man critically injured after being struck by car in West Palm Beach: Police",
+        "event_key": "unknown-event-e602e9df4b",
+        "relationship": "new_story",
+        "confidence": 0.0,
+        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "decision_trace": [
+          "Sparse event-key resolver guard: true",
+          "Resolver same-event merge bypassed: true"
+        ]
+      },
+      {
+        "story_id": "story_030522",
+        "title": "School Board Approves 2027-28 Calendar: First Day Set for Aug. 10 - Sebastian Daily",
+        "event_key": "unknown-event-f51e726da7",
+        "relationship": "new_story",
+        "confidence": 0.0,
+        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "decision_trace": [
+          "Sparse event-key resolver guard: true",
+          "Resolver same-event merge bypassed: true"
+        ]
+      },
       {
         "story_id": "story_030485",
         "title": "Firefighters contain blaze at storage facility on Military Trail",
@@ -330,37 +363,35 @@
           "No novel follow-up milestone: true",
           "Confidence: 1.00"
         ]
-      },
-      {
-        "story_id": "story_030256",
-        "title": "Conference Examines Student Transportation for Disabilities - Wisevoter",
-        "event_key": "unknown-event-25a3d30a64",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_030162",
-        "title": "Fatal New York Crash Draws Attention to School Bus Safety Design - School Transportation News",
-        "event_key": "traffic-crash-08b54ccef9-08b54ccef9",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
       }
     ],
     "decision_trace_examples": [
+      {
+        "story_id": "story_030521",
+        "title": "Man critically injured after being struck by car in West Palm Beach: Police",
+        "event_key": "unknown-event-e602e9df4b",
+        "relationship": "new_story",
+        "confidence": 0.0,
+        "matched_existing": false,
+        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "decision_trace": [
+          "Sparse event-key resolver guard: true",
+          "Resolver same-event merge bypassed: true"
+        ]
+      },
+      {
+        "story_id": "story_030522",
+        "title": "School Board Approves 2027-28 Calendar: First Day Set for Aug. 10 - Sebastian Daily",
+        "event_key": "unknown-event-f51e726da7",
+        "relationship": "new_story",
+        "confidence": 0.0,
+        "matched_existing": false,
+        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "decision_trace": [
+          "Sparse event-key resolver guard: true",
+          "Resolver same-event merge bypassed: true"
+        ]
+      },
       {
         "story_id": "story_030485",
         "title": "Firefighters contain blaze at storage facility on Military Trail",
@@ -630,58 +661,104 @@
           "No novel follow-up milestone: true",
           "Confidence: 1.00"
         ]
-      },
-      {
-        "story_id": "story_030162",
-        "title": "Fatal New York Crash Draws Attention to School Bus Safety Design - School Transportation News",
-        "event_key": "traffic-crash-08b54ccef9-08b54ccef9",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "matched_existing": true,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_030128",
-        "title": "Black Friday shoppers line up before dawn in West Palm Beach for exclusive Record Store Day releases",
-        "event_key": "unknown-event-5ff24ccdaa",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "matched_existing": true,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
       }
     ]
   },
   "follow_up_detection": {
     "mode": "observe_only",
     "publication_behavior_changed": false,
-    "candidate_count": 0,
+    "candidate_count": 2,
     "high_confidence_candidate_count": 0,
     "unanchored_candidate_suppressed_count": 0,
-    "current_relationships": {},
-    "milestones": {},
-    "reason_codes": {},
-    "examples": [],
+    "current_relationships": {
+      "new_story": 2
+    },
+    "milestones": {
+      "approval": 2
+    },
+    "reason_codes": {
+      "entity_match": 2,
+      "event_type_match": 1,
+      "identity_anchor_qualified": 2,
+      "location_match": 2,
+      "novel_milestone": 2
+    },
+    "examples": [
+      {
+        "headline": "School Board Approves 2027-28 Calendar: First Day Set for Aug. 10 - Sebastian Daily",
+        "event_key": "unknown-event-f51e726da7",
+        "current_story_id": "story_030522",
+        "current_relationship": "new_story",
+        "candidate_story_id": "story_027773",
+        "candidate_confidence": 0.627273,
+        "candidate_milestones": [
+          "approval"
+        ],
+        "candidate_reason_codes": [
+          "novel_milestone",
+          "location_match",
+          "entity_match",
+          "identity_anchor_qualified"
+        ],
+        "candidate_trace": [
+          "Follow-up candidate mode: observe_only",
+          "Candidate story: story_027773",
+          "Novel milestones: approval",
+          "Exact event-key anchor: False",
+          "Facts overlap: 0.00",
+          "Title overlap: 0.27",
+          "Location match: True",
+          "Agency match: False",
+          "Event type match: False",
+          "Entity match: True",
+          "Agency conflict: False",
+          "Event type conflict: False",
+          "Candidate confidence: 0.63"
+        ]
+      },
+      {
+        "headline": "Martin County approves new fairgrounds as longtime Stuart location prepares for farewell - WPEC",
+        "event_key": "fire-stuart-e4af3437d9",
+        "current_story_id": "story_030523",
+        "current_relationship": "new_story",
+        "candidate_story_id": "story_026946",
+        "candidate_confidence": 0.71,
+        "candidate_milestones": [
+          "approval"
+        ],
+        "candidate_reason_codes": [
+          "novel_milestone",
+          "location_match",
+          "event_type_match",
+          "entity_match",
+          "identity_anchor_qualified"
+        ],
+        "candidate_trace": [
+          "Follow-up candidate mode: observe_only",
+          "Candidate story: story_026946",
+          "Novel milestones: approval",
+          "Exact event-key anchor: False",
+          "Facts overlap: 0.00",
+          "Title overlap: 0.30",
+          "Location match: True",
+          "Agency match: False",
+          "Event type match: True",
+          "Entity match: True",
+          "Agency conflict: False",
+          "Event type conflict: False",
+          "Candidate confidence: 0.71"
+        ]
+      }
+    ],
     "retrospective_candidate_count": 12,
     "retrospective_high_confidence_candidate_count": 6,
     "retrospective_activation_eligible_candidate_count": 5,
     "retrospective": {
       "mode": "retrospective_observe_only",
       "publication_behavior_changed": false,
-      "stories_with_timelines": 331,
-      "timeline_entries_examined": 955,
-      "transitions_examined": 585,
+      "stories_with_timelines": 328,
+      "timeline_entries_examined": 949,
+      "transitions_examined": 582,
       "candidate_scope": "distinct_article_transitions",
       "candidate_count": 12,
       "high_confidence_candidate_count": 6,
@@ -1861,27 +1938,27 @@
   },
   "local_relevance": {
     "scopes": {
-      "florida": 650,
-      "treasure_coast_local": 411,
-      "treasure_coast_region": 131,
+      "florida": 649,
+      "treasure_coast_local": 407,
+      "treasure_coast_region": 128,
       "unknown": 1505
     },
-    "average_score": 55.05
+    "average_score": 54.93
   },
   "editorial_proximity": {
     "scopes": {
-      "florida": 650,
-      "treasure_coast_local": 411,
-      "treasure_coast_region": 131,
+      "florida": 649,
+      "treasure_coast_local": 407,
+      "treasure_coast_region": 128,
       "unknown": 1505
     },
-    "average_priority": 2.09
+    "average_priority": 2.08
   },
   "story_lifecycle": {
     "counts": {
-      "active": 1630,
-      "developing": 56,
-      "ongoing": 1011
+      "active": 1620,
+      "developing": 59,
+      "ongoing": 1010
     }
   },
   "registry_health": {
@@ -1920,15 +1997,15 @@
     "remaining_unified_incident_groups": 0,
     "generated_at": "2026-11-29T16:41:25Z",
     "quarantined_story_records_retained": 5265,
-    "active_story_count": 2697
+    "active_story_count": 2689
   },
   "stories": {
-    "total": 2697,
+    "total": 2689,
     "importance_levels": {
       "breaking": 4,
       "high": 32,
       "normal": 263,
-      "low": 2398,
+      "low": 2390,
       "archived": 0
     },
     "average_importance": 5.42,
@@ -1946,7 +2023,7 @@
           "freshness_multiplier": 0.85,
           "source_multiplier": 1.0,
           "source_trust": 50,
-          "age_hours": 44.94
+          "age_hours": 47.94
         },
         "level": "high",
         "importance_reasons": [
@@ -1989,7 +2066,7 @@
           "state": "active",
           "reason": "Single-event story is current",
           "last_updated": "2026-11-27T19:46:02.890898+00:00",
-          "hours_since_update": 44.94,
+          "hours_since_update": 47.94,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -2007,7 +2084,7 @@
           "freshness_multiplier": 0.85,
           "source_multiplier": 1.126,
           "source_trust": 92,
-          "age_hours": 44.94
+          "age_hours": 47.94
         },
         "level": "high",
         "importance_reasons": [
@@ -2045,7 +2122,7 @@
           "state": "active",
           "reason": "Single-event story is current",
           "last_updated": "2026-11-27T19:46:02.890898+00:00",
-          "hours_since_update": 44.94,
+          "hours_since_update": 47.94,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -2063,7 +2140,7 @@
           "freshness_multiplier": 0.7,
           "source_multiplier": 1.135,
           "source_trust": 95,
-          "age_hours": 101.01
+          "age_hours": 104.01
         },
         "level": "high",
         "importance_reasons": [
@@ -2108,70 +2185,9 @@
           "state": "ongoing",
           "reason": "Established multi-event story has not updated in the past 72 hours",
           "last_updated": "2026-11-25T11:41:49.846940+00:00",
-          "hours_since_update": 101.01,
+          "hours_since_update": 104.01,
           "event_count": 23,
           "timeline_entries": 23
-        }
-      },
-      {
-        "story_id": "story_028972",
-        "title": "New memorial honors two Indian River County deputies killed in line of duty",
-        "score": 75,
-        "editorial_priority": 60,
-        "editorial_score": 60,
-        "score_breakdown": {
-          "score": 60,
-          "importance": 75,
-          "proximity_multiplier": 1.0,
-          "freshness_multiplier": 0.7,
-          "source_multiplier": 1.135,
-          "source_trust": 95,
-          "age_hours": 165.01
-        },
-        "level": "high",
-        "importance_reasons": [
-          {
-            "code": "fatality",
-            "label": "Fatality reported",
-            "points": 40
-          },
-          {
-            "code": "public_safety",
-            "label": "Public-safety event",
-            "points": 25
-          },
-          {
-            "code": "follow_up",
-            "label": "Story has follow-up coverage",
-            "points": 10
-          }
-        ],
-        "local_relevance": {
-          "scope": "treasure_coast_local",
-          "score": 100,
-          "counties": [
-            "Indian River County"
-          ],
-          "places": [
-            "Vero Beach"
-          ]
-        },
-        "editorial_proximity": {
-          "score": 100,
-          "scope": "treasure_coast_local",
-          "reason": "Directly affects a Treasure Coast county or municipality"
-        },
-        "event_count": 3,
-        "timeline_entries": 3,
-        "relationship_decisions": 0,
-        "canonical_source_candidates": 3,
-        "lifecycle": {
-          "state": "ongoing",
-          "reason": "Established multi-event story has not updated in the past 72 hours",
-          "last_updated": "2026-11-22T19:42:13.208349+00:00",
-          "hours_since_update": 165.01,
-          "event_count": 3,
-          "timeline_entries": 3
         }
       },
       {
@@ -2187,7 +2203,7 @@
           "freshness_multiplier": 0.55,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 173.01
+          "age_hours": 176.01
         },
         "level": "breaking",
         "importance_reasons": [
@@ -2233,7 +2249,7 @@
           "state": "active",
           "reason": "Multi-event story remains open but is no longer rapidly developing",
           "last_updated": "2026-11-22T11:41:58.634063+00:00",
-          "hours_since_update": 173.01,
+          "hours_since_update": 176.01,
           "event_count": 2,
           "timeline_entries": 2
         }
@@ -2251,7 +2267,7 @@
           "freshness_multiplier": 0.85,
           "source_multiplier": 1.135,
           "source_trust": 95,
-          "age_hours": 38.01
+          "age_hours": 41.01
         },
         "level": "breaking",
         "importance_reasons": [
@@ -2295,7 +2311,7 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-11-28T02:42:27.577876+00:00",
-          "hours_since_update": 38.01,
+          "hours_since_update": 41.01,
           "event_count": 9,
           "timeline_entries": 9
         }
@@ -2313,7 +2329,7 @@
           "freshness_multiplier": 0.7,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 163.01
+          "age_hours": 166.0
         },
         "level": "high",
         "importance_reasons": [
@@ -2357,7 +2373,7 @@
           "state": "ongoing",
           "reason": "Established multi-event story has not updated in the past 72 hours",
           "last_updated": "2026-11-22T21:42:13.135439+00:00",
-          "hours_since_update": 163.01,
+          "hours_since_update": 166.0,
           "event_count": 36,
           "timeline_entries": 36
         }
@@ -2375,7 +2391,7 @@
           "freshness_multiplier": 1.0,
           "source_multiplier": 1.126,
           "source_trust": 92,
-          "age_hours": 0.03
+          "age_hours": 0.04
         },
         "level": "normal",
         "importance_reasons": [
@@ -2412,17 +2428,78 @@
           "scope": "treasure_coast_local",
           "reason": "Directly affects a Treasure Coast county or municipality"
         },
-        "event_count": 4,
-        "timeline_entries": 4,
+        "event_count": 5,
+        "timeline_entries": 5,
         "relationship_decisions": 0,
-        "canonical_source_candidates": 4,
+        "canonical_source_candidates": 5,
         "lifecycle": {
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
-          "last_updated": "2026-11-29T16:42:29.141680+00:00",
-          "hours_since_update": 0.03,
-          "event_count": 4,
-          "timeline_entries": 4
+          "last_updated": "2026-11-29T19:42:25.820195+00:00",
+          "hours_since_update": 0.04,
+          "event_count": 5,
+          "timeline_entries": 5
+        }
+      },
+      {
+        "story_id": "story_028972",
+        "title": "New memorial honors two Indian River County deputies killed in line of duty",
+        "score": 75,
+        "editorial_priority": 47,
+        "editorial_score": 47,
+        "score_breakdown": {
+          "score": 47,
+          "importance": 75,
+          "proximity_multiplier": 1.0,
+          "freshness_multiplier": 0.55,
+          "source_multiplier": 1.135,
+          "source_trust": 95,
+          "age_hours": 168.0
+        },
+        "level": "high",
+        "importance_reasons": [
+          {
+            "code": "fatality",
+            "label": "Fatality reported",
+            "points": 40
+          },
+          {
+            "code": "public_safety",
+            "label": "Public-safety event",
+            "points": 25
+          },
+          {
+            "code": "follow_up",
+            "label": "Story has follow-up coverage",
+            "points": 10
+          }
+        ],
+        "local_relevance": {
+          "scope": "treasure_coast_local",
+          "score": 100,
+          "counties": [
+            "Indian River County"
+          ],
+          "places": [
+            "Vero Beach"
+          ]
+        },
+        "editorial_proximity": {
+          "score": 100,
+          "scope": "treasure_coast_local",
+          "reason": "Directly affects a Treasure Coast county or municipality"
+        },
+        "event_count": 3,
+        "timeline_entries": 3,
+        "relationship_decisions": 0,
+        "canonical_source_candidates": 3,
+        "lifecycle": {
+          "state": "ongoing",
+          "reason": "Established multi-event story has not updated in the past 72 hours",
+          "last_updated": "2026-11-22T19:42:13.208349+00:00",
+          "hours_since_update": 168.0,
+          "event_count": 3,
+          "timeline_entries": 3
         }
       },
       {
@@ -2438,7 +2515,7 @@
           "freshness_multiplier": 0.55,
           "source_multiplier": 1.126,
           "source_trust": 92,
-          "age_hours": 216.0
+          "age_hours": 219.0
         },
         "level": "high",
         "importance_reasons": [
@@ -2481,7 +2558,7 @@
           "state": "active",
           "reason": "Multi-event story remains open but is no longer rapidly developing",
           "last_updated": "2026-11-20T16:42:16.290882+00:00",
-          "hours_since_update": 216.0,
+          "hours_since_update": 219.0,
           "event_count": 4,
           "timeline_entries": 4
         }
@@ -2499,7 +2576,7 @@
           "freshness_multiplier": 0.7,
           "source_multiplier": 1.0,
           "source_trust": 50,
-          "age_hours": 134.0
+          "age_hours": 137.0
         },
         "level": "high",
         "importance_reasons": [
@@ -2538,7 +2615,7 @@
           "state": "ongoing",
           "reason": "Story is older than 48 hours but remains within the active news window",
           "last_updated": "2026-11-24T02:42:35.119839+00:00",
-          "hours_since_update": 134.0,
+          "hours_since_update": 137.0,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -2556,7 +2633,7 @@
           "freshness_multiplier": 0.7,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 117.01
+          "age_hours": 120.0
         },
         "level": "high",
         "importance_reasons": [
@@ -2594,7 +2671,7 @@
           "state": "ongoing",
           "reason": "Story is older than 48 hours but remains within the active news window",
           "last_updated": "2026-11-24T19:42:17.486787+00:00",
-          "hours_since_update": 117.01,
+          "hours_since_update": 120.0,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -2612,7 +2689,7 @@
           "freshness_multiplier": 0.7,
           "source_multiplier": 1.135,
           "source_trust": 95,
-          "age_hours": 124.99
+          "age_hours": 127.99
         },
         "level": "high",
         "importance_reasons": [
@@ -2646,7 +2723,7 @@
           "state": "ongoing",
           "reason": "Story is older than 48 hours but remains within the active news window",
           "last_updated": "2026-11-24T11:42:58.636048+00:00",
-          "hours_since_update": 124.99,
+          "hours_since_update": 127.99,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -2664,7 +2741,7 @@
           "freshness_multiplier": 0.55,
           "source_multiplier": 1.126,
           "source_trust": 92,
-          "age_hours": 257.0
+          "age_hours": 260.0
         },
         "level": "high",
         "importance_reasons": [
@@ -2710,7 +2787,7 @@
           "state": "active",
           "reason": "Multi-event story remains open but is no longer rapidly developing",
           "last_updated": "2026-11-18T23:42:23.425820+00:00",
-          "hours_since_update": 257.0,
+          "hours_since_update": 260.0,
           "event_count": 7,
           "timeline_entries": 7
         }
@@ -2728,7 +2805,7 @@
           "freshness_multiplier": 0.55,
           "source_multiplier": 1.126,
           "source_trust": 92,
-          "age_hours": 168.01
+          "age_hours": 171.01
         },
         "level": "high",
         "importance_reasons": [
@@ -2771,7 +2848,7 @@
           "state": "active",
           "reason": "Multi-event story remains open but is no longer rapidly developing",
           "last_updated": "2026-11-22T16:42:01.366128+00:00",
-          "hours_since_update": 168.01,
+          "hours_since_update": 171.01,
           "event_count": 2,
           "timeline_entries": 2
         }
@@ -2789,7 +2866,7 @@
           "freshness_multiplier": 0.55,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 314.3
+          "age_hours": 317.3
         },
         "level": "high",
         "importance_reasons": [
@@ -2827,7 +2904,7 @@
           "state": "active",
           "reason": "Story remains open pending a resolution or archival threshold",
           "last_updated": "2026-11-16T14:24:33.437384+00:00",
-          "hours_since_update": 314.3,
+          "hours_since_update": 317.3,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -2845,7 +2922,7 @@
           "freshness_multiplier": 0.85,
           "source_multiplier": 1.135,
           "source_trust": 95,
-          "age_hours": 53.01
+          "age_hours": 56.01
         },
         "level": "normal",
         "importance_reasons": [
@@ -2883,7 +2960,7 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-11-27T11:42:00.270311+00:00",
-          "hours_since_update": 53.01,
+          "hours_since_update": 56.01,
           "event_count": 5,
           "timeline_entries": 5
         }
@@ -2901,7 +2978,7 @@
           "freshness_multiplier": 0.7,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 101.01
+          "age_hours": 104.01
         },
         "level": "normal",
         "importance_reasons": [
@@ -2935,7 +3012,7 @@
           "state": "ongoing",
           "reason": "Story is older than 48 hours but remains within the active news window",
           "last_updated": "2026-11-25T11:41:49.846940+00:00",
-          "hours_since_update": 101.01,
+          "hours_since_update": 104.01,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -2953,7 +3030,7 @@
           "freshness_multiplier": 0.85,
           "source_multiplier": 1.12,
           "source_trust": 90,
-          "age_hours": 37.14
+          "age_hours": 40.15
         },
         "level": "normal",
         "importance_reasons": [
@@ -2989,66 +3066,9 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-11-28T03:36:37.627571+00:00",
-          "hours_since_update": 37.14,
+          "hours_since_update": 40.15,
           "event_count": 4,
           "timeline_entries": 4
-        }
-      },
-      {
-        "story_id": "story_030400",
-        "title": "ATLANTA - A man wanted in connection with a January 2026 crash on Interstate 285 that left one person dead and another seriously injured has been arrested, according to the Fulton County Sheriff's Office. The sheriff's office said investigators arrested 28-ye - Instagram",
-        "score": 95,
-        "editorial_priority": 31,
-        "editorial_score": 31,
-        "score_breakdown": {
-          "score": 31,
-          "importance": 95,
-          "proximity_multiplier": 0.35,
-          "freshness_multiplier": 0.95,
-          "source_multiplier": 0.985,
-          "source_trust": 45,
-          "age_hours": 21.01
-        },
-        "level": "breaking",
-        "importance_reasons": [
-          {
-            "code": "fatality",
-            "label": "Fatality reported",
-            "points": 40
-          },
-          {
-            "code": "serious_injury",
-            "label": "Serious injury reported",
-            "points": 30
-          },
-          {
-            "code": "public_safety",
-            "label": "Public-safety event",
-            "points": 25
-          }
-        ],
-        "local_relevance": {
-          "scope": "unknown",
-          "score": 35,
-          "counties": [],
-          "places": []
-        },
-        "editorial_proximity": {
-          "score": 35,
-          "scope": "unknown",
-          "reason": "Local mission proximity could not be established"
-        },
-        "event_count": 1,
-        "timeline_entries": 1,
-        "relationship_decisions": 0,
-        "canonical_source_candidates": 1,
-        "lifecycle": {
-          "state": "active",
-          "reason": "Single-event story is current",
-          "last_updated": "2026-11-28T19:42:10.366499+00:00",
-          "hours_since_update": 21.01,
-          "event_count": 1,
-          "timeline_entries": 1
         }
       },
       {
@@ -3064,7 +3084,7 @@
           "freshness_multiplier": 0.85,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 51.01
+          "age_hours": 54.0
         },
         "level": "breaking",
         "importance_reasons": [
@@ -3103,7 +3123,64 @@
           "state": "ongoing",
           "reason": "Story is older than 48 hours but remains within the active news window",
           "last_updated": "2026-11-27T13:42:15.980427+00:00",
-          "hours_since_update": 51.01,
+          "hours_since_update": 54.0,
+          "event_count": 1,
+          "timeline_entries": 1
+        }
+      },
+      {
+        "story_id": "story_030400",
+        "title": "ATLANTA - A man wanted in connection with a January 2026 crash on Interstate 285 that left one person dead and another seriously injured has been arrested, according to the Fulton County Sheriff's Office. The sheriff's office said investigators arrested 28-ye - Instagram",
+        "score": 95,
+        "editorial_priority": 28,
+        "editorial_score": 28,
+        "score_breakdown": {
+          "score": 28,
+          "importance": 95,
+          "proximity_multiplier": 0.35,
+          "freshness_multiplier": 0.85,
+          "source_multiplier": 0.985,
+          "source_trust": 45,
+          "age_hours": 24.0
+        },
+        "level": "breaking",
+        "importance_reasons": [
+          {
+            "code": "fatality",
+            "label": "Fatality reported",
+            "points": 40
+          },
+          {
+            "code": "serious_injury",
+            "label": "Serious injury reported",
+            "points": 30
+          },
+          {
+            "code": "public_safety",
+            "label": "Public-safety event",
+            "points": 25
+          }
+        ],
+        "local_relevance": {
+          "scope": "unknown",
+          "score": 35,
+          "counties": [],
+          "places": []
+        },
+        "editorial_proximity": {
+          "score": 35,
+          "scope": "unknown",
+          "reason": "Local mission proximity could not be established"
+        },
+        "event_count": 1,
+        "timeline_entries": 1,
+        "relationship_decisions": 0,
+        "canonical_source_candidates": 1,
+        "lifecycle": {
+          "state": "active",
+          "reason": "Single-event story is current",
+          "last_updated": "2026-11-28T19:42:10.366499+00:00",
+          "hours_since_update": 24.0,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -3113,7 +3190,7 @@
   "status": "healthy",
   "category_generation": {
     "schema_version": 7,
-    "generated_at": "2026-11-29T16:45:37Z",
+    "generated_at": "2026-11-29T19:45:45Z",
     "policy": {
       "mode": "fail_closed_archive_recovery",
       "model_call_timeout_seconds": 120.0,
@@ -3128,26 +3205,28 @@
     "summary": {
       "category_count": 9,
       "statuses": {
-        "category_eligibility_archive_recovery": 5,
+        "category_eligibility_archive_recovery": 4,
         "generated_live": 1,
+        "generation_failed_archive_recovery": 1,
         "no_publishable_sources": 3
       },
       "failures": {
-        "no_category_eligible_sources": 5
+        "contextless_update_lead": 1,
+        "no_category_eligible_sources": 4
       },
-      "model_attempt_count": 1,
-      "model_elapsed_seconds": 21.227,
+      "model_attempt_count": 3,
+      "model_elapsed_seconds": 35.693,
       "archive_recovery_requested_count": 8,
       "sports_expired_event_preview_count": 0,
-      "contextual_update_lead_rejection_count": 0,
+      "contextual_update_lead_rejection_count": 2,
       "article_framing_rejection_count": 0,
-      "category_eligibility_rejection_count": 2,
+      "category_eligibility_rejection_count": 3,
       "published_story_duplicate_suppression_count": 15,
-      "story_aware_update_context_count": 0,
-      "material_update_promotion_evaluation_count": 1,
+      "story_aware_update_context_count": 2,
+      "material_update_promotion_evaluation_count": 2,
       "material_update_promotion_count": 0,
       "material_update_promotion_cache_hit_count": 1,
-      "material_update_promotion_model_call_count": 0
+      "material_update_promotion_model_call_count": 1
     },
     "categories": [
       {
@@ -3156,7 +3235,7 @@
         "status": "category_eligibility_archive_recovery",
         "fetched_candidate_count": 24,
         "fresh_candidate_count": 23,
-        "publishable_source_count": 11,
+        "publishable_source_count": 10,
         "selected_source_count": 0,
         "cache_hit": false,
         "archive_recovery_requested": true,
@@ -3212,24 +3291,41 @@
             "action": "preserve_existing_canonical"
           }
         ],
-        "new_publication_stale_rejected_count": 4,
-        "elapsed_seconds": 17.092
+        "new_publication_stale_rejected_count": 6,
+        "elapsed_seconds": 25.648
       },
       {
         "category_key": "crime",
         "category_label": "Crime & Safety",
-        "status": "category_eligibility_archive_recovery",
-        "fetched_candidate_count": 24,
+        "status": "generation_failed_archive_recovery",
+        "fetched_candidate_count": 25,
         "fresh_candidate_count": 23,
-        "publishable_source_count": 9,
-        "selected_source_count": 0,
+        "publishable_source_count": 10,
+        "selected_source_count": 1,
         "cache_hit": false,
         "archive_recovery_requested": true,
-        "attempt_count": 0,
-        "attempts": [],
-        "model_elapsed_seconds": 0.0,
-        "failure_code": "no_category_eligible_sources",
-        "failure_summary": "No source passed Crime & Safety category eligibility contract",
+        "attempt_count": 2,
+        "attempts": [
+          {
+            "attempt": 1,
+            "timeout_seconds": 120.0,
+            "elapsed_seconds": 12.473,
+            "result": "contextless_update_lead",
+            "error_type": "ContextualUpdateLeadError",
+            "error_summary": "Contextless update lead for hero: new_development_missing — Multi-vehicle crash on Florida's Turnpike causes 7-mile traffic backup in Martin County - WPEC"
+          },
+          {
+            "attempt": 2,
+            "timeout_seconds": 120.0,
+            "elapsed_seconds": 9.676,
+            "result": "contextless_update_lead",
+            "error_type": "ContextualUpdateLeadError",
+            "error_summary": "Contextless update lead for hero: new_development_missing — Multi-vehicle crash on Florida's Turnpike causes 7-mile traffic backup in Martin County - WPEC"
+          }
+        ],
+        "model_elapsed_seconds": 22.15,
+        "failure_code": "contextless_update_lead",
+        "failure_summary": "Contextless update lead for hero: new_development_missing — Multi-vehicle crash on Florida's Turnpike causes 7-mile traffic backup in Martin County - WPEC",
         "sports_expired_event_preview_count": 0,
         "sports_expired_event_previews": [],
         "contextual_update_lead_rejection_count": 0,
@@ -3238,11 +3334,36 @@
         "article_framing_rejections": [],
         "category_eligibility_mode": "enforce",
         "category_eligibility_policy": "primary_crime_safety_focus_required",
-        "category_eligibility_assessed_count": 1,
-        "category_eligibility_rejection_count": 0,
-        "category_eligibility_rejections": [],
-        "published_story_duplicate_suppression_count": 1,
+        "category_eligibility_assessed_count": 3,
+        "category_eligibility_rejection_count": 1,
+        "category_eligibility_rejections": [
+          {
+            "contract_version": "1.0-primary-crime-safety-focus",
+            "category_key": "crime",
+            "mode": "enforce",
+            "policy": "primary_crime_safety_focus_required",
+            "eligible": false,
+            "would_reject": true,
+            "reason": "missing_primary_crime_safety_focus",
+            "positive_signals": [],
+            "competing_signals": [],
+            "local_nexus_signals": [],
+            "headline": "Martin County approves new fairgrounds as longtime Stuart location prepares for farewell - WPEC",
+            "source_url": "https://cbs12.com/news/local/martin-county-approves-new-fairgrounds-as-longtime-stuart-location-prepares-for-farewell"
+          }
+        ],
+        "published_story_duplicate_suppression_count": 2,
         "published_story_duplicate_suppressions": [
+          {
+            "category_key": "crime",
+            "source_headline": "Affidavit: Teen killed Fort Lauderdale rideshare driver after victim refused him a ride - WPEC",
+            "source_url": "https://news.google.com/rss/articles/CBMisAJBVV95cUxNQmdvRDhsLTByMGFiN3NaOTdjZ2RKYjJWeW5RTVJyVnp2SWFxSjFDT1FERG1FNWpnRUFmQlZUeU9NYVJBWkhfTXpudnZ6Tk5sSnRWTUZ4ZTRtcDlBS2NlZmp6OFJpM3ljTTdZWDNsRk5wWlZsYlZ3QXduNjVEUk13djIzMjR4N3hZNE9WcUtfMGZIUUZqdWp5MDQ2U056OUZDcXhBZl92ajQ3Zko0SVlTV3EwMHFpVzJxcDlpc2pxZ0o4MlY1SWd1VHNway1HcW5RS1VNU1lqd19LeVpjU2gwVGRldF9GaklaLV9ZU2M1OW5EMi1CY3FJbEJBY0w1WVhXV1J0Qkppc2VZN3BJNmJxSlRFTGVTVU9GbHdmeFM0d3psQ0FwSEdZZE9CQlZRVWYt",
+            "editorial_story_id": "story_027387",
+            "canonical_slug": "2026-11-13-fort-pierce-mother-questions-police-response-before-daughters-killing-in-fort-la",
+            "canonical_headline": "Fort Pierce mother questions police response before daughter’s killing in Fort Lauderdale",
+            "basis": "authorized_canonical_identity_skip",
+            "reason": "registry_skip_story_already_published"
+          },
           {
             "category_key": "crime",
             "source_headline": "Deputies investigate overnight vehicle burglaries in St. Lucie County - WPEC",
@@ -3254,13 +3375,50 @@
             "reason": "registry_skip_story_already_published"
           }
         ],
-        "story_aware_update_context_count": 0,
-        "story_aware_update_context_bindings": [],
+        "story_aware_update_context_count": 1,
+        "story_aware_update_context_bindings": [
+          {
+            "source_headline": "Multi-vehicle crash on Florida's Turnpike causes 7-mile traffic backup in Martin County - WPEC",
+            "source_url": "https://cbs12.com/news/local/multi-vehicle-crash-on-floridas-turnpike-causes-7-mile-traffic-backup-in-martin-county",
+            "publisher": "cbs12.com",
+            "canonical_slug": "2026-11-15-crash-blocks-southbound-lane-on-floridas-turnpike-in-st-lucie-county",
+            "canonical_headline": "Multi-vehicle crash on Florida's Turnpike causes seven-mile backup in Martin County",
+            "basis": "event-identity-authority:exact_source_url",
+            "identity_keys": [
+              "story:story_027793"
+            ],
+            "match_confidence": 1.0,
+            "evidence_dimensions": [
+              "source_url"
+            ],
+            "decision_trace": [
+              "exact_source_url=True",
+              "write_authorized=True"
+            ],
+            "relationship": "same_event_verified",
+            "final_publication_action": "canonical_bound_before_generation"
+          }
+        ],
         "material_update_promotion_evaluation_count": 0,
         "material_update_promotion_count": 0,
         "material_update_promotion_cache_hit_count": 0,
         "material_update_promotion_model_call_count": 0,
         "material_update_promotion_decisions": [
+          {
+            "category_key": "crime",
+            "source_headline": "Affidavit: Teen killed Fort Lauderdale rideshare driver after victim refused him a ride - WPEC",
+            "source_url": "https://news.google.com/rss/articles/CBMisAJBVV95cUxNQmdvRDhsLTByMGFiN3NaOTdjZ2RKYjJWeW5RTVJyVnp2SWFxSjFDT1FERG1FNWpnRUFmQlZUeU9NYVJBWkhfTXpudnZ6Tk5sSnRWTUZ4ZTRtcDlBS2NlZmp6OFJpM3ljTTdZWDNsRk5wWlZsYlZ3QXduNjVEUk13djIzMjR4N3hZNE9WcUtfMGZIUUZqdWp5MDQ2U056OUZDcXhBZl92ajQ3Zko0SVlTV3EwMHFpVzJxcDlpc2pxZ0o4MlY1SWd1VHNway1HcW5RS1VNU1lqd19LeVpjU2gwVGRldF9GaklaLV9ZU2M1OW5EMi1CY3FJbEJBY0w1WVhXV1J0Qkppc2VZN3BJNmJxSlRFTGVTVU9GbHdmeFM0d3psQ0FwSEdZZE9CQlZRVWYt",
+            "canonical_slug": "2026-11-13-fort-pierce-mother-questions-police-response-before-daughters-killing-in-fort-la",
+            "canonical_headline": "Fort Pierce mother questions police response before daughter’s killing in Fort Lauderdale",
+            "canonical_is_custom": false,
+            "identity_basis": "pre_generation_ledger:exact_structured_incident_key",
+            "eligibility_reason": "insufficient_source_depth",
+            "evaluated": false,
+            "promoted": false,
+            "cache_hit": false,
+            "model_call": false,
+            "action": "preserve_existing_canonical"
+          },
           {
             "category_key": "crime",
             "source_headline": "Deputies investigate overnight vehicle burglaries in St. Lucie County - WPEC",
@@ -3278,7 +3436,9 @@
           }
         ],
         "new_publication_stale_rejected_count": 0,
-        "elapsed_seconds": 13.657
+        "generation_status": "failed",
+        "budget_seconds": 180.0,
+        "elapsed_seconds": 36.735
       },
       {
         "category_key": "business",
@@ -3286,7 +3446,7 @@
         "status": "category_eligibility_archive_recovery",
         "fetched_candidate_count": 24,
         "fresh_candidate_count": 18,
-        "publishable_source_count": 11,
+        "publishable_source_count": 10,
         "selected_source_count": 0,
         "cache_hit": false,
         "archive_recovery_requested": true,
@@ -3484,8 +3644,8 @@
             "action": "preserve_existing_canonical"
           }
         ],
-        "new_publication_stale_rejected_count": 3,
-        "elapsed_seconds": 20.791
+        "new_publication_stale_rejected_count": 4,
+        "elapsed_seconds": 19.616
       },
       {
         "category_key": "sports",
@@ -3531,7 +3691,7 @@
           "available_this_run": 2
         },
         "new_publication_stale_rejected_count": 0,
-        "elapsed_seconds": 11.198
+        "elapsed_seconds": 14.917
       },
       {
         "category_key": "things_to_do",
@@ -3539,7 +3699,7 @@
         "status": "category_eligibility_archive_recovery",
         "fetched_candidate_count": 24,
         "fresh_candidate_count": 23,
-        "publishable_source_count": 8,
+        "publishable_source_count": 9,
         "selected_source_count": 0,
         "cache_hit": false,
         "archive_recovery_requested": true,
@@ -3613,7 +3773,7 @@
           }
         ],
         "new_publication_stale_rejected_count": 0,
-        "elapsed_seconds": 15.635
+        "elapsed_seconds": 16.204
       },
       {
         "category_key": "florida",
@@ -3651,14 +3811,14 @@
         "material_update_promotion_model_call_count": 0,
         "material_update_promotion_decisions": [],
         "new_publication_stale_rejected_count": 0,
-        "elapsed_seconds": 16.48
+        "elapsed_seconds": 12.911
       },
       {
         "category_key": "martin",
         "category_label": "Martin County",
         "status": "generated_live",
-        "fetched_candidate_count": 27,
-        "fresh_candidate_count": 25,
+        "fetched_candidate_count": 25,
+        "fresh_candidate_count": 23,
         "publishable_source_count": 2,
         "selected_source_count": 2,
         "cache_hit": false,
@@ -3668,11 +3828,11 @@
           {
             "attempt": 1,
             "timeout_seconds": 120.0,
-            "elapsed_seconds": 21.227,
+            "elapsed_seconds": 13.543,
             "result": "success"
           }
         ],
-        "model_elapsed_seconds": 21.227,
+        "model_elapsed_seconds": 13.543,
         "failure_code": "",
         "failure_summary": "",
         "sports_expired_event_preview_count": 0,
@@ -3690,6 +3850,16 @@
         "published_story_duplicate_suppressions": [
           {
             "category_key": "martin",
+            "source_headline": "Free temporary housing available for Martin County flood victims - cw34.com",
+            "source_url": "https://cw34.com/newsletter-daily/free-temporary-housing-available-for-martin-county-flood-victims",
+            "editorial_story_id": "story_030161",
+            "canonical_slug": "2026-11-27-applications-open-for-free-temporary-rv-housing-for-martin-county-flood-survivor",
+            "canonical_headline": "Applications open for free temporary RV housing for Martin County flood survivors",
+            "basis": "registry_same_event_and_persistent_story_skip",
+            "reason": "registry_skip_story_already_published"
+          },
+          {
+            "category_key": "martin",
             "source_headline": "Martin County flood victims can now apply for free temporary housing through nonprofit - WFLX",
             "source_url": "https://www.wflx.com/2026/11/27/martin-county-flood-victims-can-now-apply-free-temporary-housing-through-nonprofit",
             "editorial_story_id": "story_030161",
@@ -3697,25 +3867,66 @@
             "canonical_headline": "Applications open for free temporary RV housing for Martin County flood survivors",
             "basis": "same_event_and_persistent_story_skip",
             "reason": "registry_skip_story_already_published"
-          },
-          {
-            "category_key": "martin",
-            "source_headline": "Martin County flood victims can now apply for free temporary housing through nonprofit - WPTV",
-            "source_url": "https://www.wptv.com/news/treasure-coast/region-martin-county/martin-county-flood-victims-can-now-apply-for-free-temporary-housing-through-nonprofit",
-            "editorial_story_id": "story_030161",
-            "canonical_slug": "2026-11-27-applications-open-for-free-temporary-rv-housing-for-martin-county-flood-survivor",
-            "canonical_headline": "Applications open for free temporary RV housing for Martin County flood survivors",
-            "basis": "exact_source_and_persistent_story_skip",
-            "reason": "registry_skip_story_already_published"
           }
         ],
-        "story_aware_update_context_count": 0,
-        "story_aware_update_context_bindings": [],
-        "material_update_promotion_evaluation_count": 1,
+        "story_aware_update_context_count": 1,
+        "story_aware_update_context_bindings": [
+          {
+            "source_headline": "Multi-vehicle crash on Florida's Turnpike causes 7-mile traffic backup in Martin County - WPEC",
+            "source_url": "https://cbs12.com/news/local/multi-vehicle-crash-on-floridas-turnpike-causes-7-mile-traffic-backup-in-martin-county",
+            "publisher": "cbs12.com",
+            "canonical_slug": "2026-11-15-crash-blocks-southbound-lane-on-floridas-turnpike-in-st-lucie-county",
+            "canonical_headline": "Multi-vehicle crash on Florida's Turnpike causes seven-mile backup in Martin County",
+            "basis": "event-identity-authority:exact_source_url",
+            "identity_keys": [
+              "story:story_027793"
+            ],
+            "match_confidence": 1.0,
+            "evidence_dimensions": [
+              "source_url"
+            ],
+            "decision_trace": [
+              "exact_source_url=True",
+              "write_authorized=True"
+            ],
+            "relationship": "same_event_verified",
+            "final_publication_action": "canonical_bound_before_generation"
+          }
+        ],
+        "material_update_promotion_evaluation_count": 2,
         "material_update_promotion_count": 0,
         "material_update_promotion_cache_hit_count": 1,
-        "material_update_promotion_model_call_count": 0,
+        "material_update_promotion_model_call_count": 1,
         "material_update_promotion_decisions": [
+          {
+            "category_key": "martin",
+            "source_headline": "Free temporary housing available for Martin County flood victims - cw34.com",
+            "source_url": "https://cw34.com/newsletter-daily/free-temporary-housing-available-for-martin-county-flood-victims",
+            "canonical_slug": "2026-11-27-applications-open-for-free-temporary-rv-housing-for-martin-county-flood-survivor",
+            "canonical_headline": "Applications open for free temporary RV housing for Martin County flood survivors",
+            "canonical_is_custom": false,
+            "identity_basis": "registry_same_event_and_persistent_story_skip",
+            "eligibility_reason": "newer_source_requires_materiality_decision",
+            "evaluated": true,
+            "promoted": false,
+            "cache_hit": false,
+            "model_call": true,
+            "action": "preserve_existing_canonical",
+            "semantic_status": "validated",
+            "semantic_action": "duplicate_use_existing_canonical",
+            "confidence": 0.99,
+            "shared_anchors": [
+              "Martin County residents displaced by recent flooding",
+              "Applications for free temporary housing through EmergencyRV",
+              "Nonprofit provision of RVs and travel trailers to eligible flood survivors"
+            ],
+            "novel_facts": [
+              "The incoming article details property utility requirements and eligibility conditions.",
+              "It lists SHIP disaster assistance and United Way contact information."
+            ],
+            "reason": "Both articles announce the same EmergencyRV temporary-housing assistance for Martin County flood survivors. The incoming article adds application guidance and related assistance contacts, but reports no changed eligibility, new allocation, or other material development warranting an update or separate story.",
+            "validation_errors": []
+          },
           {
             "category_key": "martin",
             "source_headline": "Martin County flood victims can now apply for free temporary housing through nonprofit - WFLX",
@@ -3741,35 +3952,20 @@
             "novel_facts": [],
             "reason": "The incoming WFLX report repeats the same EmergencyRV housing opportunity covered by the WPTV canonical. Its application logistics and earlier flood-relief background do not establish a subsequent material development or independently newsworthy follow-up.",
             "validation_errors": []
-          },
-          {
-            "category_key": "martin",
-            "source_headline": "Martin County flood victims can now apply for free temporary housing through nonprofit - WPTV",
-            "source_url": "https://www.wptv.com/news/treasure-coast/region-martin-county/martin-county-flood-victims-can-now-apply-for-free-temporary-housing-through-nonprofit",
-            "canonical_slug": "2026-11-27-applications-open-for-free-temporary-rv-housing-for-martin-county-flood-survivor",
-            "canonical_headline": "Applications open for free temporary RV housing for Martin County flood survivors",
-            "canonical_is_custom": false,
-            "identity_basis": "exact_source_and_persistent_story_skip",
-            "eligibility_reason": "incoming_not_newer_than_canonical",
-            "evaluated": false,
-            "promoted": false,
-            "cache_hit": false,
-            "model_call": false,
-            "action": "preserve_existing_canonical"
           }
         ],
         "new_publication_stale_rejected_count": 0,
         "generation_status": "success",
         "budget_seconds": 180.0,
-        "live_hero_headline": "Martin County urges flood-displaced residents to apply for free temporary RV housing",
-        "generated_card_count": 1,
-        "elapsed_seconds": 42.309
+        "live_hero_headline": "Martin County approves Indiantown fairgrounds plan as Stuart prepares for final fair",
+        "generated_card_count": 0,
+        "elapsed_seconds": 33.919
       },
       {
         "category_key": "st_lucie",
         "category_label": "St. Lucie County",
         "status": "no_publishable_sources",
-        "fetched_candidate_count": 29,
+        "fetched_candidate_count": 28,
         "fresh_candidate_count": 25,
         "publishable_source_count": 0,
         "selected_source_count": 0,
@@ -3791,7 +3987,7 @@
         "category_eligibility_assessed_count": 0,
         "category_eligibility_rejection_count": 0,
         "category_eligibility_rejections": [],
-        "published_story_duplicate_suppression_count": 4,
+        "published_story_duplicate_suppression_count": 3,
         "published_story_duplicate_suppressions": [
           {
             "category_key": "st_lucie",
@@ -3800,16 +3996,6 @@
             "editorial_story_id": "story_030221",
             "canonical_slug": "2026-11-27-deputies-seek-help-identifying-suspects-in-lakewood-park-overnight-vehicle-burgl",
             "canonical_headline": "Deputies seek help identifying suspects in Lakewood Park overnight vehicle burglaries",
-            "basis": "exact_source_and_persistent_story_skip",
-            "reason": "registry_skip_story_already_published"
-          },
-          {
-            "category_key": "st_lucie",
-            "source_headline": "Martin County flood victims can now apply for free temporary housing through nonprofit - WPTV",
-            "source_url": "https://www.wptv.com/news/treasure-coast/region-martin-county/martin-county-flood-victims-can-now-apply-for-free-temporary-housing-through-nonprofit",
-            "editorial_story_id": "story_030161",
-            "canonical_slug": "2026-11-27-applications-open-for-free-temporary-rv-housing-for-martin-county-flood-survivor",
-            "canonical_headline": "Applications open for free temporary RV housing for Martin County flood survivors",
             "basis": "exact_source_and_persistent_story_skip",
             "reason": "registry_skip_story_already_published"
           },
@@ -3858,21 +4044,6 @@
           },
           {
             "category_key": "st_lucie",
-            "source_headline": "Martin County flood victims can now apply for free temporary housing through nonprofit - WPTV",
-            "source_url": "https://www.wptv.com/news/treasure-coast/region-martin-county/martin-county-flood-victims-can-now-apply-for-free-temporary-housing-through-nonprofit",
-            "canonical_slug": "2026-11-27-applications-open-for-free-temporary-rv-housing-for-martin-county-flood-survivor",
-            "canonical_headline": "Applications open for free temporary RV housing for Martin County flood survivors",
-            "canonical_is_custom": false,
-            "identity_basis": "exact_source_and_persistent_story_skip",
-            "eligibility_reason": "incoming_not_newer_than_canonical",
-            "evaluated": false,
-            "promoted": false,
-            "cache_hit": false,
-            "model_call": false,
-            "action": "preserve_existing_canonical"
-          },
-          {
-            "category_key": "st_lucie",
             "source_headline": "St. Lucie County mother accused of killing 6-year-old son declared unfit to stand trial - WPTV",
             "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/st-lucie-county-mother-accused-of-killing-6-year-old-son-declared-unfit-to-stand-trial",
             "canonical_slug": "2026-11-24-st-lucie-county-mother-accused-in-sons-death-found-incompetent-to-stand-trial",
@@ -3903,7 +4074,7 @@
           }
         ],
         "new_publication_stale_rejected_count": 1,
-        "elapsed_seconds": 13.757
+        "elapsed_seconds": 12.314
       },
       {
         "category_key": "indian_river",
@@ -3911,7 +4082,7 @@
         "status": "category_eligibility_archive_recovery",
         "fetched_candidate_count": 24,
         "fresh_candidate_count": 24,
-        "publishable_source_count": 5,
+        "publishable_source_count": 6,
         "selected_source_count": 0,
         "cache_hit": false,
         "archive_recovery_requested": true,
@@ -3928,7 +4099,7 @@
         "article_framing_rejections": [],
         "category_eligibility_mode": "existing_geographic_enforce",
         "category_eligibility_policy": "county_locality",
-        "category_eligibility_assessed_count": 5,
+        "category_eligibility_assessed_count": 6,
         "category_eligibility_rejection_count": 0,
         "category_eligibility_rejections": [],
         "published_story_duplicate_suppression_count": 0,
@@ -3941,7 +4112,7 @@
         "material_update_promotion_model_call_count": 0,
         "material_update_promotion_decisions": [],
         "new_publication_stale_rejected_count": 0,
-        "elapsed_seconds": 12.223
+        "elapsed_seconds": 14.434
       }
     ]
   }
