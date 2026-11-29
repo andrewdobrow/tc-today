@@ -51,7 +51,7 @@ jobs:
           # Publisher regression tests import scripts/generate.py and therefore
           # require the generator's runtime dependencies even though all network
           # and AI calls remain disabled during tests.
-          python -m pip install feedparser anthropic requests beautifulsoup4 json-repair pytest pymupdf pillow
+          python -m pip install feedparser anthropic 'openai>=2,<3' requests beautifulsoup4 json-repair pytest pypdf pymupdf pillow
 
       - name: Sanitize persistent generation cache
         run: python scripts/sanitize_generation_cache.py
