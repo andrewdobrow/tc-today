@@ -285,3 +285,10 @@ def test_selection_sees_specific_changes_beyond_first_850_characters():
     item = {"index":1,"title":"Plan amendment","meeting":{"date":"2026-12-01"},"freshness":{"kind":"upcoming_or_today"},"jurisdiction":"Indian River","prior":[]}
     docs = [{"id":"packet_page_31","text":"x"*1200+" Aviation Boulevard construction advances five years."}]
     assert "Aviation Boulevard" in selection_evidence(item,docs)["documents"][0]["text"]
+
+
+def test_action_required_on_numbered_item_is_not_discarded():
+    from scripts.primary_source_shadow import packet_items
+    packet = {"client":"irc_clerk","url":"https://example.org/agenda","meeting":{"date":"2026-12-04"}}
+    rows = packet_items("CITY COUNCIL MEETING AGENDA\n1. Consideration of an Amendment to the 2050 Long Range Transportation Plan Action Required\n2. Adjournment", packet)
+    assert len(rows) == 1 and rows[0]["title"].endswith("Transportation Plan")

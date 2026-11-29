@@ -286,10 +286,17 @@ def packet_items(raw_text, packet, pages=None):
                 current = None
             continue
         if re.search(r"\b[A-Z]:\\", line) or AGENDA_BOILERPLATE.search(line):
+            prefix = clean_agenda_title(line)
+            marked = ITEM_MARKER.match(prefix)
+            if marked:
+                if current:
+                    rows.append(current)
+                current = [marked.group(1)] if ACTION_TITLE.match(marked.group(1)) else None
+            elif current and prefix:
+                current.append(prefix)
+            # Footer/boilerplate is not part of the item, even if extraction
+            # places it on the same line as the actual action title.
             if current:
-                prefix = clean_agenda_title(line)
-                if prefix:
-                    current.append(prefix)
                 rows.append(current)
                 current = None
             continue
@@ -397,7 +404,7 @@ def packet_support(item, pages):
         ranked.append((score, number, text))
     # Keep up to five pages, including substantial analysis and labeled
     # continuations; preserve individual page provenance and quote boundaries.
-    return [{"id":f"packet_page_{n}", "url":item["url"], "page":n, "text":text[:6500],
+    return [{"id":f"packet_page_{n}", "url":item["url"], "page":n, "text":text[:5500],
              "document_type":"supporting packet page; confirm date and action status"}
             for _, n, text in sorted(ranked, reverse=True)[:5]]
 
@@ -718,6 +725,7 @@ def dedup_research_candidates(items):
             kept[kept.index(current)] = item
             groups[key] = item
             current, item = item, current
+        current.setdefault("related_meetings", []).extend(item.get("related_meetings", []))
         current.setdefault("related_meetings", []).append({"date":item["meeting"]["date"],"url":item["url"],"title":item["title"]})
         exclusions.append({"item":item["title"],"jurisdiction":item["jurisdiction"],"reason":"Same specific proposal in another agenda; consolidated before research","retained":current["title"]})
     return kept, exclusions
@@ -747,7 +755,7 @@ def selection_evidence(item, docs):
     # attachments so a long boilerplate record cannot crowd out useful findings.
     snippets = []
     for doc in docs:
-        limit = 2000 if doc["id"] == "action_history" else 1500 if doc["id"] == "record" else 2800
+        limit = 2000 if doc["id"] == "action_history" else 1200 if doc["id"] == "record" else 2800
         snippets.append({"id":doc["id"], "title":doc.get("title",""),
                          "type":doc.get("document_type",""), "page":doc.get("page"),
                          "text":doc["text"][:limit]})
