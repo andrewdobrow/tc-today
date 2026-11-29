@@ -191,3 +191,48 @@ def test_notice_date_is_item_specific_and_bounded():
     assert len(rows) == 1 and rows[0]["url"].endswith("/notice/1")
     assert freshness(rows[0], date(2026,11,28))["kind"] == "recent_notice"
     assert freshness(rows[0], date(2026,11,30))["kind"] == "background_only"
+
+
+def test_packet_parser_stops_before_contracts_and_old_minutes():
+    from scripts.primary_source_shadow import packet_items, packet_support
+    packet = {"client":"sebastian","url":"https://www.cityofsebastian.org/agenda.pdf","meeting":{"date":"2026-12-02"},"document_type":"agenda packet"}
+    pages = ["CITY COUNCIL MEETING AGENDA\n1. Call to Order\n2. Consideration of selecting Tigris Aquatic Services to complete ditch bank erosion repair, not to exceed $39,000.\n3. Adjournment",
+             "STAFF REPORT\nTigris Aquatic Services ditch bank erosion repair. Staff recommends repairing the eroded ditch bank to restore drainage and prevent further damage. Funding is $39,000. " + "The project has an impact on drainage. "*8,
+             "1. Form of Contract. Contractor work and road maintenance funding.\n2. Commencement of Work. Utility infrastructure funding. "*10]
+    items = packet_items("",packet,pages=pages)
+    assert len(items) == 1
+    assert "Tigris" in items[0]["title"]
+    support = packet_support(items[0], pages)
+    assert any(x["page"] == 2 for x in support)
+    assert all(x["page"] != 3 for x in support)
+    assert not packet_items("",packet,pages=["1. Procurement justification and road funding\n2. Form of Contract and road funding"])
+
+
+def test_assignment_decisions_require_every_index_and_fail_closed():
+    from scripts.primary_source_shadow import assignment_decisions
+    rows = assignment_decisions({"assignments":[{"index":1,"reason":"Verified local impact"},{"index":2,"reason":"Potential benefit"}],
+                                 "rejections":[{"index":2,"reason":"Conflicting decision"},{"index":3,"reason":"No new facts"}]},
+                                [{"index":1},{"index":2},{"index":3},{"index":4}])
+    by = {r["index"]:r for r in rows}
+    assert by[1]["status"] == "selected"
+    assert all(by[i]["status"] == "rejected" for i in (2,3,4))
+    assert "conflicting" in by[2]["reason"]
+    assert by[3]["reason"] == "No new facts"
+
+
+def test_research_prioritizes_impact_and_balances_jurisdiction():
+    from scripts.primary_source_shadow import research_order
+    items = [{"index":1,"jurisdiction":"Port St. Lucie","title":"Award intersection improvements","score":4,"meeting":{"date":"2026-11-23"}},
+             {"index":2,"jurisdiction":"Port St. Lucie","title":"Mowing contract","score":8,"meeting":{"date":"2026-11-23"}},
+             {"index":3,"jurisdiction":"Sebastian","title":"Drainage and flood repair","score":2,"meeting":{"date":"2026-12-02"}}]
+    assert [r["index"] for r in research_order(items,date(2026,11,28))] == [1,3,2]
+
+
+def test_selection_evidence_includes_action_and_support():
+    from scripts.primary_source_shadow import selection_evidence
+    item = {"index":2,"title":"Road project","meeting":{"date":"2026-11-23"},"freshness":{"kind":"recent_meeting"},"jurisdiction":"Martin","prior":[]}
+    docs = [{"id":"record","text":"boilerplate "*300},{"id":"action_history","text":"Motion passed 4-1"},{"id":"attachment1","text":"Staff report estimates 300 households affected"}]
+    result = selection_evidence(item,docs)
+    assert any("Motion passed" in d["text"] for d in result["documents"])
+    assert any("300 households" in d["text"] for d in result["documents"])
+    assert len(result["documents"][0]["text"]) <= 1200
