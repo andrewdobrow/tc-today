@@ -87,6 +87,8 @@ def test_freshness_requires_real_recent_hook():
     today = date(2026, 11, 28)
     assert freshness({"meeting":{"date":"2026-11-17"}}, today)["kind"] == "background_only"
     assert freshness({"meeting":{"date":"2026-11-25"}}, today)["kind"] == "recent_meeting"
+    assert freshness({"meeting":{"date":"2026-11-23"}}, today)["kind"] == "recent_meeting"
+    assert freshness({"meeting":{"date":"2026-11-22"}}, today)["kind"] == "background_only"
     assert freshness({"meeting":{"date":"2026-12-02"}}, today)["kind"] == "upcoming_or_today"
     assert freshness({"meeting":{"date":"2026-11-17"}}, today, [date(2026,11,27)])["kind"] == "recent_record_change"
     assert freshness({"meeting":{"date":"2026-11-17"}}, today, [date(2026,11,29)])["kind"] == "background_only"
@@ -155,3 +157,37 @@ def test_shadow_related_followup_stays_held(monkeypatch):
     item = {"title":"Bridge Road purchase", "url":"https://martin.legistar.com/LegislationDetail.aspx?ID=42"}
     draft = {"headline":"County considers buying land","paragraphs":[{"text":"The county considers a purchase."}]}
     assert duplicate_review(item,draft,[],None,date(2026,11,28))["action"] == gate.ACTION_HOLD
+
+def test_civicclerk_uses_dated_official_packets_and_minutes():
+    import json
+    from scripts.primary_source_shadow import civicclerk_packets, civicclerk_url, allowed
+    today = date(2026,11,28)
+    events = {"value":[
+        {"eventName":"County Commission","startDateTime":"2026-11-23T18:00:00Z","publishedFiles":[{"type":"Agenda Packet","fileId":11},{"type":"Minutes","fileId":12}]},
+        {"eventName":"Planning Commission","startDateTime":"2026-12-02T18:00:00Z","publishedFiles":[{"type":"Agenda Packet","fileId":13}]},
+        {"eventName":"Canceled meeting","startDateTime":"2026-12-02T18:00:00Z","publishedFiles":[{"type":"Agenda","fileId":14}]},
+        {"eventName":"Old meeting","startDateTime":"2026-11-22T18:00:00Z","publishedFiles":[{"type":"Minutes","fileId":15}]},
+        {"eventName":"Untrusted link","startDateTime":"2026-12-02T18:00:00Z","publishedFiles":[{"type":"Agenda","fileId":"https://example.org"}]}
+    ]}
+    rows = civicclerk_packets(json.dumps(events), "slc_clerk", today)
+    assert len(rows) == 2
+    assert rows[0]["document_type"] == "agenda packet"
+    assert rows[1]["document_type"] == "minutes"
+    assert "fileId=12" in rows[1]["url"]
+    assert all(allowed(row["url"], "slc_clerk") for row in rows)
+    assert not allowed("https://stluciecofl.api.civicclerk.com.example.org/", "slc_clerk")
+    assert "2026-11-22" in civicclerk_url("https://stluciecofl.api.civicclerk.com", today)
+
+
+def test_notice_date_is_item_specific_and_bounded():
+    from scripts.primary_source_shadow import notice_items, freshness, NOTICE_SOURCES
+    base = NOTICE_SOURCES["irc_notices"][1]
+    html = """<article>Nov 24, 2026 <a href="/notice/1">Public hearing on new water utility fees</a></article>
+    <article>Nov 21, 2026 <a href="/notice/2">Public hearing on housing development</a></article>
+    <article>Nov 29, 2026 <a href="/notice/3">Public hearing on sewer rates</a></article>
+    <article>Nov 28, 2026 <a href="https://example.org/4">Public hearing on road expansion</a></article>
+    <article><a href="/notice/5">Proposed road expansion and utility funding</a></article>"""
+    rows = notice_items(html, base, "irc_notices", date(2026,11,28))
+    assert len(rows) == 1 and rows[0]["url"].endswith("/notice/1")
+    assert freshness(rows[0], date(2026,11,28))["kind"] == "recent_notice"
+    assert freshness(rows[0], date(2026,11,30))["kind"] == "background_only"
