@@ -236,3 +236,59 @@ def test_selection_evidence_includes_action_and_support():
     assert any("Motion passed" in d["text"] for d in result["documents"])
     assert any("300 households" in d["text"] for d in result["documents"])
     assert len(result["documents"][0]["text"]) <= 1200
+
+
+def test_consequential_proposal_and_accurate_status_editorial_rules():
+    from scripts.primary_source_shadow import SELECT, DRAFT, VERIFY, substantial_candidate
+    assert substantial_candidate("Petition for Voluntary Annexation of 404 acres")
+    for prompt in (SELECT,DRAFT,VERIFY):
+        assert "substantial pending proposal" in prompt
+        assert "Do not require evidence of realized consequences" in prompt
+        assert "Routine agenda previews remain ineligible" in prompt
+    assert "do not reject solely" in VERIFY
+    assert "Do not infer votes" in DRAFT
+
+
+def test_parallel_plan_meetings_consolidate_before_research():
+    from scripts.primary_source_shadow import dedup_research_candidates
+    def make(title, day, jurisdiction="Indian River County", support=0):
+        return {"title":title,"jurisdiction":jurisdiction,"meeting":{"date":day},"url":"https://example.org/"+day,
+                "freshness":{"kind":"upcoming_or_today"},"packet_support":[{"text":"x"*support}]}
+    title = "Consideration of an Amendment to the 2050 Long Range Transportation Plan"
+    a = make(title+r" Action Required F:\Community Development\MPO\1 - AGENDA.docx 2","2026-12-04",support=200)
+    b = make(title+" Action Required","2026-12-01",support=400)
+    c = make(title,"2026-12-04","Martin County")
+    d = make("Ratification of declaration of emergency for second rain event","2026-12-01")
+    e = make("Ratification of declaration of emergency for second rain event","2026-12-03")
+    kept, excluded = dedup_research_candidates([a,b,c,d,e])
+    assert len(kept) == 4 and len(excluded) == 1
+    assert b in kept and a not in kept
+    assert b["related_meetings"][0]["date"] == "2026-12-04"
+
+
+def test_packet_title_and_support_exclude_unrelated_documents():
+    from scripts.primary_source_shadow import clean_agenda_title, packet_support
+    title = "Consideration of an Amendment to the 2050 Long Range Transportation Plan"
+    assert clean_agenda_title(title+r" Action Required F:\Community Development\MPO\1 - AGENDA.docx 2") == title
+    item = {"title":title,"agenda_row":title,"url":"https://example.org/packet.pdf"}
+    pages = [
+        "1. "+title+"\n2. Other business\n3. Road project\n"+("Funding and transportation plan "*20),
+        r"F:\MPO\4 - lrtp amendment staff report.docx 1"+"\nSUBJECT: "+title+"\nBACKGROUND "+("The long range transportation plan amendment revises project costs. "*10),
+        r"F:\MPO\4 - lrtp amendment staff report.docx 2"+"\nANALYSIS "+("Aviation Boulevard construction moves forward and funding changes. "*10),
+        r"F:\MPO\3 - TWP Staff Report.docx 2"+"\nANALYSIS "+("Long range transportation plan amendment is mentioned here. "*15)]
+    support = packet_support(item,pages)
+    assert {x["page"] for x in support} == {2,3}
+
+
+def test_selection_sees_specific_changes_beyond_first_850_characters():
+    from scripts.primary_source_shadow import selection_evidence
+    item = {"index":1,"title":"Plan amendment","meeting":{"date":"2026-12-01"},"freshness":{"kind":"upcoming_or_today"},"jurisdiction":"Indian River","prior":[]}
+    docs = [{"id":"packet_page_31","text":"x"*1200+" Aviation Boulevard construction advances five years."}]
+    assert "Aviation Boulevard" in selection_evidence(item,docs)["documents"][0]["text"]
+
+
+def test_action_required_on_numbered_item_is_not_discarded():
+    from scripts.primary_source_shadow import packet_items
+    packet = {"client":"irc_clerk","url":"https://example.org/agenda","meeting":{"date":"2026-12-04"}}
+    rows = packet_items("CITY COUNCIL MEETING AGENDA\n1. Consideration of an Amendment to the 2050 Long Range Transportation Plan Action Required\n2. Adjournment", packet)
+    assert len(rows) == 1 and rows[0]["title"].endswith("Transportation Plan")
