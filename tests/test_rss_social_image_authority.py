@@ -50,7 +50,7 @@ def test_social_image_resolver_prefers_verified_source_image_from_any_publisher_
     assert generate._social_syndication_image_url(item) == source
 
 
-def test_social_image_resolver_rejects_article_editorial_placeholder_for_category_og():
+def test_social_image_resolver_uses_selected_editorial_photo_before_category_og():
     item = {
         "category_key": "crime",
         "image_url": (
@@ -60,7 +60,7 @@ def test_social_image_resolver_rejects_article_editorial_placeholder_for_categor
     }
 
     assert generate._social_syndication_image_url(item) == (
-        "https://treasurecoast.today/og-crime.png"
+        "https://treasurecoast.today/images/editorial/cities/port-st-lucie/port-st-lucie-beautiful.webp"
     )
 
 
@@ -77,7 +77,7 @@ def test_social_image_resolver_uses_category_og_when_image_is_missing_or_branded
     ) == "https://treasurecoast.today/og-st_lucie.png"
 
 
-def test_rss_always_emits_explicit_source_or_category_og_image(tmp_path, monkeypatch):
+def test_rss_always_emits_source_editorial_or_category_og_image(tmp_path, monkeypatch):
     archive = [
         {
             "slug": "source-story",
@@ -117,9 +117,8 @@ def test_rss_always_emits_explicit_source_or_category_og_image(tmp_path, monkeyp
 
     assert len(urls) == 3
     assert any(url.startswith("https://kubrick.htvapps.com/") for url in urls)
-    assert "https://treasurecoast.today/og-crime.png" in urls
+    assert "https://treasurecoast.today/images/editorial/topics/crime-public-safety/police-lights.webp" in urls
     assert "https://treasurecoast.today/og-martin.png" in urls
-    assert not any("/images/editorial/" in url for url in urls)
     assert not any("/images/fallback/" in url for url in urls)
 
 
@@ -142,8 +141,8 @@ def test_article_open_graph_uses_same_authoritative_social_image_policy():
 
     placeholder_page = generate.render_article_page(
         {
-            "headline": "Editorial placeholder stays out of social metadata",
-            "teaser": "The reusable article image must not become a social preview.",
+            "headline": "Editorial photo used in social metadata",
+            "teaser": "The reusable article image is the social preview.",
             "body": "This is the confirmed article body with enough context for rendering.",
             "image_url": (
                 "https://treasurecoast.today/images/editorial/"
@@ -157,7 +156,7 @@ def test_article_open_graph_uses_same_authoritative_social_image_policy():
         "placeholder-image-story",
     )
     assert (
-        '<meta property="og:image" content="https://treasurecoast.today/og-crime.png">'
+        '<meta property="og:image" content="https://treasurecoast.today/images/editorial/cities/port-st-lucie/port-st-lucie-beautiful.webp">'
         in placeholder_page
     )
 
@@ -194,11 +193,12 @@ def test_runtime_rss_social_image_contract_passes_and_reports_counts(tmp_path, m
     assert report["status"] == "passed"
     assert report["rss_items"] == 2
     assert report["source_images"] == 1
-    assert report["category_og_images"] == 1
+    assert report["editorial_photo_images"] == 1
+    assert report["category_og_images"] == 0
     assert (tmp_path / "data" / "rss-social-image-contract.json").exists()
 
 
-def test_runtime_rss_social_image_contract_rejects_editorial_placeholder_leak(tmp_path):
+def test_runtime_rss_social_image_contract_rejects_unrecorded_editorial_photo(tmp_path):
     import json
     import pytest
 
@@ -294,7 +294,7 @@ def test_live_source_enrichment_is_persisted_before_contract_validation(tmp_path
     assert report["article_social_metadata_matches"] == 1
 
 
-def test_category_og_sync_does_not_replace_visible_article_placeholder(tmp_path, monkeypatch):
+def test_editorial_photo_sync_does_not_replace_visible_article_photo(tmp_path, monkeypatch):
     import json
 
     archive = [
@@ -327,8 +327,8 @@ def test_category_og_sync_does_not_replace_visible_article_placeholder(tmp_path,
     (tmp_path / "feed.xml").write_text(feed, encoding="utf-8")
     page = (articles / "category-og-story.html").read_text(encoding="utf-8")
 
-    assert "https://treasurecoast.today/og-martin.png" in feed
-    assert '<meta property="og:image" content="https://treasurecoast.today/og-martin.png">' in page
+    assert "https://treasurecoast.today/images/editorial/cities/stuart/stuart.webp" in feed
+    assert '<meta property="og:image" content="https://treasurecoast.today/images/editorial/cities/stuart/stuart.webp">' in page
     assert 'cities/stuart/stuart.webp' in page
     report = generate.validate_rss_social_image_contract(tmp_path)
     assert report["status"] == "passed"
@@ -377,10 +377,10 @@ def test_live_category_recovery_persists_exact_fallback_authority(tmp_path, monk
     (tmp_path / "feed.xml").write_text(feed, encoding="utf-8")
     persisted = json.loads((tmp_path / "archive.json").read_text(encoding="utf-8"))[0]
 
-    assert "https://treasurecoast.today/og-martin.png" in feed
+    assert "https://treasurecoast.today/images/editorial/cities/stuart/stuart.webp" in feed
     assert persisted["category_key"] == "crime"  # editorial archive identity is untouched
-    assert persisted["rss_social_image_url"] == "https://treasurecoast.today/og-martin.png"
-    assert persisted["rss_social_image_kind"] == "category_og"
+    assert persisted["rss_social_image_url"] == "https://treasurecoast.today/images/editorial/cities/stuart/stuart.webp"
+    assert persisted["rss_social_image_kind"] == "editorial_photo"
     assert persisted["rss_social_image_category_key"] == "martin"
 
     report = generate.validate_rss_social_image_contract(tmp_path)
@@ -432,3 +432,29 @@ def test_article_visible_hero_prefers_durable_source_image_over_editorial_fallba
     assert f'<figure class="article-hero-image"><img src="{source_url}"' in page
     assert f'<meta property="og:image" content="{source_url}">' in page
     assert fallback_url not in page
+
+
+def test_sebastian_selected_photo_replaces_branded_metadata_in_retained_article(tmp_path):
+    import json
+    photo = "https://treasurecoast.today/images/editorial/cities/sebastian/Welcome-to-Sebastian.webp"
+    branded = "https://treasurecoast.today/og-indian_river.png"
+    row = {"slug":"sebastian-test","headline":"Sebastian annexation","category_key":"indian_river","image_url":photo,"is_custom":True}
+    (tmp_path / "archive.json").write_text(json.dumps([row]))
+    (tmp_path / "articles").mkdir()
+    page = tmp_path / "articles/sebastian-test.html"
+    page.write_text(f'<html><head><meta property="og:image" content="{branded}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:image" content="{branded}"><script type="application/ld+json">{{"@type":"NewsArticle","image":["{branded}"]}}</script></head><body><figure class="article-hero-image"><img src="{photo}"></figure><p>Preserve text.</p></body></html>')
+    assert generate.reconcile_retained_editorial_social_photos(tmp_path)==1
+    result=page.read_text()
+    assert branded not in result
+    assert "og:image:width" not in result and "og:image:height" not in result
+    assert f'"image":["{photo}"]' in result and "Preserve text." in result
+    assert generate.reconcile_retained_editorial_social_photos(tmp_path)==0
+
+
+def test_source_priority_and_legacy_fallback_are_preserved():
+    photo="https://treasurecoast.today/images/editorial/cities/sebastian/Welcome-to-Sebastian.webp"
+    source="https://cdn.example.com/photos/story.jpg"
+    assert generate._social_syndication_image_url({"image_url":photo,"source_image_url":source})==source
+    assert not generate._is_social_editorial_photo("https://treasurecoast.today.evil.example/images/editorial/photo.jpg")
+    assert not generate._is_social_editorial_photo("https://treasurecoast.today/images/editorial/../logo.png")
+    assert generate._social_syndication_image_url({"image_url":"https://treasurecoast.today/images/fallback/old.jpg","category_key":"indian_river"})=="https://treasurecoast.today/og-indian_river.png"

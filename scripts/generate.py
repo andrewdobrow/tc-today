@@ -2915,17 +2915,21 @@ def _category_social_og_image_url(category_key):
     return f"{SITE_URL}/{filename}"
 
 
+def _is_social_editorial_photo(url):
+    """First-party curated photographic assets, not legacy branded cards."""
+    raw = _absolute_image_url(url)
+    parsed = urlsplit(raw)
+    return bool(
+        parsed.scheme == "https"
+        and parsed.netloc.lower() in {"treasurecoast.today", "www.treasurecoast.today"}
+        and re.fullmatch(r"/images/editorial/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_.-]+\.(?:webp|jpe?g|png|avif)", parsed.path, re.I)
+        and not parsed.query and not parsed.fragment
+        and not _is_legacy_or_branded_fallback_image(raw)
+    )
+
+
 def _social_syndication_image_url(item, category_key=""):
-    """Choose the only image allowed in RSS/social metadata.
-
-    Priority is intentionally strict:
-
-    1. A verified real source image already attached to this exact article.
-    2. The green branded category OG card.
-
-    Managed editorial fallback photos and legacy placeholders are article-display
-    assets only. They must never leak into RSS or social previews.
-    """
+    """Verified source/delivery image, selected editorial photo, then branded OG."""
     article = item if isinstance(item, dict) else {}
     key = _canonical_social_category_key(
         category_key, article.get("category_key"), article.get("category")
@@ -2935,6 +2939,9 @@ def _social_syndication_image_url(item, category_key=""):
         candidate = _absolute_image_url(article.get(field))
         if _is_real_source_image_url(candidate):
             return candidate
+    candidate = _absolute_image_url(article.get("image_url"))
+    if _is_social_editorial_photo(candidate):
+        return candidate
     return _category_social_og_image_url(key)
 
 
@@ -20171,10 +20178,7 @@ def render_article_page(hero, category_label, category_key, pub_date, slug, rela
     _guest_bio = str(hero.get("author_bio") or "").strip() if _is_sponsored else ""
     _guest_headshot_url = str(hero.get("author_headshot_url") or "").strip() if _is_sponsored else ""
     _article_seo_title = str(hero.get("seo_title") or f"{hero['headline']} | Treasure Coast Today")
-    # RSS, Open Graph, Twitter, and NewsArticle schema share one authoritative image
-    # resolver. A real source image wins regardless of which publisher CDN hosts it;
-    # otherwise the green category OG card is used. Reusable article placeholders are
-    # deliberately excluded from social metadata.
+    # RSS, Open Graph, Twitter and NewsArticle share the source/photo/branded hierarchy.
     image_url = _social_syndication_image_url(hero, category_key)
     _is_product_guide = str(hero.get("article_type") or "") == "product_guide"
     structured_data = {
@@ -20887,6 +20891,8 @@ def _sync_article_social_image_metadata(article_path, image_url):
 
     updated = _upsert_meta_tag_content(page, "property", "og:image", authoritative)
     updated = _upsert_meta_tag_content(updated, "name", "twitter:image", authoritative)
+    if _is_social_editorial_photo(authoritative):
+        updated = re.sub(r'[ \t]*<meta\b[^>]*\bproperty="og:image:(?:width|height)"[^>]*>\n?', "", updated, flags=re.I)
 
     # render_article_page serializes NewsArticle.image as a one-item JSON array.
     # Replace only the first such field so product-guide item imagery remains intact.
@@ -20901,6 +20907,32 @@ def _sync_article_social_image_metadata(article_path, image_url):
         return False
     path.write_text(updated, encoding="utf-8")
     return True
+
+
+def reconcile_retained_editorial_social_photos(output_root=None):
+    """Repair old branded metadata only when the retained hero agrees."""
+    root = Path(output_root or OUTPUT_DIR)
+    changed = 0
+    for row in load_archive(root / "archive.json"):
+        if not isinstance(row, dict) or row.get("retired_custom"):
+            continue
+        slug = str(row.get("slug") or "")
+        if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", slug):
+            continue
+        image = _social_syndication_image_url(row, row.get("category_key"))
+        if not _is_social_editorial_photo(image):
+            continue
+        path = root / "articles" / f"{slug}.html"
+        if not path.is_file():
+            continue
+        page = path.read_text(encoding="utf-8")
+        old = _meta_tag_content(page, "property", "og:image")
+        if not old or not _is_legacy_or_branded_fallback_image(old):
+            continue
+        hero = re.search(r'<figure\b[^>]*class="[^"]*\barticle-hero-image\b[^"]*"[^>]*>\s*<img\b[^>]*src="([^"]+)"', page, re.I | re.S)
+        if hero and _absolute_image_url(hero.group(1)) == image:
+            changed += int(_sync_article_social_image_metadata(path, image))
+    return changed
 
 
 def _persist_rss_source_image_authority(archive_row, image_url, *, origin=""):
@@ -20936,7 +20968,7 @@ def _persist_rss_social_image_authority(
         return False
     authoritative = _absolute_image_url(image_url)
     canonical_key = _canonical_social_category_key(category_key)
-    kind = "source" if image_kind == "source" else "category_og"
+    kind = image_kind if image_kind in {"source", "editorial_photo", "category_og"} else "category_og"
     changed = False
     values = {
         "rss_social_image_url": authoritative,
@@ -21101,11 +21133,14 @@ def render_rss_feed(all_categories, top_cat, max_items=100):
             "label", "Treasure Coast News" if cat_key == "top_news" else cat_key.replace("_", " ").title()
         )
         pub_rfc = format_datetime(published_dt.astimezone(timezone.utc), usegmt=True)
-        # Always publish one explicit RSS image. Nextdoor should not have to guess by
-        # scraping the article page: verified source image first, otherwise the green
-        # category OG card. Article-only editorial placeholders are never syndicated.
+        # Curated photo authority comes from the exact archive row; live
+        # enrichment may still provide a verified real source image.
+        if isinstance(archive_row, dict) and _is_social_editorial_photo(article.get("image_url")):
+            article["image_url"] = archive_row.get("image_url") or ""
         image_url = _social_syndication_image_url(article, cat_key)
-        image_kind = "source" if _is_real_source_image_url(image_url) else "category_og"
+        image_kind = ("source" if _is_real_source_image_url(image_url)
+                      else "editorial_photo" if _is_social_editorial_photo(image_url)
+                      else "category_og")
         live = live_by_slug.get(slug) or live_by_headline.get(
             _exact_custom_headline(headline)
         )
@@ -21125,6 +21160,8 @@ def render_rss_feed(all_categories, top_cat, max_items=100):
                 )
                 or archive_image_metadata_changed
             )
+        elif image_kind == "editorial_photo":
+            origin = "selected_archive_editorial_photo"
         else:
             origin = "category_og_fallback"
         archive_image_metadata_changed = (
@@ -21299,6 +21336,7 @@ def validate_rss_social_image_contract(output_root=None):
     issues = []
     checked = 0
     source_images = 0
+    editorial_photo_images = 0
     category_og_images = 0
     article_social_metadata_matches = 0
     persisted_source_images = 0
@@ -21322,7 +21360,7 @@ def validate_rss_social_image_contract(output_root=None):
             continue
         actual = html_lib.unescape(media[0].strip())
         checked += 1
-        if "/images/editorial/" in actual or "/images/fallback/" in actual:
+        if "/images/fallback/" in actual:
             issues.append({
                 "slug": slug,
                 "reason": "article_placeholder_leaked_into_rss",
@@ -21409,8 +21447,16 @@ def validate_rss_social_image_contract(output_root=None):
                 })
             else:
                 persisted_source_images += 1
+        elif image_kind == "editorial_photo":
+            editorial_photo_images += 1
+            if (not isinstance(row, dict) or not _is_social_editorial_photo(actual)
+                    or _absolute_image_url(row.get("image_url")) != actual
+                    or _social_syndication_image_url(row, category_key) != actual):
+                issues.append({"slug": slug, "reason": "editorial_photo_authority_mismatch", "actual_image": actual})
         elif image_kind == "category_og":
             category_og_images += 1
+            if isinstance(row, dict) and _is_social_editorial_photo(row.get("image_url")):
+                issues.append({"slug": slug, "reason": "category_og_displaces_selected_editorial_photo", "actual_image": actual})
             category_expected = _category_social_og_image_url(category_key)
             if actual != category_expected:
                 issues.append({
@@ -21496,6 +21542,7 @@ def validate_rss_social_image_contract(output_root=None):
         "authority_items": len(authority_by_slug),
         "checked_images": checked,
         "source_images": source_images,
+        "editorial_photo_images": editorial_photo_images,
         "category_og_images": category_og_images,
         "persisted_source_images": persisted_source_images,
         "article_social_metadata_matches": article_social_metadata_matches,
@@ -25655,6 +25702,7 @@ def _page_head(title, description, canonical_path="", structured_data=None, imag
         )
     else:
         og_article_tags = '  <meta property="og:type" content="website">\n'
+    og_dimensions = "" if _is_social_editorial_photo(og_image) else '  <meta property="og:image:width" content="1200">\n  <meta property="og:image:height" content="630">\n'
     return f"""  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{title}</title>
@@ -25665,9 +25713,7 @@ def _page_head(title, description, canonical_path="", structured_data=None, imag
   <meta property="og:url" content="{canonical}">
   <meta property="og:site_name" content="{SITE_NAME}">
 {og_article_tags}  <meta property="og:image" content="{og_image}">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta name="twitter:card" content="summary_large_image">
+{og_dimensions}  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="{og_image}">
   <meta name="geo.region" content="US-FL">
   <meta name="geo.placename" content="Treasure Coast, Florida">
@@ -44289,6 +44335,7 @@ def main():
         f"{_mediavine_sitewide['scanned']} HTML page(s) verified; "
         f"{_mediavine_sitewide['updated']} normalized this run"
     )
+    reconcile_retained_editorial_social_photos(OUTPUT_DIR)
     validate_custom_rss_publication_contract(OUTPUT_DIR)
     validate_rss_social_image_contract(OUTPUT_DIR)
     validate_nonstory_publication_contract(all_categories, top_cat, OUTPUT_DIR)
