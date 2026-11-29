@@ -108,3 +108,50 @@ def test_attachment_discovery_includes_bulletin_and_full_text_and_blocks_externa
     assert any("Bulletin" in label for _, label in result)
     assert any("LegislationText.aspx" in url for url, _ in result)
     assert all("example.com" not in url for url, _ in result)
+
+
+def test_expanded_sources_and_municipal_freshness():
+    from scripts.primary_source_shadow import SOURCES, municipal_packets, AGENDA_SOURCES, allowed
+    assert SOURCES["ircgov"] == "Indian River County"
+    base = AGENDA_SOURCES["vero"][1]
+    html = '<a href="/AgendaCenter/ViewFile/Agenda/_12012026-22">Council agenda</a><a href="/AgendaCenter/ViewFile/Agenda/_11172026-21">Old agenda</a><a href="https://example.org/AgendaCenter/ViewFile/Agenda/_12012026-22">Fake</a>'
+    rows = municipal_packets(html, base, "vero", date(2026,11,28))
+    assert len(rows) == 1
+    assert rows[0]["meeting"]["date"] == "2026-12-01"
+    assert not allowed("https://www.covb.org:444/AgendaCenter", "vero")
+
+
+def test_routine_public_record_is_not_a_story():
+    from scripts.primary_source_shadow import substantial_candidate, packet_items
+    assert not substantial_candidate("Utility box artwork selection")
+    assert not substantial_candidate("Approval of minutes for budget meeting")
+    assert substantial_candidate("Proposed water utility rate increase affecting residential customers")
+    packet = {"url":"https://www.covb.org/AgendaCenter/ViewFile/Agenda/_12012026-22", "meeting":{"date":"2026-12-01"}}
+    rows = packet_items("1. Approval of minutes for the budget meeting\n2. Proposed water utility rate increase affecting all residential customers. Staff recommends phased increases beginning January.", packet)
+    assert len(rows) == 1
+    assert "rate increase" in rows[0]["title"]
+
+
+def test_shadow_duplicate_uses_production_adjudication(monkeypatch):
+    from scripts.primary_source_shadow import duplicate_review
+    from tct_engine import semantic_publication_gate as gate
+    captured = {}
+    def review(client, *, incoming, candidates, **kwargs):
+        captured["candidates"] = candidates
+        return {"action": gate.ACTION_DUPLICATE, "reason":"same official item"}
+    monkeypatch.setattr(gate, "adjudicate_candidates", review)
+    item = {"title":"Bridge Road purchase", "url":"https://martin.legistar.com/LegislationDetail.aspx?ID=42"}
+    draft = {"headline":"County considers buying Bridge Road land","paragraphs":[{"text":"The county considers a purchase."}]}
+    archive = [{"slug":"existing", "headline":"Bridge Road purchase", "date":"2026-11-20","source_url":"https://martin.legistar.com/LegislationDetail.aspx?GUID=x&ID=42"}]
+    result = duplicate_review(item,draft,archive,None,date(2026,11,28))
+    assert result["action"] == gate.ACTION_DUPLICATE
+    assert captured["candidates"][0]["slug"] == "existing"
+
+
+def test_shadow_related_followup_stays_held(monkeypatch):
+    from scripts.primary_source_shadow import duplicate_review
+    from tct_engine import semantic_publication_gate as gate
+    monkeypatch.setattr(gate, "adjudicate_candidates", lambda *args, **kwargs: {"action":gate.ACTION_NEW,"same_real_world_event":True})
+    item = {"title":"Bridge Road purchase", "url":"https://martin.legistar.com/LegislationDetail.aspx?ID=42"}
+    draft = {"headline":"County considers buying land","paragraphs":[{"text":"The county considers a purchase."}]}
+    assert duplicate_review(item,draft,[],None,date(2026,11,28))["action"] == gate.ACTION_HOLD
