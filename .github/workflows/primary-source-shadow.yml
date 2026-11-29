@@ -37,7 +37,7 @@ jobs:
         with:
           python-version: "3.11"
       - name: Install research-only dependencies
-        run: python -m pip install 'openai>=2,<3' requests beautifulsoup4 pypdf pytest pyzipper
+        run: python -m pip install 'openai>=2,<3' requests beautifulsoup4 pypdf pymupdf pillow pytest pyzipper
       - name: Verify pilot safeguards
         run: python -m pytest tests/test_primary_source_shadow.py -q
       - name: Run isolated research desk
@@ -66,7 +66,7 @@ jobs:
               if password:
                   archive.setpassword(password.encode("utf-8"))
                   archive.setencryption(pyzipper.WZ_AES, nbits=256)
-              for file in sorted(root.glob("*.json")) + sorted(root.glob("*.md")):
+              for file in sorted(root.glob("*.json")) + sorted(root.glob("*.md")) + sorted(root.glob("image-*.png")) + sorted(root.glob("image-*.jpg")):
                   archive.write(file, arcname=file.name)
           print("Review package created; no production files were changed.")
           PY
