@@ -25,7 +25,26 @@ def test_updated_october_article_preserves_date_and_validated_evolution():
 
     # The October 8 permalink, initial publication date and article shell are immutable.
     assert row['canonical_first_published_at']==DATA['published']
-    assert 'article:published_time" content="Thu, 08 Oct 2026' in page
+    # Open Graph now uses ISO 8601; legacy RFC 2822 remains readable in
+    # archived pages. Test the exact immutable instant, not a display format.
+    from email.utils import parsedate_to_datetime
+    from bs4 import BeautifulSoup
+    soup=BeautifulSoup(page, 'html.parser')
+    def publication_instant(value):
+        try:
+            return datetime.fromisoformat(value.replace('Z','+00:00'))
+        except ValueError:
+            return parsedate_to_datetime(value)
+    published_meta=soup.find('meta', attrs={'property':'article:published_time'})
+    assert published_meta is not None
+    expected=publication_instant(DATA['published'])
+    assert expected.tzinfo is not None
+    actual=publication_instant(published_meta['content'])
+    assert actual.tzinfo is not None
+    assert actual==expected
+    news_nodes=[json.loads(tag.string) for tag in soup.find_all('script',type='application/ld+json') if tag.string]
+    article_node=next(obj for obj in news_nodes if isinstance(obj,dict) and obj.get('@type')=='NewsArticle')
+    assert publication_instant(article_node['datePublished'])==expected
     assert f'/articles/{NEW}.html' in page
     assert f'<h1 class="article-headline">{escape(row["headline"])}</h1>' in page
     if 'data-tct-paywall' in page:
