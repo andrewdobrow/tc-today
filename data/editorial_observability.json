@@ -7,9 +7,9 @@
     "resolver_version": "3.0",
     "relationship_engine_version": "1.5"
   },
-  "generated_at": "2026-11-29T21:48:24Z",
+  "generated_at": "2026-11-29T23:47:42Z",
   "mode": "enforce",
-  "publication_behavior_changed": false,
+  "publication_behavior_changed": true,
   "activation": {
     "activation_version": "1.1",
     "requested_mode": "enforce",
@@ -19,16 +19,72 @@
     "kill_switch": false,
     "maximum_actions_per_run": 8,
     "minimum_confidence": 1.0,
-    "recommendation_count": 0,
-    "enforceable_recommendation_count": 0,
-    "applied_action_count": 0,
+    "recommendation_count": 1,
+    "enforceable_recommendation_count": 1,
+    "applied_action_count": 1,
     "circuit_breaker_tripped": false,
-    "placements_before": 2,
-    "placements_after": 2,
-    "publication_behavior_changed": false,
+    "placements_before": 4,
+    "placements_after": 3,
+    "publication_behavior_changed": true,
     "current_regression_gate_passed": true,
-    "recommendations": [],
-    "applied_actions": [],
+    "recommendations": [
+      {
+        "action": "suppress_duplicate",
+        "enforceable": true,
+        "evidence": "guarded_same_story_stage_95",
+        "confidence": 0.98,
+        "source_url": "https://cw34.com/news/local/multi-vehicle-crash-on-floridas-turnpike-causes-7-mile-traffic-backup-in-martin-county?teaserSource=trending",
+        "headline": "Multi-vehicle crash causes seven-mile backup on Florida's Turnpike in Martin County",
+        "source_title_key": "multi vehicle crash causes seven mile backup on florida s turnpike in martin county",
+        "incoming_article_id": "",
+        "target_article_id": "",
+        "story_id": "story-10-33-131-511-9-26-a-m-c62ef832",
+        "canonical_is_custom": false,
+        "canonical_title": "Multi-vehicle crash causes seven-mile backup on Florida's Turnpike in Martin County",
+        "canonical_source": "",
+        "canonical_url": "https://cw34.com/news/local/multi-vehicle-crash-on-floridas-turnpike-causes-7-mile-traffic-backup-in-martin-county?teaserSource=trending",
+        "reason": "Same story and safe normalized stage 'property-listing' at 98% confidence.",
+        "category": "martin",
+        "placement": "hero"
+      }
+    ],
+    "applied_actions": [
+      {
+        "action": "suppress_duplicate",
+        "enforceable": true,
+        "evidence": "guarded_same_story_stage_95",
+        "confidence": 0.98,
+        "source_url": "https://cw34.com/news/local/multi-vehicle-crash-on-floridas-turnpike-causes-7-mile-traffic-backup-in-martin-county?teaserSource=trending",
+        "headline": "Multi-vehicle crash causes seven-mile backup on Florida's Turnpike in Martin County",
+        "source_title_key": "multi vehicle crash causes seven mile backup on florida s turnpike in martin county",
+        "incoming_article_id": "",
+        "target_article_id": "",
+        "story_id": "story-10-33-131-511-9-26-a-m-c62ef832",
+        "canonical_is_custom": false,
+        "canonical_title": "Multi-vehicle crash causes seven-mile backup on Florida's Turnpike in Martin County",
+        "canonical_source": "",
+        "canonical_url": "https://cw34.com/news/local/multi-vehicle-crash-on-floridas-turnpike-causes-7-mile-traffic-backup-in-martin-county?teaserSource=trending",
+        "reason": "Same story and safe normalized stage 'property-listing' at 98% confidence.",
+        "category": "martin",
+        "placement": "hero",
+        "slug": "",
+        "source_title": "Multi-vehicle crash causes seven-mile backup on Florida's Turnpike in Martin County",
+        "date": "1:04 PM ET",
+        "category_key": "martin",
+        "is_custom": false,
+        "story_stage": "property-listing",
+        "decision": "SUPPRESSED_DUPLICATE",
+        "action_taken": true,
+        "eligible_for_activation": true,
+        "match_confidence": 98,
+        "matched_prior_slug": "",
+        "matched_prior_headline": "Multi-vehicle crash causes seven-mile backup on Florida's Turnpike in Martin County",
+        "matched_prior_source": "",
+        "matched_prior_source_url": "https://cw34.com/news/local/multi-vehicle-crash-on-floridas-turnpike-causes-7-mile-traffic-backup-in-martin-county?teaserSource=trending",
+        "matched_prior_is_custom": false,
+        "activation_managed": true
+      }
+    ],
     "enforcement_allowlist": [
       "custom_canonical_protection",
       "exact_normalized_title_identity",
@@ -49,18 +105,18 @@
   },
   "registry_path": "data/editorial_story_registry.json",
   "audit": {
-    "candidates_processed": 174,
+    "candidates_processed": 171,
     "routes": {
-      "generate_new": 23,
-      "skip": 151
+      "generate_new": 24,
+      "skip": 147
     },
     "eligibility": {
       "listing": 3,
-      "low_value": 135,
+      "low_value": 132,
       "publishable": 36
     },
     "source_classes": {
-      "aggregator": 138,
+      "aggregator": 135,
       "local_news": 30,
       "regional_news": 5,
       "unknown": 1
@@ -99,7 +155,7 @@
   "relationships": {
     "counts": {
       "new_story": 24,
-      "same_event": 150
+      "same_event": 147
     },
     "examples": [
       {
@@ -353,12 +409,14 @@
         "story_id": "story_030547",
         "title": "Schedule - Centennial Eagles (Port St. Lucie, FL) Soccer 26-27 - MaxPreps",
         "event_key": "unknown-event-cbe0432076",
-        "relationship": "new_story",
-        "confidence": 0.0,
-        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "reason": "Exact event key already belongs to this story",
         "decision_trace": [
-          "Sparse event-key resolver guard: true",
-          "Resolver same-event merge bypassed: true"
+          "Relationship: same_event",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
+          "Confidence: 1.00"
         ]
       },
       {
@@ -636,13 +694,15 @@
         "story_id": "story_030547",
         "title": "Schedule - Centennial Eagles (Port St. Lucie, FL) Soccer 26-27 - MaxPreps",
         "event_key": "unknown-event-cbe0432076",
-        "relationship": "new_story",
-        "confidence": 0.0,
-        "matched_existing": false,
-        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "matched_existing": true,
+        "reason": "Exact event key already belongs to this story",
         "decision_trace": [
-          "Sparse event-key resolver guard: true",
-          "Resolver same-event merge bypassed: true"
+          "Relationship: same_event",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
+          "Confidence: 1.00"
         ]
       },
       {
@@ -687,17 +747,17 @@
     "milestones": {},
     "reason_codes": {},
     "examples": [],
-    "retrospective_candidate_count": 12,
+    "retrospective_candidate_count": 11,
     "retrospective_high_confidence_candidate_count": 6,
     "retrospective_activation_eligible_candidate_count": 5,
     "retrospective": {
       "mode": "retrospective_observe_only",
       "publication_behavior_changed": false,
-      "stories_with_timelines": 329,
-      "timeline_entries_examined": 950,
-      "transitions_examined": 582,
+      "stories_with_timelines": 326,
+      "timeline_entries_examined": 939,
+      "transitions_examined": 575,
       "candidate_scope": "distinct_article_transitions",
-      "candidate_count": 12,
+      "candidate_count": 11,
       "high_confidence_candidate_count": 6,
       "activation_eligible_candidate_count": 5,
       "same_source_evolution_count": 2,
@@ -777,9 +837,9 @@
           }
         }
       ],
-      "identity_anchor_rejected_count": 6,
-      "incoherent_transition_count": 6,
-      "incoherent_story_count": 6,
+      "identity_anchor_rejected_count": 5,
+      "incoherent_transition_count": 5,
+      "incoherent_story_count": 5,
       "incoherent_stories": [
         {
           "story_id": "story_026946",
@@ -813,41 +873,6 @@
                 "identity_anchor_missing"
               ],
               "prior_title_overlap": 0.0
-            }
-          ]
-        },
-        {
-          "story_id": "story_027669",
-          "story_title": "Florida's Turnpike northbound closed in Palm City after tractor-trailer, pickup truck crash",
-          "transition_count": 1,
-          "blocking_reasons": {
-            "timeline_identity_unanchored": 1
-          },
-          "examples": [
-            {
-              "prior_article": {
-                "article_id": "rss-1fb0288c2852eac31ae2",
-                "event_key": "unknown-event-7bb02d1046",
-                "published_at": "2026-11-14T19:42:05.115591+00:00",
-                "title": "Florida’s Turnpike closed in both directions in Martin County; truck jackknifed - cw34.com",
-                "source": "https://news.google.com/rss/articles/CBMiswFBVV95cUxPMldlMG15NXlXazNvekZYQkVCUnp3MllYSmVqaXFCcjdvcGs5Q2o1MllOU2VSQ3JrclpUNFB3V0tLeFU1aWlLWU9WNkVIZzJrT1JOZXkxdFVXOVpVNThETUc5NGVtcTUxaHc5YTktRDE5UFd3dkFOMDR3TWxQUlZiUmU1YXJ0ZWlUMTJleW9kRUVYejhiUlFPU3pTR3dXc1c3bzFXak5BU3ZCQU5QNHhjZkxSOA?oc=5",
-                "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxPMldlMG15NXlXazNvekZYQkVCUnp3MllYSmVqaXFCcjdvcGs5Q2o1MllOU2VSQ3JrclpUNFB3V0tLeFU1aWlLWU9WNkVIZzJrT1JOZXkxdFVXOVpVNThETUc5NGVtcTUxaHc5YTktRDE5UFd3dkFOMDR3TWxQUlZiUmU1YXJ0ZWlUMTJleW9kRUVYejhiUlFPU3pTR3dXc1c3bzFXak5BU3ZCQU5QNHhjZkxSOA?oc=5"
-              },
-              "newer_article": {
-                "article_id": "rss-809d9867d699cf5a96f4",
-                "event_key": "traffic-crash-palm-city-62cfe5818d",
-                "published_at": "2026-11-14T19:42:05.115591+00:00",
-                "title": "Florida’s Turnpike shut down in Martin County after tractor-trailer and pickup crash near Palm City - WPBF",
-                "source": "https://www.wpbf.com/article/florida-turnpike-crash-martin-county/74424664",
-                "url": "https://www.wpbf.com/article/florida-turnpike-crash-martin-county/74424664"
-              },
-              "milestones": [
-                "closure"
-              ],
-              "identity_anchor_codes": [
-                "identity_anchor_missing"
-              ],
-              "prior_title_overlap": 0.222222
             }
           ]
         },
@@ -1001,7 +1026,7 @@
       "milestones": {
         "approval": 1,
         "arrest": 1,
-        "closure": 2,
+        "closure": 1,
         "death": 3,
         "identified": 1,
         "opening": 1,
@@ -1010,14 +1035,14 @@
       },
       "blocking_conflicts": {
         "event_family_conflict": 2,
-        "same_timestamp_order_uncertain": 2,
-        "timeline_identity_unanchored": 6,
+        "same_timestamp_order_uncertain": 1,
+        "timeline_identity_unanchored": 5,
         "weak_title_continuity": 2
       },
-      "excluded_entry_count": 40,
+      "excluded_entry_count": 39,
       "exclusion_reasons": {
         "insufficient_title_detail": 6,
-        "social_source": 34
+        "social_source": 33
       },
       "examples": [
         {
@@ -1450,72 +1475,6 @@
           ]
         },
         {
-          "story_id": "story_027669",
-          "story_title": "Florida's Turnpike northbound closed in Palm City after tractor-trailer, pickup truck crash",
-          "milestones": [
-            "closure"
-          ],
-          "matched_phrases": {
-            "closure": [
-              "shut down"
-            ]
-          },
-          "confidence": 0.74,
-          "activation_eligible": false,
-          "timeline_incoherent": true,
-          "identity_anchor_qualified": false,
-          "identity_anchor_codes": [
-            "identity_anchor_missing"
-          ],
-          "shared_title_tokens": [
-            "martin",
-            "turnpike"
-          ],
-          "blocking_conflicts": [
-            "same_timestamp_order_uncertain",
-            "timeline_identity_unanchored"
-          ],
-          "reason_codes": [
-            "retrospective_timeline_transition",
-            "novel_milestone",
-            "persistent_story_identity_untrusted",
-            "identity_anchor_missing",
-            "canonical_title_continuity_context_only",
-            "timeline_incoherent"
-          ],
-          "prior_title_overlap": 0.222222,
-          "canonical_title_overlap": 0.7,
-          "prior_article": {
-            "article_id": "rss-1fb0288c2852eac31ae2",
-            "event_key": "unknown-event-7bb02d1046",
-            "published_at": "2026-11-14T19:42:05.115591+00:00",
-            "title": "Florida’s Turnpike closed in both directions in Martin County; truck jackknifed - cw34.com",
-            "source": "https://news.google.com/rss/articles/CBMiswFBVV95cUxPMldlMG15NXlXazNvekZYQkVCUnp3MllYSmVqaXFCcjdvcGs5Q2o1MllOU2VSQ3JrclpUNFB3V0tLeFU1aWlLWU9WNkVIZzJrT1JOZXkxdFVXOVpVNThETUc5NGVtcTUxaHc5YTktRDE5UFd3dkFOMDR3TWxQUlZiUmU1YXJ0ZWlUMTJleW9kRUVYejhiUlFPU3pTR3dXc1c3bzFXak5BU3ZCQU5QNHhjZkxSOA?oc=5",
-            "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxPMldlMG15NXlXazNvekZYQkVCUnp3MllYSmVqaXFCcjdvcGs5Q2o1MllOU2VSQ3JrclpUNFB3V0tLeFU1aWlLWU9WNkVIZzJrT1JOZXkxdFVXOVpVNThETUc5NGVtcTUxaHc5YTktRDE5UFd3dkFOMDR3TWxQUlZiUmU1YXJ0ZWlUMTJleW9kRUVYejhiUlFPU3pTR3dXc1c3bzFXak5BU3ZCQU5QNHhjZkxSOA?oc=5"
-          },
-          "newer_article": {
-            "article_id": "rss-809d9867d699cf5a96f4",
-            "event_key": "traffic-crash-palm-city-62cfe5818d",
-            "published_at": "2026-11-14T19:42:05.115591+00:00",
-            "title": "Florida’s Turnpike shut down in Martin County after tractor-trailer and pickup crash near Palm City - WPBF",
-            "source": "https://www.wpbf.com/article/florida-turnpike-crash-martin-county/74424664",
-            "url": "https://www.wpbf.com/article/florida-turnpike-crash-martin-county/74424664"
-          },
-          "candidate_trace": [
-            "Follow-up candidate mode: retrospective_observe_only",
-            "Story: story_027669",
-            "Novel milestones: closure",
-            "Identity anchor qualified: False",
-            "Identity anchor codes: identity_anchor_missing",
-            "Prior title overlap: 0.22",
-            "Canonical title overlap (context only): 0.70",
-            "Same timestamp: True",
-            "Blocking conflicts: same_timestamp_order_uncertain, timeline_identity_unanchored",
-            "Candidate confidence: 0.74",
-            "Activation eligible: False"
-          ]
-        },
-        {
           "story_id": "story_027686",
           "story_title": "Man dies after going 101 mph, crashing into palm trees in Fort Pierce in I-95 police chase - WPBF",
           "milestones": [
@@ -1875,27 +1834,27 @@
   },
   "local_relevance": {
     "scopes": {
-      "florida": 650,
-      "treasure_coast_local": 409,
+      "florida": 655,
+      "treasure_coast_local": 408,
       "treasure_coast_region": 128,
-      "unknown": 1514
+      "unknown": 1517
     },
-    "average_score": 54.91
+    "average_score": 54.89
   },
   "editorial_proximity": {
     "scopes": {
-      "florida": 650,
-      "treasure_coast_local": 409,
+      "florida": 655,
+      "treasure_coast_local": 408,
       "treasure_coast_region": 128,
-      "unknown": 1514
+      "unknown": 1517
     },
-    "average_priority": 2.07
+    "average_priority": 2.05
   },
   "story_lifecycle": {
     "counts": {
-      "active": 1598,
-      "developing": 58,
-      "ongoing": 1045
+      "active": 1587,
+      "developing": 57,
+      "ongoing": 1064
     }
   },
   "registry_health": {
@@ -1934,18 +1893,18 @@
     "remaining_unified_incident_groups": 0,
     "generated_at": "2026-11-29T16:41:25Z",
     "quarantined_story_records_retained": 5265,
-    "active_story_count": 2701
+    "active_story_count": 2708
   },
   "stories": {
-    "total": 2701,
+    "total": 2708,
     "importance_levels": {
       "breaking": 4,
       "high": 32,
-      "normal": 264,
-      "low": 2401,
+      "normal": 263,
+      "low": 2409,
       "archived": 0
     },
-    "average_importance": 5.41,
+    "average_importance": 5.38,
     "top": [
       {
         "story_id": "story_030160",
@@ -1960,7 +1919,7 @@
           "freshness_multiplier": 0.85,
           "source_multiplier": 1.0,
           "source_trust": 50,
-          "age_hours": 49.94
+          "age_hours": 51.93
         },
         "level": "high",
         "importance_reasons": [
@@ -2003,7 +1962,7 @@
           "state": "ongoing",
           "reason": "Story is older than 48 hours but remains within the active news window",
           "last_updated": "2026-11-27T19:46:02.890898+00:00",
-          "hours_since_update": 49.94,
+          "hours_since_update": 51.93,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -2021,7 +1980,7 @@
           "freshness_multiplier": 0.85,
           "source_multiplier": 1.126,
           "source_trust": 92,
-          "age_hours": 49.94
+          "age_hours": 51.93
         },
         "level": "high",
         "importance_reasons": [
@@ -2059,7 +2018,7 @@
           "state": "ongoing",
           "reason": "Story is older than 48 hours but remains within the active news window",
           "last_updated": "2026-11-27T19:46:02.890898+00:00",
-          "hours_since_update": 49.94,
+          "hours_since_update": 51.93,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -2077,7 +2036,7 @@
           "freshness_multiplier": 0.7,
           "source_multiplier": 1.135,
           "source_trust": 95,
-          "age_hours": 106.01
+          "age_hours": 108.0
         },
         "level": "high",
         "importance_reasons": [
@@ -2122,7 +2081,7 @@
           "state": "ongoing",
           "reason": "Established multi-event story has not updated in the past 72 hours",
           "last_updated": "2026-11-25T11:41:49.846940+00:00",
-          "hours_since_update": 106.01,
+          "hours_since_update": 108.0,
           "event_count": 23,
           "timeline_entries": 23
         }
@@ -2140,7 +2099,7 @@
           "freshness_multiplier": 0.55,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 178.0
+          "age_hours": 180.0
         },
         "level": "breaking",
         "importance_reasons": [
@@ -2186,7 +2145,7 @@
           "state": "active",
           "reason": "Multi-event story remains open but is no longer rapidly developing",
           "last_updated": "2026-11-22T11:41:58.634063+00:00",
-          "hours_since_update": 178.0,
+          "hours_since_update": 180.0,
           "event_count": 2,
           "timeline_entries": 2
         }
@@ -2204,7 +2163,7 @@
           "freshness_multiplier": 0.85,
           "source_multiplier": 1.135,
           "source_trust": 95,
-          "age_hours": 43.01
+          "age_hours": 45.01
         },
         "level": "breaking",
         "importance_reasons": [
@@ -2248,7 +2207,7 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-11-28T02:42:27.577876+00:00",
-          "hours_since_update": 43.01,
+          "hours_since_update": 45.01,
           "event_count": 9,
           "timeline_entries": 9
         }
@@ -2266,7 +2225,7 @@
           "freshness_multiplier": 1.0,
           "source_multiplier": 1.126,
           "source_trust": 92,
-          "age_hours": 2.03
+          "age_hours": 0.01
         },
         "level": "normal",
         "importance_reasons": [
@@ -2303,17 +2262,17 @@
           "scope": "treasure_coast_local",
           "reason": "Directly affects a Treasure Coast county or municipality"
         },
-        "event_count": 5,
-        "timeline_entries": 5,
+        "event_count": 6,
+        "timeline_entries": 6,
         "relationship_decisions": 0,
-        "canonical_source_candidates": 5,
+        "canonical_source_candidates": 6,
         "lifecycle": {
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
-          "last_updated": "2026-11-29T19:42:25.820195+00:00",
-          "hours_since_update": 2.03,
-          "event_count": 5,
-          "timeline_entries": 5
+          "last_updated": "2026-11-29T23:42:02.559615+00:00",
+          "hours_since_update": 0.01,
+          "event_count": 6,
+          "timeline_entries": 6
         }
       },
       {
@@ -2329,7 +2288,7 @@
           "freshness_multiplier": 0.55,
           "source_multiplier": 1.135,
           "source_trust": 95,
-          "age_hours": 170.0
+          "age_hours": 172.0
         },
         "level": "high",
         "importance_reasons": [
@@ -2372,7 +2331,7 @@
           "state": "active",
           "reason": "Multi-event story remains open but is no longer rapidly developing",
           "last_updated": "2026-11-22T19:42:13.208349+00:00",
-          "hours_since_update": 170.0,
+          "hours_since_update": 172.0,
           "event_count": 3,
           "timeline_entries": 3
         }
@@ -2390,7 +2349,7 @@
           "freshness_multiplier": 0.55,
           "source_multiplier": 1.126,
           "source_trust": 92,
-          "age_hours": 221.0
+          "age_hours": 223.0
         },
         "level": "high",
         "importance_reasons": [
@@ -2433,7 +2392,7 @@
           "state": "active",
           "reason": "Multi-event story remains open but is no longer rapidly developing",
           "last_updated": "2026-11-20T16:42:16.290882+00:00",
-          "hours_since_update": 221.0,
+          "hours_since_update": 223.0,
           "event_count": 4,
           "timeline_entries": 4
         }
@@ -2451,7 +2410,7 @@
           "freshness_multiplier": 0.7,
           "source_multiplier": 1.0,
           "source_trust": 50,
-          "age_hours": 138.99
+          "age_hours": 140.99
         },
         "level": "high",
         "importance_reasons": [
@@ -2490,7 +2449,7 @@
           "state": "ongoing",
           "reason": "Story is older than 48 hours but remains within the active news window",
           "last_updated": "2026-11-24T02:42:35.119839+00:00",
-          "hours_since_update": 138.99,
+          "hours_since_update": 140.99,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -2508,7 +2467,7 @@
           "freshness_multiplier": 0.7,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 122.0
+          "age_hours": 124.0
         },
         "level": "high",
         "importance_reasons": [
@@ -2546,7 +2505,7 @@
           "state": "ongoing",
           "reason": "Story is older than 48 hours but remains within the active news window",
           "last_updated": "2026-11-24T19:42:17.486787+00:00",
-          "hours_since_update": 122.0,
+          "hours_since_update": 124.0,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -2564,7 +2523,7 @@
           "freshness_multiplier": 0.7,
           "source_multiplier": 1.135,
           "source_trust": 95,
-          "age_hours": 129.99
+          "age_hours": 131.98
         },
         "level": "high",
         "importance_reasons": [
@@ -2598,7 +2557,7 @@
           "state": "ongoing",
           "reason": "Story is older than 48 hours but remains within the active news window",
           "last_updated": "2026-11-24T11:42:58.636048+00:00",
-          "hours_since_update": 129.99,
+          "hours_since_update": 131.98,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -2616,7 +2575,7 @@
           "freshness_multiplier": 0.55,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 168.0
+          "age_hours": 170.0
         },
         "level": "high",
         "importance_reasons": [
@@ -2657,10 +2616,10 @@
         "relationship_decisions": 0,
         "canonical_source_candidates": 58,
         "lifecycle": {
-          "state": "ongoing",
-          "reason": "Established multi-event story has not updated in the past 72 hours",
+          "state": "active",
+          "reason": "Multi-event story remains open but is no longer rapidly developing",
           "last_updated": "2026-11-22T21:42:13.135439+00:00",
-          "hours_since_update": 168.0,
+          "hours_since_update": 170.0,
           "event_count": 36,
           "timeline_entries": 36
         }
@@ -2678,7 +2637,7 @@
           "freshness_multiplier": 0.55,
           "source_multiplier": 1.126,
           "source_trust": 92,
-          "age_hours": 262.0
+          "age_hours": 263.99
         },
         "level": "high",
         "importance_reasons": [
@@ -2724,7 +2683,7 @@
           "state": "active",
           "reason": "Multi-event story remains open but is no longer rapidly developing",
           "last_updated": "2026-11-18T23:42:23.425820+00:00",
-          "hours_since_update": 262.0,
+          "hours_since_update": 263.99,
           "event_count": 7,
           "timeline_entries": 7
         }
@@ -2742,7 +2701,7 @@
           "freshness_multiplier": 0.55,
           "source_multiplier": 1.126,
           "source_trust": 92,
-          "age_hours": 173.0
+          "age_hours": 175.0
         },
         "level": "high",
         "importance_reasons": [
@@ -2785,7 +2744,7 @@
           "state": "active",
           "reason": "Multi-event story remains open but is no longer rapidly developing",
           "last_updated": "2026-11-22T16:42:01.366128+00:00",
-          "hours_since_update": 173.0,
+          "hours_since_update": 175.0,
           "event_count": 2,
           "timeline_entries": 2
         }
@@ -2803,7 +2762,7 @@
           "freshness_multiplier": 0.55,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 319.29
+          "age_hours": 321.29
         },
         "level": "high",
         "importance_reasons": [
@@ -2841,7 +2800,7 @@
           "state": "active",
           "reason": "Story remains open pending a resolution or archival threshold",
           "last_updated": "2026-11-16T14:24:33.437384+00:00",
-          "hours_since_update": 319.29,
+          "hours_since_update": 321.29,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -2859,7 +2818,7 @@
           "freshness_multiplier": 0.85,
           "source_multiplier": 1.135,
           "source_trust": 95,
-          "age_hours": 58.0
+          "age_hours": 60.0
         },
         "level": "normal",
         "importance_reasons": [
@@ -2897,7 +2856,7 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-11-27T11:42:00.270311+00:00",
-          "hours_since_update": 58.0,
+          "hours_since_update": 60.0,
           "event_count": 5,
           "timeline_entries": 5
         }
@@ -2915,7 +2874,7 @@
           "freshness_multiplier": 0.7,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 106.01
+          "age_hours": 108.0
         },
         "level": "normal",
         "importance_reasons": [
@@ -2949,7 +2908,7 @@
           "state": "ongoing",
           "reason": "Story is older than 48 hours but remains within the active news window",
           "last_updated": "2026-11-25T11:41:49.846940+00:00",
-          "hours_since_update": 106.01,
+          "hours_since_update": 108.0,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -2967,7 +2926,7 @@
           "freshness_multiplier": 0.85,
           "source_multiplier": 1.12,
           "source_trust": 90,
-          "age_hours": 42.09
+          "age_hours": 44.09
         },
         "level": "normal",
         "importance_reasons": [
@@ -3003,7 +2962,7 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-11-28T03:36:37.627571+00:00",
-          "hours_since_update": 42.09,
+          "hours_since_update": 44.09,
           "event_count": 4,
           "timeline_entries": 4
         }
@@ -3021,7 +2980,7 @@
           "freshness_multiplier": 0.85,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 56.0
+          "age_hours": 58.0
         },
         "level": "breaking",
         "importance_reasons": [
@@ -3060,7 +3019,7 @@
           "state": "ongoing",
           "reason": "Story is older than 48 hours but remains within the active news window",
           "last_updated": "2026-11-27T13:42:15.980427+00:00",
-          "hours_since_update": 56.0,
+          "hours_since_update": 58.0,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -3078,7 +3037,7 @@
           "freshness_multiplier": 0.85,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 26.0
+          "age_hours": 28.0
         },
         "level": "breaking",
         "importance_reasons": [
@@ -3117,7 +3076,7 @@
           "state": "active",
           "reason": "Single-event story is current",
           "last_updated": "2026-11-28T19:42:10.366499+00:00",
-          "hours_since_update": 26.0,
+          "hours_since_update": 28.0,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -3127,7 +3086,7 @@
   "status": "healthy",
   "category_generation": {
     "schema_version": 7,
-    "generated_at": "2026-11-29T21:44:54Z",
+    "generated_at": "2026-11-29T23:45:00Z",
     "policy": {
       "mode": "fail_closed_archive_recovery",
       "model_call_timeout_seconds": 120.0,
@@ -3143,24 +3102,25 @@
       "category_count": 9,
       "statuses": {
         "category_eligibility_archive_recovery": 5,
-        "no_publishable_sources": 4
+        "generated_live": 2,
+        "no_publishable_sources": 2
       },
       "failures": {
         "no_category_eligible_sources": 5
       },
-      "model_attempt_count": 0,
-      "model_elapsed_seconds": 0.0,
-      "archive_recovery_requested_count": 9,
+      "model_attempt_count": 2,
+      "model_elapsed_seconds": 23.345,
+      "archive_recovery_requested_count": 7,
       "sports_expired_event_preview_count": 0,
       "contextual_update_lead_rejection_count": 0,
       "article_framing_rejection_count": 0,
       "category_eligibility_rejection_count": 2,
-      "published_story_duplicate_suppression_count": 19,
+      "published_story_duplicate_suppression_count": 16,
       "story_aware_update_context_count": 0,
-      "material_update_promotion_evaluation_count": 3,
+      "material_update_promotion_evaluation_count": 2,
       "material_update_promotion_count": 0,
       "material_update_promotion_cache_hit_count": 2,
-      "material_update_promotion_model_call_count": 1
+      "material_update_promotion_model_call_count": 0
     },
     "categories": [
       {
@@ -3169,7 +3129,7 @@
         "status": "category_eligibility_archive_recovery",
         "fetched_candidate_count": 24,
         "fresh_candidate_count": 23,
-        "publishable_source_count": 8,
+        "publishable_source_count": 7,
         "selected_source_count": 0,
         "cache_hit": false,
         "archive_recovery_requested": true,
@@ -3225,24 +3185,31 @@
             "action": "preserve_existing_canonical"
           }
         ],
-        "new_publication_stale_rejected_count": 8,
-        "elapsed_seconds": 23.824
+        "new_publication_stale_rejected_count": 9,
+        "elapsed_seconds": 14.303
       },
       {
         "category_key": "crime",
         "category_label": "Crime & Safety",
-        "status": "category_eligibility_archive_recovery",
+        "status": "generated_live",
         "fetched_candidate_count": 24,
         "fresh_candidate_count": 23,
         "publishable_source_count": 7,
-        "selected_source_count": 0,
+        "selected_source_count": 1,
         "cache_hit": false,
-        "archive_recovery_requested": true,
-        "attempt_count": 0,
-        "attempts": [],
-        "model_elapsed_seconds": 0.0,
-        "failure_code": "no_category_eligible_sources",
-        "failure_summary": "No source passed Crime & Safety category eligibility contract",
+        "archive_recovery_requested": false,
+        "attempt_count": 1,
+        "attempts": [
+          {
+            "attempt": 1,
+            "timeout_seconds": 120.0,
+            "elapsed_seconds": 12.908,
+            "result": "success"
+          }
+        ],
+        "model_elapsed_seconds": 12.908,
+        "failure_code": "",
+        "failure_summary": "",
         "sports_expired_event_preview_count": 0,
         "sports_expired_event_previews": [],
         "contextual_update_lead_rejection_count": 0,
@@ -3251,7 +3218,7 @@
         "article_framing_rejections": [],
         "category_eligibility_mode": "enforce",
         "category_eligibility_policy": "primary_crime_safety_focus_required",
-        "category_eligibility_assessed_count": 1,
+        "category_eligibility_assessed_count": 2,
         "category_eligibility_rejection_count": 0,
         "category_eligibility_rejections": [],
         "published_story_duplicate_suppression_count": 1,
@@ -3291,15 +3258,19 @@
           }
         ],
         "new_publication_stale_rejected_count": 0,
-        "elapsed_seconds": 14.688
+        "generation_status": "success",
+        "budget_seconds": 180.0,
+        "live_hero_headline": "Multi-vehicle crash causes seven-mile backup on Florida's Turnpike in Martin County",
+        "generated_card_count": 0,
+        "elapsed_seconds": 41.791
       },
       {
         "category_key": "business",
         "category_label": "Business & Development",
         "status": "category_eligibility_archive_recovery",
         "fetched_candidate_count": 24,
-        "fresh_candidate_count": 17,
-        "publishable_source_count": 8,
+        "fresh_candidate_count": 16,
+        "publishable_source_count": 7,
         "selected_source_count": 0,
         "cache_hit": false,
         "archive_recovery_requested": true,
@@ -3336,7 +3307,7 @@
             "source_url": "https://www.wptv.com/news/palm-beach-county/palm-beach-county-leaders-secure-bipartisan-disaster-relief-attend-meeting-with-president-trump"
           }
         ],
-        "published_story_duplicate_suppression_count": 7,
+        "published_story_duplicate_suppression_count": 8,
         "published_story_duplicate_suppressions": [
           {
             "category_key": "business",
@@ -3405,6 +3376,16 @@
             "editorial_story_id": "story_029612",
             "canonical_slug": "2026-11-24-st-lucie-county-mother-accused-in-sons-death-found-incompetent-to-stand-trial",
             "canonical_headline": "St. Lucie County mother accused in son's death found incompetent to stand trial",
+            "basis": "exact_source_and_persistent_story_skip",
+            "reason": "registry_skip_story_already_published"
+          },
+          {
+            "category_key": "business",
+            "source_headline": "Port St. Lucie man sentenced to nearly 4 years in $260K AI cryptocurrency fraud scheme",
+            "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/port-st-lucie-man-sentenced-to-nearly-4-years-in-260k-ai-cryptocurrency-fraud-scheme",
+            "editorial_story_id": "story_029574",
+            "canonical_slug": "2026-11-24-port-st-lucie-man-gets-47-months-in-prison-for-260k-ai-cryptocurrency-fraud",
+            "canonical_headline": "Port St. Lucie man gets 47 months in prison for $260K AI cryptocurrency fraud",
             "basis": "exact_source_and_persistent_story_skip",
             "reason": "registry_skip_story_already_published"
           }
@@ -3520,26 +3501,41 @@
             "cache_hit": false,
             "model_call": false,
             "action": "preserve_existing_canonical"
+          },
+          {
+            "category_key": "business",
+            "source_headline": "Port St. Lucie man sentenced to nearly 4 years in $260K AI cryptocurrency fraud scheme",
+            "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/port-st-lucie-man-sentenced-to-nearly-4-years-in-260k-ai-cryptocurrency-fraud-scheme",
+            "canonical_slug": "2026-11-24-port-st-lucie-man-gets-47-months-in-prison-for-260k-ai-cryptocurrency-fraud",
+            "canonical_headline": "Port St. Lucie man gets 47 months in prison for $260K AI cryptocurrency fraud",
+            "canonical_is_custom": false,
+            "identity_basis": "exact_source_and_persistent_story_skip",
+            "eligibility_reason": "incoming_not_newer_than_canonical",
+            "evaluated": false,
+            "promoted": false,
+            "cache_hit": false,
+            "model_call": false,
+            "action": "preserve_existing_canonical"
           }
         ],
-        "new_publication_stale_rejected_count": 6,
-        "elapsed_seconds": 20.229
+        "new_publication_stale_rejected_count": 7,
+        "elapsed_seconds": 17.601
       },
       {
         "category_key": "sports",
         "category_label": "Sports",
-        "status": "no_publishable_sources",
+        "status": "category_eligibility_archive_recovery",
         "fetched_candidate_count": 24,
         "fresh_candidate_count": 24,
-        "publishable_source_count": 0,
+        "publishable_source_count": 1,
         "selected_source_count": 0,
         "cache_hit": false,
         "archive_recovery_requested": true,
         "attempt_count": 0,
         "attempts": [],
         "model_elapsed_seconds": 0.0,
-        "failure_code": "",
-        "failure_summary": "",
+        "failure_code": "no_category_eligible_sources",
+        "failure_summary": "No source passed Sports category eligibility contract",
         "sports_expired_event_preview_count": 0,
         "sports_expired_event_previews": [],
         "contextual_update_lead_rejection_count": 0,
@@ -3569,15 +3565,16 @@
           "available_this_run": 2
         },
         "new_publication_stale_rejected_count": 0,
-        "elapsed_seconds": 10.912
+        "sports_editorial_source_rejections": [],
+        "elapsed_seconds": 8.648
       },
       {
         "category_key": "things_to_do",
         "category_label": "Things To Do",
         "status": "category_eligibility_archive_recovery",
         "fetched_candidate_count": 24,
-        "fresh_candidate_count": 23,
-        "publishable_source_count": 9,
+        "fresh_candidate_count": 24,
+        "publishable_source_count": 8,
         "selected_source_count": 0,
         "cache_hit": false,
         "archive_recovery_requested": true,
@@ -3614,44 +3611,17 @@
             "source_url": "https://www.wptv.com/shining-a-light/black-friday-shoppers-line-up-before-dawn-in-west-palm-beach-for-exclusive-record-store-day-releases"
           }
         ],
-        "published_story_duplicate_suppression_count": 1,
-        "published_story_duplicate_suppressions": [
-          {
-            "category_key": "things_to_do",
-            "source_headline": "Jensen Beach Festival of Giving brings together more than 50 local nonprofits",
-            "source_url": "https://www.wptv.com/shining-a-light/jensen-beach-festival-of-giving-brings-together-more-than-50-local-nonprofits",
-            "editorial_story_id": "story_028117",
-            "canonical_slug": "2026-11-17-family-night-set-for-nov-17-at-jensen-beachs-festival-of-giving",
-            "canonical_headline": "Jensen Beach Festival of Giving hosts Family Night Nov. 17, pajama party Friday",
-            "basis": "exact_source_and_persistent_story_skip",
-            "reason": "registry_skip_story_already_published"
-          }
-        ],
+        "published_story_duplicate_suppression_count": 0,
+        "published_story_duplicate_suppressions": [],
         "story_aware_update_context_count": 0,
         "story_aware_update_context_bindings": [],
         "material_update_promotion_evaluation_count": 0,
         "material_update_promotion_count": 0,
         "material_update_promotion_cache_hit_count": 0,
         "material_update_promotion_model_call_count": 0,
-        "material_update_promotion_decisions": [
-          {
-            "category_key": "things_to_do",
-            "source_headline": "Jensen Beach Festival of Giving brings together more than 50 local nonprofits",
-            "source_url": "https://www.wptv.com/shining-a-light/jensen-beach-festival-of-giving-brings-together-more-than-50-local-nonprofits",
-            "canonical_slug": "2026-11-17-family-night-set-for-nov-17-at-jensen-beachs-festival-of-giving",
-            "canonical_headline": "Jensen Beach Festival of Giving hosts Family Night Nov. 17, pajama party Friday",
-            "canonical_is_custom": false,
-            "identity_basis": "exact_source_and_persistent_story_skip",
-            "eligibility_reason": "incoming_not_newer_than_canonical",
-            "evaluated": false,
-            "promoted": false,
-            "cache_hit": false,
-            "model_call": false,
-            "action": "preserve_existing_canonical"
-          }
-        ],
+        "material_update_promotion_decisions": [],
         "new_publication_stale_rejected_count": 0,
-        "elapsed_seconds": 16.549
+        "elapsed_seconds": 11.816
       },
       {
         "category_key": "florida",
@@ -3689,21 +3659,28 @@
         "material_update_promotion_model_call_count": 0,
         "material_update_promotion_decisions": [],
         "new_publication_stale_rejected_count": 0,
-        "elapsed_seconds": 11.964
+        "elapsed_seconds": 9.207
       },
       {
         "category_key": "martin",
         "category_label": "Martin County",
-        "status": "no_publishable_sources",
+        "status": "generated_live",
         "fetched_candidate_count": 26,
-        "fresh_candidate_count": 21,
-        "publishable_source_count": 0,
-        "selected_source_count": 0,
+        "fresh_candidate_count": 23,
+        "publishable_source_count": 1,
+        "selected_source_count": 1,
         "cache_hit": false,
-        "archive_recovery_requested": true,
-        "attempt_count": 0,
-        "attempts": [],
-        "model_elapsed_seconds": 0.0,
+        "archive_recovery_requested": false,
+        "attempt_count": 1,
+        "attempts": [
+          {
+            "attempt": 1,
+            "timeout_seconds": 120.0,
+            "elapsed_seconds": 10.437,
+            "result": "success"
+          }
+        ],
+        "model_elapsed_seconds": 10.437,
         "failure_code": "",
         "failure_summary": "",
         "sports_expired_event_preview_count": 0,
@@ -3714,10 +3691,10 @@
         "article_framing_rejections": [],
         "category_eligibility_mode": "existing_geographic_enforce",
         "category_eligibility_policy": "county_locality",
-        "category_eligibility_assessed_count": 0,
+        "category_eligibility_assessed_count": 1,
         "category_eligibility_rejection_count": 0,
         "category_eligibility_rejections": [],
-        "published_story_duplicate_suppression_count": 5,
+        "published_story_duplicate_suppression_count": 3,
         "published_story_duplicate_suppressions": [
           {
             "category_key": "martin",
@@ -3731,28 +3708,8 @@
           },
           {
             "category_key": "martin",
-            "source_headline": "Multi-vehicle crash on Florida's Turnpike causes 7-mile traffic backup in Martin County - WPEC",
-            "source_url": "https://cbs12.com/news/local/multi-vehicle-crash-on-floridas-turnpike-causes-7-mile-traffic-backup-in-martin-county",
-            "editorial_story_id": "story_027793",
-            "canonical_slug": "2026-11-15-crash-blocks-southbound-lane-on-floridas-turnpike-in-st-lucie-county",
-            "canonical_headline": "Multi-vehicle crash on Florida's Turnpike causes seven-mile backup in Martin County",
-            "basis": "exact_source_and_persistent_story_skip",
-            "reason": "registry_skip_story_already_published"
-          },
-          {
-            "category_key": "martin",
-            "source_headline": "Multi-vehicle crash on Florida's Turnpike causes 7-mile traffic backup in Martin County - cw34.com",
-            "source_url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxPRHBSNHd3dWNvYVpka0lBcTlNS1l4SUk0WGNuMnVUaW5YSHJTNVMxZ05GQkZfSF9KVmhROHhKT1puN1FleXJsRHpQRzVKNlJrMENMZU5GU29PZlJRdWt0TDI0TmhLcTNrSmo4aVZVU2FQeXVESFFKZlk5LUl4UmdNajJLUktvb2xuWDZ3OVhCd2VkNDhHRThNMFQ2cnpVeWp1Y1BoQU1MM0ZNR3k2dGVzUEE3SDhrMFk2R2ZFaENlSQ",
-            "editorial_story_id": "story_027793",
-            "canonical_slug": "2026-11-15-crash-blocks-southbound-lane-on-floridas-turnpike-in-st-lucie-county",
-            "canonical_headline": "Multi-vehicle crash on Florida's Turnpike causes seven-mile backup in Martin County",
-            "basis": "registry_same_event_and_persistent_story_skip",
-            "reason": "registry_skip_story_already_published"
-          },
-          {
-            "category_key": "martin",
-            "source_headline": "Free temporary housing available for Martin County flood victims - cw34.com",
-            "source_url": "https://cw34.com/newsletter-daily/free-temporary-housing-available-for-martin-county-flood-victims",
+            "source_headline": "Free temporary housing available for Martin County flood victims - WPEC",
+            "source_url": "https://cbs12.com/news/local/free-temporary-housing-available-for-martin-county-flood-victims",
             "editorial_story_id": "story_030161",
             "canonical_slug": "2026-11-27-applications-open-for-free-temporary-rv-housing-for-martin-county-flood-survivor",
             "canonical_headline": "Applications open for free temporary RV housing for Martin County flood survivors",
@@ -3772,10 +3729,10 @@
         ],
         "story_aware_update_context_count": 0,
         "story_aware_update_context_bindings": [],
-        "material_update_promotion_evaluation_count": 3,
+        "material_update_promotion_evaluation_count": 2,
         "material_update_promotion_count": 0,
         "material_update_promotion_cache_hit_count": 2,
-        "material_update_promotion_model_call_count": 1,
+        "material_update_promotion_model_call_count": 0,
         "material_update_promotion_decisions": [
           {
             "category_key": "martin",
@@ -3794,52 +3751,8 @@
           },
           {
             "category_key": "martin",
-            "source_headline": "Multi-vehicle crash on Florida's Turnpike causes 7-mile traffic backup in Martin County - WPEC",
-            "source_url": "https://cbs12.com/news/local/multi-vehicle-crash-on-floridas-turnpike-causes-7-mile-traffic-backup-in-martin-county",
-            "canonical_slug": "2026-11-15-crash-blocks-southbound-lane-on-floridas-turnpike-in-st-lucie-county",
-            "canonical_headline": "Multi-vehicle crash on Florida's Turnpike causes seven-mile backup in Martin County",
-            "canonical_is_custom": false,
-            "identity_basis": "exact_source_and_persistent_story_skip",
-            "eligibility_reason": "newer_source_requires_materiality_decision",
-            "evaluated": true,
-            "promoted": false,
-            "cache_hit": false,
-            "model_call": true,
-            "action": "preserve_existing_canonical",
-            "semantic_status": "validated",
-            "semantic_action": "duplicate_use_existing_canonical",
-            "confidence": 0.99,
-            "shared_anchors": [
-              "Exact same WPEC source URL and matching persistent story identity",
-              "Multi-vehicle crash on northbound Florida's Turnpike near Mile Marker 131 in Martin County",
-              "Seven-mile traffic backup Sunday morning",
-              "Left lane blocked as of 10:33 a.m., according to Florida 511"
-            ],
-            "novel_facts": [
-              "Incoming text specifies a report time around 9:26 a.m. and a major-crash classification; these are routine incident details, not material developments"
-            ],
-            "reason": "The identical source URL, persistent story match and precise crash details establish the same incident despite differing publication dates and the candidate's misleading slug. The incoming report adds no injury identification, casualty change, reopening or other consequential development.",
-            "validation_errors": []
-          },
-          {
-            "category_key": "martin",
-            "source_headline": "Multi-vehicle crash on Florida's Turnpike causes 7-mile traffic backup in Martin County - cw34.com",
-            "source_url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxPRHBSNHd3dWNvYVpka0lBcTlNS1l4SUk0WGNuMnVUaW5YSHJTNVMxZ05GQkZfSF9KVmhROHhKT1puN1FleXJsRHpQRzVKNlJrMENMZU5GU29PZlJRdWt0TDI0TmhLcTNrSmo4aVZVU2FQeXVESFFKZlk5LUl4UmdNajJLUktvb2xuWDZ3OVhCd2VkNDhHRThNMFQ2cnpVeWp1Y1BoQU1MM0ZNR3k2dGVzUEE3SDhrMFk2R2ZFaENlSQ",
-            "canonical_slug": "2026-11-15-crash-blocks-southbound-lane-on-floridas-turnpike-in-st-lucie-county",
-            "canonical_headline": "Multi-vehicle crash on Florida's Turnpike causes seven-mile backup in Martin County",
-            "canonical_is_custom": false,
-            "identity_basis": "registry_same_event_and_persistent_story_skip",
-            "eligibility_reason": "insufficient_source_depth",
-            "evaluated": false,
-            "promoted": false,
-            "cache_hit": false,
-            "model_call": false,
-            "action": "preserve_existing_canonical"
-          },
-          {
-            "category_key": "martin",
-            "source_headline": "Free temporary housing available for Martin County flood victims - cw34.com",
-            "source_url": "https://cw34.com/newsletter-daily/free-temporary-housing-available-for-martin-county-flood-victims",
+            "source_headline": "Free temporary housing available for Martin County flood victims - WPEC",
+            "source_url": "https://cbs12.com/news/local/free-temporary-housing-available-for-martin-county-flood-victims",
             "canonical_slug": "2026-11-27-applications-open-for-free-temporary-rv-housing-for-martin-county-flood-survivor",
             "canonical_headline": "Applications open for free temporary RV housing for Martin County flood survivors",
             "canonical_is_custom": false,
@@ -3852,17 +3765,17 @@
             "action": "preserve_existing_canonical",
             "semantic_status": "validated",
             "semantic_action": "duplicate_use_existing_canonical",
-            "confidence": 0.99,
+            "confidence": 0.98,
             "shared_anchors": [
-              "Martin County residents displaced by recent flooding",
+              "Martin County residents displaced by the recent flooding",
               "Applications for free temporary housing through EmergencyRV",
-              "Nonprofit provision of RVs and travel trailers to eligible flood survivors"
+              "Nonprofit-provided RVs and travel trailers for eligible flood survivors"
             ],
             "novel_facts": [
               "The incoming article details property utility requirements and eligibility conditions.",
-              "It lists SHIP disaster assistance and United Way contact information."
+              "It also lists SHIP disaster-assistance and United Way contact information."
             ],
-            "reason": "Both articles announce the same EmergencyRV temporary-housing assistance for Martin County flood survivors. The incoming article adds application guidance and related assistance contacts, but reports no changed eligibility, new allocation, or other material development warranting an update or separate story.",
+            "reason": "Both articles report the same EmergencyRV temporary-housing application opportunity for Martin County flood survivors. The incoming eligibility details and additional assistance contacts are supplemental service information, not a material change to the program or an independently newsworthy follow-up.",
             "validation_errors": []
           },
           {
@@ -3893,14 +3806,18 @@
           }
         ],
         "new_publication_stale_rejected_count": 0,
-        "elapsed_seconds": 24.859
+        "generation_status": "success",
+        "budget_seconds": 180.0,
+        "live_hero_headline": "Multi-vehicle crash causes seven-mile backup on Florida's Turnpike in Martin County",
+        "generated_card_count": 0,
+        "elapsed_seconds": 38.67
       },
       {
         "category_key": "st_lucie",
         "category_label": "St. Lucie County",
         "status": "no_publishable_sources",
         "fetched_candidate_count": 26,
-        "fresh_candidate_count": 22,
+        "fresh_candidate_count": 23,
         "publishable_source_count": 0,
         "selected_source_count": 0,
         "cache_hit": false,
@@ -3921,7 +3838,7 @@
         "category_eligibility_assessed_count": 0,
         "category_eligibility_rejection_count": 0,
         "category_eligibility_rejections": [],
-        "published_story_duplicate_suppression_count": 4,
+        "published_story_duplicate_suppression_count": 3,
         "published_story_duplicate_suppressions": [
           {
             "category_key": "st_lucie",
@@ -3930,16 +3847,6 @@
             "editorial_story_id": "story_029762",
             "canonical_slug": "2026-11-25-fema-aid-opens-for-flood-hit-residents-in-indian-river-martin-and-st-lucie-count",
             "canonical_headline": "FEMA aid opens for flood-hit residents in Indian River, Martin and St. Lucie counties",
-            "basis": "exact_source_and_persistent_story_skip",
-            "reason": "registry_skip_story_already_published"
-          },
-          {
-            "category_key": "st_lucie",
-            "source_headline": "Fort Pierce boxing gym builds champions in the ring and community through discipline",
-            "source_url": "https://www.wptv.com/sports/local-sports/high-school/a-local-boxing-gym-brings-the-two-cs-community-and-championships",
-            "editorial_story_id": "story_029671",
-            "canonical_slug": "2026-11-24-fort-pierce-boxing-gym-wins-three-state-titles-takes-second-overall",
-            "canonical_headline": "Fort Pierce boxing gym wins three state titles, takes second overall",
             "basis": "exact_source_and_persistent_story_skip",
             "reason": "registry_skip_story_already_published"
           },
@@ -3988,21 +3895,6 @@
           },
           {
             "category_key": "st_lucie",
-            "source_headline": "Fort Pierce boxing gym builds champions in the ring and community through discipline",
-            "source_url": "https://www.wptv.com/sports/local-sports/high-school/a-local-boxing-gym-brings-the-two-cs-community-and-championships",
-            "canonical_slug": "2026-11-24-fort-pierce-boxing-gym-wins-three-state-titles-takes-second-overall",
-            "canonical_headline": "Fort Pierce boxing gym wins three state titles, takes second overall",
-            "canonical_is_custom": false,
-            "identity_basis": "exact_source_and_persistent_story_skip",
-            "eligibility_reason": "incoming_not_newer_than_canonical",
-            "evaluated": false,
-            "promoted": false,
-            "cache_hit": false,
-            "model_call": false,
-            "action": "preserve_existing_canonical"
-          },
-          {
-            "category_key": "st_lucie",
             "source_headline": "St. Lucie County mother accused of killing 6-year-old son declared unfit to stand trial - WPTV",
             "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/st-lucie-county-mother-accused-of-killing-6-year-old-son-declared-unfit-to-stand-trial",
             "canonical_slug": "2026-11-24-st-lucie-county-mother-accused-in-sons-death-found-incompetent-to-stand-trial",
@@ -4032,8 +3924,8 @@
             "action": "preserve_existing_canonical"
           }
         ],
-        "new_publication_stale_rejected_count": 5,
-        "elapsed_seconds": 11.451
+        "new_publication_stale_rejected_count": 3,
+        "elapsed_seconds": 8.525
       },
       {
         "category_key": "indian_river",
@@ -4071,7 +3963,7 @@
         "material_update_promotion_model_call_count": 0,
         "material_update_promotion_decisions": [],
         "new_publication_stale_rejected_count": 0,
-        "elapsed_seconds": 12.379
+        "elapsed_seconds": 12.809
       }
     ]
   }
