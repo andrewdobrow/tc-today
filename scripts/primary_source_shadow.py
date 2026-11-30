@@ -1293,12 +1293,17 @@ def main():
     import requests
     from openai import OpenAI
     parser = argparse.ArgumentParser()
+    from scripts import shadow_research_history as rh
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--history", type=Path, help="Optional isolated hash-only history file")
     args = parser.parse_args()
     out = args.output.resolve()
     out.mkdir(parents=True, exist_ok=True)
     today = datetime.now(ZoneInfo("America/New_York")).date()
     report = {"mode": "shadow_only", "date": today.isoformat(), "sources": [], "source_errors": [], "candidates": [], "drafts": [], "holds": [], "budget_usd": MAX_COST}
+    history = rh.load_history(args.history, today)
+    report["research_history"] = {"loaded":len(history),"enabled":args.history is not None,
+                                  "new":0,"changed":0,"due":0,"deferred":0,"recorded":0}
     budget = None
     try:
         session = requests.Session()
@@ -1385,16 +1390,20 @@ def main():
         # Freshness outranks keyword relevance; stale items must earn eligibility from official record dates.
         for c in unique.values():
             c["freshness"] = freshness(c, today)
+            c["history_state"] = rh.state(c, history, today)
         # Balanced candidate pool, bounded before any model call.
         shortlist = []
         for client in ALL_SOURCES:
             pool = [x for x in unique.values() if x["client"] == client]
-            shortlist.extend(sorted(pool, key=lambda x: (x["freshness"]["kind"] != "background_only", x["meeting"]["date"], x["score"]), reverse=True)[:10])
+            shortlist.extend(sorted(pool, key=lambda x: (x["freshness"]["kind"] != "background_only", {"new":2,"changed":2,"due":1,"deferred":0}[x["history_state"]], x["meeting"]["date"], x["score"]), reverse=True)[:10])
         report["discovered_candidates"] = len(unique)
         # Balance jurisdictions and impact before the global cap; do not let a
         # distant future packet displace recent, high-impact legislative records.
         eligible_first = research_order([c for c in shortlist if c["freshness"]["kind"] != "background_only"], today)
         background = research_order([c for c in shortlist if c["freshness"]["kind"] == "background_only"], today)
+        # New/changed items must not be crowded out by already researched records.
+        rank = {"new":2,"changed":2,"due":1,"deferred":0}
+        eligible_first.sort(key=lambda c:rank[c["history_state"]], reverse=True)
         shortlist = (eligible_first + background)[:MAX_SHORTLIST]
         kept = {(c["client"], c["file"] or c["url"]) for c in shortlist}
         report["discovery_exclusions"] = [{"item":c["title"],"jurisdiction":c["jurisdiction"],"reason":"Outside bounded discovery shortlist"}
@@ -1425,9 +1434,19 @@ def main():
         deadline = time.monotonic() + MAX_RESEARCH_SECONDS
         researched = {}
         distinct, report["research_duplicates"] = dedup_research_candidates(shortlist)
-        ordered = county_research_order(distinct, today)
+        # Preserve county balance within each priority tier, not at the cost of
+        # spending slots on unchanged candidates ahead of new reporting.
+        for item in distinct:
+            item["history_state"] = rh.state(item, history, today)
+            report["research_history"][item["history_state"]] += 1
+        ordered = county_research_order([i for i in distinct if i["history_state"] in {"new","changed"}], today)
+        ordered += county_research_order([i for i in distinct if i["history_state"] == "due"], today)
         report["research_attempted"] = 0
-        report["assignment_decisions"] = []
+        report["assignment_decisions"] = [
+            {"index":i["index"],"item":i["title"],"status":"history_deferred",
+             "reason":"Unchanged recently researched item; recheck on new metadata, after meeting, or after two calendar days"}
+            for i in distinct if i["history_state"] == "deferred"]
+        snapshots = {i["index"]:rh.identity(i, today) for i in ordered}
         for item in ordered:
             idx = item["index"]
             if report["research_attempted"] >= MAX_RESEARCH or time.monotonic() >= deadline:
@@ -1461,6 +1480,9 @@ def main():
         for decision in decisions:
             idx = decision["index"]
             report["assignment_decisions"].append({**decision,"item":researched[idx][0]["title"]})
+            if not decision["reason"].startswith("Assignment editor missing, invalid or conflicting"):
+                rh.remember(history, snapshots[idx], today)
+                report["research_history"]["recorded"] += 1
             if decision["status"] != "selected":
                 report["holds"].append({"item":researched[idx][0]["title"],"reason":decision["reason"]})
         selected = [d for d in decisions if d["status"] == "selected"]
@@ -1511,6 +1533,7 @@ def main():
             except Exception as exc:
                 report["holds"].append({"item": item["title"], "reason": str(exc)[:220]})
     finally:
+        rh.save_history(args.history, history)
         report["calls"] = budget.calls if budget else []
         report["estimated_api_usd"] = round(budget.spent, 6) if budget else 0.0
         (out / "report.json").write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
@@ -1536,6 +1559,7 @@ def main():
             lines.extend(["", "Official records:"] + ["- " + d["url"] for d in draft["sources"]])
         lines.extend(["", "## Discovery exclusions"] + ["- " + d["item"] + ": " + d["reason"] for d in report.get("discovery_exclusions", [])])
         lines.extend(["", "## Consolidated research candidates"] + ["- " + d["item"] + ": " + d["reason"] for d in report.get("research_duplicates", [])])
+        lines.extend(["", "## Research history", json.dumps(report["research_history"], sort_keys=True)])
         lines.extend(["", "## Assignment decisions"] + ["- " + str(d.get("item", "")) + " [" + str(d.get("status", "")) + "]: " + str(d.get("reason", "")) for d in report.get("assignment_decisions", [])])
         lines.extend(["", "## Held assignments"] + ["- " + str(h.get("item", "")) + ": " + str(h.get("reason", "")) for h in report["holds"]])
         lines.extend(["", "## Local PDF extraction"] + [f"- {p['url']}: {p['bytes']:,} bytes; {p['pages_scanned']}/{p['pages_total']} pages scanned; temporary PDF deleted" for p in report.get("packet_scans",[])])
@@ -1543,6 +1567,7 @@ def main():
         (out / "review.md").write_text("\n".join(lines), encoding="utf-8")
         # Do not emit draft text or headlines into the public Actions log.
         print("\n".join(lines[:6 + len(report["sources"])]))
+        print("Research history: " + json.dumps(report["research_history"], sort_keys=True))
         print(f"Unique candidates: {report.get('discovered_candidates', 0)} | Freshness eligible: {report.get('eligible_candidates', 0)} | Researched: {report.get('researched_candidates', 0)} | Drafts: {len(report['drafts'])} | Holds: {len(report['holds'])} | Source errors: {len(report['source_errors'])} | Model calls: {len(report['calls'])}")
 
 if __name__ == "__main__":
