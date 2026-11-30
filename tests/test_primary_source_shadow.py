@@ -508,3 +508,42 @@ def test_civic_structured_shortlist_avoids_packet_download(monkeypatch):
     metrics=[]
     rows=read_packet(None,packet,[],civic_metrics=metrics)
     assert len(rows)==1 and metrics[0]["items_with_attachments"]==1
+
+
+def test_shadow_history_roundtrip_and_rechecks(tmp_path):
+    from scripts import shadow_research_history as rh
+    from datetime import date
+    today = date(2026, 11, 30)
+    item = {"client":"slc_clerk","file":"item-1","url":"https://example.com",
+            "meeting":{"date":"2026-12-01"},"title":"Sewer contract",
+            "attachment_refs":[{"id":"1","title":"Amendment"}]}
+    history = {}
+    assert rh.state(item, history, today) == "new"
+    rh.remember(history, rh.identity(item,today),today)
+    path = tmp_path / "history.json"
+    rh.save_history(path,history)
+    history = rh.load_history(path,today)
+    assert rh.state(item,history,today) == "deferred"
+    assert rh.state(item,history,date(2026,12,1)) == "deferred"
+    assert rh.state(item,history,date(2026,12,2)) == "changed"
+    assert rh.state({**item,"attachment_refs":[{"id":"2"}]},history,today) == "changed"
+    assert rh.state({**item,"index":999,"prior":["irrelevant"]},history,today) == "deferred"
+    assert rh.state({**item,"file":"item-2"},history,today) == "new"
+    assert "Sewer contract" not in path.read_text()
+    assert "https://" not in path.read_text()
+    assert rh.load_history(path,date(2027,1,1)) == {}
+    path.write_text("not json")
+    assert rh.load_history(path,today) == {}
+
+
+def test_shadow_history_periodic_retry_before_meeting(tmp_path):
+    from scripts import shadow_research_history as rh
+    from datetime import date
+    today = date(2026,11,30)
+    item = {"client":"slc_clerk","file":"item","url":"url",
+            "meeting":{"date":"2026-12-10"},"title":"Project"}
+    history = {}
+    rh.remember(history,rh.identity(item,today),today)
+    assert rh.state(item,history,date(2026,12,1)) == "deferred"
+    assert rh.state(item,history,date(2026,12,2)) == "due"
+    assert rh.state({**item,"packet_support":[{"text":"New details"}]},history,today) == "changed"

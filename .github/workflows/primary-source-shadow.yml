@@ -40,10 +40,29 @@ jobs:
         run: python -m pip install 'openai>=2,<3' requests beautifulsoup4 pypdf pymupdf pillow pytest pyzipper
       - name: Verify pilot safeguards
         run: python -m pytest tests/test_primary_source_shadow.py -q
+      - name: Restore isolated hash-only research history
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/tct-shadow-history/history.json
+          key: tct-shadow-history-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            tct-shadow-history-v1-
+      - name: Initialize history from previous review runs if needed
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/tct-shadow-history"
+          if [[ ! -f "$RUNNER_TEMP/tct-shadow-history/history.json" ]]; then
+            cp scripts/shadow_history_seed.json "$RUNNER_TEMP/tct-shadow-history/history.json"
+          fi
       - name: Run isolated research desk
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-        run: python scripts/primary_source_shadow.py --output "$RUNNER_TEMP/tct-primary-source-shadow"
+        run: python scripts/primary_source_shadow.py --output "$RUNNER_TEMP/tct-primary-source-shadow" --history "$RUNNER_TEMP/tct-shadow-history/history.json"
+      - name: Save isolated hash-only research history
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/tct-shadow-history/history.json
+          key: tct-shadow-history-v1-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Package draft review
         if: always()
         env:
