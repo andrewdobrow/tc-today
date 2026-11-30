@@ -12,9 +12,8 @@
 
 | Rank | Current | Recommended | Score | Why |
 | ---: | --- | --- | ---: | --- |
-| 1 | Applications open for free temporary RV housing for Martin County flood survivors | Applications open for free temporary RV housing for Martin County flood survivors | 39 | importance 0; freshness 6.37; urgency 8/10 |
-| 2 | Sebastian to consider 404-acre Liberty Park annexation Dec. 2 | Sebastian to consider 404-acre Liberty Park annexation Dec. 2 | 38 | importance 0; freshness 46.44; urgency 5/10 |
-| 3 | Indian River transportation proposal would advance Aviation Boulevard, CR 512 construction schedules | Indian River transportation proposal would advance Aviation Boulevard, CR 512 construction schedules | 38 | importance 0; freshness 46.44; urgency 5/10 |
+| 1 | Sebastian to consider 404-acre Liberty Park annexation Dec. 2 | Sebastian to consider 404-acre Liberty Park annexation Dec. 2 | 37 | importance 0; freshness 43.2; urgency 5/10 |
+| 2 | Indian River transportation proposal would advance Aviation Boulevard, CR 512 construction schedules | Indian River transportation proposal would advance Aviation Boulevard, CR 512 construction schedules | 37 | importance 0; freshness 43.2; urgency 5/10 |
 
 ## Recommended moves
 
