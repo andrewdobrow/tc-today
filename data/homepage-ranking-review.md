@@ -4,17 +4,18 @@
 
 ## Hero
 
-- Current: **Martin County approves Indiantown fairgrounds plan as Stuart prepares for final fair**
-- Recommended: **DeSantis seeks limits on local tax and fee hikes after Florida property tax amendment**
-- Recommendation: CHANGE (not enforced)
+- Current: **Five more victims identified as Vero Beach AI sexual image case grows to 88 charges**
+- Recommended: **Five more victims identified as Vero Beach AI sexual image case grows to 88 charges**
+- Recommendation: KEEP (not enforced)
 
 ## Top Stories deck
 
 | Rank | Current | Recommended | Score | Why |
 | ---: | --- | --- | ---: | --- |
-| 1 | DeSantis seeks limits on local tax and fee hikes after Florida property tax amendment | DeSantis seeks limits on local tax and fee hikes after Florida property tax amendment | 57 | importance 0; freshness 99.95; urgency 8/10 |
-| 2 | Sebastian to consider 404-acre Liberty Park annexation Dec. 2 | Sebastian to consider 404-acre Liberty Park annexation Dec. 2 | 36 | importance 0; freshness 38.1; urgency 5/10 |
-| 3 | Indian River transportation proposal would advance Aviation Boulevard, CR 512 construction schedules | Indian River transportation proposal would advance Aviation Boulevard, CR 512 construction schedules | 36 | importance 0; freshness 38.1; urgency 5/10 |
+| 1 | Martin County Farm City Luncheon explores connections between agriculture and local waterways | Martin County Farm City Luncheon explores connections between agriculture and local waterways | 49 | importance 0; freshness 99.95; urgency 4/10 |
+| 2 | Martin County approves Indiantown fairgrounds plan as Stuart prepares for final fair | Martin County approves Indiantown fairgrounds plan as Stuart prepares for final fair | 39 | importance 0; freshness 62.09; urgency 2/10 |
+| 3 | Indian River transportation proposal would advance Aviation Boulevard, CR 512 construction schedules | Indian River transportation proposal would advance Aviation Boulevard, CR 512 construction schedules | 29 | importance 0; freshness 35.3; urgency 2/10 |
+| 4 | Sebastian to consider 404-acre Liberty Park annexation Dec. 2 | Sebastian to consider 404-acre Liberty Park annexation Dec. 2 | 29 | importance 0; freshness 35.3; urgency 2/10 |
 
 ## Recommended moves
 
