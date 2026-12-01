@@ -5904,6 +5904,24 @@ def _publishable_article(item, hero=False):
         return False
 
     body = (item.get("body", "") or "").strip()
+    # Only a completed, source-bound canonical composition may use the brief
+    # update floor. Ordinary generated articles and pending repair copies cannot.
+    receipt = item.get("_semantic_material_update_composition") or {}
+    decision = item.get("_semantic_material_update_decision") or {}
+    if (
+        receipt.get("status") == "validated"
+        and receipt.get("source_constrained_brief") is True
+        and decision.get("status") == "validated"
+        and decision.get("action") == SEMANTIC_ACTION_UPDATE
+        and decision.get("same_real_world_event") is True
+        and decision.get("material_new_update") is True
+        and item.get("_canonical_context_slug")
+        and decision.get("selected_candidate_slug") == item.get("_canonical_context_slug")
+        and quality in {"full", "summary"}
+        and str(item.get("source_type") or "").lower() != "discovery_only"
+        and 50 <= len(re.findall(r"\b\w+\b", item.get("article_text") or "")) <= 180
+    ):
+        return _word_count(body) >= 40 and _paragraph_count(body) >= 2
     if _source_constrained_breaking_brief(item):
         # A fresh breaking brief is allowed to be concise because the reporting itself
         # is concise. It still has to stand alone: roughly source-sized copy plus real
@@ -31612,6 +31630,7 @@ def _semantic_material_update_composition(
         "validation_errors": list(composition.get("validation_errors") or []),
         "word_count": int(composition.get("word_count") or 0),
         "paragraph_count": int(composition.get("paragraph_count") or 0),
+        "source_constrained_brief": bool(composition.get("source_constrained_brief")),
         "baseline_lead_hits": list(composition.get("baseline_lead_hits") or []),
         "novelty_lead_hits": list(composition.get("novelty_lead_hits") or []),
     }
@@ -31624,6 +31643,15 @@ def _semantic_material_update_composition(
         return None, result
 
     merged = dict(incoming_payload)
+    # A pending repair flag must never exempt the NEW composition from the
+    # independent copy desk. Previous rejected-draft review receipts are stale.
+    for key in ("_force_semantic_material_update_recomposition", "_prose_review_hold",
+                "_prose_review_digest", "_prose_final_hold_digest"):
+        merged.pop(key, None)
+    merged["_semantic_material_update_composition"] = {
+        "status": "validated",
+        "source_constrained_brief": bool(composition.get("source_constrained_brief")),
+    }
     merged.update({
         "headline": composition.get("headline", ""),
         "teaser": composition.get("teaser", ""),
@@ -31687,6 +31715,19 @@ def _semantic_material_update_composition(
         report.setdefault("material_update_compositions", []).append(result)
         summary["material_update_holds"] = int(summary.get("material_update_holds", 0) or 0) + 1
         return None, result
+    if result.get("source_constrained_brief"):
+        # Copy-desk repair can change the lead or headline. Revalidate the exact
+        # final concise copy against the original context and incoming evidence.
+        from tct_engine.semantic_material_update import validate_material_update
+        final_validation = validate_material_update(
+            merged, canonical=canonical_payload, incoming=incoming_payload, decision=decision
+        )
+        if final_validation.get("status") != "validated" or not _publishable_article(merged):
+            result["status"] = "final_concise_update_validation_hold"
+            result["validation_errors"] = final_validation.get("validation_errors") or ["final_publication_quality"]
+            report.setdefault("material_update_compositions", []).append(result)
+            summary["material_update_holds"] = int(summary.get("material_update_holds", 0) or 0) + 1
+            return None, result
     result["status"] = "validated"
     result["headline"] = merged.get("headline", "")
     report.setdefault("material_update_compositions", []).append(result)
@@ -37523,6 +37564,35 @@ def write_archives(all_categories, top_cat):
             })
             print(f"  EMERGENCY ALERT SAFETY HOLD: '{headline[:85]}' (no verified NWS validity)")
             continue
+        # The hidden commit queue is independent of homepage eligibility. Resolve
+        # the exact signed target before any mutation, and never allow pending
+        # repair copy to pass through to a permalink without recomposition.
+        if _protected_material_update_pending_recomposition(hero):
+            _repair_target = _validated_selected_material_update_archive_target(hero, archive)
+            if _repair_target is None:
+                hero["_publication_skip_reason"] = "pending_update_missing_authorized_target"
+                _forward_identity_report["publication_holds"].append({
+                    "headline": headline, "reason": "pending_update_missing_authorized_target",
+                })
+                continue
+            _repaired, _repair_decision = _late_published_skip_material_update_promotion(
+                hero, _repair_target, "quality_rejected_update_commit_queue",
+                _semantic_gate_cache, _semantic_gate_report,
+            )
+            _semantic_gate_report.setdefault("late_published_skip_materiality_decisions", []).append(
+                copy.deepcopy(_repair_decision or {})
+            )
+            if _repaired is None or _protected_material_update_pending_recomposition(_repaired):
+                hero["_publication_skip_reason"] = "pending_update_grounded_recomposition_failed"
+                _forward_identity_report["publication_holds"].append({
+                    "headline": headline, "canonical_slug": _repair_target.get("slug"),
+                    "reason": "pending_update_grounded_recomposition_failed",
+                    "validation_errors": (_repair_decision or {}).get("validation_errors", []),
+                })
+                continue
+            _replace_publication_payload_preserving_authority(hero, _repaired)
+            headline = str(hero.get("headline") or headline)
+
         if _PRODUCTION_PROSE_REVIEW and not _protected_material_update_pending_recomposition(hero) and (
             not _review_production_copy([hero]) or not _article_copydesk_diagnostics(hero)["passed"]
         ):
@@ -40862,6 +40932,36 @@ def _remember_surviving_selected_material_update_targets(data, category_key):
     return len(remembered)
 
 
+def _retain_quality_rejected_material_update(item, category_key):
+    """Keep a selected source-authorized update off the homepage but in the write queue.
+
+    This runs only on the final enriched writer selection, not on speculative
+    generation attempts. A rejected draft is never published as-is: its original
+    source is retained for mandatory canonical recomposition and independent review.
+    """
+    if not _has_self_consistent_pre_generation_material_update_authority(item):
+        return 0
+    if not item.get("_source_candidate_publishable_verified"):
+        return 0
+    if not str(item.get("article_text") or "").strip():
+        return 0
+    if not _normalized_external_source_url(item.get("source_url") or item.get("_source_url") or item.get("link")):
+        return 0
+    if str(item.get("source_quality") or "").lower() not in {"full", "summary"}:
+        return 0
+    if str(item.get("source_type") or "").lower() == "discovery_only":
+        return 0
+    candidate = copy.deepcopy(item)
+    framing = _article_framing_diagnostics(candidate, candidate)
+    if not _defer_protected_material_update_quality_failure(
+        candidate, framing, guard="final_category_quality_rejection"
+    ):
+        return 0
+    return _remember_surviving_selected_material_update_targets(
+        {"hero": candidate, "cards": []}, category_key
+    )
+
+
 def _selected_material_update_commit_entries():
     """Return deterministic publication entries for FINAL surviving update receipts.
 
@@ -43683,6 +43783,13 @@ def main():
                 ):
                     card["enriched"] = True
                     publishable_cards.append(card)
+                else:
+                    _retained = _retain_quality_rejected_material_update(card, cat_key)
+                    if _retained:
+                        _category_record["quality_rejected_update_commit_queue_count"] = (
+                            int(_category_record.get("quality_rejected_update_commit_queue_count") or 0) + _retained
+                        )
+                        print("  Material-update commit queue: quality-rejected card retained for grounded repair")
             data["cards"] = publishable_cards
 
             _hero_item = data.get("hero", {})
@@ -43692,6 +43799,12 @@ def main():
             if hero_ok:
                 data["hero"]["enriched"] = True
             else:
+                _retained = _retain_quality_rejected_material_update(_hero_item, cat_key)
+                if _retained:
+                    _category_record["quality_rejected_update_commit_queue_count"] = (
+                        int(_category_record.get("quality_rejected_update_commit_queue_count") or 0) + _retained
+                    )
+                    print("  Material-update commit queue: quality-rejected hero retained for grounded repair")
                 replacement_i = next(
                     (i for i, c in enumerate(data.get("cards", []))
                      if _generated_item_passes_final_publication_quality(c, cat_key, hero=True)),
