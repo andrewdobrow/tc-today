@@ -56,13 +56,14 @@ def repeated_fact_issue(body):
     for i, current in enumerate(concepts):
         if i < 3 or len(current) < 4:
             continue
+        prior_numbers = {word for earlier in concepts[:i] for word in earlier if word[0].isdigit()}
         for j, previous in enumerate(concepts[:i]):
             common = current & previous
             if len(common) < 4:
                 continue
             # New concrete numbers and other material concepts justify repetition
             # of a topic; do not flag ordinary coverage of related developments.
-            if any(w[0].isdigit() for w in current - previous):
+            if any(w[0].isdigit() and w not in prior_numbers for w in current - previous):
                 continue
             if (len(common) / len(current) >= .72 and len(common) / len(previous) >= .48) or (
                 len(common) / len(current) >= .60 and len(common) / len(previous) >= .90 and bool(common & _ACTIONS)
