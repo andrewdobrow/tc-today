@@ -31484,6 +31484,7 @@ def _semantic_material_update_source_record(item, role):
     return {
         "role": str(role or "source"),
         "source_url": source_url,
+        **({"source_updated": str(item["source_updated"])} if item.get("source_updated") else {}),
         "source_headline": str(
             item.get("source_headline")
             or item.get("source_title")
@@ -31522,8 +31523,22 @@ def _merge_semantic_material_update_sources(canonical, incoming):
     for record in records:
         source_url = str(record.get("source_url") or "").strip()
         key = source_key(source_url)
-        if not source_url or not key or key in seen:
+        if not source_url or not key:
             continue
+        if key in seen:
+            # Retain the original provenance and record a genuinely newer
+            # version of a previously applied material-update source.
+            if record.get("role") != "material_update":
+                continue
+            existing = next((row for row in reversed(history)
+                             if isinstance(row, dict) and row.get("role") == "material_update"
+                             and source_key(row.get("source_url")) == key), None)
+            if existing is not None:
+                revision = _parse_any_datetime(record.get("source_updated"))
+                prior = _parse_any_datetime(existing.get("source_updated") or existing.get("published_at"))
+                if revision is not None and prior is not None and revision > prior:
+                    existing.update(record)
+                continue
         seen.add(key)
         history.append(record)
     canonical["source_history"] = history[-20:]
@@ -40317,8 +40332,8 @@ def _material_update_reference_datetime(item, *, canonical=False):
         return None
     keys = (
         (
-            "last_meaningful_update_at", "updated_at", "lastmod",
-            "first_published", "date",
+            "canonical_last_material_update_at", "last_meaningful_update_at",
+            "meaningful_update_at", "updated_at", "lastmod", "first_published", "date",
         )
         if canonical
         else (
@@ -40342,12 +40357,29 @@ def _material_update_source_already_absorbed(item, canonical):
     )
     if not incoming_url:
         return False
-    for row in (canonical or {}).get("source_history") or ():
-        if not isinstance(row, dict) or row.get("role") != "material_update":
-            continue
-        if _normalized_external_source_url(row.get("source_url")) == incoming_url:
-            return True
-    return False
+    matched = [
+        row for row in (canonical or {}).get("source_history") or ()
+        if isinstance(row, dict) and row.get("role") == "material_update"
+        and _normalized_external_source_url(row.get("source_url")) == incoming_url
+    ]
+    if not matched:
+        return False
+    # A previously absorbed URL is not a permanently absorbed article version.
+    # Only an explicit newer publisher revision can reopen this path; the usual
+    # source-depth, canonical chronology, identity and materiality gates still apply.
+    revision = _parse_any_datetime((item or {}).get("source_updated"))
+    if revision is None:
+        return True
+    absorbed_times = [
+        value for row in matched
+        for value in (_parse_any_datetime(row.get("source_updated")),
+                      _parse_any_datetime(row.get("published_at")))
+        if value is not None
+    ]
+    canonical_time = _material_update_reference_datetime(canonical, canonical=True)
+    if canonical_time is not None:
+        absorbed_times.append(canonical_time)
+    return not absorbed_times or revision <= max(absorbed_times)
 
 
 def _published_skip_material_update_candidate(item, canonical):
@@ -41039,6 +41071,8 @@ def _carry_pre_generation_material_update_authority(item, source):
     item["_protected_material_update"] = True
     if _source_candidate_publishable(source):
         item["_source_candidate_publishable_verified"] = True
+    if source.get("source_updated"):
+        item["source_updated"] = source["source_updated"]
     for published_key in ("source_published", "published_raw", "published", "first_published", "date"):
         if source.get(published_key):
             item["source_published"] = source.get(published_key)
@@ -41584,6 +41618,8 @@ def _stamp_current_run_story_ids(data, headlines):
         item["source_url"] = normalized or str(source_url or "")
         if isinstance(source, dict) and source.get("title"):
             item["source_headline"] = source.get("title")
+        if isinstance(source, dict) and source.get("source_updated"):
+            item["source_updated"] = source["source_updated"]
         if isinstance(source, dict) and not item.get("source_published"):
             for _published_key in (
                 "source_published", "published_raw", "published",
