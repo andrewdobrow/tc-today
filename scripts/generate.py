@@ -9278,6 +9278,8 @@ Return ONLY valid JSON:
     # objective copy defects before returning. Keep this second boundary here so a
     # legacy/rollback generation path or future refactor cannot bypass the newsroom
     # standard and publish mechanical prose.
+    if _PRODUCTION_PROSE_REVIEW and any(not _article_copydesk_diagnostics(item)["passed"] for item in [data.get("hero", {})] + list(data.get("cards", []))):
+        _review_production_copy([data.get("hero", {})] + list(data.get("cards", [])))
     _hero_copydesk = _article_copydesk_diagnostics(data.get("hero", {}))
     if _hero_copydesk.get("required") and not _hero_copydesk.get("passed"):
         _codes = sorted({
@@ -12596,7 +12598,14 @@ def _review_production_copy(items):
         and not any(item.get(key) for key in ("is_custom", "authoritative_custom", "is_weather_alert", "_archive_only"))
         and not _protected_material_update_pending_recomposition(item)
     ]
-    return review_copy_batch(eligible, client=client, model=MODEL_ARTICLES)
+    def validate(candidate):
+        diagnostics = _article_copydesk_diagnostics(candidate)
+        if not diagnostics["passed"]:
+            return "; ".join(str(issue.get("code")) + ": " + str(issue.get("snippet", "")) for issue in diagnostics["issues"])
+        if not _publishable_article(candidate, hero=bool(candidate.get("_is_hero_copy"))):
+            return "Article failed source, factual integrity, or minimum viability checks"
+        return ""
+    return review_copy_batch(eligible, client=client, model=MODEL_ARTICLES, validate=validate)
 
 
 def _copydesk_repair_assignment_item(
@@ -31663,7 +31672,7 @@ def _semantic_material_update_composition(
         ) + 1
         return None, result
 
-    if not _article_copydesk_diagnostics(merged)["passed"] or not _review_production_copy([merged]):
+    if not _review_production_copy([merged]) or not _article_copydesk_diagnostics(merged)["passed"]:
         result["status"] = "copydesk_quality_hold"
         result["validation_errors"] = ["final_copydesk_rejected"]
         report.setdefault("material_update_compositions", []).append(result)
@@ -37505,22 +37514,21 @@ def write_archives(all_categories, top_cat):
             })
             print(f"  EMERGENCY ALERT SAFETY HOLD: '{headline[:85]}' (no verified NWS validity)")
             continue
-        if not (
-            _publishable_article(hero, hero=bool(hero.get("_is_hero_copy")))
-            or _protected_material_update_pending_recomposition(hero)
-        ):
-            hero["_publication_skip_reason"] = "thin_article_before_permalink"
-            print(f"  Skipped thin article before permalink creation: {headline[:60]}")
-            continue
-
         if not _protected_material_update_pending_recomposition(hero) and (
-            not _article_copydesk_diagnostics(hero)["passed"] or not _review_production_copy([hero])
+            not _review_production_copy([hero]) or not _article_copydesk_diagnostics(hero)["passed"]
         ):
             hero["_publication_skip_reason"] = "final_copydesk_quality_hold"
             _forward_identity_report["publication_holds"].append({
                 "headline": headline, "reason": "final_copydesk_quality_hold",
                 "action": "held_before_article_page_write",
             })
+            continue
+        if not (
+            _publishable_article(hero, hero=bool(hero.get("_is_hero_copy")))
+            or _protected_material_update_pending_recomposition(hero)
+        ):
+            hero["_publication_skip_reason"] = "thin_article_before_permalink"
+            print(f"  Skipped thin article before permalink creation: {headline[:60]}")
             continue
 
         source_url = (
