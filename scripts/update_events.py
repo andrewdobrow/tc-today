@@ -675,17 +675,26 @@ def _parse_ical(text_value: str, source: dict[str, Any], window: Window) -> list
                 end, _ = _parse_ical_datetime(current.get("DTEND_KEY", "DTEND"), current.get("DTEND", "")) if current.get("DTEND") else (None, False)
                 description = _unescape_ical(current.get("DESCRIPTION", ""))
                 description_url = _standalone_http_url(description)
+                venue = _unescape_ical(current.get("LOCATION", ""))
+                address = ""
+                # CivicEngage LOCATION often encodes "Venue - street city FL ZIP".
+                if source.get("kind") == "government":
+                    split = re.match(r"^(.*?)\s*-\s*(\d+\s+.+\b(?:FL|Florida)\s+\d{5}(?:-\d{4})?)$", venue, re.I)
+                    if split:
+                        venue, address = split.group(1).strip(), split.group(2).strip()
                 raw = {
                     "title": _unescape_ical(current.get("SUMMARY", "")),
                     "starts_at": _iso_local(start),
                     "ends_at": _iso_local(end),
                     "all_day": all_day,
                     "time_known": not all_day,
-                    "venue": _unescape_ical(current.get("LOCATION", "")),
+                    "venue": venue,
+                    "address": address,
                     # CivicEngage municipal feeds commonly put the real event-detail
                     # page in DESCRIPTION while URL points back to the calendar feed.
                     "description": "" if description_url else description,
                     "event_url": description_url or _unescape_ical(current.get("URL", "")) or _source_url(source),
+                    "image_url": _standalone_http_url(_unescape_ical(current.get("IMAGE", ""))),
                 }
                 event = _normalize_event(raw, source, window)
                 if event:
@@ -699,7 +708,7 @@ def _parse_ical(text_value: str, source: dict[str, Any], window: Window) -> list
         if base in {"DTSTART", "DTEND"}:
             current[base] = value
             current[f"{base}_KEY"] = key
-        elif base in {"SUMMARY", "LOCATION", "DESCRIPTION", "URL", "UID"}:
+        elif base in {"SUMMARY", "LOCATION", "DESCRIPTION", "URL", "UID", "IMAGE"}:
             current[base] = value
     return events
 
@@ -932,6 +941,17 @@ def _dated_heading_events(html_text: str, source: dict[str, Any], window: Window
     return _dedupe_exact(events)
 
 
+def _event_card_source_image(block, source: dict) -> str:
+    """Use only a unique image inside an event-specific card, not page-level art."""
+    candidates = set()
+    for image in block.select("img"):
+        raw = image.get("data-src") or image.get("data-image") or image.get("src") or ""
+        url = _standalone_http_url(_absolute_event_url(raw, source))
+        if url and not re.search(r"(?:logo|placeholder|spacer|tracking|favicon)", url, re.I):
+            candidates.add(url)
+    return next(iter(candidates)) if len(candidates) == 1 else ""
+
+
 def _squarespace_events(html_text: str, source: dict[str, Any], window: Window) -> list[dict[str, Any]]:
     soup = BeautifulSoup(html_text, "html.parser")
     events: list[dict[str, Any]] = []
@@ -975,6 +995,7 @@ def _squarespace_events(html_text: str, source: dict[str, Any], window: Window) 
             "ends_at": _iso_local(end),
             "description": text_value.replace(title, "", 1),
             "event_url": event_url,
+            "image_url": _event_card_source_image(block, source),
         }
         event = _normalize_event(raw, source, window)
         if event:
@@ -1077,13 +1098,32 @@ def _summer_crush_events(html_text: str, source: dict[str, Any], window: Window)
 
 
 def _capt_hirams_events(html_text: str, source: dict[str, Any], window: Window) -> list[dict[str, Any]]:
-    text_value = BeautifulSoup(html_text, "html.parser").get_text("\n", strip=True)
+    soup = BeautifulSoup(html_text, "html.parser")
+    text_value = soup.get_text("\n", strip=True)
     pattern = re.compile(
         r"(?:^|\n)\s*(\d{1,2})\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\s+"
         r"(.+?)\s+(\d{2})-(\d{2})-(20\d{2})\s+@\s+(\d{1,2}:\d{2}\s*[AP]M)",
         re.I,
     )
     events: list[dict[str, Any]] = []
+    # Preserve the event-specific URL, not merely the shared calendar URL.
+    # The live listing wraps the title AND explicit date/time in the anchor.
+    links: dict[tuple[str, str], set[str]] = {}
+    for anchor in soup.find_all("a", href=True):
+        url = urljoin(source["url"], anchor["href"])
+        parsed = urlparse(url)
+        if parsed.scheme not in ("http", "https") or parsed.netloc.lower() != urlparse(source["url"]).netloc.lower() or not parsed.path.startswith("/event/"):
+            continue
+        for match in pattern.finditer(_clean(anchor.get_text(" ", strip=True))):
+            try:
+                clock = _parse_clock(match.group(7))
+                if clock is None:
+                    continue
+                start = datetime(int(match.group(6)), int(match.group(4)), int(match.group(5)), *clock, tzinfo=TZ)
+            except ValueError:
+                continue
+            key = (_slug_text(match.group(3)), _iso_local(start))
+            links.setdefault(key, set()).add(url)
     for match in pattern.finditer(text_value):
         title = _clean(match.group(3))
         month = int(match.group(4))
@@ -1094,7 +1134,9 @@ def _capt_hirams_events(html_text: str, source: dict[str, Any], window: Window) 
             start = datetime(year, month, day, clock[0], clock[1], tzinfo=TZ)
         except ValueError:
             continue
-        event = _normalize_event({"title": title, "starts_at": _iso_local(start), "event_url": _source_url(source)}, source, window)
+        candidates = links.get((_slug_text(title), _iso_local(start)), set())
+        url = next(iter(candidates)) if len(candidates) == 1 else _source_url(source)
+        event = _normalize_event({"title": title, "starts_at": _iso_local(start), "event_url": url}, source, window)
         if event:
             events.append(event)
     return _dedupe_exact(events)
@@ -2264,15 +2306,30 @@ def _preserve_event_permalinks(events: list[dict], prior: list[dict]) -> int:
 def _event_detail_page_metadata(html: str, row: dict, url: str) -> dict:
     """Fallback for an event-specific official page with explicit name/date evidence."""
     soup = BeautifulSoup(html, "html.parser")
-    h1 = soup.find_all("h1")
     title = _slug_text(row.get("title", ""))
-    if not title or len(h1) != 1 or _slug_text(h1[0].get_text(" ", strip=True)) != title:
+    h1 = soup.find_all("h1")
+    wpem = soup.select_one(".wpem-single-event-page, .wpem-event-single, .wpem-single-event-wrapper")
+    # WP Event Manager (Capt Hiram's) uses an H2/H3 event heading.
+    headings = h1 or (wpem.select("h2, h3") if wpem else [])
+    if not title or not any(_slug_text(h.get_text(" ", strip=True)) == title for h in headings):
+        return {}
+    if h1 and len(h1) != 1:
         return {}
     starts = []
     for node in soup.select('time[datetime], [itemprop="startDate"][content], meta[property="event:start_time"][content]'):
         dt = _parse_iso_datetime(node.get("datetime") or node.get("content"))
         if dt:
             starts.append(dt)
+    if wpem:
+        for node in wpem.select(".wpem-event-date-time, .wpem-event-date-time-text, .wpem-event-date-time-info"):
+            value = _clean(node.get_text(" ", strip=True))
+            for match in re.finditer(r"\b(\d{2})-(\d{2})-(20\d{2})\s*@\s*(\d{1,2}:\d{2}\s*[AP]M)", value, re.I):
+                clock = _parse_clock(match.group(4))
+                if clock:
+                    try:
+                        starts.append(datetime(int(match.group(3)), int(match.group(1)), int(match.group(2)), *clock, tzinfo=TZ))
+                    except ValueError:
+                        pass
     expected = _parse_iso_datetime(row.get("starts_at"))
     if not expected or not any(dt.date() == expected.date() and
         (not row.get("time_known") or dt == expected) for dt in starts):
@@ -2280,9 +2337,12 @@ def _event_detail_page_metadata(html: str, row: dict, url: str) -> dict:
     def meta(selector):
         node = soup.select_one(selector)
         return _clean(node.get("content")) if node else ""
-    description = meta('meta[property="og:description"]') or meta('meta[name="description"]')
+    description_node = wpem.select_one(".wpem-event-description") if wpem else soup.select_one('[itemprop="description"], #eventDescription, .eventDescription')
+    description = _clean_description(str(description_node)) if description_node else (meta('meta[property="og:description"]') or meta('meta[name="description"]'))
     # Prefer explicit event image markup, not arbitrary generic page/social art.
     image_node = soup.select_one('[itemprop="image"][src], [itemprop="image"][content]')
+    if image_node is None and wpem:
+        image_node = wpem.select_one(".wpem-event-banner-img img, .wpem-single-event-images img")
     image = _clean(image_node.get("src") or image_node.get("content")) if image_node else ""
     if image:
         image = _standalone_http_url(urljoin(url, image))
