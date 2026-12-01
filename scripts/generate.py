@@ -9282,7 +9282,7 @@ Return ONLY valid JSON:
     if _PRODUCTION_PROSE_REVIEW and any(not _article_copydesk_diagnostics(item)["passed"] for item in [data.get("hero", {})] + list(data.get("cards", []))):
         _review_production_copy([data.get("hero", {})] + list(data.get("cards", [])))
     _hero_copydesk = _article_copydesk_diagnostics(data.get("hero", {}))
-    if _hero_copydesk.get("required") and not _hero_copydesk.get("passed"):
+    if _hero_copydesk.get("required") and not _hero_copydesk.get("passed") and not _PRODUCTION_PROSE_REVIEW:
         _codes = sorted({
             issue.get("code") for issue in _hero_copydesk.get("issues", [])
             if issue.get("code")
@@ -9292,7 +9292,7 @@ Return ONLY valid JSON:
         )
     for _card in data.get("cards", []) or []:
         _card_copydesk = _article_copydesk_diagnostics(_card)
-        if _card_copydesk.get("required") and not _card_copydesk.get("passed"):
+        if _card_copydesk.get("required") and not _card_copydesk.get("passed") and not _PRODUCTION_PROSE_REVIEW:
             _codes = sorted({
                 issue.get("code") for issue in _card_copydesk.get("issues", [])
                 if issue.get("code")
@@ -12602,6 +12602,10 @@ def _review_production_copy(items):
             return "; ".join(str(issue.get("code")) + ": " + str(issue.get("snippet", "")) for issue in diagnostics["issues"])
         if not _publishable_article(candidate, hero=bool(candidate.get("_is_hero_copy"))):
             return "Article failed source, factual integrity, or minimum viability checks"
+        for check in (_article_framing_diagnostics, _update_lead_diagnostics):
+            result = check(candidate, candidate)
+            if result.get("required") and not result.get("passed"):
+                return "Article framing or update context failed: " + ", ".join(str(x) for x in result.get("missing", []))
         return ""
     return review_copy_batch(eligible, client=client, model=MODEL_ARTICLES, validate=validate)
 
@@ -12895,15 +12899,22 @@ Return ONLY JSON: {{"headline":"..."}}
     # expected to self-edit against NEWSROOM_COPY_DESK_STANDARD; this bounded repair
     # is a safety net for objective misses such as em dashes or compressed A-and-B-and-C
     # constructions. It is wording-only and cannot add reporting.
-    item, _copydesk_duration = _copydesk_repair_assignment_item(
-        item,
-        role=role,
-        source_title=title,
-        request_client=request_client,
-        system_prompt=system_prompt,
-        writer_timeout=writer_timeout,
-    )
-    duration += _copydesk_duration
+    try:
+        item, _copydesk_duration = _copydesk_repair_assignment_item(
+            item,
+            role=role,
+            source_title=title,
+            request_client=request_client,
+            system_prompt=system_prompt,
+            writer_timeout=writer_timeout,
+        )
+        duration += _copydesk_duration
+    except CopyDeskIntegrityError:
+        if not _PRODUCTION_PROSE_REVIEW:
+            raise
+        # Preserve the assigned source for the later grounded copy desk. A failed
+        # early wording-only rewrite must not kill an entire category.
+        print(f"  COPY DESK: early repair deferred to source-grounded review for '{title[:80]}'")
 
     # Material positive identification is an actual source-fact contract, not a
     # style preference. One source-anchored repair is allowed. An unresolved
