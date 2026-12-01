@@ -149,22 +149,43 @@ def test_manual_submitted_event_allows_longer_description(tmp_path: Path):
     assert not loaded[0]["description"].endswith("…")
 
 
-def test_scraped_event_description_still_clips_at_260():
-    description = "word " * 100
+@pytest.mark.parametrize("manual_submission,limit", [(False, 650), (True, 500)])
+def test_event_description_preserves_source_detail_and_respects_limit(manual_submission, limit):
     source = {
         "id": "tourism-source",
         "name": "Tourism Calendar",
         "url": "https://example.com/events",
         "county": "St. Lucie",
         "city": "Fort Pierce",
-        "kind": "tourism",
-        "priority": 35,
+        "kind": "organizer" if manual_submission else "tourism",
+        "priority": 3 if manual_submission else 35,
+        "manual_submission": manual_submission,
     }
-    event = events._normalize_event({
-        "title": "Long scraped event",
+    # The former 260-character limit predates indexable event detail pages.
+    # Preserve useful source text within the current cap, rather than clipping
+    # it prematurely; also enforce clipping on genuinely oversized text.
+    raw = {
+        "title": "Long event description",
         "starts_at": "2026-11-14T10:00:00-05:00",
-        "description": description,
-    }, source, _window())
+        "description": "word " * 100,
+    }
+    event = events._normalize_event(raw, source, _window())
     assert event is not None
-    assert len(event["description"]) <= 260
-    assert event["description"].endswith("…")
+    assert event["description"] == raw["description"].strip()
+
+    raw["description"] = "word " * 200
+    event = events._normalize_event(raw, source, _window())
+    assert event is not None
+    assert limit - 5 <= len(event["description"]) <= limit
+    assert event["description"].endswith("word…")
+    assert raw["description"].startswith(event["description"][:-1])
+
+    # Distinguish the two policies with a description between their caps.
+    raw["description"] = "word " * 120
+    event = events._normalize_event(raw, source, _window())
+    assert event is not None
+    if manual_submission:
+        assert len(event["description"]) <= 500
+        assert event["description"].endswith("…")
+    else:
+        assert event["description"] == raw["description"].strip()
