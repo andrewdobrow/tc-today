@@ -12,10 +12,10 @@
 
 | Rank | Current | Recommended | Score | Why |
 | ---: | --- | --- | ---: | --- |
-| 1 | Port St. Lucie Sports Club names Juan Ignacio Brown its first professional head coach | Port St. Lucie Sports Club names Juan Ignacio Brown its first professional head coach | 42 | importance 0; freshness 73.27; urgency 2/10 |
-| 2 | Stuart Scuba offers free diving training to Purple Heart veterans with disabilities | Stuart Scuba offers free diving training to Purple Heart veterans with disabilities | 38 | importance 0; freshness 71.84; urgency 2/10 |
-| 3 | Martin County Farm City Luncheon explores connections between agriculture and local waterways | Martin County Farm City Luncheon explores connections between agriculture and local waterways | 37 | importance 0; freshness 71.08; urgency 2/10 |
-| 4 | Martin County approves Indiantown fairgrounds plan as Stuart prepares for final fair | Martin County approves Indiantown fairgrounds plan as Stuart prepares for final fair | 32 | importance 0; freshness 33.22; urgency 2/10 |
+| 1 | Port St. Lucie Sports Club names Juan Ignacio Brown its first professional head coach | Port St. Lucie Sports Club names Juan Ignacio Brown its first professional head coach | 41 | importance 0; freshness 69.96; urgency 2/10 |
+| 2 | Stuart Scuba offers free diving training to Purple Heart veterans with disabilities | Stuart Scuba offers free diving training to Purple Heart veterans with disabilities | 37 | importance 0; freshness 68.53; urgency 2/10 |
+| 3 | Martin County Farm City Luncheon explores connections between agriculture and local waterways | Martin County Farm City Luncheon explores connections between agriculture and local waterways | 37 | importance 0; freshness 67.77; urgency 2/10 |
+| 4 | Martin County approves Indiantown fairgrounds plan as Stuart prepares for final fair | Martin County approves Indiantown fairgrounds plan as Stuart prepares for final fair | 31 | importance 0; freshness 29.91; urgency 2/10 |
 
 ## Recommended moves
 
