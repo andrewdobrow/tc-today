@@ -1313,8 +1313,22 @@ def _remove_event_jsonld(text: str) -> str:
     return pattern.sub(repl, text)
 
 
+def _mark_event_page_unconfirmed(text: str) -> str:
+    """An absent future occurrence may be canceled or changed; do not claim either."""
+    text = _remove_event_jsonld(text)
+    text = re.sub(r'\s*<meta\s+name=["\']robots["\'][^>]*>', '', text, flags=re.I)
+    text = text.replace('</head>', '<meta name="robots" content="noindex,follow">\n</head>', 1)
+    if 'data-tct-event-unconfirmed' not in text:
+        notice = '<p class="event-detail-ended" data-tct-event-unconfirmed><strong>This listing is no longer in our current calendar.</strong> Check the official organizer for current details.</p>'
+        text, count = re.subn(r'(<p\s+class="event-detail-when"[^>]*>.*?</p>)', r'\1' + notice, text, count=1, flags=re.I | re.S)
+        if count == 0:
+            text = text.replace('</body>', notice + '</body>', 1)
+    return text
+
+
 def _mark_event_page_ended(text: str, end_at: datetime, *, retained: bool) -> str:
     text = _remove_event_jsonld(text)
+    text = re.sub(r'<p\b[^>]*data-tct-event-unconfirmed[^>]*>.*?</p>', '', text, flags=re.I | re.S)
     text = re.sub(r'\s*<meta\s+name=["\']robots["\'][^>]*>', '', text, flags=re.I)
     lifecycle = end_at.isoformat(timespec="seconds")
     if not re.search(r'name=["\']tct-event-lifecycle-end["\']', text, re.I):
@@ -1535,7 +1549,7 @@ def render_event_detail_pages() -> dict:
         source_description = _clean_text(event.get("description"))
         description = source_description or f"{title} — {when_display}" + (f" at {location}." if location else ".")
         schema = {"@context":"https://schema.org","@type":"Event","name":title,"startDate":_event_schema_start(event),"url":f"{SITE_URL}{detail_path}","eventStatus":"https://schema.org/EventScheduled","eventAttendanceMode":"https://schema.org/OfflineEventAttendanceMode"}
-        if event.get("ends_at"):
+        if event.get("ends_at") and (time_known or str(event["ends_at"])[:10] > str(event["starts_at"])[:10]):
             if all_day or not time_known:
                 schema["endDate"] = str(event["ends_at"])[:10]
             else:
@@ -1627,6 +1641,10 @@ def render_event_detail_pages() -> dict:
             continue
         if end_at > now:
             future_orphans += 1
+            if not keep_forever:
+                updated = _mark_event_page_unconfirmed(text)
+                if updated != text:
+                    out.write_text(updated, encoding="utf-8")
             continue
         if keep_forever:
             updated = _mark_event_page_ended(text, end_at, retained=True)
