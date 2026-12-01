@@ -9991,6 +9991,9 @@ def _build_category_generation_report(records):
         },
         "summary": {
             "category_count": len(records),
+            "final_publication_quality_rejection_count": sum(
+                len(record.get("final_publication_quality_rejections") or []) for record in records
+            ),
             "statuses": dict(sorted(status_counts.items())),
             "failures": dict(sorted(failure_counts.items())),
             "model_attempt_count": total_attempts,
@@ -41074,20 +41077,47 @@ def _generated_item_passes_final_publication_quality(item, category_key, *, hero
     must be eligible for the category; dangerous topic/jurisdiction mistakes are not
     bypassed here.
     """
+    return not _final_publication_quality_failure(item, category_key, hero=hero)
+
+
+def _final_publication_quality_failure(item, category_key, *, hero=False):
+    """Explain the existing fail-closed decision without changing its authority."""
     if not isinstance(item, dict):
-        return False
+        return {"reason": "invalid_item"}
     if not _protected_material_update_pending_recomposition(item):
-        if not _article_copydesk_diagnostics(item)["passed"]:
-            return False
+        diagnostics = _article_copydesk_diagnostics(item)
+        if not diagnostics["passed"]:
+            return {
+                "reason": "deterministic_copydesk",
+                "issue_codes": sorted({str(issue.get("code") or "unknown")
+                                       for issue in diagnostics.get("issues", [])}),
+            }
         if item.get("_prose_review_hold"):
-            return False
-    return bool(
-        _hero_eligible(category_key, item)
-        and (
-            _publishable_article(item, hero=hero)
-            or _protected_material_update_pending_recomposition(item)
-        )
-    )
+            return {"reason": "independent_prose_review_hold",
+                    "review_unavailable": item["_prose_review_hold"] == "review_unavailable"}
+    if not _hero_eligible(category_key, item):
+        return {"reason": "category_or_locality_ineligible"}
+    if not (_publishable_article(item, hero=hero)
+            or _protected_material_update_pending_recomposition(item)):
+        return {"reason": "article_viability_or_source_integrity",
+                "source_quality": str(item.get("source_quality") or ""),
+                "source_word_count": _source_word_count(item),
+                "body_word_count": _word_count(item.get("body") or ""),
+                "body_paragraph_count": _paragraph_count(item.get("body") or "")}
+    return {}
+
+
+def _record_final_publication_quality_failure(record, item, failure, *, surface):
+    """Record draft failures, not claims that a distinct new story was missed."""
+    item = item if isinstance(item, dict) else {}
+    record.setdefault("final_publication_quality_rejections", []).append({
+        "surface": surface,
+        "headline": str(item.get("headline") or ""),
+        "source_url": str(item.get("source_url") or item.get("link") or ""),
+        "canonical_slug": str(item.get("_canonical_context_slug") or item.get("canonical_slug") or ""),
+        "material_update_authorized": bool(_has_self_consistent_pre_generation_material_update_authority(item)),
+        **failure,
+    })
 
 
 def _has_target_bound_pre_generation_material_update_authority(item, canonical):
@@ -43778,12 +43808,14 @@ def main():
             _review_production_copy([data.get("hero", {})] + list(data.get("cards", [])))
             publishable_cards = []
             for card in data.get("cards", []):
-                if _generated_item_passes_final_publication_quality(
-                    card, cat_key, hero=False
-                ):
+                _card_quality_failure = _final_publication_quality_failure(card, cat_key, hero=False)
+                if not _card_quality_failure:
                     card["enriched"] = True
                     publishable_cards.append(card)
                 else:
+                    _record_final_publication_quality_failure(
+                        _category_record, card, _card_quality_failure, surface="card"
+                    )
                     _retained = _retain_quality_rejected_material_update(card, cat_key)
                     if _retained:
                         _category_record["quality_rejected_update_commit_queue_count"] = (
@@ -43793,12 +43825,15 @@ def main():
             data["cards"] = publishable_cards
 
             _hero_item = data.get("hero", {})
-            hero_ok = _generated_item_passes_final_publication_quality(
+            _hero_quality_failure = _final_publication_quality_failure(
                 _hero_item, cat_key, hero=True
             )
-            if hero_ok:
+            if not _hero_quality_failure:
                 data["hero"]["enriched"] = True
             else:
+                _record_final_publication_quality_failure(
+                    _category_record, _hero_item, _hero_quality_failure, surface="hero"
+                )
                 _retained = _retain_quality_rejected_material_update(_hero_item, cat_key)
                 if _retained:
                     _category_record["quality_rejected_update_commit_queue_count"] = (
