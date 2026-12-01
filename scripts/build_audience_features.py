@@ -1313,8 +1313,22 @@ def _remove_event_jsonld(text: str) -> str:
     return pattern.sub(repl, text)
 
 
+def _mark_event_page_unconfirmed(text: str) -> str:
+    """An absent future occurrence may be canceled or changed; do not claim either."""
+    text = _remove_event_jsonld(text)
+    text = re.sub(r'\s*<meta\s+name=["\']robots["\'][^>]*>', '', text, flags=re.I)
+    text = text.replace('</head>', '<meta name="robots" content="noindex,follow">\n</head>', 1)
+    if 'data-tct-event-unconfirmed' not in text:
+        notice = '<p class="event-detail-ended" data-tct-event-unconfirmed><strong>This listing is no longer in our current calendar.</strong> Check the official organizer for current details.</p>'
+        text, count = re.subn(r'(<p\s+class="event-detail-when"[^>]*>.*?</p>)', r'\1' + notice, text, count=1, flags=re.I | re.S)
+        if count == 0:
+            text = text.replace('</body>', notice + '</body>', 1)
+    return text
+
+
 def _mark_event_page_ended(text: str, end_at: datetime, *, retained: bool) -> str:
     text = _remove_event_jsonld(text)
+    text = re.sub(r'<p\b[^>]*data-tct-event-unconfirmed[^>]*>.*?</p>', '', text, flags=re.I | re.S)
     text = re.sub(r'\s*<meta\s+name=["\']robots["\'][^>]*>', '', text, flags=re.I)
     lifecycle = end_at.isoformat(timespec="seconds")
     if not re.search(r'name=["\']tct-event-lifecycle-end["\']', text, re.I):
@@ -1535,7 +1549,11 @@ def render_event_detail_pages() -> dict:
         source_description = _clean_text(event.get("description"))
         description = source_description or f"{title} — {when_display}" + (f" at {location}." if location else ".")
         schema = {"@context":"https://schema.org","@type":"Event","name":title,"startDate":_event_schema_start(event),"url":f"{SITE_URL}{detail_path}","eventStatus":"https://schema.org/EventScheduled","eventAttendanceMode":"https://schema.org/OfflineEventAttendanceMode"}
-        if time_known and event.get("ends_at"): schema["endDate"] = event.get("ends_at")
+        if event.get("ends_at") and (time_known or str(event["ends_at"])[:10] > str(event["starts_at"])[:10]):
+            if all_day or not time_known:
+                schema["endDate"] = str(event["ends_at"])[:10]
+            else:
+                schema["endDate"] = event["ends_at"]
         if description: schema["description"] = description
         location_schema = _event_location_schema(event)
         if location_schema:
@@ -1623,6 +1641,10 @@ def render_event_detail_pages() -> dict:
             continue
         if end_at > now:
             future_orphans += 1
+            if not keep_forever:
+                updated = _mark_event_page_unconfirmed(text)
+                if updated != text:
+                    out.write_text(updated, encoding="utf-8")
             continue
         if keep_forever:
             updated = _mark_event_page_ended(text, end_at, retained=True)
@@ -1997,6 +2019,12 @@ def _build_event_discovery(events: list[dict]) -> dict:
             continue
         active.append(event)
     groups = defaultdict(list)
+    labels = {"martin": "Martin County", "st-lucie": "St. Lucie County", "indian-river": "Indian River County"}
+    today = _event_now().date()
+    saturday = today + timedelta(days=(5 - today.weekday()) % 7)
+    if today.weekday() == 6:
+        saturday = today - timedelta(days=1)
+    sunday = saturday + timedelta(days=1)
     for event in active:
         month = str(event.get("starts_at") or "")[:7]
         if re.fullmatch(r"\d{4}-(?:0[1-9]|1[0-2])", month):
@@ -2004,7 +2032,16 @@ def _build_event_discovery(events: list[dict]) -> dict:
         county = {"Martin": "martin", "St. Lucie": "st-lucie", "Indian River": "indian-river"}.get(event.get("county"))
         if county:
             groups[county].append(event)
-    labels = {"martin": "Martin County", "st-lucie": "St. Lucie County", "indian-river": "Indian River County"}
+        city = _clean_text(event.get("city"))
+        if city:
+            city_key = "city-" + _event_slug(city)
+            groups[city_key].append(event)
+            labels[city_key] = city
+        start = _parse_event_datetime(event.get("starts_at"))
+        end = _event_effective_end(event)
+        if start and end and start.date() <= sunday and end.date() >= max(today, saturday):
+            groups["this-weekend"].append(event)
+            labels["this-weekend"] = "This weekend on the Treasure Coast"
     for key in groups:
         if key not in labels:
             labels[key] = datetime.strptime(key, "%Y-%m").strftime("%B %Y")
@@ -2019,7 +2056,7 @@ def _build_event_discovery(events: list[dict]) -> dict:
     def write_page(name, title, body):
         path = f"/events/calendar/{name}"
         head = _page_head(title + " | Treasure Coast Today", title + ". Browse upcoming local events and official event details.", path)
-        markup = f'<!doctype html><html lang="en"><head>{head}</head><body>{chrome_header}<main class="event-detail-page"><div class="event-detail-shell"><nav aria-label="Calendar"><a href="/events.html">Events</a> · <a href="/events/calendar/index.html">Browse by month or county</a></nav><h1>{esc(title)}</h1>{body}</div></main>{chrome_footer}</body></html>'
+        markup = f'<!doctype html><html lang="en"><head>{head}</head><body>{chrome_header}<main class="event-detail-page"><div class="event-detail-shell"><nav aria-label="Calendar"><a href="/events.html">Events</a> · <a href="/events/calendar/index.html">Browse by month, city or county</a></nav><h1>{esc(title)}</h1>{body}</div></main>{chrome_footer}</body></html>'
         (base / name).write_text(markup, encoding="utf-8")
     # The overview also links every leaf, so even records with incomplete group
     # metadata have a crawlable path; month and county pages are useful filters.
@@ -2029,18 +2066,19 @@ def _build_event_discovery(events: list[dict]) -> dict:
             + (f' · {esc(_clean_text(e.get("city")))}' if _clean_text(e.get("city")) else "") + "</li>"
             for e in sorted(rows, key=lambda x: (str(x.get("starts_at") or ""), str(x.get("title") or "")))
         ) + "</ul>"
-    write_page("index.html", "Upcoming Treasure Coast events by month and county", "<h2>Browse the calendar</h2><ul>" + nav + "</ul><h2>All upcoming events</h2>" + event_list(active))
+    write_page("index.html", "Upcoming Treasure Coast events by month, city and county", "<h2>Browse the calendar</h2><ul>" + nav + "</ul><h2>All upcoming events</h2>" + event_list(active))
     for key, rows in groups.items():
         name = key + ".html"
         expected.add(name)
-        write_page(name, labels[key] + " events", event_list(rows))
+        title = "Things to do this weekend on the Treasure Coast" if key == "this-weekend" else labels[key] + " events"
+        write_page(name, title, event_list(rows))
     for old in base.glob("*.html"):
         if old.name not in expected:
             old.unlink()
     listing = ROOT / "events.html"
     if listing.exists():
         text = listing.read_text(encoding="utf-8")
-        marker = '<!-- TCT_EVENT_DISCOVERY_START --><p class="event-discovery-nav"><a href="/events/calendar/index.html">Browse all events by month or county</a></p><!-- TCT_EVENT_DISCOVERY_END -->'
+        marker = '<!-- TCT_EVENT_DISCOVERY_START --><p class="event-discovery-nav"><a href="/events/calendar/index.html">Browse all events by month, city or county</a></p><!-- TCT_EVENT_DISCOVERY_END -->'
         pattern = r"<!-- TCT_EVENT_DISCOVERY_START -->.*?<!-- TCT_EVENT_DISCOVERY_END -->"
         if re.search(pattern, text, re.S):
             text = re.sub(pattern, lambda _: marker, text, count=1, flags=re.S)
@@ -2057,10 +2095,23 @@ def _build_event_discovery(events: list[dict]) -> dict:
     tree = ET.ElementTree(root)
     ET.indent(tree, space="  ")
     tree.write(ROOT / "events" / "sitemap.xml", encoding="utf-8", xml_declaration=True)
-    return {"event_urls": len(active), "hub_pages": len(expected),
-            "missing_address": sum(not _clean_text(e.get("address")) for e in active),
-            "missing_description": sum(not _clean_text(e.get("description")) for e in active),
-            "missing_image": sum(not _clean_text(e.get("image_url")) for e in active)}
+    report = {"event_urls": len(active), "hub_pages": len(expected),
+              "missing_address": sum(not _clean_text(e.get("address")) for e in active),
+              "missing_description": sum(not _clean_text(e.get("description")) for e in active),
+              "missing_image": sum(not _clean_text(e.get("image_url")) for e in active)}
+    by_source = defaultdict(lambda: {"pages": 0, "missing_address": 0, "missing_description": 0, "missing_image": 0,
+                                    "generic_source_link": 0, "missing_location_name": 0})
+    for event in active:
+        row = by_source[_clean_text(event.get("source_id")) or "unknown"]
+        row["pages"] += 1
+        for field in ("address", "description", "image"):
+            key = "image_url" if field == "image" else field
+            row["missing_" + field] += not bool(_clean_text(event.get(key)))
+        row["generic_source_link"] += not bool(event.get("event_url")) or event.get("event_url") == event.get("source_url")
+        row["missing_location_name"] += not bool(_clean_text(event.get("venue")))
+    report["sources"] = dict(sorted(by_source.items()))
+    _write_json(ROOT / "events" / "seo-report.json", report)
+    return report
 
 
 def update_sitemap() -> dict:

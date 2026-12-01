@@ -2,6 +2,14 @@ name: Update Treasure Coast Events
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/update_events.py'
+      - 'scripts/build_audience_features.py'
+      - 'scripts/validate_seo_contracts.py'
+      - 'data/events-sources.json'
+      - '.github/workflows/update-events.yml'
   schedule:
     - cron: '17 10,22 * * *'
 
