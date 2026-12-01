@@ -1129,11 +1129,17 @@ def _normalize_cache_url(url):
 
 def _source_content_hint(source):
     source = source or {}
-    return _cache_hash({
+    payload = {
         "title": source.get("title", ""),
         "summary": source.get("summary", ""),
         "published": source.get("published", ""),
-    })
+    }
+    # A publisher may revise an existing URL while leaving its original pubDate
+    # and headline unchanged. Preserve the old cache key for feeds without an
+    # explicit update date, but invalidate when that date changes.
+    if source.get("source_updated"):
+        payload["source_updated"] = source["source_updated"]
+    return _cache_hash(payload)
 
 
 def _temporal_source_refresh_interval(source):
@@ -4511,6 +4517,7 @@ def fetch_headlines(feeds, limit=HEADLINES_PER_CATEGORY, feed_cache=None):
                     "source_quality": "unclassified",
                     "image_url":   extract_image(entry),
                     "published":   entry.get("published", "") or entry.get("updated", ""),
+                    "source_updated": entry.get("updated", ""),
                 })
         except Exception as e:
             print(f"  Feed error ({url[:60]}): {e}")
@@ -40315,7 +40322,7 @@ def _material_update_reference_datetime(item, *, canonical=False):
         )
         if canonical
         else (
-            "source_published", "published_raw", "published",
+            "source_updated", "source_published", "published_raw", "published",
             "first_published", "date",
         )
     )
