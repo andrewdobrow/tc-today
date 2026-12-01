@@ -1437,12 +1437,68 @@ def _event_schema_image(event: dict) -> str:
     return _event_absolute_url(event.get("image_url"))
 
 
+def _event_venue_key(event: dict) -> tuple[str, str, str] | None:
+    # Exact venue/city/county matching only; never infer addresses across cities.
+    values = tuple(re.sub(r"\s+", " ", _clean_text(event.get(k)).casefold()).strip()
+                   for k in ("venue", "city", "county"))
+    return values if all(values) else None
+
+
+def _enrich_event_venues(events: list[dict]) -> int:
+    addresses = defaultdict(dict)
+    for event in events:
+        if not isinstance(event, dict):
+            continue
+        key = _event_venue_key(event)
+        address = _clean_text(event.get("address"))
+        if key and address and re.search(r"\d", address):
+            normalized = re.sub(r"[\s,.]+", "", address.casefold())
+            addresses[key][normalized] = address
+    count = 0
+    for event in events:
+        if not isinstance(event, dict) or _clean_text(event.get("address")):
+            continue
+        candidates = addresses.get(_event_venue_key(event), {})
+        if len(candidates) == 1:
+            event["address"] = next(iter(candidates.values()))
+            count += 1
+    return count
+
+
+def _event_location_schema(event: dict) -> dict | None:
+    venue = _clean_text(event.get("venue"))
+    city = _clean_text(event.get("city"))
+    raw = _clean_text(event.get("address"))
+    if not (venue or city or raw):
+        return None
+    address = {"@type": "PostalAddress", "addressRegion": "FL", "addressCountry": "US"}
+    if city:
+        address["addressLocality"] = city
+    if raw:
+        # Many sources provide the complete address rather than the street field.
+        # Extract a trailing ZIP and remove an exact city/state suffix if present.
+        match = re.search(r"\b(\d{5}(?:-\d{4})?)\s*$", raw)
+        if match:
+            address["postalCode"] = match.group(1)
+            raw = raw[:match.start()].rstrip(" ,")
+        raw = re.sub(r"(?:,\s*|\s+)(?:FL|Florida)\s*$", "", raw, flags=re.I).rstrip(" ,")
+        if city:
+            raw = re.sub(r"(?:,\s*|\s+)" + re.escape(city) + r"\s*$", "", raw, flags=re.I).rstrip(" ,")
+        if raw and raw.casefold() != city.casefold():
+            address["streetAddress"] = raw
+    location = {"@type": "Place", "address": address}
+    if venue:
+        location["name"] = venue
+    return location
+
+
 def render_event_detail_pages() -> dict:
     path = ROOT / "data" / "events.json"
     payload = _read_json(path, {})
     events = payload.get("events") if isinstance(payload, dict) else []
     if not isinstance(events, list):
         return {"rendered":0,"eligible":0,"recently_ended":0,"removed":0,"retained":0}
+    enriched_venues = _enrich_event_venues(events)
     event_dir = ROOT / "events"
     event_dir.mkdir(exist_ok=True)
     expected_paths: set[Path] = set()
@@ -1472,12 +1528,14 @@ def render_event_detail_pages() -> dict:
             when_display = f"{start} · See official event for time"
         location = ", ".join(x for x in [_clean_text(event.get("venue")), _clean_text(event.get("address")), _clean_text(event.get("city"))] if x)
         title = _clean_text(event.get("title"))
-        description = _clean_text(event.get("description")) or f"Event details for {title} on the Treasure Coast."
+        source_description = _clean_text(event.get("description"))
+        description = source_description or f"{title} — {when_display}" + (f" at {location}." if location else ".")
         schema = {"@context":"https://schema.org","@type":"Event","name":title,"startDate":_event_schema_start(event),"url":f"{SITE_URL}{detail_path}","eventStatus":"https://schema.org/EventScheduled","eventAttendanceMode":"https://schema.org/OfflineEventAttendanceMode"}
         if time_known and event.get("ends_at"): schema["endDate"] = event.get("ends_at")
         if description: schema["description"] = description
-        if event.get("venue") or event.get("city"):
-            schema["location"]={"@type":"Place","name":event.get("venue") or event.get("city"),"address":{"@type":"PostalAddress","streetAddress":event.get("address", ""),"addressLocality":event.get("city", ""),"addressRegion":"FL"}}
+        location_schema = _event_location_schema(event)
+        if location_schema:
+            schema["location"] = location_schema
         if event.get("event_url"): schema["sameAs"] = event.get("event_url")
         organizer = _event_schema_organizer(event)
         if organizer:
@@ -1582,6 +1640,7 @@ def render_event_detail_pages() -> dict:
     _rewrite_event_listing_links(events)
     return {
         "rendered": rendered,
+        "enriched_venue_addresses": enriched_venues,
         "eligible": rendered,
         "total": len(events),
         "recently_ended": recently_ended,
@@ -1919,6 +1978,87 @@ def normalize_assets_and_analytics() -> dict:
     return {"scanned": scanned, "updated": updated, "mediavine": mv}
 
 
+def _build_event_discovery(events: list[dict]) -> dict:
+    """Generate crawlable month/county collections and a scoped XML sitemap."""
+    base = ROOT / "events" / "calendar"
+    base.mkdir(parents=True, exist_ok=True)
+    active = []
+    for event in events:
+        if not isinstance(event, dict):
+            continue
+        detail = _clean_text(event.get("detail_url"))
+        if not re.fullmatch(r"/events/[0-9a-f]{18}-[^/]+\.html", detail):
+            continue
+        if not (ROOT / detail.lstrip("/")).is_file():
+            continue
+        active.append(event)
+    groups = defaultdict(list)
+    for event in active:
+        month = str(event.get("starts_at") or "")[:7]
+        if re.fullmatch(r"\d{4}-(?:0[1-9]|1[0-2])", month):
+            groups[month].append(event)
+        county = {"Martin": "martin", "St. Lucie": "st-lucie", "Indian River": "indian-river"}.get(event.get("county"))
+        if county:
+            groups[county].append(event)
+    labels = {"martin": "Martin County", "st-lucie": "St. Lucie County", "indian-river": "Indian River County"}
+    for key in groups:
+        if key not in labels:
+            labels[key] = datetime.strptime(key, "%Y-%m").strftime("%B %Y")
+    esc = html_lib.escape
+    nav = "".join(f'<li><a href="/events/calendar/{key}.html">{esc(labels[key])} events</a> ({len(groups[key])})</li>'
+                  for key in sorted(groups))
+    expected = {"index.html"}
+    try:
+        chrome_header, chrome_footer = _page_header(active="events"), _page_footer()
+    except RuntimeError:
+        chrome_header, chrome_footer = "", ""
+    def write_page(name, title, body):
+        path = f"/events/calendar/{name}"
+        head = _page_head(title + " | Treasure Coast Today", title + ". Browse upcoming local events and official event details.", path)
+        markup = f'<!doctype html><html lang="en"><head>{head}</head><body>{chrome_header}<main class="event-detail-page"><div class="event-detail-shell"><nav aria-label="Calendar"><a href="/events.html">Events</a> · <a href="/events/calendar/index.html">Browse by month or county</a></nav><h1>{esc(title)}</h1>{body}</div></main>{chrome_footer}</body></html>'
+        (base / name).write_text(markup, encoding="utf-8")
+    # The overview also links every leaf, so even records with incomplete group
+    # metadata have a crawlable path; month and county pages are useful filters.
+    def event_list(rows):
+        return "<ul>" + "".join(
+            f'<li><a href="{esc(e["detail_url"], quote=True)}">{esc(_clean_text(e.get("title")))}</a> — {esc(_format_event_date(str(e.get("starts_at") or "")))}'
+            + (f' · {esc(_clean_text(e.get("city")))}' if _clean_text(e.get("city")) else "") + "</li>"
+            for e in sorted(rows, key=lambda x: (str(x.get("starts_at") or ""), str(x.get("title") or "")))
+        ) + "</ul>"
+    write_page("index.html", "Upcoming Treasure Coast events by month and county", "<h2>Browse the calendar</h2><ul>" + nav + "</ul><h2>All upcoming events</h2>" + event_list(active))
+    for key, rows in groups.items():
+        name = key + ".html"
+        expected.add(name)
+        write_page(name, labels[key] + " events", event_list(rows))
+    for old in base.glob("*.html"):
+        if old.name not in expected:
+            old.unlink()
+    listing = ROOT / "events.html"
+    if listing.exists():
+        text = listing.read_text(encoding="utf-8")
+        marker = '<!-- TCT_EVENT_DISCOVERY_START --><p class="event-discovery-nav"><a href="/events/calendar/index.html">Browse all events by month or county</a></p><!-- TCT_EVENT_DISCOVERY_END -->'
+        pattern = r"<!-- TCT_EVENT_DISCOVERY_START -->.*?<!-- TCT_EVENT_DISCOVERY_END -->"
+        if re.search(pattern, text, re.S):
+            text = re.sub(pattern, lambda _: marker, text, count=1, flags=re.S)
+        else:
+            text = re.sub(r"</main\s*>", lambda m: marker + m.group(0), text, count=1, flags=re.I)
+        listing.write_text(text, encoding="utf-8")
+    ns = "http://www.sitemaps.org/schemas/sitemap/0.9"
+    ET.register_namespace("", ns)
+    root = ET.Element(f"{{{ns}}}urlset")
+    urls = sorted({e["detail_url"] for e in active} | {"/events/calendar/" + n for n in expected})
+    for url in urls:
+        node = ET.SubElement(root, f"{{{ns}}}url")
+        ET.SubElement(node, f"{{{ns}}}loc").text = SITE_URL + url
+    tree = ET.ElementTree(root)
+    ET.indent(tree, space="  ")
+    tree.write(ROOT / "events" / "sitemap.xml", encoding="utf-8", xml_declaration=True)
+    return {"event_urls": len(active), "hub_pages": len(expected),
+            "missing_address": sum(not _clean_text(e.get("address")) for e in active),
+            "missing_description": sum(not _clean_text(e.get("description")) for e in active),
+            "missing_image": sum(not _clean_text(e.get("image_url")) for e in active)}
+
+
 def update_sitemap() -> dict:
     path = ROOT / "sitemap.xml"
     if not path.exists(): return {"added":0,"removed_event_urls":0}
@@ -1946,7 +2086,7 @@ def update_sitemap() -> dict:
     events = _read_json(ROOT / "data" / "events.json", {}).get("events", [])
     for e in events if isinstance(events,list) else []:
         detail = e.get("detail_url") if isinstance(e,dict) else None
-        if detail: additions.append((f"{SITE_URL}{detail}","0.5","weekly",str(e.get("starts_at") or "")[:10]))
+        if detail: additions.append((f"{SITE_URL}{detail}","0.5","weekly",""))
 
     missing_payload = _read_json(ROOT / "data" / "missing-persons.json", {})
     missing_people = missing_payload.get("people", []) if isinstance(missing_payload, dict) else []
@@ -1969,7 +2109,8 @@ def update_sitemap() -> dict:
         existing.add(loc); added += 1
     ET.indent(tree, space="  ")
     tree.write(path, encoding="utf-8", xml_declaration=True)
-    return {"added":added,"removed_event_urls":removed_event_urls,"total":len(existing)}
+    discovery = _build_event_discovery(events if isinstance(events, list) else [])
+    return {"added":added,"removed_event_urls":removed_event_urls,"total":len(existing),"event_discovery":discovery}
 
 
 def prune_expired_event_detail_pages() -> dict:
@@ -2058,6 +2199,10 @@ def validate_event_detail_lifecycle() -> dict:
             failures.append(f"active event schema missing {detail}")
         if "data-tct-event-ended" in text:
             failures.append(f"active event marked ended {detail}")
+        if re.search(r'<meta\b[^>]*name=["\'](?:robots|googlebot)["\'][^>]*content=["\'][^"\']*noindex', text, re.I):
+            failures.append(f"active event noindex {detail}")
+        if f'<link rel="canonical" href="{SITE_URL}{detail}">' not in text:
+            failures.append(f"active event canonical mismatch {detail}")
         if f"{SITE_URL}{detail}" not in sitemap_locs:
             failures.append(f"active event missing sitemap {detail}")
 
