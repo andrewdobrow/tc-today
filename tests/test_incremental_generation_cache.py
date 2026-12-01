@@ -406,3 +406,59 @@ def test_failed_classification_batch_leaves_stories_unclassified_for_safe_blocki
 
     result = generate.classify_stories(feed_cache)
     assert result == {}
+
+
+def test_final_quality_rejection_diagnostics_preserve_fail_closed_gate(monkeypatch):
+    generate = _load_generate_module()
+    item = {
+        "headline": "Example local story",
+        "source_url": "https://example.com/story",
+        "source_quality": "full",
+        "source_word_count": 160,
+        "body": _publishable_body(140),
+    }
+    monkeypatch.setattr(generate, "_protected_material_update_pending_recomposition", lambda x: False)
+    monkeypatch.setattr(generate, "_article_copydesk_diagnostics", lambda x: {"passed": True, "issues": []})
+    monkeypatch.setattr(generate, "_hero_eligible", lambda *args: True)
+    monkeypatch.setattr(generate, "_publishable_article", lambda *args, **kwargs: True)
+
+    for hero in (False, True):
+        assert generate._final_publication_quality_failure(item, "martin", hero=hero) == {}
+        assert generate._generated_item_passes_final_publication_quality(item, "martin", hero=hero)
+
+        held = dict(item, _prose_review_hold="review_unavailable")
+        failure = generate._final_publication_quality_failure(held, "martin", hero=hero)
+        assert failure == {"reason": "independent_prose_review_hold", "review_unavailable": True}
+        assert not generate._generated_item_passes_final_publication_quality(held, "martin", hero=hero)
+
+    monkeypatch.setattr(generate, "_hero_eligible", lambda *args: False)
+    assert generate._final_publication_quality_failure(item, "martin")["reason"] == "category_or_locality_ineligible"
+    assert not generate._generated_item_passes_final_publication_quality(item, "martin")
+
+    monkeypatch.setattr(generate, "_hero_eligible", lambda *args: True)
+    monkeypatch.setattr(generate, "_publishable_article", lambda *args, **kwargs: False)
+    failure = generate._final_publication_quality_failure(item, "martin")
+    assert failure["reason"] == "article_viability_or_source_integrity"
+    assert failure["source_word_count"] == 160
+    assert not generate._generated_item_passes_final_publication_quality(item, "martin")
+
+    monkeypatch.setattr(generate, "_article_copydesk_diagnostics", lambda x: {"passed": False, "issues": [{"code": "repetition"}]})
+    failure = generate._final_publication_quality_failure(item, "martin")
+    assert failure == {"reason": "deterministic_copydesk", "issue_codes": ["repetition"]}
+    assert not generate._generated_item_passes_final_publication_quality(item, "martin")
+
+    monkeypatch.setattr(generate, "_has_self_consistent_pre_generation_material_update_authority", lambda x: False)
+    record = {}
+    generate._record_final_publication_quality_failure(record, item, failure, surface="card")
+    entry = record["final_publication_quality_rejections"][0]
+    assert entry["source_url"] == item["source_url"]
+    assert entry["material_update_authorized"] is False
+    assert entry["reason"] == "deterministic_copydesk"
+    assert generate._build_category_generation_report([record])["summary"]["final_publication_quality_rejection_count"] == 1
+
+    # An authorized pending canonical recomposition remains subject to category
+    # eligibility; diagnostics cannot authorize a new permalink.
+    monkeypatch.setattr(generate, "_protected_material_update_pending_recomposition", lambda x: True)
+    assert generate._generated_item_passes_final_publication_quality(item, "martin")
+    monkeypatch.setattr(generate, "_hero_eligible", lambda *args: False)
+    assert not generate._generated_item_passes_final_publication_quality(item, "martin")
