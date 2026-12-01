@@ -31737,6 +31737,7 @@ def _semantic_material_update_composition(
     if _PRODUCTION_PROSE_REVIEW and (not _review_production_copy([merged]) or not _article_copydesk_diagnostics(merged)["passed"]):
         result["status"] = "copydesk_quality_hold"
         result["validation_errors"] = ["final_copydesk_rejected"]
+        result["review_unavailable"] = merged.get("_prose_review_hold") == "review_unavailable"
         report.setdefault("material_update_compositions", []).append(result)
         summary["material_update_holds"] = int(summary.get("material_update_holds", 0) or 0) + 1
         return None, result
@@ -37609,11 +37610,24 @@ def write_archives(all_categories, top_cat):
             )
             if _repaired is None or _protected_material_update_pending_recomposition(_repaired):
                 hero["_publication_skip_reason"] = "pending_update_grounded_recomposition_failed"
+                _explicit_hold = _record_selected_material_update_recomposition_hold(
+                    hero, _repair_target, _repair_decision or {}
+                )
                 _forward_identity_report["publication_holds"].append({
                     "headline": headline, "canonical_slug": _repair_target.get("slug"),
+                    "source_url": hero.get("source_url") or hero.get("_source_url") or hero.get("link") or "",
                     "reason": "pending_update_grounded_recomposition_failed",
+                    "composition_status": (_repair_decision or {}).get("composition_status", ""),
                     "validation_errors": (_repair_decision or {}).get("validation_errors", []),
+                    "explicit_source_bound_quality_hold": _explicit_hold,
                 })
+                print(
+                    "  PROTECTED MATERIAL UPDATE RECOMPOSITION HOLD: "
+                    f"{_repair_target.get('slug', '')}; "
+                    f"status={(_repair_decision or {}).get('composition_status', '')}; "
+                    f"errors={(_repair_decision or {}).get('validation_errors', [])}; "
+                    f"source_bound_hold={_explicit_hold}"
+                )
                 continue
             _replace_publication_payload_preserving_authority(hero, _repaired)
             headline = str(hero.get("headline") or headline)
@@ -40826,6 +40840,58 @@ def _waive_selected_material_update_target(item, canonical_slug, reason):
     return True
 
 
+def _record_selected_material_update_recomposition_hold(item, canonical, receipt):
+    """Account for an explicit final editorial rejection, never an unexplained loss.
+
+    Only the exact selected, source-authorized update may be held. Do not mark the
+    source absorbed, change the existing page, waive other sources, or excuse a
+    missing target, unavailable model/reviewer, identity conflict or unknown failure.
+    A rejected source remains eligible for reconsideration on a later run.
+    """
+    if not _protected_material_update_pending_recomposition(item):
+        return False
+    if not _has_target_bound_pre_generation_material_update_authority(item, canonical):
+        return False
+    slug = str(canonical.get("slug") or "").strip()
+    source_url = _normalized_external_source_url(
+        item.get("source_url") or item.get("_source_url") or item.get("link")
+    )
+    selected = CURRENT_RUN_SELECTED_MATERIAL_UPDATE_TARGETS.get(slug) or {}
+    selected_urls = {
+        _normalized_external_source_url(url) for url in selected.get("source_urls", [])
+    }
+    if not source_url or source_url not in selected_urls:
+        return False
+    if str(receipt.get("canonical_slug") or "") != slug:
+        return False
+    if _normalized_external_source_url(receipt.get("source_url")) != source_url:
+        return False
+    errors = set(receipt.get("validation_errors") or [])
+    status = str(receipt.get("composition_status") or "")
+    action = str(receipt.get("action") or "")
+    if not errors or receipt.get("composition_review_unavailable"):
+        return False
+    # These are explicit copy validation failures, not failed identity or service calls.
+    if errors.intersection({
+        "model_error", "model_unavailable", "composer_unavailable",
+        "distinct_weather_impact_not_same_canonical_event",
+        "different_school_operating_day_not_same_canonical_event",
+        "generated_copy_drifted_from_source_focus",
+        "generated_jurisdiction_not_supported_by_source",
+        "source_jurisdiction_conflicts_with_generated_county",
+    }):
+        return False
+    if action == "hold_protected_material_update_recomposition_failed":
+        if status not in {"invalid_composition", "context_contract_failed", "copydesk_quality_hold",
+                          "final_concise_update_validation_hold"}:
+            return False
+    elif action != "hold_protected_material_update_recomposition_framing_failed" or status != "validated":
+        return False
+    return _waive_selected_material_update_target(
+        item, slug, "grounded_recomposition_editorial_hold:" + status + ":" + ",".join(sorted(errors))
+    )
+
+
 def _remember_selected_material_update_target(item, selection_surface=""):
     """Record one FINAL live-writer-selected material-update target for commit checks.
 
@@ -41257,6 +41323,7 @@ def _late_published_skip_material_update_promotion(
                 phase="generated_material_update_quality_repair",
             )
             row["composition_status"] = str((composition or {}).get("status") or "")
+            row["composition_review_unavailable"] = bool((composition or {}).get("review_unavailable"))
             if merged is None:
                 row["promoted"] = False
                 row["action"] = "hold_protected_material_update_recomposition_failed"

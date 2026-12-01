@@ -799,7 +799,7 @@ def test_material_update_prompt_keeps_headlines_concise_without_hard_truncation(
     assert 'do not normalize "Florida\'s Turnpike" to "Florida Turnpike"' in prompt
     assert "mile markers, exit numbers, block numbers" in prompt
     assert "Never mechanically truncate" in prompt
-    assert material_update.SEMANTIC_MATERIAL_UPDATE_VERSION == "1.6"
+    assert material_update.SEMANTIC_MATERIAL_UPDATE_VERSION == "1.7"
 
 
 
@@ -1036,3 +1036,27 @@ def test_material_update_headline_can_advance_while_retaining_original_geography
 
     assert "headline_missing_canonical_geography" not in result["validation_errors"]
     assert result["headline_geography_hits"] == ["martin county"]
+
+
+def test_material_update_composer_repairs_context_poor_draft_once():
+    poor = dict(_composition_payload(), body="Officials provided an update.")
+    client = _SequenceClient([poor, _composition_payload()])
+    result = compose_material_update(
+        client, model="claude-sonnet-5",
+        canonical={"headline": CANONICAL_HEADLINE, "body": CANONICAL_BODY},
+        incoming={"headline": UPDATE_HEADLINE, "body": UPDATE_BODY},
+        decision=_decision(),
+    )
+    assert result["status"] == "validated"
+    assert result["context_retry"] is True
+    assert len(client.messages.calls) == 2
+    assert "lead" in client.messages.calls[1]["messages"][0]["content"]
+    rejected = _SequenceClient([poor, poor])
+    result = compose_material_update(
+        rejected, model="claude-sonnet-5",
+        canonical={"headline": CANONICAL_HEADLINE, "body": CANONICAL_BODY},
+        incoming={"headline": UPDATE_HEADLINE, "body": UPDATE_BODY},
+        decision=_decision(),
+    )
+    assert result["status"] == "invalid_composition"
+    assert len(rejected.messages.calls) == 2

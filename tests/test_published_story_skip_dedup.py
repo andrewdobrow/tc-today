@@ -2179,3 +2179,52 @@ def test_revised_feed_date_does_not_change_original_source_publication_date():
     original = item["published"]
     assert g._material_update_reference_datetime(item).isoformat() == "2026-12-01T13:00:00+00:00"
     assert item["published"] == original
+
+
+def test_explicit_recomposition_quality_hold_is_source_bound_and_never_absorbs(monkeypatch, tmp_path):
+    g = _load_generate()
+    canonical, source = _authorized_debevec_body_source(g)
+    monkeypatch.setattr(g, "CURRENT_RUN_SELECTED_MATERIAL_UPDATE_TARGETS", {})
+    monkeypatch.setattr(g, "CURRENT_RUN_MATERIAL_UPDATE_WAIVERS", {})
+    item = {"headline": source["title"], "source_url": source["source_url"],
+            "article_text": source["article_text"]}
+    assert g._carry_pre_generation_material_update_authority(item, source)
+    assert g._defer_protected_material_update_quality_failure(
+        item, {"missing": ["original_event_context_missing"]}, guard="regression"
+    )
+    assert g._remember_selected_material_update_target(item, "martin:hero")
+    receipt = {
+        "canonical_slug": canonical["slug"], "source_url": source["source_url"],
+        "action": "hold_protected_material_update_recomposition_failed",
+        "composition_status": "invalid_composition",
+        "validation_errors": ["lead_missing_original_event_context"],
+    }
+    assert not g._record_selected_material_update_recomposition_hold(
+        item, canonical, dict(receipt, composition_status="model_error", validation_errors=["model_error"])
+    )
+    assert not g._record_selected_material_update_recomposition_hold(
+        item, canonical, dict(receipt, source_url="https://example.com/unselected")
+    )
+    assert not g._record_selected_material_update_recomposition_hold(
+        item, canonical, dict(receipt, composition_review_unavailable=True)
+    )
+    assert not g.CURRENT_RUN_MATERIAL_UPDATE_WAIVERS
+    original = json.dumps(canonical, sort_keys=True)
+    assert g._record_selected_material_update_recomposition_hold(item, canonical, receipt)
+    assert json.dumps(canonical, sort_keys=True) == original
+    assert not g._material_update_source_already_absorbed(item, canonical)
+    data_dir = tmp_path / "data"
+    data_dir.mkdir()
+    (data_dir / "semantic-publication-gate.json").write_text(
+        json.dumps({"material_updates": []}), encoding="utf-8"
+    )
+    result = g._validate_promoted_material_updates_committed(tmp_path)
+    assert result["passed"] and result["waived_canonical_count"] == 1
+    assert result["applied_canonical_count"] == 0
+    independent_url = source["source_url"].rstrip("/") + "-independent-update"
+    assert g._normalized_external_source_url(independent_url)
+    assert g._normalized_external_source_url(independent_url) != g._normalized_external_source_url(source["source_url"])
+    g.CURRENT_RUN_SELECTED_MATERIAL_UPDATE_TARGETS[canonical["slug"]]["source_urls"].append(independent_url)
+    import pytest
+    with pytest.raises(RuntimeError, match="MATERIAL UPDATE PUBLICATION INVARIANT FAILED"):
+        g._validate_promoted_material_updates_committed(tmp_path)
