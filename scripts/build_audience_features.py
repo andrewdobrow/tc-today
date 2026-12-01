@@ -2206,6 +2206,30 @@ def validate_event_detail_lifecycle() -> dict:
         if f"{SITE_URL}{detail}" not in sitemap_locs:
             failures.append(f"active event missing sitemap {detail}")
 
+    # Cross-check independent event discovery against real rendered pages.
+    discovery_sitemap = ROOT / "events" / "sitemap.xml"
+    if discovery_sitemap.exists():
+        try:
+            ns = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
+            urls = {n.text for n in ET.parse(discovery_sitemap).getroot().findall(f"{ns}url/{ns}loc") if n.text}
+            leaf_urls = {u for u in urls if re.fullmatch(re.escape(SITE_URL) + r"/events/[0-9a-f]{18}-[^/]+\.html", u)}
+            expected_urls = {SITE_URL + p for p in active_paths if re.fullmatch(r"/events/[0-9a-f]{18}-[^/]+\.html", p)}
+            if leaf_urls != expected_urls:
+                failures.append("dedicated event sitemap does not match active detail pages")
+            hub = ROOT / "events" / "calendar" / "index.html"
+            if not hub.exists():
+                failures.append("crawlable calendar index missing")
+            else:
+                markup = hub.read_text(encoding="utf-8")
+                for url in expected_urls:
+                    if f'href="{url[len(SITE_URL):]}"' not in markup:
+                        failures.append(f"event missing from crawlable calendar {url}")
+            for url in urls:
+                if not url.startswith(SITE_URL + "/events/") or not (ROOT / url[len(SITE_URL):].lstrip("/")).is_file():
+                    failures.append(f"invalid event sitemap URL {url}")
+        except Exception as exc:
+            failures.append(f"dedicated event sitemap parse: {exc}")
+
     checked = 0
     event_dir = ROOT / "events"
     if event_dir.exists():
