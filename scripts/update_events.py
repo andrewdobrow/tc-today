@@ -1691,7 +1691,7 @@ def _dedupe_cross_source(events: list[dict[str, Any]]) -> list[dict[str, Any]]:
             same_title = bool(title_key and title_key == existing_key)
             if event.get("county") != existing.get("county") or (event.get("city") and existing.get("city") and not city_match):
                 continue
-            if time_match and ((same_title and (venue_match or (city_match and len(title_key) >= 16))) or
+            if time_match and ((same_title and (venue_match or (city_match and not (e_venue and old_venue) and len(title_key) >= 16))) or
                                (ratio >= 0.91 and (venue_match or (city_match and not (e_venue and old_venue)))) or
                                _same_named_festival(event, existing, title_key, existing_key)):
                 merged_into = existing
@@ -2208,20 +2208,35 @@ def _preserve_event_permalinks(events: list[dict], prior: list[dict]) -> int:
     """Reuse only a unique, existing occurrence; recurring dates never share URLs."""
     from collections import Counter, defaultdict
     old = defaultdict(list)
+    old_urls = defaultdict(list)
+    def url_key(row):
+        url = _clean(row.get("event_url"))
+        if not url or url.rstrip("/") == _clean(row.get("source_url")).rstrip("/"):
+            return None
+        key = _occurrence_key(row)
+        return (url, *key[1:]) if key else None
     for row in prior:
         if not isinstance(row, dict):
             continue
         key = _occurrence_key(row)
         if key:
             old[key].append(row)
+        if url_key(row):
+            old_urls[url_key(row)].append(row)
     counts = Counter(_occurrence_key(row) for row in events)
+    url_counts = Counter(url_key(row) for row in events)
     occupied = {row["id"] for row in events}
     used = set()
     kept = 0
     for row in events:
         key = _occurrence_key(row)
         candidates = old.get(key, [])
-        if not key or counts[key] != 1 or len(candidates) != 1:
+        if not key or counts[key] != 1:
+            continue
+        if len(candidates) != 1 and url_key(row) and url_counts[url_key(row)] == 1:
+            from difflib import SequenceMatcher
+            candidates = [p for p in old_urls[url_key(row)] if SequenceMatcher(None, key[0], _slug_text(p.get("title", ""))).ratio() >= 0.85]
+        if len(candidates) != 1:
             continue
         previous = candidates[0]
         pid = str(previous.get("id") or "")
@@ -2257,6 +2272,8 @@ def _enrich_event_details(events: list[dict], prior: list[dict], config: dict, w
     reused = 0
     for row in events:
         matches = previous.get((_occurrence_key(row), row.get("event_url")), [])
+        if _occurrence_key(row) and len(matches) == 1 and matches[0].get("detail_attempted_on"):
+            row["detail_attempted_on"] = matches[0]["detail_attempted_on"]
         if _occurrence_key(row) and len(matches) == 1 and matches[0].get("detail_enrichment") == "matched_event":
             _merge_event_metadata(row, matches[0])
             row["detail_enrichment"] = "matched_event"
@@ -2270,6 +2287,12 @@ def _enrich_event_details(events: list[dict], prior: list[dict], config: dict, w
             continue
         if not parsed.path.strip("/"):
             continue
+        try:
+            last_attempt = date.fromisoformat(row.get("detail_attempted_on", ""))
+            if (window.now.date() - last_attempt).days < 7:
+                continue
+        except (TypeError, ValueError):
+            pass
         by_url[url].append(row)
     # At most 36 unique URLs per run, six simultaneous requests, short timeout.
     # Prioritize entirely missing descriptions and near-term dates.
@@ -2299,6 +2322,7 @@ def _enrich_event_details(events: list[dict], prior: list[dict], config: dict, w
     with ThreadPoolExecutor(max_workers=6) as pool:
         for url, candidates in pool.map(fetch, ranked):
             for row in by_url[url]:
+                row["detail_attempted_on"] = window.now.date().isoformat()
                 same = [c for c in candidates if _slug_text(c["title"]) == _slug_text(row["title"])
                         and c["starts_at"][:10] == row["starts_at"][:10]
                         and (c["starts_at"][:16] == row["starts_at"][:16]
