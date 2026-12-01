@@ -2252,6 +2252,34 @@ def _preserve_event_permalinks(events: list[dict], prior: list[dict]) -> int:
     return kept
 
 
+def _event_detail_page_metadata(html: str, row: dict, url: str) -> dict:
+    """Fallback for an event-specific official page with explicit name/date evidence."""
+    soup = BeautifulSoup(html, "html.parser")
+    h1 = soup.find_all("h1")
+    title = _slug_text(row.get("title", ""))
+    if not title or len(h1) != 1 or _slug_text(h1[0].get_text(" ", strip=True)) != title:
+        return {}
+    starts = []
+    for node in soup.select('time[datetime], [itemprop="startDate"][content], meta[property="event:start_time"][content]'):
+        dt = _parse_iso_datetime(node.get("datetime") or node.get("content"))
+        if dt:
+            starts.append(dt)
+    expected = _parse_iso_datetime(row.get("starts_at"))
+    if not expected or not any(dt.date() == expected.date() and
+        (not row.get("time_known") or dt == expected) for dt in starts):
+        return {}
+    def meta(selector):
+        node = soup.select_one(selector)
+        return _clean(node.get("content")) if node else ""
+    description = meta('meta[property="og:description"]') or meta('meta[name="description"]')
+    # Prefer explicit event image markup, not arbitrary generic page/social art.
+    image_node = soup.select_one('[itemprop="image"][src], [itemprop="image"][content]')
+    image = _clean(image_node.get("src") or image_node.get("content")) if image_node else ""
+    if image:
+        image = _standalone_http_url(urljoin(url, image))
+    return {"description": _clip(description, 650, plain_html=True), "image_url": image}
+
+
 def _enrich_event_details(events: list[dict], prior: list[dict], config: dict, window: Window, *, offline: bool) -> dict:
     """Bounded official-page enrichment; only a unique matching Event is trusted."""
     from collections import defaultdict
@@ -2303,24 +2331,24 @@ def _enrich_event_details(events: list[dict], prior: list[dict], config: dict, w
         source = sources[str(rows[0]["source_id"])]
         try:
             with _session() as session:
-                with session.get(url, timeout=(4, 6), stream=True, allow_redirects=True) as response:
+                with session.get(url, timeout=(4, 6), stream=True, allow_redirects=False) as response:
                     response.raise_for_status()
-                    if host(response.url) != host(url):
-                        return url, []
+                    if response.status_code != 200 or host(response.url) != host(url):
+                        return url, [], ""
                     chunks = []
                     size = 0
                     for chunk in response.iter_content(chunk_size=32768):
                         size += len(chunk)
                         if size > 1500000:
-                            return url, []
+                            return url, [], ""
                         chunks.append(chunk)
                     html = b"".join(chunks).decode(response.encoding or "utf-8", errors="replace")
-            return url, _jsonld_events(html, source, window)
+            return url, _jsonld_events(html, source, window), html
         except Exception:
-            return url, []
+            return url, [], ""
     matched = 0
     with ThreadPoolExecutor(max_workers=6) as pool:
-        for url, candidates in pool.map(fetch, ranked):
+        for url, candidates, html in pool.map(fetch, ranked):
             for row in by_url[url]:
                 row["detail_attempted_on"] = window.now.date().isoformat()
                 same = [c for c in candidates if _slug_text(c["title"]) == _slug_text(row["title"])
@@ -2328,9 +2356,15 @@ def _enrich_event_details(events: list[dict], prior: list[dict], config: dict, w
                         and (c["starts_at"][:16] == row["starts_at"][:16]
                              or (not row.get("time_known") and len(by_url[url]) == 1))
                         and c.get("county") == row.get("county")]
-                if len(same) != 1:
+                if len(same) == 1:
+                    _merge_event_metadata(row, same[0])
+                elif not candidates and html and len(by_url[url]) == 1:
+                    metadata = _event_detail_page_metadata(html, row, url)
+                    if not any(metadata.values()):
+                        continue
+                    _merge_event_metadata(row, metadata)
+                else:
                     continue
-                _merge_event_metadata(row, same[0])
                 row["detail_enrichment"] = "matched_event"
                 matched += 1
     return {"attempted_detail_urls": len(ranked), "matched_events": matched, "reused": reused,
