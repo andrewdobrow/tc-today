@@ -522,7 +522,7 @@ def _category_for(event: dict[str, Any], source: dict[str, Any]) -> str:
 
 def _normalize_event(raw: dict[str, Any], source: dict[str, Any], window: Window) -> dict[str, Any] | None:
     title = _clean(raw.get("title"))
-    if not title or title.lower() in BOILERPLATE_TITLES or len(title) < 3:
+    if not title or title.lower().rstrip(" .!?:") in BOILERPLATE_TITLES or len(title) < 3:
         return None
     if HARD_REJECT_RE.search(title) or _source_excludes_title(title, source):
         return None
@@ -572,7 +572,7 @@ def _normalize_event(raw: dict[str, Any], source: dict[str, Any], window: Window
         "price": _clip(raw.get("price"), 100),
         "description": _clip(
             raw.get("description"),
-            500 if source.get("manual_submission") else 260,
+            500 if source.get("manual_submission") else 650,
             plain_html=True,
         ),
         "event_url": _absolute_event_url(
@@ -1562,6 +1562,20 @@ def _manual_submitted_events(path: Path, window: Window) -> list[dict[str, Any]]
     return sorted(events, key=lambda event: (event["starts_at"], event["title"].lower()))
 
 
+def _merge_event_metadata(preferred: dict, other: dict) -> None:
+    for field in ("description", "price", "ticket_url", "venue", "address", "city",
+                  "image_url", "performer_names"):
+        if not preferred.get(field) and other.get(field):
+            preferred[field] = other[field]
+    for fields in (("organizer_name", "organizer_url"), ("offer_price", "offer_currency", "offer_url")):
+        if not any(preferred.get(k) for k in fields):
+            for field in fields:
+                if other.get(field):
+                    preferred[field] = other[field]
+    if len(other.get("description") or "") > len(preferred.get("description") or "") + 35:
+        preferred["description"] = other["description"]
+
+
 def _dedupe_exact(events: Iterable[dict[str, Any]]) -> list[dict[str, Any]]:
     out: dict[tuple[str, str, str], dict[str, Any]] = {}
     for event in events:
@@ -1572,6 +1586,8 @@ def _dedupe_exact(events: Iterable[dict[str, Any]]) -> list[dict[str, Any]]:
         )
         if key not in out:
             out[key] = event
+        else:
+            _merge_event_metadata(out[key], event)
     return list(out.values())
 
 
@@ -1673,8 +1689,10 @@ def _dedupe_cross_source(events: list[dict[str, Any]]) -> list[dict[str, Any]]:
             # Never merge substantially different titles on a shared city alone.
             # Year and festival-season variants require a shared physical venue.
             same_title = bool(title_key and title_key == existing_key)
+            if event.get("county") != existing.get("county") or (event.get("city") and existing.get("city") and not city_match):
+                continue
             if time_match and ((same_title and (venue_match or (city_match and len(title_key) >= 16))) or
-                               (ratio >= 0.91 and (venue_match or city_match or ratio >= 0.97)) or
+                               (ratio >= 0.91 and (venue_match or (city_match and not (e_venue and old_venue)))) or
                                _same_named_festival(event, existing, title_key, existing_key)):
                 merged_into = existing
                 break
@@ -1687,12 +1705,7 @@ def _dedupe_cross_source(events: list[dict[str, Any]]) -> list[dict[str, Any]]:
             merged_into.update(preferred)
         else:
             other = event
-        for field in ("description", "price", "ticket_url", "venue", "address", "city"):
-            if not merged_into.get(field) and other.get(field):
-                merged_into[field] = other[field]
-        # Replace source boilerplate with fuller syndicated text where possible.
-        if len(other.get("description", "")) > len(merged_into.get("description", "")) + 35:
-            merged_into["description"] = other["description"]
+        _merge_event_metadata(merged_into, other)
         if len(other.get("venue", "")) >= 8 and len(other["venue"]) < len(merged_into.get("venue", "")) and _event_venue_identity(other["venue"]) == _event_venue_identity(merged_into["venue"]):
             merged_into["venue"] = other["venue"]
         sources = set(merged_into.get("also_listed_by", []))
@@ -1747,7 +1760,7 @@ def _cached_source_events(cache: dict[str, Any], source_id: str, source: dict[st
                 if cached_raw.get(field):
                     event[field] = cached_raw[field]
             if cached_raw.get("description"):
-                event["description"] = _clip(cached_raw["description"], 260, plain_html=True)
+                event["description"] = _clip(cached_raw["description"], 650, plain_html=True)
             events.append(event)
     return events
 
@@ -2181,6 +2194,127 @@ def validate_outputs() -> None:
             raise RuntimeError(f"events.html contains a retired subscription offer: {retired_offer}")
 
 
+def _occurrence_key(event: dict) -> tuple | None:
+    title = _slug_text(event.get("title", ""))
+    start = str(event.get("starts_at") or "")[:16]
+    county = _clean(event.get("county"))
+    venue = _event_venue_identity(event.get("venue") or "")
+    if not (title and start and county and venue):
+        return None
+    return title, start, county, venue
+
+
+def _preserve_event_permalinks(events: list[dict], prior: list[dict]) -> int:
+    """Reuse only a unique, existing occurrence; recurring dates never share URLs."""
+    from collections import Counter, defaultdict
+    old = defaultdict(list)
+    for row in prior:
+        if not isinstance(row, dict):
+            continue
+        key = _occurrence_key(row)
+        if key:
+            old[key].append(row)
+    counts = Counter(_occurrence_key(row) for row in events)
+    occupied = {row["id"] for row in events}
+    used = set()
+    kept = 0
+    for row in events:
+        key = _occurrence_key(row)
+        candidates = old.get(key, [])
+        if not key or counts[key] != 1 or len(candidates) != 1:
+            continue
+        previous = candidates[0]
+        pid = str(previous.get("id") or "")
+        detail = str(previous.get("detail_url") or "")
+        if not re.fullmatch(r"[0-9a-f]{18}", pid) or not re.fullmatch(r"/events/" + pid + r"-[a-z0-9-]+\.html", detail):
+            continue
+        if pid in used or (pid in occupied and pid != row["id"]):
+            continue
+        row["id"] = pid
+        row["detail_url"] = detail
+        used.add(pid)
+        kept += 1
+    return kept
+
+
+def _enrich_event_details(events: list[dict], prior: list[dict], config: dict, window: Window, *, offline: bool) -> dict:
+    """Bounded official-page enrichment; only a unique matching Event is trusted."""
+    from collections import defaultdict
+    from concurrent.futures import ThreadPoolExecutor
+    sources = {str(x.get("id")): x for x in config.get("sources", [])}
+    previous = defaultdict(list)
+    for row in prior:
+        if isinstance(row, dict):
+            previous[(_occurrence_key(row), row.get("event_url"))].append(row)
+    by_url = defaultdict(list)
+    def needs(row):
+        return not row.get("image_url") or len(row.get("description") or "") < 100 or not row.get("address")
+    def host(url):
+        try:
+            return (urlparse(url).hostname or "").lower().removeprefix("www.")
+        except ValueError:
+            return ""
+    reused = 0
+    for row in events:
+        matches = previous.get((_occurrence_key(row), row.get("event_url")), [])
+        if _occurrence_key(row) and len(matches) == 1 and matches[0].get("detail_enrichment") == "matched_event":
+            _merge_event_metadata(row, matches[0])
+            row["detail_enrichment"] = "matched_event"
+            reused += 1
+        url = _clean(row.get("event_url"))
+        source = sources.get(str(row.get("source_id")))
+        if offline or not needs(row) or not source or not url or url.rstrip("/") == _source_url(source).rstrip("/"):
+            continue
+        parsed = urlparse(url)
+        if parsed.scheme not in ("http", "https") or not host(url) or host(url) != host(_source_url(source)):
+            continue
+        if not parsed.path.strip("/"):
+            continue
+        by_url[url].append(row)
+    # At most 36 unique URLs per run, six simultaneous requests, short timeout.
+    # Prioritize entirely missing descriptions and near-term dates.
+    ranked = sorted(by_url, key=lambda url: (all(r.get("description") for r in by_url[url]),
+                    min(r["starts_at"] for r in by_url[url]), url))[:36]
+    def fetch(url):
+        rows = by_url[url]
+        source = sources[str(rows[0]["source_id"])]
+        try:
+            with _session() as session:
+                with session.get(url, timeout=(4, 6), stream=True, allow_redirects=True) as response:
+                    response.raise_for_status()
+                    if host(response.url) != host(url):
+                        return url, []
+                    chunks = []
+                    size = 0
+                    for chunk in response.iter_content(chunk_size=32768):
+                        size += len(chunk)
+                        if size > 1500000:
+                            return url, []
+                        chunks.append(chunk)
+                    html = b"".join(chunks).decode(response.encoding or "utf-8", errors="replace")
+            return url, _jsonld_events(html, source, window)
+        except Exception:
+            return url, []
+    matched = 0
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        for url, candidates in pool.map(fetch, ranked):
+            for row in by_url[url]:
+                same = [c for c in candidates if _slug_text(c["title"]) == _slug_text(row["title"])
+                        and c["starts_at"][:10] == row["starts_at"][:10]
+                        and (c["starts_at"][:16] == row["starts_at"][:16]
+                             or (not row.get("time_known") and len(by_url[url]) == 1))
+                        and c.get("county") == row.get("county")]
+                if len(same) != 1:
+                    continue
+                _merge_event_metadata(row, same[0])
+                row["detail_enrichment"] = "matched_event"
+                matched += 1
+    return {"attempted_detail_urls": len(ranked), "matched_events": matched, "reused": reused,
+            "missing_image": sum(not r.get("image_url") for r in events),
+            "missing_description": sum(not r.get("description") for r in events),
+            "missing_address": sum(not r.get("address") for r in events)}
+
+
 def refresh(*, offline: bool = False) -> dict[str, Any]:
     config = _load_json(SOURCE_PATH, {})
     if config.get("schema_version") != SCHEMA_VERSION or not isinstance(config.get("sources"), list):
@@ -2239,6 +2373,11 @@ def refresh(*, offline: bool = False) -> dict[str, Any]:
         print(f"  events: submitted: local ({len(submitted_events)} events)")
 
     events = _dedupe_cross_source(all_events)
+    prior = _load_json(EVENTS_PATH, {}).get("events", [])
+    preserved = _preserve_event_permalinks(events, prior)
+    quality = _enrich_event_details(events, prior, config, window, offline=offline)
+    quality["preserved_permalinks"] = preserved
+    print("Event SEO quality:", json.dumps(quality, sort_keys=True))
     stable_status_rows = [{k: item[k] for k in ("id", "name", "status", "event_count", "url", "error")} for item in statuses]
     status_generated_at = _stable_generated_at(STATUS_PATH, stable_status_rows, fetched_at, "sources")
     events_generated_at = _stable_generated_at(EVENTS_PATH, events, fetched_at, "events")
@@ -2250,6 +2389,7 @@ def refresh(*, offline: bool = False) -> dict[str, Any]:
         "cached_sources": sum(item["status"] == "cached" for item in statuses),
         "failed_sources": sum(item["status"] == "failed" for item in statuses),
         "event_count": len(events),
+        "seo_quality": quality,
         "sources": statuses,
     }
     events_payload = {
