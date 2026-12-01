@@ -2094,3 +2094,36 @@ def test_material_update_publication_invariant_waiver_cannot_hide_other_selected
     row = report["partial_waivers"][0]
     assert row["waived_source_urls"] == [source["source_url"]]
     assert row["remaining_source_urls"] == [second_url]
+
+
+def test_final_quality_rejection_keeps_authorized_update_in_hidden_commit_queue(monkeypatch):
+    g = _load_generate()
+    canonical, source = _authorized_debevec_body_source(g)
+    monkeypatch.setattr(g, "CURRENT_RUN_SELECTED_MATERIAL_UPDATE_TARGETS", {})
+    monkeypatch.setattr(g, "CURRENT_RUN_SELECTED_MATERIAL_UPDATE_ITEMS", {})
+    monkeypatch.setattr(g, "_article_framing_diagnostics", lambda *args: {"passed": True, "missing": []})
+    item = {
+        "headline": "Body found during search for Michael Debevec",
+        "body": "Short but materially important development.",
+        "article_text": source["article_text"],
+        "source_url": source["source_url"],
+        "source_quality": "full",
+        "source_type": "full_source",
+    }
+    assert g._carry_pre_generation_material_update_authority(item, source)
+    item["_source_candidate_publishable_verified"] = True
+    assert not g._publishable_article(item)
+    assert g._retain_quality_rejected_material_update(item, "martin") == 1
+    assert "_force_semantic_material_update_recomposition" not in item
+    queued = g._selected_material_update_commit_entries()
+    assert len(queued) == 1
+    assert queued[0][2]["_material_update_commit_only"]
+    assert queued[0][2]["_force_semantic_material_update_recomposition"]
+    assert queued[0][2]["_pre_generation_material_update_canonical_slug"] == canonical["slug"]
+    assert queued[0][2]["article_text"] == source["article_text"]
+    assert g._retain_quality_rejected_material_update(dict(item, source_quality="thin"), "martin") == 0
+    assert g._retain_quality_rejected_material_update({"headline": "Unrelated", "body": "Short"}, "martin") == 0
+    monkeypatch.setattr(g, "_article_framing_diagnostics", lambda *args: {
+        "passed": False, "missing": ["generated_jurisdiction_not_supported_by_source"]
+    })
+    assert g._retain_quality_rejected_material_update(item, "martin") == 0

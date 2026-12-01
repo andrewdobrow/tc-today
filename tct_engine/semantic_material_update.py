@@ -22,7 +22,7 @@ from .semantic_publication_gate import (
     _is_distinct_school_day_decision,
 )
 
-SEMANTIC_MATERIAL_UPDATE_VERSION = "1.5"
+SEMANTIC_MATERIAL_UPDATE_VERSION = "1.6"
 
 _STOP_WORDS = {
     "a", "an", "and", "are", "as", "at", "be", "been", "being", "by",
@@ -210,6 +210,32 @@ def _response_text(response: Any) -> str:
     return "\n".join(chunks).strip()
 
 
+def source_constrained_update(canonical, incoming, decision):
+    """A verified brief is not a standalone long-form assignment.
+
+    Only independently validated same-event updates with an actual short source
+    extract and short canonical context qualify. Raw feed blurbs, missing
+    provenance, and unrelated or unvalidated stories retain the normal contract.
+    """
+    source = str(incoming.get("article_text") or "").strip()
+    prior = str(canonical.get("body") or canonical.get("teaser") or "").strip()
+    source_words = len(re.findall(r"\b\w+\b", _plain(source)))
+    prior_words = len(re.findall(r"\b\w+\b", _plain(prior)))
+    return bool(
+        decision.get("status") == "validated"
+        and decision.get("action") == "update_existing_canonical"
+        and decision.get("same_real_world_event") is True
+        and decision.get("material_new_update") is True
+        and canonical.get("slug")
+        and decision.get("selected_candidate_slug") == canonical.get("slug")
+        and decision.get("novel_facts")
+        and str(incoming.get("source_quality") or "").lower() in {"full", "summary"}
+        and str(incoming.get("source_type") or "").lower() != "discovery_only"
+        and 50 <= source_words <= 180
+        and 1 <= prior_words <= 180
+    )
+
+
 def validate_material_update(
     payload: Mapping[str, Any],
     *,
@@ -239,13 +265,14 @@ def validate_material_update(
         errors.append("headline_too_long")
     if not teaser or len(teaser.split()) < 12:
         errors.append("teaser_missing_or_too_short")
-    if len(paragraphs) < 3:
+    concise = source_constrained_update(canonical, incoming, decision)
+    if len(paragraphs) < (2 if concise else 3):
         errors.append("insufficient_paragraphs")
-    if len(words) < 170:
+    if len(words) < (40 if concise else 170):
         errors.append("body_too_short")
     if len(words) > 700:
         errors.append("body_too_long")
-    if len(lead.split()) < 24:
+    if len(lead.split()) < (18 if concise else 24):
         errors.append("lead_too_short")
 
     canonical_context = " ".join(
@@ -313,6 +340,7 @@ def validate_material_update(
         "teaser": teaser,
         "body": "\n\n".join(paragraphs),
         "lead": lead,
+        "source_constrained_brief": concise,
         "word_count": len(words),
         "paragraph_count": len(paragraphs),
         "baseline_lead_hits": baseline_hits,
@@ -351,6 +379,12 @@ def _prompt(
         "novel_facts": list(decision.get("novel_facts") or []),
         "reason": decision.get("reason", ""),
     }
+    length_contract = (
+        "This is a verified short-source update. Two concise paragraphs and at least 40 words "
+        "are sufficient if they fully explain the development and its context."
+        if source_constrained_update(canonical, incoming, decision)
+        else "For a substantial update, include the necessary context and distinct verified facts."
+    )
     return f"""You are updating an existing Treasure Coast Today article after a final semantic gate confirmed that a newer report covers the same continuing real-world story and contains a material development.
 
 Write one complete replacement article for the EXISTING CANONICAL PAGE. Use ONLY facts present in the supplied canonical article and incoming update. Do not infer, speculate, add generic context, or use outside knowledge.
@@ -358,6 +392,7 @@ Write one complete replacement article for the EXISTING CANONICAL PAGE. Use ONLY
 Editorial requirements:
 - Lead with the newest verified action and what readers need to know now. Preserve necessary prior context, but put yesterday\'s chronology in a later sentence or paragraph unless it is essential to understand the news.
 - The FIRST paragraph must identify the new development and supply enough original incident context for someone who missed the earlier article. Do NOT open by recapping yesterday and then tacking today\'s action onto the end of the sentence.
+- {length_contract}
 - Write a complete article of whatever length the distinct verified facts warrant. Lead with the new development, then explain necessary context and consequences in logical order. Never repeat facts or pad to a length target.
 - Use direct, neutral local-news language. No markdown, section headings, datelines, bullet lists, or commentary.
 - Do not use direct quotes unless the exact quote appears in the supplied text.
