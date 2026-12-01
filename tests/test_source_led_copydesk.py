@@ -92,3 +92,42 @@ def test_inline_source_link_removed_without_cutting_later_facts():
     assert "See also:" not in text
     assert "$40,000 bond" in text
     assert "sold a few packs" in text
+
+
+def test_production_copydesk_repairs_real_story(monkeypatch):
+    item = article()
+    client = Client([repaired(), verdict("pass", "Clear and complete")])
+    monkeypatch.setattr(generate, "_PRODUCTION_PROSE_REVIEW", True)
+    monkeypatch.setattr(generate, "client", client)
+    assert generate._review_production_copy([item])
+    assert item["body"] == FIXTURE["corrected_body"]
+    assert generate._publishable_article(item, hero=True)
+    assert len(client.calls) == 2
+    assert generate._review_production_copy([item])
+    assert len(client.calls) == 2
+
+
+def test_copyedit_preserves_recommendation_and_future_updates(tmp_path):
+    from scripts.repair_stuart_ups_copyedit import repair, CONFIG
+    config = json.loads((Path(__file__).parents[1] / CONFIG).read_text())
+    (tmp_path / "data").mkdir()
+    (tmp_path / CONFIG).write_text(json.dumps(config), encoding="utf-8")
+    (tmp_path / "articles").mkdir()
+    page = tmp_path / "articles" / (config["slug"] + ".html")
+    recommendation = '<!-- TCT_ARTICLE_INLINE_RECOMMENDATION_START --><aside>Read next</aside><!-- TCT_ARTICLE_INLINE_RECOMMENDATION_END -->'
+    body = "".join("<p>" + p + "</p>" for p in config["old_body"].split("\n\n"))
+    page.write_text('<div class="article-body">' + body + recommendation + '</div>', encoding="utf-8")
+    archive = tmp_path / "archive.json"
+    archive.write_text(json.dumps([{"slug":config["slug"], "headline":config["headline"],
+                                    "teaser":config["old_teaser"], "article_word_count":388}]), encoding="utf-8")
+    assert repair(tmp_path) == 2
+    assert recommendation in page.read_text()
+    assert "That contact brought cards" not in page.read_text()
+    assert json.loads(archive.read_text())[0]["article_word_count"] < 170
+    assert repair(tmp_path) == 0
+    updated = '<div class="article-body"><p>A later substantive update.</p></div>'
+    page.write_text(updated, encoding="utf-8")
+    assert repair(tmp_path) == 0
+    assert page.read_text() == updated
+    page.write_text('<meta http-equiv="refresh" content="0;url=/other">', encoding="utf-8")
+    assert repair(tmp_path) == 0

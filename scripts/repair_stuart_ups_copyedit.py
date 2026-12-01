@@ -27,11 +27,13 @@ def repair(root=ROOT):
     cfg = json.loads((root / CONFIG).read_text(encoding="utf-8"))
     page = root / "articles" / (cfg["slug"] + ".html")
     if not page.exists():
-        raise RuntimeError("UPS correction target missing")
+        print("UPS copyedit skipped: target no longer exists")
+        return 0
     original = page.read_text(encoding="utf-8")
     match = BODY.search(original)
     if not match:
-        raise RuntimeError("UPS correction article body missing")
+        print("UPS copyedit skipped: target is no longer an article page")
+        return 0
     current = _normalized(" ".join(html.unescape(re.sub(r"<[^>]+>", "", p)) for p in
                                   re.findall(r"<p>(.*?)</p>", INLINE.sub("", match.group(2)), re.S)))
     if current not in (_normalized(cfg["old_body"]), _normalized(cfg["body"])):
