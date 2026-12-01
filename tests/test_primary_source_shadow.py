@@ -595,19 +595,18 @@ def test_civic_attachment_fallback_and_safe_error(monkeypatch):
     first="https://stluciecofl.blob.core.windows.net/stream/old.pdf?sig=secret"
     second="https://stluciecofl.blob.core.windows.net/stream/new.pdf?sig=secret"
     monkeypatch.setitem(s._CIVIC_ATTACHMENT_LINKS,key,[first,second])
-    class Response:
-        def __init__(self,status): self.status_code=status
-        def __enter__(self): return self
-        def __exit__(self,*args): pass
-        def iter_content(self,n): yield b"%PDF-fake"
-    class Session:
-        def get(self,url,**kwargs): return Response(404 if url==first else 200)
-    monkeypatch.setattr(s,"extract_civic_attachment",lambda *a:"Contract supporting information. "*20)
+    def read(session,url,client,**kwargs):
+        assert kwargs["allow_civic_attachment"] and kwargs["large"] and kwargs["max_pages"]==30
+        if url==first:
+            raise ValueError("Source HTTP 404")
+        return ["Contract supporting information. "*20],{"bytes":25_000_000,"pages_scanned":10,"pages_total":10}
+    monkeypatch.setattr(s,"packet_text_pages",read)
     notes=[]
-    docs=s.civic_attachment_docs(Session(),item,notes)
+    docs=s.civic_attachment_docs(None,item,notes)
     assert len(docs)==2 and not notes and "sig=" not in str(docs)
+    assert docs[1]["attachment_scan"]["bytes"]==25_000_000
     monkeypatch.setitem(s._CIVIC_ATTACHMENT_LINKS,key,[first])
-    docs=s.civic_attachment_docs(Session(),item,notes)
+    docs=s.civic_attachment_docs(None,item,notes)
     assert len(docs)==1 and "HTTP 404" in notes[0]["error"] and "sig=" not in str(notes)
 
 
@@ -631,3 +630,14 @@ def test_documented_omission_revision_reverifies_once():
     budget=Fake()
     assert revise_documented_omissions(budget,1,{},draft,review,docs)[2]["status"]=="not_attempted" and not budget.calls
     assert not documented_omissions({"verdict":"hold","reason":"Duplicate or stale","revision":None},docs)
+
+
+def test_fpua_separate_granicus_source():
+    from scripts.primary_source_shadow import fpua_packets,allowed,GRANICUS_SOURCES
+    base=GRANICUS_SOURCES["fpua"][1]
+    url="https://d3n9y02raazwpg.cloudfront.net/fpua/abc-def-123.pdf"
+    raw=f'<table><tr><td>Fort Pierce Utilities Authority Board</td><td>Tuesday, December 1, 2026 - 4:00 PM</td><td><a href="{url}">Agenda Packet</a></td></tr><tr><td>Fort Pierce Utilities Authority Board - Canceled</td><td>Tuesday, December 8, 2026</td><td><a href="{url}">Agenda Packet</a></td></tr><tr><td>Fort Pierce Utilities Authority Board</td><td>Tuesday, December 15, 2026</td><td><a href="https://d3n9y02raazwpg.cloudfront.net/other/xyz.pdf">Agenda Packet</a></td></tr></table>'
+    rows=fpua_packets(raw,base,date(2026,11,30))
+    assert len(rows)==1 and rows[0]["url"]==url and rows[0]["jurisdiction"]=="Fort Pierce"
+    assert not allowed("https://d3n9y02raazwpg.cloudfront.net/other/abc.pdf","fpua")
+    assert not allowed("https://d3n9y02raazwpg.cloudfront.net.example.org/fpua/abc.pdf","fpua")
