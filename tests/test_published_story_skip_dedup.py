@@ -2127,3 +2127,55 @@ def test_final_quality_rejection_keeps_authorized_update_in_hidden_commit_queue(
         "passed": False, "missing": ["generated_jurisdiction_not_supported_by_source"]
     })
     assert g._retain_quality_rejected_material_update(item, "martin") == 0
+
+
+def test_explicit_source_revision_reopens_only_materiality_for_existing_url(monkeypatch):
+    g = _load_generate()
+    source_url = "https://example.com/local/investigation"
+    canonical = {
+        "slug": "2026-11-30-local-investigation",
+        "source_url": source_url,
+        "first_published": "Mon, 30 Nov 2026 20:00:00 GMT",
+        "canonical_last_material_update_at": "2026-12-01T12:00:00Z",
+        "source_history": [{
+            "role": "material_update", "source_url": source_url,
+            "published_at": "Mon, 30 Nov 2026 19:00:00 GMT",
+            "source_updated": "Tue, 01 Dec 2026 11:00:00 GMT",
+        }],
+    }
+    original = {
+        "source_url": source_url,
+        "title": "Police continue local investigation",
+        "published": "Mon, 30 Nov 2026 19:00:00 GMT",
+        "source_updated": "Tue, 01 Dec 2026 11:00:00 GMT",
+        "_source_candidate_publishable_verified": True,
+    }
+    revised = dict(original, source_updated="Tue, 01 Dec 2026 13:00:00 GMT")
+    assert g._source_content_hint(original) != g._source_content_hint(revised)
+    assert g._material_update_source_already_absorbed(original, canonical)
+    assert not g._material_update_source_already_absorbed(revised, canonical)
+    assert g._published_skip_material_update_candidate(revised, canonical) == (
+        True, "newer_source_requires_materiality_decision"
+    )
+    assert g._published_skip_material_update_candidate(original, canonical)[0] is False
+    assert g._published_skip_material_update_candidate(
+        dict(revised, _source_candidate_publishable_verified=False), canonical
+    )[0] is False
+    # No explicit new revision means no replay of an absorbed source.
+    assert g._material_update_source_already_absorbed(dict(revised, source_updated=""), canonical)
+    g._merge_semantic_material_update_sources(canonical, revised)
+    assert canonical["source_history"][-1]["source_updated"] == revised["source_updated"]
+    assert g._material_update_source_already_absorbed(revised, canonical)
+    # Source-history refresh must not manufacture a new canonical identity.
+    assert canonical["slug"] == "2026-11-30-local-investigation"
+
+
+def test_revised_feed_date_does_not_change_original_source_publication_date():
+    g = _load_generate()
+    item = {
+        "published": "Mon, 30 Nov 2026 19:00:00 GMT",
+        "source_updated": "Tue, 01 Dec 2026 13:00:00 GMT",
+    }
+    original = item["published"]
+    assert g._material_update_reference_datetime(item).isoformat() == "2026-12-01T13:00:00+00:00"
+    assert item["published"] == original
