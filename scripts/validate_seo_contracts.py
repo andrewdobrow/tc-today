@@ -90,9 +90,12 @@ def validate() -> dict:
         # (with noindex), and retained high-value pages can remain longer, but
         # neither should claim to be an active schema.org Event.
         ended=soup.select_one("[data-tct-event-ended]") is not None
-        if ended:
+        unconfirmed=soup.select_one("[data-tct-event-unconfirmed]") is not None
+        if ended or unconfirmed:
             if has_event_schema:
-                failures.append(f"ended event schema:{path.name}")
+                failures.append(f"inactive event schema:{path.name}")
+            if unconfirmed and not any("noindex" in str(m.get("content","")).lower() for m in soup.find_all("meta", attrs={"name":"robots"})):
+                failures.append(f"unconfirmed event indexable:{path.name}")
         elif not has_event_schema:
             failures.append(f"event schema:{path.name}")
         if soup.select_one(".event-detail-primary") is None and soup.select_one(".event-detail-secondary") is None: failures.append(f"event source link:{path.name}")
