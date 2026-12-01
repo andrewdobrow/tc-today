@@ -1577,12 +1577,14 @@ def _merge_event_metadata(preferred: dict, other: dict) -> None:
 
 
 def _dedupe_exact(events: Iterable[dict[str, Any]]) -> list[dict[str, Any]]:
-    out: dict[tuple[str, str, str], dict[str, Any]] = {}
+    out: dict[tuple[str, ...], dict[str, Any]] = {}
     for event in events:
         key = (
             _slug_text(event.get("title", "")),
             str(event.get("starts_at", ""))[:16],
             _slug_text(event.get("venue", "") or event.get("city", "")),
+            _slug_text(event.get("city", "")),
+            _slug_text(event.get("county", "")),
         )
         if key not in out:
             out[key] = event
@@ -1714,8 +1716,15 @@ def _dedupe_cross_source(events: list[dict[str, Any]]) -> list[dict[str, Any]]:
         sources.discard("")
         if sources:
             merged_into["also_listed_by"] = sorted(sources)
+    from collections import Counter
+    base_counts = Counter(_event_id(event) for event in kept)
     for event in kept:
-        event["id"] = _event_id(event)
+        base = _event_id(event)
+        if base_counts[base] > 1:
+            seed = "|".join((base, _slug_text(event.get("county", "")), _slug_text(event.get("city", ""))))
+            event["id"] = hashlib.sha1(seed.encode("utf-8")).hexdigest()[:18]
+        else:
+            event["id"] = base
     return sorted(kept, key=lambda e: (e["starts_at"], e["title"].lower()))
 
 
