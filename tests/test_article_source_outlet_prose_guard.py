@@ -87,7 +87,7 @@ def test_hero_enrichment_cannot_reintroduce_competitor_or_outreach_language(monk
                 text=(
                     BAD_SENTENCE
                     + " Police said the SUV struck the storefront and damaged inventory. "
-                    + "The crash happened in Jensen Beach. " * 35
+                    + "The crash happened in Jensen Beach. Officers responded to the store and documented the damage."
                 )
             )
         ]

@@ -64,12 +64,12 @@ def repeated_fact_issue(body):
             # of a topic; do not flag ordinary coverage of related developments.
             if any(w[0].isdigit() for w in current - previous):
                 continue
-            if len(common) / len(current) >= .72 and (
-                len(common) / len(previous) >= .48 or bool(common & _ACTIONS)
+            if (len(common) / len(current) >= .72 and len(common) / len(previous) >= .48) or (
+                len(common) / len(current) >= .60 and len(common) / len(previous) >= .90 and bool(common & _ACTIONS)
             ):
                 repeats.append((j + 1, i + 1))
                 break
-    if len(repeats) >= 3 and len(repeats) / len(sentences) >= .15:
+    if len(repeats) >= 3 and len(repeats) / len(sentences) >= .12:
         return {"code": "repeated_fact_paraphrases",
                 "snippet": "Repeated propositions in sentences " +
                 ", ".join(f"{a}/{b}" for a, b in repeats[:5])}
@@ -85,7 +85,7 @@ claims are padded or materially repeated in different words, paragraphs add no
 information, or attribution is mechanically repeated. A clear lead summarizing a
 story and later sentences adding distinct details is normal, not repetition.
 Also hold if a material claim is contradicted by the supplied source, the headline
-overstates the facts, or an allegation is presented as proven. Do not penalize
+overstates the facts, or an allegation is presented as proven. Hold if material source facts are omitted. Do not penalize
 short but complete stories, necessary context, or legitimate detailed reporting.
 Judge writing and narrative, not newsworthiness or whether it fits a word count.
 Return ONLY JSON: {"reviews":[{"index":0,"verdict":"pass" or "hold","reason":"specific reason"}]}.

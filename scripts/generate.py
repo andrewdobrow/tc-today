@@ -1195,7 +1195,8 @@ def _focus_sinclair_chrome_article(text, source):
     if not any(brand in hint for brand in ("cw34", "cbs12", "wpec")):
         return text
     # Inline related-story links can survive extraction even without the footer.
-    text = re.sub(
+    if "share topics:" not in text.lower() and "news in photos:" not in text.lower():
+        text = re.sub(
         r"(?<=[.!?])\s+See also:\s+.{10,240}?(?=\s+(?:Investigators (?:say|said)|Detectives (?:say|said)|Deputies (?:say|said)|According to)\b)",
         " ", text,
     )
@@ -12543,21 +12544,18 @@ def _article_padding_issue(body):
     automated drafts, not a general grammar judgment.
     """
     raw = str(body or "")
-    repeated = repeated_fact_issue(raw)
-    if repeated:
-        return repeated
     paragraphs = [p for p in re.split(r"\n\s*\n", raw) if p.strip()]
     if len(paragraphs) < 4 or _word_count(raw) < 250:
-        return None
+        return repeated_fact_issue(raw)
     tokens = [
         token for token in re.findall(r"[a-z]{3,}", raw.lower())
         if token not in _REPETITION_STOPWORDS
     ][:260]
     if len(tokens) < 150:
-        return None
+        return repeated_fact_issue(raw)
     diversity = len(set(tokens)) / len(tokens)
     if diversity >= 0.44:
-        return None
+        return repeated_fact_issue(raw)
     return {
         "code": "low_information_repetition",
         "snippet": (
@@ -31672,7 +31670,7 @@ def _semantic_material_update_composition(
         ) + 1
         return None, result
 
-    if not _review_production_copy([merged]) or not _article_copydesk_diagnostics(merged)["passed"]:
+    if _PRODUCTION_PROSE_REVIEW and (not _review_production_copy([merged]) or not _article_copydesk_diagnostics(merged)["passed"]):
         result["status"] = "copydesk_quality_hold"
         result["validation_errors"] = ["final_copydesk_rejected"]
         report.setdefault("material_update_compositions", []).append(result)
@@ -37514,7 +37512,7 @@ def write_archives(all_categories, top_cat):
             })
             print(f"  EMERGENCY ALERT SAFETY HOLD: '{headline[:85]}' (no verified NWS validity)")
             continue
-        if not _protected_material_update_pending_recomposition(hero) and (
+        if _PRODUCTION_PROSE_REVIEW and not _protected_material_update_pending_recomposition(hero) and (
             not _review_production_copy([hero]) or not _article_copydesk_diagnostics(hero)["passed"]
         ):
             hero["_publication_skip_reason"] = "final_copydesk_quality_hold"
