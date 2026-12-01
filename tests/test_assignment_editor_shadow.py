@@ -375,7 +375,7 @@ def test_writer_uses_concise_breaking_contract_for_fresh_short_verified_source(m
     prompt = fake.messages.calls[0]["messages"][0]["content"]
     assert "fresh source-constrained breaking brief" in prompt
     assert "Cover it now rather than rejecting it for being short" in prompt
-    assert "roughly 90-160 words in 2-3 short paragraphs" in prompt
+    assert "in as few clear paragraphs as the facts warrant" in prompt
     assert "do not add generic background" in prompt
 
 

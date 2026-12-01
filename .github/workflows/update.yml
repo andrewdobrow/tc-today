@@ -493,7 +493,9 @@ jobs:
         run: python scripts/replace_header_app_store.py
 
       - name: Repair ambiguous editorial headline copyedits
-        run: python scripts/repair_headline_copyedits.py
+        run: |
+          python scripts/repair_headline_copyedits.py
+          python scripts/repair_stuart_ups_copyedit.py
 
       - name: Validate final SEO and audience contracts
         run: |
@@ -602,7 +604,9 @@ jobs:
         run: python scripts/replace_header_app_store.py
 
       - name: Repair ambiguous editorial headline copyedits
-        run: python scripts/repair_headline_copyedits.py
+        run: |
+          python scripts/repair_headline_copyedits.py
+          python scripts/repair_stuart_ups_copyedit.py
 
       - name: Enforce editor-approved crash image for deploy-only runs
         run: python scripts/enforce_editorial_crash_image.py

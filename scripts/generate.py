@@ -39,6 +39,7 @@ from tct_engine.model_usage import ModelUsageTracker, instrument_anthropic_clien
 from tct_engine.model_bakeoff import write_bakeoff_artifacts
 from tct_engine.assignment_editor_shadow import normalize_assignment_plan, write_assignment_editor_artifacts
 from tct_engine.article_prose_policy import sanitize_article_text, sanitize_article_body_html
+from tct_engine.prose_quality import repeated_fact_issue, review_copy_batch
 from tct_engine.critical_source_facts import named_suspect_facts, missing_named_suspects, facts_instruction, as_named_suspect_facts, reconcile_same_article_extraction, conflicting_named_crime_claim, unrelated_named_crime_facts
 from tct_engine.article_image_mirror import get_article_image_mirror, finalize_article_image_mirror
 from tct_engine.local_sports_editorial import (
@@ -1050,7 +1051,8 @@ ASSIGNMENT_EDITOR_PENDING = {}
 GENERATION_CACHE_PATH = OUTPUT_DIR / "data" / "generation-cache.json"
 GENERATION_CACHE_SCHEMA_VERSION = 1
 GENERATION_PROMPT_VERSION = "v1.9.4-incremental-generation-1"
-CATEGORY_GENERATION_PROMPT_VERSION = "v1.13.9.82-source-chrome-repetition"
+CATEGORY_GENERATION_PROMPT_VERSION = "v1.13.9.83-source-led-final-copydesk"
+_PRODUCTION_PROSE_REVIEW = False
 
 # Shared by the live mixed selector/writer and the publication-isolated assignment
 # writer. Keeping one literal contract prevents the Sonnet 5 editor/writer path from
@@ -1064,6 +1066,10 @@ NEWSROOM_COPY_DESK_STANDARD = """NEWSROOM COPY DESK STANDARD:
 - Never use an em dash (—) in a headline, teaser, or article body. Rewrite the sentence with commas, parentheses, a colon, semicolon, or separate sentences as appropriate. Do not substitute a spaced hyphen for an em dash.
 - Preserve direct quotations exactly if you keep them. If a quotation's punctuation or construction conflicts with TCT house style, paraphrase the supported fact instead of silently altering quoted words.
 - Avoid repetitive sentence openings, redundant phrases, choppy fragments, run-ons, and overloaded sentences. Split or recast a sentence when clarity improves.
+- Reporting determines length. No word or paragraph quota. A short arrest, closure or announcement may need only a few concise paragraphs; complex investigations may need much more. Never expand a sparse source to satisfy a length target.
+- Build a clear narrative: lead with the new development, then arrange the distinct facts in a logical or chronological sequence. Explain who did what to whom, why it matters if known, and the outcome. Use short, direct sentences and natural attribution.
+- Every sentence must add a material fact, necessary explanation, attribution, or useful context. Do not restate facts with synonyms, repeat the lead as a concluding summary, narrate obvious implications, or repeatedly reintroduce the same person or event. Combine related facts once. A brief lead summary may be developed with NEW detail later, but not simply repeated.
+- Read the result as a whole: can a reader unfamiliar with the story understand the sequence on one reading? If not, rewrite for clarity and stop when the evidence runs out.
 - Before returning JSON, perform a final copy-desk read from the perspective of a professional local-news editor. The draft should be ready to publish without a human grammar cleanup.
 
 """
@@ -1188,6 +1194,12 @@ def _focus_sinclair_chrome_article(text, source):
     )).lower()
     if not any(brand in hint for brand in ("cw34", "cbs12", "wpec")):
         return text
+    # Inline related-story links can survive extraction even without the footer.
+    if "share topics:" not in text.lower() and "news in photos:" not in text.lower():
+        text = re.sub(
+        r"(?<=[.!?])\s+See also:\s+.{10,240}?(?=\s+(?:Investigators (?:say|said)|Detectives (?:say|said)|Deputies (?:say|said)|According to)\b)",
+        " ", text,
+    )
     if "share topics:" not in text.lower() or "news in photos:" not in text.lower():
         return text
     dateline = re.search(
@@ -5637,20 +5649,12 @@ def _breaking_brief_body_floor(item):
 def _article_depth_requirements(item):
     """Return one source-aware publication floor for every automated article.
 
-    These are rejection floors, not writing targets. Writers are instructed to aim
-    for roughly 350-430 words / four paragraphs whenever the reporting supports it.
+    These are minimum viability checks, not writing targets. Source length is not
+    the number of distinct facts. A concise complete report must not be padded.
     """
     source_words = _source_word_count(item)
     if _source_constrained_breaking_brief(item):
         return _breaking_brief_body_floor(item), 2
-    if source_words >= 700:
-        return 300, 3
-    if source_words >= 450:
-        return 260, 3
-    if source_words >= 300:
-        return 220, 3
-    if source_words >= 200:
-        return 170, 3
     return MIN_ARTICLE_BODY_WORDS, 2
 
 
@@ -5874,6 +5878,8 @@ def _publishable_article(item, hero=False):
         return True
     if item.get("_archive_only"):
         return bool(item.get("_archive_verified_quality"))
+    if _article_padding_issue(item.get("body", "")):
+        return False
     source_title = str(item.get("source_title") or item.get("source_headline") or item.get("headline") or "")
     if unrelated_named_crime_facts(source_title, item.get("body") or ""):
         # Never publish a named criminal allegation from a competing incident,
@@ -9125,8 +9131,8 @@ def generate_category_content(category_key, category_label, headlines, request_t
 Tasks:
 1. Pick the single most important/urgent Florida statewide story. Prioritize broad impact — legislation, court rulings, economic news, environmental decisions, significant crimes or disasters anywhere in the state.
 2. Write an accurate Florida-focused headline. Name the specific Florida city, region, or institution when relevant.
-3. Write a 380-430 word factual article in FOUR full paragraphs when the source supports that depth. For a fresh [breaking_brief:yes] source, write a concise 60-160 word standalone breaking-news article in 2-3 paragraphs, scaled to the facts actually available; never pad sparse reporting with invented background.
-4. For the next {CARDS_PER_CATEGORY} most important Florida stories write a teaser (one to two sentences) AND a complete standalone factual article, using the same full treatment as the hero: aim for four full paragraphs and roughly 350-430 words when the source supports that depth. If the source genuinely cannot support that length, write shorter rather than padding or inventing material. Ground all specific facts in the source. Always preserve proper nouns. Never write absence language. Include an urgency_score (1-10). Cards MUST be different stories from the hero.
+3. Write a complete standalone factual article, organized around the distinct verified facts. For a fresh [breaking_brief:yes] source, write a concise breaking-news brief. No length quota; stop when the facts run out.
+4. For the next {CARDS_PER_CATEGORY} most important Florida stories write a teaser (one to two sentences) AND a complete standalone factual article, using the same source-led standard as the hero. No length quota; preserve every material fact without repetition or padding. Ground all specific facts in the source. Always preserve proper nouns. Never write absence language. Include an urgency_score (1-10). Cards MUST be different stories from the hero.
 
 Return ONLY valid JSON:
 {{
@@ -9142,8 +9148,8 @@ Return ONLY valid JSON:
 Tasks:
 1. Pick the single most important/urgent story for Treasure Coast Florida residents. LOCAL stories (county commission decisions, local crime, school district news, local business, road/infrastructure, local sports) rank ABOVE national or state stories unless the national story has very direct local impact.
 2. Write an accurate, locally-framed headline. Name the specific county, city, or town in the headline when relevant.
-3. Write a complete, readable factual article of four full paragraphs when the source supports that depth. For a fresh [breaking_brief:yes] source, write a concise 60-160 word standalone breaking-news article in 2-3 paragraphs, scaled to the facts actually available. Use every verified fact available. Do not skip a real breaking story merely because the first report is short, and do not pad it with invented context. Never write absence language.
-4. For the next {CARDS_PER_CATEGORY} most important stories write a teaser (one to two sentences) AND a complete standalone factual article, using the same full treatment as the hero: aim for four full paragraphs and roughly 350-430 words when the source supports that depth. If the source genuinely cannot support that length, write shorter rather than padding or inventing material. Always preserve proper nouns — school names, road names, business names, people's names. If the source names specific schools, streets, or institutions, those names MUST appear in the article. Never write absence language. Include an urgency_score (1-10). Cards MUST be different stories from the hero.
+3. Write a complete, readable factual article. For a fresh [breaking_brief:yes] source, write a concise standalone breaking-news brief. Use every material verified fact, once, in logical order. Do not skip a real breaking story merely because the first report is short, and do not pad it with invented context. Never write absence language.
+4. For the next {CARDS_PER_CATEGORY} most important stories write a teaser (one to two sentences) AND a complete standalone factual article, using the same source-led standard as the hero. No length quota; preserve every material fact without repetition or padding. Always preserve proper nouns — school names, road names, business names, people's names. If the source names specific schools, streets, or institutions, those names MUST appear in the article. Never write absence language. Include an urgency_score (1-10). Cards MUST be different stories from the hero.
 
 Return ONLY valid JSON:
 {{
@@ -9273,8 +9279,10 @@ Return ONLY valid JSON:
     # objective copy defects before returning. Keep this second boundary here so a
     # legacy/rollback generation path or future refactor cannot bypass the newsroom
     # standard and publish mechanical prose.
+    if _PRODUCTION_PROSE_REVIEW and any(not _article_copydesk_diagnostics(item)["passed"] for item in [data.get("hero", {})] + list(data.get("cards", []))):
+        _review_production_copy([data.get("hero", {})] + list(data.get("cards", [])))
     _hero_copydesk = _article_copydesk_diagnostics(data.get("hero", {}))
-    if _hero_copydesk.get("required") and not _hero_copydesk.get("passed"):
+    if _hero_copydesk.get("required") and not _hero_copydesk.get("passed") and not _PRODUCTION_PROSE_REVIEW:
         _codes = sorted({
             issue.get("code") for issue in _hero_copydesk.get("issues", [])
             if issue.get("code")
@@ -9284,7 +9292,7 @@ Return ONLY valid JSON:
         )
     for _card in data.get("cards", []) or []:
         _card_copydesk = _article_copydesk_diagnostics(_card)
-        if _card_copydesk.get("required") and not _card_copydesk.get("passed"):
+        if _card_copydesk.get("required") and not _card_copydesk.get("passed") and not _PRODUCTION_PROSE_REVIEW:
             _codes = sorted({
                 issue.get("code") for issue in _card_copydesk.get("issues", [])
                 if issue.get("code")
@@ -10567,9 +10575,8 @@ def enhance_card(card, content_bank, headlines):
     try:
         body = card.get("body", "")
         target = (
-            "a complete standalone local-news article with four full paragraphs and roughly "
-            "350-430 words when the source supports that depth; if the source genuinely cannot "
-            "support that length, write shorter rather than padding, repeating, or inventing facts"
+            "a complete standalone local-news article of whatever length the distinct verified facts support. "
+            "Stop when the facts run out; never pad, repeat, or invent facts"
         )
         update_lead_instruction = ""
         if _source_story_form(source) == "update":
@@ -10589,7 +10596,7 @@ def enhance_card(card, content_bank, headlines):
             "Do not name or credit the source news outlet, and do not include its interview, outreach, or no-comment process. "
             "If the source says someone told or declined to speak to the outlet, use only the underlying confirmed fact when possible and otherwise omit it. "
             f"If the source lacks enough facts, write less and stop.{update_lead_instruction} "
-            "No em dashes. Return only the rewritten body."
+            "No em dashes. Return only the rewritten body.\n\n" + NEWSROOM_COPY_DESK_STANDARD
         )
         resp = client.messages.create(
             model=MODEL_ARTICLES,
@@ -10608,7 +10615,7 @@ def enhance_card(card, content_bank, headlines):
             candidate = dict(card)
             candidate["body"] = candidate_body
             candidate["source_word_count"] = word_count
-            if _publishable_article(candidate, hero=False):
+            if _article_copydesk_diagnostics(candidate)["passed"] and _publishable_article(candidate, hero=False):
                 card["body"] = candidate_body
                 card["enriched"] = True
     except Exception:
@@ -10646,8 +10653,8 @@ def enhance_hero_article(hero, full_text):
         "Do not name or credit the source news outlet, and do not include its interview, outreach, or no-comment process. "
         "If the source says someone told or declined to speak to the outlet, use only the underlying confirmed fact when possible and otherwise omit it. "
         "Do not copy newsletter openers like 'Good morning'. "
-        f"Keep it 380-480 words in four paragraphs. Include the concrete facts from the source.{update_lead_instruction} "
-        "Plain direct English. No em dashes."
+        f"Include the distinct concrete facts from the source in a clear sequence.{update_lead_instruction} "
+        "No length quota. Stop when the facts run out. Plain direct English. No em dashes.\n\n" + NEWSROOM_COPY_DESK_STANDARD
     )
     try:
         resp = client.messages.create(
@@ -10667,7 +10674,7 @@ def enhance_hero_article(hero, full_text):
             )
             candidate = dict(hero)
             candidate["body"] = candidate_body
-            if _publishable_article(candidate, hero=True):
+            if _article_copydesk_diagnostics(candidate)["passed"] and _publishable_article(candidate, hero=True):
                 hero["body"] = candidate_body
                 hero["enriched"] = True
                 print(f"  Hero article enhanced with full source text")
@@ -12539,16 +12546,16 @@ def _article_padding_issue(body):
     raw = str(body or "")
     paragraphs = [p for p in re.split(r"\n\s*\n", raw) if p.strip()]
     if len(paragraphs) < 4 or _word_count(raw) < 250:
-        return None
+        return repeated_fact_issue(raw)
     tokens = [
         token for token in re.findall(r"[a-z]{3,}", raw.lower())
         if token not in _REPETITION_STOPWORDS
     ][:260]
     if len(tokens) < 150:
-        return None
+        return repeated_fact_issue(raw)
     diversity = len(set(tokens)) / len(tokens)
     if diversity >= 0.44:
-        return None
+        return repeated_fact_issue(raw)
     return {
         "code": "low_information_repetition",
         "snippet": (
@@ -12578,6 +12585,29 @@ def _article_copydesk_diagnostics(item):
         "passed": not issues,
         "issues": issues,
     }
+
+
+def _review_production_copy(items):
+    """Independent semantic review, batched per category; no unverified rewrites."""
+    if not _PRODUCTION_PROSE_REVIEW:
+        return True
+    eligible = [
+        item for item in items if isinstance(item, dict) and item.get("body")
+        and not any(item.get(key) for key in ("is_custom", "authoritative_custom", "is_weather_alert", "_archive_only"))
+        and not _protected_material_update_pending_recomposition(item)
+    ]
+    def validate(candidate):
+        diagnostics = _article_copydesk_diagnostics(candidate)
+        if not diagnostics["passed"]:
+            return "; ".join(str(issue.get("code")) + ": " + str(issue.get("snippet", "")) for issue in diagnostics["issues"])
+        if not _publishable_article(candidate, hero=bool(candidate.get("_is_hero_copy"))):
+            return "Article failed source, factual integrity, or minimum viability checks"
+        for check in (_article_framing_diagnostics, _update_lead_diagnostics):
+            result = check(candidate, candidate)
+            if result.get("required") and not result.get("passed"):
+                return "Article framing or update context failed: " + ", ".join(str(x) for x in result.get("missing", []))
+        return ""
+    return review_copy_batch(eligible, client=client, model=MODEL_ARTICLES, validate=validate)
 
 
 def _copydesk_repair_assignment_item(
@@ -12627,7 +12657,7 @@ Rules:
 - Do not chain conjunctions in compressed lists. Rewrite constructions like "video and phone and vehicle search warrants" with normal journalistic list structure while preserving the exact relationships among the items.
 - Preserve direct quotations exactly if retained. If a direct quotation contains an em dash that conflicts with house style, paraphrase the supported statement rather than altering quoted wording.
 - Do not make the article longer merely for style. Do not remove a material fact.
-- If low_information_repetition is reported, eliminate entire sentences and paragraphs that merely paraphrase already reported facts. A concise breaking brief is better than recycled claims.
+- If repetition is reported, eliminate entire sentences and paragraphs that merely paraphrase already reported facts. A concise breaking brief is better than recycled claims.
 - Keep the headline concise and preserve meaningful source-supported geographic proper names.
 - Read the complete result once more for grammar and house style before returning it.
 
@@ -12712,24 +12742,19 @@ def _run_assignment_writer(packet, assignment, *, role, timeout_seconds=None):
     _breaking_probe["published_raw"] = published
     source_constrained_breaking = _source_constrained_breaking_brief(_breaking_probe)
     if source_constrained_breaking:
-        if source_words < MIN_SOURCE_WORDS:
-            concise_target = "roughly 60-110 words"
-        else:
-            concise_target = "roughly 90-160 words"
         full_article_rule = (
             f"This is a fresh source-constrained breaking brief ({source_words} verified source words). "
             "Cover it now rather than rejecting it for being short. Write a concise standalone "
-            f"breaking-news article of {concise_target} in 2-3 short paragraphs. Include every "
+            f"breaking-news article in as few clear paragraphs as the facts warrant. Include every "
             "material verified fact the source provides, but do not add generic background, advice, "
             "predictions, repetition, or invented detail merely to make the article longer."
         )
     else:
         full_article_rule = (
             "Write a complete standalone local-news article with the same full treatment "
-            "regardless of homepage placement: aim for four full paragraphs and roughly "
-            "350-430 words when the source supports that depth. If the source genuinely "
-            "cannot support that length, write shorter rather than padding, repeating, or "
-            "inventing material."
+            "regardless of homepage placement. No word or paragraph quota. Organize distinct "
+            "verified facts in a logical sequence; stop when the facts run out. Never pad, "
+            "repeat, or invent material."
         )
     if category_key == "sports":
         full_article_rule = SPORTS_WRITER_RULE
@@ -12874,15 +12899,22 @@ Return ONLY JSON: {{"headline":"..."}}
     # expected to self-edit against NEWSROOM_COPY_DESK_STANDARD; this bounded repair
     # is a safety net for objective misses such as em dashes or compressed A-and-B-and-C
     # constructions. It is wording-only and cannot add reporting.
-    item, _copydesk_duration = _copydesk_repair_assignment_item(
-        item,
-        role=role,
-        source_title=title,
-        request_client=request_client,
-        system_prompt=system_prompt,
-        writer_timeout=writer_timeout,
-    )
-    duration += _copydesk_duration
+    try:
+        item, _copydesk_duration = _copydesk_repair_assignment_item(
+            item,
+            role=role,
+            source_title=title,
+            request_client=request_client,
+            system_prompt=system_prompt,
+            writer_timeout=writer_timeout,
+        )
+        duration += _copydesk_duration
+    except CopyDeskIntegrityError:
+        if not _PRODUCTION_PROSE_REVIEW:
+            raise
+        # Preserve the assigned source for the later grounded copy desk. A failed
+        # early wording-only rewrite must not kill an entire category.
+        print(f"  COPY DESK: early repair deferred to source-grounded review for '{title[:80]}'")
 
     # Material positive identification is an actual source-fact contract, not a
     # style preference. One source-anchored repair is allowed. An unresolved
@@ -31649,6 +31681,12 @@ def _semantic_material_update_composition(
         ) + 1
         return None, result
 
+    if _PRODUCTION_PROSE_REVIEW and (not _review_production_copy([merged]) or not _article_copydesk_diagnostics(merged)["passed"]):
+        result["status"] = "copydesk_quality_hold"
+        result["validation_errors"] = ["final_copydesk_rejected"]
+        report.setdefault("material_update_compositions", []).append(result)
+        summary["material_update_holds"] = int(summary.get("material_update_holds", 0) or 0) + 1
+        return None, result
     result["status"] = "validated"
     result["headline"] = merged.get("headline", "")
     report.setdefault("material_update_compositions", []).append(result)
@@ -37485,6 +37523,15 @@ def write_archives(all_categories, top_cat):
             })
             print(f"  EMERGENCY ALERT SAFETY HOLD: '{headline[:85]}' (no verified NWS validity)")
             continue
+        if _PRODUCTION_PROSE_REVIEW and not _protected_material_update_pending_recomposition(hero) and (
+            not _review_production_copy([hero]) or not _article_copydesk_diagnostics(hero)["passed"]
+        ):
+            hero["_publication_skip_reason"] = "final_copydesk_quality_hold"
+            _forward_identity_report["publication_holds"].append({
+                "headline": headline, "reason": "final_copydesk_quality_hold",
+                "action": "held_before_article_page_write",
+            })
+            continue
         if not (
             _publishable_article(hero, hero=bool(hero.get("_is_hero_copy")))
             or _protected_material_update_pending_recomposition(hero)
@@ -40929,6 +40976,11 @@ def _generated_item_passes_final_publication_quality(item, category_key, *, hero
     """
     if not isinstance(item, dict):
         return False
+    if not _protected_material_update_pending_recomposition(item):
+        if not _article_copydesk_diagnostics(item)["passed"]:
+            return False
+        if item.get("_prose_review_hold"):
+            return False
     return bool(
         _hero_eligible(category_key, item)
         and (
@@ -43623,6 +43675,7 @@ def main():
             # Final publication gate. A hero must be both on-topic and substantial
             # enough to deserve a standalone permalink. Thin cards are discarded; the
             # permanent archive recovery step will fill the section with older real work.
+            _review_production_copy([data.get("hero", {})] + list(data.get("cards", [])))
             publishable_cards = []
             for card in data.get("cards", []):
                 if _generated_item_passes_final_publication_quality(
@@ -43641,7 +43694,7 @@ def main():
             else:
                 replacement_i = next(
                     (i for i, c in enumerate(data.get("cards", []))
-                     if _publishable_article(c, hero=True) and _hero_eligible(cat_key, c)),
+                     if _generated_item_passes_final_publication_quality(c, cat_key, hero=True)),
                     None,
                 )
                 if replacement_i is not None:
@@ -44414,6 +44467,7 @@ def _finalize_model_usage_observability():
 
 
 if __name__ == "__main__":
+    _PRODUCTION_PROSE_REVIEW = True
     MODEL_USAGE_TRACKER.reset()
     try:
         main()
