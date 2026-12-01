@@ -1122,6 +1122,10 @@ def _event_slug(title: str) -> str:
 
 
 def _event_detail_path(event: dict) -> str:
+    existing = _clean_text(event.get("detail_url"))
+    event_id = str(event.get("id") or "")
+    if re.fullmatch(r"[0-9a-f]{18}", event_id) and re.fullmatch(r"/events/" + event_id + r"-[a-z0-9-]+\.html", existing):
+        return existing
     return f"/events/{event['id']}-{_event_slug(str(event.get('title') or 'event'))}.html"
 
 
