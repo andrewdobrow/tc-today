@@ -520,6 +520,20 @@ def _category_for(event: dict[str, Any], source: dict[str, Any]) -> str:
     return "Community"
 
 
+def _apply_verified_source_metadata(event: dict, source: dict) -> None:
+    """Use only source-scoped, exact title/venue rules with documented provenance."""
+    for rule in source.get("verified_event_metadata", []):
+        if not isinstance(rule, dict) or not _standalone_http_url(rule.get("verified_url")):
+            continue
+        if _slug_text(event.get("title", "")) != _slug_text(rule.get("title", "")):
+            continue
+        if _slug_text(event.get("venue", "")) != _slug_text(rule.get("venue", "")):
+            continue
+        for field in ("description", "address", "organizer_name", "organizer_url"):
+            if not event.get(field) and rule.get(field):
+                event[field] = _clean(rule[field])
+
+
 def _normalize_event(raw: dict[str, Any], source: dict[str, Any], window: Window) -> dict[str, Any] | None:
     title = _clean(raw.get("title"))
     if not title or title.lower().rstrip(" .!?:") in BOILERPLATE_TITLES or len(title) < 3:
@@ -601,6 +615,7 @@ def _normalize_event(raw: dict[str, Any], source: dict[str, Any], window: Window
         "source_priority": int(source.get("priority", 50)),
         "source_kind": _clean(source.get("kind")),
     }
+    _apply_verified_source_metadata(event, source)
     event["category"] = _category_for(event, source)
 
     # Keep only the Treasure Coast counties this product covers.
@@ -1124,6 +1139,20 @@ def _capt_hirams_events(html_text: str, source: dict[str, Any], window: Window) 
                 continue
             key = (_slug_text(match.group(3)), _iso_local(start))
             links.setdefault(key, set()).add(url)
+    for (title_key, start_value), candidates in links.items():
+        if len(candidates) != 1:
+            continue
+        # Anchor text supplies the complete occurrence even when child markup
+        # splits the listing's global text across newline boundaries.
+        url = next(iter(candidates))
+        anchor_title = next((_clean(m.group(3)) for a in soup.find_all("a", href=True)
+                             if urljoin(source["url"], a["href"]) == url
+                             for m in pattern.finditer(_clean(a.get_text(" ", strip=True)))
+                             if _slug_text(m.group(3)) == title_key), "")
+        if anchor_title:
+            event = _normalize_event({"title": anchor_title, "starts_at": start_value, "event_url": url}, source, window)
+            if event:
+                events.append(event)
     for match in pattern.finditer(text_value):
         title = _clean(match.group(3))
         month = int(match.group(4))
@@ -1505,7 +1534,8 @@ def _recurring_events(html_text: str, source: dict[str, Any], window: Window) ->
                     end += timedelta(days=1)
             event = _normalize_event({
                 "title": rule["title"], "starts_at": _iso_local(start), "ends_at": _iso_local(end),
-                "category": rule.get("category"), "event_url": _source_url(source),
+                "category": rule.get("category"), "event_url": rule.get("event_url") or _source_url(source),
+                "description": rule.get("description"),
             }, source, window)
             if event:
                 events.append(event)
@@ -2310,10 +2340,10 @@ def _event_detail_page_metadata(html: str, row: dict, url: str) -> dict:
     h1 = soup.find_all("h1")
     wpem = soup.select_one(".wpem-single-event-page, .wpem-event-single, .wpem-single-event-wrapper")
     # WP Event Manager (Capt Hiram's) uses an H2/H3 event heading.
-    headings = h1 or (wpem.select("h2, h3") if wpem else [])
+    headings = wpem.select("h1, h2, h3") if wpem else h1
     if not title or not any(_slug_text(h.get_text(" ", strip=True)) == title for h in headings):
         return {}
-    if h1 and len(h1) != 1:
+    if not wpem and len(h1) != 1:
         return {}
     starts = []
     for node in soup.select('time[datetime], [itemprop="startDate"][content], meta[property="event:start_time"][content]'):
