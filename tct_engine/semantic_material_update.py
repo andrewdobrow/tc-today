@@ -22,7 +22,7 @@ from .semantic_publication_gate import (
     _is_distinct_school_day_decision,
 )
 
-SEMANTIC_MATERIAL_UPDATE_VERSION = "1.6"
+SEMANTIC_MATERIAL_UPDATE_VERSION = "1.7"
 
 _STOP_WORDS = {
     "a", "an", "and", "are", "as", "at", "be", "been", "being", "by",
@@ -497,6 +497,23 @@ def compose_material_update(
             )
             retry = _request(retry_prompt)
             retry["headline_retry"] = True
+            result = retry
+        elif errors and result.get("status") == "invalid_composition" and not errors.intersection({
+            "distinct_weather_impact_not_same_canonical_event",
+            "different_school_operating_day_not_same_canonical_event",
+        }):
+            # A context-poor or incomplete draft deserves one grounded correction,
+            # not publication or an unbounded retry. Identity conflicts never retry.
+            retry_prompt = _prompt(canonical, incoming, decision) + (
+                "\n\nREVISION REQUIRED: The previous draft failed these copy validation checks: "
+                + ", ".join(sorted(errors)) + ". Recompose the entire article using only the "
+                "supplied canonical and incoming source facts. Put the verified new development "
+                "and the original incident context together in the first paragraph. Preserve "
+                "attribution, allegation status, uncertainty, chronology and named geography. "
+                "Correct unsupported claims, do not invent facts or pad, and return complete JSON."
+            )
+            retry = _request(retry_prompt)
+            retry["context_retry"] = True
             result = retry
         result["composer_version"] = SEMANTIC_MATERIAL_UPDATE_VERSION
         return result
