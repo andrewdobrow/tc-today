@@ -4,6 +4,9 @@ on:
     paths:
       - 'scripts/update_events.py'
       - 'scripts/build_audience_features.py'
+      - 'scripts/validate_seo_contracts.py'
+      - 'data/events-sources.json'
+      - '.github/workflows/update-events.yml'
       - 'tests/test_event*.py'
       - 'tests/test_audience_growth_features.py'
       - '.github/workflows/event-seo-audit.yml'
@@ -21,4 +24,17 @@ jobs:
           python-version: '3.11'
       - run: pip install requests beautifulsoup4 pytest
       - run: python -m py_compile scripts/update_events.py scripts/build_audience_features.py
-      - run: python -m pytest tests/test_event_seo_discovery.py tests/test_event_source_quality.py tests/test_events_aggregation.py tests/test_event_lifecycle_final_validation_prune.py tests/test_audience_growth_features.py tests/test_generated_update_rebase_conflicts_oct23.py -q
+      - run: python -m pytest tests/test_event_adapter_completion.py tests/test_event_seo_discovery.py tests/test_event_source_quality.py tests/test_events_aggregation.py tests/test_event_lifecycle_final_validation_prune.py tests/test_audience_growth_features.py tests/test_generated_update_rebase_conflicts_oct23.py -q
+      - name: Rebuild and validate actual calendar snapshot
+        run: |
+          export TCT_EVENTS_NOW="$(python -c 'import json; print(json.load(open("data/events.json"))["generated_at"])')"
+          python scripts/build_audience_features.py --events-only
+          python scripts/build_audience_features.py --prune-expired-events
+          python scripts/build_audience_features.py --validate-events-only
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("events/seo-report.json").read_text())
+          assert report["event_urls"] > 0
+          print(json.dumps(report, indent=2))
+          PY
