@@ -1,7 +1,7 @@
 {
   "schema_version": 5,
   "gate_version": "2.0",
-  "generated_at": "2026-12-01T19:11:56.013629+00:00",
+  "generated_at": "2026-12-01T20:36:28.723602+00:00",
   "policy": {
     "recent_window_days": 7,
     "max_candidates": 4,
@@ -36,7 +36,7 @@
     "angle_shifted_event_recall": "dense shared article facts may nominate a recent candidate even when headlines diverge; nomination never merges without model adjudication",
     "independent_followup_policy": "same-event angle changes default to canonical update; a second permalink requires model-confirmed independent public-interest value plus a distinct persistent story identity",
     "material_update_composer": {
-      "version": "1.6",
+      "version": "1.7",
       "model": "gpt-6.1-sol",
       "timeout_seconds": 60.0,
       "failure_behavior": "preserve_both_pages_and_retry",
@@ -62,40 +62,40 @@
     }
   },
   "summary": {
-    "evaluations": 31,
-    "candidate_pairs": 1,
+    "evaluations": 26,
+    "candidate_pairs": 0,
     "structured_conflict_overrides": 0,
-    "model_calls": 1,
+    "model_calls": 0,
     "cache_hits": 0,
-    "no_candidate_passes": 30,
-    "duplicates_preserved": 1,
+    "no_candidate_passes": 26,
+    "duplicates_preserved": 0,
     "canonical_updates_selected": 0,
-    "new_stories_allowed": 1,
-    "retroactive_rows_retained": 29,
+    "new_stories_allowed": 0,
+    "retroactive_rows_retained": 26,
     "holds": 0,
     "retroactive_redirects": 0,
-    "registry_story_records_merged": 1,
-    "registry_aliases_written": 1,
-    "material_update_composer_calls": 0,
-    "material_updates_applied": 0,
+    "registry_story_records_merged": 0,
+    "registry_aliases_written": 0,
+    "material_update_composer_calls": 1,
+    "material_updates_applied": 1,
     "material_update_redirects": 0,
-    "material_update_holds": 0,
+    "material_update_holds": 1,
     "material_update_replays_suppressed": 0,
-    "pre_generation_materiality_evaluations": 8,
-    "pre_generation_materiality_promotions": 0,
-    "pre_generation_materiality_duplicates": 8,
+    "pre_generation_materiality_evaluations": 9,
+    "pre_generation_materiality_promotions": 4,
+    "pre_generation_materiality_duplicates": 5,
     "pre_generation_materiality_holds": 0,
-    "pre_generation_materiality_model_calls": 1,
-    "pre_generation_materiality_cache_hits": 7,
-    "terminal_permalink_evaluations": 1,
-    "terminal_permalink_candidate_pairs": 12,
-    "terminal_permalink_model_calls": 1,
+    "pre_generation_materiality_model_calls": 8,
+    "pre_generation_materiality_cache_hits": 1,
+    "terminal_permalink_evaluations": 0,
+    "terminal_permalink_candidate_pairs": 0,
+    "terminal_permalink_model_calls": 0,
     "terminal_permalink_cache_hits": 0,
     "terminal_permalink_resolution_evaluations": 0,
     "terminal_permalink_resolution_model_calls": 0,
     "terminal_permalink_resolution_cache_hits": 0,
     "terminal_permalink_holds_resolved": 0,
-    "terminal_permalink_new_authorized": 1,
+    "terminal_permalink_new_authorized": 0,
     "terminal_permalink_duplicates_blocked": 0,
     "terminal_permalink_updates_routed": 0,
     "terminal_permalink_holds": 0,
@@ -104,60 +104,65 @@
   },
   "pre_generation_materiality_decisions": [
     {
-      "category_key": "crime",
-      "source_headline": "Indian River County deputies search for missing girl last seen in September - WPEC",
-      "source_url": "https://cbs12.com/newsletter-daily/indian-river-county-sheriffs-office-seek-18-year-old-near-27th-avenue-indian-river-county-sheriffs-office-florida-news-local-news",
-      "canonical_slug": "2026-11-30-indian-river-county-deputies-seek-help-finding-jnaya-voltaire-missing-since-sept",
-      "canonical_headline": "J'Naya Voltaire found safe, Indian River County sheriff's office says",
+      "category_key": "local_gov",
+      "source_headline": "Port St. Lucie police investigating suspected murder-suicide that left husband, wife dead",
+      "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/port-st-lucie-police-investigating-suspected-murder-suicide-that-left-husband-wife-dead",
+      "canonical_slug": "2026-11-30-police-identify-husband-and-wife-in-apparent-port-st-lucie-murder-suicide",
+      "canonical_headline": "Police identify husband and wife in apparent Port St. Lucie murder-suicide",
       "canonical_is_custom": false,
-      "identity_basis": "same_event_and_persistent_story_skip",
+      "identity_basis": "registry_same_event_and_persistent_story_skip",
       "eligibility_reason": "newer_source_requires_materiality_decision",
       "evaluated": true,
-      "promoted": false,
-      "cache_hit": true,
-      "model_call": false,
-      "action": "preserve_existing_canonical",
+      "promoted": true,
+      "cache_hit": false,
+      "model_call": true,
+      "action": "update_existing_canonical",
       "semantic_status": "validated",
-      "semantic_action": "duplicate_use_existing_canonical",
-      "confidence": 1.0,
+      "semantic_action": "update_existing_canonical",
+      "confidence": 0.98,
       "shared_anchors": [
-        "J'Naya Voltaire missing since September 16 near 27th Avenue",
-        "Indian River County Sheriff's Office handling the case",
-        "Sheriff's office announced Monday afternoon that Voltaire was found safe"
+        "Crystal Ortiz, 37, and her husband Wilfredo Ortiz, 45",
+        "Both died at hospitals after being found with gunshot wounds Friday night in Port St. Lucie",
+        "Police described the incident as an apparent or suspected murder-suicide"
       ],
       "novel_facts": [
-        "Incoming specifies the last-seen time as about 6 p.m. and includes a physical description."
+        "Police preliminarily identified Wilfredo Ortiz as the primary aggressor and confirmed that the investigation remains active.",
+        "Investigators reported marital difficulties and possible separation discussions and are investigating whether those circumstances were connected to the shooting.",
+        "Police disclosed interviews, surveillance collection, a search warrant and recovery of a firearm.",
+        "In the same announcement, police disclosed federal grant funding expected to expand the domestic violence unit from one dedicated detective to five; the grant notification preceded this report and was not described as caused by the shooting."
       ],
-      "reason": "The canonical already reports the same missing-person case and its resolution: Voltaire was found safe. The added last-seen time and physical description are background details, not a material development or independently newsworthy follow-up.",
+      "reason": "The named couple, ages, timing and deaths clearly match the canonical. Its available text is a short identification notice with an empty body. The incoming report materially deepens that account with attributed preliminary findings, a specific investigative line of inquiry, confirmation of an active investigation and a concrete domestic violence service expansion. These belong in the existing incident article, not a separate permalink.",
       "validation_errors": []
     },
     {
-      "category_key": "crime",
-      "source_headline": "Indian River County deputies search for missing girl last seen in September - cw34.com",
-      "source_url": "https://cw34.com/newsletter-daily/indian-river-county-sheriffs-office-seek-18-year-old-near-27th-avenue-indian-river-county-sheriffs-office-florida-news-local-news",
-      "canonical_slug": "2026-11-30-indian-river-county-deputies-seek-help-finding-jnaya-voltaire-missing-since-sept",
-      "canonical_headline": "J'Naya Voltaire found safe, Indian River County sheriff's office says",
+      "category_key": "local_gov",
+      "source_headline": "UPS employee arrested after $46,000 in Pokémon cards stolen in Stuart, sheriff says",
+      "source_url": "https://www.wptv.com/news/local-news/our-community-stuart-martin-county-okeechobee/ups-employee-arrested-after-46-000-in-pokemon-cards-stolen-in-stuart-sheriff-says",
+      "canonical_slug": "2026-11-30-ups-employee-arrested-in-alleged-48000-pokemon-card-theft-at-stuart-facility",
+      "canonical_headline": "UPS employee arrested in alleged $48,000 Pokémon card theft at Stuart facility",
       "canonical_is_custom": false,
-      "identity_basis": "same_event_and_persistent_story_skip",
+      "identity_basis": "registry_same_event_and_persistent_story_skip",
       "eligibility_reason": "newer_source_requires_materiality_decision",
       "evaluated": true,
-      "promoted": false,
-      "cache_hit": true,
-      "model_call": false,
-      "action": "preserve_existing_canonical",
+      "promoted": true,
+      "cache_hit": false,
+      "model_call": true,
+      "action": "update_existing_canonical",
       "semantic_status": "validated",
-      "semantic_action": "duplicate_use_existing_canonical",
-      "confidence": 1.0,
+      "semantic_action": "update_existing_canonical",
+      "confidence": 0.96,
       "shared_anchors": [
-        "J'Naya Voltaire missing-person case",
-        "Last seen September 16 near 27th Avenue",
-        "Indian River County Sheriff's Office announced Monday afternoon that she was found safe"
+        "UPS employee Mathew Mazur and an allegedly stolen Pokémon card shipment at a Stuart UPS facility",
+        "Martin County Sheriff's Office investigation",
+        "A local card dealer helped investigators trace the missing cards"
       ],
       "novel_facts": [
-        "The incoming article specifies the last-seen time as about 6 p.m.",
-        "It includes her physical description: brown eyes, black hair, 5 feet 6 inches tall and 150 pounds"
+        "The incoming report specifies felony charges of grand theft and dealing in stolen property and a $40,000 bond.",
+        "Detectives reportedly recovered the remaining card packs at Mazur's home.",
+        "Investigators say the shipment contained 52 packs held because of a labeling error and that Mazur was the only employee with access during processing.",
+        "The incoming report attributes a $46,000 valuation to the sheriff's office, differing from the canonical headline's $48,000."
       ],
-      "reason": "The canonical already reports the consequential development that Voltaire was found safe. The incoming article repeats that outcome; its additional last-seen time and physical description are routine background, not a material update or independently newsworthy follow-up.",
+      "reason": "The shared suspect, facility, merchandise and dealer involvement establish the same case. The supplied canonical has no body; its headline and lead establish an arrest and dealer assistance but do not contain the specific charges, bond or recovery findings. Those details materially deepen the account and belong in the existing article, not a separate follow-up. Verify the valuation discrepancy before changing the amount; the incoming report does not explicitly identify it as a correction.",
       "validation_errors": []
     },
     {
@@ -171,23 +176,23 @@
       "eligibility_reason": "newer_source_requires_materiality_decision",
       "evaluated": true,
       "promoted": false,
-      "cache_hit": true,
-      "model_call": false,
+      "cache_hit": false,
+      "model_call": true,
       "action": "preserve_existing_canonical",
       "semantic_status": "validated",
       "semantic_action": "duplicate_use_existing_canonical",
-      "confidence": 0.99,
+      "confidence": 0.98,
       "shared_anchors": [
         "Multi-vehicle crash on northbound Florida's Turnpike in Martin County near Mile Marker 131",
-        "Sunday morning crash with the left lane blocked as of 10:33 a.m.",
-        "Seven-mile traffic backup",
-        "Same WPEC source-story identifier across different URL paths",
-        "Retrieval evidence confirms a persistent story ID match"
+        "Seven-mile traffic backup on Sunday morning",
+        "Left lane blocked as of 10:33 a.m., according to Florida 511",
+        "Matching source headline and persistent-story identity evidence"
       ],
       "novel_facts": [
-        "Incoming text specifies a 9:26 a.m. report time and a major-crash classification."
+        "Incoming specifies a crash report time of approximately 9:26 a.m.",
+        "Incoming says Florida 511 classified the crash as major"
       ],
-      "reason": "The precise location, direction, lane-blockage time, backup length and persistent story match establish the same crash despite the differing publication dates and misleading canonical slug. The additional report time and classification are routine details, not material developments; no injuries, identification, arrest or consequential change is reported.",
+      "reason": "The precise location, direction, backup length, lane-status timestamp and source-story identity establish the same crash despite differing publication dates and the misleading canonical slug. The added report time and traffic classification are routine incident details, not a consequential change. No injuries, vehicle count, reopening or investigative development is newly confirmed.",
       "validation_errors": []
     },
     {
@@ -201,23 +206,22 @@
       "eligibility_reason": "newer_source_requires_materiality_decision",
       "evaluated": true,
       "promoted": false,
-      "cache_hit": true,
-      "model_call": false,
+      "cache_hit": false,
+      "model_call": true,
       "action": "preserve_existing_canonical",
       "semantic_status": "validated",
       "semantic_action": "duplicate_use_existing_canonical",
-      "confidence": 0.96,
+      "confidence": 0.94,
       "shared_anchors": [
-        "EmergencyRV nonprofit offering free temporary RVs and travel trailers to Martin County flood survivors",
-        "Displaced homeowners applying for temporary housing while repairing their homes",
-        "Retrieval evidence identifies a persistent-story match to the existing canonical"
+        "EmergencyRV nonprofit offering free temporary RVs and travel trailers to Martin County flood-displaced residents",
+        "Families applying for temporary housing while repairing their flood-damaged homes"
       ],
       "novel_facts": [
-        "Applicants Lisa French and Linda Weisbecker describe their displacement and hopes for on-property temporary housing",
-        "The incoming article lists utility-access requirements and an application response window of up to seven days",
-        "The incoming article includes the families' fundraising appeals and holiday-related concerns"
+        "Applicants Lisa French and Linda Weisbecker describe their displacement and hopes for on-property temporary housing.",
+        "The incoming article specifies water, electricity, sewer or septic access requirements and an application response window of up to seven days.",
+        "Individual family fundraising appeals are included."
       ],
-      "reason": "Both articles concern the same EmergencyRV housing application opportunity for Martin County flood survivors. The incoming report adds applicant experiences and program details but reports no housing award, delivery, eligibility change, or other consequential development. These additions do not warrant rewriting the canonical or creating a separate follow-up URL.",
+      "reason": "Both articles cover the same EmergencyRV housing application opportunity for Martin County flood survivors. The incoming adds applicant experiences, fundraising links and routine eligibility details, but reports no housing award, delivery, program expansion or consequential change in application status. These additions do not materially change the existing announcement or establish an independently newsworthy follow-up.",
       "validation_errors": []
     },
     {
@@ -227,7 +231,7 @@
       "canonical_slug": "2026-11-30-police-identify-husband-and-wife-in-apparent-port-st-lucie-murder-suicide",
       "canonical_headline": "Police identify husband and wife in apparent Port St. Lucie murder-suicide",
       "canonical_is_custom": false,
-      "identity_basis": "pre_generation_ledger:exact_source_url",
+      "identity_basis": "exact_source_and_persistent_story_skip",
       "eligibility_reason": "newer_source_requires_materiality_decision",
       "evaluated": true,
       "promoted": false,
@@ -240,11 +244,76 @@
       "shared_anchors": [
         "Identical WPBF source URL",
         "Crystal Ortiz, 37, and Wilfredo Ortiz, 45",
-        "Friday-night apparent murder-suicide in Port St. Lucie",
-        "Both were found with gunshot wounds and later died at hospitals"
+        "Friday-night shooting in Port St. Lucie described as a murder-suicide",
+        "Both died at hospitals after officers found them with gunshot wounds"
       ],
-      "novel_facts": [],
-      "reason": "The incoming article repeats the same identified couple's deaths already covered by the canonical. The 911 response, recovered gun, and weapon photograph are routine scene details, not material developments or an independently newsworthy follow-up.",
+      "novel_facts": [
+        "The incoming text specifies that officers responded to a 911 call.",
+        "Police recovered a gun and other evidence and shared a photograph of the apparent weapon.",
+        "The incoming text states that the investigation remains ongoing."
+      ],
+      "reason": "The exact source URL, named couple, ages and circumstances establish the same incident. The additional response and evidence details are routine, and the ongoing-investigation statement does not establish a meaningful change in status. No material development or independently newsworthy follow-up is presented.",
+      "validation_errors": []
+    },
+    {
+      "category_key": "st_lucie",
+      "source_headline": "Police probe suspected murder-suicide after Port St. Lucie domestic disturbance call - cw34.com",
+      "source_url": "https://cw34.com/news/local/police-probe-suspected-murder-suicide-after-port-st-lucie-domestic-disturbance-call?teaserSource=trending",
+      "canonical_slug": "2026-11-30-police-identify-husband-and-wife-in-apparent-port-st-lucie-murder-suicide",
+      "canonical_headline": "Police identify husband and wife in apparent Port St. Lucie murder-suicide",
+      "canonical_is_custom": false,
+      "identity_basis": "registry_same_event_and_persistent_story_skip",
+      "eligibility_reason": "newer_source_requires_materiality_decision",
+      "evaluated": true,
+      "promoted": true,
+      "cache_hit": false,
+      "model_call": true,
+      "action": "update_existing_canonical",
+      "semantic_status": "validated",
+      "semantic_action": "update_existing_canonical",
+      "confidence": 0.99,
+      "shared_anchors": [
+        "Crystal Ortiz, 37, and her husband Wilfredo Ortiz, 45",
+        "Friday-night shooting in Port St. Lucie",
+        "Both were found with gunshot wounds and subsequently died at hospitals",
+        "Police describe the incident as an apparent or suspected murder-suicide"
+      ],
+      "novel_facts": [
+        "Police identify Wilfredo Ortiz as the alleged aggressor while describing the murder-suicide finding as suspected.",
+        "Police confirm that the homicide investigation remains active despite the suspected aggressor's death.",
+        "The same police announcement discloses plans to expand the Domestic Violence Unit from one dedicated detective to five using a federal grant awarded November 23, 2026."
+      ],
+      "reason": "The named spouses, ages, timing and deaths clearly identify the same incident. Beyond the canonical's identification notice, the incoming report adds an attributed preliminary account of the alleged aggressor, confirms the investigation remains active, and discloses a concrete domestic-violence investigative expansion. Together these materially deepen the existing report but do not establish an independently newsworthy follow-up. Preserve the preliminary attribution and do not imply the incident caused the previously awarded grant.",
+      "validation_errors": []
+    },
+    {
+      "category_key": "st_lucie",
+      "source_headline": "Police probe suspected murder-suicide after Port St. Lucie domestic disturbance call - WPEC",
+      "source_url": "https://cbs12.com/news/local/police-probe-suspected-murder-suicide-after-port-st-lucie-domestic-disturbance-call",
+      "canonical_slug": "2026-11-30-police-identify-husband-and-wife-in-apparent-port-st-lucie-murder-suicide",
+      "canonical_headline": "Police identify husband and wife in apparent Port St. Lucie murder-suicide",
+      "canonical_is_custom": false,
+      "identity_basis": "registry_same_event_and_persistent_story_skip",
+      "eligibility_reason": "newer_source_requires_materiality_decision",
+      "evaluated": true,
+      "promoted": true,
+      "cache_hit": false,
+      "model_call": true,
+      "action": "update_existing_canonical",
+      "semantic_status": "validated",
+      "semantic_action": "update_existing_canonical",
+      "confidence": 0.98,
+      "shared_anchors": [
+        "Crystal Ortiz, 37, and her husband Wilfredo Ortiz, 45",
+        "Both died at hospitals after being found with gunshot wounds Friday night in Port St. Lucie",
+        "Police describe the incident as an apparent or suspected murder-suicide"
+      ],
+      "novel_facts": [
+        "Police say the case remains an active homicide investigation despite the suspected aggressor's death.",
+        "Police report collecting a firearm and additional evidence at the home.",
+        "In the same announcement, police disclosed plans to expand the Domestic Violence Unit from one dedicated detective to five using a federal COPS Hiring Program grant awarded November 23, 2026."
+      ],
+      "reason": "The named couple, ages, timing and deaths establish the same incident. The canonical's available text reports identification and deaths but not the continuing homicide investigation or concrete domestic-violence staffing expansion. Together, these source-attributed disclosures meaningfully deepen the investigation and institutional-response coverage and warrant an in-place update, not a separate permalink. The grant predates the incident and must not be portrayed as caused by it.",
       "validation_errors": []
     },
     {
@@ -263,18 +332,17 @@
       "action": "preserve_existing_canonical",
       "semantic_status": "validated",
       "semantic_action": "duplicate_use_existing_canonical",
-      "confidence": 0.96,
+      "confidence": 0.94,
       "shared_anchors": [
-        "EmergencyRV nonprofit offering free temporary RVs and travel trailers to Martin County flood survivors",
-        "Displaced homeowners applying for temporary housing while repairing their homes",
-        "Retrieval evidence identifies a persistent-story match to the existing canonical"
+        "EmergencyRV nonprofit offering free temporary RVs and travel trailers to Martin County flood-displaced residents",
+        "Families applying for temporary housing while repairing their flood-damaged homes"
       ],
       "novel_facts": [
-        "Applicants Lisa French and Linda Weisbecker describe their displacement and hopes for on-property temporary housing",
-        "The incoming article lists utility-access requirements and an application response window of up to seven days",
-        "The incoming article includes the families' fundraising appeals and holiday-related concerns"
+        "Applicants Lisa French and Linda Weisbecker describe their displacement and hopes for on-property temporary housing.",
+        "The incoming article specifies water, electricity, sewer or septic access requirements and an application response window of up to seven days.",
+        "Individual family fundraising appeals are included."
       ],
-      "reason": "Both articles concern the same EmergencyRV housing application opportunity for Martin County flood survivors. The incoming report adds applicant experiences and program details but reports no housing award, delivery, eligibility change, or other consequential development. These additions do not warrant rewriting the canonical or creating a separate follow-up URL.",
+      "reason": "Both articles cover the same EmergencyRV housing application opportunity for Martin County flood survivors. The incoming adds applicant experiences, fundraising links and routine eligibility details, but reports no housing award, delivery, program expansion or consequential change in application status. These additions do not materially change the existing announcement or establish an independently newsworthy follow-up.",
       "validation_errors": []
     },
     {
@@ -288,42 +356,14 @@
       "eligibility_reason": "newer_source_requires_materiality_decision",
       "evaluated": true,
       "promoted": false,
-      "cache_hit": true,
-      "model_call": false,
+      "cache_hit": false,
+      "model_call": true,
       "action": "preserve_existing_canonical",
       "semantic_status": "validated",
       "semantic_action": "duplicate_use_existing_canonical",
-      "confidence": 1.0,
+      "confidence": 0.99,
       "shared_anchors": [
-        "J'Naya Voltaire missing since September 16 near 27th Avenue",
-        "Indian River County Sheriff's Office handling the case",
-        "Sheriff's office announced Monday afternoon that Voltaire was found safe"
-      ],
-      "novel_facts": [
-        "Incoming specifies the last-seen time as about 6 p.m. and includes a physical description."
-      ],
-      "reason": "The canonical already reports the same missing-person case and its resolution: Voltaire was found safe. The added last-seen time and physical description are background details, not a material development or independently newsworthy follow-up.",
-      "validation_errors": []
-    },
-    {
-      "category_key": "indian_river",
-      "source_headline": "Indian River County deputies search for missing girl last seen in September - cw34.com",
-      "source_url": "https://cw34.com/newsletter-daily/indian-river-county-sheriffs-office-seek-18-year-old-near-27th-avenue-indian-river-county-sheriffs-office-florida-news-local-news",
-      "canonical_slug": "2026-11-30-indian-river-county-deputies-seek-help-finding-jnaya-voltaire-missing-since-sept",
-      "canonical_headline": "J'Naya Voltaire found safe, Indian River County sheriff's office says",
-      "canonical_is_custom": false,
-      "identity_basis": "same_event_and_persistent_story_skip",
-      "eligibility_reason": "newer_source_requires_materiality_decision",
-      "evaluated": true,
-      "promoted": false,
-      "cache_hit": true,
-      "model_call": false,
-      "action": "preserve_existing_canonical",
-      "semantic_status": "validated",
-      "semantic_action": "duplicate_use_existing_canonical",
-      "confidence": 1.0,
-      "shared_anchors": [
-        "J'Naya Voltaire missing-person case",
+        "J'Naya Voltaire's missing-person case",
         "Last seen September 16 near 27th Avenue",
         "Indian River County Sheriff's Office announced Monday afternoon that she was found safe"
       ],
@@ -331,7 +371,7 @@
         "The incoming article specifies the last-seen time as about 6 p.m.",
         "It includes her physical description: brown eyes, black hair, 5 feet 6 inches tall and 150 pounds"
       ],
-      "reason": "The canonical already reports the consequential development that Voltaire was found safe. The incoming article repeats that outcome; its additional last-seen time and physical description are routine background, not a material update or independently newsworthy follow-up.",
+      "reason": "The canonical already reports that Voltaire was found safe and that the search appeal is no longer active. The incoming article repeats that resolution; its additional last-seen time and physical description do not materially change readers' understanding or provide a new development.",
       "validation_errors": []
     }
   ],
@@ -361,86 +401,6 @@
       "incoming_headline": "Martin County approves $200,000 study of Jensen Beach flooding and ways to reduce risk",
       "incoming_source_url": "https://www.wpbf.com/article/florida-flooding-damage-study-rain-county-fema/74542595",
       "incoming_story_id": "story_028286",
-      "candidates": [],
-      "decision": {
-        "status": "no_candidates",
-        "action": "new_story",
-        "selected_candidate_slug": "",
-        "same_real_world_event": false,
-        "material_new_update": false,
-        "independently_newsworthy_followup": false,
-        "confidence": 1.0,
-        "shared_anchors": [],
-        "novel_facts": [],
-        "reason": "No recent fuzzy candidates crossed the retrieval threshold.",
-        "validation_errors": []
-      }
-    },
-    {
-      "phase": "retroactive_recent_archive_repair",
-      "incoming_headline": "Florida prepares second federal disaster request after renewed flooding",
-      "incoming_source_url": "https://www.wptv.com/news/state/desantis-says-florida-will-seek-another-federal-disaster-declaration-after-historic-flooding",
-      "incoming_story_id": "story_029312",
-      "candidates": [],
-      "decision": {
-        "status": "no_candidates",
-        "action": "new_story",
-        "selected_candidate_slug": "",
-        "same_real_world_event": false,
-        "material_new_update": false,
-        "independently_newsworthy_followup": false,
-        "confidence": 1.0,
-        "shared_anchors": [],
-        "novel_facts": [],
-        "reason": "No recent fuzzy candidates crossed the retrieval threshold.",
-        "validation_errors": []
-      }
-    },
-    {
-      "phase": "retroactive_recent_archive_repair",
-      "incoming_headline": "Florida agencies could qualify for $1.4 billion in immigration enforcement funds",
-      "incoming_source_url": "https://www.wptv.com/wptv-investigates/florida-law-enforcement-agencies-could-get-more-than-1-billion-in-federal-funds-for-immigration-enforcement",
-      "incoming_story_id": "story_029348",
-      "candidates": [],
-      "decision": {
-        "status": "no_candidates",
-        "action": "new_story",
-        "selected_candidate_slug": "",
-        "same_real_world_event": false,
-        "material_new_update": false,
-        "independently_newsworthy_followup": false,
-        "confidence": 1.0,
-        "shared_anchors": [],
-        "novel_facts": [],
-        "reason": "No recent fuzzy candidates crossed the retrieval threshold.",
-        "validation_errors": []
-      }
-    },
-    {
-      "phase": "retroactive_recent_archive_repair",
-      "incoming_headline": "St. Lucie County to consider Port of Fort Pierce master plan Dec. 1",
-      "incoming_source_url": "https://cbs12.com/news/local/st-lucie-county-commissioners-to-consider-port-of-fort-pierce-master-plan-dec-1-rocket-recovery-facility-harbour-pointe-public-district-mega-yacht-expansion-new-access-ifrastructure",
-      "incoming_story_id": "story_029393",
-      "candidates": [],
-      "decision": {
-        "status": "no_candidates",
-        "action": "new_story",
-        "selected_candidate_slug": "",
-        "same_real_world_event": false,
-        "material_new_update": false,
-        "independently_newsworthy_followup": false,
-        "confidence": 1.0,
-        "shared_anchors": [],
-        "novel_facts": [],
-        "reason": "No recent fuzzy candidates crossed the retrieval threshold.",
-        "validation_errors": []
-      }
-    },
-    {
-      "phase": "retroactive_recent_archive_repair",
-      "incoming_headline": "Two face felony burglary charges in Hutchinson Island game-room break-in",
-      "incoming_source_url": "https://www.wpbf.com/article/florida-video-games-burglary-arrest-business/74511776",
-      "incoming_story_id": "story_029427",
       "candidates": [],
       "decision": {
         "status": "no_candidates",
@@ -900,7 +860,7 @@
       "phase": "retroactive_recent_archive_repair",
       "incoming_headline": "Police identify husband and wife in apparent Port St. Lucie murder-suicide",
       "incoming_source_url": "https://www.wpbf.com/article/florida-port-st-lucie-murder-suicide-husband-wife/74571184",
-      "incoming_story_id": "story_030919",
+      "incoming_story_id": "story_030987",
       "candidates": [],
       "decision": {
         "status": "no_candidates",
@@ -917,102 +877,7 @@
       }
     },
     {
-      "phase": "forward_publication",
-      "incoming_headline": "UPS employee arrested in $46,000 Pokémon card theft in Stuart; cards recovered",
-      "incoming_source_url": "https://www.wptv.com/news/local-news/our-community-stuart-martin-county-okeechobee/ups-employee-arrested-after-46-000-in-pokemon-cards-stolen-in-stuart-sheriff-says",
-      "incoming_story_id": "story_030991",
-      "candidates": [
-        {
-          "slug": "2026-11-30-ups-employee-arrested-in-alleged-48000-pokemon-card-theft-at-stuart-facility",
-          "headline": "UPS employee arrested in alleged $48,000 Pokémon card theft at Stuart facility",
-          "retrieval_score": 1.0,
-          "headline_similarity": 0.7039,
-          "similarity_basis": "final_headline",
-          "shared_headline_tokens": [
-            "000",
-            "arrest",
-            "card",
-            "employee",
-            "mon",
-            "pok",
-            "stuart",
-            "theft",
-            "ups"
-          ],
-          "shared_topic_tokens": [
-            "000",
-            "arrest",
-            "card",
-            "employee",
-            "mon",
-            "pok",
-            "stuart",
-            "theft",
-            "ups"
-          ],
-          "content_similarity": {
-            "score": 0.494,
-            "overlap": 0.6154,
-            "jaccard": 0.1818,
-            "shared_token_count": 16,
-            "shared_tokens": [
-              "000",
-              "arrest",
-              "card",
-              "cards",
-              "dealer",
-              "detectives",
-              "employee",
-              "facility",
-              "missing",
-              "mon",
-              "pok",
-              "sheriff",
-              "shipment",
-              "stuart",
-              "theft",
-              "ups"
-            ]
-          },
-          "strong_content_event_continuity": true,
-          "day_gap": 1,
-          "structured_conflict_override": false,
-          "structured_conflict_override_tier": "",
-          "incident_anchor_conflict": false,
-          "known_event_key_conflict": false,
-          "reasons": [
-            "strong_fuzzy_headline",
-            "shared_incident_anchor",
-            "strong_content_event_continuity",
-            "publication_gap_1_days"
-          ]
-        }
-      ],
-      "decision": {
-        "status": "validated",
-        "action": "duplicate_use_existing_canonical",
-        "recommended_action": "duplicate_use_existing_canonical",
-        "selected_candidate_slug": "2026-11-30-ups-employee-arrested-in-alleged-48000-pokemon-card-theft-at-stuart-facility",
-        "same_real_world_event": true,
-        "material_new_update": false,
-        "independently_newsworthy_followup": false,
-        "confidence": 0.94,
-        "shared_anchors": [
-          "UPS employee Mathew Mazur arrested in a Pokémon card shipment theft at a Stuart facility",
-          "Martin County Sheriff's Office investigation",
-          "Local card dealer helped detectives trace the missing shipment"
-        ],
-        "novel_facts": [
-          "Incoming article values the shipment at $46,000 rather than the canonical headline's $48,000",
-          "Incoming article specifies 52 packs, felony charges, a $40,000 bond, and recovery of remaining packs at Mazur's home"
-        ],
-        "reason": "The named suspect, employer, location, stolen shipment and dealer-assisted investigation establish the same arrest story. The incoming account adds details but does not establish a subsequent recovery, new charge or other later development. The valuation discrepancy is not presented as an official correction or finding.",
-        "validation_errors": [],
-        "consistency_repairs": []
-      }
-    },
-    {
-      "phase": "forward_publication",
+      "phase": "retroactive_recent_archive_repair",
       "incoming_headline": "Woman arrested after 100-mph Thanksgiving Day pursuit in Vero Beach",
       "incoming_source_url": "https://cbs12.com/news/local/wrong-way-driver-accused-of-ramming-cars-in-100-mph-thanksgiving-day-pursuit-in-vero-beach-thanksgiving-thanksgiving-day-wrong-way-driver-police-chase-high-speed-pursuit-victoria-wilson-vero-beach-indian-river-county-florida-100-mph",
       "incoming_story_id": "story_031042",
@@ -1029,190 +894,144 @@
         "novel_facts": [],
         "reason": "No recent fuzzy candidates crossed the retrieval threshold.",
         "validation_errors": []
-      }
-    },
-    {
-      "phase": "terminal_permalink_authority",
-      "gate_version": "1.2",
-      "resolution_version": "1.0",
-      "model": "gpt-6.1-sol",
-      "incoming_headline": "Woman arrested after 100-mph Thanksgiving Day pursuit in Vero Beach",
-      "incoming_source_url": "https://cbs12.com/news/local/wrong-way-driver-accused-of-ramming-cars-in-100-mph-thanksgiving-day-pursuit-in-vero-beach-thanksgiving-thanksgiving-day-wrong-way-driver-police-chase-high-speed-pursuit-victoria-wilson-vero-beach-indian-river-county-florida-100-mph",
-      "incoming_story_id": "story_031042",
-      "candidates": [
-        {
-          "slug": "2026-11-23-two-face-felony-burglary-charges-in-hutchinson-island-game-room-break-in",
-          "headline": "Two face felony burglary charges in Hutchinson Island game-room break-in",
-          "terminal_recall_tier": 4,
-          "terminal_recall_score": 0.5874,
-          "retrieval_score": 0.4714,
-          "reasons": [
-            "shared_locality_and_event_family",
-            "publication_gap_8_days"
-          ]
-        },
-        {
-          "slug": "2026-11-24-sheriff-renews-unified-dispatch-push-as-vero-beach-weighs-property-tax-cuts",
-          "headline": "Sheriff renews unified dispatch push as Vero Beach weighs property tax cuts",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.5517,
-          "retrieval_score": 0.4827,
-          "reasons": [
-            "publication_gap_7_days"
-          ]
-        },
-        {
-          "slug": "2026-11-30-indian-river-county-deputies-seek-help-finding-jnaya-voltaire-missing-since-sept",
-          "headline": "J'Naya Voltaire found safe, Indian River County sheriff's office says",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.5483,
-          "retrieval_score": 0.4613,
-          "reasons": [
-            "publication_gap_1_days"
-          ]
-        },
-        {
-          "slug": "2026-11-19-indian-river-county-public-schools-to-close-friday-as-flooding-shuts-roads",
-          "headline": "Indian River County public schools to close Friday as flooding shuts roads",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.4685,
-          "retrieval_score": 0.4145,
-          "reasons": [
-            "publication_gap_12_days"
-          ]
-        },
-        {
-          "slug": "2026-11-24-two-injured-in-us-1-tractor-trailer-crash-in-hobe-sound-one-flown-to-hospital",
-          "headline": "Two injured in U.S. 1 tractor-trailer crash in Hobe Sound; one flown to hospital",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.409,
-          "retrieval_score": 0.39,
-          "reasons": [
-            "publication_gap_7_days"
-          ]
-        },
-        {
-          "slug": "2026-11-21-indian-river-county-plans-monument-unveiling-for-two-deputies-killed-in-line-of",
-          "headline": "Indian River County unveils permanent memorial to two deputies killed in line of duty",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.4065,
-          "retrieval_score": 0.3465,
-          "reasons": [
-            "publication_gap_10_days"
-          ]
-        },
-        {
-          "slug": "2026-11-18-dump-truck-rollover-closes-warfield-boulevard-in-martin-county-forces-detours",
-          "headline": "Dump truck rollover closes Warfield Boulevard in Martin County, forces detours",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.4015,
-          "retrieval_score": 0.4005,
-          "reasons": [
-            "publication_gap_13_days"
-          ]
-        },
-        {
-          "slug": "2026-11-23-florida-agencies-could-qualify-for-14-billion-in-immigration-enforcement-funds",
-          "headline": "Florida agencies could qualify for $1.4 billion in immigration enforcement funds",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.3929,
-          "retrieval_score": 0.3769,
-          "reasons": [
-            "publication_gap_8_days"
-          ]
-        },
-        {
-          "slug": "2026-11-24-st-lucie-county-mother-accused-in-sons-death-found-incompetent-to-stand-trial",
-          "headline": "St. Lucie County mother accused in son's death found incompetent to stand trial",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.3892,
-          "retrieval_score": 0.3702,
-          "reasons": [
-            "publication_gap_7_days"
-          ]
-        },
-        {
-          "slug": "2026-11-30-five-more-victims-identified-as-vero-beach-ai-sexual-image-case-grows-to-88-char",
-          "headline": "Five more victims identified as Vero Beach AI sexual image case grows to 88 charges",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.387,
-          "retrieval_score": 0.35,
-          "reasons": [
-            "publication_gap_1_days"
-          ]
-        },
-        {
-          "slug": "2026-11-15-crash-blocks-southbound-lane-on-floridas-turnpike-in-st-lucie-county",
-          "headline": "Multi-vehicle crash on Florida's Turnpike causes seven-mile backup in Martin County",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.3862,
-          "retrieval_score": 0.3522,
-          "reasons": [
-            "publication_gap_16_days",
-            "outside_recent_window"
-          ]
-        },
-        {
-          "slug": "2026-11-19-woods-scores-twice-in-vero-beachs-playoff-win-over-fort-pierce-central",
-          "headline": "Woods scores twice in Vero Beach's playoff win over Fort Pierce Central",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.382,
-          "retrieval_score": 0.378,
-          "reasons": [
-            "publication_gap_12_days"
-          ]
-        }
-      ],
-      "initial_decision": {
-        "status": "validated",
-        "action": "new_story",
-        "recommended_action": "new_story",
-        "selected_candidate_slug": "",
-        "same_real_world_event": false,
-        "material_new_update": false,
-        "independently_newsworthy_followup": false,
-        "confidence": 0.99,
-        "shared_anchors": [],
-        "novel_facts": [
-          "Victoria Wilson, 21, was arrested following a Thanksgiving Day pursuit reaching 100 mph in Vero Beach.",
-          "Deputies say her green hatchback struck two vehicles and caused an ATV carrying two people to overturn.",
-          "The pursuit ended with a PIT maneuver on Oslo Road; Wilson faces multiple charges and is held on a $265,000 bond."
-        ],
-        "reason": "No candidate covers Wilson's Thanksgiving Day pursuit. The candidates concern different people, incidents or government actions; shared geography, agency names and broad crash or pursuit categories do not establish event identity.",
-        "validation_errors": [],
-        "consistency_repairs": []
-      },
-      "resolution_decision": {},
-      "decision": {
-        "status": "validated",
-        "action": "new_story",
-        "recommended_action": "new_story",
-        "selected_candidate_slug": "",
-        "same_real_world_event": false,
-        "material_new_update": false,
-        "independently_newsworthy_followup": false,
-        "confidence": 0.99,
-        "shared_anchors": [],
-        "novel_facts": [
-          "Victoria Wilson, 21, was arrested following a Thanksgiving Day pursuit reaching 100 mph in Vero Beach.",
-          "Deputies say her green hatchback struck two vehicles and caused an ATV carrying two people to overturn.",
-          "The pursuit ended with a PIT maneuver on Oslo Road; Wilson faces multiple charges and is held on a $265,000 bond."
-        ],
-        "reason": "No candidate covers Wilson's Thanksgiving Day pursuit. The candidates concern different people, incidents or government actions; shared geography, agency names and broad crash or pursuit categories do not establish event identity.",
-        "validation_errors": [],
-        "consistency_repairs": []
       }
     }
   ],
   "archive_repairs": [],
-  "material_update_compositions": [],
-  "material_updates": [],
+  "material_update_compositions": [
+    {
+      "phase": "generated_material_update_quality_repair",
+      "canonical_slug": "2026-11-30-ups-employee-arrested-in-alleged-48000-pokemon-card-theft-at-stuart-facility",
+      "incoming_slug": "",
+      "status": "context_contract_failed",
+      "validation_errors": [
+        "original_event_context_missing"
+      ],
+      "word_count": 198,
+      "paragraph_count": 6,
+      "source_constrained_brief": false,
+      "baseline_lead_hits": [
+        "employee",
+        "facility",
+        "mon",
+        "pok",
+        "stuart",
+        "theft",
+        "ups"
+      ],
+      "novelty_lead_hits": [
+        "according",
+        "charges",
+        "dealing",
+        "felony",
+        "grand",
+        "home",
+        "investigators",
+        "mathew",
+        "mazur",
+        "old",
+        "packs",
+        "property",
+        "recover",
+        "remaining",
+        "several",
+        "stolen",
+        "they",
+        "trading",
+        "year"
+      ],
+      "headline_alignment": {
+        "aligned": true,
+        "reason": "validated_canonical_headline_evolution",
+        "token_similarity": 0.6154,
+        "date_gap_days": 1,
+        "meaningful_update_basis": "semantic_material_update_gate",
+        "prospective": true,
+        "existing_headline": "UPS employee arrested in alleged $48,000 Pokémon card theft at Stuart facility",
+        "incoming_headline": "UPS worker faces felony charges in Stuart Pokémon card theft; cards recovered",
+        "candidate_slug": "2026-11-30-ups-employee-arrested-in-alleged-48000-pokemon-card-theft-at-stuart-facility",
+        "prospective_lastmod": "2026-12-01",
+        "timestamp_evidence": "stored_archive_timestamp"
+      },
+      "context_diagnostics": {
+        "required": true,
+        "passed": false,
+        "story_form": "update",
+        "lead_word_count": 58,
+        "baseline_anchor": "missing_person",
+        "baseline_present": false,
+        "baseline_anchor_present": false,
+        "baseline_details_present": true,
+        "baseline_context_hits": [
+          "employee",
+          "facility",
+          "stuart",
+          "theft"
+        ],
+        "baseline_context_required": 2,
+        "canonical_context_available": true,
+        "canonical_context_headline": "UPS employee arrested in alleged $48,000 Pokémon card theft at Stuart facility",
+        "novelty_anchor": "semantic_gate_novel_fact",
+        "novelty_present": true,
+        "novelty_token_hits": [
+          "cards",
+          "sheriff",
+          "stolen"
+        ],
+        "semantic_novel_fact_hits": [
+          "charges",
+          "dealing",
+          "felony",
+          "grand",
+          "home",
+          "investigators",
+          "mazur",
+          "packs",
+          "property",
+          "recovered",
+          "remaining",
+          "stolen"
+        ],
+        "semantic_novel_fact_token_count": 34,
+        "missing": [
+          "original_event_context_missing"
+        ],
+        "source_title": "UPS employee arrested after $46,000 in Pokémon cards stolen in Stuart, sheriff says",
+        "headline": "UPS worker faces felony charges in Stuart Pokémon card theft; cards recovered"
+      }
+    }
+  ],
+  "material_updates": [
+    {
+      "phase": "forward_publication",
+      "source_slug": "",
+      "target_slug": "2026-11-30-police-identify-husband-and-wife-in-apparent-port-st-lucie-murder-suicide",
+      "source_story_id": "",
+      "target_story_id": "story_030987",
+      "source_headline": "Port St. Lucie police investigating suspected murder-suicide that left husband, wife dead",
+      "updated_headline": "Port St. Lucie police identify couple in suspected murder-suicide",
+      "confidence": 0.98,
+      "shared_anchors": [
+        "Crystal Ortiz, 37, and her husband Wilfredo Ortiz, 45",
+        "Both died at hospitals after being found with gunshot wounds Friday night in Port St. Lucie",
+        "Police described the incident as an apparent or suspected murder-suicide"
+      ],
+      "novel_facts": [
+        "Police preliminarily identified Wilfredo Ortiz as the primary aggressor and confirmed that the investigation remains active.",
+        "Investigators reported marital difficulties and possible separation discussions and are investigating whether those circumstances were connected to the shooting.",
+        "Police disclosed interviews, surveillance collection, a search warrant and recovery of a firearm.",
+        "In the same announcement, police disclosed federal grant funding expected to expand the domestic violence unit from one dedicated detective to five; the grant notification preceded this report and was not described as caused by the shooting."
+      ],
+      "updated_at": "2026-12-01T20:35:18Z",
+      "composition": {}
+    }
+  ],
   "registry_consolidation": {
-    "status": "consolidated",
-    "directives_considered": 8,
-    "story_records_merged": 1,
-    "aliases_written": 1,
-    "already_consolidated": 0,
+    "status": "no_changes",
+    "directives_considered": 9,
+    "story_records_merged": 0,
+    "aliases_written": 0,
+    "already_consolidated": 1,
     "skipped": [
       {
         "source_story_id": "story_019789",
@@ -1588,27 +1407,42 @@
       }
     ],
     "rejected_directives": [],
-    "merges": [
-      {
-        "source_story_id": "story_030991",
-        "target_story_id": "story_030791",
-        "target_slug": "2026-11-30-ups-employee-arrested-in-alleged-48000-pokemon-card-theft-at-stuart-facility",
-        "incoming_headline": "UPS employee arrested in $46,000 Pokémon card theft in Stuart; cards recovered",
-        "confidence": 0.94,
-        "shared_anchors": [
-          "UPS employee Mathew Mazur arrested in a Pokémon card shipment theft at a Stuart facility",
-          "Martin County Sheriff's Office investigation",
-          "Local card dealer helped detectives trace the missing shipment"
-        ],
-        "reason": "The named suspect, employer, location, stolen shipment and dealer-assisted investigation establish the same arrest story. The incoming account adds details but does not establish a subsequent recovery, new charge or other later development. The valuation discrepancy is not presented as an official correction or finding.",
-        "relationship_type": "duplicate",
-        "novel_facts": [
-          "Incoming article values the shipment at $46,000 rather than the canonical headline's $48,000",
-          "Incoming article specifies 52 packs, felony charges, a $40,000 bond, and recovery of remaining packs at Mazur's home"
-        ],
-        "resolved_source_story_id": "story_030991",
-        "resolved_target_story_id": "story_030791"
-      }
-    ]
-  }
+    "merges": []
+  },
+  "late_published_skip_materiality_decisions": [
+    {
+      "phase": "late_published_skip_write_barrier",
+      "source_headline": "UPS employee arrested after $46,000 in Pokémon cards stolen in Stuart, sheriff says",
+      "source_url": "https://www.wptv.com/news/local-news/our-community-stuart-martin-county-okeechobee/ups-employee-arrested-after-46-000-in-pokemon-cards-stolen-in-stuart-sheriff-says",
+      "canonical_slug": "2026-11-30-ups-employee-arrested-in-alleged-48000-pokemon-card-theft-at-stuart-facility",
+      "canonical_headline": "UPS employee arrested in alleged $48,000 Pokémon card theft at Stuart facility",
+      "identity_basis": "quality_rejected_update_commit_queue",
+      "eligibility_reason": "pre_generation_material_update_authority_reused",
+      "evaluated": false,
+      "promoted": false,
+      "cache_hit": true,
+      "model_call": false,
+      "action": "hold_protected_material_update_recomposition_failed",
+      "semantic_status": "validated",
+      "semantic_action": "update_existing_canonical",
+      "confidence": 0.96,
+      "shared_anchors": [
+        "UPS employee Mathew Mazur and an allegedly stolen Pokémon card shipment at a Stuart UPS facility",
+        "Martin County Sheriff's Office investigation",
+        "A local card dealer helped investigators trace the missing cards"
+      ],
+      "novel_facts": [
+        "The incoming report specifies felony charges of grand theft and dealing in stolen property and a $40,000 bond.",
+        "Detectives reportedly recovered the remaining card packs at Mazur's home.",
+        "Investigators say the shipment contained 52 packs held because of a labeling error and that Mazur was the only employee with access during processing.",
+        "The incoming report attributes a $46,000 valuation to the sheriff's office, differing from the canonical headline's $48,000."
+      ],
+      "reason": "The shared suspect, facility, merchandise and dealer involvement establish the same case. The supplied canonical has no body; its headline and lead establish an arrest and dealer assistance but do not contain the specific charges, bond or recovery findings. Those details materially deepen the account and belong in the existing article, not a separate follow-up. Verify the valuation discrepancy before changing the amount; the incoming report does not explicitly identify it as a correction.",
+      "validation_errors": [
+        "original_event_context_missing"
+      ],
+      "composition_status": "context_contract_failed",
+      "composition_review_unavailable": false
+    }
+  ]
 }
