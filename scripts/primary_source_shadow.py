@@ -1332,6 +1332,76 @@ def record(session, item, notes, deadline=None):
             notes.append({"url": u, "error": str(exc)[:180]})
     return docs
 
+def _official_authority(url):
+    """Government portals can serve many jurisdictions; preserve the tenant."""
+    u = urlsplit(str(url or ""))
+    if u.scheme != "https" or not u.hostname:
+        return None
+    if u.hostname == "public.destinyhosted.com":
+        tenant = u.path.strip("/").split("/", 1)[0]
+        return (u.hostname, tenant) if tenant.isdigit() else None
+    return (u.hostname, "")
+
+
+def _canonical_copy(row, root):
+    """Archive metadata omits body text. Read published copy, not navigation."""
+    article = dict(row)
+    if article.get("body") or article.get("article_text"):
+        return article
+    slug = str(article.get("slug") or "")
+    if not re.fullmatch(r"[a-zA-Z0-9_-]+", slug):
+        return article
+    path = root / "articles" / (slug + ".html")
+    if not path.is_file() or path.stat().st_size > 2_000_000:
+        return article
+    from bs4 import BeautifulSoup
+    soup = BeautifulSoup(path.read_text(encoding="utf-8"), "html.parser")
+    body = soup.select_one(".article-body")
+    if body:
+        article["body"] = "\n\n".join(p.get_text(" ", strip=True) for p in body.select("p") if not p.find_parent("aside"))[:12000]
+    return article
+
+
+def official_prior_candidates(item, text, archive, today, *, root=None):
+    """Recall related proceedings across official agenda packets, not just URLs.
+    Dense shared facts nominate a pair; only semantic adjudication decides it.
+    """
+    from tct_engine.semantic_publication_gate import content_similarity, content_tokens
+    root = root if root is not None else Path(__file__).resolve().parents[1]
+    authority = _official_authority(item.get("url"))
+    if not authority:
+        return []
+    incoming = {"headline": item["title"], "body": str(text)[:12000]}
+    incoming_tokens = content_tokens(incoming)
+    candidates = []
+    for row in archive:
+        if not isinstance(row, dict) or not row.get("slug") or _official_authority(row.get("source_url")) != authority:
+            continue
+        try:
+            gap = (today - date.fromisoformat(str(row.get("date") or "")[:10])).days
+        except ValueError:
+            continue
+        if not -14 <= gap <= 45:
+            continue
+        # First compare metadata cheaply, then read the full canonical copy.
+        # The same authority alone, or a generic meeting title, never suffices.
+        headline_tokens = content_tokens({"headline": row.get("headline")})
+        shared_headline = headline_tokens & incoming_tokens
+        if len(shared_headline) < 3:
+            continue
+        article = _canonical_copy(row, root)
+        continuity = content_similarity(incoming, article)
+        if continuity["shared_token_count"] < 12 or continuity["score"] < 0.38:
+            continue
+        candidates.append({"slug": row["slug"], "headline": row.get("headline", ""),
+                           "article": article,
+                           "evidence": {"official_proceeding_content_recall": True,
+                                        "day_gap": gap, "shared_headline_tokens": sorted(shared_headline),
+                                        "content_similarity": continuity,
+                                        "retrieval_score": continuity["score"]}})
+    return sorted(candidates, key=lambda c: (c["evidence"]["retrieval_score"], c["evidence"]["content_similarity"]["shared_token_count"], c["slug"]), reverse=True)[:4]
+
+
 def prior_context(item, archive, today):
     words = set(re.findall(r"[a-z0-9]{4,}", item["title"].lower())) - {"county", "martin", "lucie", "city", "approval", "contract"}
     scored = []
@@ -1521,6 +1591,13 @@ def duplicate_review(item, draft, archive, budget, today):
     # Reuse production candidate recall, extend the shadow lookback to capture
     # reporting on a proposal before the latest meeting. No registry writes.
     candidates = retrieve_recent_candidates(incoming, archive, window_days=45, max_candidates=4)
+    # Give the strongest same-authority, full-copy match a protected retrieval
+    # slot even if production fuzzy headline/short time-window retrieval misses.
+    recalled = official_prior_candidates(item, draft["headline"] + "\n" + incoming["body"], archive, today)
+    recalled_slugs = {row["slug"] for row in recalled}
+    candidates = recalled + [row for row in candidates if row["slug"] not in recalled_slugs]
+    for candidate in candidates:
+        candidate["article"] = _canonical_copy(candidate["article"], Path(__file__).resolve().parents[1])
     known = {row["slug"] for row in candidates}
     for row in exact:
         if row["slug"] not in known:
@@ -1551,7 +1628,7 @@ def duplicate_review(item, draft, archive, budget, today):
     # in shadow mode; don't present it as an unrelated new story.
     if decision.get("action") == ACTION_NEW and decision.get("same_real_world_event"):
         decision = {**decision, "action": ACTION_HOLD, "reason": "Related canonical: independent follow-up requires human review. " + str(decision.get("reason", ""))}
-    return decision
+    return {**decision, "retrieved_candidates": [{"slug": row["slug"], "headline": row["headline"], "evidence": row["evidence"]} for row in candidates]}
 
 
 def dedup_research_candidates(items):
@@ -1856,6 +1933,15 @@ def main():
                 if item.get("kind") in {"agenda_packet","destiny_item","civic_item"} and len(docs) == 1:
                     if item.get("document_type") != "minutes" or not re.search(r"\b(?:motion|vote|approved|adopted|denied|passed)\b", docs[0]["text"], re.I):
                         raise ValueError("Agenda listing without item-specific supporting evidence")
+                # Recheck prior coverage after substantive records are available.
+                # A generic agenda title cannot identify the proposal on its own.
+                record_text = "\n".join(d["text"][:4000] for d in docs)
+                recalled = official_prior_candidates(item, record_text, archive, today)
+                existing = {r["slug"]: r for r in item["prior"] if r.get("slug")}
+                prior = [{"slug": r["slug"], "headline": r["headline"],
+                          "date": r["article"].get("date")} for r in recalled]
+                recalled_slugs = {r["slug"] for r in prior}
+                item["prior"] = (prior + [r for slug, r in existing.items() if slug not in recalled_slugs])[:4]
                 evidence = {"today": str(today), "item": {k:v for k,v in item.items() if k != "packet_support"}, "documents":docs}
                 (out / f"evidence-{idx}.json").write_text(json.dumps(evidence, indent=2, ensure_ascii=False), encoding="utf-8")
                 researched[idx] = (item, docs, evidence)
