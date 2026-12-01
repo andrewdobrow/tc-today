@@ -547,3 +547,87 @@ def test_shadow_history_periodic_retry_before_meeting(tmp_path):
     assert rh.state(item,history,date(2026,12,1)) == "deferred"
     assert rh.state(item,history,date(2026,12,2)) == "due"
     assert rh.state({**item,"packet_support":[{"text":"New details"}]},history,today) == "changed"
+
+
+def test_destiny_nested_and_memo_links_stay_item_scoped():
+    from scripts.primary_source_shadow import destiny_items,destiny_link
+    meeting={"url":"https://public.destinyhosted.com/36787/agenda/agenda.cfm?seq=4774","date":"2026-12-07","label":"Commission","document_type":"agenda"}
+    raw="""<table><tr><td><table>
+      <tr><td>A.</td><td><a href="/agenda_publish.cfm?id=36787&amp;dsp=agm&amp;seq=99&amp;ag=4774">Review and approval of major housing development with 488 units</a></td></tr>
+      <tr><td>B.</td><td>Resolution approving road drainage improvements <a href="/fortpdocs/2026/road.pdf">Staff report</a></td></tr>
+      <tr><td>Approval of minutes</td></tr>
+    </table></td></tr></table>"""
+    items=destiny_items(raw,meeting)
+    assert len(items)==2
+    assert items[0]["memo_url"].endswith("ag=4774") and not items[0]["attachments"]
+    assert items[1]["attachments"][0]["url"].endswith("road.pdf")
+    assert not destiny_link("https://public.destinyhosted.com/agenda_publish.cfm?id=123&dsp=agm",meeting)
+    assert not destiny_link("https://public.destinyhosted.com/agenda_publish.cfm?id=36787&dsp=agm&seq=99&ag=123",meeting)
+    assert not destiny_items("<h1>This meeting has been canceled</h1>"+raw,meeting)
+
+
+def test_destiny_packet_fallback(monkeypatch):
+    from scripts.primary_source_shadow import read_destiny_meeting
+    meeting={"url":"https://public.destinyhosted.com/36787/agenda/agenda.cfm?seq=4774","date":"2026-12-07","label":"Commission","document_type":"agenda","packet_url":"https://public.destinyhosted.com/fortpdocs/2026/AGENDApacket.pdf"}
+    monkeypatch.setattr("scripts.primary_source_shadow.get",lambda *a,**k:b"<html>Print agenda</html>")
+    monkeypatch.setattr("scripts.primary_source_shadow.packet_text_pages",lambda *a,**k:(["CITY COMMISSION MEETING AGENDA\nA. Resolution approving affordable housing infrastructure grant\nB. Adjournment"],{"pages_scanned":1}))
+    notes=[]
+    metrics=[]
+    rows=read_destiny_meeting(None,meeting,notes,metrics)
+    assert len(rows)==1 and rows[0]["kind"]=="agenda_packet"
+    assert not notes and metrics[0]["status"]=="pdf_packet"
+
+
+def test_civic_numbered_project_and_html_title():
+    from scripts.primary_source_shadow import packet_items,civic_structured_items
+    import json
+    packet={"client":"slc_clerk","url":"https://stluciecofl.api.civicclerk.com/v1/Meetings/22","agenda_id":"22","document_type":"agenda","meeting":{"date":"2026-12-01"}}
+    rows=packet_items("",packet,pages=["COUNTY COMMISSION MEETING AGENDA\n1. Range Line Road Speed Limit Reduction from Glades Cut Off Road\n2. Approval of minutes\n3. Adjournment\n4. Contract project amendment"])
+    assert len(rows)==1 and "Range Line" in rows[0]["title"]
+    data={"id":22,"items":[{"id":2,"isSection":"false","agendaObjectItemName":"<span>Resolution approving affordable housing grant</span>"}]}
+    assert civic_structured_items(json.dumps(data),packet)[0]["title"]=="Resolution approving affordable housing grant"
+
+
+def test_civic_attachment_fallback_and_safe_error(monkeypatch):
+    from scripts import primary_source_shadow as s
+    item={"client":"slc_clerk","agenda_id":"22","civic_item_id":"2","url":"https://stluciecofl.api.civicclerk.com/v1/Meetings/22","agenda_row":"Road project","document_type":"agenda","attachment_refs":[{"id":"7","title":"Contract"}]}
+    key=("slc_clerk","22","2","7")
+    first="https://stluciecofl.blob.core.windows.net/stream/old.pdf?sig=secret"
+    second="https://stluciecofl.blob.core.windows.net/stream/new.pdf?sig=secret"
+    monkeypatch.setitem(s._CIVIC_ATTACHMENT_LINKS,key,[first,second])
+    class Response:
+        def __init__(self,status): self.status_code=status
+        def __enter__(self): return self
+        def __exit__(self,*args): pass
+        def iter_content(self,n): yield b"%PDF-fake"
+    class Session:
+        def get(self,url,**kwargs): return Response(404 if url==first else 200)
+    monkeypatch.setattr(s,"extract_civic_attachment",lambda *a:"Contract supporting information. "*20)
+    notes=[]
+    docs=s.civic_attachment_docs(Session(),item,notes)
+    assert len(docs)==2 and not notes and "sig=" not in str(docs)
+    monkeypatch.setitem(s._CIVIC_ATTACHMENT_LINKS,key,[first])
+    docs=s.civic_attachment_docs(Session(),item,notes)
+    assert len(docs)==1 and "HTTP 404" in notes[0]["error"] and "sig=" not in str(notes)
+
+
+def test_documented_omission_revision_reverifies_once():
+    from scripts.primary_source_shadow import revise_documented_omissions,documented_omissions
+    quote="The county proposes to improve Aviation Boulevard from 43rd Avenue to US 1."
+    docs=[{"id":"record","text":quote}]
+    review={"verdict":"hold","reason":"Missing location","revision":{"kind":"documented_omission","missing":[{"source_id":"record","quote":quote,"detail":"Road segment"}]}}
+    revised={"headline":"Road work proposal","paragraphs":[{"text":" ".join(("fact"+str(i)+" "+str(j)) for j in range(30)), "evidence":[{"source_id":"record","quote":quote}]} for i in range(3)]}
+    class Fake:
+        def __init__(self): self.calls=[]
+        def ask(self,stage,*args):
+            self.calls.append(stage)
+            return revised if stage.startswith("revise-") else {"verdict":"pass"}
+    budget=Fake()
+    draft,checked,result=revise_documented_omissions(budget,1,{},{"headline":"old"},review,docs)
+    assert checked["verdict"]=="pass" and result["status"]=="passed"
+    assert budget.calls==["revise-1","reverify-1"]
+    review["revision"]["missing"][0]["quote"]="Unsupported missing claim in a document."
+    assert not documented_omissions(review,docs)
+    budget=Fake()
+    assert revise_documented_omissions(budget,1,{},draft,review,docs)[2]["status"]=="not_attempted" and not budget.calls
+    assert not documented_omissions({"verdict":"hold","reason":"Duplicate or stale","revision":None},docs)
