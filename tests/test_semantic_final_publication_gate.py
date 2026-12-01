@@ -1508,3 +1508,49 @@ def test_semantic_gate_does_not_invent_update_without_novel_evidence():
     assert result["status"] == "invalid_model_response"
     assert result["action"] == ACTION_HOLD
     assert "update_action_without_material_evidence" in result["validation_errors"]
+
+
+def test_investigative_disclosures_are_canonical_updates_not_new_permalinks():
+    from tct_engine.semantic_publication_gate import (
+        _prompt, _resolution_prompt, validate_model_decision, ACTION_NEW,
+        decision_cache_key,
+    )
+    # Paraphrased source facts from the Dec. 1 Port St. Lucie police update.
+    # The outcome was already known; the newly disclosed investigation context was not.
+    canonical = {
+        "slug": "2026-11-30-port-st-lucie-couple-deaths",
+        "headline": "Police identify couple in apparent Port St. Lucie murder-suicide",
+        "body": "Police identified Crystal and Wilfredo Ortiz, who died in Port St. Lucie.",
+    }
+    incoming = {
+        "headline": "Police continue investigating deaths of Port St. Lucie couple",
+        "body": ("Police said their findings remain preliminary. Investigators reported "
+                 "possible marital difficulties and are examining whether those circumstances "
+                 "were related to the deaths. Police also said federal funding awarded before "
+                 "the incident is expected to expand their domestic violence unit."),
+    }
+    candidates = [{"slug": canonical["slug"], "article": canonical, "evidence": {"pre_generation_known_canonical": True}}]
+    for prompt in (_prompt(incoming, candidates), _resolution_prompt(incoming, candidates, {})):
+        assert "An unchanged ultimate outcome does not establish a duplicate" in prompt
+        assert "lower bar than independent newsworthiness" in prompt
+        assert "do not infer motive or causation" in prompt
+        assert "Routine response details, repeated facts" in prompt
+        assert "never imply that the incident caused the grant" in prompt
+    raw = {
+        "recommended_action": ACTION_UPDATE,
+        "selected_candidate_slug": canonical["slug"],
+        "same_real_world_event": True,
+        "material_new_update": True,
+        "independently_newsworthy_followup": False,
+        "confidence": 0.99,
+        "shared_anchors": ["Crystal and Wilfredo Ortiz", "Port St. Lucie"],
+        "novel_facts": ["Police findings remain preliminary", "Investigators disclosed a possible relationship-related line of inquiry"],
+        "reason": "Same incident; official disclosures deepen the canonical without a separate URL.",
+    }
+    result = validate_model_decision(raw, candidates, incoming=incoming)
+    assert result["action"] == ACTION_UPDATE
+    assert result["selected_candidate_slug"] == canonical["slug"]
+    duplicate = dict(raw, recommended_action=ACTION_DUPLICATE, material_new_update=False,
+                     novel_facts=[], reason="Same facts already covered.")
+    assert validate_model_decision(duplicate, candidates, incoming=canonical)["action"] == ACTION_DUPLICATE
+    assert decision_cache_key(incoming, candidates, model="test") != decision_cache_key(canonical, candidates, model="test")
