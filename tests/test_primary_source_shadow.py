@@ -547,3 +547,146 @@ def test_shadow_history_periodic_retry_before_meeting(tmp_path):
     assert rh.state(item,history,date(2026,12,1)) == "deferred"
     assert rh.state(item,history,date(2026,12,2)) == "due"
     assert rh.state({**item,"packet_support":[{"text":"New details"}]},history,today) == "changed"
+
+
+def test_destiny_nested_and_memo_links_stay_item_scoped():
+    from scripts.primary_source_shadow import destiny_items,destiny_link
+    meeting={"url":"https://public.destinyhosted.com/36787/agenda/agenda.cfm?seq=4774","date":"2026-12-07","label":"Commission","document_type":"agenda"}
+    raw="""<table><tr><td><table>
+      <tr><td>A.</td><td><a href="/agenda_publish.cfm?id=36787&amp;dsp=agm&amp;seq=99&amp;ag=4774">Review and approval of major housing development with 488 units</a></td></tr>
+      <tr><td>B.</td><td>Resolution approving road drainage improvements <a href="/fortpdocs/2026/road.pdf">Staff report</a></td></tr>
+      <tr><td>Approval of minutes</td></tr>
+    </table></td></tr></table>"""
+    items=destiny_items(raw,meeting)
+    assert len(items)==2
+    assert items[0]["memo_url"].endswith("ag=4774") and not items[0]["attachments"]
+    assert items[1]["attachments"][0]["url"].endswith("road.pdf")
+    assert not destiny_link("https://public.destinyhosted.com/agenda_publish.cfm?id=123&dsp=agm",meeting)
+    assert not destiny_link("https://public.destinyhosted.com/agenda_publish.cfm?id=36787&dsp=agm&seq=99&ag=123",meeting)
+    assert not destiny_items("<h1>This meeting has been canceled</h1>"+raw,meeting)
+
+
+def test_destiny_packet_fallback(monkeypatch):
+    from scripts.primary_source_shadow import read_destiny_meeting
+    meeting={"url":"https://public.destinyhosted.com/36787/agenda/agenda.cfm?seq=4774","date":"2026-12-07","label":"Commission","document_type":"agenda","packet_url":"https://public.destinyhosted.com/fortpdocs/2026/AGENDApacket.pdf"}
+    monkeypatch.setattr("scripts.primary_source_shadow.get",lambda *a,**k:b"<html>Print agenda</html>")
+    monkeypatch.setattr("scripts.primary_source_shadow.packet_text_pages",lambda *a,**k:(["CITY COMMISSION MEETING AGENDA\nA. Resolution approving affordable housing infrastructure grant\nB. Adjournment"],{"pages_scanned":1}))
+    notes=[]
+    metrics=[]
+    rows=read_destiny_meeting(None,meeting,notes,metrics)
+    assert len(rows)==1 and rows[0]["kind"]=="agenda_packet"
+    assert not notes and metrics[0]["status"]=="pdf_packet"
+
+
+def test_civic_numbered_project_and_html_title():
+    from scripts.primary_source_shadow import packet_items,civic_structured_items
+    import json
+    packet={"client":"slc_clerk","url":"https://stluciecofl.api.civicclerk.com/v1/Meetings/22","agenda_id":"22","document_type":"agenda","meeting":{"date":"2026-12-01"}}
+    rows=packet_items("",packet,pages=["COUNTY COMMISSION MEETING AGENDA\n1. Range Line Road Speed Limit Reduction from Glades Cut Off Road\n2. Approval of minutes\n3. Adjournment\n4. Contract project amendment"])
+    assert len(rows)==1 and "Range Line" in rows[0]["title"]
+    data={"id":22,"items":[{"id":2,"isSection":"false","agendaObjectItemName":"<span>Resolution approving affordable housing grant</span>"}]}
+    assert civic_structured_items(json.dumps(data),packet)[0]["title"]=="Resolution approving affordable housing grant"
+
+
+def test_civic_attachment_fallback_and_safe_error(monkeypatch):
+    from scripts import primary_source_shadow as s
+    item={"client":"slc_clerk","agenda_id":"22","civic_item_id":"2","url":"https://stluciecofl.api.civicclerk.com/v1/Meetings/22","agenda_row":"Road project","document_type":"agenda","attachment_refs":[{"id":"7","title":"Contract"}]}
+    key=("slc_clerk","22","2","7")
+    first="https://stluciecofl.blob.core.windows.net/stream/old.pdf?sig=secret"
+    second="https://stluciecofl.blob.core.windows.net/stream/new.pdf?sig=secret"
+    monkeypatch.setitem(s._CIVIC_ATTACHMENT_LINKS,key,[first,second])
+    def read(session,url,client,**kwargs):
+        assert kwargs["allow_civic_attachment"] and kwargs["large"] and kwargs["max_pages"]==30
+        if url==first:
+            raise ValueError("Source HTTP 404")
+        return ["Contract supporting information. "*20],{"bytes":25_000_000,"pages_scanned":10,"pages_total":10}
+    monkeypatch.setattr(s,"packet_text_pages",read)
+    notes=[]
+    docs=s.civic_attachment_docs(None,item,notes)
+    assert len(docs)==2 and not notes and "sig=" not in str(docs)
+    assert docs[1]["attachment_scan"]["bytes"]==25_000_000
+    monkeypatch.setitem(s._CIVIC_ATTACHMENT_LINKS,key,[first])
+    docs=s.civic_attachment_docs(None,item,notes)
+    assert len(docs)==1 and "HTTP 404" in notes[0]["error"] and "sig=" not in str(notes)
+
+
+def test_documented_omission_revision_reverifies_once():
+    from scripts.primary_source_shadow import revise_documented_omissions,documented_omissions
+    quote="The county proposes to improve Aviation Boulevard from 43rd Avenue to US 1."
+    docs=[{"id":"record","text":quote}]
+    review={"verdict":"hold","reason":"Missing location","revision":{"kind":"documented_omission","missing":[{"source_id":"record","quote":quote,"detail":"Road segment"}]}}
+    revised={"headline":"Road work proposal","paragraphs":[{"text":" ".join(("fact"+str(i)+" "+str(j)) for j in range(30)), "evidence":[{"source_id":"record","quote":quote}]} for i in range(3)]}
+    class Fake:
+        def __init__(self): self.calls=[]
+        def ask(self,stage,*args):
+            self.calls.append(stage)
+            return revised if stage.startswith("revise-") else {"verdict":"pass"}
+    budget=Fake()
+    draft,checked,result=revise_documented_omissions(budget,1,{},{"headline":"old"},review,docs)
+    assert checked["verdict"]=="pass" and result["status"]=="passed"
+    assert budget.calls==["revise-1","reverify-1"]
+    review["revision"]["missing"][0]["quote"]="Unsupported missing claim in a document."
+    assert not documented_omissions(review,docs)
+    budget=Fake()
+    assert revise_documented_omissions(budget,1,{},draft,review,docs)[2]["status"]=="not_attempted" and not budget.calls
+    assert not documented_omissions({"verdict":"hold","reason":"Duplicate or stale","revision":None},docs)
+
+
+def test_fpua_separate_granicus_source():
+    from scripts.primary_source_shadow import fpua_packets,allowed,GRANICUS_SOURCES
+    base=GRANICUS_SOURCES["fpua"][1]
+    url="https://d3n9y02raazwpg.cloudfront.net/fpua/abc-def-123.pdf"
+    raw=f'<table><tr><td>Fort Pierce Utilities Authority Board</td><td>Tuesday, December 1, 2026 - 4:00 PM</td><td><a href="{url}">Agenda Packet</a></td></tr><tr><td>Fort Pierce Utilities Authority Board - Canceled</td><td>Tuesday, December 8, 2026</td><td><a href="{url}">Agenda Packet</a></td></tr><tr><td>Fort Pierce Utilities Authority Board</td><td>Tuesday, December 15, 2026</td><td><a href="https://d3n9y02raazwpg.cloudfront.net/other/xyz.pdf">Agenda Packet</a></td></tr></table>'
+    rows=fpua_packets(raw,base,date(2026,11,30))
+    assert len(rows)==1 and rows[0]["url"]==url and rows[0]["jurisdiction"]=="Fort Pierce"
+    assert not allowed("https://d3n9y02raazwpg.cloudfront.net/other/abc.pdf","fpua")
+    assert not allowed("https://d3n9y02raazwpg.cloudfront.net.example.org/fpua/abc.pdf","fpua")
+
+
+def test_accessible_destiny_agenda_item_information_link():
+    from scripts.primary_source_shadow import destiny_items
+    meeting={"url":"https://public.destinyhosted.com/36787/agenda/agenda.cfm?seq=4520","date":"2026-12-03","label":"Affordable Housing Advisory Committee","document_type":"agenda"}
+    raw="""<main><section><h2>New business</h2>
+    <div class="item"><span>a.</span><div>Adoption of 2026 AHAC Incentives Strategies Report</div><div><a href="/36787/agenda/agenda-item.cfm?seq=30763&amp;rev=0">View Agenda Item Information for item: Item a.</a></div></div>
+    <div class="item">2027 AHAC Committee Meeting Dates</div></section></main>"""
+    rows=destiny_items(raw,meeting)
+    assert len(rows)==1 and rows[0]["title"]=="Adoption of 2026 AHAC Incentives Strategies Report"
+    assert rows[0]["memo_url"].endswith("seq=30763&rev=0")
+
+
+def test_section_only_enforcement_not_a_retrieval_failure(monkeypatch):
+    import json
+    from scripts import primary_source_shadow as s
+    packet={"client":"slc_clerk","url":"https://stluciecofl.api.civicclerk.com/v1/Meetings/GetMeetingFileStream(fileId=12,plainText=false)","agenda_id":"22","document_type":"agenda","meeting":{"date":"2026-12-02","label":"Code Enforcement Board"}}
+    data={"id":22,"items":[{"id":1,"isSection":True,"agendaObjectItemName":"VIOLATION HEARINGS"},{"id":2,"isSection":True,"agendaObjectItemName":"FINE HEARINGS"}]}
+    raw=json.dumps(data).encode()
+    assert s.civic_section_only(raw,packet)
+    monkeypatch.setattr(s,"get",lambda *args,**kwargs:raw)
+    monkeypatch.setattr(s,"civic_plain_text",lambda *args,**kwargs:([],None))
+    monkeypatch.setattr(s,"packet_text_pages",lambda *args,**kwargs:(["CODE ENFORCEMENT BOARD MEETING AGENDA\nVIOLATION HEARINGS\n"+("Hearing scheduled. "*20)],{"truncated":False}))
+    errors=[];metrics=[]
+    assert not s.read_packet(None,packet,errors,civic_metrics=metrics)
+    assert not errors and metrics[-1]["status"]=="no_qualifying_items"
+    data["items"].append({"id":3,"isSection":False,"agendaObjectItemName":"Resolution approving new road improvements"})
+    assert not s.civic_section_only(json.dumps(data).encode(),packet)
+
+
+def test_ocr_transcription_is_not_publication_evidence():
+    from scripts.primary_source_shadow import evidence_ok,documented_omissions
+    quote="The proposed engineering contract would be extended through February."
+    docs=[{"id":"scan","text":quote,"ocr_transcription":True}]
+    draft={"headline":"Engineering contract proposed","paragraphs":[{"text":quote,"evidence":[{"source_id":"scan","quote":quote}]}]}
+    assert not evidence_ok(draft,docs)
+    review={"verdict":"hold","revision":{"kind":"documented_omission","missing":[{"source_id":"scan","quote":quote,"detail":"deadline"}]}}
+    assert not documented_omissions(review,docs)
+
+
+def test_destiny_adjacent_memo_icon_and_title():
+    from scripts.primary_source_shadow import destiny_items
+    meeting={"url":"https://public.destinyhosted.com/36787/agenda/agenda.cfm?seq=4520","date":"2026-12-03","label":"Affordable Housing Advisory Committee","document_type":"agenda"}
+    raw="""<main><div><span>a.</span><span>Adoption of 2026 AHAC Incentives Strategies Report</span></div>
+    <div><a href="/36787/agenda/agenda-item.cfm?seq=30763&amp;rev=0">View Agenda Item Information for item: Item a.</a></div>
+    <div>b.</div><div>Approval of minutes</div><div><a href="/36787/agenda/agenda-item.cfm?seq=30762&amp;rev=0">View Agenda Item Information for item: Item b.</a></div></main>"""
+    rows=destiny_items(raw,meeting)
+    assert len(rows)==1 and rows[0]["title"]=="Adoption of 2026 AHAC Incentives Strategies Report"
+    assert rows[0]["memo_url"].endswith("seq=30763&rev=0")

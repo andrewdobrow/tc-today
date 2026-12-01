@@ -1,0 +1,98 @@
+name: Primary-source retrieval diagnostics
+on:
+  workflow_dispatch:
+  push:
+    branches: ["shadow-source-repair-*"]
+    paths:
+      - "scripts/primary_source_shadow.py"
+      - ".github/workflows/primary-source-retrieval-check.yml"
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install requests beautifulsoup4 pypdf pymupdf pytest
+      - name: Ensure last-resort PDF OCR is available
+        shell: bash
+        run: |
+          if ! command -v tesseract >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y tesseract-ocr
+          fi
+      - name: Run isolated shadow regression tests
+        run: python -m pytest tests/test_primary_source_shadow.py -q
+      - name: Probe official records without model calls
+        run: |
+          python - <<'PY'
+          import requests, json, time
+          from datetime import datetime
+          from zoneinfo import ZoneInfo
+          from urllib.parse import urlencode, urljoin, urlsplit
+          from bs4 import BeautifulSoup
+          from scripts import primary_source_shadow as s
+          today=datetime.now(ZoneInfo("America/New_York")).date()
+          session=requests.Session()
+          session.headers["User-Agent"]="Treasure Coast Today public records research pilot"
+          base=s.DESTINY_SOURCES["fort_pierce"][1]
+          meetings={}
+          for y,m in s.destiny_months(today):
+              url=base+"default.cfm?"+urlencode({"month":m,"mt":"ALL","year":y})
+              try:
+                  for item in s.destiny_meetings(s.get(session,url,"fort_pierce",4_000_000),url,today):
+                      meetings[item["url"]]=item
+              except Exception as exc:
+                  print("Fort Pierce index:",type(exc).__name__)
+          for item in list(meetings.values())[:3]:
+              notes=[]; metrics=[]
+              try:
+                  raw=s.get(session,item["url"],"fort_pierce",4_000_000)
+                  soup=BeautifulSoup(raw,"html.parser")
+                  print("FORT PIERCE PAGE",json.dumps({"meeting":item["label"],"bytes":len(raw),"memo_links":sum(s.destiny_item_link(urljoin(item["url"],a["href"]),item) for a in soup.select("a[href]"))}))
+                  rows=s.read_destiny_meeting(session,item,notes,metrics,time.monotonic()+50)
+                  if not rows and "Affordable Housing" in item["label"]:
+                      for a in soup.select("a[href]"):
+                          if s.destiny_item_link(urljoin(item["url"],a["href"]),item):
+                              print("MEMO LAYOUT",json.dumps({"anchor":str(a)[:500],"parents":[{"tag":p.name,"class":p.get("class"),"text":s.clean(p.get_text(" ",strip=True))[:300]} for p in list(a.parents)[:5]],"nearby":[s.clean(str(x))[:200] for x in list(a.previous_elements)[:15]]}))
+                  print("FORT PIERCE",json.dumps({"meeting":item["label"],"date":item["date"],"metrics":metrics,"notes":notes,"items":len(rows),"supported":sum(bool(x.get("memo_url") or x.get("attachments") or x.get("packet_support")) for x in rows),"titles":[x["title"] for x in rows][:8]}))
+                  for row in rows:
+                      if row.get("memo_url"):
+                          errors=[]
+                          docs=s.record(session,row,errors,time.monotonic()+35)
+                          print("FORT PIERCE MEMO",json.dumps({"title":row["title"],"docs":len(docs),"errors":errors}))
+              except Exception as exc:
+                  print("Fort Pierce:",type(exc).__name__,str(exc)[:140])
+          base=s.GRANICUS_SOURCES["fpua"][1]
+          for packet in s.fpua_packets(s.get(session,base,"fpua",4_000_000),base,today):
+              notes=[]; scans=[]
+              rows=s.read_packet(session,packet,notes,scans,time.monotonic()+90)
+              print("FPUA GRANICUS",json.dumps({"date":packet["meeting"]["date"],"items":len(rows),"supported":sum(bool(x.get("packet_support")) for x in rows),"scans":scans,"notes":notes,"titles":[x["title"] for x in rows][:8]}))
+          base=s.CIVICCLERK_SOURCES["slc_clerk"][1]
+          url=s.civicclerk_url(base,today)
+          for packet in s.civicclerk_packets(s.get(session,url,"slc_clerk",4_000_000),"slc_clerk",today):
+              notes=[]; metrics=[]; scans=[]
+              if packet.get("agenda_id") and "Code Enforcement" in packet["meeting"]["label"]:
+                  raw=s.get(session,base+"/v1/Meetings/"+packet["agenda_id"],"slc_clerk",4_000_000)
+                  d=json.loads(raw)
+                  def summarize(nodes):
+                      for node in nodes:
+                          if isinstance(node,dict):
+                              yield (bool(node.get("isSection")),s.clean(BeautifulSoup(str(node.get("agendaObjectItemName") or ""),"html.parser").get_text(" ",strip=True)))
+                              yield from summarize(node.get("childItems") or [])
+                  nodes=list(summarize(d.get("items") or []))
+                  print("CODE ENFORCEMENT STRUCTURE",json.dumps({"nodes":len(nodes),"sections":[n[1][:100] for n in nodes if n[0]][:20],"nonsection_count":sum(bool(n[1]) for n in nodes if not n[0]),"qualifying_count":sum(s.substantial_candidate(n[1]) for n in nodes if not n[0])}))
+              rows=s.read_packet(session,packet,notes,scans,time.monotonic()+75,metrics)
+              print("ST LUCIE",json.dumps({"meeting":packet["meeting"]["label"],"date":packet["meeting"]["date"],"items":len(rows),"metrics":metrics,"scans":scans,"notes":notes}))
+              for row in rows:
+                  if any(a["id"]=="86829" for a in row.get("attachment_refs",[])):
+                      errors=[]
+                      docs=s.record(session,{**row,"attachment_refs":[a for a in row["attachment_refs"] if a["id"]=="86829"]},errors,time.monotonic()+55)
+                      print("CONTRACT ATTACHMENT",json.dumps({"docs":len(docs),"errors":errors,"scans":[d.get("attachment_scan") for d in docs if d.get("attachment_scan")]}))
+          PY
