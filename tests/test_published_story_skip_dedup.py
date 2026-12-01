@@ -2221,9 +2221,10 @@ def test_explicit_recomposition_quality_hold_is_source_bound_and_never_absorbs(m
     result = g._validate_promoted_material_updates_committed(tmp_path)
     assert result["passed"] and result["waived_canonical_count"] == 1
     assert result["applied_canonical_count"] == 0
-    g.CURRENT_RUN_SELECTED_MATERIAL_UPDATE_TARGETS[canonical["slug"]]["source_urls"].append(
-        "https://example.com/independent-update"
-    )
+    independent_url = source["source_url"].rstrip("/") + "-independent-update"
+    assert g._normalized_external_source_url(independent_url)
+    assert g._normalized_external_source_url(independent_url) != g._normalized_external_source_url(source["source_url"])
+    g.CURRENT_RUN_SELECTED_MATERIAL_UPDATE_TARGETS[canonical["slug"]]["source_urls"].append(independent_url)
     import pytest
     with pytest.raises(RuntimeError, match="MATERIAL UPDATE PUBLICATION INVARIANT FAILED"):
         g._validate_promoted_material_updates_committed(tmp_path)
