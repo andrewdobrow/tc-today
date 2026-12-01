@@ -20,6 +20,13 @@ jobs:
         with:
           python-version: "3.11"
       - run: python -m pip install requests beautifulsoup4 pypdf pymupdf pytest
+      - name: Ensure last-resort PDF OCR is available
+        shell: bash
+        run: |
+          if ! command -v tesseract >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y tesseract-ocr
+          fi
       - name: Run isolated shadow regression tests
         run: python -m pytest tests/test_primary_source_shadow.py -q
       - name: Probe official records without model calls
@@ -48,9 +55,14 @@ jobs:
               try:
                   raw=s.get(session,item["url"],"fort_pierce",4_000_000)
                   soup=BeautifulSoup(raw,"html.parser")
-                  print("FORT PIERCE PAGE",json.dumps({"meeting":item["label"],"bytes":len(raw),"text":s.clean(soup.get_text(" ",strip=True))[:1600],"links":[{"label":s.clean(a.get_text(" ",strip=True))[:80],"url":urljoin(item["url"],a["href"])} for a in soup.select("a[href]") if s.destiny_link(urljoin(item["url"],a["href"]))][:12],"frames":[urljoin(item["url"],a.get("src","")) for a in soup.select("iframe[src],frame[src]") if s.destiny_link(urljoin(item["url"],a.get("src","")))][:5]}))
+                  print("FORT PIERCE PAGE",json.dumps({"meeting":item["label"],"bytes":len(raw),"memo_links":sum(s.destiny_item_link(urljoin(item["url"],a["href"]),item) for a in soup.select("a[href]"))}))
                   rows=s.read_destiny_meeting(session,item,notes,metrics,time.monotonic()+50)
-                  print("FORT PIERCE",json.dumps({"meeting":item["label"],"date":item["date"],"metrics":metrics,"notes":notes,"items":len(rows),"supported":sum(bool(x.get("memo_url") or x.get("attachments") or x.get("packet_support")) for x in rows)}))
+                  print("FORT PIERCE",json.dumps({"meeting":item["label"],"date":item["date"],"metrics":metrics,"notes":notes,"items":len(rows),"supported":sum(bool(x.get("memo_url") or x.get("attachments") or x.get("packet_support")) for x in rows),"titles":[x["title"] for x in rows][:8]}))
+                  for row in rows:
+                      if row.get("memo_url"):
+                          errors=[]
+                          docs=s.record(session,row,errors,time.monotonic()+35)
+                          print("FORT PIERCE MEMO",json.dumps({"title":row["title"],"docs":len(docs),"errors":errors}))
               except Exception as exc:
                   print("Fort Pierce:",type(exc).__name__,str(exc)[:140])
           base=s.GRANICUS_SOURCES["fpua"][1]

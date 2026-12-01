@@ -776,7 +776,7 @@ def scan_attachment_ocr(doc,tmp,deadline):
     import shutil
     import subprocess
     if not shutil.which("tesseract") or time.monotonic()+3>=deadline:
-        return ""
+        return "",0
     paths=[]
     for i in range(min(len(doc),6)):
         if time.monotonic()+3>=deadline:
@@ -789,16 +789,16 @@ def scan_attachment_ocr(doc,tmp,deadline):
         page.get_pixmap(matrix=pymupdf.Matrix(scale,scale),alpha=False).save(str(path))
         paths.append(str(path))
     if not paths:
-        return ""
+        return "",0
     listing=Path(tmp)/"ocr-files.txt"
     listing.write_text("\n".join(paths)+"\n",encoding="utf-8")
     try:
         result=subprocess.run(["tesseract",str(listing),"stdout","-l","eng","--psm","3"],
                               capture_output=True,text=True,timeout=max(1,min(20,deadline-time.monotonic())),
                               check=False)
-        return result.stdout[:24000] if result.returncode==0 else ""
+        return (result.stdout[:24000],len(paths)) if result.returncode==0 else ("",0)
     except (OSError,subprocess.TimeoutExpired):
-        return ""
+        return "",0
 
 
 def packet_text_pages(session,url,client,large=False,deadline=None,packet=None,allow_civic_attachment=False,max_pages=None):
@@ -869,7 +869,7 @@ def packet_text_pages(session,url,client,large=False,deadline=None,packet=None,a
             if len(clean(" ".join(hybrid)))<150:
                 # Only image-only attachments reach OCR; do not OCR regular packets.
                 with pymupdf.open(str(path)) as doc:
-                    ocr=scan_attachment_ocr(doc,tmp,scan_end)
+                    ocr,ocr_count=scan_attachment_ocr(doc,tmp,scan_end)
                 if len(clean(ocr))>=150:
                     hybrid=[ocr]
                     mode="ocr_first_six_pages"
@@ -881,7 +881,7 @@ def packet_text_pages(session,url,client,large=False,deadline=None,packet=None,a
             if len(fast_items)>len(old_items):
                 hybrid=pages
                 mode="pymupdf"
-        scanned=min(total,6) if mode=="ocr_first_six_pages" else len(hybrid)
+        scanned=ocr_count if mode=="ocr_first_six_pages" else len(hybrid)
         return hybrid,{"bytes":count,"pages_total":total,"pages_scanned":scanned,"truncated":scanned<total,"extraction":mode,"classic_pages":len(classic)}
 
 

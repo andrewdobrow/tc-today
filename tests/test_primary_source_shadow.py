@@ -641,3 +641,41 @@ def test_fpua_separate_granicus_source():
     assert len(rows)==1 and rows[0]["url"]==url and rows[0]["jurisdiction"]=="Fort Pierce"
     assert not allowed("https://d3n9y02raazwpg.cloudfront.net/other/abc.pdf","fpua")
     assert not allowed("https://d3n9y02raazwpg.cloudfront.net.example.org/fpua/abc.pdf","fpua")
+
+
+def test_accessible_destiny_agenda_item_information_link():
+    from scripts.primary_source_shadow import destiny_items
+    meeting={"url":"https://public.destinyhosted.com/36787/agenda/agenda.cfm?seq=4520","date":"2026-12-03","label":"Affordable Housing Advisory Committee","document_type":"agenda"}
+    raw="""<main><section><h2>New business</h2>
+    <div class="item"><span>a.</span><div>Adoption of 2026 AHAC Incentives Strategies Report</div><div><a href="/36787/agenda/agenda-item.cfm?seq=30763&amp;rev=0">View Agenda Item Information for item: Item a.</a></div></div>
+    <div class="item">2027 AHAC Committee Meeting Dates</div></section></main>"""
+    rows=destiny_items(raw,meeting)
+    assert len(rows)==1 and rows[0]["title"]=="Adoption of 2026 AHAC Incentives Strategies Report"
+    assert rows[0]["memo_url"].endswith("seq=30763&rev=0")
+
+
+def test_section_only_enforcement_not_a_retrieval_failure(monkeypatch):
+    import json
+    from scripts import primary_source_shadow as s
+    packet={"client":"slc_clerk","url":"https://stluciecofl.api.civicclerk.com/v1/Meetings/GetMeetingFileStream(fileId=12,plainText=false)","agenda_id":"22","document_type":"agenda","meeting":{"date":"2026-12-02","label":"Code Enforcement Board"}}
+    data={"id":22,"items":[{"id":1,"isSection":True,"agendaObjectItemName":"VIOLATION HEARINGS"},{"id":2,"isSection":True,"agendaObjectItemName":"FINE HEARINGS"}]}
+    raw=json.dumps(data).encode()
+    assert s.civic_section_only(raw,packet)
+    monkeypatch.setattr(s,"get",lambda *args,**kwargs:raw)
+    monkeypatch.setattr(s,"civic_plain_text",lambda *args,**kwargs:([],None))
+    monkeypatch.setattr(s,"packet_text_pages",lambda *args,**kwargs:(["CODE ENFORCEMENT BOARD MEETING AGENDA\nVIOLATION HEARINGS\n"+("Hearing scheduled. "*20)],{"truncated":False}))
+    errors=[];metrics=[]
+    assert not s.read_packet(None,packet,errors,civic_metrics=metrics)
+    assert not errors and metrics[-1]["status"]=="no_qualifying_items"
+    data["items"].append({"id":3,"isSection":False,"agendaObjectItemName":"Resolution approving new road improvements"})
+    assert not s.civic_section_only(json.dumps(data).encode(),packet)
+
+
+def test_ocr_transcription_is_not_publication_evidence():
+    from scripts.primary_source_shadow import evidence_ok,documented_omissions
+    quote="The proposed engineering contract would be extended through February."
+    docs=[{"id":"scan","text":quote,"ocr_transcription":True}]
+    draft={"headline":"Engineering contract proposed","paragraphs":[{"text":quote,"evidence":[{"source_id":"scan","quote":quote}]}]}
+    assert not evidence_ok(draft,docs)
+    review={"verdict":"hold","revision":{"kind":"documented_omission","missing":[{"source_id":"scan","quote":quote,"detail":"deadline"}]}}
+    assert not documented_omissions(review,docs)
