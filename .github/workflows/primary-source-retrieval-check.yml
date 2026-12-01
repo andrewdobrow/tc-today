@@ -1,0 +1,61 @@
+name: Primary-source retrieval diagnostics
+on:
+  workflow_dispatch:
+  push:
+    branches: ["shadow-source-repair-*"]
+    paths:
+      - "scripts/primary_source_shadow.py"
+      - ".github/workflows/primary-source-retrieval-check.yml"
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install requests beautifulsoup4 pypdf pymupdf
+      - name: Probe official records without model calls
+        run: |
+          python - <<'PY'
+          import requests, json, time
+          from datetime import datetime
+          from zoneinfo import ZoneInfo
+          from urllib.parse import urlencode
+          from scripts import primary_source_shadow as s
+          today=datetime.now(ZoneInfo("America/New_York")).date()
+          session=requests.Session()
+          session.headers["User-Agent"]="Treasure Coast Today public records research pilot"
+          base=s.DESTINY_SOURCES["fort_pierce"][1]
+          meetings={}
+          for y,m in s.destiny_months(today):
+              url=base+"default.cfm?"+urlencode({"month":m,"mt":"ALL","year":y})
+              try:
+                  for item in s.destiny_meetings(s.get(session,url,"fort_pierce",4_000_000),url,today):
+                      meetings[item["url"]]=item
+              except Exception as exc:
+                  print("Fort Pierce index:",type(exc).__name__)
+          for item in list(meetings.values())[:3]:
+              notes=[]; metrics=[]
+              try:
+                  rows=s.read_destiny_meeting(session,item,notes,metrics,time.monotonic()+50)
+                  print("FORT PIERCE",json.dumps({"meeting":item["label"],"date":item["date"],"metrics":metrics,"notes":notes,"items":len(rows),"supported":sum(bool(x.get("memo_url") or x.get("attachments") or x.get("packet_support")) for x in rows)}))
+              except Exception as exc:
+                  print("Fort Pierce:",type(exc).__name__,str(exc)[:140])
+          base=s.CIVICCLERK_SOURCES["slc_clerk"][1]
+          url=s.civicclerk_url(base,today)
+          for packet in s.civicclerk_packets(s.get(session,url,"slc_clerk",4_000_000),"slc_clerk",today):
+              notes=[]; metrics=[]; scans=[]
+              rows=s.read_packet(session,packet,notes,scans,time.monotonic()+55,metrics)
+              print("ST LUCIE",json.dumps({"meeting":packet["meeting"]["label"],"date":packet["meeting"]["date"],"items":len(rows),"metrics":metrics,"scans":scans,"notes":notes}))
+              for row in rows:
+                  if any(a["id"]=="86829" for a in row.get("attachment_refs",[])):
+                      errors=[]
+                      docs=s.record(session,{**row,"attachment_refs":[a for a in row["attachment_refs"] if a["id"]=="86829"]},errors,time.monotonic()+30)
+                      print("CONTRACT ATTACHMENT",json.dumps({"docs":len(docs),"errors":errors}))
+          PY
