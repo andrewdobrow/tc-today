@@ -21,6 +21,7 @@ CIVICCLERK_SOURCES = {
     "irc_clerk": ("Indian River County", "https://indianrivercofl.api.civicclerk.com"),
 }
 DESTINY_SOURCES = {"fort_pierce": ("Fort Pierce", "https://public.destinyhosted.com/36787/agenda/")}
+GRANICUS_SOURCES = {"fpua": ("Fort Pierce", "https://fpua.granicus.com/ViewPublisher.php?view_id=1")}
 NOTICE_SOURCES = {
     "psl_news": ("Port St. Lucie", "https://www.cityofpsl.com/Residents/Connect/News"),
     "fort_pierce_news": ("Fort Pierce", "https://cityoffortpierce.com/RSSFeed.aspx?CID=All-newsflash.xml&ModID=1"),
@@ -29,7 +30,7 @@ NOTICE_SOURCES = {
     # official commission records rather than repeatedly retrying a blocked endpoint.
 }
 ALL_SOURCES = {**SOURCES, **{key: value[0] for group in
-               (AGENDA_SOURCES, CIVICCLERK_SOURCES, DESTINY_SOURCES, NOTICE_SOURCES) for key, value in group.items()}}
+               (AGENDA_SOURCES, CIVICCLERK_SOURCES, DESTINY_SOURCES, GRANICUS_SOURCES, NOTICE_SOURCES) for key, value in group.items()}}
 MAX_PACKET_BYTES = 32_000_000
 MAX_PACKET_PAGES = 90
 LARGE_PACKET_BYTES = 256_000_000
@@ -63,7 +64,9 @@ def clean(value):
 
 def allowed(url, client):
     u = urlsplit(url)
-    configured = {**AGENDA_SOURCES, **CIVICCLERK_SOURCES, **DESTINY_SOURCES, **NOTICE_SOURCES}
+    configured = {**AGENDA_SOURCES, **CIVICCLERK_SOURCES, **DESTINY_SOURCES, **GRANICUS_SOURCES, **NOTICE_SOURCES}
+    if client=="fpua" and u.scheme=="https" and u.hostname=="d3n9y02raazwpg.cloudfront.net" and not u.username and not u.password and u.port in (None,443):
+        return bool(re.fullmatch(r"/fpua/[a-zA-Z0-9-]+\.pdf",u.path))
     host = urlsplit(configured[client][1]).hostname if client in configured else client + ".legistar.com"
     return u.scheme == "https" and u.hostname == host and not u.username and not u.password and u.port in (None, 443)
 
@@ -221,6 +224,46 @@ def destiny_months(today):
     return sorted({(first.year,first.month),(today.year,today.month),(last.year,last.month)})
 
 
+def fpua_packets(raw,base,today):
+    """Use the utility's own published Granicus meeting and packet links."""
+    from bs4 import BeautifulSoup
+    soup=BeautifulSoup(raw,"html.parser")
+    out={}
+    for tr in soup.select("tr"):
+        if tr.find("tr"):
+            continue
+        row=clean(tr.get_text(" ",strip=True))
+        if not re.search(r"Fort Pierce Utilities Authority Board",row,re.I) or re.search(r"cancel(?:l)?ed",row,re.I):
+            continue
+        stamp=re.search(r"\b([A-Za-z]+ \d{1,2},\s*20\d{2})\b",row)
+        if not stamp:
+            continue
+        try:
+            day=datetime.strptime(clean(stamp.group(1)),"%B %d, %Y").date()
+        except ValueError:
+            continue
+        if not today-timedelta(days=RECENT_DECISION_DAYS)<=day<=today+timedelta(days=UPCOMING_DAYS):
+            continue
+        choices={}
+        for a in tr.select("a[href]"):
+            url=urljoin(base,a["href"])
+            label=clean(a.get_text(" ",strip=True)).lower()
+            if label=="agenda packet" and allowed(url,"fpua") and urlsplit(url).hostname=="d3n9y02raazwpg.cloudfront.net":
+                choices["agenda packet"]=url
+            # Only directly published PDF minutes, not a guessed or HTML URL.
+            if label=="minutes" and allowed(url,"fpua") and urlsplit(url).path.lower().endswith(".pdf"):
+                choices["minutes"]=url
+        order=("minutes","agenda packet") if day<today else ("agenda packet",)
+        kind=next((x for x in order if x in choices),None)
+        if not kind:
+            continue
+        url=choices[kind]
+        out[url]={"client":"fpua","jurisdiction":"Fort Pierce","url":url,"file":url,
+                  "kind":"agenda_packet","document_type":kind,"title":"Fort Pierce Utilities Authority Board",
+                  "agenda_row":row[:1000],"meeting":{"url":base,"date":day.isoformat(),"label":"Fort Pierce Utilities Authority Board"}}
+    return sorted(out.values(),key=lambda p:abs((date.fromisoformat(p["meeting"]["date"])-today).days))[:MAX_PACKET_DOWNLOADS]
+
+
 def destiny_link(url, meeting=None):
     """Only Fort Pierce tenant documents and agenda records."""
     if not allowed(url,"fort_pierce"):
@@ -368,6 +411,10 @@ def read_destiny_meeting(session,meeting,notes,metrics=None,deadline=None):
                     metrics.append({"url":url,"status":"cancelled","items":0})
                 return []
             items=destiny_items(raw,meeting)
+            if not items and re.search(r"\b(?:agenda (?:is )?not (?:yet )?(?:available|published|posted)|no agenda (?:available|published|posted))\b",page_text,re.I):
+                if metrics is not None:
+                    metrics.append({"url":url,"status":"not_published","items":0})
+                return []
             if items and any(x.get("attachments") or x.get("memo_url") for x in items):
                 if metrics is not None:
                     metrics.append({"url":url,"status":"html","items":len(items)})
@@ -690,15 +737,17 @@ def packet_support(item, pages):
 
 
 
-def packet_text_pages(session,url,client,large=False,deadline=None,packet=None):
+def packet_text_pages(session,url,client,large=False,deadline=None,packet=None,allow_civic_attachment=False,max_pages=None):
     """Stream official PDFs to an ephemeral file; never archive the raw packet.
     Use proven pypdf agenda layout first; PyMuPDF handles later pages quickly."""
     from tempfile import TemporaryDirectory
     import pymupdf
-    if not allowed(url,client):
+    if not (civic_attachment_allowed(url,client) if allow_civic_attachment else allowed(url,client)):
         raise ValueError("Unapproved source URL")
     byte_cap=LARGE_PACKET_BYTES if large else MAX_PACKET_BYTES
     page_cap=LARGE_PACKET_PAGES if large else MAX_PACKET_PAGES
+    if max_pages is not None:
+        page_cap=min(page_cap,max_pages)
     end=min(deadline or float("inf"),time.monotonic()+PACKET_DOWNLOAD_SECONDS)
     with TemporaryDirectory(prefix="tct-shadow-packet-") as tmp:
         path=Path(tmp)/"packet.pdf"
@@ -728,7 +777,7 @@ def packet_text_pages(session,url,client,large=False,deadline=None,packet=None):
         try:
             with path.open("rb") as handle:
                 reader=PdfReader(handle)
-                count_classic=min(len(reader.pages),MAX_PACKET_PAGES if count<=MAX_PACKET_BYTES else MAX_AGENDA_PAGES)
+                count_classic=min(len(reader.pages),page_cap,MAX_PACKET_PAGES if count<=MAX_PACKET_BYTES else MAX_AGENDA_PAGES)
                 for i in range(count_classic):
                     if time.monotonic()>=classic_end:
                         break
@@ -750,6 +799,9 @@ def packet_text_pages(session,url,client,large=False,deadline=None,packet=None):
             if i<len(hybrid) and value.strip():
                 hybrid[i]=value
         mode="pypdf_front_hybrid"
+        if allow_civic_attachment:
+            # Keep the better text rendition for each page; never concatenate duplicate text.
+            hybrid=[p if len(clean(p))>=len(clean(q)) else q for p,q in zip(hybrid,pages)]
         if packet is not None:
             # Compare the two layouts using the actual agenda parser; prefer the
             # proven classic layout when it finds at least as many distinct items.
@@ -882,31 +934,6 @@ class AttachmentProblem(ValueError):
     """Fixed, non-secret diagnostic text only."""
 
 
-def extract_civic_attachment(buf,deadline):
-    from io import BytesIO
-    from pypdf import PdfReader
-    pages=[]
-    try:
-        reader=PdfReader(BytesIO(buf))
-        for page in reader.pages[:30]:
-            if time.monotonic()>=deadline:
-                break
-            pages.append((page.extract_text() or "")[:20000])
-    except Exception:
-        pass
-    text=clean(" ".join(pages))
-    if len(text)>=150:
-        return text
-    import pymupdf
-    pages=[]
-    with pymupdf.open(stream=bytes(buf),filetype="pdf") as doc:
-        for i in range(min(len(doc),30)):
-            if time.monotonic()>=deadline:
-                break
-            pages.append(doc[i].get_text()[:20000])
-    return clean(" ".join(pages))
-
-
 def civic_attachment_docs(session,item,notes,deadline=None):
     """Only item-associated published attachments, bounded by time and size."""
     docs=[{"id":"record","url":item["url"],"text":item["agenda_row"],
@@ -925,31 +952,28 @@ def civic_attachment_docs(session,item,notes,deadline=None):
             if not civic_attachment_allowed(link,client):
                 continue
             try:
-                end=min(deadline or float("inf"),time.monotonic()+25)
-                buf=bytearray()
-                with session.get(link,timeout=(8,15),stream=True,allow_redirects=False) as response:
-                    if response.status_code!=200:
-                        raise AttachmentProblem("HTTP "+str(response.status_code))
-                    for chunk in response.iter_content(65536):
-                        if time.monotonic()>=end:
-                            raise AttachmentProblem("download deadline exceeded")
-                        buf.extend(chunk)
-                        if len(buf)>CIVIC_ATTACHMENT_CAP:
-                            raise AttachmentProblem("download cap exceeded")
-                if not buf.startswith(b"%PDF"):
-                    raise AttachmentProblem("non-PDF response")
-                excerpt=extract_civic_attachment(buf,end)
+                end=min(deadline or float("inf"),time.monotonic()+45)
+                pages,stats=packet_text_pages(session,link,client,large=True,deadline=end,
+                                               allow_civic_attachment=True,max_pages=30)
+                excerpt=clean(" ".join(pages))
                 excerpt=excerpt[:min(10000,MAX_DOCUMENT_CHARS-sum(len(d["text"]) for d in docs))]
                 if len(excerpt)<150:
                     raise AttachmentProblem("insufficient extractable text")
                 docs.append({"id":f"attachment{n+1}","url":item["url"],"title":ref["title"],
                              "attachment_id":ref["id"],"civic_item_id":item["civic_item_id"],
-                             "document_type":"published item attachment; not proof of vote","text":excerpt})
+                             "document_type":"published item attachment; not proof of vote","text":excerpt,
+                             "attachment_scan":{"bytes":stats.get("bytes"),"pages_scanned":stats.get("pages_scanned"),"pages_total":stats.get("pages_total")}})
                 break
             except AttachmentProblem as exc:
                 reasons.append(str(exc))
             except Exception as exc:
-                reasons.append(type(exc).__name__)
+                # Only expose exact fixed parser errors; transport exceptions may
+                # embed the ephemeral signed URL.
+                msg=str(exc)
+                if msg in {"Source exceeds download cap","Packet download deadline exceeded","Official agenda did not return a PDF","Unapproved source URL"} or re.fullmatch(r"Source HTTP \d{3}",msg):
+                    reasons.append(msg)
+                else:
+                    reasons.append(type(exc).__name__)
         else:
             notes.append({"url":item["url"],"attachment_id":ref["id"],"error":"CivicClerk item attachment unavailable: "+("; ".join(reasons) or "no approved link")})
     return docs
@@ -1568,12 +1592,29 @@ def main():
             row["meetings"]=len(meetings)
             for meeting in sorted(meetings.values(),key=lambda m:abs((date.fromisoformat(m["date"])-today).days))[:MAX_PACKET_DOWNLOADS]:
                 try:
+                    # FPUA publishes its actual packets in its separate official
+                    # Granicus portal, not the city's Destiny calendar.
+                    if re.search(r"\b(?:FPUA|Fort Pierce Utilities Authority)\b",meeting["label"],re.I):
+                        report["destiny_retrieval"].append({"url":meeting["url"],"status":"routed_to_fpua_granicus","items":0})
+                        continue
                     items=read_destiny_meeting(session,meeting,report["source_errors"],report["destiny_retrieval"],deadline=time.monotonic()+80)
                     candidates.extend(items)
                     row["items"]+=len(items)
                 except Exception as exc:
                     report["source_errors"].append({"url":meeting["url"],"error":str(exc)[:180]})
         report["packet_scans"]=[]
+        for client,(label,base) in GRANICUS_SOURCES.items():
+            row={"jurisdiction":label,"url":base,"meetings":0,"items":0}
+            report["sources"].append(row)
+            try:
+                packets=fpua_packets(get(session,base,client,max_bytes=4_000_000),base,today)
+                row["meetings"]=len(packets)
+                for packet in packets:
+                    items=read_packet(session,packet,report["source_errors"],report["packet_scans"],deadline=time.monotonic()+110)
+                    row["items"]+=len(items)
+                    candidates.extend(items)
+            except Exception as exc:
+                report["source_errors"].append({"url":base,"error":str(exc)[:180]})
         report["civicclerk_retrieval"]=[]
         packet_sources = {**AGENDA_SOURCES, **CIVICCLERK_SOURCES}
         for client, (label, url) in packet_sources.items():
