@@ -679,3 +679,14 @@ def test_ocr_transcription_is_not_publication_evidence():
     assert not evidence_ok(draft,docs)
     review={"verdict":"hold","revision":{"kind":"documented_omission","missing":[{"source_id":"scan","quote":quote,"detail":"deadline"}]}}
     assert not documented_omissions(review,docs)
+
+
+def test_destiny_adjacent_memo_icon_and_title():
+    from scripts.primary_source_shadow import destiny_items
+    meeting={"url":"https://public.destinyhosted.com/36787/agenda/agenda.cfm?seq=4520","date":"2026-12-03","label":"Affordable Housing Advisory Committee","document_type":"agenda"}
+    raw="""<main><div><span>a.</span><span>Adoption of 2026 AHAC Incentives Strategies Report</span></div>
+    <div><a href="/36787/agenda/agenda-item.cfm?seq=30763&amp;rev=0">View Agenda Item Information for item: Item a.</a></div>
+    <div>b.</div><div>Approval of minutes</div><div><a href="/36787/agenda/agenda-item.cfm?seq=30762&amp;rev=0">View Agenda Item Information for item: Item b.</a></div></main>"""
+    rows=destiny_items(raw,meeting)
+    assert len(rows)==1 and rows[0]["title"]=="Adoption of 2026 AHAC Incentives Strategies Report"
+    assert rows[0]["memo_url"].endswith("seq=30763&rev=0")

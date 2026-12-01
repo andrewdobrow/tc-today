@@ -57,6 +57,10 @@ jobs:
                   soup=BeautifulSoup(raw,"html.parser")
                   print("FORT PIERCE PAGE",json.dumps({"meeting":item["label"],"bytes":len(raw),"memo_links":sum(s.destiny_item_link(urljoin(item["url"],a["href"]),item) for a in soup.select("a[href]"))}))
                   rows=s.read_destiny_meeting(session,item,notes,metrics,time.monotonic()+50)
+                  if not rows and "Affordable Housing" in item["label"]:
+                      for a in soup.select("a[href]"):
+                          if s.destiny_item_link(urljoin(item["url"],a["href"]),item):
+                              print("MEMO LAYOUT",json.dumps({"anchor":str(a)[:500],"parents":[{"tag":p.name,"class":p.get("class"),"text":s.clean(p.get_text(" ",strip=True))[:300]} for p in list(a.parents)[:5]],"nearby":[s.clean(str(x))[:200] for x in list(a.previous_elements)[:15]]}))
                   print("FORT PIERCE",json.dumps({"meeting":item["label"],"date":item["date"],"metrics":metrics,"notes":notes,"items":len(rows),"supported":sum(bool(x.get("memo_url") or x.get("attachments") or x.get("packet_support")) for x in rows),"titles":[x["title"] for x in rows][:8]}))
                   for row in rows:
                       if row.get("memo_url"):

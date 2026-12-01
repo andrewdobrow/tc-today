@@ -345,15 +345,15 @@ def destiny_items(raw, meeting):
         return []
     rows={}
     action=r"\b(?:approval|approve|ordinance|resolution|hearing|consider(?:ation)?|award|request|proposed|amendment|discussion|motion|adopt(?:ion)?|authoriz(?:e|ation|ing)|review|site plan|rezoning|annexation)\b"
-    def add(title,container):
+    def add(title,container,forced_memo=None):
         title=clean(re.sub(r"^\s*(?:\d{1,2}(?:\.[A-Z])?|[A-Z])[.)]\s*","",title,flags=re.I))
         if not 22<=len(title)<=1500 or not substantial_candidate(title) or not re.search(action,title,re.I):
             return
         if re.search(r"comments from the public|proclamations",title,re.I):
             return
         attachments=[]
-        memo=None
-        for a in container.select("a[href]"):
+        memo=forced_memo
+        for a in ([] if forced_memo else container.select("a[href]")):
             url=urljoin(meeting["url"],a["href"])
             if not destiny_link(url,meeting):
                 continue
@@ -416,6 +416,34 @@ def destiny_items(raw, meeting):
                 break
             add(title,parent)
             break
+        if any(x.get("memo_url")==memo for x in rows.values()):
+            continue
+        # In the current accessible layout the visible title and icon can be
+        # separate adjacent siblings. Follow only immediately preceding visible
+        # text, never across another memo or a numbered agenda/section boundary.
+        from bs4 import NavigableString
+        pieces=[]
+        for previous in a.previous_elements:
+            if getattr(previous,"name",None)=="a":
+                prior=urljoin(meeting["url"],previous.get("href",""))
+                if destiny_item_link(prior,meeting):
+                    break
+            if not isinstance(previous,NavigableString) or previous.parent.name in {"script","style","svg","title"}:
+                continue
+            value=clean(previous)
+            if not value:
+                continue
+            if re.fullmatch(r"(?:\d{1,2}(?:\.[A-Z])?|[A-Z])[.)]",value,re.I):
+                break
+            if re.search(r"\b(?:view agenda item information|approval of minutes|call to order|roll call|adjournment|public comment)\b",value,re.I):
+                break
+            pieces.insert(0,value)
+            candidate=clean(" ".join(pieces))
+            if 22<=len(candidate)<=1500 and substantial_candidate(candidate) and re.search(action,candidate,re.I):
+                add(candidate,a.parent,forced_memo=memo)
+                break
+            if len(pieces)>=3 or len(candidate)>1500:
+                break
     # Prefer the most specific linked record over a title-only duplicate.
     distinct={}
     for item in rows.values():
