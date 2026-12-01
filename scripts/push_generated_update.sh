@@ -68,7 +68,8 @@ from scripts.build_audience_features import update_sitemap, validate_event_detai
 print("Reconciled event URLs into newsroom sitemap:", update_sitemap())
 print("Event lifecycle validated after concurrent refresh:", validate_event_detail_lifecycle())
 PY
-  git add -- sitemap.xml
+  git add -- sitemap.xml events.html
+  git add -A -- events/calendar/ events/sitemap.xml
 }
 
 resolve_generated_conflicts() {

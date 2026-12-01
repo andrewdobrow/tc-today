@@ -307,7 +307,7 @@ def test_newer_event_refresh_survives_newsroom_rebase_and_sitemap_has_new_articl
     def page(label):
         # The production lifecycle validator requires an Event JSON-LD schema
         # and a real detail page for every live calendar row.
-        return '<html><head><script type="application/ld+json">{"@type":"Event"}</script></head><body>' + label + '</body></html>\n'
+        return '<html><head><link rel="canonical" href="' + event_url + '"><script type="application/ld+json">{"@type":"Event"}</script></head><body>' + label + '</body></html>\n'
 
     def sitemap(*urls):
         nodes = "".join(f"<url><loc>{url}</loc></url>" for url in urls)
