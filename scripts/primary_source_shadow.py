@@ -7,7 +7,7 @@ import re
 import time
 from datetime import date, datetime, timedelta
 from pathlib import Path
-from urllib.parse import urljoin, urlsplit, urlencode
+from urllib.parse import urljoin, urlsplit, urlencode, parse_qs
 from zoneinfo import ZoneInfo
 
 SOURCES = {"martin": "Martin County", "psl": "Port St. Lucie", "ircgov": "Indian River County"}
@@ -221,6 +221,27 @@ def destiny_months(today):
     return sorted({(first.year,first.month),(today.year,today.month),(last.year,last.month)})
 
 
+def destiny_link(url, meeting=None):
+    """Only Fort Pierce tenant documents and agenda records."""
+    if not allowed(url,"fort_pierce"):
+        return False
+    u=urlsplit(url)
+    path=u.path.lower()
+    q=parse_qs(u.query)
+    if path.startswith("/fortpdocs/"):
+        return True
+    if path=="/agenda_publish.cfm":
+        if q.get("id")!=["36787"]:
+            return False
+    elif not path.startswith("/36787/agenda/"):
+        return False
+    if q.get("dsp")==["agm"] and meeting:
+        ag=parse_qs(urlsplit(meeting["url"]).query).get("seq")
+        if q.get("ag") and ag and q["ag"]!=ag:
+            return False
+    return True
+
+
 def destiny_meetings(raw, base, today):
     from bs4 import BeautifulSoup
     soup = BeautifulSoup(raw,"html.parser")
@@ -247,48 +268,140 @@ def destiny_meetings(raw, base, today):
                 break
             url = urljoin(base,element.get("href",""))
             name = clean(element.get_text(" ",strip=True)).lower()
-            if not allowed(url,"fort_pierce") or not urlsplit(url).path.startswith("/36787/agenda/"):
+            if not destiny_link(url):
                 continue
             if "agenda" in name and "agenda.cfm" in urlsplit(url).path.lower():
                 files.setdefault("agenda",url)
             if "minutes" in name and "minutes.cfm" in urlsplit(url).path.lower():
                 files.setdefault("minutes",url)
+            if urlsplit(url).path.lower().startswith("/fortpdocs/") and urlsplit(url).path.lower().endswith(".pdf") and ("packet" in name or "agendapacket" in urlsplit(url).path.lower()):
+                files.setdefault("packet",url)
         typ = "minutes" if day<today and "minutes" in files else "agenda"
-        if typ not in files:
+        if typ not in files and "packet" not in files:
             continue
-        url=files[typ]
-        results[url]={"url":url,"date":day.isoformat(),"label":label,"document_type":typ}
+        url=files.get(typ) or files["packet"]
+        results[url]={"url":url,"date":day.isoformat(),"label":label,"document_type":typ,"packet_url":files.get("packet")}
     return list(results.values())
 
 
+def destiny_item_link(url,meeting):
+    if not destiny_link(url,meeting):
+        return False
+    u=urlsplit(url)
+    q=parse_qs(u.query)
+    return (q.get("dsp")==["agm"] and bool(re.fullmatch(r"\d+",(q.get("seq") or [""])[0]))) or (
+        u.path.lower().startswith("/36787/agenda/") and bool(re.search(r"item|detail",u.path,re.I)))
+
+
 def destiny_items(raw, meeting):
-    """Find substantive agenda rows and retain only attachments in that same row.
-    Agenda prose alone is not evidence of approval."""
+    """Extract smallest agenda rows and item-specific linked staff memos."""
     from bs4 import BeautifulSoup
+    import hashlib
     soup=BeautifulSoup(raw,"html.parser")
+    if re.search(r"\b(?:this meeting has been cancel(?:l)?ed|meeting cancel(?:l)?ed)\b",clean(soup.get_text(" ",strip=True)),re.I):
+        return []
     rows={}
+    action=r"\b(?:approval|approve|ordinance|resolution|hearing|consider(?:ation)?|award|request|proposed|amendment|discussion|motion|adopt(?:ion)?|authoriz(?:e|ation|ing)|review|site plan|rezoning|annexation)\b"
+    def add(title,container):
+        title=clean(re.sub(r"^\s*(?:\d{1,2}(?:\.[A-Z])?|[A-Z])[.)]\s*","",title,flags=re.I))
+        if not 22<=len(title)<=1500 or not substantial_candidate(title) or not re.search(action,title,re.I):
+            return
+        if re.search(r"comments from the public|proclamations",title,re.I):
+            return
+        attachments=[]
+        memo=None
+        for a in container.select("a[href]"):
+            url=urljoin(meeting["url"],a["href"])
+            if not destiny_link(url,meeting):
+                continue
+            path=urlsplit(url).path.lower()
+            if destiny_item_link(url,meeting):
+                memo=memo or url
+            elif (path.startswith("/fortpdocs/") and not re.search(r"agendapacket|minutespacket",path)) or (
+                    path.startswith("/36787/agenda/") and "attachment" in path):
+                if url not in {x["url"] for x in attachments}:
+                    attachments.append({"url":url,"title":clean(a.get_text(" ",strip=True))})
+        key=title[:450]
+        ident=hashlib.sha256(key.casefold().encode()).hexdigest()[:20]
+        row={"client":"fort_pierce","jurisdiction":"Fort Pierce","file":memo or meeting["url"]+"#item-"+ident,
+             "title":key,"url":meeting["url"],"meeting":meeting,"agenda_row":title,"kind":"destiny_item",
+             "document_type":meeting["document_type"],"attachments":attachments[:4],"score":len(TOPIC.findall(title))}
+        if memo:
+            row["memo_url"]=memo
+        existing=rows.get(key)
+        if existing is None or (bool(memo),len(attachments))>(bool(existing.get("memo_url")),len(existing["attachments"])):
+            rows[key]=row
     for tr in soup.select("tr"):
-        cells=[clean(td.get_text(" ",strip=True)) for td in tr.find_all("td",recursive=False) if not td.find("tr")]
+        if tr.find("tr"):
+            continue
+        cells=tr.find_all(["td","th"],recursive=False)
         if not cells:
             continue
-        title=max(cells,key=len)
-        if len(title)<30 or len(title)>1500 or not substantial_candidate(title) or ROUTINE.search(title):
+        text=[clean(td.get_text(" ",strip=True)) for td in cells]
+        linked=[clean(a.get_text(" ",strip=True)) for a in tr.select("a[href]")
+                if destiny_item_link(urljoin(meeting["url"],a["href"]),meeting)]
+        valid=[v for v in linked if len(v)>=22 and re.search(action,v,re.I)]
+        marked=any(re.fullmatch(r"(?:\d{1,2}(?:\.[A-Z])?|[A-Z])[.)]?",v,re.I) for v in text)
+        if not valid and not marked and len(text)>1 and not any(re.search(action,v,re.I) and substantial_candidate(v) for v in text):
             continue
-        if not re.search(r"\b(?:approval|approve|ordinance|resolution|hearing|consider(?:ation)?|award|request|proposed|amendment|discussion|motion|adopt(?:ion)?|authoriz(?:e|ation|ing))\b",title,re.I):
+        add(max(valid or text,key=len),tr)
+    for li in soup.select("li"):
+        if li.find("li") or li.find("tr"):
             continue
-        if re.search(r"comments from the public|postponed to|proclamations",title,re.I):
-            continue
-        attachments=[]
-        for a in tr.select("a[href]"):
-            url=urljoin(meeting["url"],a["href"])
-            path=urlsplit(url).path.lower()
-            if allowed(url,"fort_pierce") and (path.startswith("/fortpdocs/") or (path.startswith("/36787/agenda/") and re.search(r"item|detail|attachment",path))):
-                attachments.append({"url":url,"title":clean(a.get_text(" ",strip=True))})
-        key=title[:450]
-        rows.setdefault(key,{"client":"fort_pierce","jurisdiction":"Fort Pierce","file":meeting["url"]+"#"+str(len(rows)+1),
-             "title":key,"url":meeting["url"],"meeting":meeting,"agenda_row":title[:1500],
-             "kind":"destiny_item","document_type":meeting["document_type"],"attachments":attachments[:4],"score":len(TOPIC.findall(title))})
+        if any(destiny_item_link(urljoin(meeting["url"],a["href"]),meeting) for a in li.select("a[href]")):
+            add(li.get_text(" ",strip=True),li)
     return list(rows.values())[:15]
+
+
+def read_destiny_meeting(session,meeting,notes,metrics=None,deadline=None):
+    from bs4 import BeautifulSoup
+    url=meeting["url"]
+    packet_url=meeting.get("packet_url")
+    items=[]
+    if not urlsplit(url).path.lower().endswith(".pdf"):
+        try:
+            raw=get(session,url,"fort_pierce",max_bytes=4_000_000)
+            soup=BeautifulSoup(raw,"html.parser")
+            page_text=clean(soup.get_text(" ",strip=True))
+            if re.search(r"\b(?:this meeting has been cancel(?:l)?ed|meeting cancel(?:l)?ed)\b",page_text,re.I):
+                if metrics is not None:
+                    metrics.append({"url":url,"status":"cancelled","items":0})
+                return []
+            items=destiny_items(raw,meeting)
+            if items and any(x.get("attachments") or x.get("memo_url") for x in items):
+                if metrics is not None:
+                    metrics.append({"url":url,"status":"html","items":len(items)})
+                return items
+            if not packet_url:
+                for a in soup.select("a[href]"):
+                    candidate=urljoin(url,a["href"])
+                    p=urlsplit(candidate).path.lower()
+                    if destiny_link(candidate) and p.startswith("/fortpdocs/") and p.endswith(".pdf") and ("agendapacket" in p or "agenda packet" in clean(a.get_text(" ",strip=True)).lower()):
+                        packet_url=candidate
+                        break
+        except Exception as exc:
+            notes.append({"url":url,"error":"Fort Pierce HTML: "+str(exc)[:140]})
+    else:
+        packet_url=url
+    if packet_url and destiny_link(packet_url):
+        packet={"client":"fort_pierce","jurisdiction":"Fort Pierce","url":packet_url,"file":packet_url,
+                "meeting":meeting,"title":meeting["label"],"kind":"agenda_packet","document_type":"agenda packet"}
+        try:
+            pages,stats=packet_text_pages(session,packet_url,"fort_pierce",large=True,deadline=deadline,packet=packet)
+            extracted=packet_items("",packet,pages=pages)
+            for item in extracted:
+                item["packet_support"]=packet_support(item,pages)
+            if extracted:
+                if metrics is not None:
+                    metrics.append({"url":url,"status":"pdf_packet","items":len(extracted),**stats})
+                return extracted
+        except Exception as exc:
+            notes.append({"url":packet_url,"error":"Fort Pierce packet: "+str(exc)[:140]})
+    if not items:
+        notes.append({"url":url,"error":"No actionable Fort Pierce items after HTML and available packet fallback"})
+    if metrics is not None:
+        metrics.append({"url":url,"status":"no_actionable_items" if not items else "html_titles_only","items":len(items)})
+    return items
 
 
 def psl_news_items(raw,base,today):
@@ -930,10 +1043,28 @@ def record(session, item, notes, deadline=None):
         return [{"id": "record", "url": item.get("text_source_url",url), "text": item["packet_excerpt"], "document_type": item.get("document_type", "agenda")}] + item.get("packet_support", [])
     if item.get("kind") == "destiny_item":
         docs=[{"id":"record","url":url,"text":item["agenda_row"],"document_type":item["document_type"]}]
-        for n,a in enumerate(item.get("attachments",[])[:4]):
+        attachments=list(item.get("attachments",[]))
+        memo=item.get("memo_url")
+        if memo and destiny_item_link(memo,item["meeting"]):
+            try:
+                soup=BeautifulSoup(get(session,memo,client,max_bytes=4_000_000),"html.parser")
+                text=clean(soup.get_text(" ",strip=True))
+                if len(text)>=250:
+                    docs.append({"id":"agenda_memo","url":memo,"text":text[:12000],
+                                 "document_type":"published staff agenda memo; not proof of vote"})
+                for a in soup.select("a[href]"):
+                    link=urljoin(memo,a["href"])
+                    if destiny_link(link,item["meeting"]) and urlsplit(link).path.lower().startswith("/fortpdocs/") and not re.search(r"agendapacket|minutespacket",urlsplit(link).path,re.I):
+                        if link not in {x["url"] for x in attachments}:
+                            attachments.append({"url":link,"title":clean(a.get_text(" ",strip=True))})
+            except Exception as exc:
+                notes.append({"url":memo,"error":"Fort Pierce agenda memo: "+str(exc)[:140]})
+        for n,a in enumerate(attachments[:4]):
             if deadline is not None and time.monotonic()>=deadline:
                 break
             try:
+                if not destiny_link(a["url"],item["meeting"]):
+                    continue
                 if urlsplit(a["url"]).path.lower().endswith(".pdf"):
                     pages,_=packet_text_pages(session,a["url"],client,large=True,deadline=deadline)
                     text=clean(" ".join(pages))[:10000]
@@ -1333,6 +1464,7 @@ def main():
                         report["source_errors"].append({"url": meeting["url"], "error": str(exc)[:180]})
             except Exception as exc:
                 report["source_errors"].append({"url": url, "error": str(exc)[:180]})
+        report["destiny_retrieval"]=[]
         for client,(label,base) in DESTINY_SOURCES.items():
             row={"jurisdiction":label,"url":base,"meetings":0,"items":0}
             report["sources"].append(row)
@@ -1347,11 +1479,9 @@ def main():
             row["meetings"]=len(meetings)
             for meeting in sorted(meetings.values(),key=lambda m:abs((date.fromisoformat(m["date"])-today).days))[:MAX_PACKET_DOWNLOADS]:
                 try:
-                    items=destiny_items(get(session,meeting["url"],client,max_bytes=4_000_000),meeting)
+                    items=read_destiny_meeting(session,meeting,report["source_errors"],report["destiny_retrieval"],deadline=time.monotonic()+80)
                     candidates.extend(items)
                     row["items"]+=len(items)
-                    if not items:
-                        report["source_errors"].append({"url":meeting["url"],"error":"No actionable Fort Pierce agenda rows; review layout or meeting content"})
                 except Exception as exc:
                     report["source_errors"].append({"url":meeting["url"],"error":str(exc)[:180]})
         report["packet_scans"]=[]
