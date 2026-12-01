@@ -358,7 +358,7 @@ Write one complete replacement article for the EXISTING CANONICAL PAGE. Use ONLY
 Editorial requirements:
 - Lead with the newest verified action and what readers need to know now. Preserve necessary prior context, but put yesterday\'s chronology in a later sentence or paragraph unless it is essential to understand the news.
 - The FIRST paragraph must identify the new development and supply enough original incident context for someone who missed the earlier article. Do NOT open by recapping yesterday and then tacking today\'s action onto the end of the sentence.
-- Write 3 to 6 full paragraphs and roughly 220 to 500 words.
+- Write a complete article of whatever length the distinct verified facts warrant. Lead with the new development, then explain necessary context and consequences in logical order. Never repeat facts or pad to a length target.
 - Use direct, neutral local-news language. No markdown, section headings, datelines, bullet lists, or commentary.
 - Do not use direct quotes unless the exact quote appears in the supplied text.
 - The headline MUST be refreshed to foreground the material development. Do not reuse or lightly paraphrase the old canonical headline when the story state has changed. It must remain accurate and locally specific.

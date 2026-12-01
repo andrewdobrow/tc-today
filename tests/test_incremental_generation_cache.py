@@ -173,21 +173,18 @@ def test_publishable_second_passes_skip_claude(monkeypatch):
 def test_full_article_depth_contract_is_identical_for_hero_and_card():
     generate = _load_generate_module()
 
-    thin_body = _publishable_body(175)
-    rich_body = "\n\n".join(
-        " ".join([word] * 70) + "."
-        for word in ("lead", "detail", "context", "followup")
-    )
+    thin_body = _publishable_body(90)
+    concise_body = _publishable_body(152)
     base = {
         "headline": "Fellsmere community profile",
         "source_quality": "full",
         "source_word_count": 507,
     }
 
-    assert generate._article_depth_requirements(base) == (260, 3)
+    assert generate._article_depth_requirements(base) == (120, 2)
     for hero in (False, True):
         assert generate._publishable_article(dict(base, body=thin_body), hero=hero) is False
-        assert generate._publishable_article(dict(base, body=rich_body), hero=hero) is True
+        assert generate._publishable_article(dict(base, body=concise_body), hero=hero) is True
 
 
 def test_fresh_source_constrained_breaking_brief_is_publishable_for_hero_and_card():
