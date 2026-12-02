@@ -21881,6 +21881,7 @@ def _known_event_key(text):
     if "port of fort pierce" in t and (
         ("master plan" in t and (
             bool(words & {"marina", "spaceport", "rocket", "yachts", "yacht"})
+            or "2026" in words
             or ("dec" in words and "1" in words)
         ))
         or ("plan for marina" in t and "space hub" in t)
