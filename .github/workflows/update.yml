@@ -215,9 +215,6 @@ jobs:
             --ignore=tests/test_canonical_identity.py \
             --ignore=tests/test_matcher_contract.py
 
-      - name: Restore editor-directed canonical before matching and generation
-        run: python scripts/repair_port_plan_editorial_consistency.py
-
       - name: Clean up duplicate archives
         run: |
           /usr/bin/time -f "Cleanup elapsed: %E" python cleanup_archive.py
