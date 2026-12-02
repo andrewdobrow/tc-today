@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-02T02:45:28Z",
+  "generated_at": "2026-12-02T11:50:10Z",
   "contract_version": "1.0-local-government-central-action",
   "category_contract_versions": {
     "local_gov": "1.0-local-government-central-action",
@@ -10,7 +10,7 @@
   },
   "rollout_policy": "shared_contract_interface; Local Government, Business & Development, Crime & Safety, and Things To Do enforced; remaining topic contracts observe-only until regression fixtures are production-validated",
   "summary": {
-    "assessed_count": 18,
+    "assessed_count": 21,
     "rejected_count": 5,
     "enforced_categories": [
       "business",
@@ -34,9 +34,23 @@
       "category_label": "Local Government",
       "mode": "enforce",
       "policy": "central_government_action_required",
-      "assessed_count": 2,
+      "assessed_count": 3,
       "rejected_count": 2,
       "rejections": [
+        {
+          "contract_version": "1.0-local-government-central-action",
+          "category_key": "local_gov",
+          "mode": "enforce",
+          "policy": "central_government_action_required",
+          "eligible": false,
+          "would_reject": true,
+          "reason": "missing_central_government_action",
+          "positive_signals": [],
+          "competing_signals": [],
+          "local_nexus_signals": [],
+          "headline": "Port of Fort Pierce master plan tabled, folks still voice opinions Dec 1, 2026 - WPEC",
+          "source_url": "https://cbs12.com/news/local/port-of-fort-pierce-master-plan-tabled-folks-still-voice-opinions-dec-1-2026-florida-news-local-news"
+        },
         {
           "contract_version": "1.0-local-government-central-action",
           "category_key": "local_gov",
@@ -52,22 +66,6 @@
           "local_nexus_signals": [],
           "headline": "'Never give up': Jupiter Mustangs head to Pop Warner Super Bowl after championship run",
           "source_url": "https://www.wptv.com/sports/local-sports/never-give-up-jupiter-mustangs-head-to-pop-warner-super-bowl-after-championship-run"
-        },
-        {
-          "contract_version": "1.0-local-government-central-action",
-          "category_key": "local_gov",
-          "mode": "enforce",
-          "policy": "central_government_action_required",
-          "eligible": false,
-          "would_reject": true,
-          "reason": "competing_story_form_without_government_action",
-          "positive_signals": [],
-          "competing_signals": [
-            "crime_incident:arrested"
-          ],
-          "local_nexus_signals": [],
-          "headline": "UPS employee arrested after $46,000 in Pokémon cards stolen in Stuart, sheriff says",
-          "source_url": "https://www.wptv.com/news/local-news/our-community-stuart-martin-county-okeechobee/ups-employee-arrested-after-46-000-in-pokemon-cards-stolen-in-stuart-sheriff-says"
         }
       ]
     },
@@ -76,17 +74,32 @@
       "category_label": "Crime & Safety",
       "mode": "enforce",
       "policy": "primary_crime_safety_focus_required",
-      "assessed_count": 1,
-      "rejected_count": 0,
-      "rejections": []
+      "assessed_count": 4,
+      "rejected_count": 1,
+      "rejections": [
+        {
+          "contract_version": "1.0-primary-crime-safety-focus",
+          "category_key": "crime",
+          "mode": "enforce",
+          "policy": "primary_crime_safety_focus_required",
+          "eligible": false,
+          "would_reject": true,
+          "reason": "missing_primary_crime_safety_focus",
+          "positive_signals": [],
+          "competing_signals": [],
+          "local_nexus_signals": [],
+          "headline": "Wrong-way driver accused of ramming cars in 100 mph Thanksgiving Day pursuit in Vero Beach - WPEC",
+          "source_url": "https://cbs12.com/news/local/wrong-way-driver-accused-of-ramming-cars-in-100-mph-thanksgiving-day-pursuit-in-vero-beach-thanksgiving-thanksgiving-day-wrong-way-driver-police-chase-high-speed-pursuit-victoria-wilson-vero-beach-indian-river-county-florida-100-mph"
+        }
+      ]
     },
     {
       "category_key": "business",
       "category_label": "Business & Development",
       "mode": "enforce",
       "policy": "primary_business_development_focus_required",
-      "assessed_count": 2,
-      "rejected_count": 2,
+      "assessed_count": 1,
+      "rejected_count": 1,
       "rejections": [
         {
           "contract_version": "1.0-business-development-primary-focus",
@@ -105,25 +118,6 @@
           ],
           "headline": "'Never give up': Jupiter Mustangs head to Pop Warner Super Bowl after championship run",
           "source_url": "https://www.wptv.com/sports/local-sports/never-give-up-jupiter-mustangs-head-to-pop-warner-super-bowl-after-championship-run"
-        },
-        {
-          "contract_version": "1.0-business-development-primary-focus",
-          "category_key": "business",
-          "mode": "enforce",
-          "policy": "primary_business_development_focus_required",
-          "eligible": false,
-          "would_reject": true,
-          "reason": "competing_story_form_without_business_development_focus",
-          "positive_signals": [],
-          "competing_signals": [
-            "crime_public_safety:arrested"
-          ],
-          "local_nexus_signals": [
-            "source_locality:martin county",
-            "source_locality:stuart"
-          ],
-          "headline": "UPS employee arrested after $46,000 in Pokémon cards stolen in Stuart, sheriff says",
-          "source_url": "https://www.wptv.com/news/local-news/our-community-stuart-martin-county-okeechobee/ups-employee-arrested-after-46-000-in-pokemon-cards-stolen-in-stuart-sheriff-says"
         }
       ]
     },
@@ -185,7 +179,7 @@
       "category_label": "St. Lucie County",
       "mode": "existing_geographic_enforce",
       "policy": "county_locality",
-      "assessed_count": 1,
+      "assessed_count": 2,
       "rejected_count": 0,
       "rejections": []
     },
@@ -194,7 +188,7 @@
       "category_label": "Indian River County",
       "mode": "existing_geographic_enforce",
       "policy": "county_locality",
-      "assessed_count": 10,
+      "assessed_count": 9,
       "rejected_count": 0,
       "rejections": []
     }
