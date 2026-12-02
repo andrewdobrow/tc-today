@@ -14579,7 +14579,10 @@ def promote_duplicate_heroes(top_cat, all_categories):
     for cat in all_categories:
         if cat["category_key"] == fp_key:
             continue
-        h = cat["hero"].get("headline", "")
+        hero = cat.get("hero")
+        if not isinstance(hero, dict):
+            continue
+        h = hero.get("headline", "")
         duplicate_keys = _duplicate_claim_keys(h) if h else []
         if duplicate_keys:
             cross_county_mirror = bool(
@@ -14629,6 +14632,7 @@ def promote_duplicate_heroes(top_cat, all_categories):
     others = [
         c for c in all_categories
         if c["category_key"] != fp_key and c["category_key"] not in COUNTY_KEYS
+        and isinstance(c.get("hero"), dict) and str(c["hero"].get("headline") or "").strip()
     ]
     if not others or not fp_headline:
         return
@@ -17189,6 +17193,20 @@ def validate_rendered_homepage_hero_headline_permalink(index_html, output_root):
     return {"action": "verified", "slug": slug}
 
 
+def _homepage_backfill_headlines(enriched_pool, all_categories, top_cat):
+    """Exclude current real headlines without assuming every section has a hero."""
+    headlines = set()
+    items = list(enriched_pool) + [top_cat["hero"]]
+    items.extend(cat.get("hero") for cat in all_categories)
+    for item in items:
+        if not isinstance(item, dict):
+            continue
+        headline = str(item.get("headline") or "").strip().lower()
+        if headline:
+            headlines.add(headline)
+    return headlines
+
+
 def render_index(all_categories, top_cat):
     COUNTY_KEYS = {"martin", "st_lucie", "indian_river"}
     archive = load_archive(OUTPUT_DIR / "archive.json")
@@ -17498,10 +17516,7 @@ def render_index(all_categories, top_cat):
     # should keep filling out the grid rather than dropping to "older" immediately.
     from datetime import timezone as _tzbf
     _now_bf = datetime.now(_tzbf.utc)
-    _current_hls = {c.get("headline", "").strip().lower() for c in enriched_pool}
-    _current_hls.add(top_cat["hero"].get("headline", "").strip().lower())
-    for cat in all_categories:
-        _current_hls.add(cat["hero"].get("headline", "").strip().lower())
+    _current_hls = _homepage_backfill_headlines(enriched_pool, all_categories, top_cat)
 
     _bf_archive = load_archive(OUTPUT_DIR / "archive.json")
     _bf_archive.sort(key=_section_publication_sort_key, reverse=True)
