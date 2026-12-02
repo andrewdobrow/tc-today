@@ -40,6 +40,7 @@ from tct_engine.model_bakeoff import write_bakeoff_artifacts
 from tct_engine.assignment_editor_shadow import normalize_assignment_plan, write_assignment_editor_artifacts
 from tct_engine.article_prose_policy import sanitize_article_text, sanitize_article_body_html
 from tct_engine.prose_quality import repeated_fact_issue, review_copy_batch
+from tct_engine.policy_reporting import POLICY_RESEARCH_STANDARD, POLICY_WRITING_STANDARD
 from tct_engine.critical_source_facts import named_suspect_facts, missing_named_suspects, facts_instruction, as_named_suspect_facts, reconcile_same_article_extraction, conflicting_named_crime_claim, unrelated_named_crime_facts
 from tct_engine.article_image_mirror import get_article_image_mirror, finalize_article_image_mirror
 from tct_engine.local_sports_editorial import (
@@ -1051,7 +1052,7 @@ ASSIGNMENT_EDITOR_PENDING = {}
 GENERATION_CACHE_PATH = OUTPUT_DIR / "data" / "generation-cache.json"
 GENERATION_CACHE_SCHEMA_VERSION = 1
 GENERATION_PROMPT_VERSION = "v1.9.4-incremental-generation-1"
-CATEGORY_GENERATION_PROMPT_VERSION = "v1.13.9.83-source-led-final-copydesk"
+CATEGORY_GENERATION_PROMPT_VERSION = "v1.13.9.83-policy-reporting-depth-v1"
 _PRODUCTION_PROSE_REVIEW = False
 
 # Shared by the live mixed selector/writer and the publication-isolated assignment
@@ -1072,7 +1073,7 @@ NEWSROOM_COPY_DESK_STANDARD = """NEWSROOM COPY DESK STANDARD:
 - Read the result as a whole: can a reader unfamiliar with the story understand the sequence on one reading? If not, rewrite for clarity and stop when the evidence runs out.
 - Before returning JSON, perform a final copy-desk read from the perspective of a professional local-news editor. The draft should be ready to publish without a human grammar cleanup.
 
-"""
+""" + "\n" + POLICY_WRITING_STANDARD + "\n"
 
 LEAD_AND_HEADLINE_INTEGRITY_STANDARD = """LEAD AND HEADLINE INTEGRITY STANDARD:
 - Write concise, newspaper-style headlines focused on the core new development. Aim roughly for 65-95 characters when natural. A headline above about 110 characters should normally be rewritten more tightly rather than allowed to become a sentence-length summary. This is an editorial rewrite trigger, NOT permission to mechanically truncate text or drop essential facts.
@@ -12407,6 +12408,8 @@ Rules:
 - Rank local consequence, freshness, public importance, and genuine new development above novelty or sensationalism.
 - For each selected source, state a short assignment angle identifying the actual news/new development the writer should lead with. The angle is editorial direction, not a license to add facts absent from the source.
 - Assign urgency_score from 1-10.
+- For government policy assignments, identify the specific documented rationale and material reader questions in the assignment angle when the packet supports them. Do not invent answers or expand factual authority beyond the assigned source.
+{POLICY_RESEARCH_STANDARD}
 
 SOURCE PACKET:
 {listing}
