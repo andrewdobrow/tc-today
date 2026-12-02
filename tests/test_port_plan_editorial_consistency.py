@@ -55,8 +55,10 @@ def test_port_plan_migration_is_idempotent_and_keeps_original(tmp_path):
                    image_url=image, editorial_story_id="original")
     alias_row = dict(slug=alias, headline=CFG["alias_headline"], lastmod="2026-12-01",
                      image_url=CFG["alias_image"], editorial_story_id="duplicate")
-    (tmp_path / "archive.json").write_text(json.dumps([old_row, alias_row]))
-    (tmp_path / "data.json").write_text(json.dumps({"cards":[alias_row, old_row]}))
+    extras = [dict(slug=e["slug"], headline=e["headline"], source_url=e["source_url"],
+                   editorial_story_id="another-duplicate") for e in CFG["additional_aliases"]]
+    (tmp_path / "archive.json").write_text(json.dumps([old_row, alias_row, *extras]))
+    (tmp_path / "data.json").write_text(json.dumps({"cards":[alias_row, old_row, *extras]}))
     (tmp_path / "news-sitemap.xml").write_text(f"<urlset><url><loc>https://treasurecoast.today/articles/{alias}.html</loc></url></urlset>")
     repair(tmp_path)
     rows = json.loads((tmp_path / "archive.json").read_text())
@@ -69,6 +71,11 @@ def test_port_plan_migration_is_idempotent_and_keeps_original(tmp_path):
     assert "Original report." not in page
     redirect = (articles / f"{alias}.html").read_text()
     assert old_url in redirect and "noindex,follow" in redirect
+    for entry in extras:
+        assert old_url in (articles / (entry["slug"] + ".html")).read_text()
+        assert any(h["source_url"] == entry["source_url"] for h in rows[0]["source_history"])
+    manifest = json.loads((data / "canonical-redirects.json").read_text())
+    assert {x["source_slug"] for x in manifest["redirects"]} == {alias, *(e["slug"] for e in extras)}
     assert alias not in (tmp_path / "news-sitemap.xml").read_text()
     assert len(json.loads((tmp_path / "data.json").read_text())["cards"]) == 1
     snapshot = {p: p.read_bytes() for p in tmp_path.rglob("*") if p.is_file()}
