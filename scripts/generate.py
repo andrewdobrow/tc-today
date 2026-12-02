@@ -21875,19 +21875,6 @@ def _known_event_key(text):
     t = re.sub(r"[^a-z0-9]+", " ", (text or "").lower())
     words = set(t.split())
 
-    # The 2026 port master plan is a continuing, named planning proceeding.
-    # Recall its older coverage across the hearing / marina / rocket-recovery
-    # framings; do not equate standalone construction projects with the plan.
-    if "port of fort pierce" in t and (
-        ("master plan" in t and (
-            bool(words & {"marina", "spaceport", "rocket", "yachts", "yacht"})
-            or "2026" in words
-            or ("dec" in words and "1" in words)
-        ))
-        or ("plan for marina" in t and "space hub" in t)
-    ) and not re.search(r"\b20(?:2[7-9]|[3-9][0-9])\s+(?:port of fort pierce\s+)?master plan\b", t):
-        return "2026-port-of-fort-pierce-master-plan"
-
     # Oct. 2-3, 2026 Garry's Towing shooting/chase near Stuart.  Follow-up coverage
     # shifted from a school-lockout/shooting frame to named defendants, charges, a
     # pursuit and crashes.  The law-enforcement PIT maneuver used during the pursuit
@@ -27644,14 +27631,9 @@ EMERGENCY_RESTORABLE_STANDALONE_SLUGS = frozenset({
 PROTECTED_STANDALONE_SLUGS = frozenset(
     set(HISTORICAL_REDIRECT_STANDALONE_SLUGS)
     | set(EMERGENCY_RESTORABLE_STANDALONE_SLUGS)
-    | {"2026-08-12-port-of-fort-pierce-master-plan-proposes-mega-yacht-marina-spaceport-recovery-fa"}
 )
 
 HISTORICAL_REDIRECT_ALIAS_TARGETS = {
-    "2026-08-12-st-lucie-county-officials-outline-2026-master-plan-for-port-of-fort-pierce":
-        "2026-08-12-port-of-fort-pierce-master-plan-proposes-mega-yacht-marina-spaceport-recovery-fa",
-    "2026-11-23-st-lucie-county-to-consider-port-of-fort-pierce-master-plan-dec-1":
-        "2026-08-12-port-of-fort-pierce-master-plan-proposes-mega-yacht-marina-spaceport-recovery-fa",
     # Eight bad horse permalinks all came from the same WPBF source. Keep the
     # cleanest/earliest slug as the recovered canonical and preserve the rest as 301s.
     "2026-08-09-st-lucie-county-sheriffs-office-searches-for-stolen-american-paint-horse-from-wi":
