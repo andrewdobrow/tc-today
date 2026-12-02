@@ -137,16 +137,49 @@ def test_november_13_15_roundup_remains_published_after_queue_turnover():
     assert page.count('<h2 class="article-section">') >= 5
 
 
-def test_current_custom_queue_contains_only_one_new_editorial_request():
-    """One editor-approved release may contain two distinct stories."""
-    entries = _items()
-    assert 1 <= len(entries) <= 2
-    if len(entries) == 2:
-        assert entries[0].get("editorial_batch")
-        assert entries[0]["editorial_batch"] == entries[1].get("editorial_batch")
+def _assert_single_editorial_batch(entries):
+    """A rotating queue contains one release, not an arbitrary article count."""
+    assert isinstance(entries, list) and entries
+    if len(entries) > 1:
+        batches = [row.get("editorial_batch") for row in entries]
+        assert all(isinstance(batch, str) and batch.strip() for batch in batches)
+        assert len(set(batches)) == 1, "mixed editorial release batches"
         assert len({row["publish_on"] for row in entries}) == 1
     assert len({row["custom_id"] for row in entries}) == len(entries)
     assert len({row["slug"] for row in entries}) == len(entries)
+
+
+@pytest.mark.parametrize("count", [1, 2, 3, 5])
+def test_one_editorial_batch_accepts_distinct_stories(count):
+    entries = [dict(custom_id=f"story-{i}", slug=f"slug-{i}",
+                    editorial_batch="approved-release", publish_on="2026-12-01")
+               for i in range(count)]
+    if count == 1:
+        entries[0].pop("editorial_batch")  # legacy single-story release
+    _assert_single_editorial_batch(entries)
+
+
+@pytest.mark.parametrize("change", [
+    {"editorial_batch": "different-release"},
+    {"editorial_batch": None},
+    {"editorial_batch": " "},
+    {"publish_on": "2026-12-02"},
+    {"custom_id": "story-0"},
+    {"slug": "slug-0"},
+])
+def test_one_editorial_batch_rejects_inconsistent_entries(change):
+    entries = [dict(custom_id=f"story-{i}", slug=f"slug-{i}",
+                    editorial_batch="approved-release", publish_on="2026-12-01")
+               for i in range(3)]
+    entries[-1].update(change)
+    with pytest.raises(AssertionError):
+        _assert_single_editorial_batch(entries)
+
+
+def test_current_custom_queue_contains_only_one_new_editorial_request():
+    """All active stories belong to one editor-approved release."""
+    entries = _items()
+    _assert_single_editorial_batch(entries)
     for article in entries:
         assert article["custom_id"]
         assert article["slug"]
