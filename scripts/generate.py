@@ -27647,6 +27647,8 @@ PROTECTED_STANDALONE_SLUGS = frozenset(
 )
 
 HISTORICAL_REDIRECT_ALIAS_TARGETS = {
+    "2026-08-12-st-lucie-county-officials-outline-2026-master-plan-for-port-of-fort-pierce":
+        "2026-08-12-port-of-fort-pierce-master-plan-proposes-mega-yacht-marina-spaceport-recovery-fa",
     "2026-11-23-st-lucie-county-to-consider-port-of-fort-pierce-master-plan-dec-1":
         "2026-08-12-port-of-fort-pierce-master-plan-proposes-mega-yacht-marina-spaceport-recovery-fa",
     # Eight bad horse permalinks all came from the same WPBF source. Keep the
