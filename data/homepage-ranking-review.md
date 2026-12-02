@@ -5,28 +5,30 @@
 ## Hero
 
 - Current: **County finds Jensen Beach Elementary stormwater pond was built too close to public drinking-water well**
-- Recommended: **St. Lucie County set to vote Dec. 1 on Port of Fort Pierce plan for marina, space hub**
+- Recommended: **Worker rescued after arm trapped beneath carnival ride trailer in Fort Pierce**
 - Recommendation: CHANGE (not enforced)
 
 ## Top Stories deck
 
 | Rank | Current | Recommended | Score | Why |
 | ---: | --- | --- | ---: | --- |
-| 1 | St. Lucie County set to vote Dec. 1 on Port of Fort Pierce plan for marina, space hub | St. Lucie County set to vote Dec. 1 on Port of Fort Pierce plan for marina, space hub | 67 | importance 0; freshness 99.94; urgency 8/10; validated material update |
-| 2 | Lightning sparks house fire on Carriage Pointe Circle in Fort Pierce | Lightning sparks house fire on Carriage Pointe Circle in Fort Pierce | 56 | importance 0; freshness 99.94; urgency 6/10 |
-| 3 | Fort Pierce considers allowing backyard homes, waiving fees to encourage affordable housing | Fort Pierce considers allowing backyard homes, waiving fees to encourage affordable housing | 51 | importance 0; freshness 99.94; urgency 5/10 |
-| 4 | Child found parents shot in apparent Port St. Lucie murder-suicide | Child found parents shot in apparent Port St. Lucie murder-suicide | 58 | position locked: identity_conflict |
-| 5 | North Hutchinson Island sewer project faces $142,000 in added engineering costs, another extension | Stuart Scuba offers free diving training to Purple Heart veterans with disabilities | 32 | importance 0; freshness 49.95; urgency 2/10 |
-| 6 | Stuart Scuba offers free diving training to Purple Heart veterans with disabilities | Martin County Farm City Luncheon explores connections between agriculture and local waterways | 32 | importance 0; freshness 49.19; urgency 2/10 |
-| 7 | Martin County Farm City Luncheon explores connections between agriculture and local waterways | 450-townhome development on Orange Avenue heads to Fort Pierce hearing | 51 | importance 0; freshness 99.94; urgency 5/10; -12 category saturation; -8 county saturation |
-| 8 | — | North Hutchinson Island sewer project faces $142,000 in added engineering costs, another extension | 33 | importance 0; freshness 53.14; urgency 2/10; -18 category saturation; -12 county saturation |
+| 1 | Worker rescued after arm trapped beneath carnival ride trailer in Fort Pierce | Worker rescued after arm trapped beneath carnival ride trailer in Fort Pierce | 61 | importance 0; freshness 99.96; urgency 8/10 |
+| 2 | Fort Pierce considers allowing backyard homes, waiving fees to encourage affordable housing | Lightning sparks house fire on Carriage Pointe Circle in Fort Pierce | 51 | importance 0; freshness 96.93; urgency 4/10 |
+| 3 | 450-townhome development on Orange Avenue heads to Fort Pierce hearing | Fort Pierce considers allowing backyard homes, waiving fees to encourage affordable housing | 50 | importance 0; freshness 96.92; urgency 5/10; -6 category saturation |
+| 4 | Child found parents shot in apparent Port St. Lucie murder-suicide | Child found parents shot in apparent Port St. Lucie murder-suicide | 57 | position locked: identity_conflict |
+| 5 | Lightning sparks house fire on Carriage Pointe Circle in Fort Pierce | Stuart Scuba offers free diving training to Purple Heart veterans with disabilities | 32 | importance 0; freshness 46.93; urgency 2/10 |
+| 6 | North Hutchinson Island sewer project faces $142,000 in added engineering costs, another extension | Martin County Farm City Luncheon explores connections between agriculture and local waterways | 31 | importance 0; freshness 46.17; urgency 2/10 |
+| 7 | Stuart Scuba offers free diving training to Purple Heart veterans with disabilities | 450-townhome development on Orange Avenue heads to Fort Pierce hearing | 50 | importance 0; freshness 96.92; urgency 5/10; -18 category saturation; -8 county saturation |
+| 8 | Martin County Farm City Luncheon explores connections between agriculture and local waterways | North Hutchinson Island sewer project faces $142,000 in added engineering costs, another extension | 32 | importance 0; freshness 50.12; urgency 2/10; -21 category saturation; -12 county saturation |
 
 ## Recommended moves
 
-- **North Hutchinson Island sewer project faces $142,000 in added engineering costs, another extension**: 5 → 8 — importance 0; freshness 53.14; urgency 2/10; -18 category saturation; -12 county saturation
-- **450-townhome development on Orange Avenue heads to Fort Pierce hearing**: 8 → 7 — importance 0; freshness 99.94; urgency 5/10; -12 category saturation; -8 county saturation
-- **Stuart Scuba offers free diving training to Purple Heart veterans with disabilities**: 6 → 5 — importance 0; freshness 49.95; urgency 2/10
-- **Martin County Farm City Luncheon explores connections between agriculture and local waterways**: 7 → 6 — importance 0; freshness 49.19; urgency 2/10
+- **450-townhome development on Orange Avenue heads to Fort Pierce hearing**: 3 → 7 — importance 0; freshness 96.92; urgency 5/10; -18 category saturation; -8 county saturation
+- **Lightning sparks house fire on Carriage Pointe Circle in Fort Pierce**: 5 → 2 — importance 0; freshness 96.93; urgency 4/10
+- **Stuart Scuba offers free diving training to Purple Heart veterans with disabilities**: 7 → 5 — importance 0; freshness 46.93; urgency 2/10
+- **North Hutchinson Island sewer project faces $142,000 in added engineering costs, another extension**: 6 → 8 — importance 0; freshness 50.12; urgency 2/10; -21 category saturation; -12 county saturation
+- **Martin County Farm City Luncheon explores connections between agriculture and local waterways**: 8 → 6 — importance 0; freshness 46.17; urgency 2/10
+- **Fort Pierce considers allowing backyard homes, waiving fees to encourage affordable housing**: 2 → 3 — importance 0; freshness 96.92; urgency 5/10; -6 category saturation
 
 ## Guardrails
 
