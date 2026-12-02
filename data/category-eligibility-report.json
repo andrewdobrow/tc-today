@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-02T11:50:10Z",
+  "generated_at": "2026-12-02T16:50:13Z",
   "contract_version": "1.0-local-government-central-action",
   "category_contract_versions": {
     "local_gov": "1.0-local-government-central-action",
@@ -10,8 +10,8 @@
   },
   "rollout_policy": "shared_contract_interface; Local Government, Business & Development, Crime & Safety, and Things To Do enforced; remaining topic contracts observe-only until regression fixtures are production-validated",
   "summary": {
-    "assessed_count": 21,
-    "rejected_count": 5,
+    "assessed_count": 29,
+    "rejected_count": 7,
     "enforced_categories": [
       "business",
       "crime",
@@ -35,8 +35,38 @@
       "mode": "enforce",
       "policy": "central_government_action_required",
       "assessed_count": 3,
-      "rejected_count": 2,
+      "rejected_count": 3,
       "rejections": [
+        {
+          "contract_version": "1.0-local-government-central-action",
+          "category_key": "local_gov",
+          "mode": "enforce",
+          "policy": "central_government_action_required",
+          "eligible": false,
+          "would_reject": true,
+          "reason": "competing_story_form_without_government_action",
+          "positive_signals": [],
+          "competing_signals": [
+            "crime_incident:charged"
+          ],
+          "local_nexus_signals": [],
+          "headline": "Martin County residents face soaring water bills after months of estimated meter readings",
+          "source_url": "https://www.wptv.com/news/treasure-coast/region-martin-county/martin-county-residents-face-soaring-water-bills-after-months-of-estimated-meter-readings"
+        },
+        {
+          "contract_version": "1.0-local-government-central-action",
+          "category_key": "local_gov",
+          "mode": "enforce",
+          "policy": "central_government_action_required",
+          "eligible": false,
+          "would_reject": true,
+          "reason": "missing_central_government_action",
+          "positive_signals": [],
+          "competing_signals": [],
+          "local_nexus_signals": [],
+          "headline": "Martin County Utilities contracted employee terminated after data collection issue",
+          "source_url": "https://www.wptv.com/news/treasure-coast/region-martin-county/martin-county-utilities-employee-terminated-after-data-collection-issue"
+        },
         {
           "contract_version": "1.0-local-government-central-action",
           "category_key": "local_gov",
@@ -50,22 +80,6 @@
           "local_nexus_signals": [],
           "headline": "Port of Fort Pierce master plan tabled, folks still voice opinions Dec 1, 2026 - WPEC",
           "source_url": "https://cbs12.com/news/local/port-of-fort-pierce-master-plan-tabled-folks-still-voice-opinions-dec-1-2026-florida-news-local-news"
-        },
-        {
-          "contract_version": "1.0-local-government-central-action",
-          "category_key": "local_gov",
-          "mode": "enforce",
-          "policy": "central_government_action_required",
-          "eligible": false,
-          "would_reject": true,
-          "reason": "competing_story_form_without_government_action",
-          "positive_signals": [],
-          "competing_signals": [
-            "sports_or_recreation:championship"
-          ],
-          "local_nexus_signals": [],
-          "headline": "'Never give up': Jupiter Mustangs head to Pop Warner Super Bowl after championship run",
-          "source_url": "https://www.wptv.com/sports/local-sports/never-give-up-jupiter-mustangs-head-to-pop-warner-super-bowl-after-championship-run"
         }
       ]
     },
@@ -74,7 +88,7 @@
       "category_label": "Crime & Safety",
       "mode": "enforce",
       "policy": "primary_crime_safety_focus_required",
-      "assessed_count": 4,
+      "assessed_count": 5,
       "rejected_count": 1,
       "rejections": [
         {
@@ -88,8 +102,8 @@
           "positive_signals": [],
           "competing_signals": [],
           "local_nexus_signals": [],
-          "headline": "Wrong-way driver accused of ramming cars in 100 mph Thanksgiving Day pursuit in Vero Beach - WPEC",
-          "source_url": "https://cbs12.com/news/local/wrong-way-driver-accused-of-ramming-cars-in-100-mph-thanksgiving-day-pursuit-in-vero-beach-thanksgiving-thanksgiving-day-wrong-way-driver-police-chase-high-speed-pursuit-victoria-wilson-vero-beach-indian-river-county-florida-100-mph"
+          "headline": "Martin County Utilities contracted employee terminated after data collection issue",
+          "source_url": "https://www.wptv.com/news/treasure-coast/region-martin-county/martin-county-utilities-employee-terminated-after-data-collection-issue"
         }
       ]
     },
@@ -98,9 +112,46 @@
       "category_label": "Business & Development",
       "mode": "enforce",
       "policy": "primary_business_development_focus_required",
-      "assessed_count": 1,
-      "rejected_count": 1,
+      "assessed_count": 4,
+      "rejected_count": 3,
       "rejections": [
+        {
+          "contract_version": "1.0-business-development-primary-focus",
+          "category_key": "business",
+          "mode": "enforce",
+          "policy": "primary_business_development_focus_required",
+          "eligible": false,
+          "would_reject": true,
+          "reason": "competing_story_form_without_business_development_focus",
+          "positive_signals": [],
+          "competing_signals": [
+            "crime_public_safety:charged"
+          ],
+          "local_nexus_signals": [
+            "source_locality:treasure coast",
+            "source_locality:martin county",
+            "source_locality:palm city"
+          ],
+          "headline": "Martin County residents face soaring water bills after months of estimated meter readings",
+          "source_url": "https://www.wptv.com/news/treasure-coast/region-martin-county/martin-county-residents-face-soaring-water-bills-after-months-of-estimated-meter-readings"
+        },
+        {
+          "contract_version": "1.0-business-development-primary-focus",
+          "category_key": "business",
+          "mode": "enforce",
+          "policy": "primary_business_development_focus_required",
+          "eligible": false,
+          "would_reject": true,
+          "reason": "missing_primary_business_development_focus",
+          "positive_signals": [],
+          "competing_signals": [],
+          "local_nexus_signals": [
+            "source_locality:treasure coast",
+            "source_locality:martin county"
+          ],
+          "headline": "Martin County Utilities contracted employee terminated after data collection issue",
+          "source_url": "https://www.wptv.com/news/treasure-coast/region-martin-county/martin-county-utilities-employee-terminated-after-data-collection-issue"
+        },
         {
           "contract_version": "1.0-business-development-primary-focus",
           "category_key": "business",
@@ -135,26 +186,9 @@
       "category_label": "Things To Do",
       "mode": "enforce",
       "policy": "local_attendable_activity_required",
-      "assessed_count": 1,
-      "rejected_count": 1,
-      "rejections": [
-        {
-          "contract_version": "1.0-local-attendable-activity-focus",
-          "category_key": "things_to_do",
-          "mode": "enforce",
-          "policy": "local_attendable_activity_required",
-          "eligible": false,
-          "would_reject": true,
-          "reason": "missing_attendable_activity_focus",
-          "positive_signals": [],
-          "competing_signals": [],
-          "local_nexus_signals": [
-            "treasure_coast_locality"
-          ],
-          "headline": "Black Friday shoppers line up before dawn in West Palm Beach for exclusive Record Store Day releases",
-          "source_url": "https://www.wptv.com/shining-a-light/black-friday-shoppers-line-up-before-dawn-in-west-palm-beach-for-exclusive-record-store-day-releases"
-        }
-      ]
+      "assessed_count": 0,
+      "rejected_count": 0,
+      "rejections": []
     },
     {
       "category_key": "florida",
@@ -170,7 +204,7 @@
       "category_label": "Martin County",
       "mode": "existing_geographic_enforce",
       "policy": "county_locality",
-      "assessed_count": 0,
+      "assessed_count": 2,
       "rejected_count": 0,
       "rejections": []
     },
@@ -179,7 +213,7 @@
       "category_label": "St. Lucie County",
       "mode": "existing_geographic_enforce",
       "policy": "county_locality",
-      "assessed_count": 2,
+      "assessed_count": 4,
       "rejected_count": 0,
       "rejections": []
     },
@@ -188,7 +222,7 @@
       "category_label": "Indian River County",
       "mode": "existing_geographic_enforce",
       "policy": "county_locality",
-      "assessed_count": 9,
+      "assessed_count": 10,
       "rejected_count": 0,
       "rejections": []
     }
