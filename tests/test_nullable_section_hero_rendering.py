@@ -34,9 +34,7 @@ def test_render_index_calls_null_safe_backfill_collector():
 def test_hero_dedup_excludes_empty_sections_from_model_mapping():
     # Exercise the actual function body without making network calls.
     import re
-    node = next(n for n in TREE.body if isinstance(n, ast.FunctionDef)
-                and "fp_headline = top_cat" in (ast.get_source_segment(SOURCE, n) or "")
-                and "Hero semantic dedup" in (ast.get_source_segment(SOURCE, n) or ""))
+    node = next(n for n in TREE.body if isinstance(n, ast.FunctionDef) and n.name == "promote_duplicate_heroes")
     ns = {"re":re, "COUNTY_KEYS":{"martin","st_lucie","indian_river"},
           "_sig_tokens":lambda h: set(h.lower().split()),
           "_same_story":lambda a,b: False, "MODEL_SELECTION":"offline"}
@@ -50,7 +48,7 @@ def test_hero_dedup_excludes_empty_sections_from_model_mapping():
     empty = {"category_key":"sports","category_label":"Sports","hero":None,"cards":[]}
     other = {"category_key":"business","category_label":"Business",
              "hero":{"headline":"Business report"}, "cards":[{"headline":"Next business story"}]}
-    ns[node.name]([top,empty,other],top)
+    ns[node.name](top, [top,empty,other])
     assert empty["hero"] is None
     assert calls[0][1] == 1
     assert "1. Business report" in calls[0][0]
