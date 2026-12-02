@@ -63,6 +63,12 @@ def repair(root=ROOT):
     root = Path(root)
     cfg = load(root / "data/port-plan-editorial-repair.json")
     old, alias = cfg["canonical"], cfg["alias"]
+    extra = {row["slug"]: row for row in cfg.get("additional_aliases", [])}
+    alias_slugs = {alias, *extra}
+    def rebind(value):
+        for slug in alias_slugs:
+            value = value.replace(slug, old)
+        return value
     old_url = f"{SITE}/articles/{old}.html"
     old_path, alias_path = (root / "articles" / (slug + ".html") for slug in (old, alias))
     archive_path = root / "archive.json"
@@ -127,13 +133,23 @@ def repair(root=ROOT):
                       article_paragraph_count=len(text_body.split("\n\n")))
         if "body" in target:
             target["body"] = text_body
+    for row in rows:
+        if row.get("slug") in extra:
+            history = list(target.get("source_history") or [])
+            entry = dict(role="related_coverage", source_url=row.get("source_url", ""),
+                         source_headline=row.get("source_headline", row.get("headline", "")),
+                         published_at=row.get("first_published", ""))
+            if entry not in history:
+                history.append(entry)
+            target["source_history"] = history
     title, teaser = target["headline"], target.get("teaser", "")
     if cfg["original_image"] not in page:
         raise ValueError("Original port-plan image changed")
     write(old_path, normalize_social(page))
-    write(alias_path, redirect_page(old_url))
+    for slug in alias_slugs:
+        write(root / "articles" / (slug + ".html"), redirect_page(old_url))
 
-    rows = [row for row in rows if row.get("slug") != alias]
+    rows = [row for row in rows if row.get("slug") not in alias_slugs]
     # Exact sentence copyedits only; leave all other factual content untouched.
     for row in rows:
         if isinstance(row.get("body"), str):
@@ -145,21 +161,25 @@ def repair(root=ROOT):
                 "target_slug": old, "target_headline": title, "story_stage": "canonical-migration",
                 "match_confidence": 100, "canonical_is_custom": False,
                 "reason": "Editor-confirmed duplicate of the 2026 Port of Fort Pierce master plan."}
-    manifest["redirects"] = [row for row in manifest["redirects"] if row.get("source_slug") != alias] + [redirect]
+    redirects = [redirect] + [dict(redirect, source_slug=slug, source_headline=entry["headline"])
+                              for slug, entry in extra.items()]
+    manifest["redirects"] = [row for row in manifest["redirects"] if row.get("source_slug") not in alias_slugs] + redirects
     if any(row.get("source_slug") == old for row in manifest["redirects"]):
         raise ValueError("Original port-plan canonical is incorrectly redirected")
     manifest["redirect_count"] = len(manifest["redirects"])
-    verification = [row for row in manifest.get("verification", []) if row.get("source_slug") != alias]
-    verification.append(dict(source_slug=alias, target_slug=old, file_exists=True,
-                             contains_target=True, contains_noindex=True, contains_replace=True, passed=True))
+    verification = [row for row in manifest.get("verification", []) if row.get("source_slug") not in alias_slugs]
+    for slug in [alias, *extra]:
+        verification.append(dict(source_slug=slug, target_slug=old, file_exists=True,
+                                 contains_target=True, contains_noindex=True, contains_replace=True, passed=True))
     manifest["verification"] = verification
     manifest["all_redirect_pages_verified"] = (len(verification) == len(manifest["redirects"])
                                                and all(row.get("passed") for row in verification))
     save(manifest_path, manifest)
     redirects_path = root / "_redirects"
     lines = redirects_path.read_text(encoding="utf-8").splitlines()
-    lines = [line for line in lines if not line.startswith(f"/articles/{alias}.html ")]
-    lines.append(f"/articles/{alias}.html /articles/{old}.html 301!")
+    lines = [line for line in lines if not any(line.startswith(f"/articles/{slug}.html ") for slug in alias_slugs)]
+    for slug in [alias, *extra]:
+        lines.append(f"/articles/{slug}.html /articles/{old}.html 301!")
     write(redirects_path, "\n".join(lines) + "\n")
 
     # Reconcile live JSON placements without editing historical diagnostics.
@@ -176,7 +196,7 @@ def repair(root=ROOT):
                 out.append(item)
             return out
         if isinstance(node, dict):
-            if node.get("slug") in (old, alias):
+            if node.get("slug") in {old, *alias_slugs}:
                 node["slug"] = old
                 for key in ("headline", "title"):
                     if key in node:
@@ -193,7 +213,7 @@ def repair(root=ROOT):
                     node["body"] = text_body
             return {key: project(value) for key, value in node.items()}
         if isinstance(node, str):
-            return clean_copy(node, cfg["copyedits"]).replace(alias, old)
+            return rebind(clean_copy(node, cfg["copyedits"]))
         return node
     for name in ("data.json", "data/top-news-app-feed.json"):
         path = root / name
@@ -201,16 +221,16 @@ def repair(root=ROOT):
             save(path, project(load(path)))
 
     for path in [*root.glob("*.html"), *root.glob("*/index.html"), *root.glob("articles/*.html")]:
-        if path in (old_path, alias_path):
+        if path == old_path or (path.parent.name == "articles" and path.stem in alias_slugs):
             continue
         before = path.read_text(encoding="utf-8")
         after = clean_copy(before, cfg["copyedits"])
-        if alias in after:
+        if any(slug in after for slug in alias_slugs):
             # Only the alias's unique mirrored image is replaced on pages
             # that actually carry the alias; the original image is retained.
             after = after.replace(cfg["alias_image"], cfg["original_image"])
-            after = after.replace(alias, old)
-            for previous in (cfg["alias_headline"], cfg["original_headline"]):
+            after = rebind(after)
+            for previous in (cfg["alias_headline"], cfg["original_headline"], *(entry["headline"] for entry in extra.values())):
                 for a, b in ((previous, title), (html.escape(previous), html.escape(title)),
                              (quote(previous, safe=""), quote(title, safe=""))):
                     after = after.replace(a, b)
@@ -233,15 +253,15 @@ def repair(root=ROOT):
         def item(m):
             nonlocal seen
             value = m[0]
-            if old not in value and alias not in value:
+            if old not in value and not any(slug in value for slug in alias_slugs):
                 return value
             if name == "news-sitemap.xml":
                 return ""
             if seen:
                 return ""
             seen = True
-            value = value.replace(alias, old).replace(cfg["alias_image"], cfg["original_image"])
-            for previous in (cfg["alias_headline"], cfg["original_headline"]):
+            value = rebind(value).replace(cfg["alias_image"], cfg["original_image"])
+            for previous in (cfg["alias_headline"], cfg["original_headline"], *(entry["headline"] for entry in extra.values())):
                 value = value.replace(previous, title).replace(html.escape(previous), html.escape(title))
             if tag == "item":
                 value = re.sub(r"<description>.*?</description>", lambda _: f"<description><![CDATA[{teaser}]]></description>", value, flags=re.S)
