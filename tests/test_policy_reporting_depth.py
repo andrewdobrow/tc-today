@@ -1,7 +1,6 @@
 from pathlib import Path
 from scripts import primary_source_shadow as shadow
 from tct_engine.policy_reporting import related_policy_records, POLICY_RESEARCH_STANDARD, POLICY_WRITING_STANDARD, POLICY_REVIEW_STANDARD
-from tct_engine.prose_quality import REVIEW_PROMPT, REPAIR_PROMPT
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -28,13 +27,14 @@ def test_context_is_labeled_and_ocr_excluded(monkeypatch):
     assert docs[0]["id"] == "context1-staff" and len(docs[0]["text"]) <= 3000
     assert shadow.policy_context_documents(None, item, [good], [], deadline=0) == []
 
-def test_shared_policy_standards_reach_all_editorial_stages():
+def test_policy_standards_are_primary_source_only():
     assert POLICY_RESEARCH_STANDARD in shadow.SELECT
     assert POLICY_WRITING_STANDARD in shadow.DRAFT
     assert POLICY_REVIEW_STANDARD in shadow.VERIFY
-    assert POLICY_REVIEW_STANDARD in REVIEW_PROMPT
-    assert POLICY_WRITING_STANDARD in REPAIR_PROMPT
     generator = (ROOT / "scripts/generate.py").read_text()
-    assert '+ POLICY_WRITING_STANDARD' in generator
-    assert '{POLICY_RESEARCH_STANDARD}' in generator
-    assert 'policy-reporting-depth-v1' in generator
+    copydesk = (ROOT / "tct_engine/prose_quality.py").read_text()
+    for standard in ("POLICY_RESEARCH_STANDARD", "POLICY_WRITING_STANDARD", "POLICY_REVIEW_STANDARD"):
+        assert standard not in generator
+        assert standard not in copydesk
+    assert "policy_reporting import" not in generator
+    assert "policy_reporting import" not in copydesk
