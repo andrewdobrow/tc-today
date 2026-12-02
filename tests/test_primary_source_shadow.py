@@ -690,3 +690,42 @@ def test_destiny_adjacent_memo_icon_and_title():
     rows=destiny_items(raw,meeting)
     assert len(rows)==1 and rows[0]["title"]=="Adoption of 2026 AHAC Incentives Strategies Report"
     assert rows[0]["memo_url"].endswith("seq=30763&rev=0")
+
+
+def test_shadow_recalls_published_transportation_plan_across_different_packets(tmp_path, monkeypatch):
+    from scripts import primary_source_shadow as shadow
+    from tct_engine import semantic_publication_gate as gate
+    from html import escape
+    existing = {"slug":"2026-11-28-indian-river-transportation-proposal-would-advance-aviation-boulevard-cr-512","headline":"Indian River transportation proposal would advance Aviation Boulevard, CR 512 construction schedules","date":"2026-11-28","teaser":"Indian River transportation advisory committees will consider changes Dec. 1 that would accelerate Aviation Boulevard and CR 512 work and delay other projects.","source_url":"https://indianrivercofl.api.civicclerk.com/v1/Meetings/GetMeetingFileStream(fileId=3466,plainText=False)","event_identity":{"schema_version":"1.0","origin":"display_copy_derived","source_url":"https://indianrivercofl.api.civicclerk.com/v1/Meetings/GetMeetingFileStream(fileId=3466,plainText=False)","source_headline":"Indian River transportation proposal would advance Aviation Boulevard, CR 512 construction schedules","source_published":"Sun, 29 Nov 2026 03:42:02 +0000","incident_anchor":"","known_event_key":"","locality":["indian-river"],"event_families":["public-policy"],"people":[],"precise_locations":["aviation-boulevard"],"agencies":[],"subject_phrases":["512-construction-schedul","advance-aviation-boulevard","advance-aviation-boulevard-512","aviation-boulevard-512","aviation-boulevard-512-construction","boulevard-512-construction","boulevard-512-construction-schedul","transportation-advance-aviation","transportation-advance-aviation-boulevard"],"headline_topic_tokens":["512","advance","aviation","boulevard","construction","schedul","transportation"],"distinctive_tokens":["512","accelerate","advance","advisory","aviation","boulevard","committe","consid","construction","dec","delay","other","project","schedul","transportation","work"]}}
+    item = {"title": "Consideration of an Amendment to the 2050 Long Range Transportation Plan",
+            "url": "https://indianrivercofl.api.civicclerk.com/v1/Meetings/GetMeetingFileStream(fileId=3470,plainText=false)"}
+    draft = {"headline": "Indian River transportation proposal moves Aviation Boulevard projects earlier, delays 53rd Street work",
+             "paragraphs": [{"text": "A proposed amendment to Indian River County’s 2050 long-range transportation plan would move two Aviation Boulevard construction projects into an earlier planning period while delaying work on part of 53rd Street. The Metropolitan Planning Organization’s Technical Advisory Committee is scheduled to consider the amendment Dec. 4. Construction for widening Aviation Boulevard from 43rd Avenue to US 1 and extending it from US 1 to 37th Street would shift from 2041–2050 to 2036–2040. Construction for the 53rd Street improvement between 66th Avenue and 58th Avenue would move in the opposite direction, from 2036–2040 to 2041–2050. For CR 512, the amendment would move all phases of four-lane widening from Willow Street to I-95 earlier, placing construction in 2036–2040. It would also add approximately $12 million in state Transportation Regional Incentive Program funding to the plan’s 2031–2035 period."}]}
+    full_copy = "A proposed amendment to Indian River County’s 2050 Long Range Transportation Plan would move Aviation Boulevard and County Road 512 projects into earlier construction periods while delaying other improvements. The Metropolitan Planning Organization’s Citizens Advisory Committee and Bicycle and Pedestrian Advisory Committee are scheduled to consider the proposal together Dec. 1. Staff recommends that the committees recommend approval by the MPO; the amendment has not been approved in the records reviewed.\n\nConstruction of the Aviation Boulevard widening from 43rd Avenue to U.S. 1 and its extension from U.S. 1 to 37th Street would shift from 2041–2050 to 2036–2040. Widening CR 512 to four lanes between Willow Street and Interstate 95 would also be scheduled for construction in 2036–2040. The amendment would add approximately $12 million in state Transportation Regional Incentive Program funding corresponding to that CR 512 project, in the plan’s 2031–2035 funding period.\n\nOther changes would move projects later or leave construction without funding. Construction of the 53rd Street improvement between 66th and 58th avenues would shift from 2036–2040 to 2041–2050. Right-of-way acquisition for widening U.S. 1 to six lanes between 53rd Street and CR/SR 510 would make the same shift, while construction would remain in 2041–2050."
+    folder = tmp_path / "articles"
+    folder.mkdir()
+    (folder / (existing["slug"] + ".html")).write_text(
+        '<div class="article-body"><p>' + escape(full_copy) + '</p><aside><p>Unrelated article link</p></aside></div>',
+        encoding="utf-8")
+    day = date(2026, 12, 1)
+    assert not shadow.prior_context(item, [existing], day)
+    recalled = shadow.official_prior_candidates(item, draft["paragraphs"][0]["text"], [existing], day, root=tmp_path)
+    assert recalled[0]["slug"] == existing["slug"]
+    assert "Unrelated article link" not in recalled[0]["article"]["body"]
+    assert recalled[0]["article"]["body"] == full_copy
+    original_recall = shadow.official_prior_candidates
+    monkeypatch.setattr(shadow, "official_prior_candidates", lambda *a, **kw: original_recall(*a, **kw, root=tmp_path))
+    monkeypatch.setattr(gate, "retrieve_recent_candidates", lambda *a, **kw: [])
+    def judge(*args, **kwargs):
+        assert kwargs["candidates"][0]["slug"] == existing["slug"]
+        assert kwargs["candidates"][0]["article"]["body"] == full_copy
+        return {"action": gate.ACTION_DUPLICATE, "reason": "same proposed amendment"}
+    monkeypatch.setattr(gate, "adjudicate_candidates", judge)
+    result = shadow.duplicate_review(item, draft, [existing], None, day)
+    assert result["action"] == gate.ACTION_DUPLICATE
+    assert result["retrieved_candidates"][0]["evidence"]["official_proceeding_content_recall"]
+    unrelated = {"slug": "other", "date": "2026-11-28", "headline": "County board approves school crossing",
+                 "source_url": item["url"], "body": "An unrelated school crossing will receive a new sign."}
+    assert not original_recall(item, draft["paragraphs"][0]["text"], [unrelated], day, root=tmp_path)
+    assert not original_recall(item, draft["paragraphs"][0]["text"], [{**existing, "source_url": "https://stluciecofl.api.civicclerk.com/v1/Meetings/42"}], day, root=tmp_path)
+    assert not original_recall(item, draft["paragraphs"][0]["text"], [{**existing, "date": "2026-08-01"}], day, root=tmp_path)
