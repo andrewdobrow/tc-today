@@ -363,6 +363,16 @@ def sentence_violates_article_prose_policy(
         return True
     if _INFORMATION_ABSENCE_RE.search(sentence):
         return True
+    # Document silence is not an established event or outcome. This intentionally
+    # matches document/review subjects, not factual negatives about commissions,
+    # approvals, investigations, or public-health findings.
+    if re.search(
+        r"\b(?:the\s+)?(?:agenda(?:\s+materials|\s+documents)?|records(?:\s+reviewed)?|"
+        r"report|documents|materials|source(?:\s+material)?|filings|staff\s+report)"
+        r"\s+(?:do|does|did)\s+not\s+(?:establish|specify|say\s+whether|"
+        r"provide|list|identify|confirm|state\s+whether)\b", sentence, re.I
+    ) and not re.search(r"\b(?:contaminat\w*|causation|guilt|wrongdoing)\b", sentence, re.I):
+        return True
     return bool(
         _has_outlet_marker(sentence, source_url, source_headline)
         and _REPORTING_PROCESS_RE.search(sentence)
