@@ -4,7 +4,6 @@ import html
 import json
 import re
 from urllib.parse import quote
-import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = "https://treasurecoast.today"
@@ -17,7 +16,7 @@ def load(path):
 
 
 def write(path, value):
-    if path.read_text(encoding="utf-8") != value if path.exists() else True:
+    if not path.exists() or path.read_text(encoding="utf-8") != value:
         path.write_text(value, encoding="utf-8")
 
 
@@ -111,6 +110,9 @@ def repair(root=ROOT):
         original_source.update(role="original", published_at=target.get("first_published", ""))
         history = list(target.get("source_history") or [original_source])
         for entry in source.get("source_history", []):
+            entry = dict(entry)
+            if entry.get("role") == "original":
+                entry["role"] = "material_update"
             if entry not in history:
                 history.append(entry)
         for key in ("latest_source_url", "latest_source_headline", "last_meaningful_update_at",
@@ -212,6 +214,8 @@ def repair(root=ROOT):
                 for a, b in ((previous, title), (html.escape(previous), html.escape(title)),
                              (quote(previous, safe=""), quote(title, safe=""))):
                     after = after.replace(a, b)
+        if old in after and alias not in after and cfg["original_headline"] in after:
+            after = after.replace(cfg["original_headline"], title)
         if path.parent.name == "articles":
             after = normalize_social(after)
         if after != before:
