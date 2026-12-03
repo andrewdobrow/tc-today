@@ -27355,8 +27355,9 @@ def write_data_json(all_categories, top_cat):
         }
     _all = []
     for cat in all_categories:
-        hero = cat["hero"]
-        _all.append({**hero, "cat_label": cat["category_label"], "is_hero": True})
+        hero = cat.get("hero")
+        if isinstance(hero, dict) and str(hero.get("headline") or "").strip():
+            _all.append({**hero, "cat_label": cat["category_label"], "is_hero": True})
         for card in cat.get("cards", []):
             _all.append({**card, "cat_label": cat["category_label"], "is_hero": False})
     _all.sort(key=lambda c: int(c.get("urgency_score", 0) or 0), reverse=True)
@@ -27385,7 +27386,7 @@ def write_data_json(all_categories, top_cat):
             {
                 "key":   cat["category_key"],
                 "label": cat["category_label"],
-                "hero":  card_to_dict(cat["hero"]),
+                "hero":  card_to_dict(cat["hero"]) if isinstance(cat.get("hero"), dict) and str(cat["hero"].get("headline") or "").strip() else None,
                 "cards": [card_to_dict(c) for c in cat.get("cards", [])[:6]],
             }
             for cat in all_categories
@@ -37510,7 +37511,7 @@ def write_archives(all_categories, top_cat):
 
     heroes = [(top_cat["category_key"], top_cat["category_label"], top_cat["hero"])]
     for cat in all_categories:
-        if cat["category_key"] != top_cat["category_key"]:
+        if cat["category_key"] != top_cat["category_key"] and isinstance(cat.get("hero"), dict):
             heroes.append((cat["category_key"], cat["category_label"], cat["hero"]))
 
     # Also generate article pages for every card, since the homepage grid links
@@ -44340,7 +44341,9 @@ def main():
 
     # Final fallback images for any promoted heroes without images
     for cat in all_categories:
-        hero = cat.get("hero", {})
+        hero = cat.get("hero")
+        if not isinstance(hero, dict):
+            continue
         if not hero.get("image_url") or (_is_legacy_or_branded_fallback_image(hero.get("image_url")) and not (hero.get("is_custom") or hero.get("authoritative_custom"))):
             fb_img, fb_credit = get_fallback_image(cat.get("category_key","local_gov"), hero.get("headline",""), item=hero)
             if fb_img:
