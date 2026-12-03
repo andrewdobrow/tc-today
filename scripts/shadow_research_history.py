@@ -16,7 +16,7 @@ def identity(item, today):
     meeting = item["meeting"]["date"]
     key = digest([item["client"], item.get("file") or item["url"], meeting])
     payload = {k:item.get(k) for k in ("title", "agenda_row", "document_type",
-               "attachment_refs", "alternate_documents", "packet_excerpt", "packet_support")}
+               "attachment_refs", "alternate_documents", "packet_excerpt", "packet_support", "outcome_links")}
     return key, digest(payload), "post" if meeting < today.isoformat() else "pending"
 
 def load_history(path, today):

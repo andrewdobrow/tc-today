@@ -106,13 +106,28 @@ def calendar_meetings(html, url, client, today, lookback=14):
             continue
         date = datetime.strptime(found.group(1), "%m/%d/%Y").date()
         if today - timedelta(days=lookback) <= date <= today + timedelta(days=14):
-            results[u] = {"url": u, "date": date.isoformat(), "label": text[:240]}
-    return sorted(results.values(), key=lambda x: x["date"], reverse=True)[:8]
+            outcome_links = meeting_outcome_links(row, url, client)
+        results[u] = {"url": u, "date": date.isoformat(), "label": text[:240], "outcome_links": outcome_links}
+    return sorted(results.values(), key=lambda x: (abs((date.fromisoformat(x["date"])-today).days), date.fromisoformat(x["date"])>today))[:8]
+
+def meeting_outcome_links(soup, base, client):
+    """Only explicitly labeled, same-authority minutes or action summaries."""
+    result = {}
+    for a in soup.select("a[href]"):
+        label = clean(a.get_text(" ", strip=True) or a.get("title"))
+        if not re.search(r"\b(?:action summary|action report|meeting minutes|minutes|record of actions)\b", label, re.I):
+            continue
+        url = urljoin(base, a["href"])
+        if allowed(url, client) and urlsplit(url).path.lower() not in {"/calendar.aspx", "/meetingdetail.aspx"}:
+            result[url] = {"url": url, "title": label}
+    return list(result.values())[:3]
+
 
 def meeting_items(html, meeting, client):
     from bs4 import BeautifulSoup
     soup = BeautifulSoup(html, "html.parser")
     results = {}
+    outcome_links = {x["url"]:x for x in meeting.get("outcome_links", []) + meeting_outcome_links(soup, meeting["url"], client)}
     for u, file_id, a in links(soup, meeting["url"], client, "LegislationDetail.aspx"):
         row = a.find_parent("tr")
         if row is None:
@@ -125,7 +140,8 @@ def meeting_items(html, meeting, client):
             continue
         score = len(TOPIC.findall(title)) + (3 if re.search(r"million|budget|housing|rezon|intersection|flood", title, re.I) else 0)
         results[u] = {"client": client, "jurisdiction": SOURCES[client], "file": file_id, "title": title[:450], "url": u,
-                      "meeting": meeting, "agenda_row": clean(" | ".join(cells))[:1000], "score": score}
+                      "meeting": meeting, "agenda_row": clean(" | ".join(cells))[:1000], "score": score,
+                      "outcome_links": list(outcome_links.values())[:3]}
     return list(results.values())
 
 def municipal_packets(html, base, client, today):
@@ -1231,6 +1247,22 @@ def attachment_choices(soup, base, client, title):
     return [(url, label) for _, url, label in sorted(candidates.values(), key=lambda x: -x[0])]
 
 
+def item_outcome_excerpt(text, file_number):
+    # Require a specific legislative identifier, not a shared topic or date.
+    number = clean(file_number)
+    if not re.fullmatch(r"[A-Za-z0-9]+[-.][A-Za-z0-9.-]+", number):
+        return ""
+    value = clean(text)
+    matches = list(re.finditer(r"(?<![\w-])"+re.escape(number)+r"(?![\w-])", value, re.I))
+    for match in matches:
+        fragment = value[match.start():match.end()+1800]
+        # Stop at a subsequent legislative file identifier when recognizable.
+        fragment = re.split(r"\s+(?=\d{2,4}-\d{3,5}\b)", fragment, maxsplit=1)[0]
+        if re.search(r"\b(?:approved|adopted|denied|passed|failed|continued|tabled|withdrawn|motion|vote|accepted|directed)\b", fragment, re.I):
+            return fragment
+    return ""
+
+
 def record(session, item, notes, deadline=None):
     from bs4 import BeautifulSoup
     from io import BytesIO
@@ -1305,6 +1337,26 @@ def record(session, item, notes, deadline=None):
     if history:
         docs.append({"id": "action_history", "url": url, "text": clean(" ; ".join(history))[:5000]})
     item["official_record_dates"] = sorted({d.isoformat() for d in official_record_dates(soup, datetime.now(ZoneInfo("America/New_York")).date())})
+    # Meeting-level outcome records are evidence only when the exact file
+    # number can be located. Never attach unrelated motions as item evidence.
+    if item["meeting"]["date"] <= datetime.now(ZoneInfo("America/New_York")).date().isoformat():
+        for n, link in enumerate(item.get("outcome_links", [])[:2]):
+            if deadline is not None and time.monotonic() >= deadline:
+                break
+            try:
+                if not allowed(link["url"], client):
+                    continue
+                raw_outcome = get(session, link["url"], client, max_bytes=8_000_000)
+                if raw_outcome.startswith(b"%PDF"):
+                    outcome_text = " ".join(p.extract_text() or "" for p in PdfReader(BytesIO(raw_outcome)).pages[:40])
+                else:
+                    outcome_text = BeautifulSoup(raw_outcome, "html.parser").get_text(" ", strip=True)
+                excerpt = item_outcome_excerpt(outcome_text, item.get("file"))
+                if excerpt:
+                    docs.append({"id":f"meeting_outcome{n+1}","url":link["url"],"title":link["title"],
+                                 "text":excerpt,"document_type":"published meeting outcome excerpt; confirm exact action and item identity"})
+            except Exception as exc:
+                notes.append({"url":link["url"],"error":"Outcome record: "+str(exc)[:140]})
     choices = attachment_choices(soup, url, client, item["title"])
     item["attachment_links_found"] = len(choices)
     item["attachments_retrieved"] = 0
@@ -1696,22 +1748,35 @@ def dedup_research_candidates(items):
     return kept, exclusions
 
 
+def public_impact_priority(item, today):
+    title = item["title"]
+    impact = 0
+    if re.search(r"amendment\s*3\b|fiscal impact|budget planning|property tax|fire protection.*assessment|rate increase|impact fee study", title, re.I):
+        impact += 12
+    if re.search(r"widening|reconstruction|resurfacing|intersection improvements|affordable housing|transportation plan|flood|drainage|stormwater|public safety|annexation|major development|land.use amendment", title, re.I):
+        impact += 8
+    if re.search(r"mowing|cleaning supplies|striping machine|attorney.client session|utility easement|conveyance of an easement|lot size|routine contract renewal", title, re.I):
+        impact -= 10
+    if item.get("outcome_links") and item["meeting"]["date"] <= today.isoformat():
+        impact += 5
+    return (impact + min(item["score"], 6), -abs((date.fromisoformat(item["meeting"]["date"])-today).days))
+
+
 def research_order(items, today):
     """Round-robin across jurisdictions; prefer strong impact and proximity to today."""
     pools = {}
     for item in items:
         pools.setdefault(item["jurisdiction"], []).append(item)
     def priority(item):
-        title = item["title"]
-        impact = 5 if re.search(r"affordable housing|intersection improvements|rate increase|flood|public comment|transportation plan|drainage|stormwater|erosion repair|public safety|annexation|major development|land.use amendment", title, re.I) else 0
-        routine = 5 if re.search(r"mowing|cleaning supplies|striping machine|attorney.client session|utility easement|lot size", title, re.I) else 0
-        return (impact - routine + min(item["score"], 6), -abs((date.fromisoformat(item["meeting"]["date"])-today).days))
+        return public_impact_priority(item, today)
     for pool in pools.values():
         pool.sort(key=priority, reverse=True)
     result = []
     while any(pools.values()):
         active = sorted((p for p in pools.values() if p), key=lambda p: priority(p[0]), reverse=True)
-        result.extend(p.pop(0) for p in active)
+        # Choose globally by consequence; use jurisdiction balance to break ties.
+        best = priority(active[0][0])[0]
+        result.extend(p.pop(0) for p in active if priority(p[0])[0] == best)
     return result
 
 
@@ -1730,6 +1795,9 @@ def county_research_order(items,today):
             result.append(preferred.pop(0))
         if rest:
             result.append(rest.pop(0))
+    # Strong substantive leads must not be displaced by routine items merely
+    # to fill a county preference. Keep the existing interleave for equal tiers.
+    result.sort(key=lambda x:public_impact_priority(x,today)[0], reverse=True)
     return result
 
 
@@ -1738,7 +1806,7 @@ def selection_evidence(item, docs):
     # attachments so a long boilerplate record cannot crowd out useful findings.
     snippets = []
     for doc in docs:
-        limit = 2000 if doc["id"] == "action_history" else 1200 if doc["id"] == "record" else 2800
+        limit = 2800 if doc["id"].startswith("meeting_outcome") else 2000 if doc["id"] == "action_history" else 1200 if doc["id"] == "record" else 2800
         snippets.append({"id":doc["id"], "title":doc.get("title",""),
                          "type":doc.get("document_type",""), "page":doc.get("page"),
                          "context_only":doc.get("context_only", False), "related_title":doc.get("related_title"), "related_date":doc.get("related_date"),
@@ -1897,7 +1965,7 @@ def main():
         shortlist = []
         for client in ALL_SOURCES:
             pool = [x for x in unique.values() if x["client"] == client]
-            shortlist.extend(sorted(pool, key=lambda x: (x["freshness"]["kind"] != "background_only", {"new":2,"changed":2,"due":1,"deferred":0}[x["history_state"]], x["meeting"]["date"], x["score"]), reverse=True)[:10])
+            shortlist.extend(sorted(pool, key=lambda x: (x["freshness"]["kind"] != "background_only", {"new":2,"changed":2,"due":1,"deferred":0}[x["history_state"]], public_impact_priority(x,today)), reverse=True)[:10])
         report["discovered_candidates"] = len(unique)
         # Balance jurisdictions and impact before the global cap; do not let a
         # distant future packet displace recent, high-impact legislative records.
@@ -1943,6 +2011,7 @@ def main():
             report["research_history"][item["history_state"]] += 1
         ordered = county_research_order([i for i in distinct if i["history_state"] in {"new","changed"}], today)
         ordered += county_research_order([i for i in distinct if i["history_state"] == "due"], today)
+        ordered.sort(key=lambda i:public_impact_priority(i,today)[0], reverse=True)
         report["research_attempted"] = 0
         report["assignment_decisions"] = [
             {"index":i["index"],"item":i["title"],"status":"history_deferred",
@@ -2032,6 +2101,8 @@ def main():
                                   for n, d in enumerate(report["drafts"])]
                 duplicate = duplicate_review(item, draft, archive + current_drafts, budget, today)
                 if duplicate.get("action") != "new_story":
+                    if duplicate.get("action") == "update_existing_canonical":
+                        report.setdefault("canonical_update_reviews", []).append({"item":item,"draft":draft,"review":review,"duplicate_review":duplicate,"sources":[{"id":d["id"],"url":d["url"]} for d in docs]})
                     report["holds"].append({"item": item["title"], "reason": duplicate.get("reason", "Duplicate gate did not authorize new story"), "draft": draft, "review": review, "duplicate_review": duplicate})
                     continue
                 # Image research is read-only and cannot authorize publication.
@@ -2081,6 +2152,9 @@ def main():
         lines.extend(["", "## Consolidated research candidates"] + ["- " + d["item"] + ": " + d["reason"] for d in report.get("research_duplicates", [])])
         lines.extend(["", "## Research history", json.dumps(report["research_history"], sort_keys=True)])
         lines.extend(["", "## Assignment decisions"] + ["- " + str(d.get("item", "")) + " [" + str(d.get("status", "")) + "]: " + str(d.get("reason", "")) for d in report.get("assignment_decisions", [])])
+        lines.extend(["", "## Existing canonical update recommendations"])
+        for update in report.get("canonical_update_reviews", []):
+            lines.extend(["", "- "+update["draft"]["headline"]+": "+str(update["duplicate_review"].get("reason","")), "  Candidate canonicals: "+", ".join(x["slug"] for x in update["duplicate_review"].get("retrieved_candidates",[]))])
         lines.extend(["", "## Held assignments"] + ["- " + str(h.get("item", "")) + ": " + str(h.get("reason", "")) for h in report["holds"]])
         lines.extend(["", "## Local PDF extraction"] + [f"- {p['url']}: {p['bytes']:,} bytes; {p['pages_scanned']}/{p['pages_total']} pages scanned; temporary PDF deleted" for p in report.get("packet_scans",[])])
         lines.extend(["", "## Targeted draft revisions"] + [str(x["item"])+": "+x["status"] for x in report.get("draft_revisions",[])])

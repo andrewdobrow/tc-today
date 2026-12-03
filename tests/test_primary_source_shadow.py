@@ -729,3 +729,23 @@ def test_shadow_recalls_published_transportation_plan_across_different_packets(t
     assert not original_recall(item, draft["paragraphs"][0]["text"], [unrelated], day, root=tmp_path)
     assert not original_recall(item, draft["paragraphs"][0]["text"], [{**existing, "source_url": "https://stluciecofl.api.civicclerk.com/v1/Meetings/42"}], day, root=tmp_path)
     assert not original_recall(item, draft["paragraphs"][0]["text"], [{**existing, "date": "2026-08-01"}], day, root=tmp_path)
+
+
+def test_explicit_meeting_outcome_links_and_exact_file_evidence():
+    from scripts.primary_source_shadow import meeting_items, item_outcome_excerpt
+    meeting={"url":"https://martin.legistar.com/MeetingDetail.aspx?ID=1","date":"2026-12-01"}
+    html='<a href="View.ashx?M=M&ID=10">Action Summary</a><a href="https://example.com/minutes.pdf">Minutes</a><table><tr><td><a href="LegislationDetail.aspx?ID=2">27-0319</a></td><td>Fiscal impact and county budget planning</td></tr></table>'
+    rows=meeting_items(html,meeting,"martin")
+    assert len(rows)==1
+    assert len(rows[0]["outcome_links"])==1
+    assert "27-0319" in item_outcome_excerpt("27-0319 Fiscal impact Motion approved 5-0. 27-0320 Contract denied.", "27-0319")
+    assert "denied" not in item_outcome_excerpt("27-0319 Fiscal impact Motion approved 5-0. 27-0320 Contract denied.", "27-0319")
+    assert not item_outcome_excerpt("27-0320 Motion approved 5-0.", "27-0319")
+
+
+def test_public_impact_priority_beats_routine_easement():
+    from scripts.primary_source_shadow import county_research_order
+    items=[{"jurisdiction":"Martin County","title":"Introduction to Amendment 3 - fiscal impacts and FY28 budget planning","score":2,"meeting":{"date":"2026-12-15"}},
+           {"jurisdiction":"Martin County","title":"Port Salerno - SE Dixie Highway resurfacing","score":2,"meeting":{"date":"2026-12-10"}},
+           {"jurisdiction":"Port St. Lucie","title":"Conveyance of an easement for utility service","score":6,"meeting":{"date":"2026-12-07"}}]
+    assert county_research_order(items,date(2026,12,3))==items
