@@ -5074,12 +5074,30 @@ header.site-masthead {
 
 .masthead-nav-row {
   position: relative;
-  width: 100vw;
+  width: 100%;
   max-width: none;
-  margin-left: calc(50% - 50vw);
-  padding-inline: max(28px, calc((100vw - 1440px) / 2 + 28px));
+  margin-inline: 0;
+  padding-inline: max(28px, calc((100% - 1440px) / 2 + 28px));
   background: var(--tct-green, #103f2b);
   border-top: 0;
+}
+
+/* Desktop navigation spans the actual layout viewport, not 100vw (which
+   includes a classic vertical scrollbar). Move the existing 1440px
+   content constraint and gutters onto the brand row instead of bleeding
+   the navigation out of a constrained parent. Mobile chrome is unchanged. */
+@media (min-width: 901px) {
+  header.site-masthead > .header-inner {
+    width: 100%;
+    max-width: none;
+    padding-inline: 0;
+  }
+  header.site-masthead .masthead-top-row {
+    width: 100%;
+    max-width: 1440px;
+    margin-inline: auto;
+    padding-inline: 28px;
+  }
 }
 
 .masthead-live-time,
