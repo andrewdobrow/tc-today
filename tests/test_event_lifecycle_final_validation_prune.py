@@ -164,3 +164,41 @@ def test_prune_expired_events_cli_runs_without_rebuilding_pages(tmp_path, monkey
     assert not expired.exists()
     output = capsys.readouterr().out
     assert '"removed": 1' in output
+
+
+def test_event_build_uses_one_clock_snapshot_across_end_boundary(tmp_path, monkeypatch):
+    _make_root(tmp_path, monkeypatch)
+    detail = "/events/470c028afdd084118e-three-voices-in-contemporary-art.html"
+    page = _event_page(tmp_path, detail, end="2026-12-03T17:00:00-05:00", ended=False)
+    monkeypatch.setenv("TCT_EVENTS_NOW", "2026-12-03T16:59:57-05:00")
+    before = features._event_now()
+    monkeypatch.setenv("TCT_EVENTS_NOW", "2026-12-03T17:00:50-05:00")
+    after = features._event_now()
+    clock = iter([before, after])
+    monkeypatch.setattr(features, "_event_now", lambda: next(clock))
+    assert features.main(["--events-only"]) == 0
+    assert "data-tct-event-unconfirmed" in page.read_text()
+    assert "data-tct-event-ended" not in page.read_text()
+    # The independent validator still catches a stale transition at a later time.
+    with pytest.raises(RuntimeError, match="recently ended event missing ended notice"):
+        features.validate_event_detail_lifecycle()
+    monkeypatch.setattr(features, "_event_now", lambda: after)
+    assert features.prune_expired_event_detail_pages()["newly_ended"] == 1
+    text = page.read_text()
+    assert "data-tct-event-ended" in text
+    assert "data-tct-event-unconfirmed" not in text
+    assert '<meta name="robots" content="noindex,follow">' in text
+    assert features.validate_event_detail_lifecycle()["failures"] == 0
+    assert features.prune_expired_event_detail_pages()["newly_ended"] == 0
+
+
+def test_final_pass_transitions_retained_orphan_without_noindex(tmp_path, monkeypatch):
+    detail = "/events/retained-transition.html"
+    _make_root(tmp_path, monkeypatch, retained_paths=[detail])
+    page = _event_page(tmp_path, detail, end="2026-12-03T17:00:00-05:00", ended=False)
+    monkeypatch.setenv("TCT_EVENTS_NOW", "2026-12-03T17:00:50-05:00")
+    assert features.prune_expired_event_detail_pages()["newly_ended"] == 1
+    assert "data-tct-event-ended" in page.read_text()
+    assert "noindex" not in page.read_text()
+    assert "https://treasurecoast.today" + detail in (tmp_path / "sitemap.xml").read_text()
+    assert features.validate_event_detail_lifecycle()["failures"] == 0

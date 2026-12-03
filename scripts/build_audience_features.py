@@ -1315,6 +1315,10 @@ def _remove_event_jsonld(text: str) -> str:
 
 def _mark_event_page_unconfirmed(text: str) -> str:
     """An absent future occurrence may be canceled or changed; do not claim either."""
+    end_at = _event_page_lifecycle_end(text)
+    if end_at is not None and not re.search(r'name=["\']tct-event-lifecycle-end["\']', text, re.I):
+        lifecycle = html_lib.escape(end_at.isoformat(timespec="seconds"), quote=True)
+        text = text.replace('</head>', f'<meta name="tct-event-lifecycle-end" content="{lifecycle}">\n</head>', 1)
     text = _remove_event_jsonld(text)
     text = re.sub(r'\s*<meta\s+name=["\']robots["\'][^>]*>', '', text, flags=re.I)
     text = text.replace('</head>', '<meta name="robots" content="noindex,follow">\n</head>', 1)
@@ -1339,7 +1343,9 @@ def _mark_event_page_ended(text: str, end_at: datetime, *, retained: bool) -> st
         notice = '<p class="event-detail-ended" data-tct-event-ended><strong>This event has ended.</strong> Browse current Treasure Coast events below.</p>'
         text, count = re.subn(r'(<p\s+class="event-detail-when"[^>]*>.*?</p>)', r'\1' + notice, text, count=1, flags=re.I | re.S)
         if count == 0:
-            text = text.replace('</header>', notice + '</header>', 1)
+            text, count = re.subn(r'</header\s*>', lambda m: notice + m.group(0), text, count=1, flags=re.I)
+            if count == 0:
+                text = re.sub(r'</body\s*>', lambda m: notice + m.group(0), text, count=1, flags=re.I)
     return text
 
 
@@ -1510,7 +1516,7 @@ def _event_location_schema(event: dict) -> dict | None:
     return location
 
 
-def render_event_detail_pages() -> dict:
+def render_event_detail_pages(*, now: datetime | None = None) -> dict:
     path = ROOT / "data" / "events.json"
     payload = _read_json(path, {})
     events = payload.get("events") if isinstance(payload, dict) else []
@@ -1521,7 +1527,7 @@ def render_event_detail_pages() -> dict:
     event_dir.mkdir(exist_ok=True)
     expected_paths: set[Path] = set()
     rendered = 0
-    now = _event_now()
+    now = now if now is not None else _event_now()
     retain_ids, retain_paths = _event_retention_overrides()
     for event in events:
         if not isinstance(event, dict) or not _event_detail_eligible(event):
@@ -2004,7 +2010,7 @@ def normalize_assets_and_analytics() -> dict:
     return {"scanned": scanned, "updated": updated, "mediavine": mv}
 
 
-def _build_event_discovery(events: list[dict]) -> dict:
+def _build_event_discovery(events: list[dict], *, now: datetime | None = None) -> dict:
     """Generate crawlable month/county collections and a scoped XML sitemap."""
     base = ROOT / "events" / "calendar"
     base.mkdir(parents=True, exist_ok=True)
@@ -2020,7 +2026,7 @@ def _build_event_discovery(events: list[dict]) -> dict:
         active.append(event)
     groups = defaultdict(list)
     labels = {"martin": "Martin County", "st-lucie": "St. Lucie County", "indian-river": "Indian River County"}
-    today = _event_now().date()
+    today = (now if now is not None else _event_now()).date()
     saturday = today + timedelta(days=(5 - today.weekday()) % 7)
     if today.weekday() == 6:
         saturday = today - timedelta(days=1)
@@ -2114,7 +2120,7 @@ def _build_event_discovery(events: list[dict]) -> dict:
     return report
 
 
-def update_sitemap() -> dict:
+def update_sitemap(*, now: datetime | None = None) -> dict:
     path = ROOT / "sitemap.xml"
     if not path.exists(): return {"added":0,"removed_event_urls":0}
     ET.register_namespace("", "http://www.sitemaps.org/schemas/sitemap/0.9")
@@ -2164,18 +2170,18 @@ def update_sitemap() -> dict:
         existing.add(loc); added += 1
     ET.indent(tree, space="  ")
     tree.write(path, encoding="utf-8", xml_declaration=True)
-    discovery = _build_event_discovery(events if isinstance(events, list) else [])
+    discovery = _build_event_discovery(events if isinstance(events, list) else [], now=now)
     return {"added":added,"removed_event_urls":removed_event_urls,"total":len(existing),"event_discovery":discovery}
 
 
 def prune_expired_event_detail_pages() -> dict:
-    """Retire event leaf pages that crossed the 30-day cutoff during a long run.
+    """Reconcile inactive event pages that crossed a lifecycle cutoff during a long run.
 
     The initial audience build already retires expired pages. But after that build,
     membership preparation and final quality checks can take long enough for a
-    retained, recently ended page to pass the 30-day boundary. Run this small,
-    deterministic sweep immediately before final validation; unlike rebuilding
-    event pages, it does not touch active events or already-rendered event content.
+    recently ended page to pass the 30-day boundary, or a future orphan to end.
+    Run this deterministic sweep immediately before final validation; it never
+    rebuilds active event content.
 
     Unknown legacy pages and explicit retention overrides must never be guessed
     away. All other event lifecycle checks remain strict and independent.
@@ -2194,38 +2200,48 @@ def prune_expired_event_detail_pages() -> dict:
     grace = timedelta(days=EVENT_DETAIL_GRACE_DAYS)
     scanned = 0
     removed = 0
+    newly_ended = 0
     preserved_without_lifecycle = 0
     event_dir = ROOT / "events"
     if event_dir.exists():
         for path in sorted(event_dir.glob("*.html")):
             detail = "/" + path.relative_to(ROOT).as_posix()
-            if detail in active_paths or detail in retained_paths:
+            if detail in active_paths:
                 continue
+            retained = detail in retained_paths
             scanned += 1
             text = path.read_text(encoding="utf-8", errors="ignore")
             end_at = _event_page_lifecycle_end(text)
             if end_at is None:
                 preserved_without_lifecycle += 1
                 continue
-            if now - end_at > grace:
+            if end_at > now:
+                continue
+            if not retained and now - end_at > grace:
                 path.unlink()
                 removed += 1
+            elif 'data-tct-event-ended' not in text:
+                updated = _mark_event_page_ended(text, end_at, retained=retained)
+                if updated != text:
+                    path.write_text(updated, encoding="utf-8")
+                    newly_ended += 1
 
     # Reconciliation is idempotent and also evicts any now-retired URLs from
     # sitemap.xml. It does not change articles, archive identities or event data.
-    sitemap = update_sitemap()
+    sitemap = update_sitemap(now=now)
     return {
         "checked_inactive": scanned,
         "removed": removed,
+        "newly_ended": newly_ended,
         "preserved_unknown_legacy": preserved_without_lifecycle,
         "sitemap": sitemap,
         "grace_days": EVENT_DETAIL_GRACE_DAYS,
     }
 
 
-def validate_event_detail_lifecycle() -> dict:
+def validate_event_detail_lifecycle(*, now: datetime | None = None) -> dict:
     failures: list[str] = []
-    now = _event_now()
+    now = now if now is not None else _event_now()
     grace = timedelta(days=EVENT_DETAIL_GRACE_DAYS)
     events_payload = _read_json(ROOT / "data" / "events.json", {})
     events = events_payload.get("events", []) if isinstance(events_payload, dict) else []
@@ -2394,14 +2410,16 @@ def build() -> dict:
     report["archive"] = render_searchable_archive(archive)
     render_article_search_page(); report["article_search"] = True
     render_news_tip_page(); report["news_tip"] = True
-    report["events"] = render_event_detail_pages()
+    # Rendering, discovery and validation must agree on the same instant.
+    event_now = _event_now()
+    report["events"] = render_event_detail_pages(now=event_now)
     report["story_index"] = write_story_index(archive)
     report["articles"] = enhance_articles(archive)
     report["preferred_static"] = inject_preferred_source_static_pages()
     report["homepage"] = enhance_homepage()
     report["navigation"] = inject_site_navigation()
-    report["sitemap"] = update_sitemap()
-    report["event_lifecycle"] = validate_event_detail_lifecycle()
+    report["sitemap"] = update_sitemap(now=event_now)
+    report["event_lifecycle"] = validate_event_detail_lifecycle(now=event_now)
     report["assets"] = normalize_assets_and_analytics()
     report["validation"] = validate_features(archive)
     _write_json(ROOT / "data" / "audience-features-report.json", report)
@@ -2414,7 +2432,7 @@ def main(argv=None) -> int:
     parser.add_argument("--validate-only", action="store_true")
     parser.add_argument("--events-only", action="store_true", help="Render and retire event detail pages, reconcile event sitemap URLs, and validate the event lifecycle.")
     parser.add_argument("--validate-events-only", action="store_true", help="Validate only the event-detail lifecycle contract.")
-    parser.add_argument("--prune-expired-events", action="store_true", help="Final prevalidation pass: remove only expired, inactive event detail pages and reconcile the sitemap.")
+    parser.add_argument("--prune-expired-events", action="store_true", help="Final prevalidation pass: reconcile newly ended and expired inactive event pages and the sitemap.")
     args=parser.parse_args(argv)
     archive=_read_json(ROOT/"archive.json",[])
     if args.prune_expired_events:
@@ -2425,8 +2443,9 @@ def main(argv=None) -> int:
         report = validate_event_detail_lifecycle()
         print("Event detail lifecycle validation PASSED:", json.dumps(report, ensure_ascii=False)); return 0
     if args.events_only:
-        report = {"events": render_event_detail_pages(), "sitemap": update_sitemap()}
-        report["validation"] = validate_event_detail_lifecycle()
+        event_now = _event_now()
+        report = {"events": render_event_detail_pages(now=event_now), "sitemap": update_sitemap(now=event_now)}
+        report["validation"] = validate_event_detail_lifecycle(now=event_now)
         print("Event detail pages built:", json.dumps(report, ensure_ascii=False)); return 0
     if args.validate_only:
         validate_features(archive); validate_event_detail_lifecycle(); print("Audience/SEO feature validation PASSED"); return 0
