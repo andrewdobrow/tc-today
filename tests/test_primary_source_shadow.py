@@ -749,3 +749,17 @@ def test_public_impact_priority_beats_routine_easement():
            {"jurisdiction":"Martin County","title":"Port Salerno - SE Dixie Highway resurfacing","score":2,"meeting":{"date":"2026-12-10"}},
            {"jurisdiction":"Port St. Lucie","title":"Conveyance of an easement for utility service","score":6,"meeting":{"date":"2026-12-07"}}]
     assert county_research_order(items,date(2026,12,3))==items
+
+
+def test_calendar_out_of_window_first_row_cannot_leak_or_reuse_outcomes():
+    html = """<table>
+    <tr><td>8/23/2026</td><td><a href="MeetingDetail.aspx?ID=1">Meeting details</a></td><td><a href="View.ashx?ID=11">Minutes</a></td></tr>
+    <tr><td>12/1/2026</td><td><a href="MeetingDetail.aspx?ID=2">Meeting details</a></td><td><a href="View.ashx?ID=22">Action Summary</a></td></tr>
+    <tr><td>12/30/2026</td><td><a href="MeetingDetail.aspx?ID=3">Meeting details</a></td></tr>
+    <tr><td>12/7/2026</td><td><a href="MeetingDetail.aspx?ID=4">Meeting details</a></td></tr>
+    </table>"""
+    rows = calendar_meetings(html, "https://martin.legistar.com/Calendar.aspx", "martin", date(2026, 12, 3))
+    assert [row["url"].split("=")[-1] for row in rows] == ["2", "4"]
+    assert len(rows[0]["outcome_links"]) == 1
+    assert rows[0]["outcome_links"][0]["url"].endswith("ID=22")
+    assert rows[1]["outcome_links"] == []

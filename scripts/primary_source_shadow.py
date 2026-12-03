@@ -105,8 +105,9 @@ def calendar_meetings(html, url, client, today, lookback=14):
         if not found or re.search(r"cancel(?:l)?ed", text, re.I):
             continue
         date = datetime.strptime(found.group(1), "%m/%d/%Y").date()
-        if today - timedelta(days=lookback) <= date <= today + timedelta(days=14):
-            outcome_links = meeting_outcome_links(row, url, client)
+        if not today - timedelta(days=lookback) <= date <= today + timedelta(days=14):
+            continue
+        outcome_links = meeting_outcome_links(row, url, client)
         results[u] = {"url": u, "date": date.isoformat(), "label": text[:240], "outcome_links": outcome_links}
     return sorted(results.values(), key=lambda x: (abs((date.fromisoformat(x["date"])-today).days), date.fromisoformat(x["date"])>today))[:8]
 
