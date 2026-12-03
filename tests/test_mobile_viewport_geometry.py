@@ -5,7 +5,6 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
-import re
 import shutil
 import subprocess
 import threading
@@ -20,7 +19,7 @@ WIDTHS = [320, 375, 393, 430, 768]
 
 def _probe_html():
     frames = "".join(f'<iframe width="{width}" height="860" style="display:block;border:0" src="/{page}" data-width="{width}" data-page="{page}"></iframe>'
-                     for page in PAGES for width in (WIDTHS + [900, 960, 961, 1024] if page == "events.html" else WIDTHS) if (ROOT/page).exists())
+                     for page in PAGES for width in (WIDTHS + [900, 901, 960, 961, 1024, 1440, 1600] if page == "events.html" else WIDTHS) if (ROOT/page).exists())
     return """<!doctype html><meta charset="utf-8"><body>""" + frames + """
 <pre id="result">pending</pre>
 <script>
