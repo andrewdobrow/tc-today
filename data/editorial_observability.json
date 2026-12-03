@@ -7,7 +7,7 @@
     "resolver_version": "3.0",
     "relationship_engine_version": "1.5"
   },
-  "generated_at": "2026-12-03T13:56:43Z",
+  "generated_at": "2026-12-03T15:16:33Z",
   "mode": "enforce",
   "publication_behavior_changed": false,
   "activation": {
@@ -23,8 +23,8 @@
     "enforceable_recommendation_count": 0,
     "applied_action_count": 0,
     "circuit_breaker_tripped": false,
-    "placements_before": 6,
-    "placements_after": 6,
+    "placements_before": 3,
+    "placements_after": 3,
     "publication_behavior_changed": false,
     "current_regression_gate_passed": true,
     "recommendations": [],
@@ -51,34 +51,25 @@
   "audit": {
     "candidates_processed": 177,
     "routes": {
-      "generate_new": 35,
-      "skip": 142
+      "generate_new": 22,
+      "skip": 155
     },
     "eligibility": {
-      "listing": 2,
-      "low_value": 129,
-      "publishable": 46
+      "listing": 1,
+      "low_value": 135,
+      "publishable": 41
     },
     "source_classes": {
-      "aggregator": 131,
-      "local_news": 29,
-      "regional_news": 16,
+      "aggregator": 136,
+      "local_news": 27,
+      "regional_news": 13,
       "unknown": 1
     },
-    "rejected_count": 2,
+    "rejected_count": 1,
     "rejected_examples": [
       {
         "headline": "1999 SW Aquarius Ln, Port Saint Lucie, FL 34984 - Realtor.com",
         "source_url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxQZUdqX1ZjSi1SZEpNVHVDYnRGaC1PMllmbUJjTkdaT3k4cE1yWS0zelZEUk9wdVU0YldFdzVxUjRXY25ZNE55bGRFSExNM3QxY1BrVGxSUFJpR0J5eG9Sdm9wUzYzeVBXNVltSVpZeTM4dkRWWE50QjJZSGRyalF2NHZrTmdyQ3JvcVNjTjJtTk91WDBoMjdtS0FCak1lTm8?oc=5",
-        "status": "listing",
-        "reasons": [
-          "Headline matches listing pattern 'realtor.com'"
-        ],
-        "source_class": "aggregator"
-      },
-      {
-        "headline": "Disabled Veteran Says She Must Now Sell Her Home After $10K HOA Battle Over Wild Boars - Realtor.com",
-        "source_url": "https://news.google.com/rss/articles/CBMihgFBVV95cUxNNUc2ZHZQQkZNVVBvb3lkV29iNzU4aXJiRDZNWXNveGd3TlB5WkdtQ0hYZWlrelM5LTlRSUZ0Tk9GeDBVZEVKT2p5VTh2UFlDUWJGNFJTTzZXdGxPdFl6cFpTTFdYYjEyLURManV6d0g5V2FDVzVjMDVJdW1wYzc4enJFbTh4Zw?oc=5",
         "status": "listing",
         "reasons": [
           "Headline matches listing pattern 'realtor.com'"
@@ -89,20 +80,33 @@
   },
   "relationships": {
     "counts": {
-      "new_story": 26,
-      "same_event": 151
+      "new_story": 22,
+      "same_event": 155
     },
     "examples": [
+      {
+        "story_id": "story_031480",
+        "title": "Despite Voting for Amendment 3 to Cut Property Taxes, Florida Voters Continue to Pass Local Tax and Bond Referendums – Florida TaxWatch - Florida TaxWatch",
+        "event_key": "unknown-event-b676317c6b",
+        "relationship": "new_story",
+        "confidence": 0.0,
+        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "decision_trace": [
+          "Sparse event-key resolver guard: true",
+          "Resolver same-event merge bypassed: true"
+        ]
+      },
       {
         "story_id": "story_029573",
         "title": "IRC sheriff renews push for unified 911 dispatch as Vero Beach weighs Amendment 3 cuts - WPEC",
         "event_key": "unknown-event-879c394286",
         "relationship": "same_event",
         "confidence": 1.0,
-        "reason": "Exact normalized title already belongs to this story",
+        "reason": "Exact event key already belongs to this story",
         "decision_trace": [
           "Relationship: same_event",
-          "Exact normalized title match: true",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
           "Confidence: 1.00"
         ]
       },
@@ -112,10 +116,11 @@
         "event_key": "unknown-event-716e5e42ba",
         "relationship": "same_event",
         "confidence": 1.0,
-        "reason": "Exact normalized title already belongs to this story",
+        "reason": "Exact event key already belongs to this story",
         "decision_trace": [
           "Relationship: same_event",
-          "Exact normalized title match: true",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
           "Confidence: 1.00"
         ]
       },
@@ -149,8 +154,8 @@
       },
       {
         "story_id": "story_031418",
-        "title": "Vero Beach grocery project scary; optimism in Port St Lucie | Opinion - Treasure Coast News",
-        "event_key": "unknown-event-10034a1c1a",
+        "title": "Vero Beach grocery project scary; optimism in Port St Lucie | Opinion - Bradenton Herald",
+        "event_key": "unknown-event-0b8508eb1d",
         "relationship": "same_event",
         "confidence": 1.0,
         "reason": "Exact event key already belongs to this story",
@@ -163,14 +168,15 @@
       },
       {
         "story_id": "story_031418",
-        "title": "Vero Beach grocery project scary; optimism in Port St Lucie | Opinion - Bradenton Herald",
-        "event_key": "unknown-event-0b8508eb1d",
+        "title": "Vero Beach grocery project scary; optimism in Port St Lucie | Opinion - Treasure Coast News",
+        "event_key": "unknown-event-10034a1c1a",
         "relationship": "same_event",
         "confidence": 1.0,
-        "reason": "Exact normalized title already belongs to this story",
+        "reason": "Exact event key already belongs to this story",
         "decision_trace": [
           "Relationship: same_event",
-          "Exact normalized title match: true",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
           "Confidence: 1.00"
         ]
       },
@@ -189,13 +195,18 @@
         ]
       },
       {
-        "story_id": "",
-        "title": "1999 SW Aquarius Ln, Port Saint Lucie, FL 34984 - Realtor.com",
-        "event_key": "",
-        "relationship": "new_story",
-        "confidence": 0.0,
-        "reason": "",
-        "decision_trace": []
+        "story_id": "story_031245",
+        "title": "Pasco school to get new principal in midyear move - Tampa Bay Times",
+        "event_key": "unknown-event-dfef42bb42",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "reason": "Exact event key already belongs to this story",
+        "decision_trace": [
+          "Relationship: same_event",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
+          "Confidence: 1.00"
+        ]
       },
       {
         "story_id": "story_031379",
@@ -243,6 +254,20 @@
         "story_id": "story_031403",
         "title": "TRAFFIC ALERT: Florida's Turnpike to be closed for 4 hours due to G20 travel Dec. 14",
         "event_key": "unknown-event-051285321f",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "reason": "Exact event key already belongs to this story",
+        "decision_trace": [
+          "Relationship: same_event",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
+          "Confidence: 1.00"
+        ]
+      },
+      {
+        "story_id": "story_028861",
+        "title": "Flooding disrupts Treasure Coast schools as districts weigh reopening plans - cw34.com",
+        "event_key": "unknown-event-9182c9cbd2",
         "relationship": "same_event",
         "confidence": 1.0,
         "reason": "Exact event key already belongs to this story",
@@ -327,34 +352,6 @@
         "story_id": "story_031380",
         "title": "UPS worker charged, accused of taking nearly $50,000 worth of Pokémon cards - KALB | News Channel 5",
         "event_key": "unknown-event-31d2cb648e",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_031318",
-        "title": "Congress passes Epstein Files Transparency Act II, sending bill allowing survivors to sue DOJ to Trump's desk",
-        "event_key": "unknown-event-d33725c095",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_031319",
-        "title": "Westward Elementary students grow fresh food, give back with new 'Giving Garden'",
-        "event_key": "unknown-event-da6f8d3052",
         "relationship": "same_event",
         "confidence": 1.0,
         "reason": "Exact event key already belongs to this story",
@@ -368,16 +365,30 @@
     ],
     "decision_trace_examples": [
       {
+        "story_id": "story_031480",
+        "title": "Despite Voting for Amendment 3 to Cut Property Taxes, Florida Voters Continue to Pass Local Tax and Bond Referendums – Florida TaxWatch - Florida TaxWatch",
+        "event_key": "unknown-event-b676317c6b",
+        "relationship": "new_story",
+        "confidence": 0.0,
+        "matched_existing": false,
+        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "decision_trace": [
+          "Sparse event-key resolver guard: true",
+          "Resolver same-event merge bypassed: true"
+        ]
+      },
+      {
         "story_id": "story_029573",
         "title": "IRC sheriff renews push for unified 911 dispatch as Vero Beach weighs Amendment 3 cuts - WPEC",
         "event_key": "unknown-event-879c394286",
         "relationship": "same_event",
         "confidence": 1.0,
         "matched_existing": true,
-        "reason": "Exact normalized title already belongs to this story",
+        "reason": "Exact event key already belongs to this story",
         "decision_trace": [
           "Relationship: same_event",
-          "Exact normalized title match: true",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
           "Confidence: 1.00"
         ]
       },
@@ -388,10 +399,11 @@
         "relationship": "same_event",
         "confidence": 1.0,
         "matched_existing": true,
-        "reason": "Exact normalized title already belongs to this story",
+        "reason": "Exact event key already belongs to this story",
         "decision_trace": [
           "Relationship: same_event",
-          "Exact normalized title match: true",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
           "Confidence: 1.00"
         ]
       },
@@ -427,6 +439,21 @@
       },
       {
         "story_id": "story_031418",
+        "title": "Vero Beach grocery project scary; optimism in Port St Lucie | Opinion - Bradenton Herald",
+        "event_key": "unknown-event-0b8508eb1d",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "matched_existing": true,
+        "reason": "Exact event key already belongs to this story",
+        "decision_trace": [
+          "Relationship: same_event",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
+          "Confidence: 1.00"
+        ]
+      },
+      {
+        "story_id": "story_031418",
         "title": "Vero Beach grocery project scary; optimism in Port St Lucie | Opinion - Treasure Coast News",
         "event_key": "unknown-event-10034a1c1a",
         "relationship": "same_event",
@@ -441,23 +468,24 @@
         ]
       },
       {
-        "story_id": "story_031418",
-        "title": "Vero Beach grocery project scary; optimism in Port St Lucie | Opinion - Bradenton Herald",
-        "event_key": "unknown-event-0b8508eb1d",
+        "story_id": "story_031419",
+        "title": "Florida Firefighters Face Staffing Cuts After Amendment 3 Passes - Newsweek",
+        "event_key": "unknown-event-e2dccf5d84",
         "relationship": "same_event",
         "confidence": 1.0,
         "matched_existing": true,
-        "reason": "Exact normalized title already belongs to this story",
+        "reason": "Exact event key already belongs to this story",
         "decision_trace": [
           "Relationship: same_event",
-          "Exact normalized title match: true",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
           "Confidence: 1.00"
         ]
       },
       {
-        "story_id": "story_031419",
-        "title": "Florida Firefighters Face Staffing Cuts After Amendment 3 Passes - Newsweek",
-        "event_key": "unknown-event-e2dccf5d84",
+        "story_id": "story_031245",
+        "title": "Pasco school to get new principal in midyear move - Tampa Bay Times",
+        "event_key": "unknown-event-dfef42bb42",
         "relationship": "same_event",
         "confidence": 1.0,
         "matched_existing": true,
@@ -518,6 +546,21 @@
         "story_id": "story_031403",
         "title": "TRAFFIC ALERT: Florida's Turnpike to be closed for 4 hours due to G20 travel Dec. 14",
         "event_key": "unknown-event-051285321f",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "matched_existing": true,
+        "reason": "Exact event key already belongs to this story",
+        "decision_trace": [
+          "Relationship: same_event",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
+          "Confidence: 1.00"
+        ]
+      },
+      {
+        "story_id": "story_028861",
+        "title": "Flooding disrupts Treasure Coast schools as districts weigh reopening plans - cw34.com",
+        "event_key": "unknown-event-9182c9cbd2",
         "relationship": "same_event",
         "confidence": 1.0,
         "matched_existing": true,
@@ -608,51 +651,6 @@
         "story_id": "story_031380",
         "title": "UPS worker charged, accused of taking nearly $50,000 worth of Pokémon cards - KALB | News Channel 5",
         "event_key": "unknown-event-31d2cb648e",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "matched_existing": true,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_031318",
-        "title": "Congress passes Epstein Files Transparency Act II, sending bill allowing survivors to sue DOJ to Trump's desk",
-        "event_key": "unknown-event-d33725c095",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "matched_existing": true,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_031319",
-        "title": "Westward Elementary students grow fresh food, give back with new 'Giving Garden'",
-        "event_key": "unknown-event-da6f8d3052",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "matched_existing": true,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_031421",
-        "title": "Port St. Lucie voters decide mayoral race as flooding forces polling place changes - cw34.com",
-        "event_key": "unknown-event-65289809df",
         "relationship": "same_event",
         "confidence": 1.0,
         "matched_existing": true,
@@ -669,34 +667,32 @@
   "follow_up_detection": {
     "mode": "observe_only",
     "publication_behavior_changed": false,
-    "candidate_count": 2,
+    "candidate_count": 1,
     "high_confidence_candidate_count": 0,
     "unanchored_candidate_suppressed_count": 0,
     "current_relationships": {
-      "new_story": 2
+      "new_story": 1
     },
     "milestones": {
-      "death": 1,
-      "investigation": 1
+      "arrest": 1
     },
     "reason_codes": {
-      "entity_match": 2,
-      "event_type_match": 1,
-      "identity_anchor_qualified": 2,
-      "location_match": 2,
-      "novel_milestone": 2,
+      "entity_match": 1,
+      "identity_anchor_qualified": 1,
+      "location_match": 1,
+      "novel_milestone": 1,
       "title_continuity": 1
     },
     "examples": [
       {
-        "headline": "Vero Beach police officer arrested after investigation into hundreds of license plate searches - WFLX",
-        "event_key": "unknown-event-528ac8de9f",
-        "current_story_id": "story_031456",
+        "headline": "Border Patrol arrest Fort Pierce construction workers in traffic stop - Treasure Coast News",
+        "event_key": "unknown-event-b8cdbf2091",
+        "current_story_id": "story_031497",
         "current_relationship": "new_story",
-        "candidate_story_id": "story_031361",
-        "candidate_confidence": 0.663636,
+        "candidate_story_id": "story_013476",
+        "candidate_confidence": 0.636364,
         "candidate_milestones": [
-          "investigation"
+          "arrest"
         ],
         "candidate_reason_codes": [
           "novel_milestone",
@@ -707,51 +703,18 @@
         ],
         "candidate_trace": [
           "Follow-up candidate mode: observe_only",
-          "Candidate story: story_031361",
-          "Novel milestones: investigation",
+          "Candidate story: story_013476",
+          "Novel milestones: arrest",
           "Exact event-key anchor: False",
           "Facts overlap: 0.00",
-          "Title overlap: 0.64",
+          "Title overlap: 0.36",
           "Location match: True",
           "Agency match: False",
           "Event type match: False",
           "Entity match: True",
           "Agency conflict: False",
           "Event type conflict: False",
-          "Candidate confidence: 0.66"
-        ]
-      },
-      {
-        "headline": "Vero Beach man, 60, dies in crash involving tractor-trailer in Indian River County - WPEC",
-        "event_key": "traffic-crash-vero-beach-58308314d3",
-        "current_story_id": "story_031478",
-        "current_relationship": "new_story",
-        "candidate_story_id": "story_031042",
-        "candidate_confidence": 0.707273,
-        "candidate_milestones": [
-          "death"
-        ],
-        "candidate_reason_codes": [
-          "novel_milestone",
-          "location_match",
-          "event_type_match",
-          "entity_match",
-          "identity_anchor_qualified"
-        ],
-        "candidate_trace": [
-          "Follow-up candidate mode: observe_only",
-          "Candidate story: story_031042",
-          "Novel milestones: death",
-          "Exact event-key anchor: False",
-          "Facts overlap: 0.00",
-          "Title overlap: 0.27",
-          "Location match: True",
-          "Agency match: False",
-          "Event type match: True",
-          "Entity match: True",
-          "Agency conflict: False",
-          "Event type conflict: False",
-          "Candidate confidence: 0.71"
+          "Candidate confidence: 0.64"
         ]
       }
     ],
@@ -762,8 +725,8 @@
       "mode": "retrospective_observe_only",
       "publication_behavior_changed": false,
       "stories_with_timelines": 337,
-      "timeline_entries_examined": 979,
-      "transitions_examined": 610,
+      "timeline_entries_examined": 981,
+      "transitions_examined": 611,
       "candidate_scope": "distinct_article_transitions",
       "candidate_count": 11,
       "high_confidence_candidate_count": 6,
@@ -1011,10 +974,10 @@
         "timeline_identity_unanchored": 5,
         "weak_title_continuity": 2
       },
-      "excluded_entry_count": 33,
+      "excluded_entry_count": 34,
       "exclusion_reasons": {
         "insufficient_title_detail": 5,
-        "social_source": 28
+        "social_source": 29
       },
       "examples": [
         {
@@ -1806,25 +1769,25 @@
   },
   "local_relevance": {
     "scopes": {
-      "florida": 693,
-      "treasure_coast_local": 450,
-      "treasure_coast_region": 128,
-      "unknown": 1672
+      "florida": 698,
+      "treasure_coast_local": 456,
+      "treasure_coast_region": 129,
+      "unknown": 1680
     },
-    "average_score": 54.61
+    "average_score": 54.68
   },
   "editorial_proximity": {
     "scopes": {
-      "florida": 693,
-      "treasure_coast_local": 450,
-      "treasure_coast_region": 128,
-      "unknown": 1672
+      "florida": 698,
+      "treasure_coast_local": 456,
+      "treasure_coast_region": 129,
+      "unknown": 1680
     },
-    "average_priority": 2.1
+    "average_priority": 2.11
   },
   "story_lifecycle": {
     "counts": {
-      "active": 1824,
+      "active": 1844,
       "developing": 103,
       "ongoing": 1016
     }
@@ -1865,15 +1828,15 @@
     "remaining_unified_incident_groups": 0,
     "generated_at": "2026-12-03T13:41:33Z",
     "quarantined_story_records_retained": 5265,
-    "active_story_count": 2943
+    "active_story_count": 2963
   },
   "stories": {
-    "total": 2943,
+    "total": 2963,
     "importance_levels": {
       "breaking": 5,
       "high": 32,
-      "normal": 295,
-      "low": 2611,
+      "normal": 299,
+      "low": 2627,
       "archived": 0
     },
     "average_importance": 5.4,
@@ -1891,7 +1854,7 @@
           "freshness_multiplier": 0.95,
           "source_multiplier": 1.135,
           "source_trust": 95,
-          "age_hours": 18.57
+          "age_hours": 19.92
         },
         "level": "breaking",
         "importance_reasons": [
@@ -1939,7 +1902,7 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-02T19:14:08.236014+00:00",
-          "hours_since_update": 18.57,
+          "hours_since_update": 19.92,
           "event_count": 6,
           "timeline_entries": 6
         }
@@ -1957,7 +1920,7 @@
           "freshness_multiplier": 1.0,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 0.11
+          "age_hours": 1.45
         },
         "level": "high",
         "importance_reasons": [
@@ -1989,13 +1952,13 @@
         },
         "event_count": 1,
         "timeline_entries": 1,
-        "relationship_decisions": 1,
+        "relationship_decisions": 0,
         "canonical_source_candidates": 1,
         "lifecycle": {
           "state": "active",
           "reason": "Single-event story is current",
           "last_updated": "2026-12-03T13:42:54.458709+00:00",
-          "hours_since_update": 0.11,
+          "hours_since_update": 1.45,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -2013,7 +1976,7 @@
           "freshness_multiplier": 0.55,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 266.02
+          "age_hours": 267.39
         },
         "level": "breaking",
         "importance_reasons": [
@@ -2059,7 +2022,7 @@
           "state": "active",
           "reason": "Multi-event story remains open but is no longer rapidly developing",
           "last_updated": "2026-11-22T11:41:58.634063+00:00",
-          "hours_since_update": 266.02,
+          "hours_since_update": 267.39,
           "event_count": 2,
           "timeline_entries": 2
         }
@@ -2077,7 +2040,7 @@
           "freshness_multiplier": 0.85,
           "source_multiplier": 1.135,
           "source_trust": 95,
-          "age_hours": 67.32
+          "age_hours": 68.69
         },
         "level": "breaking",
         "importance_reasons": [
@@ -2121,7 +2084,7 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-11-30T18:23:42.691442+00:00",
-          "hours_since_update": 67.32,
+          "hours_since_update": 68.69,
           "event_count": 10,
           "timeline_entries": 10
         }
@@ -2139,7 +2102,7 @@
           "freshness_multiplier": 0.7,
           "source_multiplier": 1.0,
           "source_trust": 50,
-          "age_hours": 137.95
+          "age_hours": 139.32
         },
         "level": "high",
         "importance_reasons": [
@@ -2182,7 +2145,7 @@
           "state": "ongoing",
           "reason": "Story is older than 48 hours but remains within the active news window",
           "last_updated": "2026-11-27T19:46:02.890898+00:00",
-          "hours_since_update": 137.95,
+          "hours_since_update": 139.32,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -2200,7 +2163,7 @@
           "freshness_multiplier": 0.7,
           "source_multiplier": 1.126,
           "source_trust": 92,
-          "age_hours": 137.95
+          "age_hours": 139.32
         },
         "level": "high",
         "importance_reasons": [
@@ -2238,7 +2201,7 @@
           "state": "ongoing",
           "reason": "Story is older than 48 hours but remains within the active news window",
           "last_updated": "2026-11-27T19:46:02.890898+00:00",
-          "hours_since_update": 137.95,
+          "hours_since_update": 139.32,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -2256,7 +2219,7 @@
           "freshness_multiplier": 1.0,
           "source_multiplier": 1.126,
           "source_trust": 92,
-          "age_hours": 0.07
+          "age_hours": 1.37
         },
         "level": "normal",
         "importance_reasons": [
@@ -2301,7 +2264,7 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-03T13:42:54.458709+00:00",
-          "hours_since_update": 0.07,
+          "hours_since_update": 1.37,
           "event_count": 11,
           "timeline_entries": 11
         }
@@ -2319,7 +2282,7 @@
           "freshness_multiplier": 0.55,
           "source_multiplier": 1.135,
           "source_trust": 95,
-          "age_hours": 194.02
+          "age_hours": 195.39
         },
         "level": "high",
         "importance_reasons": [
@@ -2364,7 +2327,7 @@
           "state": "active",
           "reason": "Multi-event story remains open but is no longer rapidly developing",
           "last_updated": "2026-11-25T11:41:49.846940+00:00",
-          "hours_since_update": 194.02,
+          "hours_since_update": 195.39,
           "event_count": 23,
           "timeline_entries": 23
         }
@@ -2382,7 +2345,7 @@
           "freshness_multiplier": 0.55,
           "source_multiplier": 1.135,
           "source_trust": 95,
-          "age_hours": 258.01
+          "age_hours": 259.38
         },
         "level": "high",
         "importance_reasons": [
@@ -2425,7 +2388,7 @@
           "state": "active",
           "reason": "Multi-event story remains open but is no longer rapidly developing",
           "last_updated": "2026-11-22T19:42:13.208349+00:00",
-          "hours_since_update": 258.01,
+          "hours_since_update": 259.38,
           "event_count": 3,
           "timeline_entries": 3
         }
@@ -2443,7 +2406,7 @@
           "freshness_multiplier": 0.55,
           "source_multiplier": 1.126,
           "source_trust": 92,
-          "age_hours": 309.01
+          "age_hours": 310.38
         },
         "level": "high",
         "importance_reasons": [
@@ -2486,7 +2449,7 @@
           "state": "active",
           "reason": "Multi-event story remains open but is no longer rapidly developing",
           "last_updated": "2026-11-20T16:42:16.290882+00:00",
-          "hours_since_update": 309.01,
+          "hours_since_update": 310.38,
           "event_count": 4,
           "timeline_entries": 4
         }
@@ -2504,7 +2467,7 @@
           "freshness_multiplier": 0.85,
           "source_multiplier": 1.12,
           "source_trust": 90,
-          "age_hours": 42.68
+          "age_hours": 44.05
         },
         "level": "normal",
         "importance_reasons": [
@@ -2551,7 +2514,7 @@
           "state": "active",
           "reason": "Single-event story is current",
           "last_updated": "2026-12-01T19:02:12.068737+00:00",
-          "hours_since_update": 42.68,
+          "hours_since_update": 44.05,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -2569,7 +2532,7 @@
           "freshness_multiplier": 0.55,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 256.01
+          "age_hours": 257.38
         },
         "level": "high",
         "importance_reasons": [
@@ -2614,7 +2577,7 @@
           "state": "active",
           "reason": "Multi-event story remains open but is no longer rapidly developing",
           "last_updated": "2026-11-22T21:42:13.135439+00:00",
-          "hours_since_update": 256.01,
+          "hours_since_update": 257.38,
           "event_count": 36,
           "timeline_entries": 36
         }
@@ -2632,7 +2595,7 @@
           "freshness_multiplier": 1.0,
           "source_multiplier": 1.12,
           "source_trust": 90,
-          "age_hours": 2.07
+          "age_hours": 3.44
         },
         "level": "normal",
         "importance_reasons": [
@@ -2668,7 +2631,7 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-03T11:42:29.095709+00:00",
-          "hours_since_update": 2.07,
+          "hours_since_update": 3.44,
           "event_count": 8,
           "timeline_entries": 8
         }
@@ -2686,7 +2649,7 @@
           "freshness_multiplier": 1.0,
           "source_multiplier": 1.12,
           "source_trust": 90,
-          "age_hours": 2.02
+          "age_hours": 3.4
         },
         "level": "normal",
         "importance_reasons": [
@@ -2724,7 +2687,7 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-03T11:42:29.095709+00:00",
-          "hours_since_update": 2.02,
+          "hours_since_update": 3.4,
           "event_count": 4,
           "timeline_entries": 4
         }
@@ -2742,7 +2705,7 @@
           "freshness_multiplier": 0.55,
           "source_multiplier": 1.126,
           "source_trust": 92,
-          "age_hours": 261.02
+          "age_hours": 262.39
         },
         "level": "high",
         "importance_reasons": [
@@ -2785,7 +2748,7 @@
           "state": "active",
           "reason": "Multi-event story remains open but is no longer rapidly developing",
           "last_updated": "2026-11-22T16:42:01.366128+00:00",
-          "hours_since_update": 261.02,
+          "hours_since_update": 262.39,
           "event_count": 2,
           "timeline_entries": 2
         }
@@ -2803,7 +2766,7 @@
           "freshness_multiplier": 0.95,
           "source_multiplier": 1.12,
           "source_trust": 90,
-          "age_hours": 15.57
+          "age_hours": 16.94
         },
         "level": "normal",
         "importance_reasons": [
@@ -2839,7 +2802,7 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-02T22:09:06.003483+00:00",
-          "hours_since_update": 15.57,
+          "hours_since_update": 16.94,
           "event_count": 5,
           "timeline_entries": 5
         }
@@ -2857,7 +2820,7 @@
           "freshness_multiplier": 0.95,
           "source_multiplier": 1.12,
           "source_trust": 90,
-          "age_hours": 10.62
+          "age_hours": 11.97
         },
         "level": "normal",
         "importance_reasons": [
@@ -2895,7 +2858,7 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-03T03:10:48.339966+00:00",
-          "hours_since_update": 10.62,
+          "hours_since_update": 11.97,
           "event_count": 4,
           "timeline_entries": 4
         }
@@ -2913,7 +2876,7 @@
           "freshness_multiplier": 0.95,
           "source_multiplier": 1.126,
           "source_trust": 92,
-          "age_hours": 10.62
+          "age_hours": 11.97
         },
         "level": "normal",
         "importance_reasons": [
@@ -2951,7 +2914,7 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-03T03:10:48.339966+00:00",
-          "hours_since_update": 10.62,
+          "hours_since_update": 11.97,
           "event_count": 4,
           "timeline_entries": 4
         }
@@ -2969,7 +2932,7 @@
           "freshness_multiplier": 0.95,
           "source_multiplier": 1.12,
           "source_trust": 90,
-          "age_hours": 16.02
+          "age_hours": 17.4
         },
         "level": "normal",
         "importance_reasons": [
@@ -3008,7 +2971,7 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-02T21:42:09.701630+00:00",
-          "hours_since_update": 16.02,
+          "hours_since_update": 17.4,
           "event_count": 3,
           "timeline_entries": 3
         }
@@ -3026,7 +2989,7 @@
           "freshness_multiplier": 0.95,
           "source_multiplier": 1.12,
           "source_trust": 90,
-          "age_hours": 16.08
+          "age_hours": 17.45
         },
         "level": "normal",
         "importance_reasons": [
@@ -3062,7 +3025,7 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-02T21:42:09.701630+00:00",
-          "hours_since_update": 16.08,
+          "hours_since_update": 17.45,
           "event_count": 2,
           "timeline_entries": 2
         }
@@ -3072,7 +3035,7 @@
   "status": "healthy",
   "category_generation": {
     "schema_version": 7,
-    "generated_at": "2026-12-03T13:51:13Z",
+    "generated_at": "2026-12-03T15:11:23Z",
     "policy": {
       "mode": "fail_closed_archive_recovery",
       "model_call_timeout_seconds": 120.0,
@@ -3086,27 +3049,28 @@
     },
     "summary": {
       "category_count": 9,
-      "final_publication_quality_rejection_count": 3,
+      "final_publication_quality_rejection_count": 2,
       "statuses": {
+        "cache_hit": 1,
         "category_eligibility_archive_recovery": 4,
-        "generated_live": 3,
+        "generated_live": 1,
         "generation_failed_archive_recovery": 1,
-        "quality_gate_archive_recovery": 1
+        "quality_gate_archive_recovery": 2
       },
       "failures": {
-        "article_framing_integrity": 1,
+        "invalid_json": 1,
         "no_category_eligible_sources": 4,
-        "publication_quality_rejected": 1
+        "publication_quality_rejected": 2
       },
-      "model_attempt_count": 7,
-      "model_elapsed_seconds": 184.93,
-      "archive_recovery_requested_count": 6,
+      "model_attempt_count": 5,
+      "model_elapsed_seconds": 88.621,
+      "archive_recovery_requested_count": 7,
       "sports_expired_event_preview_count": 0,
       "contextual_update_lead_rejection_count": 1,
-      "article_framing_rejection_count": 3,
+      "article_framing_rejection_count": 2,
       "category_eligibility_rejection_count": 7,
-      "published_story_duplicate_suppression_count": 38,
-      "story_aware_update_context_count": 4,
+      "published_story_duplicate_suppression_count": 37,
+      "story_aware_update_context_count": 3,
       "material_update_promotion_evaluation_count": 1,
       "material_update_promotion_count": 1,
       "material_update_promotion_cache_hit_count": 1,
@@ -3117,8 +3081,8 @@
         "category_key": "local_gov",
         "category_label": "Local Government",
         "status": "category_eligibility_archive_recovery",
-        "fetched_candidate_count": 26,
-        "fresh_candidate_count": 23,
+        "fetched_candidate_count": 25,
+        "fresh_candidate_count": 21,
         "publishable_source_count": 10,
         "selected_source_count": 0,
         "cache_hit": false,
@@ -3168,8 +3132,18 @@
             "source_url": "https://cbs12.com/news/local/port-of-fort-pierce-master-plan-tabled-folks-still-voice-opinions-dec-1-2026-florida-news-local-news"
           }
         ],
-        "published_story_duplicate_suppression_count": 3,
+        "published_story_duplicate_suppression_count": 4,
         "published_story_duplicate_suppressions": [
+          {
+            "category_key": "local_gov",
+            "source_headline": "IRC sheriff renews push for unified 911 dispatch as Vero Beach weighs Amendment 3 cuts - WPEC",
+            "source_url": "https://news.google.com/rss/articles/CBMiswJBVV95cUxPcW4ySDFMeURPQ0tLeGdMdFpVZW9hcF9RMUt6bHhYTEZIRDEtSkJ3eGhVUUhKY0Q4MmVVbFV0MDZkRUc4MTJiYmloZklzNEJ6LU1HX25ZMGRRTEhzX0xCeTBRcUlrb3FYMDlJdjVUb2dHNlkxQXN6VDVPdTNlUzNJZTdsOGp1LTE5ZWR0dHpBVWc2am16NDBYdE5TUVRTa1U3a0FxTHhnMHRCN08wQTkxdm1ETGRfUmJGTHpMdXBHQXFTVV9rNkNrMVNmX1diQ3ZTYzJTOFA2VkdSSXQ4Y0N2dFZId0F1MnRjdWhvV2pRRThXZWl0Zl9oQTE4ZllvYzJ3ZU1iZmZSRG8tX0NlcXhQZXQxMmhxUmtnNVlPcWM3THBLVG15QURySnB2UUYwc2hOZ0U4",
+            "editorial_story_id": "story_029573",
+            "canonical_slug": "2026-11-24-sheriff-renews-unified-dispatch-push-as-vero-beach-weighs-property-tax-cuts",
+            "canonical_headline": "Sheriff renews unified dispatch push as Vero Beach weighs property tax cuts",
+            "basis": "registry_same_event_and_persistent_story_skip",
+            "reason": "registry_skip_story_already_published"
+          },
           {
             "category_key": "local_gov",
             "source_headline": "Vero Beach officer arrested, accused of misusing Flock camera system for about 360 license plate searches",
@@ -3251,6 +3225,21 @@
         "material_update_promotion_decisions": [
           {
             "category_key": "local_gov",
+            "source_headline": "IRC sheriff renews push for unified 911 dispatch as Vero Beach weighs Amendment 3 cuts - WPEC",
+            "source_url": "https://news.google.com/rss/articles/CBMiswJBVV95cUxPcW4ySDFMeURPQ0tLeGdMdFpVZW9hcF9RMUt6bHhYTEZIRDEtSkJ3eGhVUUhKY0Q4MmVVbFV0MDZkRUc4MTJiYmloZklzNEJ6LU1HX25ZMGRRTEhzX0xCeTBRcUlrb3FYMDlJdjVUb2dHNlkxQXN6VDVPdTNlUzNJZTdsOGp1LTE5ZWR0dHpBVWc2am16NDBYdE5TUVRTa1U3a0FxTHhnMHRCN08wQTkxdm1ETGRfUmJGTHpMdXBHQXFTVV9rNkNrMVNmX1diQ3ZTYzJTOFA2VkdSSXQ4Y0N2dFZId0F1MnRjdWhvV2pRRThXZWl0Zl9oQTE4ZllvYzJ3ZU1iZmZSRG8tX0NlcXhQZXQxMmhxUmtnNVlPcWM3THBLVG15QURySnB2UUYwc2hOZ0U4",
+            "canonical_slug": "2026-11-24-sheriff-renews-unified-dispatch-push-as-vero-beach-weighs-property-tax-cuts",
+            "canonical_headline": "Sheriff renews unified dispatch push as Vero Beach weighs property tax cuts",
+            "canonical_is_custom": false,
+            "identity_basis": "registry_same_event_and_persistent_story_skip",
+            "eligibility_reason": "insufficient_source_depth",
+            "evaluated": false,
+            "promoted": false,
+            "cache_hit": false,
+            "model_call": false,
+            "action": "preserve_existing_canonical"
+          },
+          {
+            "category_key": "local_gov",
             "source_headline": "Vero Beach officer arrested, accused of misusing Flock camera system for about 360 license plate searches",
             "source_url": "https://www.wptv.com/news/local-news/our-community/vero-beach/indian-river-county/vero-beach-police-officer-arrested-after-investigation-into-hundreds-of-license-plate-searches",
             "canonical_slug": "2026-12-02-former-vero-beach-officer-arrested-on-felony-charge-over-flock-camera-searches",
@@ -3324,31 +3313,31 @@
             "validation_errors": []
           }
         ],
-        "new_publication_stale_rejected_count": 1,
-        "elapsed_seconds": 26.845
+        "new_publication_stale_rejected_count": 0,
+        "elapsed_seconds": 38.738
       },
       {
         "category_key": "crime",
         "category_label": "Crime & Safety",
-        "status": "generated_live",
-        "fetched_candidate_count": 29,
+        "status": "quality_gate_archive_recovery",
+        "fetched_candidate_count": 28,
         "fresh_candidate_count": 19,
-        "publishable_source_count": 12,
-        "selected_source_count": 2,
+        "publishable_source_count": 11,
+        "selected_source_count": 1,
         "cache_hit": false,
-        "archive_recovery_requested": false,
+        "archive_recovery_requested": true,
         "attempt_count": 1,
         "attempts": [
           {
             "attempt": 1,
             "timeout_seconds": 120.0,
-            "elapsed_seconds": 26.456,
+            "elapsed_seconds": 13.131,
             "result": "success"
           }
         ],
-        "model_elapsed_seconds": 26.457,
-        "failure_code": "",
-        "failure_summary": "",
+        "model_elapsed_seconds": 13.131,
+        "failure_code": "publication_quality_rejected",
+        "failure_summary": "Generated content did not pass final publication quality gates",
         "sports_expired_event_preview_count": 0,
         "sports_expired_event_previews": [],
         "contextual_update_lead_rejection_count": 0,
@@ -3357,7 +3346,7 @@
         "article_framing_rejections": [],
         "category_eligibility_mode": "enforce",
         "category_eligibility_policy": "primary_crime_safety_focus_required",
-        "category_eligibility_assessed_count": 5,
+        "category_eligibility_assessed_count": 4,
         "category_eligibility_rejection_count": 3,
         "category_eligibility_rejections": [
           {
@@ -3403,8 +3392,18 @@
             "source_url": "https://cbs12.com/news/local/port-of-fort-pierce-master-plan-tabled-folks-still-voice-opinions-dec-1-2026-florida-news-local-news"
           }
         ],
-        "published_story_duplicate_suppression_count": 10,
+        "published_story_duplicate_suppression_count": 9,
         "published_story_duplicate_suppressions": [
+          {
+            "category_key": "crime",
+            "source_headline": "Vero Beach police officer arrested after investigation into hundreds of license plate searches - WFLX",
+            "source_url": "https://www.wflx.com/2026/12/03/vero-beach-police-officer-arrested-after-investigation-into-hundreds-license-plate-searches?outputType=amp",
+            "editorial_story_id": "story_031361",
+            "canonical_slug": "2026-12-02-former-vero-beach-officer-arrested-on-felony-charge-over-flock-camera-searches",
+            "canonical_headline": "Vero Beach police add monthly Flock audits after officer accused of unauthorized plate searches",
+            "basis": "registry_same_event_and_persistent_story_skip",
+            "reason": "registry_skip_story_already_published"
+          },
           {
             "category_key": "crime",
             "source_headline": "Vero Beach officer arrested, accused of misusing Flock camera system for about 360 license plate searches",
@@ -3457,16 +3456,6 @@
           },
           {
             "category_key": "crime",
-            "source_headline": "No special session planned for Amendment 3 as Gov. DeSantis leaves implementation to Florida Legislature",
-            "source_url": "https://www.wptv.com/money/real-estate-news/no-special-session-planned-for-amendment-3-as-gov-desantis-leaves-implementation-to-florida-legislature",
-            "editorial_story_id": "story_030700",
-            "canonical_slug": "2026-11-30-desantis-seeks-limits-on-local-tax-and-fee-hikes-after-florida-property-tax-amen",
-            "canonical_headline": "DeSantis leaves timing of Florida’s Amendment 3 property tax relief to lawmakers",
-            "basis": "registry_same_event_and_persistent_story_skip",
-            "reason": "registry_skip_story_already_published"
-          },
-          {
-            "category_key": "crime",
             "source_headline": "Deputies arrest woman after wrong-way Thanksgiving chase in Vero Beach - WPBF",
             "source_url": "https://www.wpbf.com/article/florida-vero-beach-police-chase-thanksgiving/74582511",
             "editorial_story_id": "story_031042",
@@ -3493,16 +3482,6 @@
             "canonical_slug": "2026-12-01-woman-arrested-after-100-mph-thanksgiving-day-pursuit-in-vero-beach",
             "canonical_headline": "Woman held on $265,000 bond after Thanksgiving pursuit in Vero Beach",
             "basis": "exact_source_and_persistent_story_skip",
-            "reason": "registry_skip_story_already_published"
-          },
-          {
-            "category_key": "crime",
-            "source_headline": "Port St. Lucie police investigating suspected murder-suicide that left husband, wife dead - WFLX",
-            "source_url": "https://www.wflx.com/2026/12/01/port-st-lucie-police-investigating-suspected-murder-suicide-that-left-husband-wife-dead?outputType=amp",
-            "editorial_story_id": "story_030987",
-            "canonical_slug": "2026-11-30-police-identify-husband-and-wife-in-apparent-port-st-lucie-murder-suicide",
-            "canonical_headline": "Two 911 calls detailed in apparent Port St. Lucie murder-suicide investigation",
-            "basis": "registry_same_event_and_persistent_story_skip",
             "reason": "registry_skip_story_already_published"
           }
         ],
@@ -3556,6 +3535,21 @@
         "material_update_promotion_decisions": [
           {
             "category_key": "crime",
+            "source_headline": "Vero Beach police officer arrested after investigation into hundreds of license plate searches - WFLX",
+            "source_url": "https://www.wflx.com/2026/12/03/vero-beach-police-officer-arrested-after-investigation-into-hundreds-license-plate-searches?outputType=amp",
+            "canonical_slug": "2026-12-02-former-vero-beach-officer-arrested-on-felony-charge-over-flock-camera-searches",
+            "canonical_headline": "Vero Beach police add monthly Flock audits after officer accused of unauthorized plate searches",
+            "canonical_is_custom": false,
+            "identity_basis": "registry_same_event_and_persistent_story_skip",
+            "eligibility_reason": "incoming_not_newer_than_canonical",
+            "evaluated": false,
+            "promoted": false,
+            "cache_hit": false,
+            "model_call": false,
+            "action": "preserve_existing_canonical"
+          },
+          {
+            "category_key": "crime",
             "source_headline": "Vero Beach officer arrested, accused of misusing Flock camera system for about 360 license plate searches",
             "source_url": "https://www.wptv.com/news/local-news/our-community/vero-beach/indian-river-county/vero-beach-police-officer-arrested-after-investigation-into-hundreds-of-license-plate-searches",
             "canonical_slug": "2026-12-02-former-vero-beach-officer-arrested-on-felony-charge-over-flock-camera-searches",
@@ -3631,21 +3625,6 @@
           },
           {
             "category_key": "crime",
-            "source_headline": "No special session planned for Amendment 3 as Gov. DeSantis leaves implementation to Florida Legislature",
-            "source_url": "https://www.wptv.com/money/real-estate-news/no-special-session-planned-for-amendment-3-as-gov-desantis-leaves-implementation-to-florida-legislature",
-            "canonical_slug": "2026-11-30-desantis-seeks-limits-on-local-tax-and-fee-hikes-after-florida-property-tax-amen",
-            "canonical_headline": "DeSantis leaves timing of Florida’s Amendment 3 property tax relief to lawmakers",
-            "canonical_is_custom": false,
-            "identity_basis": "registry_same_event_and_persistent_story_skip",
-            "eligibility_reason": "material_update_source_already_absorbed",
-            "evaluated": false,
-            "promoted": false,
-            "cache_hit": false,
-            "model_call": false,
-            "action": "preserve_existing_canonical"
-          },
-          {
-            "category_key": "crime",
             "source_headline": "Deputies arrest woman after wrong-way Thanksgiving chase in Vero Beach - WPBF",
             "source_url": "https://www.wpbf.com/article/florida-vero-beach-police-chase-thanksgiving/74582511",
             "canonical_slug": "2026-12-01-woman-arrested-after-100-mph-thanksgiving-day-pursuit-in-vero-beach",
@@ -3688,21 +3667,6 @@
             "cache_hit": false,
             "model_call": false,
             "action": "preserve_existing_canonical"
-          },
-          {
-            "category_key": "crime",
-            "source_headline": "Port St. Lucie police investigating suspected murder-suicide that left husband, wife dead - WFLX",
-            "source_url": "https://www.wflx.com/2026/12/01/port-st-lucie-police-investigating-suspected-murder-suicide-that-left-husband-wife-dead?outputType=amp",
-            "canonical_slug": "2026-11-30-police-identify-husband-and-wife-in-apparent-port-st-lucie-murder-suicide",
-            "canonical_headline": "Two 911 calls detailed in apparent Port St. Lucie murder-suicide investigation",
-            "canonical_is_custom": false,
-            "identity_basis": "registry_same_event_and_persistent_story_skip",
-            "eligibility_reason": "incoming_not_newer_than_canonical",
-            "evaluated": false,
-            "promoted": false,
-            "cache_hit": false,
-            "model_call": false,
-            "action": "preserve_existing_canonical"
           }
         ],
         "new_publication_stale_rejected_count": 0,
@@ -3710,7 +3674,7 @@
         "budget_seconds": 180.0,
         "final_publication_quality_rejections": [
           {
-            "surface": "card",
+            "surface": "hero",
             "headline": "Man dies in Brightline train incident in Stuart; police investigate",
             "source_url": "https://www.wptv.com/news/treasure-coast/region-martin-county/stuart-police-investigate-deadly-brightline-train-incident",
             "canonical_slug": "",
@@ -3719,9 +3683,7 @@
             "review_unavailable": false
           }
         ],
-        "live_hero_headline": "Vero Beach officer resigns, is arrested after license plate search investigation",
-        "generated_card_count": 0,
-        "elapsed_seconds": 75.345
+        "elapsed_seconds": 51.95
       },
       {
         "category_key": "business",
@@ -3729,7 +3691,7 @@
         "status": "category_eligibility_archive_recovery",
         "fetched_candidate_count": 26,
         "fresh_candidate_count": 20,
-        "publishable_source_count": 10,
+        "publishable_source_count": 9,
         "selected_source_count": 0,
         "cache_hit": false,
         "archive_recovery_requested": true,
@@ -3930,7 +3892,7 @@
           }
         ],
         "new_publication_stale_rejected_count": 0,
-        "elapsed_seconds": 32.773
+        "elapsed_seconds": 30.013
       },
       {
         "category_key": "sports",
@@ -3977,7 +3939,7 @@
         },
         "new_publication_stale_rejected_count": 0,
         "sports_editorial_source_rejections": [],
-        "elapsed_seconds": 21.167
+        "elapsed_seconds": 21.295
       },
       {
         "category_key": "things_to_do",
@@ -3985,7 +3947,7 @@
         "status": "category_eligibility_archive_recovery",
         "fetched_candidate_count": 24,
         "fresh_candidate_count": 24,
-        "publishable_source_count": 9,
+        "publishable_source_count": 8,
         "selected_source_count": 0,
         "cache_hit": false,
         "archive_recovery_requested": true,
@@ -4032,15 +3994,15 @@
         "material_update_promotion_model_call_count": 0,
         "material_update_promotion_decisions": [],
         "new_publication_stale_rejected_count": 0,
-        "elapsed_seconds": 26.049
+        "elapsed_seconds": 23.287
       },
       {
         "category_key": "florida",
         "category_label": "Florida",
         "status": "quality_gate_archive_recovery",
         "fetched_candidate_count": 24,
-        "fresh_candidate_count": 20,
-        "publishable_source_count": 2,
+        "fresh_candidate_count": 21,
+        "publishable_source_count": 1,
         "selected_source_count": 1,
         "cache_hit": false,
         "archive_recovery_requested": true,
@@ -4049,11 +4011,11 @@
           {
             "attempt": 1,
             "timeout_seconds": 120.0,
-            "elapsed_seconds": 0.109,
+            "elapsed_seconds": 0.111,
             "result": "success"
           }
         ],
-        "model_elapsed_seconds": 0.109,
+        "model_elapsed_seconds": 0.111,
         "failure_code": "publication_quality_rejected",
         "failure_summary": "Generated content did not pass final publication quality gates",
         "sports_expired_event_preview_count": 0,
@@ -4064,10 +4026,10 @@
         "article_framing_rejections": [],
         "category_eligibility_mode": "observe_only",
         "category_eligibility_policy": "future_explicit_contract",
-        "category_eligibility_assessed_count": 2,
+        "category_eligibility_assessed_count": 1,
         "category_eligibility_rejection_count": 0,
         "category_eligibility_rejections": [],
-        "published_story_duplicate_suppression_count": 4,
+        "published_story_duplicate_suppression_count": 3,
         "published_story_duplicate_suppressions": [
           {
             "category_key": "florida",
@@ -4096,16 +4058,6 @@
             "editorial_story_id": "story_031315",
             "canonical_slug": "2026-12-02-my-safe-florida-home-applications-set-to-reopen-dec-4-on-revamped-platform",
             "canonical_headline": "My Safe Florida Home applications set to reopen Dec. 4 on revamped platform",
-            "basis": "registry_same_event_and_persistent_story_skip",
-            "reason": "registry_skip_story_already_published"
-          },
-          {
-            "category_key": "florida",
-            "source_headline": "No special session planned for Amendment 3 as Gov. DeSantis leaves implementation to Florida Legislature",
-            "source_url": "https://www.wptv.com/money/real-estate-news/no-special-session-planned-for-amendment-3-as-gov-desantis-leaves-implementation-to-florida-legislature",
-            "editorial_story_id": "story_030700",
-            "canonical_slug": "2026-11-30-desantis-seeks-limits-on-local-tax-and-fee-hikes-after-florida-property-tax-amen",
-            "canonical_headline": "DeSantis leaves timing of Florida’s Amendment 3 property tax relief to lawmakers",
             "basis": "registry_same_event_and_persistent_story_skip",
             "reason": "registry_skip_story_already_published"
           }
@@ -4161,21 +4113,6 @@
             "cache_hit": false,
             "model_call": false,
             "action": "preserve_existing_canonical"
-          },
-          {
-            "category_key": "florida",
-            "source_headline": "No special session planned for Amendment 3 as Gov. DeSantis leaves implementation to Florida Legislature",
-            "source_url": "https://www.wptv.com/money/real-estate-news/no-special-session-planned-for-amendment-3-as-gov-desantis-leaves-implementation-to-florida-legislature",
-            "canonical_slug": "2026-11-30-desantis-seeks-limits-on-local-tax-and-fee-hikes-after-florida-property-tax-amen",
-            "canonical_headline": "DeSantis leaves timing of Florida’s Amendment 3 property tax relief to lawmakers",
-            "canonical_is_custom": false,
-            "identity_basis": "registry_same_event_and_persistent_story_skip",
-            "eligibility_reason": "material_update_source_already_absorbed",
-            "evaluated": false,
-            "promoted": false,
-            "cache_hit": false,
-            "model_call": false,
-            "action": "preserve_existing_canonical"
           }
         ],
         "new_publication_stale_rejected_count": 0,
@@ -4192,28 +4129,21 @@
             "review_unavailable": false
           }
         ],
-        "elapsed_seconds": 27.724
+        "elapsed_seconds": 27.281
       },
       {
         "category_key": "martin",
         "category_label": "Martin County",
-        "status": "generated_live",
+        "status": "cache_hit",
         "fetched_candidate_count": 28,
         "fresh_candidate_count": 24,
         "publishable_source_count": 3,
         "selected_source_count": 3,
-        "cache_hit": false,
+        "cache_hit": true,
         "archive_recovery_requested": false,
-        "attempt_count": 1,
-        "attempts": [
-          {
-            "attempt": 1,
-            "timeout_seconds": 120.0,
-            "elapsed_seconds": 26.276,
-            "result": "success"
-          }
-        ],
-        "model_elapsed_seconds": 26.276,
+        "attempt_count": 0,
+        "attempts": [],
+        "model_elapsed_seconds": 0.0,
         "failure_code": "",
         "failure_summary": "",
         "sports_expired_event_preview_count": 0,
@@ -4251,12 +4181,12 @@
           },
           {
             "category_key": "martin",
-            "source_headline": "Martin County reports first known coyote attack after rabid animal found near Hobe Sound - WFLX",
-            "source_url": "https://www.wflx.com/2026/12/02/martin-county-reports-first-known-coyote-attack-after-rabid-animal-found-near-hobe-sound",
+            "source_headline": "Martin County reports first known coyote attack after rabid animal found near Hobe Sound - WPTV",
+            "source_url": "https://www.wptv.com/news/treasure-coast/region-martin-county/martin-county-reports-first-known-coyote-attack-after-rabid-animal-found-near-hobe-sound",
             "editorial_story_id": "story_031274",
             "canonical_slug": "2026-12-02-rabies-confirmed-in-coyote-near-hobe-sound-raccoon-in-stuart",
             "canonical_headline": "60-day rabies alert issued in Martin County after coyote, raccoon test positive",
-            "basis": "same_event_and_persistent_story_skip",
+            "basis": "exact_source_and_persistent_story_skip",
             "reason": "registry_skip_story_already_published"
           },
           {
@@ -4309,12 +4239,12 @@
           },
           {
             "category_key": "martin",
-            "source_headline": "Martin County reports first known coyote attack after rabid animal found near Hobe Sound - WFLX",
-            "source_url": "https://www.wflx.com/2026/12/02/martin-county-reports-first-known-coyote-attack-after-rabid-animal-found-near-hobe-sound",
+            "source_headline": "Martin County reports first known coyote attack after rabid animal found near Hobe Sound - WPTV",
+            "source_url": "https://www.wptv.com/news/treasure-coast/region-martin-county/martin-county-reports-first-known-coyote-attack-after-rabid-animal-found-near-hobe-sound",
             "canonical_slug": "2026-12-02-rabies-confirmed-in-coyote-near-hobe-sound-raccoon-in-stuart",
             "canonical_headline": "60-day rabies alert issued in Martin County after coyote, raccoon test positive",
             "canonical_is_custom": false,
-            "identity_basis": "same_event_and_persistent_story_skip",
+            "identity_basis": "exact_source_and_persistent_story_skip",
             "eligibility_reason": "incoming_not_newer_than_canonical",
             "evaluated": false,
             "promoted": false,
@@ -4339,51 +4269,29 @@
           }
         ],
         "new_publication_stale_rejected_count": 0,
-        "generation_status": "success",
-        "budget_seconds": 180.0,
-        "final_publication_quality_rejections": [
-          {
-            "surface": "hero",
-            "headline": "Man dies in Brightline incident in Stuart; police investigation continues",
-            "source_url": "https://www.wptv.com/news/treasure-coast/region-martin-county/stuart-police-investigate-deadly-brightline-train-incident",
-            "canonical_slug": "",
-            "material_update_authorized": false,
-            "reason": "independent_prose_review_hold",
-            "review_unavailable": false
-          }
-        ],
         "live_hero_headline": "Water bills spike in 10 Martin County neighborhoods after estimated readings",
-        "generated_card_count": 0,
-        "elapsed_seconds": 66.814
+        "elapsed_seconds": 23.373
       },
       {
         "category_key": "st_lucie",
         "category_label": "St. Lucie County",
         "status": "generated_live",
-        "fetched_candidate_count": 27,
-        "fresh_candidate_count": 20,
+        "fetched_candidate_count": 28,
+        "fresh_candidate_count": 21,
         "publishable_source_count": 1,
         "selected_source_count": 1,
         "cache_hit": false,
         "archive_recovery_requested": false,
-        "attempt_count": 2,
+        "attempt_count": 1,
         "attempts": [
           {
             "attempt": 1,
             "timeout_seconds": 120.0,
-            "elapsed_seconds": 28.424,
-            "result": "invalid_json",
-            "error_type": "ValueError",
-            "error_summary": "SOURCE FACT GUARD: refusing generated article missing explicitly named suspect(s) from the same source: Famer Warren Sapp"
-          },
-          {
-            "attempt": 2,
-            "timeout_seconds": 120.0,
-            "elapsed_seconds": 23.638,
+            "elapsed_seconds": 23.923,
             "result": "success"
           }
         ],
-        "model_elapsed_seconds": 52.062,
+        "model_elapsed_seconds": 23.923,
         "failure_code": "",
         "failure_summary": "",
         "sports_expired_event_preview_count": 0,
@@ -4415,7 +4323,7 @@
               "original_event_details_missing"
             ],
             "source_title": "Port of Fort Pierce master plan tabled, folks still voice opinions Dec 1, 2026 - WPEC",
-            "headline": "St. Lucie County commissioners postpone Port of Fort Pierce master plan consideration"
+            "headline": "St. Lucie County postpones decision on Port of Fort Pierce master plan"
           }
         ],
         "article_framing_rejection_count": 1,
@@ -4424,7 +4332,7 @@
             "surface": "hero",
             "required": true,
             "passed": false,
-            "headline": "St. Lucie County commissioners postpone Port of Fort Pierce master plan consideration",
+            "headline": "St. Lucie County postpones decision on Port of Fort Pierce master plan",
             "missing": [
               "original_event_details_missing",
               "headline_jurisdiction_missing_from_lead"
@@ -4432,10 +4340,10 @@
             "lead_independence": {
               "required": true,
               "passed": false,
-              "headline": "St. Lucie County commissioners postpone Port of Fort Pierce master plan consideration",
+              "headline": "St. Lucie County postpones decision on Port of Fort Pierce master plan",
               "lead": "Pro Football Hall of Famer Warren Sapp, 53, was arrested at the Hillsborough County Sheriff’s Operations Center after a public records dispute escalated. The arrest followed an alleged battery on a sergeant.",
               "lead_word_count": 33,
-              "headline_overlap_ratio": 0.091,
+              "headline_overlap_ratio": 0.1,
               "new_context_token_count": 22,
               "opaque_references": [],
               "undefined_references": [],
@@ -4470,7 +4378,7 @@
                   "original_event_details_missing"
                 ],
                 "source_title": "Port of Fort Pierce master plan tabled, folks still voice opinions Dec 1, 2026 - WPEC",
-                "headline": "St. Lucie County commissioners postpone Port of Fort Pierce master plan consideration"
+                "headline": "St. Lucie County postpones decision on Port of Fort Pierce master plan"
               },
               "missing": [
                 "original_event_details_missing"
@@ -4479,7 +4387,7 @@
             "claim_consistency": {
               "required": true,
               "passed": false,
-              "headline": "St. Lucie County commissioners postpone Port of Fort Pierce master plan consideration",
+              "headline": "St. Lucie County postpones decision on Port of Fort Pierce master plan",
               "lead": "Pro Football Hall of Famer Warren Sapp, 53, was arrested at the Hillsborough County Sheriff’s Operations Center after a public records dispute escalated. The arrest followed an alleged battery on a sergeant.",
               "headline_money_claims": [],
               "lead_money_claims": [],
@@ -4506,16 +4414,16 @@
             "source_focus": {
               "required": true,
               "passed": true,
-              "generated_headline": "St. Lucie County commissioners postpone Port of Fort Pierce master plan consideration",
+              "generated_headline": "St. Lucie County postpones decision on Port of Fort Pierce master plan",
               "generated_lead": "Pro Football Hall of Famer Warren Sapp, 53, was arrested at the Hillsborough County Sheriff’s Operations Center after a public records dispute escalated. The arrest followed an alleged battery on a sergeant.",
               "source_title": "Port of Fort Pierce master plan tabled, folks still voice opinions Dec 1, 2026 - WPEC",
               "source_lead": "A decision on the future of the Port of Fort Pierce has been put on hold. Consideration to adopt the final draft master plan was pulled from the agenda at the St.",
               "title_similarity": {
-                "score": 0.4023,
-                "overlap": 0.4545,
-                "jaccard": 0.25,
-                "sorted_sequence": 0.5,
-                "ordered_sequence": 0.4487,
+                "score": 0.4396,
+                "overlap": 0.5,
+                "jaccard": 0.2632,
+                "sorted_sequence": 0.5532,
+                "ordered_sequence": 0.3972,
                 "shared_token_count": 5.0
               },
               "lead_token_overlap": 0.0,
@@ -4545,6 +4453,16 @@
         "category_eligibility_rejections": [],
         "published_story_duplicate_suppression_count": 7,
         "published_story_duplicate_suppressions": [
+          {
+            "category_key": "st_lucie",
+            "source_headline": "St. Lucie County commissioners to consider Port of Fort Pierce master plan Dec. 1 - WPEC",
+            "source_url": "https://news.google.com/rss/articles/CBMi0gJBVV95cUxPUTQ1NGFZa1I4eTJ3WTR5R1ZqUFUwajN5S2pwTGJ1bm9ZdXpGYk5vWU1EaXliOWJjNllmaE81RjZaSTdvOWRPZXFydlJKRHhObVZXeUNLRy1PWDlGWWpxa2lMTm9LOWRsaVE0VUYyWjFNU0NveG9EbHRubTZlMzlkSWJoeVBUblZ6TUN6UncwWWR0T1p5bEw3U24xZmgxc096OTFXcUdJVjllT0xZWlRWbXA3cjQ0aGszQk1nejgyMzEtUHpyRUpzZVlTODRtbmxOTHN1TTlzSEpPdXNIRllIYUF2SndRdi1WZjh6N2JfdVJlaUlhcDlWb0hFaVVWbHZmbVlXR3VCQWF2NEtvbVd1WkNMVkVNLW1jUkFNWjFWN2k2Y2ZkaWREMzhONVFOeEZwd0M4WlhpS19GQnNUUlVVRk9pQ0xpLXZFTm1yZy1kMFBTQQ",
+            "editorial_story_id": "story_029393",
+            "canonical_slug": "2026-11-23-st-lucie-county-to-consider-port-of-fort-pierce-master-plan-dec-1",
+            "canonical_headline": "St. Lucie County set to vote Dec. 1 on Port of Fort Pierce plan for marina, space hub",
+            "basis": "same_event_and_persistent_story_skip",
+            "reason": "registry_skip_story_already_published"
+          },
           {
             "category_key": "st_lucie",
             "source_headline": "Lightning damages Fort Pierce home after strike hits tree, no injuries reported - cw34.com",
@@ -4604,60 +4522,10 @@
             "canonical_headline": "Two 911 calls detailed in apparent Port St. Lucie murder-suicide investigation",
             "basis": "registry_same_event_and_persistent_story_skip",
             "reason": "registry_skip_story_already_published"
-          },
-          {
-            "category_key": "st_lucie",
-            "source_headline": "Husband and wife dead in Port St. Lucie murder-suicide - WPBF",
-            "source_url": "https://www.wpbf.com/article/florida-port-st-lucie-murder-suicide-husband-wife/74571184",
-            "editorial_story_id": "story_030987",
-            "canonical_slug": "2026-11-30-police-identify-husband-and-wife-in-apparent-port-st-lucie-murder-suicide",
-            "canonical_headline": "Two 911 calls detailed in apparent Port St. Lucie murder-suicide investigation",
-            "basis": "same_event_and_persistent_story_skip",
-            "reason": "registry_skip_story_already_published"
           }
         ],
-        "story_aware_update_context_count": 2,
+        "story_aware_update_context_count": 1,
         "story_aware_update_context_bindings": [
-          {
-            "source_headline": "St. Lucie County commissioners to consider Port of Fort Pierce master plan Dec. 1 - WPEC",
-            "source_url": "https://news.google.com/rss/articles/CBMi0gJBVV95cUxPUTQ1NGFZa1I4eTJ3WTR5R1ZqUFUwajN5S2pwTGJ1bm9ZdXpGYk5vWU1EaXliOWJjNllmaE81RjZaSTdvOWRPZXFydlJKRHhObVZXeUNLRy1PWDlGWWpxa2lMTm9LOWRsaVE0VUYyWjFNU0NveG9EbHRubTZlMzlkSWJoeVBUblZ6TUN6UncwWWR0T1p5bEw3U24xZmgxc096OTFXcUdJVjllT0xZWlRWbXA3cjQ0aGszQk1nejgyMzEtUHpyRUpzZVlTODRtbmxOTHN1TTlzSEpPdXNIRllIYUF2SndRdi1WZjh6N2JfdVJlaUlhcDlWb0hFaVVWbHZmbVlXR3VCQWF2NEtvbVd1WkNMVkVNLW1jUkFNWjFWN2k2Y2ZkaWREMzhONVFOeEZwd0M4WlhpS19GQnNUUlVVRk9pQ0xpLXZFTm1yZy1kMFBTQQ",
-            "publisher": "news.google.com",
-            "canonical_slug": "2026-11-23-st-lucie-county-to-consider-port-of-fort-pierce-master-plan-dec-1",
-            "canonical_headline": "St. Lucie County set to vote Dec. 1 on Port of Fort Pierce plan for marina, space hub",
-            "basis": "event-identity-authority:governing_body_plus_policy_subject",
-            "identity_keys": [
-              "story:story_029393",
-              "source:https://news.google.com/rss/articles/CBMi0gJBVV95cUxPUTQ1NGFZa1I4eTJ3WTR5R1ZqUFUwajN5S2pwTGJ1bm9ZdXpGYk5vWU1EaXliOWJjNllmaE81RjZaSTdvOWRPZXFydlJKRHhObVZXeUNLRy1PWDlGWWpxa2lMTm9LOWRsaVE0VUYyWjFNU0NveG9EbHRubTZlMzlkSWJoeVBUblZ6TUN6UncwWWR0T1p5bEw3U24xZmgxc096OTFXcUdJVjllT0xZWlRWbXA3cjQ0aGszQk1nejgyMzEtUHpyRUpzZVlTODRtbmxOTHN1TTlzSEpPdXNIRllIYUF2SndRdi1WZjh6N2JfdVJlaUlhcDlWb0hFaVVWbHZmbVlXR3VCQWF2NEtvbVd1WkNMVkVNLW1jUkFNWjFWN2k2Y2ZkaWREMzhONVFOeEZwd0M4WlhpS19GQnNUUlVVRk9pQ0xpLXZFTm1yZy1kMFBTQQ"
-            ],
-            "match_confidence": 0.95,
-            "evidence_dimensions": [
-              "bounded_time_window",
-              "shared_locality",
-              "shared_event_family",
-              "shared_agency",
-              "shared_subject_phrase",
-              "shared_headline_topic",
-              "distinctive_fact_overlap"
-            ],
-            "decision_trace": [
-              "left_identity_origin=legacy_archive_derived",
-              "right_identity_origin=source_derived",
-              "publication_gap_days=10",
-              "shared_locality=['fort-pierce', 'st-lucie', 'st-lucie-county']",
-              "shared_event_families=['public-policy']",
-              "shared_named_people=[]",
-              "shared_precise_locations=[]",
-              "shared_agencies=['st-lucie-county-commission']",
-              "shared_subject_phrases=['consid-fort-mast', 'consid-fort-mast-plan', 'fort-mast-plan', 'fort-mast-plan-dec', 'mast-plan-dec', 'mast-plan-dec-wpec', 'plan-dec-wpec']",
-              "shared_headline_topic_core=['consid', 'dec', 'fort', 'mast', 'plan', 'wpec']",
-              "shared_distinctive_token_count=6",
-              "identity_outcome=same_event_verified",
-              "evidence_tier=hard_composite_identity",
-              "write_authorized=True"
-            ],
-            "relationship": "same_event_verified",
-            "final_publication_action": "canonical_bound_before_generation"
-          },
           {
             "source_headline": "Port of Fort Pierce master plan tabled, folks still voice opinions Dec 1, 2026 - WPEC",
             "source_url": "https://cbs12.com/news/local/port-of-fort-pierce-master-plan-tabled-folks-still-voice-opinions-dec-1-2026-florida-news-local-news",
@@ -4704,6 +4572,21 @@
         "material_update_promotion_cache_hit_count": 0,
         "material_update_promotion_model_call_count": 0,
         "material_update_promotion_decisions": [
+          {
+            "category_key": "st_lucie",
+            "source_headline": "St. Lucie County commissioners to consider Port of Fort Pierce master plan Dec. 1 - WPEC",
+            "source_url": "https://news.google.com/rss/articles/CBMi0gJBVV95cUxPUTQ1NGFZa1I4eTJ3WTR5R1ZqUFUwajN5S2pwTGJ1bm9ZdXpGYk5vWU1EaXliOWJjNllmaE81RjZaSTdvOWRPZXFydlJKRHhObVZXeUNLRy1PWDlGWWpxa2lMTm9LOWRsaVE0VUYyWjFNU0NveG9EbHRubTZlMzlkSWJoeVBUblZ6TUN6UncwWWR0T1p5bEw3U24xZmgxc096OTFXcUdJVjllT0xZWlRWbXA3cjQ0aGszQk1nejgyMzEtUHpyRUpzZVlTODRtbmxOTHN1TTlzSEpPdXNIRllIYUF2SndRdi1WZjh6N2JfdVJlaUlhcDlWb0hFaVVWbHZmbVlXR3VCQWF2NEtvbVd1WkNMVkVNLW1jUkFNWjFWN2k2Y2ZkaWREMzhONVFOeEZwd0M4WlhpS19GQnNUUlVVRk9pQ0xpLXZFTm1yZy1kMFBTQQ",
+            "canonical_slug": "2026-11-23-st-lucie-county-to-consider-port-of-fort-pierce-master-plan-dec-1",
+            "canonical_headline": "St. Lucie County set to vote Dec. 1 on Port of Fort Pierce plan for marina, space hub",
+            "canonical_is_custom": false,
+            "identity_basis": "same_event_and_persistent_story_skip",
+            "eligibility_reason": "insufficient_source_depth",
+            "evaluated": false,
+            "promoted": false,
+            "cache_hit": false,
+            "model_call": false,
+            "action": "preserve_existing_canonical"
+          },
           {
             "category_key": "st_lucie",
             "source_headline": "Lightning damages Fort Pierce home after strike hits tree, no injuries reported - cw34.com",
@@ -4793,29 +4676,14 @@
             "cache_hit": false,
             "model_call": false,
             "action": "preserve_existing_canonical"
-          },
-          {
-            "category_key": "st_lucie",
-            "source_headline": "Husband and wife dead in Port St. Lucie murder-suicide - WPBF",
-            "source_url": "https://www.wpbf.com/article/florida-port-st-lucie-murder-suicide-husband-wife/74571184",
-            "canonical_slug": "2026-11-30-police-identify-husband-and-wife-in-apparent-port-st-lucie-murder-suicide",
-            "canonical_headline": "Two 911 calls detailed in apparent Port St. Lucie murder-suicide investigation",
-            "canonical_is_custom": false,
-            "identity_basis": "same_event_and_persistent_story_skip",
-            "eligibility_reason": "incoming_not_newer_than_canonical",
-            "evaluated": false,
-            "promoted": false,
-            "cache_hit": false,
-            "model_call": false,
-            "action": "preserve_existing_canonical"
           }
         ],
         "new_publication_stale_rejected_count": 0,
         "generation_status": "success",
         "budget_seconds": 180.0,
-        "live_hero_headline": "St. Lucie County commissioners postpone Port of Fort Pierce master plan consideration",
+        "live_hero_headline": "St. Lucie County postpones decision on Port of Fort Pierce master plan",
         "generated_card_count": 0,
-        "elapsed_seconds": 84.205
+        "elapsed_seconds": 51.76
       },
       {
         "category_key": "indian_river",
@@ -4823,8 +4691,8 @@
         "status": "generation_failed_archive_recovery",
         "fetched_candidate_count": 26,
         "fresh_candidate_count": 22,
-        "publishable_source_count": 8,
-        "selected_source_count": 2,
+        "publishable_source_count": 7,
+        "selected_source_count": 1,
         "cache_hit": false,
         "archive_recovery_requested": true,
         "attempt_count": 2,
@@ -4832,23 +4700,23 @@
           {
             "attempt": 1,
             "timeout_seconds": 120.0,
-            "elapsed_seconds": 36.522,
+            "elapsed_seconds": 23.445,
             "result": "article_framing_integrity",
             "error_type": "ArticleFramingIntegrityError",
-            "error_summary": "Article framing integrity failed for hero: headline_jurisdiction_missing_from_lead — Former Vero Beach officer surrenders over alleged misuse of license plate cameras"
+            "error_summary": "Article framing integrity failed for hero: headline_jurisdiction_missing_from_lead — Pilots To The Rescue plans rescue plane base at Vero Beach Regional Airport"
           },
           {
             "attempt": 2,
             "timeout_seconds": 120.0,
-            "elapsed_seconds": 43.504,
-            "result": "article_framing_integrity",
-            "error_type": "ArticleFramingIntegrityError",
-            "error_summary": "Article framing integrity failed for hero: headline_jurisdiction_missing_from_lead — Former Vero Beach officer surrenders on computer crime charge over Flock searches"
+            "elapsed_seconds": 28.011,
+            "result": "invalid_json",
+            "error_type": "ValueError",
+            "error_summary": "SOURCE FACT GUARD: refusing generated article missing explicitly named suspect(s) from the same source: Famer Warren Sapp"
           }
         ],
-        "model_elapsed_seconds": 80.026,
-        "failure_code": "article_framing_integrity",
-        "failure_summary": "Article framing integrity failed for hero: headline_jurisdiction_missing_from_lead — Former Vero Beach officer surrenders on computer crime charge over Flock searches",
+        "model_elapsed_seconds": 51.456,
+        "failure_code": "invalid_json",
+        "failure_summary": "SOURCE FACT GUARD: refusing generated article missing explicitly named suspect(s) from the same source: Famer Warren Sapp",
         "sports_expired_event_preview_count": 0,
         "sports_expired_event_previews": [],
         "contextual_update_lead_rejection_count": 0,
@@ -4857,7 +4725,7 @@
         "article_framing_rejections": [],
         "category_eligibility_mode": "existing_geographic_enforce",
         "category_eligibility_policy": "county_locality",
-        "category_eligibility_assessed_count": 8,
+        "category_eligibility_assessed_count": 7,
         "category_eligibility_rejection_count": 0,
         "category_eligibility_rejections": [],
         "published_story_duplicate_suppression_count": 4,
@@ -4974,7 +4842,7 @@
         "new_publication_stale_rejected_count": 0,
         "generation_status": "failed",
         "budget_seconds": 180.0,
-        "elapsed_seconds": 107.058
+        "elapsed_seconds": 76.811
       }
     ]
   }
