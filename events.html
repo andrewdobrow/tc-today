@@ -97,14 +97,18 @@
     .events-submit:hover { filter: brightness(.95); }
     .events-submit:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 24%, transparent); outline-offset: 2px; }
 
+    /* The five desktop tracks need about 905px after gutters and borders.
+       Wrap filters before they can push controls past the viewport. */
+    @media (max-width: 960px) {
+      .events-toolbar-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 9px; }
+      .events-control--search { grid-column: 1 / -1; }
+      .events-reset { align-self: end; }
+    }
     @media (max-width: 760px) {
       .events-page { padding: 0 16px 54px; }
       .events-hero { padding-top: 38px; }
       .events-deck { font-size: 15px; }
       .events-toolbar { margin-top: 22px; padding: 12px; }
-      .events-toolbar-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 9px; }
-      .events-control--search { grid-column: 1 / -1; }
-      .events-reset { align-self: end; }
       .events-results-head { display: block; }
       .events-updated { margin-top: 3px !important; text-align: left; }
       .event-card { grid-template-columns: 66px minmax(0, 1fr); border-radius: 12px; }
