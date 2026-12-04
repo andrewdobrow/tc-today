@@ -394,3 +394,19 @@ def test_forward_live_identity_accepts_edited_weekend_headline_on_original_perma
 
     assert report["passed"] is True
     assert report["violation_count"] == 0
+
+
+def test_finalized_homestead_article_is_only_canonical_with_explicit_update_lock(tmp_path, monkeypatch):
+    g = _load_generate()
+    slug = "2026-11-19-indian-river-county-task-force-urges-residency-action-for-larger-homestead-exemp"
+    (tmp_path / "data").mkdir()
+    (tmp_path / "data/homestead-deadline-copyedit.json").write_text(json.dumps({"slug":slug,"lock_editorial_copy":True}))
+    monkeypatch.setattr(g,"OUTPUT_DIR",tmp_path)
+    canonical={"slug":slug}
+    incoming={"_source_candidate_publishable_verified":True}
+    assert g._published_skip_material_update_candidate(incoming,canonical)==(False,"editorial_copy_locked")
+    report={}
+    merged,result=g._semantic_material_update_composition(canonical,incoming,{},report,phase="forward_publication")
+    assert merged is None and result["status"]=="editorial_copy_locked"
+    assert not g._homestead_deadline_editorial_lock({"slug":"unrelated-homestead-tax-story"})
+    assert report["material_update_compositions"]==[result]
