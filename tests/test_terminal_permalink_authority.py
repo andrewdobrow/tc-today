@@ -405,3 +405,20 @@ def test_terminal_recall_older_stadium_groundbreaking_same_date(monkeypatch):
     assert rows[0]["evidence"]["terminal_day_gap"]==22
     different_date={**incoming,"headline":incoming["headline"].replace("Dec. 12","Dec. 19")}
     assert not g._terminal_permalink_recent_archive_rows(different_date,[canonical])
+
+
+def test_rabies_alert_material_update_cannot_discard_health_advisory(monkeypatch):
+    import json
+    from pathlib import Path
+    g=_load_generate()
+    cfg=json.loads((Path(__file__).resolve().parents[1]/"data/rabies-alert-restoration.json").read_text())
+    canonical={"slug":cfg["slug"],"headline":cfg["headline"]}
+    # Even a draft that passes the generic overlap validator must be held.
+    monkeypatch.setattr(g,"_update_lead_diagnostics",lambda *args:{"required":True,"passed":True,"missing":[]})
+    lost={"headline":cfg["old_headline"],"body":"A coyote attacked a man in Hobe Sound. It was the first known attack in Martin County."}
+    diagnostic=g._update_replacement_diagnostics(lost,canonical)
+    assert not diagnostic["passed"]
+    assert "rabies_alert_duration_missing" in diagnostic["missing"]
+    assert "rabies_human_exposure_guidance_missing" in diagnostic["missing"]
+    assert g._update_replacement_diagnostics({"headline":cfg["headline"],"body":cfg["body"]},canonical)["passed"]
+    assert g._update_replacement_diagnostics(lost,{"slug":"unrelated-article"})["passed"]

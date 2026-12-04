@@ -174,7 +174,9 @@ jobs:
         run: python scripts/repair_false_jurisdiction_publication.py
 
       - name: Merge editor-confirmed stadium duplicate into original canonical
-        run: python scripts/repair_stadium_groundbreaking.py
+        run: |
+          python scripts/repair_stadium_groundbreaking.py
+          python scripts/repair_rabies_alert.py
 
       - name: Normalize recent reader-support banners
         env:
@@ -500,6 +502,7 @@ jobs:
           python scripts/repair_headline_copyedits.py
           python scripts/repair_stuart_ups_copyedit.py
           python scripts/repair_homestead_deadline_copyedit.py
+          python scripts/repair_rabies_alert.py
           python scripts/repair_voltaire_resolution.py
           python scripts/repair_port_plan_editorial_consistency.py
 
@@ -616,6 +619,7 @@ jobs:
           python scripts/repair_headline_copyedits.py
           python scripts/repair_stuart_ups_copyedit.py
           python scripts/repair_homestead_deadline_copyedit.py
+          python scripts/repair_rabies_alert.py
           python scripts/repair_voltaire_resolution.py
           python scripts/repair_port_plan_editorial_consistency.py
 

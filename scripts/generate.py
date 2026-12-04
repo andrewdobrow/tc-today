@@ -31800,6 +31800,15 @@ def _semantic_material_update_composition(
             report.setdefault("material_update_compositions", []).append(result)
             summary["material_update_holds"] = int(summary.get("material_update_holds", 0) or 0) + 1
             return None, result
+    # Recheck the final copy after copy-desk revisions; never lose an advisory
+    # during a second-stage edit after its contextual validation.
+    alert_missing = _rabies_alert_update_missing(merged, canonical)
+    if alert_missing:
+        result["status"] = "public_health_alert_context_hold"
+        result["validation_errors"] = alert_missing
+        report.setdefault("material_update_compositions", []).append(result)
+        summary["material_update_holds"] = int(summary.get("material_update_holds", 0) or 0) + 1
+        return None, result
     result["status"] = "validated"
     result["headline"] = merged.get("headline", "")
     report.setdefault("material_update_compositions", []).append(result)
@@ -33772,6 +33781,35 @@ def _prepare_story_aware_update_context(headlines, archive, ledger=None, identit
     return bindings
 
 
+def _rabies_alert_update_missing(item, canonical):
+    """Keep the explicitly verified Dec. 2 public-health advisory intact.
+    A related attack angle is not authority to withdraw a health alert.
+    """
+    if (canonical or {}).get("slug") != "2026-12-02-rabies-confirmed-in-coyote-near-hobe-sound-raccoon-in-stuart":
+        return []
+    headline = str((item or {}).get("headline") or "").lower()
+    body = str((item or {}).get("body") or "")
+    lead = _first_body_paragraph(body).lower()
+    normalized = body.lower()
+    missing = []
+    if not all("rabies" in part and "alert" in part for part in (headline, lead)):
+        missing.append("rabies_alert_headline_or_lead_missing")
+    if not re.search(r"\b(?:60|sixty)[\s-]*day\b", lead):
+        missing.append("rabies_alert_duration_missing")
+    if not all(re.search(r"\b"+word+r"\b", lead) for word in ("coyote", "raccoon")) or not re.search(r"\b(?:positive|rabid|confirmed)\b", lead):
+        missing.append("rabies_confirmed_animals_missing")
+    digits = re.sub(r"\D", "", body)
+    if "7722214030" not in digits or not re.search(r"\b(?:medical|healthcare|health care)\b", normalized):
+        missing.append("rabies_human_exposure_guidance_missing")
+    if "7724633211" not in digits or not re.search(r"\b(?:veterinar\w*|vet)\b", normalized):
+        missing.append("rabies_pet_exposure_guidance_missing")
+    if not re.search(r"\b(?:vaccin\w*|immuniz\w*)\b", normalized) or not re.search(r"\b(?:avoid|away|contact|approach|handling)\b", normalized):
+        missing.append("rabies_prevention_guidance_missing")
+    if not re.search(r"(?:not known|not established|not determined|unclear|unknown|cannot confirm|could not confirm|have not confirmed|haven.t confirmed)", normalized):
+        missing.append("rabies_coyote_identity_uncertainty_missing")
+    return missing
+
+
 def _update_replacement_diagnostics(item, canonical):
     """Validate an in-place replacement against the story it would overwrite."""
     probe = dict(item or {})
@@ -33799,7 +33837,12 @@ def _update_replacement_diagnostics(item, canonical):
     source["_canonical_context_slug"] = str(
         (canonical or {}).get("slug") or ""
     )
-    return _update_lead_diagnostics(probe, source)
+    diagnostics = _update_lead_diagnostics(probe, source)
+    missing = _rabies_alert_update_missing(item, canonical)
+    if missing:
+        diagnostics["passed"] = False
+        diagnostics["missing"] = list(diagnostics.get("missing") or []) + missing
+    return diagnostics
 
 
 def _reconcile_canonical_publication_ledger(archive, identity_index, output_root):
