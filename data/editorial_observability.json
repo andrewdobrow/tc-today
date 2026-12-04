@@ -7,7 +7,7 @@
     "resolver_version": "3.0",
     "relationship_engine_version": "1.5"
   },
-  "generated_at": "2026-12-04T00:02:35Z",
+  "generated_at": "2026-12-04T02:56:09Z",
   "mode": "enforce",
   "publication_behavior_changed": false,
   "activation": {
@@ -23,8 +23,8 @@
     "enforceable_recommendation_count": 0,
     "applied_action_count": 0,
     "circuit_breaker_tripped": false,
-    "placements_before": 3,
-    "placements_after": 3,
+    "placements_before": 4,
+    "placements_after": 4,
     "publication_behavior_changed": false,
     "current_regression_gate_passed": true,
     "recommendations": [],
@@ -49,34 +49,48 @@
   },
   "registry_path": "data/editorial_story_registry.json",
   "audit": {
-    "candidates_processed": 185,
+    "candidates_processed": 186,
     "routes": {
-      "generate_new": 20,
-      "skip": 165
+      "generate_new": 39,
+      "skip": 147
     },
     "eligibility": {
-      "low_value": 146,
-      "publishable": 39
+      "low_value": 149,
+      "publishable": 37
     },
     "source_classes": {
-      "aggregator": 146,
-      "local_news": 24,
-      "regional_news": 12,
-      "unknown": 3
+      "aggregator": 149,
+      "local_news": 25,
+      "regional_news": 10,
+      "unknown": 2
     },
     "rejected_count": 0,
     "rejected_examples": []
   },
   "relationships": {
     "counts": {
-      "new_story": 16,
-      "same_event": 169
+      "new_story": 30,
+      "same_event": 156
     },
     "examples": [
       {
         "story_id": "story_031619",
         "title": "Delray Beach workers injured while working on sewer line excavation off Davis Road",
         "event_key": "unknown-event-e91715d63b",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "reason": "Exact event key already belongs to this story",
+        "decision_trace": [
+          "Relationship: same_event",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
+          "Confidence: 1.00"
+        ]
+      },
+      {
+        "story_id": "story_031635",
+        "title": "St. Lucie County Fire Board terminates chief after calls for leadership change - WPEC",
+        "event_key": "fire-08c18f1a24-08c18f1a24",
         "relationship": "new_story",
         "confidence": 0.0,
         "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
@@ -89,35 +103,41 @@
         "story_id": "story_031620",
         "title": "Police chief appointed in Sebastian Florida - Treasure Coast News",
         "event_key": "unknown-event-e2b66460ea",
-        "relationship": "new_story",
-        "confidence": 0.0,
-        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "reason": "Exact event key already belongs to this story",
         "decision_trace": [
-          "Sparse event-key resolver guard: true",
-          "Resolver same-event merge bypassed: true"
+          "Relationship: same_event",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
+          "Confidence: 1.00"
         ]
       },
       {
         "story_id": "story_029153",
         "title": "Florida Amendment 3: Dec. 31 deadline looms for new residents seeking full property tax exemption",
-        "event_key": "unknown-event-904ad2c165",
+        "event_key": "unknown-event-be55368883",
         "relationship": "same_event",
-        "confidence": 0.94,
-        "reason": "Verified cross-source incident evidence belongs to an existing story",
+        "confidence": 1.0,
+        "reason": "Exact event key already belongs to this story",
         "decision_trace": [
-          "Unified incident match: true",
-          "Compatible event family: True",
-          "Event family: government_finance",
-          "Shared people: florida amendment",
-          "Shared person aliases: none",
-          "Shared locations: none",
-          "Shared agencies: none",
-          "Shared concepts: none",
-          "Shared distinctive tokens: 2",
-          "Distinctive-token overlap: 0.11",
-          "Title overlap: 0.10",
-          "Identity anchors qualified: True",
-          "Confidence: 0.94"
+          "Relationship: same_event",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
+          "Confidence: 1.00"
+        ]
+      },
+      {
+        "story_id": "story_028861",
+        "title": "Flooding disrupts Treasure Coast schools as districts weigh reopening plans - WPEC",
+        "event_key": "unknown-event-3ccba1f232",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "reason": "Exact normalized title already belongs to this story",
+        "decision_trace": [
+          "Relationship: same_event",
+          "Exact normalized title match: true",
+          "Confidence: 1.00"
         ]
       },
       {
@@ -126,10 +146,11 @@
         "event_key": "unknown-event-684c804a6c",
         "relationship": "same_event",
         "confidence": 1.0,
-        "reason": "Exact normalized title already belongs to this story",
+        "reason": "Exact event key already belongs to this story",
         "decision_trace": [
           "Relationship: same_event",
-          "Exact normalized title match: true",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
           "Confidence: 1.00"
         ]
       },
@@ -232,20 +253,6 @@
         ]
       },
       {
-        "story_id": "story_028861",
-        "title": "Flooding disrupts Treasure Coast schools as districts weigh reopening plans - WPEC",
-        "event_key": "unknown-event-2ba7ada3c5",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
         "story_id": "story_031530",
         "title": "Parker’s Kitchen Marks Florida Debut With Ribbon Cutting, School Donation - The Shelby Report",
         "event_key": "unknown-event-f39119093e",
@@ -317,36 +324,21 @@
       },
       {
         "story_id": "story_031480",
-        "title": "Despite Voting for Amendment 3 to Cut Property Taxes, Florida Voters Continue to Pass Local Tax and Bond Referendums – Florida TaxWatch - Florida TaxWatch",
-        "event_key": "unknown-event-b676317c6b",
+        "title": "Despite Voting for Amendment 3 to Cut Property Taxes, Florida Voters Continue to Pass Local Tax and Bond Referendums - Florida TaxWatch",
+        "event_key": "unknown-event-5ee8317b34",
         "relationship": "same_event",
         "confidence": 1.0,
-        "reason": "Exact event key already belongs to this story",
+        "reason": "Exact source article URL already belongs to this story",
         "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
+          "Exact source article identity: true",
+          "Normalized source URL: https://news.google.com/rss/articles/CBMi3AFBVV95cUxQblloRzdJTThoMVhwaHpTT2hlWXFVZzg1QV8xMXlkOFhPRF9oSDBMNm5ZN0hPTUVtMWJ3Z1Y5cXIzVHAtNHNrdERzeFI2b04xdnR3N3A1dTRYbFZwU2ZWOFlXeEU3X1RTd2g0cmVLSjRlZkRZZ3l2dUFZZG9sZzZiVmdlSkx5YUVhaEYxTnFYaE1TV2tHUkZaZHNaenV4dWlHMmNvdU9IQWk0ZHRsYzRSRUpCZEFBOUdEajdNclhHQkVRbjRreDhEUXNmMnJYcEF6OHBWZFBhdWx6dzQ2",
           "Confidence: 1.00"
         ]
       },
       {
-        "story_id": "story_029573",
-        "title": "IRC sheriff renews push for unified 911 dispatch as Vero Beach weighs Amendment 3 cuts - WPEC",
-        "event_key": "unknown-event-879c394286",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_028684",
-        "title": "Unanimous vote undoes Matthew Theobald’s termination more than a year later - WPEC",
-        "event_key": "unknown-event-716e5e42ba",
+        "story_id": "story_031502",
+        "title": "Vero Beach Girls Varsity Soccer @ Martin County - MaxPreps",
+        "event_key": "unknown-event-3de9460a35",
         "relationship": "same_event",
         "confidence": 1.0,
         "reason": "Exact event key already belongs to this story",
@@ -363,6 +355,21 @@
         "story_id": "story_031619",
         "title": "Delray Beach workers injured while working on sewer line excavation off Davis Road",
         "event_key": "unknown-event-e91715d63b",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "matched_existing": true,
+        "reason": "Exact event key already belongs to this story",
+        "decision_trace": [
+          "Relationship: same_event",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
+          "Confidence: 1.00"
+        ]
+      },
+      {
+        "story_id": "story_031635",
+        "title": "St. Lucie County Fire Board terminates chief after calls for leadership change - WPEC",
+        "event_key": "fire-08c18f1a24-08c18f1a24",
         "relationship": "new_story",
         "confidence": 0.0,
         "matched_existing": false,
@@ -376,37 +383,44 @@
         "story_id": "story_031620",
         "title": "Police chief appointed in Sebastian Florida - Treasure Coast News",
         "event_key": "unknown-event-e2b66460ea",
-        "relationship": "new_story",
-        "confidence": 0.0,
-        "matched_existing": false,
-        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "matched_existing": true,
+        "reason": "Exact event key already belongs to this story",
         "decision_trace": [
-          "Sparse event-key resolver guard: true",
-          "Resolver same-event merge bypassed: true"
+          "Relationship: same_event",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
+          "Confidence: 1.00"
         ]
       },
       {
         "story_id": "story_029153",
         "title": "Florida Amendment 3: Dec. 31 deadline looms for new residents seeking full property tax exemption",
-        "event_key": "unknown-event-904ad2c165",
+        "event_key": "unknown-event-be55368883",
         "relationship": "same_event",
-        "confidence": 0.94,
+        "confidence": 1.0,
         "matched_existing": true,
-        "reason": "Verified cross-source incident evidence belongs to an existing story",
+        "reason": "Exact event key already belongs to this story",
         "decision_trace": [
-          "Unified incident match: true",
-          "Compatible event family: True",
-          "Event family: government_finance",
-          "Shared people: florida amendment",
-          "Shared person aliases: none",
-          "Shared locations: none",
-          "Shared agencies: none",
-          "Shared concepts: none",
-          "Shared distinctive tokens: 2",
-          "Distinctive-token overlap: 0.11",
-          "Title overlap: 0.10",
-          "Identity anchors qualified: True",
-          "Confidence: 0.94"
+          "Relationship: same_event",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
+          "Confidence: 1.00"
+        ]
+      },
+      {
+        "story_id": "story_028861",
+        "title": "Flooding disrupts Treasure Coast schools as districts weigh reopening plans - WPEC",
+        "event_key": "unknown-event-3ccba1f232",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "matched_existing": true,
+        "reason": "Exact normalized title already belongs to this story",
+        "decision_trace": [
+          "Relationship: same_event",
+          "Exact normalized title match: true",
+          "Confidence: 1.00"
         ]
       },
       {
@@ -416,10 +430,11 @@
         "relationship": "same_event",
         "confidence": 1.0,
         "matched_existing": true,
-        "reason": "Exact normalized title already belongs to this story",
+        "reason": "Exact event key already belongs to this story",
         "decision_trace": [
           "Relationship: same_event",
-          "Exact normalized title match: true",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
           "Confidence: 1.00"
         ]
       },
@@ -529,21 +544,6 @@
         ]
       },
       {
-        "story_id": "story_028861",
-        "title": "Flooding disrupts Treasure Coast schools as districts weigh reopening plans - WPEC",
-        "event_key": "unknown-event-2ba7ada3c5",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "matched_existing": true,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
         "story_id": "story_031530",
         "title": "Parker’s Kitchen Marks Florida Debut With Ribbon Cutting, School Donation - The Shelby Report",
         "event_key": "unknown-event-f39119093e",
@@ -620,38 +620,22 @@
       },
       {
         "story_id": "story_031480",
-        "title": "Despite Voting for Amendment 3 to Cut Property Taxes, Florida Voters Continue to Pass Local Tax and Bond Referendums – Florida TaxWatch - Florida TaxWatch",
-        "event_key": "unknown-event-b676317c6b",
+        "title": "Despite Voting for Amendment 3 to Cut Property Taxes, Florida Voters Continue to Pass Local Tax and Bond Referendums - Florida TaxWatch",
+        "event_key": "unknown-event-5ee8317b34",
         "relationship": "same_event",
         "confidence": 1.0,
         "matched_existing": true,
-        "reason": "Exact event key already belongs to this story",
+        "reason": "Exact source article URL already belongs to this story",
         "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
+          "Exact source article identity: true",
+          "Normalized source URL: https://news.google.com/rss/articles/CBMi3AFBVV95cUxQblloRzdJTThoMVhwaHpTT2hlWXFVZzg1QV8xMXlkOFhPRF9oSDBMNm5ZN0hPTUVtMWJ3Z1Y5cXIzVHAtNHNrdERzeFI2b04xdnR3N3A1dTRYbFZwU2ZWOFlXeEU3X1RTd2g0cmVLSjRlZkRZZ3l2dUFZZG9sZzZiVmdlSkx5YUVhaEYxTnFYaE1TV2tHUkZaZHNaenV4dWlHMmNvdU9IQWk0ZHRsYzRSRUpCZEFBOUdEajdNclhHQkVRbjRreDhEUXNmMnJYcEF6OHBWZFBhdWx6dzQ2",
           "Confidence: 1.00"
         ]
       },
       {
-        "story_id": "story_029573",
-        "title": "IRC sheriff renews push for unified 911 dispatch as Vero Beach weighs Amendment 3 cuts - WPEC",
-        "event_key": "unknown-event-879c394286",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "matched_existing": true,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_028684",
-        "title": "Unanimous vote undoes Matthew Theobald’s termination more than a year later - WPEC",
-        "event_key": "unknown-event-716e5e42ba",
+        "story_id": "story_031502",
+        "title": "Vero Beach Girls Varsity Soccer @ Martin County - MaxPreps",
+        "event_key": "unknown-event-3de9460a35",
         "relationship": "same_event",
         "confidence": 1.0,
         "matched_existing": true,
@@ -668,56 +652,154 @@
   "follow_up_detection": {
     "mode": "observe_only",
     "publication_behavior_changed": false,
-    "candidate_count": 1,
-    "high_confidence_candidate_count": 1,
+    "candidate_count": 4,
+    "high_confidence_candidate_count": 0,
     "unanchored_candidate_suppressed_count": 0,
     "current_relationships": {
-      "new_story": 1
+      "new_story": 4
     },
     "milestones": {
-      "recovery": 1
+      "approval": 1,
+      "death": 1,
+      "investigation": 1,
+      "opening": 1
     },
     "reason_codes": {
-      "entity_match": 1,
-      "fact_continuity": 1,
-      "identity_anchor_qualified": 1,
-      "location_match": 1,
-      "novel_milestone": 1,
-      "title_continuity": 1
+      "entity_match": 4,
+      "identity_anchor_qualified": 4,
+      "location_match": 4,
+      "novel_milestone": 4,
+      "title_continuity": 2
     },
     "examples": [
       {
-        "headline": "Missing 5-year-old girl found dead in Fort Pierce body of water - WPEC",
-        "event_key": "unknown-event-33b3ba1956",
-        "current_story_id": "story_031634",
+        "headline": "Port St. Lucie approves site plan for 6,000-seat soccer stadium - WPEC",
+        "event_key": "unknown-event-aa35baf417",
+        "current_story_id": "story_031655",
         "current_relationship": "new_story",
-        "candidate_story_id": "story_013476",
-        "candidate_confidence": 0.772727,
+        "candidate_story_id": "story_030547",
+        "candidate_confidence": 0.642857,
         "candidate_milestones": [
-          "recovery"
+          "approval"
         ],
         "candidate_reason_codes": [
           "novel_milestone",
           "location_match",
           "entity_match",
           "title_continuity",
-          "fact_continuity",
           "identity_anchor_qualified"
         ],
         "candidate_trace": [
           "Follow-up candidate mode: observe_only",
-          "Candidate story: story_013476",
-          "Novel milestones: recovery",
+          "Candidate story: story_030547",
+          "Novel milestones: approval",
           "Exact event-key anchor: False",
-          "Facts overlap: 1.00",
-          "Title overlap: 0.73",
+          "Facts overlap: 0.00",
+          "Title overlap: 0.43",
           "Location match: True",
           "Agency match: False",
           "Event type match: False",
           "Entity match: True",
           "Agency conflict: False",
           "Event type conflict: False",
-          "Candidate confidence: 0.77"
+          "Candidate confidence: 0.64"
+        ]
+      },
+      {
+        "headline": "Flooded roads complicate trip to Port St. Lucie polls; Legacy High School site is open - WPEC",
+        "event_key": "unknown-event-b882377c9f",
+        "current_story_id": "story_031658",
+        "current_relationship": "new_story",
+        "candidate_story_id": "story_031525",
+        "candidate_confidence": 0.6625,
+        "candidate_milestones": [
+          "opening"
+        ],
+        "candidate_reason_codes": [
+          "novel_milestone",
+          "location_match",
+          "entity_match",
+          "title_continuity",
+          "identity_anchor_qualified"
+        ],
+        "candidate_trace": [
+          "Follow-up candidate mode: observe_only",
+          "Candidate story: story_031525",
+          "Novel milestones: opening",
+          "Exact event-key anchor: False",
+          "Facts overlap: 0.00",
+          "Title overlap: 0.62",
+          "Location match: True",
+          "Agency match: False",
+          "Event type match: False",
+          "Entity match: True",
+          "Agency conflict: False",
+          "Event type conflict: False",
+          "Candidate confidence: 0.66"
+        ]
+      },
+      {
+        "headline": "Death sentence handed down for 67-year-old Otto Lenke in Fort Pierce killing case - cw34.com",
+        "event_key": "named-person-death:otto-lenke",
+        "current_story_id": "story_031662",
+        "current_relationship": "new_story",
+        "candidate_story_id": "story_029393",
+        "candidate_confidence": 0.630769,
+        "candidate_milestones": [
+          "death"
+        ],
+        "candidate_reason_codes": [
+          "novel_milestone",
+          "location_match",
+          "entity_match",
+          "identity_anchor_qualified"
+        ],
+        "candidate_trace": [
+          "Follow-up candidate mode: observe_only",
+          "Candidate story: story_029393",
+          "Novel milestones: death",
+          "Exact event-key anchor: False",
+          "Facts overlap: 0.00",
+          "Title overlap: 0.31",
+          "Location match: True",
+          "Agency match: False",
+          "Event type match: False",
+          "Entity match: True",
+          "Agency conflict: False",
+          "Event type conflict: False",
+          "Candidate confidence: 0.63"
+        ]
+      },
+      {
+        "headline": "Vero Beach police seek help identifying four people in hotel damage investigation - WPEC",
+        "event_key": "unknown-event-bb54f461c2",
+        "current_story_id": "story_031663",
+        "current_relationship": "new_story",
+        "candidate_story_id": "story_029210",
+        "candidate_confidence": 0.633333,
+        "candidate_milestones": [
+          "investigation"
+        ],
+        "candidate_reason_codes": [
+          "novel_milestone",
+          "location_match",
+          "entity_match",
+          "identity_anchor_qualified"
+        ],
+        "candidate_trace": [
+          "Follow-up candidate mode: observe_only",
+          "Candidate story: story_029210",
+          "Novel milestones: investigation",
+          "Exact event-key anchor: False",
+          "Facts overlap: 0.00",
+          "Title overlap: 0.33",
+          "Location match: True",
+          "Agency match: False",
+          "Event type match: False",
+          "Entity match: True",
+          "Agency conflict: False",
+          "Event type conflict: False",
+          "Candidate confidence: 0.63"
         ]
       }
     ],
@@ -727,9 +809,9 @@
     "retrospective": {
       "mode": "retrospective_observe_only",
       "publication_behavior_changed": false,
-      "stories_with_timelines": 332,
-      "timeline_entries_examined": 966,
-      "transitions_examined": 602,
+      "stories_with_timelines": 338,
+      "timeline_entries_examined": 980,
+      "transitions_examined": 610,
       "candidate_scope": "distinct_article_transitions",
       "candidate_count": 10,
       "high_confidence_candidate_count": 5,
@@ -1734,27 +1816,27 @@
   },
   "local_relevance": {
     "scopes": {
-      "florida": 684,
-      "treasure_coast_local": 447,
+      "florida": 690,
+      "treasure_coast_local": 459,
       "treasure_coast_region": 128,
-      "unknown": 1676
+      "unknown": 1688
     },
-    "average_score": 54.51
+    "average_score": 54.63
   },
   "editorial_proximity": {
     "scopes": {
-      "florida": 684,
-      "treasure_coast_local": 447,
+      "florida": 690,
+      "treasure_coast_local": 459,
       "treasure_coast_region": 128,
-      "unknown": 1676
+      "unknown": 1688
     },
-    "average_priority": 2.19
+    "average_priority": 2.22
   },
   "story_lifecycle": {
     "counts": {
-      "active": 1742,
-      "developing": 113,
-      "ongoing": 1080
+      "active": 1759,
+      "developing": 115,
+      "ongoing": 1091
     }
   },
   "registry_health": {
@@ -1793,18 +1875,18 @@
     "remaining_unified_incident_groups": 0,
     "generated_at": "2026-12-03T23:51:18Z",
     "quarantined_story_records_retained": 5265,
-    "active_story_count": 2935
+    "active_story_count": 2965
   },
   "stories": {
-    "total": 2935,
+    "total": 2965,
     "importance_levels": {
       "breaking": 5,
       "high": 35,
-      "normal": 295,
-      "low": 2600,
+      "normal": 302,
+      "low": 2623,
       "archived": 0
     },
-    "average_importance": 5.45,
+    "average_importance": 5.49,
     "top": [
       {
         "story_id": "story_030987",
@@ -1819,7 +1901,7 @@
           "freshness_multiplier": 0.85,
           "source_multiplier": 1.135,
           "source_trust": 95,
-          "age_hours": 28.65
+          "age_hours": 31.48
         },
         "level": "breaking",
         "importance_reasons": [
@@ -1867,7 +1949,7 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-02T19:14:08.236014+00:00",
-          "hours_since_update": 28.65,
+          "hours_since_update": 31.48,
           "event_count": 6,
           "timeline_entries": 6
         }
@@ -1885,7 +1967,7 @@
           "freshness_multiplier": 1.0,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 1.2
+          "age_hours": 4.07
         },
         "level": "high",
         "importance_reasons": [
@@ -1921,7 +2003,7 @@
           "state": "active",
           "reason": "Single-event story is current",
           "last_updated": "2026-12-03T22:45:01.447597+00:00",
-          "hours_since_update": 1.2,
+          "hours_since_update": 4.07,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -1939,7 +2021,7 @@
           "freshness_multiplier": 0.95,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 10.17
+          "age_hours": 13.0
         },
         "level": "high",
         "importance_reasons": [
@@ -1977,65 +2059,9 @@
           "state": "active",
           "reason": "Single-event story is current",
           "last_updated": "2026-12-03T13:42:54.458709+00:00",
-          "hours_since_update": 10.17,
+          "hours_since_update": 13.0,
           "event_count": 1,
           "timeline_entries": 1
-        }
-      },
-      {
-        "story_id": "story_031416",
-        "title": "25-year-old killed after being struck by Brightline train in Stuart",
-        "score": 50,
-        "editorial_priority": 57,
-        "editorial_score": 57,
-        "score_breakdown": {
-          "score": 57,
-          "importance": 50,
-          "proximity_multiplier": 1.0,
-          "freshness_multiplier": 1.0,
-          "source_multiplier": 1.135,
-          "source_trust": 95,
-          "age_hours": 3.79
-        },
-        "level": "normal",
-        "importance_reasons": [
-          {
-            "code": "fatality",
-            "label": "Fatality reported",
-            "points": 40
-          },
-          {
-            "code": "follow_up",
-            "label": "Story has follow-up coverage",
-            "points": 10
-          }
-        ],
-        "local_relevance": {
-          "scope": "treasure_coast_local",
-          "score": 100,
-          "counties": [
-            "Martin County"
-          ],
-          "places": [
-            "Stuart"
-          ]
-        },
-        "editorial_proximity": {
-          "score": 100,
-          "scope": "treasure_coast_local",
-          "reason": "Directly affects a Treasure Coast county or municipality"
-        },
-        "event_count": 3,
-        "timeline_entries": 3,
-        "relationship_decisions": 0,
-        "canonical_source_candidates": 4,
-        "lifecycle": {
-          "state": "developing",
-          "reason": "Multiple events or follow-up decisions show the story is evolving",
-          "last_updated": "2026-12-03T20:05:50.527696+00:00",
-          "hours_since_update": 3.79,
-          "event_count": 3,
-          "timeline_entries": 3
         }
       },
       {
@@ -2051,7 +2077,7 @@
           "freshness_multiplier": 0.55,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 276.18
+          "age_hours": 279.02
         },
         "level": "breaking",
         "importance_reasons": [
@@ -2097,9 +2123,65 @@
           "state": "active",
           "reason": "Multi-event story remains open but is no longer rapidly developing",
           "last_updated": "2026-11-22T11:41:58.634063+00:00",
-          "hours_since_update": 276.18,
+          "hours_since_update": 279.02,
           "event_count": 2,
           "timeline_entries": 2
+        }
+      },
+      {
+        "story_id": "story_031416",
+        "title": "25-year-old killed after being struck by Brightline train in Stuart",
+        "score": 50,
+        "editorial_priority": 54,
+        "editorial_score": 54,
+        "score_breakdown": {
+          "score": 54,
+          "importance": 50,
+          "proximity_multiplier": 1.0,
+          "freshness_multiplier": 0.95,
+          "source_multiplier": 1.135,
+          "source_trust": 95,
+          "age_hours": 6.63
+        },
+        "level": "normal",
+        "importance_reasons": [
+          {
+            "code": "fatality",
+            "label": "Fatality reported",
+            "points": 40
+          },
+          {
+            "code": "follow_up",
+            "label": "Story has follow-up coverage",
+            "points": 10
+          }
+        ],
+        "local_relevance": {
+          "scope": "treasure_coast_local",
+          "score": 100,
+          "counties": [
+            "Martin County"
+          ],
+          "places": [
+            "Stuart"
+          ]
+        },
+        "editorial_proximity": {
+          "score": 100,
+          "scope": "treasure_coast_local",
+          "reason": "Directly affects a Treasure Coast county or municipality"
+        },
+        "event_count": 3,
+        "timeline_entries": 3,
+        "relationship_decisions": 0,
+        "canonical_source_candidates": 4,
+        "lifecycle": {
+          "state": "developing",
+          "reason": "Multiple events or follow-up decisions show the story is evolving",
+          "last_updated": "2026-12-03T20:05:50.527696+00:00",
+          "hours_since_update": 6.63,
+          "event_count": 3,
+          "timeline_entries": 3
         }
       },
       {
@@ -2115,7 +2197,7 @@
           "freshness_multiplier": 0.7,
           "source_multiplier": 1.0,
           "source_trust": 50,
-          "age_hours": 148.11
+          "age_hours": 150.95
         },
         "level": "high",
         "importance_reasons": [
@@ -2158,7 +2240,7 @@
           "state": "ongoing",
           "reason": "Story is older than 48 hours but remains within the active news window",
           "last_updated": "2026-11-27T19:46:02.890898+00:00",
-          "hours_since_update": 148.11,
+          "hours_since_update": 150.95,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -2176,7 +2258,7 @@
           "freshness_multiplier": 0.7,
           "source_multiplier": 1.126,
           "source_trust": 92,
-          "age_hours": 148.11
+          "age_hours": 150.95
         },
         "level": "high",
         "importance_reasons": [
@@ -2214,7 +2296,7 @@
           "state": "ongoing",
           "reason": "Story is older than 48 hours but remains within the active news window",
           "last_updated": "2026-11-27T19:46:02.890898+00:00",
-          "hours_since_update": 148.11,
+          "hours_since_update": 150.95,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -2232,7 +2314,7 @@
           "freshness_multiplier": 1.0,
           "source_multiplier": 1.126,
           "source_trust": 92,
-          "age_hours": 3.83
+          "age_hours": 0.07
         },
         "level": "normal",
         "importance_reasons": [
@@ -2269,17 +2351,17 @@
           "scope": "treasure_coast_local",
           "reason": "Directly affects a Treasure Coast county or municipality"
         },
-        "event_count": 12,
-        "timeline_entries": 12,
+        "event_count": 13,
+        "timeline_entries": 13,
         "relationship_decisions": 0,
-        "canonical_source_candidates": 12,
+        "canonical_source_candidates": 13,
         "lifecycle": {
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
-          "last_updated": "2026-12-03T20:05:50.527696+00:00",
-          "hours_since_update": 3.83,
-          "event_count": 12,
-          "timeline_entries": 12
+          "last_updated": "2026-12-04T02:43:05.981821+00:00",
+          "hours_since_update": 0.07,
+          "event_count": 13,
+          "timeline_entries": 13
         }
       },
       {
@@ -2295,7 +2377,7 @@
           "freshness_multiplier": 0.55,
           "source_multiplier": 1.135,
           "source_trust": 95,
-          "age_hours": 204.18
+          "age_hours": 207.02
         },
         "level": "high",
         "importance_reasons": [
@@ -2340,7 +2422,7 @@
           "state": "active",
           "reason": "Multi-event story remains open but is no longer rapidly developing",
           "last_updated": "2026-11-25T11:41:49.846940+00:00",
-          "hours_since_update": 204.18,
+          "hours_since_update": 207.02,
           "event_count": 23,
           "timeline_entries": 23
         }
@@ -2358,7 +2440,7 @@
           "freshness_multiplier": 0.55,
           "source_multiplier": 1.135,
           "source_trust": 95,
-          "age_hours": 268.18
+          "age_hours": 271.01
         },
         "level": "high",
         "importance_reasons": [
@@ -2401,61 +2483,9 @@
           "state": "active",
           "reason": "Multi-event story remains open but is no longer rapidly developing",
           "last_updated": "2026-11-22T19:42:13.208349+00:00",
-          "hours_since_update": 268.18,
+          "hours_since_update": 271.01,
           "event_count": 3,
           "timeline_entries": 3
-        }
-      },
-      {
-        "story_id": "story_031517",
-        "title": "Man, 25, dies after hit by Brightline passenger train in Florida - Treasure Coast News",
-        "score": 50,
-        "editorial_priority": 47,
-        "editorial_score": 47,
-        "score_breakdown": {
-          "score": 47,
-          "importance": 50,
-          "proximity_multiplier": 0.95,
-          "freshness_multiplier": 1.0,
-          "source_multiplier": 0.985,
-          "source_trust": 45,
-          "age_hours": 3.83
-        },
-        "level": "normal",
-        "importance_reasons": [
-          {
-            "code": "fatality",
-            "label": "Fatality reported",
-            "points": 40
-          },
-          {
-            "code": "follow_up",
-            "label": "Story has follow-up coverage",
-            "points": 10
-          }
-        ],
-        "local_relevance": {
-          "scope": "treasure_coast_region",
-          "score": 95,
-          "counties": [],
-          "places": []
-        },
-        "editorial_proximity": {
-          "score": 95,
-          "scope": "treasure_coast_region",
-          "reason": "Directly affects the Treasure Coast region"
-        },
-        "event_count": 2,
-        "timeline_entries": 2,
-        "relationship_decisions": 0,
-        "canonical_source_candidates": 2,
-        "lifecycle": {
-          "state": "developing",
-          "reason": "Multiple events or follow-up decisions show the story is evolving",
-          "last_updated": "2026-12-03T20:05:50.527696+00:00",
-          "hours_since_update": 3.83,
-          "event_count": 2,
-          "timeline_entries": 2
         }
       },
       {
@@ -2471,7 +2501,7 @@
           "freshness_multiplier": 0.55,
           "source_multiplier": 1.126,
           "source_trust": 92,
-          "age_hours": 319.17
+          "age_hours": 322.01
         },
         "level": "high",
         "importance_reasons": [
@@ -2514,7 +2544,7 @@
           "state": "active",
           "reason": "Multi-event story remains open but is no longer rapidly developing",
           "last_updated": "2026-11-20T16:42:16.290882+00:00",
-          "hours_since_update": 319.17,
+          "hours_since_update": 322.01,
           "event_count": 4,
           "timeline_entries": 4
         }
@@ -2532,7 +2562,7 @@
           "freshness_multiplier": 0.7,
           "source_multiplier": 1.135,
           "source_trust": 95,
-          "age_hours": 77.49
+          "age_hours": 80.32
         },
         "level": "breaking",
         "importance_reasons": [
@@ -2576,9 +2606,61 @@
           "state": "ongoing",
           "reason": "Established multi-event story has not updated in the past 72 hours",
           "last_updated": "2026-11-30T18:23:42.691442+00:00",
-          "hours_since_update": 77.49,
+          "hours_since_update": 80.32,
           "event_count": 10,
           "timeline_entries": 10
+        }
+      },
+      {
+        "story_id": "story_031517",
+        "title": "Man, 25, dies after hit by Brightline passenger train in Florida - Treasure Coast News",
+        "score": 50,
+        "editorial_priority": 44,
+        "editorial_score": 44,
+        "score_breakdown": {
+          "score": 44,
+          "importance": 50,
+          "proximity_multiplier": 0.95,
+          "freshness_multiplier": 0.95,
+          "source_multiplier": 0.985,
+          "source_trust": 45,
+          "age_hours": 6.69
+        },
+        "level": "normal",
+        "importance_reasons": [
+          {
+            "code": "fatality",
+            "label": "Fatality reported",
+            "points": 40
+          },
+          {
+            "code": "follow_up",
+            "label": "Story has follow-up coverage",
+            "points": 10
+          }
+        ],
+        "local_relevance": {
+          "scope": "treasure_coast_region",
+          "score": 95,
+          "counties": [],
+          "places": []
+        },
+        "editorial_proximity": {
+          "score": 95,
+          "scope": "treasure_coast_region",
+          "reason": "Directly affects the Treasure Coast region"
+        },
+        "event_count": 2,
+        "timeline_entries": 2,
+        "relationship_decisions": 0,
+        "canonical_source_candidates": 2,
+        "lifecycle": {
+          "state": "developing",
+          "reason": "Multiple events or follow-up decisions show the story is evolving",
+          "last_updated": "2026-12-03T20:05:50.527696+00:00",
+          "hours_since_update": 6.69,
+          "event_count": 2,
+          "timeline_entries": 2
         }
       },
       {
@@ -2594,7 +2676,7 @@
           "freshness_multiplier": 0.85,
           "source_multiplier": 1.12,
           "source_trust": 90,
-          "age_hours": 52.84
+          "age_hours": 55.68
         },
         "level": "normal",
         "importance_reasons": [
@@ -2641,7 +2723,7 @@
           "state": "ongoing",
           "reason": "Story is older than 48 hours but remains within the active news window",
           "last_updated": "2026-12-01T19:02:12.068737+00:00",
-          "hours_since_update": 52.84,
+          "hours_since_update": 55.68,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -2659,7 +2741,7 @@
           "freshness_multiplier": 0.55,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 266.18
+          "age_hours": 269.01
         },
         "level": "high",
         "importance_reasons": [
@@ -2704,7 +2786,7 @@
           "state": "active",
           "reason": "Multi-event story remains open but is no longer rapidly developing",
           "last_updated": "2026-11-22T21:42:13.135439+00:00",
-          "hours_since_update": 266.18,
+          "hours_since_update": 269.01,
           "event_count": 36,
           "timeline_entries": 36
         }
@@ -2722,7 +2804,58 @@
           "freshness_multiplier": 1.0,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 0.05
+          "age_hours": 2.92
+        },
+        "level": "normal",
+        "importance_reasons": [
+          {
+            "code": "fatality",
+            "label": "Fatality reported",
+            "points": 40
+          }
+        ],
+        "local_relevance": {
+          "scope": "treasure_coast_local",
+          "score": 100,
+          "counties": [
+            "St. Lucie County"
+          ],
+          "places": [
+            "Fort Pierce"
+          ]
+        },
+        "editorial_proximity": {
+          "score": 100,
+          "scope": "treasure_coast_local",
+          "reason": "Directly affects a Treasure Coast county or municipality"
+        },
+        "event_count": 1,
+        "timeline_entries": 1,
+        "relationship_decisions": 0,
+        "canonical_source_candidates": 1,
+        "lifecycle": {
+          "state": "active",
+          "reason": "Single-event story is current",
+          "last_updated": "2026-12-03T23:52:32.346096+00:00",
+          "hours_since_update": 2.92,
+          "event_count": 1,
+          "timeline_entries": 1
+        }
+      },
+      {
+        "story_id": "story_031662",
+        "title": "Death sentence handed down for 67-year-old Otto Lenke in Fort Pierce killing case - cw34.com",
+        "score": 40,
+        "editorial_priority": 39,
+        "editorial_score": 39,
+        "score_breakdown": {
+          "score": 39,
+          "importance": 40,
+          "proximity_multiplier": 1.0,
+          "freshness_multiplier": 1.0,
+          "source_multiplier": 0.985,
+          "source_trust": 45,
+          "age_hours": 0.07
         },
         "level": "normal",
         "importance_reasons": [
@@ -2754,8 +2887,8 @@
         "lifecycle": {
           "state": "active",
           "reason": "Single-event story is current",
-          "last_updated": "2026-12-03T23:52:32.346096+00:00",
-          "hours_since_update": 0.05,
+          "last_updated": "2026-12-04T02:43:05.981821+00:00",
+          "hours_since_update": 0.07,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -2773,7 +2906,7 @@
           "freshness_multiplier": 1.0,
           "source_multiplier": 1.12,
           "source_trust": 90,
-          "age_hours": 1.18
+          "age_hours": 3.97
         },
         "level": "normal",
         "importance_reasons": [
@@ -2811,9 +2944,63 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-03T22:45:01.447597+00:00",
-          "hours_since_update": 1.18,
+          "hours_since_update": 3.97,
           "event_count": 4,
           "timeline_entries": 4
+        }
+      },
+      {
+        "story_id": "story_031633",
+        "title": "Two right lanes blocked after I-95 North crash in St. Lucie County, Florida 511 says - WPEC",
+        "score": 35,
+        "editorial_priority": 39,
+        "editorial_score": 39,
+        "score_breakdown": {
+          "score": 39,
+          "importance": 35,
+          "proximity_multiplier": 1.0,
+          "freshness_multiplier": 1.0,
+          "source_multiplier": 1.12,
+          "source_trust": 90,
+          "age_hours": 0.07
+        },
+        "level": "normal",
+        "importance_reasons": [
+          {
+            "code": "public_safety",
+            "label": "Public-safety event",
+            "points": 25
+          },
+          {
+            "code": "follow_up",
+            "label": "Story has follow-up coverage",
+            "points": 10
+          }
+        ],
+        "local_relevance": {
+          "scope": "treasure_coast_local",
+          "score": 100,
+          "counties": [
+            "St. Lucie County"
+          ],
+          "places": []
+        },
+        "editorial_proximity": {
+          "score": 100,
+          "scope": "treasure_coast_local",
+          "reason": "Directly affects a Treasure Coast county or municipality"
+        },
+        "event_count": 2,
+        "timeline_entries": 2,
+        "relationship_decisions": 0,
+        "canonical_source_candidates": 2,
+        "lifecycle": {
+          "state": "developing",
+          "reason": "Multiple events or follow-up decisions show the story is evolving",
+          "last_updated": "2026-12-04T02:43:05.981821+00:00",
+          "hours_since_update": 0.07,
+          "event_count": 2,
+          "timeline_entries": 2
         }
       },
       {
@@ -2829,7 +3016,7 @@
           "freshness_multiplier": 0.55,
           "source_multiplier": 1.126,
           "source_trust": 92,
-          "age_hours": 271.18
+          "age_hours": 274.02
         },
         "level": "high",
         "importance_reasons": [
@@ -2872,119 +3059,9 @@
           "state": "active",
           "reason": "Multi-event story remains open but is no longer rapidly developing",
           "last_updated": "2026-11-22T16:42:01.366128+00:00",
-          "hours_since_update": 271.18,
+          "hours_since_update": 274.02,
           "event_count": 2,
           "timeline_entries": 2
-        }
-      },
-      {
-        "story_id": "story_029596",
-        "title": "Emergency vehicles block left lane of Florida's Turnpike South in Martin County - WPEC",
-        "score": 35,
-        "editorial_priority": 37,
-        "editorial_score": 37,
-        "score_breakdown": {
-          "score": 37,
-          "importance": 35,
-          "proximity_multiplier": 1.0,
-          "freshness_multiplier": 0.95,
-          "source_multiplier": 1.12,
-          "source_trust": 90,
-          "age_hours": 12.22
-        },
-        "level": "normal",
-        "importance_reasons": [
-          {
-            "code": "public_safety",
-            "label": "Public-safety event",
-            "points": 25
-          },
-          {
-            "code": "follow_up",
-            "label": "Story has follow-up coverage",
-            "points": 10
-          }
-        ],
-        "local_relevance": {
-          "scope": "treasure_coast_local",
-          "score": 100,
-          "counties": [
-            "Martin County"
-          ],
-          "places": []
-        },
-        "editorial_proximity": {
-          "score": 100,
-          "scope": "treasure_coast_local",
-          "reason": "Directly affects a Treasure Coast county or municipality"
-        },
-        "event_count": 8,
-        "timeline_entries": 8,
-        "relationship_decisions": 0,
-        "canonical_source_candidates": 8,
-        "lifecycle": {
-          "state": "developing",
-          "reason": "Multiple events or follow-up decisions show the story is evolving",
-          "last_updated": "2026-12-03T11:42:29.095709+00:00",
-          "hours_since_update": 12.22,
-          "event_count": 8,
-          "timeline_entries": 8
-        }
-      },
-      {
-        "story_id": "story_031042",
-        "title": "Wrong-way driver accused of ramming cars in 100 mph Thanksgiving Day pursuit in Vero Beach - WPEC",
-        "score": 35,
-        "editorial_priority": 37,
-        "editorial_score": 37,
-        "score_breakdown": {
-          "score": 37,
-          "importance": 35,
-          "proximity_multiplier": 1.0,
-          "freshness_multiplier": 0.95,
-          "source_multiplier": 1.12,
-          "source_trust": 90,
-          "age_hours": 12.18
-        },
-        "level": "normal",
-        "importance_reasons": [
-          {
-            "code": "public_safety",
-            "label": "Public-safety event",
-            "points": 25
-          },
-          {
-            "code": "follow_up",
-            "label": "Story has follow-up coverage",
-            "points": 10
-          }
-        ],
-        "local_relevance": {
-          "scope": "treasure_coast_local",
-          "score": 100,
-          "counties": [
-            "Indian River County"
-          ],
-          "places": [
-            "Vero Beach"
-          ]
-        },
-        "editorial_proximity": {
-          "score": 100,
-          "scope": "treasure_coast_local",
-          "reason": "Directly affects a Treasure Coast county or municipality"
-        },
-        "event_count": 4,
-        "timeline_entries": 4,
-        "relationship_decisions": 0,
-        "canonical_source_candidates": 4,
-        "lifecycle": {
-          "state": "developing",
-          "reason": "Multiple events or follow-up decisions show the story is evolving",
-          "last_updated": "2026-12-03T11:42:29.095709+00:00",
-          "hours_since_update": 12.18,
-          "event_count": 4,
-          "timeline_entries": 4
         }
       }
     ]
@@ -2992,7 +3069,7 @@
   "status": "healthy",
   "category_generation": {
     "schema_version": 7,
-    "generated_at": "2026-12-03T23:59:10Z",
+    "generated_at": "2026-12-04T02:50:39Z",
     "policy": {
       "mode": "fail_closed_archive_recovery",
       "model_call_timeout_seconds": 120.0,
@@ -3008,24 +3085,25 @@
       "category_count": 9,
       "final_publication_quality_rejection_count": 0,
       "statuses": {
-        "category_eligibility_archive_recovery": 4,
-        "generation_failed_archive_recovery": 3,
-        "no_publishable_sources": 2
+        "category_eligibility_archive_recovery": 5,
+        "generated_live": 1,
+        "generation_failed_archive_recovery": 2,
+        "no_publishable_sources": 1
       },
       "failures": {
         "article_framing_integrity": 1,
-        "invalid_json": 2,
-        "no_category_eligible_sources": 4
+        "invalid_json": 1,
+        "no_category_eligible_sources": 5
       },
       "model_attempt_count": 6,
-      "model_elapsed_seconds": 207.674,
-      "archive_recovery_requested_count": 9,
+      "model_elapsed_seconds": 165.656,
+      "archive_recovery_requested_count": 8,
       "sports_expired_event_preview_count": 0,
       "contextual_update_lead_rejection_count": 0,
       "article_framing_rejection_count": 4,
       "category_eligibility_rejection_count": 6,
-      "published_story_duplicate_suppression_count": 31,
-      "story_aware_update_context_count": 2,
+      "published_story_duplicate_suppression_count": 26,
+      "story_aware_update_context_count": 3,
       "material_update_promotion_evaluation_count": 5,
       "material_update_promotion_count": 1,
       "material_update_promotion_cache_hit_count": 1,
@@ -3214,8 +3292,7 @@
             "confidence": 0.99,
             "shared_anchors": [],
             "novel_facts": [
-              "Maria Nicholas Weaver, 76, was found dead following a two-car crash near Boca Raton on Wednesday evening.",
-              "The crash occurred around 5:30 p.m. on West Palmetto Park Road just west of St. Andrews Boulevard.",
+              "Maria Nicholas Weaver, 76, was found dead following a two-car crash on West Palmetto Park Road near St. Andrews Boulevard.",
               "PBSO reported that Weaver may have suffered a medical episode; the other driver was uninjured."
             ],
             "reason": "Model contradicted the already-proven canonical identity; preserve existing canonical and retry on a later run.",
@@ -3284,15 +3361,15 @@
           }
         ],
         "new_publication_stale_rejected_count": 0,
-        "elapsed_seconds": 23.198
+        "elapsed_seconds": 42.51
       },
       {
         "category_key": "crime",
         "category_label": "Crime & Safety",
         "status": "category_eligibility_archive_recovery",
         "fetched_candidate_count": 30,
-        "fresh_candidate_count": 23,
-        "publishable_source_count": 13,
+        "fresh_candidate_count": 24,
+        "publishable_source_count": 11,
         "selected_source_count": 0,
         "cache_hit": false,
         "archive_recovery_requested": true,
@@ -3355,7 +3432,7 @@
             "source_url": "https://cbs12.com/news/local/vero-beach-officer-accused-of-using-flock-cameras-to-track-personal-connections-100-times-vero-beach-chayse-allen-hatfield-flock-safety-flock-cameras-police-officer-arrested-license-plate-readers-surveillance-technology-police-misconduct"
           }
         ],
-        "published_story_duplicate_suppression_count": 7,
+        "published_story_duplicate_suppression_count": 6,
         "published_story_duplicate_suppressions": [
           {
             "category_key": "crime",
@@ -3416,16 +3493,6 @@
             "canonical_headline": "Woman held on $265,000 bond after Thanksgiving pursuit in Vero Beach",
             "basis": "same_event_and_persistent_story_skip",
             "reason": "registry_skip_story_already_published"
-          },
-          {
-            "category_key": "crime",
-            "source_headline": "Deputies arrest woman after wrong-way Thanksgiving chase in Vero Beach - WPBF",
-            "source_url": "https://www.wpbf.com/article/deputies-arrest-woman-after-wrong-way-thanksgiving-chase-in-vero-beach/74582511",
-            "editorial_story_id": "story_031042",
-            "canonical_slug": "2026-12-01-woman-arrested-after-100-mph-thanksgiving-day-pursuit-in-vero-beach",
-            "canonical_headline": "Woman held on $265,000 bond after Thanksgiving pursuit in Vero Beach",
-            "basis": "same_event_and_persistent_story_skip",
-            "reason": "registry_skip_story_already_published"
           }
         ],
         "story_aware_update_context_count": 0,
@@ -3469,8 +3536,9 @@
             "confidence": 0.99,
             "shared_anchors": [],
             "novel_facts": [
-              "Maria Nicholas Weaver, 76, was found dead after a two-car crash around 5:30 p.m. Wednesday on West Palmetto Park Road west of St. Andrews Boulevard near Boca Raton.",
-              "PBSO reported that Weaver's Honda Accord struck a Volkswagen Jetta and that she may have suffered a medical episode; the other driver was uninjured."
+              "Maria Nicholas Weaver, 76, was found dead following a two-car crash near Boca Raton on Wednesday evening.",
+              "The crash occurred around 5:30 p.m. on West Palmetto Park Road, just west of St. Andrews Boulevard.",
+              "PBSO reported that Weaver may have suffered a medical episode; the other driver was uninjured."
             ],
             "reason": "Model contradicted the already-proven canonical identity; preserve existing canonical and retry on a later run.",
             "validation_errors": [
@@ -3536,32 +3604,17 @@
             "cache_hit": false,
             "model_call": false,
             "action": "preserve_existing_canonical"
-          },
-          {
-            "category_key": "crime",
-            "source_headline": "Deputies arrest woman after wrong-way Thanksgiving chase in Vero Beach - WPBF",
-            "source_url": "https://www.wpbf.com/article/deputies-arrest-woman-after-wrong-way-thanksgiving-chase-in-vero-beach/74582511",
-            "canonical_slug": "2026-12-01-woman-arrested-after-100-mph-thanksgiving-day-pursuit-in-vero-beach",
-            "canonical_headline": "Woman held on $265,000 bond after Thanksgiving pursuit in Vero Beach",
-            "canonical_is_custom": false,
-            "identity_basis": "pre_generation_ledger:event-identity-authority:participant_plus_precise_location",
-            "eligibility_reason": "incoming_not_newer_than_canonical",
-            "evaluated": false,
-            "promoted": false,
-            "cache_hit": false,
-            "model_call": false,
-            "action": "preserve_existing_canonical"
           }
         ],
         "new_publication_stale_rejected_count": 0,
-        "elapsed_seconds": 26.62
+        "elapsed_seconds": 40.17
       },
       {
         "category_key": "business",
         "category_label": "Business & Development",
         "status": "category_eligibility_archive_recovery",
         "fetched_candidate_count": 24,
-        "fresh_candidate_count": 21,
+        "fresh_candidate_count": 20,
         "publishable_source_count": 11,
         "selected_source_count": 0,
         "cache_hit": false,
@@ -3603,7 +3656,7 @@
             "source_url": "https://www.wptv.com/money/real-estate-news/florida-amendment-3-dec-31-deadline-looms-for-new-residents-seeking-full-property-tax-exemption"
           }
         ],
-        "published_story_duplicate_suppression_count": 3,
+        "published_story_duplicate_suppression_count": 4,
         "published_story_duplicate_suppressions": [
           {
             "category_key": "business",
@@ -3633,6 +3686,16 @@
             "canonical_slug": "2026-12-03-25-year-old-stuart-man-dies-after-being-struck-by-brightline-train",
             "canonical_headline": "25-year-old Stuart man dies after being struck by Brightline train",
             "basis": "exact_source_and_persistent_story_skip",
+            "reason": "registry_skip_story_already_published"
+          },
+          {
+            "category_key": "business",
+            "source_headline": "Vero Beach officer arrested, accused of misusing Flock camera system for about 360 license plate searches",
+            "source_url": "https://www.wptv.com/news/local-news/our-community/vero-beach/indian-river-county/vero-beach-police-officer-arrested-after-investigation-into-hundreds-of-license-plate-searches",
+            "editorial_story_id": "story_031361",
+            "canonical_slug": "2026-12-02-former-vero-beach-officer-arrested-on-felony-charge-over-flock-camera-searches",
+            "canonical_headline": "Vero Beach police add monthly Flock audits after officer accused of unauthorized plate searches",
+            "basis": "registry_same_event_and_persistent_story_skip",
             "reason": "registry_skip_story_already_published"
           }
         ],
@@ -3677,9 +3740,9 @@
             "confidence": 0.99,
             "shared_anchors": [],
             "novel_facts": [
-              "Maria Nicholas Weaver, 76, was found dead in her Honda Accord after a two-car crash near Boca Raton.",
-              "The crash occurred around 5:30 p.m. Wednesday on West Palmetto Park Road, west of St. Andrews Boulevard.",
-              "PBSO reported a possible medical episode; both vehicles sustained minor damage and the other driver was uninjured."
+              "PBSO identified Maria Nicholas Weaver, 76, as the woman found dead after a two-car crash near Boca Raton.",
+              "The crash occurred around 5:30 p.m. Wednesday on West Palmetto Park Road just west of St. Andrews Boulevard.",
+              "Investigators reported a possible medical episode; both vehicles sustained minor damage and the other driver was uninjured."
             ],
             "reason": "Model contradicted the already-proven canonical identity; preserve existing canonical and retry on a later run.",
             "validation_errors": [
@@ -3700,26 +3763,41 @@
             "cache_hit": false,
             "model_call": false,
             "action": "preserve_existing_canonical"
+          },
+          {
+            "category_key": "business",
+            "source_headline": "Vero Beach officer arrested, accused of misusing Flock camera system for about 360 license plate searches",
+            "source_url": "https://www.wptv.com/news/local-news/our-community/vero-beach/indian-river-county/vero-beach-police-officer-arrested-after-investigation-into-hundreds-of-license-plate-searches",
+            "canonical_slug": "2026-12-02-former-vero-beach-officer-arrested-on-felony-charge-over-flock-camera-searches",
+            "canonical_headline": "Vero Beach police add monthly Flock audits after officer accused of unauthorized plate searches",
+            "canonical_is_custom": false,
+            "identity_basis": "registry_same_event_and_persistent_story_skip",
+            "eligibility_reason": "material_update_source_already_absorbed",
+            "evaluated": false,
+            "promoted": false,
+            "cache_hit": false,
+            "model_call": false,
+            "action": "preserve_existing_canonical"
           }
         ],
         "new_publication_stale_rejected_count": 0,
-        "elapsed_seconds": 20.845
+        "elapsed_seconds": 30.727
       },
       {
         "category_key": "sports",
         "category_label": "Sports",
-        "status": "no_publishable_sources",
+        "status": "category_eligibility_archive_recovery",
         "fetched_candidate_count": 24,
         "fresh_candidate_count": 24,
-        "publishable_source_count": 0,
+        "publishable_source_count": 1,
         "selected_source_count": 0,
         "cache_hit": false,
         "archive_recovery_requested": true,
         "attempt_count": 0,
         "attempts": [],
         "model_elapsed_seconds": 0.0,
-        "failure_code": "",
-        "failure_summary": "",
+        "failure_code": "no_category_eligible_sources",
+        "failure_summary": "No source passed Sports category eligibility contract",
         "sports_expired_event_preview_count": 0,
         "sports_expired_event_previews": [],
         "contextual_update_lead_rejection_count": 0,
@@ -3749,7 +3827,8 @@
           "available_this_run": 2
         },
         "new_publication_stale_rejected_count": 0,
-        "elapsed_seconds": 13.371
+        "sports_editorial_source_rejections": [],
+        "elapsed_seconds": 21.946
       },
       {
         "category_key": "things_to_do",
@@ -3787,40 +3866,38 @@
         "material_update_promotion_model_call_count": 0,
         "material_update_promotion_decisions": [],
         "new_publication_stale_rejected_count": 0,
-        "elapsed_seconds": 14.64
+        "elapsed_seconds": 25.797
       },
       {
         "category_key": "florida",
         "category_label": "Florida",
-        "status": "generation_failed_archive_recovery",
+        "status": "generated_live",
         "fetched_candidate_count": 24,
         "fresh_candidate_count": 23,
         "publishable_source_count": 2,
         "selected_source_count": 2,
         "cache_hit": false,
-        "archive_recovery_requested": true,
+        "archive_recovery_requested": false,
         "attempt_count": 2,
         "attempts": [
           {
             "attempt": 1,
             "timeout_seconds": 120.0,
-            "elapsed_seconds": 18.048,
+            "elapsed_seconds": 12.074,
             "result": "article_framing_integrity",
             "error_type": "ArticleFramingIntegrityError",
-            "error_summary": "Article framing integrity failed for hero: named_measure_undefined_in_lead — New Florida residents face Dec. 31 ID deadline for full homestead exemption"
+            "error_summary": "Article framing integrity failed for hero: named_measure_undefined_in_lead — New Florida residents face Dec. 31 ID deadline for full expanded homestead exemption"
           },
           {
             "attempt": 2,
             "timeout_seconds": 120.0,
-            "elapsed_seconds": 17.275,
-            "result": "article_framing_integrity",
-            "error_type": "ArticleFramingIntegrityError",
-            "error_summary": "Article framing integrity failed for hero: named_measure_undefined_in_lead — New Florida residents face Dec. 31 ID deadline for full homestead exemption"
+            "elapsed_seconds": 16.463,
+            "result": "success"
           }
         ],
-        "model_elapsed_seconds": 35.323,
-        "failure_code": "article_framing_integrity",
-        "failure_summary": "Article framing integrity failed for hero: named_measure_undefined_in_lead — New Florida residents face Dec. 31 ID deadline for full homestead exemption",
+        "model_elapsed_seconds": 28.536,
+        "failure_code": "",
+        "failure_summary": "",
         "sports_expired_event_preview_count": 0,
         "sports_expired_event_previews": [],
         "contextual_update_lead_rejection_count": 0,
@@ -3869,16 +3946,18 @@
           }
         ],
         "new_publication_stale_rejected_count": 0,
-        "generation_status": "failed",
+        "generation_status": "success",
         "budget_seconds": 180.0,
-        "elapsed_seconds": 47.917
+        "live_hero_headline": "New Florida residents face Dec. 31 ID deadline for full homestead exemption",
+        "generated_card_count": 0,
+        "elapsed_seconds": 51.412
       },
       {
         "category_key": "martin",
         "category_label": "Martin County",
         "status": "no_publishable_sources",
         "fetched_candidate_count": 30,
-        "fresh_candidate_count": 25,
+        "fresh_candidate_count": 27,
         "publishable_source_count": 0,
         "selected_source_count": 0,
         "cache_hit": false,
@@ -3899,28 +3978,8 @@
         "category_eligibility_assessed_count": 0,
         "category_eligibility_rejection_count": 0,
         "category_eligibility_rejections": [],
-        "published_story_duplicate_suppression_count": 5,
+        "published_story_duplicate_suppression_count": 3,
         "published_story_duplicate_suppressions": [
-          {
-            "category_key": "martin",
-            "source_headline": "Martin County firefighters raise staffing concerns after it says hiring class canceled - WPEC",
-            "source_url": "https://news.google.com/rss/articles/CBMipwJBVV95cUxQLS0yeUNENTFuOF8xM2xGZVBnQ1ZtSnBTcHY2aWk0S3ZYUjBOd1hpdHF2R0tjN2UwWnI2ZkZOc1FtQ1JVajdLM1c3YlZ2UmoyZ0tVSV9wdFc1a0ducVhBM21scWhRa0ZvWHJyNEU5UXVIOEx0cmQxWWdqSm5fQk14clZNY1gyRGxsLXNOY1REbTNNekJycnFZWWYxOTRmaHozMzFVYTJPRVRrUk1FdExQYWJXOWF1Z3JuLWsxUGQ3RWNWWU9XNEpZZ1g5NFBXb3ZHa3pveXg1am1tSHNHRUZBY0tkdE1tTjZCbEd6MmxGUzAwRTRhT0lycExubTY3blZSTmxnX2o0NmUzcXBtVWJPOFFXbWZncjNtM3cyUW1BbUIxS2xoS25r",
-            "editorial_story_id": "story_026946",
-            "canonical_slug": "2026-11-12-martin-county-firefighters-union-urges-county-to-restore-january-hiring-class",
-            "canonical_headline": "Martin County firefighters union urges county to restore January hiring class",
-            "basis": "registry_same_event_and_persistent_story_skip",
-            "reason": "registry_skip_story_already_published"
-          },
-          {
-            "category_key": "martin",
-            "source_headline": "Multi-vehicle crash on Florida's Turnpike causes 7-mile traffic backup in Martin County - cw34.com",
-            "source_url": "https://news.google.com/rss/articles/CBMiygFBVV95cUxPQVZ5cFNjVnloSS1uOTEwVTFXelFsbHBuSmoxOUhxdHg1NHVzdVVTR3BpU3NuaTRleEE0ODUxdExJemVUTFBFOExOZXZ1WXdWdlFicV9URTNfaTRWX0FQZjgwU1FLdk16NjFMcW1DaFItM1lVX3NRWkxPV1FOTUZuN3lIR196cE0yT0t5S29wTEZ5RUk2TWQ5QUVwYnU0Y0tqd3RObDhhejAxa0Vfb3NRZWJXMnNQSVdQX0EydjRsekpNYzFQYkJjbFVR",
-            "editorial_story_id": "story_027793",
-            "canonical_slug": "2026-11-15-crash-blocks-southbound-lane-on-floridas-turnpike-in-st-lucie-county",
-            "canonical_headline": "Multi-vehicle crash on Florida's Turnpike causes seven-mile backup in Martin County",
-            "basis": "registry_same_event_and_persistent_story_skip",
-            "reason": "registry_skip_story_already_published"
-          },
           {
             "category_key": "martin",
             "source_headline": "Truck-SUV crash cleared on Florida's Turnpike North in Martin County - WPEC",
@@ -3959,36 +4018,6 @@
         "material_update_promotion_cache_hit_count": 0,
         "material_update_promotion_model_call_count": 0,
         "material_update_promotion_decisions": [
-          {
-            "category_key": "martin",
-            "source_headline": "Martin County firefighters raise staffing concerns after it says hiring class canceled - WPEC",
-            "source_url": "https://news.google.com/rss/articles/CBMipwJBVV95cUxQLS0yeUNENTFuOF8xM2xGZVBnQ1ZtSnBTcHY2aWk0S3ZYUjBOd1hpdHF2R0tjN2UwWnI2ZkZOc1FtQ1JVajdLM1c3YlZ2UmoyZ0tVSV9wdFc1a0ducVhBM21scWhRa0ZvWHJyNEU5UXVIOEx0cmQxWWdqSm5fQk14clZNY1gyRGxsLXNOY1REbTNNekJycnFZWWYxOTRmaHozMzFVYTJPRVRrUk1FdExQYWJXOWF1Z3JuLWsxUGQ3RWNWWU9XNEpZZ1g5NFBXb3ZHa3pveXg1am1tSHNHRUZBY0tkdE1tTjZCbEd6MmxGUzAwRTRhT0lycExubTY3blZSTmxnX2o0NmUzcXBtVWJPOFFXbWZncjNtM3cyUW1BbUIxS2xoS25r",
-            "canonical_slug": "2026-11-12-martin-county-firefighters-union-urges-county-to-restore-january-hiring-class",
-            "canonical_headline": "Martin County firefighters union urges county to restore January hiring class",
-            "canonical_is_custom": false,
-            "identity_basis": "registry_same_event_and_persistent_story_skip",
-            "eligibility_reason": "insufficient_source_depth",
-            "evaluated": false,
-            "promoted": false,
-            "cache_hit": false,
-            "model_call": false,
-            "action": "preserve_existing_canonical"
-          },
-          {
-            "category_key": "martin",
-            "source_headline": "Multi-vehicle crash on Florida's Turnpike causes 7-mile traffic backup in Martin County - cw34.com",
-            "source_url": "https://news.google.com/rss/articles/CBMiygFBVV95cUxPQVZ5cFNjVnloSS1uOTEwVTFXelFsbHBuSmoxOUhxdHg1NHVzdVVTR3BpU3NuaTRleEE0ODUxdExJemVUTFBFOExOZXZ1WXdWdlFicV9URTNfaTRWX0FQZjgwU1FLdk16NjFMcW1DaFItM1lVX3NRWkxPV1FOTUZuN3lIR196cE0yT0t5S29wTEZ5RUk2TWQ5QUVwYnU0Y0tqd3RObDhhejAxa0Vfb3NRZWJXMnNQSVdQX0EydjRsekpNYzFQYkJjbFVR",
-            "canonical_slug": "2026-11-15-crash-blocks-southbound-lane-on-floridas-turnpike-in-st-lucie-county",
-            "canonical_headline": "Multi-vehicle crash on Florida's Turnpike causes seven-mile backup in Martin County",
-            "canonical_is_custom": false,
-            "identity_basis": "registry_same_event_and_persistent_story_skip",
-            "eligibility_reason": "insufficient_source_depth",
-            "evaluated": false,
-            "promoted": false,
-            "cache_hit": false,
-            "model_call": false,
-            "action": "preserve_existing_canonical"
-          },
           {
             "category_key": "martin",
             "source_headline": "Truck-SUV crash cleared on Florida's Turnpike North in Martin County - WPEC",
@@ -4036,14 +4065,14 @@
           }
         ],
         "new_publication_stale_rejected_count": 0,
-        "elapsed_seconds": 11.977
+        "elapsed_seconds": 20.821
       },
       {
         "category_key": "st_lucie",
         "category_label": "St. Lucie County",
         "status": "generation_failed_archive_recovery",
         "fetched_candidate_count": 27,
-        "fresh_candidate_count": 20,
+        "fresh_candidate_count": 23,
         "publishable_source_count": 2,
         "selected_source_count": 2,
         "cache_hit": false,
@@ -4053,21 +4082,21 @@
           {
             "attempt": 1,
             "timeout_seconds": 120.0,
-            "elapsed_seconds": 37.488,
+            "elapsed_seconds": 39.991,
             "result": "article_framing_integrity",
             "error_type": "ArticleFramingIntegrityError",
-            "error_summary": "Article framing integrity failed for hero: headline_jurisdiction_missing_from_lead — Crash blocks two northbound I-95 lanes in St. Lucie County"
+            "error_summary": "Article framing integrity failed for hero: headline_jurisdiction_missing_from_lead — Crash blocked two right lanes of northbound I-95 in St. Lucie County"
           },
           {
             "attempt": 2,
             "timeout_seconds": 120.0,
-            "elapsed_seconds": 43.335,
+            "elapsed_seconds": 42.308,
             "result": "invalid_json",
             "error_type": "ValueError",
             "error_summary": "SOURCE FACT GUARD: refusing generated article missing explicitly named suspect(s) from the same source: Famer Warren Sapp"
           }
         ],
-        "model_elapsed_seconds": 80.823,
+        "model_elapsed_seconds": 82.299,
         "failure_code": "invalid_json",
         "failure_summary": "SOURCE FACT GUARD: refusing generated article missing explicitly named suspect(s) from the same source: Famer Warren Sapp",
         "sports_expired_event_preview_count": 0,
@@ -4081,18 +4110,8 @@
         "category_eligibility_assessed_count": 2,
         "category_eligibility_rejection_count": 0,
         "category_eligibility_rejections": [],
-        "published_story_duplicate_suppression_count": 7,
+        "published_story_duplicate_suppression_count": 4,
         "published_story_duplicate_suppressions": [
-          {
-            "category_key": "st_lucie",
-            "source_headline": "Shipwreck diver spots shark he identifies as great white off Fort Pierce - cw34.com",
-            "source_url": "https://cw34.com/news/local/diver-spots-shark-he-identifies-as-great-white-off-fort-pierce-slcscanner-facebook-florida-wildlife-carcharodon-carcharias-shipwreck-65-feet-water-ocearch-ping-nearby-pompano-beach",
-            "editorial_story_id": "story_031569",
-            "canonical_slug": "2026-12-03-divers-video-shows-shark-he-believes-is-a-great-white-off-fort-pierce",
-            "canonical_headline": "Diver's video shows shark he believes is a great white off Fort Pierce",
-            "basis": "exact_source_and_persistent_story_skip",
-            "reason": "registry_skip_story_already_published"
-          },
           {
             "category_key": "st_lucie",
             "source_headline": "Overturned trailer causes major traffic backup on Florida's Turnpike in St. Lucie County - WPEC",
@@ -4115,32 +4134,12 @@
           },
           {
             "category_key": "st_lucie",
-            "source_headline": "Worker trapped under carnival ride rescued in Fort Pierce - WSVN",
-            "source_url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxQM1kxX3ZJSWRyTEphMVRZd2Y0cER3TVJqUXhDS2xQeE5WTTViZDRqcFJjVnRNdFRBczV5bVRfUFhPemZycHpZTXZNbnVGMWtXbGo3dTl0Y05RS0J1UVhhOXlLMlBHRmtUWjQ2U3l3Q1hZQTVPRVlTY0dYWDNPenZ0MEdMVHgyRWpad0VYbGx2ZldFVWFqWVNpMTNB",
-            "editorial_story_id": "story_031188",
-            "canonical_slug": "2026-12-01-worker-rescued-after-arm-trapped-beneath-carnival-ride-trailer-in-fort-pierce",
-            "canonical_headline": "Suspension failure trapped worker's arm beneath carnival ride trailer in Fort Pierce",
-            "basis": "registry_same_event_and_persistent_story_skip",
-            "reason": "registry_skip_story_already_published"
-          },
-          {
-            "category_key": "st_lucie",
             "source_headline": "Child found parents shot in apparent murder-suicide in Port St. Lucie - WPBF",
             "source_url": "https://www.wpbf.com/article/florida-port-st-lucie-murder-suicide-husband-wife-child/74580582",
             "editorial_story_id": "story_030987",
             "canonical_slug": "2026-11-30-police-identify-husband-and-wife-in-apparent-port-st-lucie-murder-suicide",
             "canonical_headline": "Two 911 calls detailed in apparent Port St. Lucie murder-suicide investigation",
             "basis": "exact_source_and_persistent_story_skip",
-            "reason": "registry_skip_story_already_published"
-          },
-          {
-            "category_key": "st_lucie",
-            "source_headline": "Fort Pierce worker pinned under mobile carnival ride after trailer suspension fails - WPEC",
-            "source_url": "https://cbs12.com/news/local/fort-pierce-worker-pinned-under-mobile-carnival-ride-after-trailer-suspension-fails",
-            "editorial_story_id": "story_031188",
-            "canonical_slug": "2026-12-01-worker-rescued-after-arm-trapped-beneath-carnival-ride-trailer-in-fort-pierce",
-            "canonical_headline": "Suspension failure trapped worker's arm beneath carnival ride trailer in Fort Pierce",
-            "basis": "registry_same_event_and_persistent_story_skip",
             "reason": "registry_skip_story_already_published"
           },
           {
@@ -4154,8 +4153,31 @@
             "reason": "registry_skip_story_already_published"
           }
         ],
-        "story_aware_update_context_count": 1,
+        "story_aware_update_context_count": 2,
         "story_aware_update_context_bindings": [
+          {
+            "source_headline": "Death sentence handed down for 67-year-old Otto Lenke in Fort Pierce killing case - cw34.com",
+            "source_url": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxNS19zdlp4MmVnb29fVWUzNjVtV0syNlZjUC05TDRKVUlRN0Zod2o0bU9YMERnUk1Sa0FaaTBiZGpkZ1dKR0JINGt5RlFjcUhveEYwR29zV3FDMVV5S1JBeTAxMzRUalBhYmJwanMxMnBqOUt6U2tpOVdYaGRUNW90emI4bFl2Q05vUmkzb3ZlZDVpZ0RJWTN3bXVtWkJLMjdOX3RESlNhUFNzWl9ONGR0TVpVT2x2WDFRVmk4ejFhMXd6SGw4TDk1VVFmcDY3aVFWZTlGUQ",
+            "publisher": "news.google.com",
+            "canonical_slug": "2026-07-31-inmate-awaiting-retrial-for-fort-pierce-murder-charged-with-attacking-convicted",
+            "canonical_headline": "Otto Lenke Formally Sentenced to Death for Fort Pierce Murder of Richard Benson",
+            "basis": "exact_structured_incident_key",
+            "identity_keys": [
+              "incident:named-person-death:otto-lenke",
+              "story:story_031662",
+              "source:https://news.google.com/rss/articles/CBMi1AFBVV95cUxNS19zdlp4MmVnb29fVWUzNjVtV0syNlZjUC05TDRKVUlRN0Zod2o0bU9YMERnUk1Sa0FaaTBiZGpkZ1dKR0JINGt5RlFjcUhveEYwR29zV3FDMVV5S1JBeTAxMzRUalBhYmJwanMxMnBqOUt6U2tpOVdYaGRUNW90emI4bFl2Q05vUmkzb3ZlZDVpZ0RJWTN3bXVtWkJLMjdOX3RESlNhUFNzWl9ONGR0TVpVT2x2WDFRVmk4ejFhMXd6SGw4TDk1VVFmcDY3aVFWZTlGUQ"
+            ],
+            "match_confidence": 0.99,
+            "evidence_dimensions": [
+              "incident"
+            ],
+            "decision_trace": [
+              "deterministic_identity_keys=incident:named-person-death:otto-lenke",
+              "write_authorized=True"
+            ],
+            "relationship": "same_event_verified",
+            "final_publication_action": "canonical_bound_before_generation"
+          },
           {
             "source_headline": "Port of Fort Pierce master plan tabled, folks still voice opinions Dec 1, 2026 - WPEC",
             "source_url": "https://cbs12.com/news/local/port-of-fort-pierce-master-plan-tabled-folks-still-voice-opinions-dec-1-2026-florida-news-local-news",
@@ -4204,21 +4226,6 @@
         "material_update_promotion_decisions": [
           {
             "category_key": "st_lucie",
-            "source_headline": "Shipwreck diver spots shark he identifies as great white off Fort Pierce - cw34.com",
-            "source_url": "https://cw34.com/news/local/diver-spots-shark-he-identifies-as-great-white-off-fort-pierce-slcscanner-facebook-florida-wildlife-carcharodon-carcharias-shipwreck-65-feet-water-ocearch-ping-nearby-pompano-beach",
-            "canonical_slug": "2026-12-03-divers-video-shows-shark-he-believes-is-a-great-white-off-fort-pierce",
-            "canonical_headline": "Diver's video shows shark he believes is a great white off Fort Pierce",
-            "canonical_is_custom": false,
-            "identity_basis": "exact_source_and_persistent_story_skip",
-            "eligibility_reason": "incoming_not_newer_than_canonical",
-            "evaluated": false,
-            "promoted": false,
-            "cache_hit": false,
-            "model_call": false,
-            "action": "preserve_existing_canonical"
-          },
-          {
-            "category_key": "st_lucie",
             "source_headline": "Overturned trailer causes major traffic backup on Florida's Turnpike in St. Lucie County - WPEC",
             "source_url": "https://news.google.com/rss/articles/CBMi1gFBVV95cUxQTDZCWDBmTFNvTW5tNUdsSVJtREc5Q2o2VmwzeHFoemhTZmVIbXdadVlZa3NObVVTckY1VUt2a0JUYU9QVGMwV3pHZWNLRWNIVnR6VmxEaF9OenVTTFdfb19pTHBsamtWc3VjSnppT1lDX0QzNm1EVVJlZmJwa3ZacG9WOHBhdzFBVXR0eGpITkdqWDl6dGo2OFhrUE1udFRqT0RXN1gzWUwxRThfOHh1UjNiQm0xWUc1cmt6ZENlX2ZzX3k1V1AxYzRBTlVJVEVOcF9KXzNB",
             "canonical_slug": "2026-11-15-crash-blocks-southbound-lane-on-floridas-turnpike-in-st-lucie-county",
@@ -4249,42 +4256,12 @@
           },
           {
             "category_key": "st_lucie",
-            "source_headline": "Worker trapped under carnival ride rescued in Fort Pierce - WSVN",
-            "source_url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxQM1kxX3ZJSWRyTEphMVRZd2Y0cER3TVJqUXhDS2xQeE5WTTViZDRqcFJjVnRNdFRBczV5bVRfUFhPemZycHpZTXZNbnVGMWtXbGo3dTl0Y05RS0J1UVhhOXlLMlBHRmtUWjQ2U3l3Q1hZQTVPRVlTY0dYWDNPenZ0MEdMVHgyRWpad0VYbGx2ZldFVWFqWVNpMTNB",
-            "canonical_slug": "2026-12-01-worker-rescued-after-arm-trapped-beneath-carnival-ride-trailer-in-fort-pierce",
-            "canonical_headline": "Suspension failure trapped worker's arm beneath carnival ride trailer in Fort Pierce",
-            "canonical_is_custom": false,
-            "identity_basis": "registry_same_event_and_persistent_story_skip",
-            "eligibility_reason": "insufficient_source_depth",
-            "evaluated": false,
-            "promoted": false,
-            "cache_hit": false,
-            "model_call": false,
-            "action": "preserve_existing_canonical"
-          },
-          {
-            "category_key": "st_lucie",
             "source_headline": "Child found parents shot in apparent murder-suicide in Port St. Lucie - WPBF",
             "source_url": "https://www.wpbf.com/article/florida-port-st-lucie-murder-suicide-husband-wife-child/74580582",
             "canonical_slug": "2026-11-30-police-identify-husband-and-wife-in-apparent-port-st-lucie-murder-suicide",
             "canonical_headline": "Two 911 calls detailed in apparent Port St. Lucie murder-suicide investigation",
             "canonical_is_custom": false,
             "identity_basis": "pre_generation_ledger:exact_source_url",
-            "eligibility_reason": "material_update_source_already_absorbed",
-            "evaluated": false,
-            "promoted": false,
-            "cache_hit": false,
-            "model_call": false,
-            "action": "preserve_existing_canonical"
-          },
-          {
-            "category_key": "st_lucie",
-            "source_headline": "Fort Pierce worker pinned under mobile carnival ride after trailer suspension fails - WPEC",
-            "source_url": "https://cbs12.com/news/local/fort-pierce-worker-pinned-under-mobile-carnival-ride-after-trailer-suspension-fails",
-            "canonical_slug": "2026-12-01-worker-rescued-after-arm-trapped-beneath-carnival-ride-trailer-in-fort-pierce",
-            "canonical_headline": "Suspension failure trapped worker's arm beneath carnival ride trailer in Fort Pierce",
-            "canonical_is_custom": false,
-            "identity_basis": "registry_same_event_and_persistent_story_skip",
             "eligibility_reason": "material_update_source_already_absorbed",
             "evaluated": false,
             "promoted": false,
@@ -4311,7 +4288,7 @@
         "new_publication_stale_rejected_count": 0,
         "generation_status": "failed",
         "budget_seconds": 180.0,
-        "elapsed_seconds": 94.068
+        "elapsed_seconds": 113.17
       },
       {
         "category_key": "indian_river",
@@ -4319,8 +4296,8 @@
         "status": "generation_failed_archive_recovery",
         "fetched_candidate_count": 28,
         "fresh_candidate_count": 24,
-        "publishable_source_count": 10,
-        "selected_source_count": 2,
+        "publishable_source_count": 8,
+        "selected_source_count": 1,
         "cache_hit": false,
         "archive_recovery_requested": true,
         "attempt_count": 2,
@@ -4328,23 +4305,23 @@
           {
             "attempt": 1,
             "timeout_seconds": 120.0,
-            "elapsed_seconds": 42.196,
+            "elapsed_seconds": 33.665,
             "result": "article_framing_integrity",
             "error_type": "ArticleFramingIntegrityError",
-            "error_summary": "Article framing integrity failed for hero: headline_jurisdiction_missing_from_lead — Former Vero Beach officer surrenders on charge tied to alleged Flock misuse"
+            "error_summary": "Article framing integrity failed for hero: headline_jurisdiction_missing_from_lead — Pilots To The Rescue plans first Florida aircraft base at Vero Beach Regional Airport"
           },
           {
             "attempt": 2,
             "timeout_seconds": 120.0,
-            "elapsed_seconds": 49.332,
-            "result": "invalid_json",
-            "error_type": "ValueError",
-            "error_summary": "SOURCE FACT GUARD: refusing generated article missing explicitly named suspect(s) from the same source: Famer Warren Sapp"
+            "elapsed_seconds": 21.155,
+            "result": "article_framing_integrity",
+            "error_type": "ArticleFramingIntegrityError",
+            "error_summary": "Article framing integrity failed for hero: headline_jurisdiction_missing_from_lead — Pilots To The Rescue plans large-capacity aircraft base at Vero Beach Regional Airport"
           }
         ],
-        "model_elapsed_seconds": 91.528,
-        "failure_code": "invalid_json",
-        "failure_summary": "SOURCE FACT GUARD: refusing generated article missing explicitly named suspect(s) from the same source: Famer Warren Sapp",
+        "model_elapsed_seconds": 54.821,
+        "failure_code": "article_framing_integrity",
+        "failure_summary": "Article framing integrity failed for hero: headline_jurisdiction_missing_from_lead — Pilots To The Rescue plans large-capacity aircraft base at Vero Beach Regional Airport",
         "sports_expired_event_preview_count": 0,
         "sports_expired_event_previews": [],
         "contextual_update_lead_rejection_count": 0,
@@ -4353,7 +4330,7 @@
         "article_framing_rejections": [],
         "category_eligibility_mode": "existing_geographic_enforce",
         "category_eligibility_policy": "county_locality",
-        "category_eligibility_assessed_count": 10,
+        "category_eligibility_assessed_count": 8,
         "category_eligibility_rejection_count": 0,
         "category_eligibility_rejections": [],
         "published_story_duplicate_suppression_count": 4,
@@ -4440,8 +4417,7 @@
             "confidence": 0.99,
             "shared_anchors": [],
             "novel_facts": [
-              "Maria Nicholas Weaver, 76, was found dead in her Honda Accord after a two-car crash near Boca Raton on Wednesday evening.",
-              "The crash occurred around 5:30 p.m. on West Palmetto Park Road, just west of St. Andrews Boulevard.",
+              "Maria Nicholas Weaver, 76, was found dead after a two-car crash around 5:30 p.m. Wednesday on West Palmetto Park Road near St. Andrews Boulevard.",
               "PBSO reported that Weaver may have suffered a medical episode; the other driver was uninjured."
             ],
             "reason": "Model contradicted the already-proven canonical identity; preserve existing canonical and retry on a later run.",
@@ -4483,7 +4459,7 @@
         "new_publication_stale_rejected_count": 0,
         "generation_status": "failed",
         "budget_seconds": 180.0,
-        "elapsed_seconds": 112.889
+        "elapsed_seconds": 86.547
       }
     ]
   }
