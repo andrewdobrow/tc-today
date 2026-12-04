@@ -30798,6 +30798,25 @@ def _run_semantic_publication_gate(
 
 
 
+def _terminal_extended_scheduled_event_anchor(incoming_payload, candidate_payload):
+    """Recall only older rows sharing a scheduled date and distinctive subject.
+    This is candidate retrieval, never a merge or publication decision.
+    """
+    left = str(incoming_payload.get("headline") or "")
+    right = str(candidate_payload.get("headline") or "")
+    if not (set(incoming_payload.get("locality") or []) & set(candidate_payload.get("locality") or [])):
+        return False
+    month_pattern = r"\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?\s+([0-3]?\d)\b"
+    def dates(text):
+        return {(m[:3].lower(), int(d)) for m,d in re.findall(month_pattern,text,re.I) if 1 <= int(d) <= 31}
+    if not dates(left) & dates(right):
+        return False
+    stop = {"port","lucie","saint","stuart","vero","beach","fort","pierce","martin","county","indian","river","florida","treasure","coast","plans","plan","planned","sets","set","scheduled","groundbreaking","groundbreak","celebration","celebrate","city","council","new","first","will","with","from","after","before","about","seat","seats","november","december","january","february","march","april","may","june","july","august","september","october"}
+    def words(text):
+        return {word for word in re.findall(r"[a-z]{4,}",text.lower()) if word not in stop}
+    return len(words(left) & words(right)) >= 2
+
+
 def _terminal_permalink_recent_archive_rows(incoming, archive):
     """Return a high-recall recent archive pool for the final new-URL authority.
 
@@ -30827,17 +30846,20 @@ def _terminal_permalink_recent_archive_rows(incoming, archive):
             day_gap = abs((incoming_date - row_date).days)
         except Exception:
             continue
-        if day_gap > TERMINAL_PERMALINK_RECENT_DAYS:
+        extended = day_gap > TERMINAL_PERMALINK_RECENT_DAYS
+        if day_gap > max(45, TERMINAL_PERMALINK_RECENT_DAYS):
             continue
 
         candidate_payload = _semantic_gate_article_payload(
             row, include_archive_body=False
         )
+        if extended and not _terminal_extended_scheduled_event_anchor(incoming_payload, candidate_payload):
+            continue
         evidence = (
             semantic_candidate_evidence(
                 incoming_payload,
                 candidate_payload,
-                window_days=TERMINAL_PERMALINK_RECENT_DAYS,
+                window_days=max(45, TERMINAL_PERMALINK_RECENT_DAYS) if extended else TERMINAL_PERMALINK_RECENT_DAYS,
             )
             if semantic_candidate_evidence is not None
             else {}
@@ -30872,6 +30894,8 @@ def _terminal_permalink_recent_archive_rows(incoming, archive):
         # Priority tiers are recall-only. They never establish identity.
         if exact_source:
             tier = 6
+        elif extended:
+            tier = 5
         elif exact_anchor or shared_people or shared_precise:
             tier = 5
         elif shared_locality and shared_family:
@@ -30906,6 +30930,7 @@ def _terminal_permalink_recent_archive_rows(incoming, archive):
                 "terminal_exact_source": exact_source,
                 "terminal_same_category": same_category,
                 "terminal_day_gap": day_gap,
+                "terminal_extended_scheduled_event_anchor": extended,
             },
         })
 
@@ -30918,7 +30943,12 @@ def _terminal_permalink_recent_archive_rows(incoming, archive):
         ),
         reverse=True,
     )
-    selected = rows[: max(1, TERMINAL_PERMALINK_MAX_CANDIDATES)]
+    limit = max(1, TERMINAL_PERMALINK_MAX_CANDIDATES)
+    older = [r for r in rows if r["evidence"].get("terminal_extended_scheduled_event_anchor")][:min(2,limit)]
+    recent = [r for r in rows if not r["evidence"].get("terminal_extended_scheduled_event_anchor")]
+    # Reserve at most two existing candidate slots for high-signal older matches.
+    # Do not increase the model's candidate count or change identity thresholds.
+    selected = recent[:limit-len(older)] + older
     # Enrich only the bounded shortlist with the canonical article body. Reading every
     # recent article HTML would be wasteful and is not needed for recall ranking.
     enriched = []
@@ -31792,6 +31822,15 @@ def _semantic_material_update_composition(
             report.setdefault("material_update_compositions", []).append(result)
             summary["material_update_holds"] = int(summary.get("material_update_holds", 0) or 0) + 1
             return None, result
+    # Recheck the final copy after copy-desk revisions; never lose an advisory
+    # during a second-stage edit after its contextual validation.
+    alert_missing = _rabies_alert_update_missing(merged, canonical)
+    if alert_missing:
+        result["status"] = "public_health_alert_context_hold"
+        result["validation_errors"] = alert_missing
+        report.setdefault("material_update_compositions", []).append(result)
+        summary["material_update_holds"] = int(summary.get("material_update_holds", 0) or 0) + 1
+        return None, result
     result["status"] = "validated"
     result["headline"] = merged.get("headline", "")
     report.setdefault("material_update_compositions", []).append(result)
@@ -33764,6 +33803,35 @@ def _prepare_story_aware_update_context(headlines, archive, ledger=None, identit
     return bindings
 
 
+def _rabies_alert_update_missing(item, canonical):
+    """Keep the explicitly verified Dec. 2 public-health advisory intact.
+    A related attack angle is not authority to withdraw a health alert.
+    """
+    if (canonical or {}).get("slug") != "2026-12-02-rabies-confirmed-in-coyote-near-hobe-sound-raccoon-in-stuart":
+        return []
+    headline = str((item or {}).get("headline") or "").lower()
+    body = str((item or {}).get("body") or "")
+    lead = _first_body_paragraph(body).lower()
+    normalized = body.lower()
+    missing = []
+    if not all("rabies" in part and "alert" in part for part in (headline, lead)):
+        missing.append("rabies_alert_headline_or_lead_missing")
+    if not re.search(r"\b(?:60|sixty)[\s-]*day\b", lead):
+        missing.append("rabies_alert_duration_missing")
+    if not all(re.search(r"\b"+word+r"\b", lead) for word in ("coyote", "raccoon")) or not re.search(r"\b(?:positive|rabid|confirmed)\b", lead):
+        missing.append("rabies_confirmed_animals_missing")
+    digits = re.sub(r"\D", "", body)
+    if "7722214030" not in digits or not re.search(r"\b(?:medical|healthcare|health care)\b", normalized):
+        missing.append("rabies_human_exposure_guidance_missing")
+    if "7724633211" not in digits or not re.search(r"\b(?:veterinar\w*|vet)\b", normalized):
+        missing.append("rabies_pet_exposure_guidance_missing")
+    if not re.search(r"\b(?:vaccin\w*|immuniz\w*)\b", normalized) or not re.search(r"\b(?:avoid|away|contact|approach|handling)\b", normalized):
+        missing.append("rabies_prevention_guidance_missing")
+    if not re.search(r"(?:not known|not established|not determined|unclear|unknown|cannot confirm|could not confirm|have not confirmed|haven.t confirmed)", normalized):
+        missing.append("rabies_coyote_identity_uncertainty_missing")
+    return missing
+
+
 def _update_replacement_diagnostics(item, canonical):
     """Validate an in-place replacement against the story it would overwrite."""
     probe = dict(item or {})
@@ -33791,7 +33859,12 @@ def _update_replacement_diagnostics(item, canonical):
     source["_canonical_context_slug"] = str(
         (canonical or {}).get("slug") or ""
     )
-    return _update_lead_diagnostics(probe, source)
+    diagnostics = _update_lead_diagnostics(probe, source)
+    missing = _rabies_alert_update_missing(item, canonical)
+    if missing:
+        diagnostics["passed"] = False
+        diagnostics["missing"] = list(diagnostics.get("missing") or []) + missing
+    return diagnostics
 
 
 def _reconcile_canonical_publication_ledger(archive, identity_index, output_root):
