@@ -379,3 +379,29 @@ def test_nws_tornado_warning_explanation_terminal_hold_resolves_to_existing_cano
     decision, selected, _ = g._run_terminal_permalink_gate(incoming, [candidate["article"]], {"entries": {}}, g._new_semantic_publication_gate_report())
     assert decision["action"] == g.SEMANTIC_ACTION_UPDATE
     assert selected["slug"] == canonical_slug
+
+
+def test_terminal_recall_older_stadium_groundbreaking_same_date(monkeypatch):
+    g = _load_generate()
+    canonical = {
+        "slug": "2026-11-09-port-st-lucie-approves-site-plan-for-6000-seat-soccer-stadium-at-walton-one",
+        "permalink_origin_headline": "Port St. Lucie approves site plan for 6,000-seat soccer stadium at Walton & One",
+        "headline": "Port St. Lucie soccer stadium at Walton & One set for Dec. 12 groundbreaking",
+        "teaser": "Following site-plan approval, the stadium is scheduled for a Dec. 12 groundbreaking.",
+        "date": "2026-11-09", "lastmod": "2026-11-12",
+        "category_key": "local_gov", "event_identity": _event_identity("port-st-lucie","government_action"),
+    }
+    incoming = {
+        "headline": "Port St. Lucie soccer club plans Dec. 12 groundbreaking for 6,000-seat stadium",
+        "body": "Port St. Lucie Soccer Club plans a Dec. 12 groundbreaking for the stadium at Walton Road.",
+        "published": "Fri, 04 Dec 2026 08:00:00 -0500",
+        "category_key": "st_lucie", "event_identity": _event_identity("port-st-lucie","government_action"),
+    }
+    unrelated = {**canonical,"slug":"2026-11-10-port-st-lucie-library-opening-dec-12","headline":"Port St. Lucie library opening set for Dec. 12","permalink_origin_headline":"Port St. Lucie library opening Dec. 12"}
+    monkeypatch.setattr(g,"_archive_article_body",lambda row:row["teaser"])
+    rows=g._terminal_permalink_recent_archive_rows(incoming,[canonical,unrelated])
+    assert [r["slug"] for r in rows]==[canonical["slug"]]
+    assert rows[0]["evidence"]["terminal_extended_scheduled_event_anchor"]
+    assert rows[0]["evidence"]["terminal_day_gap"]==22
+    different_date={**incoming,"headline":incoming["headline"].replace("Dec. 12","Dec. 19")}
+    assert not g._terminal_permalink_recent_archive_rows(different_date,[canonical])
