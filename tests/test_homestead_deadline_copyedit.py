@@ -4,7 +4,7 @@ from scripts.repair_homestead_deadline_copyedit import repair
 
 ROOT=Path(__file__).resolve().parents[1]
 
-def test_regional_homestead_copyedit_preserves_canonical_and_later_updates(tmp_path):
+def test_regional_homestead_copyedit_preserves_canonical_and_publisher_lock(tmp_path):
     cfg=json.loads((ROOT/"data/homestead-deadline-copyedit.json").read_text())
     (tmp_path/"data").mkdir()
     (tmp_path/"articles").mkdir()
@@ -24,6 +24,9 @@ def test_regional_homestead_copyedit_preserves_canonical_and_later_updates(tmp_p
     assert rows[0]["date"]=="2026-11-19"
     assert rows[1]=={"slug":"unrelated","headline":"Unrelated"}
     assert repair(tmp_path)==0
-    page.write_text(page.read_text().replace(cfg["headline"],"Later verified development"))
+    page.write_text(page.read_text().replace(cfg["headline"],"Indian River County deadline update").replace(cfg["body_html"],"<p>New source restores the narrow angle.</p>"))
+    assert repair(tmp_path)==1
+    assert cfg["headline"] in page.read_text()
+    assert cfg["body_html"] in page.read_text()
+    assert "New source restores the narrow angle" not in page.read_text()
     assert repair(tmp_path)==0
-    assert "Later verified development" in page.read_text()

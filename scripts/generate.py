@@ -31612,6 +31612,18 @@ def _find_absorbed_semantic_material_update_source(incoming, archive):
     return None
 
 
+def _homestead_deadline_editorial_lock(canonical):
+    """Publisher's explicit instruction for one existing canonical only."""
+    slug = "2026-11-19-indian-river-county-task-force-urges-residency-action-for-larger-homestead-exemp"
+    if not isinstance(canonical, dict) or canonical.get("slug") != slug:
+        return False
+    config = OUTPUT_DIR / "data" / "homestead-deadline-copyedit.json"
+    if not config.is_file():
+        return False
+    payload = json.loads(config.read_text(encoding="utf-8"))
+    return payload.get("slug") == slug and payload.get("lock_editorial_copy") is True
+
+
 def _semantic_material_update_composition(
     canonical,
     incoming,
@@ -31621,6 +31633,16 @@ def _semantic_material_update_composition(
     phase,
 ):
     """Compose and validate one grounded update, failing closed on any defect."""
+    if _homestead_deadline_editorial_lock(canonical):
+        result = {
+            "phase": phase,
+            "canonical_slug": canonical["slug"],
+            "status": "editorial_copy_locked",
+            "reason": "Publisher has explicitly finalized this regional deadline article.",
+            "validation_errors": ["editorial_copy_locked"],
+        }
+        report.setdefault("material_update_compositions", []).append(result)
+        return None, result
     canonical_payload = dict(canonical or {})
     canonical_payload["body"] = (
         canonical_payload.get("body")
@@ -40416,6 +40438,8 @@ def _published_skip_material_update_candidate(item, canonical):
     """Bound semantic materiality checks to genuinely newer, source-backed rows."""
     if not isinstance(item, dict) or not isinstance(canonical, dict):
         return False, "missing_item_or_canonical"
+    if _homestead_deadline_editorial_lock(canonical):
+        return False, "editorial_copy_locked"
     if not (
         item.get("_source_candidate_publishable_verified")
         or _source_candidate_publishable(item)
