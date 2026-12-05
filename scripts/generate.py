@@ -15144,9 +15144,14 @@ def _final_canonical_surface_identity(item, permalink, context):
         story_id and (story_id.startswith("custom:") or story_id in safe_story_ids)
     )
 
-    # Resolve authority in descending order. A structured incident anchor must outrank
-    # a fragmented story ID; otherwise five IDs for one death still appear unique.
-    if event_key:
+    # Explicitly distinct editor-owned publications outrank incident grouping
+    # in the final rendered URL projection as well as in archive writes.
+    if _explicit_unique_custom_slug(raw_entry or {}):
+        preferred_slug = raw_slug
+        identity_key = f"slug:{raw_slug}"
+        identity_basis = "editor_locked_publication"
+    # A structured incident anchor must outrank a fragmented story ID.
+    elif event_key:
         preferred_slug = context.get("custom_event_canonical_slugs", {}).get(event_key, "")
         identity_key = f"custom-event:{event_key}"
         identity_basis = "durable_custom_event"
@@ -15264,6 +15269,7 @@ def _apply_final_canonical_surface_identity(item, identity):
                 # Its live placement must also adopt its OWN published headline
                 # and copy, not an alternate incoming candidate headline.
                 "separate_publication_outside_incident_window",
+                "editor_locked_publication",
             }
         )
     )
@@ -23321,6 +23327,8 @@ def _rebind_live_items_to_published_archive(all_categories, archive, current_cus
                         entry for entry in archive
                         if (entry.get("is_custom") or entry.get("authoritative_custom"))
                         and _archive_custom_headline_key(entry) == item_headline
+                        and (not _explicit_unique_custom_slug(item)
+                             or _custom_publication_identity_match(item, entry))
                     ),
                     None,
                 )
@@ -24133,6 +24141,15 @@ def _same_event_items(a, b):
     """One shared event matcher for custom, feed, archive, hero and card stories."""
     if not a or not b:
         return False
+    if (a.get("is_custom") or a.get("authoritative_custom")) and (
+        b.get("is_custom") or b.get("authoritative_custom")
+    ) and (_explicit_unique_custom_slug(a) or _explicit_unique_custom_slug(b)):
+        # The underlying incident may be shared, but the two approved
+        # publications are independent editorial objects.
+        a_slug = _explicit_unique_custom_slug(a) or _normalize_custom_slug(a.get("slug") or a.get("_archived_slug"))
+        b_slug = _explicit_unique_custom_slug(b) or _normalize_custom_slug(b.get("slug") or b.get("_archived_slug"))
+        if a_slug and b_slug and a_slug != b_slug:
+            return False
     if a.get("is_custom") or a.get("authoritative_custom"):
         matched, _basis = _durable_custom_identity_match(b, a)
         if matched:
@@ -37296,6 +37313,8 @@ def _reconcile_archive_publication_identity(archive, identity_index):
             continue
 
         def independently_corroborated(left, right):
+            if (_explicit_unique_custom_slug(left) or _explicit_unique_custom_slug(right)) and left.get("slug") != right.get("slug"):
+                return False
             left_source = _normalized_external_source_url(
                 left.get("source_url") or left.get("original_url") or left.get("link")
             )

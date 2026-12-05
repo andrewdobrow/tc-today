@@ -73,3 +73,23 @@ def test_repair_restores_only_corrupted_july_record_and_is_idempotent(tmp_path):
     assert json.loads(archive.read_text(encoding="utf-8")) == [unrelated, recovery.ORIGINAL]
     assert page.read_text(encoding="utf-8") == snapshot.read_text(encoding="utf-8")
     assert not recovery.repair(tmp_path, snapshot)
+
+
+def test_two_distinct_custom_publications_do_not_share_live_event_identity(monkeypatch):
+    old, new = _items()
+    monkeypatch.setattr(g, "_known_event_key", lambda text: old["custom_event_key"])
+    assert not g._same_event_items(old, new)
+
+
+def test_final_surface_respects_editor_locked_slug_even_with_shared_incident():
+    old, new = _items()
+    context = {
+        "archive_by_slug": {old["slug"]: old, new["slug"]: new},
+        "redirect_map": {},
+        "custom_event_canonical_slugs": {g._custom_publication_key(new): old["slug"]},
+    }
+    result = g._final_canonical_surface_identity(
+        new, g._canonical_article_permalink(new["slug"]), context
+    )
+    assert result["canonical_slug"] == new["slug"]
+    assert result["identity_basis"] == "editor_locked_publication"
