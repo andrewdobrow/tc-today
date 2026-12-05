@@ -21318,6 +21318,34 @@ def render_rss_feed(all_categories, top_cat, max_items=100):
 </rss>"""
 
 
+def validate_explicit_custom_publications(submissions, output_root=None):
+    """Fail the build if an editor-locked queue item did not reach its exact URL."""
+    root = Path(output_root or OUTPUT_DIR)
+    archive = load_archive(root / "archive.json")
+    redirects = _load_canonical_redirect_slug_map(root)
+    for item in submissions:
+        slug = _explicit_unique_custom_slug(item)
+        if not slug:
+            continue
+        rows = [row for row in archive if row.get("slug") == slug]
+        if len(rows) != 1 or slug in redirects:
+            raise RuntimeError("Explicit custom publication missing or redirected: " + slug)
+        row = rows[0]
+        if (not row.get("unique_slug") or row.get("exclude_from_live_recovery")
+                or not _custom_publication_identity_match(item, row)
+                or _exact_custom_headline(row.get("headline")) != _exact_custom_headline(item.get("headline"))):
+            raise RuntimeError("Explicit custom publication identity mismatch: " + slug)
+        key = _custom_publication_key(item)
+        if key and any(_custom_publication_key(other) == key
+                       and other.get("slug") != slug for other in archive):
+            raise RuntimeError("Explicit custom publication ID assigned to another permalink: " + slug)
+        path = root / "articles" / (slug + ".html")
+        if not path.is_file():
+            raise RuntimeError("Explicit custom publication page missing: " + slug)
+        validate_custom_body_fidelity(item, path.read_text(encoding="utf-8"))
+    print("  Explicit custom publication contract PASSED")
+
+
 def validate_custom_rss_publication_contract(output_root=None):
     """Fail closed if a current custom publication receipt is absent from RSS."""
     root = Path(output_root or OUTPUT_DIR)
@@ -22021,7 +22049,11 @@ def _backfill_active_custom_archive_authority(archive, current_customs):
             entry for entry in archive
             if _custom_publication_identity_match(current, entry)
         ]
-        if not matches:
+        # Legacy incident matches cannot assign a new editor-authored ID or
+        # requested permalink to a different, already-published article.
+        if not matches and not (_explicit_unique_custom_slug(current)
+                                or _custom_publication_key(current)
+                                or current.get("_custom_requested_slug")):
             current_text = " ".join([
                 current.get("headline", ""), current.get("teaser", ""),
                 current.get("body", "")[:500],
@@ -22044,6 +22076,8 @@ def _backfill_active_custom_archive_authority(archive, current_customs):
         entry = min(matches, key=_custom_canonical_sort_key)
         entry["is_custom"] = True
         entry["authoritative_custom"] = True
+        if _explicit_unique_custom_slug(current):
+            entry["unique_slug"] = True
         entry["custom_headline_key"] = headline
         entry["custom_fingerprint"] = _custom_story_fingerprint(
             current.get("headline", ""),
@@ -22443,6 +22477,13 @@ def _custom_publication_ledger_key(entry):
     return f"custom-event:{key}" if key else ""
 
 
+def _explicit_unique_custom_slug(item):
+    """An editor-selected unique permalink is authority, not incident identity."""
+    if not isinstance(item, dict) or not item.get("unique_slug"):
+        return ""
+    return _normalize_custom_slug(item.get("_custom_requested_slug") or item.get("slug"))
+
+
 def _custom_publication_identity_match(current, archived):
     """Return True only for deterministic same-custom-publication evidence.
 
@@ -22454,6 +22495,9 @@ def _custom_publication_identity_match(current, archived):
     if not isinstance(current, dict) or not isinstance(archived, dict):
         return False
     if not (archived.get("is_custom") or archived.get("authoritative_custom")):
+        return False
+    requested = _explicit_unique_custom_slug(current)
+    if requested and _normalize_custom_slug(archived.get("slug")) != requested:
         return False
     current_key = _custom_publication_key(current)
     archived_key = _custom_publication_key(archived)
@@ -28316,6 +28360,8 @@ def _refresh_current_manual_custom_metadata(existing, hero, headline):
         return False
     existing["is_custom"] = True
     existing["authoritative_custom"] = True
+    if _explicit_unique_custom_slug(hero):
+        existing["unique_slug"] = True
     existing["custom_fingerprint"] = _custom_story_fingerprint(
         headline, hero.get("teaser", "") or hero.get("body", "")[:180]
     )
@@ -28515,6 +28561,8 @@ def _published_pair_can_share_permalink(left, right, identity_index=None):
         return False, {"proof_type": "missing_payload", "write_authorized": False}
     if str(left.get("slug") or "") == str(right.get("slug") or ""):
         return True, {"proof_type": "same_permalink", "write_authorized": True}
+    if _explicit_unique_custom_slug(left) or _explicit_unique_custom_slug(right):
+        return False, {"proof_type": "editor_locked_distinct_permalink", "write_authorized": False}
 
     left_keys = set(_publication_ledger_identity_keys(left, identity_index, include_archive_body=True))
     right_keys = set(_publication_ledger_identity_keys(right, identity_index, include_archive_body=True))
@@ -28749,6 +28797,9 @@ def _publication_ledger_identity_keys(item, identity_index=None, *, include_arch
 
 def _publication_ledger_candidate_safe(entry):
     if not isinstance(entry, dict) or not entry.get("slug"):
+        return False
+    if _explicit_unique_custom_slug(entry):
+        # Retain the ledger's durable custom-key-only lane, but no generic edges.
         return False
     if _is_nonstory_placeholder(entry):
         return False
@@ -34292,6 +34343,8 @@ def apply_canonical_story_cleanup(archive, articles_dir, output_root):
         # the historical permalink itself is not a safe canonical destination.
         if not _archive_entry_live_identity_safe(entry):
             continue
+        if _explicit_unique_custom_slug(entry):
+            continue
         normalized_source = normalize_source_identity_url(entry.get("source_url", ""))
         if normalized_source:
             source_groups.setdefault(normalized_source, []).append(entry)
@@ -34528,6 +34581,8 @@ def apply_canonical_story_cleanup(archive, articles_dir, output_root):
                 except Exception:
                     direct_score, direct_trace = 0.0, ()
                 if direct_score < 0.86:
+                    continue
+                if _explicit_unique_custom_slug(duplicate) or _explicit_unique_custom_slug(canonical):
                     continue
                 _merge_category_memberships(
                     canonical,
@@ -38694,6 +38749,14 @@ def write_archives(all_categories, top_cat):
             )
             continue
 
+        _locked_custom_slug = _explicit_unique_custom_slug(hero)
+        if _locked_custom_slug and _is_current_manual_custom_submission(hero):
+            if existing and str(existing.get("slug") or "") != _locked_custom_slug:
+                raise RuntimeError("Explicit custom permalink mismatch before write: "
+                                   + _locked_custom_slug + " != " + str(existing.get("slug")))
+            if not existing:
+                _forced_slug = _locked_custom_slug
+
         if existing:
             # Same story — update existing page in place, keep original URL. An
             # unchanged active custom queue entry is retained for live placement and
@@ -38912,6 +38975,8 @@ def write_archives(all_categories, top_cat):
             else:
                 base_slug = _generated_custom_publication_slug(hero, today, headline)
             slug = _allocate_new_publication_slug(base_slug, archive, OUTPUT_DIR)
+            if _locked_custom_slug and slug != _locked_custom_slug:
+                raise RuntimeError("Explicit custom permalink collision: " + _locked_custom_slug)
             # Byline timestamp: a brand-new TCT permalink is first-published NOW.
             # Do not preserve an inherited story/canonical timestamp here: recurring
             # publisher pages can share identity with older editions without making a
@@ -38968,6 +39033,7 @@ def write_archives(all_categories, top_cat):
                 "is_weather_alert": bool(hero.get("is_weather_alert")),
                 "is_custom": bool(hero.get("is_custom")),
                 "authoritative_custom": bool(hero.get("is_custom")),
+                "unique_slug": bool(_explicit_unique_custom_slug(hero)),
                 "custom_fingerprint": _custom_story_fingerprint(
                     headline, hero.get("teaser", "") or hero.get("body", "")[:180]
                 ) if hero.get("is_custom") else "",
@@ -39946,6 +40012,10 @@ def ensure_all_category_sections(all_categories, min_cards=6):
             "_editorial_story_id": e.get("editorial_story_id", ""),
             "is_custom": bool(e.get("is_custom") or e.get("authoritative_custom")),
             "authoritative_custom": bool(e.get("is_custom") or e.get("authoritative_custom")),
+            "unique_slug": bool(e.get("unique_slug")),
+            "slug": e["slug"],
+            "custom_id": e.get("custom_id", ""),
+            "custom_publication_key": e.get("custom_publication_key", ""),
             "ranking_eligible": bool(e.get("ranking_eligible")),
             "legacy_identity_status": e.get("legacy_identity_status", ""),
             "article_word_count": _archive_article_metrics(e)[0],
@@ -43210,40 +43280,45 @@ def main():
     print(f"  Timing: editorial state load {time.perf_counter() - _stage_started:.1f}s")
     _stage_started = time.perf_counter()
 
+    _custom_only = os.environ.get("TCT_CUSTOM_ONLY", "").lower() in {"1", "true"}
     # Fetch category, content-bank and image-bank RSS documents in one bounded pass.
     # The previous pipeline downloaded image/content feeds sequentially first, then
     # downloaded many of the same feeds again for categories. One slow endpoint could
     # therefore block startup for minutes before the normal prefetch timer even began.
-    category_feed_urls = {url for cat in CATEGORIES.values() for url in cat.get("feeds", [])}
-    all_feed_urls = category_feed_urls | set(CONTENT_BANK_FEEDS) | set(IMAGE_BANK_FEEDS)
-    print(f"  Pre-fetching {len(all_feed_urls)} unique feeds for categories and banks...")
-    feed_documents = _prefetch_feed_documents(all_feed_urls)
-    feed_cache = {
-        url: list(getattr(feed, "entries", []) or [])
-        for url, feed in feed_documents.items()
-        if url in category_feed_urls
-    }
-    print(f"  Feed cache: {sum(len(v) for v in feed_cache.values())} total entries across {len(feed_cache)} category feeds")
-    print(f"  Timing: bounded shared feed prefetch {time.perf_counter() - _stage_started:.1f}s")
-    _stage_started = time.perf_counter()
-
-    image_bank = build_image_bank(feed_documents)
-    content_bank = build_content_bank(feed_documents)
-    print(f"  Timing: image and content bank assembly {time.perf_counter() - _stage_started:.1f}s")
-    _stage_started = time.perf_counter()
-
-    # LLM classification pass: one batched call assigns categories to every story.
-    # Replaces piecemeal banned-word lists with comprehension. On failure, this is
-    # None and all filtering falls back to the keyword system automatically.
     global STORY_CLASSIFICATION
-    STORY_CLASSIFICATION = classify_stories(feed_cache)
-    # Persist this checkpoint immediately. If a later publishing gate stops the run,
-    # the next attempt still avoids reclassifying unchanged stories.
-    GENERATION_CACHE.save()
-    print(f"  Timing: LLM classification {time.perf_counter() - _stage_started:.1f}s")
-    _stage_started = time.perf_counter()
+    if _custom_only:
+        print("  CUSTOM ONLY: skip RSS fetching, classification and automated writing")
+        STORY_CLASSIFICATION = None
+    else:
+        category_feed_urls = {url for cat in CATEGORIES.values() for url in cat.get("feeds", [])}
+        all_feed_urls = category_feed_urls | set(CONTENT_BANK_FEEDS) | set(IMAGE_BANK_FEEDS)
+        print(f"  Pre-fetching {len(all_feed_urls)} unique feeds for categories and banks...")
+        feed_documents = _prefetch_feed_documents(all_feed_urls)
+        feed_cache = {
+            url: list(getattr(feed, "entries", []) or [])
+            for url, feed in feed_documents.items()
+            if url in category_feed_urls
+        }
+        print(f"  Feed cache: {sum(len(v) for v in feed_cache.values())} total entries across {len(feed_cache)} category feeds")
+        print(f"  Timing: bounded shared feed prefetch {time.perf_counter() - _stage_started:.1f}s")
+        _stage_started = time.perf_counter()
 
-    for cat_key, cat_config in CATEGORIES.items():
+        image_bank = build_image_bank(feed_documents)
+        content_bank = build_content_bank(feed_documents)
+        print(f"  Timing: image and content bank assembly {time.perf_counter() - _stage_started:.1f}s")
+        _stage_started = time.perf_counter()
+
+        # LLM classification pass: one batched call assigns categories to every story.
+        # Replaces piecemeal banned-word lists with comprehension. On failure, this is
+        # None and all filtering falls back to the keyword system automatically.
+        STORY_CLASSIFICATION = classify_stories(feed_cache)
+        # Persist this checkpoint immediately. If a later publishing gate stops the run,
+        # the next attempt still avoids reclassifying unchanged stories.
+        GENERATION_CACHE.save()
+        print(f"  Timing: LLM classification {time.perf_counter() - _stage_started:.1f}s")
+        _stage_started = time.perf_counter()
+
+    for cat_key, cat_config in (() if _custom_only else CATEGORIES.items()):
         _category_started = time.perf_counter()
         _category_record = {
             "category_key": cat_key,
@@ -44242,6 +44317,9 @@ def main():
     _stage_started = time.perf_counter()
     apply_custom_retirements_to_archive(OUTPUT_DIR)
     custom_articles = load_custom_articles()
+    _expected_explicit_customs = copy.deepcopy(custom_articles)
+    if _custom_only:
+        ensure_all_category_sections(all_categories, min_cards=6)
     all_injected = custom_articles
     if all_injected:
         cat_by_key = {c["category_key"]: c for c in all_categories}
@@ -44765,6 +44843,7 @@ def main():
         f"{_mediavine_sitewide['updated']} normalized this run"
     )
     reconcile_retained_editorial_social_photos(OUTPUT_DIR)
+    validate_explicit_custom_publications(_expected_explicit_customs, OUTPUT_DIR)
     validate_custom_rss_publication_contract(OUTPUT_DIR)
     validate_rss_social_image_contract(OUTPUT_DIR)
     validate_nonstory_publication_contract(all_categories, top_cat, OUTPUT_DIR)
@@ -44793,14 +44872,16 @@ def main():
     # observability have already completed. A challenger failure can never change the
     # publication result.
     try:
-        _run_model_bakeoff_after_build()
+        if not _custom_only:
+            _run_model_bakeoff_after_build()
     except Exception as exc:
         print(
             f"  Model bake-off unavailable ({type(exc).__name__}); "
             "live publication unchanged"
         )
     try:
-        _run_assignment_editor_shadow_after_build(all_categories, _pre_generation_archive)
+        if not _custom_only:
+            _run_assignment_editor_shadow_after_build(all_categories, _pre_generation_archive)
     except Exception as exc:
         print(
             f"  Assignment-editor shadow unavailable ({type(exc).__name__}); "
