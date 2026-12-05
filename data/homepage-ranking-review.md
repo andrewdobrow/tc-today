@@ -12,33 +12,33 @@
 
 | Rank | Current | Recommended | Score | Why |
 | ---: | --- | --- | ---: | --- |
-| 1 | St. Lucie County study finds public building impact fees fall short of calculated costs of growth | Outside tip sparked probe of Vero Beach officer's alleged unauthorized plate searches | 54 | importance 0; freshness 80.94; urgency 4/10; validated material update |
-| 2 | Range Line Road could see speed limit reduced from 55 to 45 mph following widening project | Fort Pierce flood-assistance center now open; SBA loan deadline is Jan. 23 | 54 | importance 0; freshness 80.92; urgency 4/10; validated material update |
-| 3 | Outside tip sparked probe of Vero Beach officer's alleged unauthorized plate searches | St. Lucie County study finds public building impact fees fall short of calculated costs of growth | 51 | importance 0; freshness 80.94; urgency 7/10 |
-| 4 | Fort Pierce flood-assistance center now open; SBA loan deadline is Jan. 23 | Stuart man arrested on DUI, fleeing charges before reaching Christmas Parade route | 47 | importance 0; freshness 96.71; urgency 2/10 |
-| 5 | 60-day rabies alert issued in Martin County after coyote, raccoon test positive | 60-day rabies alert issued in Martin County after coyote, raccoon test positive | 50 | position locked: identity_conflict |
-| 6 | Stuart man arrested on DUI, fleeing charges before reaching Christmas Parade route | Martin County homestead applications jump 56% as residency deadline nears | 43 | importance 0; freshness 80.94; urgency 2/10 |
-| 7 | Martin County homestead applications jump 56% as residency deadline nears | Citizens CEO Tim Cerio to step down in January as policy count falls to about 196,000 | 40 | importance 0; freshness 73.44; urgency 2/10; validated material update |
-| 8 | Citizens CEO Tim Cerio to step down in January as policy count falls to about 196,000 | Treasure Coast traffic report: I-95 ramp closures, roadwork planned Dec. 4–11 | 37 | importance 0; freshness 69.66; urgency 2/10 |
-| 9 | Crews extinguish chlorine tanker fire at I-95 rest stop in Martin County | Range Line Road could see speed limit reduced from 55 to 45 mph following widening project | 49 | importance 0; freshness 80.94; urgency 6/10; -6 category saturation; -8 county saturation |
-| 10 | Treasure Coast traffic report: I-95 ramp closures, roadwork planned Dec. 4–11 | The Children's Place at Vero Beach Outlets faces closure; gift-card deadline Dec. 12 | 39 | importance 0; freshness 65.06; urgency 2/10; -4 county saturation |
-| 11 | Stuart man arrested in hit-and-run case involving teen bicyclist near Kanner Highway | Crews extinguish chlorine tanker fire at I-95 rest stop in Martin County | 41 | importance 0; freshness 73.44; urgency 2/10; -8 county saturation |
-| 12 | Port St. Lucie mothers find connection through child-welcoming run club | Florida prosecutors revise voter-fraud charges over timing of original law | 28 | importance 0; freshness 35.12; urgency 2/10 |
+| 1 | St. Lucie County study finds public building impact fees fall short of calculated costs of growth | Outside tip sparked probe of Vero Beach officer's alleged unauthorized plate searches | 53 | importance 0; freshness 75.86; urgency 4/10; validated material update |
+| 2 | Range Line Road could see speed limit reduced from 55 to 45 mph following widening project | Fort Pierce flood-assistance center now open; SBA loan deadline is Jan. 23 | 53 | importance 0; freshness 75.85; urgency 4/10; validated material update |
+| 3 | Port St. Lucie police honor officers a year after Town Park shooting | Port St. Lucie police honor officers a year after Town Park shooting | 52 | importance 0; freshness 99.94; urgency 4/10 |
+| 4 | Outside tip sparked probe of Vero Beach officer's alleged unauthorized plate searches | Stuart man arrested on DUI, fleeing charges before reaching Christmas Parade route | 46 | importance 0; freshness 91.64; urgency 2/10 |
+| 5 | Fort Pierce flood-assistance center now open; SBA loan deadline is Jan. 23 | Martin County homestead applications jump 56% as residency deadline nears | 42 | importance 0; freshness 75.87; urgency 2/10 |
+| 6 | 60-day rabies alert issued in Martin County after coyote, raccoon test positive | 60-day rabies alert issued in Martin County after coyote, raccoon test positive | 48 | position locked: identity_conflict |
+| 7 | Stuart man arrested on DUI, fleeing charges before reaching Christmas Parade route | Citizens CEO Tim Cerio to step down in January as policy count falls to about 196,000 | 39 | importance 0; freshness 68.36; urgency 2/10; validated material update |
+| 8 | Martin County homestead applications jump 56% as residency deadline nears | St. Lucie County study finds public building impact fees fall short of calculated costs of growth | 50 | importance 0; freshness 75.86; urgency 7/10; -6 category saturation; -8 county saturation |
+| 9 | Citizens CEO Tim Cerio to step down in January as policy count falls to about 196,000 | Treasure Coast traffic report: I-95 ramp closures, roadwork planned Dec. 4–11 | 36 | importance 0; freshness 64.59; urgency 2/10 |
+| 10 | Crews extinguish chlorine tanker fire at I-95 rest stop in Martin County | The Children's Place at Vero Beach Outlets faces closure; gift-card deadline Dec. 12 | 38 | importance 0; freshness 59.98; urgency 2/10; -4 county saturation |
+| 11 | Port St. Lucie weighs $26.8 million plan to accelerate Port St. Lucie Boulevard widening | Crews extinguish chlorine tanker fire at I-95 rest stop in Martin County | 40 | importance 0; freshness 68.37; urgency 2/10; -8 county saturation |
+| 12 | Port St. Lucie mothers find connection through child-welcoming run club | Florida prosecutors revise voter-fraud charges over timing of original law | 27 | importance 0; freshness 30.04; urgency 2/10 |
 
 ## Recommended moves
 
-- **Florida prosecutors revise voter-fraud charges over timing of original law**: 54 → 12 — importance 0; freshness 35.12; urgency 2/10
-- **The Children's Place at Vero Beach Outlets faces closure; gift-card deadline Dec. 12**: 25 → 10 — importance 0; freshness 65.06; urgency 2/10; -4 county saturation
-- **Range Line Road could see speed limit reduced from 55 to 45 mph following widening project**: 2 → 9 — importance 0; freshness 80.94; urgency 6/10; -6 category saturation; -8 county saturation
-- **Outside tip sparked probe of Vero Beach officer's alleged unauthorized plate searches**: 3 → 1 — importance 0; freshness 80.94; urgency 4/10; validated material update
-- **Fort Pierce flood-assistance center now open; SBA loan deadline is Jan. 23**: 4 → 2 — importance 0; freshness 80.92; urgency 4/10; validated material update
-- **St. Lucie County study finds public building impact fees fall short of calculated costs of growth**: 1 → 3 — importance 0; freshness 80.94; urgency 7/10
-- **Stuart man arrested on DUI, fleeing charges before reaching Christmas Parade route**: 6 → 4 — importance 0; freshness 96.71; urgency 2/10
-- **Crews extinguish chlorine tanker fire at I-95 rest stop in Martin County**: 9 → 11 — importance 0; freshness 73.44; urgency 2/10; -8 county saturation
-- **Stuart man arrested in hit-and-run case involving teen bicyclist near Kanner Highway**: 11 → 13 — importance 0; freshness 69.67; urgency 2/10
-- **Port St. Lucie mothers find connection through child-welcoming run club**: 12 → 14 — importance 0; freshness 69.67; urgency 2/10
-- **Treasure Coast traffic report: I-95 ramp closures, roadwork planned Dec. 4–11**: 10 → 8 — importance 0; freshness 69.66; urgency 2/10
-- **Martin County homestead applications jump 56% as residency deadline nears**: 7 → 6 — importance 0; freshness 80.94; urgency 2/10
+- **Florida prosecutors revise voter-fraud charges over timing of original law**: 56 → 12 — importance 0; freshness 30.04; urgency 2/10
+- **Treasure Coast traffic report: I-95 ramp closures, roadwork planned Dec. 4–11**: 28 → 9 — importance 0; freshness 64.59; urgency 2/10
+- **The Children's Place at Vero Beach Outlets faces closure; gift-card deadline Dec. 12**: 25 → 10 — importance 0; freshness 59.98; urgency 2/10; -4 county saturation
+- **Range Line Road could see speed limit reduced from 55 to 45 mph following widening project**: 2 → 13 — importance 0; freshness 75.86; urgency 6/10
+- **St. Lucie County study finds public building impact fees fall short of calculated costs of growth**: 1 → 8 — importance 0; freshness 75.86; urgency 7/10; -6 category saturation; -8 county saturation
+- **Outside tip sparked probe of Vero Beach officer's alleged unauthorized plate searches**: 4 → 1 — importance 0; freshness 75.86; urgency 4/10; validated material update
+- **Fort Pierce flood-assistance center now open; SBA loan deadline is Jan. 23**: 5 → 2 — importance 0; freshness 75.85; urgency 4/10; validated material update
+- **Stuart man arrested on DUI, fleeing charges before reaching Christmas Parade route**: 7 → 4 — importance 0; freshness 91.64; urgency 2/10
+- **Martin County homestead applications jump 56% as residency deadline nears**: 8 → 5 — importance 0; freshness 75.87; urgency 2/10
+- **Port St. Lucie mothers find connection through child-welcoming run club**: 12 → 15 — importance 0; freshness 64.6; urgency 2/10
+- **Port St. Lucie weighs $26.8 million plan to accelerate Port St. Lucie Boulevard widening**: 11 → 14 — importance 0; freshness 31.86; urgency 4/10
+- **Citizens CEO Tim Cerio to step down in January as policy count falls to about 196,000**: 9 → 7 — importance 0; freshness 68.36; urgency 2/10; validated material update
 
 ## Guardrails
 
