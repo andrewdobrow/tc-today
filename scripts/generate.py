@@ -2666,7 +2666,10 @@ def _apply_article_content_overrides_to_outputs(output_root=None):
         if rewrite_body:
             update_html = f'<div class="article-update"><p><strong>{html_lib.escape(update_label)}</strong> {html_lib.escape(update_text)}</p></div>'
             original_html = ''.join(f'<p>{html_lib.escape(x.strip())}</p>' for x in body.split('\n\n') if x.strip())
-            replacement = f'<div class="article-body">{update_html}<p><strong>{html_lib.escape(original_label)}</strong></p>{original_html}</div>'
+            if ov.get("replace_body_without_update_banner") is True:
+                replacement = f'<div class="article-body">{original_html}</div>'
+            else:
+                replacement = f'<div class="article-body">{update_html}<p><strong>{html_lib.escape(original_label)}</strong></p>{original_html}</div>'
             # Article pages may already be transformed into the membership preview/paywall
             # shell from a previous production run. Replacing only the first closing
             # ``</div>`` is not safe because the preview/paywall region contains nested
