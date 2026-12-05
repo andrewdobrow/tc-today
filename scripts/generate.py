@@ -37535,7 +37535,14 @@ def write_archives(all_categories, top_cat):
     _runtime_timing_detail("write_archives custom authority+stale headline repair", _detail_started)
 
     _detail_started = time.perf_counter()
-    archive, _canonical_redirects = apply_canonical_story_cleanup(archive, articles_dir, OUTPUT_DIR)
+    # Editor-approved custom publication is not an archive maintenance run.
+    # Exact permalink binding, explicit retirements, the publication ledger and
+    # current custom publication receipts still execute in this mode.
+    if CUSTOM_ONLY_MODE:
+        _canonical_redirects = []
+        print("  CUSTOM ONLY: skip pre-publication archive-wide duplicate cleanup")
+    else:
+        archive, _canonical_redirects = apply_canonical_story_cleanup(archive, articles_dir, OUTPUT_DIR)
     _runtime_timing_detail("write_archives pre canonical cleanup", _detail_started)
 
     # Repair existing generated pages before forward publication decisions. The lead
@@ -39203,10 +39210,13 @@ def write_archives(all_categories, top_cat):
     # has been considered.  The pre-write cleanup cannot see a duplicate created in
     # the current run; this second pass converts any same-run escape into a redirect
     # before archive.json, RSS, sitemaps, ranking or the homepage are written.
-    archive, _same_run_canonical_redirects = apply_canonical_story_cleanup(
-        archive, articles_dir, OUTPUT_DIR
-    )
-    _canonical_redirects.extend(_same_run_canonical_redirects)
+    if CUSTOM_ONLY_MODE:
+        print("  CUSTOM ONLY: skip final archive-wide duplicate cleanup")
+    else:
+        archive, _same_run_canonical_redirects = apply_canonical_story_cleanup(
+            archive, articles_dir, OUTPUT_DIR
+        )
+        _canonical_redirects.extend(_same_run_canonical_redirects)
     _runtime_timing_detail("write_archives final canonical cleanup", _detail_started)
     _detail_started = time.perf_counter()
 
