@@ -93,6 +93,7 @@ jobs:
         run: python scripts/repair_firefighter_custom_permalink.py
 
       - name: Verify legacy membership checkout is blocked before free-news launch
+        if: ${{ !inputs.custom_only }}
         env:
           TCT_READER_REVENUE_MODE: ${{ vars.TCT_READER_REVENUE_MODE || 'subscription' }}
           TCT_SUPABASE_URL: ${{ vars.TCT_SUPABASE_URL || '' }}
@@ -142,11 +143,13 @@ jobs:
           python -m pip install feedparser anthropic 'openai>=2,<3' requests beautifulsoup4 json-repair pytest pypdf pymupdf pillow
 
       - name: Set up Node for pinned Supabase CLI
+        if: ${{ !inputs.custom_only || (vars.TCT_READER_REVENUE_MODE != 'donation_ads' && vars.TCT_MEMBERSHIP_UI_ENABLED == 'true') }}
         uses: actions/setup-node@v6
         with:
           node-version: '24'
 
       - name: Preflight pinned Supabase CLI
+        if: ${{ !inputs.custom_only || (vars.TCT_READER_REVENUE_MODE != 'donation_ads' && vars.TCT_MEMBERSHIP_UI_ENABLED == 'true') }}
         run: |
           set -euo pipefail
 
@@ -176,23 +179,29 @@ jobs:
           echo "$cli_root/node_modules/.bin" >> "$GITHUB_PATH"
 
       - name: Sanitize persistent generation cache
+        if: ${{ !inputs.custom_only }}
         run: python scripts/sanitize_generation_cache.py
 
       - name: Verify generator runtime guard is baked in
+        if: ${{ !inputs.custom_only }}
         run: python scripts/apply_generator_runtime_hotfix.py --check
 
       - name: Verify false-jurisdiction source guard is baked in
+        if: ${{ !inputs.custom_only }}
         run: python scripts/apply_false_jurisdiction_hotfix.py --check
 
       - name: Retire false-jurisdiction publication
+        if: ${{ !inputs.custom_only }}
         run: python scripts/repair_false_jurisdiction_publication.py
 
       - name: Merge editor-confirmed stadium duplicate into original canonical
+        if: ${{ !inputs.custom_only }}
         run: |
           python scripts/repair_stadium_groundbreaking.py
           python scripts/repair_rabies_alert.py
 
       - name: Normalize recent reader-support banners
+        if: ${{ !inputs.custom_only }}
         env:
           TCT_MEMBERSHIP_UI_ENABLED: ${{ vars.TCT_MEMBERSHIP_UI_ENABLED || 'false' }}
         run: |
@@ -217,18 +226,23 @@ jobs:
         run: python scripts/compact_editorial_working_set.py --phase state
 
       - name: Bound persistent editorial audit history
+        if: ${{ !inputs.custom_only }}
         run: python scripts/compact_editorial_audit.py
 
       - name: Validate editorial package
+        if: ${{ !inputs.custom_only }}
         run: python scripts/validate_package.py
 
       - name: Reconcile editor-approved images in retained published pages
+        if: ${{ !inputs.custom_only }}
         run: python scripts/reconcile_editorial_image_surfaces.py
 
       - name: Preserve editor-corrected Preston Lane location in archive
+        if: ${{ !inputs.custom_only }}
         run: python scripts/reconcile_preston_lane_location.py
 
       - name: Run editorial engine tests
+        if: ${{ !inputs.custom_only }}
         run: |
           python -m pytest tests -v \
             --ignore=tests/test_canonical_identity.py \
@@ -287,7 +301,7 @@ jobs:
           BUNNY_CDN_BASE_URL: ${{ vars.BUNNY_CDN_BASE_URL || '' }}
 
       - name: Save generation cache even when generation fails
-        if: always()
+        if: ${{ always() && !inputs.custom_only }}
         uses: actions/cache/save@v4
         with:
           path: data/generation-cache.json
@@ -342,6 +356,7 @@ jobs:
         run: python scripts/write_membership_browser_config.py
 
       - name: Probe protected-content snapshot capability
+        if: ${{ !inputs.custom_only || (vars.TCT_READER_REVENUE_MODE != 'donation_ads' && vars.TCT_MEMBERSHIP_UI_ENABLED == 'true') }}
         id: protected_sync_probe
         env:
           TCT_SUPABASE_URL: ${{ vars.TCT_SUPABASE_URL || '' }}
@@ -396,6 +411,7 @@ jobs:
           PY
 
       - name: Probe monthly free-article meter capability
+        if: ${{ !inputs.custom_only || (vars.TCT_READER_REVENUE_MODE != 'donation_ads' && vars.TCT_MEMBERSHIP_UI_ENABLED == 'true') }}
         id: protected_article_meter_probe
         env:
           TCT_SUPABASE_URL: ${{ vars.TCT_SUPABASE_URL || '' }}
@@ -466,12 +482,31 @@ jobs:
           TCT_CONTENT_SYNC_SECRET: ${{ secrets.TCT_CONTENT_SYNC_SECRET }}
           TCT_MEMBERSHIP_UI_ENABLED: ${{ vars.TCT_MEMBERSHIP_UI_ENABLED || 'false' }}
           TCT_READER_REVENUE_MODE: ${{ vars.TCT_READER_REVENUE_MODE || 'subscription' }}
+          TCT_CUSTOM_ONLY: ${{ inputs.custom_only || false }}
         run: |
           rm -f /tmp/tct-protected-current.json
           if [ "$TCT_READER_REVENUE_MODE" = "donation_ads" ]; then
             # The migration cannot publish stripped article previews without a full
             # secure snapshot. Abort rather than exposing an incomplete archive.
-            python scripts/sync_protected_articles.py --snapshot-file /tmp/tct-protected-current.json --required
+            # Custom publication normally starts with a fully public archive.
+            # Only contact Supabase when an actual locked preview needs recovery.
+            if [ "$TCT_CUSTOM_ONLY" = "true" ] && python - <<'PY'
+          from pathlib import Path
+          from scripts.free_news_transition import ACTUAL_PAYWALL_MARKER_RE
+          import json
+
+          locked = any(ACTUAL_PAYWALL_MARKER_RE.search(p.read_text(encoding="utf-8", errors="ignore"))
+                       for p in Path("articles").glob("*.html"))
+          if locked:
+              raise SystemExit(1)
+          Path("/tmp/tct-protected-current.json").write_text(json.dumps({"articles": []}), encoding="utf-8")
+          print("Custom-only: archive already public; no remote snapshot required.")
+          PY
+            then
+              :
+            else
+              python scripts/sync_protected_articles.py --snapshot-file /tmp/tct-protected-current.json --required
+            fi
           elif [ "$TCT_MEMBERSHIP_UI_ENABLED" = "true" ]; then
             if ! python scripts/sync_protected_articles.py --snapshot-file /tmp/tct-protected-current.json --required; then
               echo "::warning::Protected-content snapshot is temporarily unavailable. Existing paywalled pages will be preserved unchanged; new/full articles will still be protected and synced this run."
@@ -516,6 +551,7 @@ jobs:
         run: python scripts/replace_header_app_store.py
 
       - name: Repair ambiguous editorial headline copyedits
+        if: ${{ !inputs.custom_only }}
         run: |
           python scripts/repair_headline_copyedits.py
           python scripts/repair_stuart_ups_copyedit.py
@@ -525,6 +561,7 @@ jobs:
           python scripts/repair_port_plan_editorial_consistency.py
 
       - name: Validate final SEO and audience contracts
+        if: ${{ !inputs.custom_only }}
         run: |
           # Reconcile inactive event transitions at one instant, then validate
           # against that same instant even if the intervening SEO checks take time.
@@ -535,6 +572,7 @@ jobs:
           python scripts/build_audience_features.py --validate-only
 
       - name: Sync protected article store
+        if: ${{ !inputs.custom_only || vars.TCT_READER_REVENUE_MODE != 'donation_ads' }}
         env:
           TCT_SUPABASE_URL: ${{ vars.TCT_SUPABASE_URL || '' }}
           TCT_CONTENT_SYNC_SECRET: ${{ secrets.TCT_CONTENT_SYNC_SECRET }}
@@ -550,6 +588,7 @@ jobs:
           fi
 
       - name: Enforce editor-approved crash image after all generation
+        if: ${{ !inputs.custom_only }}
         run: python scripts/enforce_editorial_crash_image.py
 
       - name: Reconcile all editor-approved article images after generation
@@ -561,7 +600,7 @@ jobs:
           python scripts/clean_public_image_attributions.py --check
 
       - name: Upload generation diagnostics
-        if: always()
+        if: ${{ always() && !inputs.custom_only }}
         uses: actions/upload-artifact@v4
         with:
           name: tct-generation-diagnostics-${{ github.run_id }}
@@ -633,6 +672,7 @@ jobs:
         run: python scripts/replace_header_app_store.py
 
       - name: Repair ambiguous editorial headline copyedits
+        if: ${{ !inputs.custom_only }}
         run: |
           python scripts/repair_headline_copyedits.py
           python scripts/repair_stuart_ups_copyedit.py
@@ -642,6 +682,7 @@ jobs:
           python scripts/repair_port_plan_editorial_consistency.py
 
       - name: Enforce editor-approved crash image for deploy-only runs
+        if: ${{ !inputs.custom_only }}
         run: python scripts/enforce_editorial_crash_image.py
 
       - name: Reconcile editor-approved images for deploy-only pages and iOS
