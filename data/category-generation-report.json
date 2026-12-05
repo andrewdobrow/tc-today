@@ -1,6 +1,6 @@
 {
   "schema_version": 7,
-  "generated_at": "2026-12-05T11:50:01Z",
+  "generated_at": "2026-12-05T13:47:38Z",
   "policy": {
     "mode": "fail_closed_archive_recovery",
     "model_call_timeout_seconds": 120.0,
@@ -14,40 +14,42 @@
   },
   "summary": {
     "category_count": 9,
-    "final_publication_quality_rejection_count": 0,
+    "final_publication_quality_rejection_count": 1,
     "statuses": {
-      "cache_hit": 1,
+      "cache_hit": 2,
       "category_eligibility_archive_recovery": 3,
-      "generated_live": 3,
+      "generated_live": 1,
       "generation_failed_archive_recovery": 1,
-      "no_publishable_sources": 1
+      "no_publishable_sources": 1,
+      "quality_gate_archive_recovery": 1
     },
     "failures": {
       "article_framing_integrity": 1,
-      "no_category_eligible_sources": 3
+      "no_category_eligible_sources": 3,
+      "publication_quality_rejected": 1
     },
-    "model_attempt_count": 5,
-    "model_elapsed_seconds": 103.229,
-    "archive_recovery_requested_count": 5,
+    "model_attempt_count": 4,
+    "model_elapsed_seconds": 48.76,
+    "archive_recovery_requested_count": 6,
     "sports_expired_event_preview_count": 0,
-    "contextual_update_lead_rejection_count": 3,
-    "article_framing_rejection_count": 6,
-    "category_eligibility_rejection_count": 6,
-    "published_story_duplicate_suppression_count": 29,
-    "story_aware_update_context_count": 9,
+    "contextual_update_lead_rejection_count": 1,
+    "article_framing_rejection_count": 4,
+    "category_eligibility_rejection_count": 4,
+    "published_story_duplicate_suppression_count": 38,
+    "story_aware_update_context_count": 8,
     "material_update_promotion_evaluation_count": 6,
     "material_update_promotion_count": 5,
-    "material_update_promotion_cache_hit_count": 5,
-    "material_update_promotion_model_call_count": 1
+    "material_update_promotion_cache_hit_count": 6,
+    "material_update_promotion_model_call_count": 0
   },
   "categories": [
     {
       "category_key": "local_gov",
       "category_label": "Local Government",
       "status": "cache_hit",
-      "fetched_candidate_count": 29,
-      "fresh_candidate_count": 23,
-      "publishable_source_count": 9,
+      "fetched_candidate_count": 28,
+      "fresh_candidate_count": 22,
+      "publishable_source_count": 8,
       "selected_source_count": 2,
       "cache_hit": true,
       "archive_recovery_requested": false,
@@ -64,28 +66,21 @@
       "article_framing_rejections": [],
       "category_eligibility_mode": "enforce",
       "category_eligibility_policy": "central_government_action_required",
-      "category_eligibility_assessed_count": 3,
-      "category_eligibility_rejection_count": 1,
-      "category_eligibility_rejections": [
-        {
-          "contract_version": "1.0-local-government-central-action",
-          "category_key": "local_gov",
-          "mode": "enforce",
-          "policy": "central_government_action_required",
-          "eligible": false,
-          "would_reject": true,
-          "reason": "competing_story_form_without_government_action",
-          "positive_signals": [],
-          "competing_signals": [
-            "crime_incident:arrested"
-          ],
-          "local_nexus_signals": [],
-          "headline": "Suspected drunk driver stopped just before reaching crowded Stuart Christmas Parade route, sheriff says",
-          "source_url": "https://www.wptv.com/news/treasure-coast/region-martin-county/suspected-drunk-driver-stopped-just-before-reaching-crowded-stuart-christmas-parade-route-sheriff-says"
-        }
-      ],
+      "category_eligibility_assessed_count": 2,
+      "category_eligibility_rejection_count": 0,
+      "category_eligibility_rejections": [],
       "published_story_duplicate_suppression_count": 6,
       "published_story_duplicate_suppressions": [
+        {
+          "category_key": "local_gov",
+          "source_headline": "Suspected drunk driver stopped just before reaching crowded Stuart Christmas Parade route, sheriff says",
+          "source_url": "https://www.wptv.com/news/treasure-coast/region-martin-county/suspected-drunk-driver-stopped-just-before-reaching-crowded-stuart-christmas-parade-route-sheriff-says",
+          "editorial_story_id": "story_031891",
+          "canonical_slug": "2026-12-05-stuart-man-arrested-on-dui-fleeing-charges-before-reaching-christmas-parade-rout",
+          "canonical_headline": "Stuart man arrested on DUI, fleeing charges before reaching Christmas Parade route",
+          "basis": "exact_source_and_persistent_story_skip",
+          "reason": "registry_skip_story_already_published"
+        },
         {
           "category_key": "local_gov",
           "source_headline": "'Help us, please': Flood assistance centers now open as St. Lucie County reports $34.4 million in damage",
@@ -135,16 +130,6 @@
           "canonical_headline": "Fort Pierce flood-assistance center now open; SBA loan deadline is Jan. 23",
           "basis": "registry_same_event_and_persistent_story_skip",
           "reason": "registry_skip_story_already_published"
-        },
-        {
-          "category_key": "local_gov",
-          "source_headline": "IRC sheriff renews push for unified 911 dispatch as Vero Beach weighs Amendment 3 cuts - WPEC",
-          "source_url": "https://news.google.com/rss/articles/CBMiswJBVV95cUxPcW4ySDFMeURPQ0tLeGdMdFpVZW9hcF9RMUt6bHhYTEZIRDEtSkJ3eGhVUUhKY0Q4MmVVbFV0MDZkRUc4MTJiYmloZklzNEJ6LU1HX25ZMGRRTEhzX0xCeTBRcUlrb3FYMDlJdjVUb2dHNlkxQXN6VDVPdTNlUzNJZTdsOGp1LTE5ZWR0dHpBVWc2am16NDBYdE5TUVRTa1U3a0FxTHhnMHRCN08wQTkxdm1ETGRfUmJGTHpMdXBHQXFTVV9rNkNrMVNmX1diQ3ZTYzJTOFA2VkdSSXQ4Y0N2dFZId0F1MnRjdWhvV2pRRThXZWl0Zl9oQTE4ZllvYzJ3ZU1iZmZSRG8tX0NlcXhQZXQxMmhxUmtnNVlPcWM3THBLVG15QURySnB2UUYwc2hOZ0U4",
-          "editorial_story_id": "story_029573",
-          "canonical_slug": "2026-11-24-sheriff-renews-unified-dispatch-push-as-vero-beach-weighs-property-tax-cuts",
-          "canonical_headline": "Sheriff renews unified dispatch push as Vero Beach weighs property tax cuts",
-          "basis": "registry_same_event_and_persistent_story_skip",
-          "reason": "registry_skip_story_already_published"
         }
       ],
       "story_aware_update_context_count": 0,
@@ -154,6 +139,21 @@
       "material_update_promotion_cache_hit_count": 0,
       "material_update_promotion_model_call_count": 0,
       "material_update_promotion_decisions": [
+        {
+          "category_key": "local_gov",
+          "source_headline": "Suspected drunk driver stopped just before reaching crowded Stuart Christmas Parade route, sheriff says",
+          "source_url": "https://www.wptv.com/news/treasure-coast/region-martin-county/suspected-drunk-driver-stopped-just-before-reaching-crowded-stuart-christmas-parade-route-sheriff-says",
+          "canonical_slug": "2026-12-05-stuart-man-arrested-on-dui-fleeing-charges-before-reaching-christmas-parade-rout",
+          "canonical_headline": "Stuart man arrested on DUI, fleeing charges before reaching Christmas Parade route",
+          "canonical_is_custom": false,
+          "identity_basis": "exact_source_and_persistent_story_skip",
+          "eligibility_reason": "incoming_not_newer_than_canonical",
+          "evaluated": false,
+          "promoted": false,
+          "cache_hit": false,
+          "model_call": false,
+          "action": "preserve_existing_canonical"
+        },
         {
           "category_key": "local_gov",
           "source_headline": "'Help us, please': Flood assistance centers now open as St. Lucie County reports $34.4 million in damage",
@@ -228,35 +228,20 @@
           "cache_hit": false,
           "model_call": false,
           "action": "preserve_existing_canonical"
-        },
-        {
-          "category_key": "local_gov",
-          "source_headline": "IRC sheriff renews push for unified 911 dispatch as Vero Beach weighs Amendment 3 cuts - WPEC",
-          "source_url": "https://news.google.com/rss/articles/CBMiswJBVV95cUxPcW4ySDFMeURPQ0tLeGdMdFpVZW9hcF9RMUt6bHhYTEZIRDEtSkJ3eGhVUUhKY0Q4MmVVbFV0MDZkRUc4MTJiYmloZklzNEJ6LU1HX25ZMGRRTEhzX0xCeTBRcUlrb3FYMDlJdjVUb2dHNlkxQXN6VDVPdTNlUzNJZTdsOGp1LTE5ZWR0dHpBVWc2am16NDBYdE5TUVRTa1U3a0FxTHhnMHRCN08wQTkxdm1ETGRfUmJGTHpMdXBHQXFTVV9rNkNrMVNmX1diQ3ZTYzJTOFA2VkdSSXQ4Y0N2dFZId0F1MnRjdWhvV2pRRThXZWl0Zl9oQTE4ZllvYzJ3ZU1iZmZSRG8tX0NlcXhQZXQxMmhxUmtnNVlPcWM3THBLVG15QURySnB2UUYwc2hOZ0U4",
-          "canonical_slug": "2026-11-24-sheriff-renews-unified-dispatch-push-as-vero-beach-weighs-property-tax-cuts",
-          "canonical_headline": "Sheriff renews unified dispatch push as Vero Beach weighs property tax cuts",
-          "canonical_is_custom": false,
-          "identity_basis": "registry_same_event_and_persistent_story_skip",
-          "eligibility_reason": "insufficient_source_depth",
-          "evaluated": false,
-          "promoted": false,
-          "cache_hit": false,
-          "model_call": false,
-          "action": "preserve_existing_canonical"
         }
       ],
       "new_publication_stale_rejected_count": 0,
       "live_hero_headline": "Three St. Lucie County firefighters rehired with back pay after hazing investigation",
-      "elapsed_seconds": 48.407
+      "elapsed_seconds": 24.197
     },
     {
       "category_key": "crime",
       "category_label": "Crime & Safety",
       "status": "generated_live",
       "fetched_candidate_count": 29,
-      "fresh_candidate_count": 27,
-      "publishable_source_count": 8,
-      "selected_source_count": 2,
+      "fresh_candidate_count": 24,
+      "publishable_source_count": 7,
+      "selected_source_count": 1,
       "cache_hit": false,
       "archive_recovery_requested": false,
       "attempt_count": 1,
@@ -264,11 +249,11 @@
         {
           "attempt": 1,
           "timeout_seconds": 120.0,
-          "elapsed_seconds": 33.43,
+          "elapsed_seconds": 13.496,
           "result": "success"
         }
       ],
-      "model_elapsed_seconds": 33.43,
+      "model_elapsed_seconds": 13.496,
       "failure_code": "",
       "failure_summary": "",
       "sports_expired_event_preview_count": 0,
@@ -280,12 +265,13 @@
           "required": true,
           "passed": false,
           "story_form": "update",
-          "lead_word_count": 40,
+          "lead_word_count": 46,
           "baseline_anchor": "criminal_case",
           "baseline_present": false,
           "baseline_anchor_present": false,
           "baseline_details_present": true,
           "baseline_context_hits": [
+            "arrested",
             "fort",
             "lucie",
             "motorcycle",
@@ -310,7 +296,7 @@
             "original_event_context_missing"
           ],
           "source_title": "'Super speeder' arrested after motorcycle chase topped 140 mph, Fort Pierce police say - WPEC",
-          "headline": "Bond set at $51,500 for Port St. Lucie man in Fort Pierce motorcycle fleeing case"
+          "headline": "Bond set at $51,500 after alleged 140 mph motorcycle flight in Fort Pierce"
         }
       ],
       "article_framing_rejection_count": 1,
@@ -319,18 +305,18 @@
           "surface": "hero",
           "required": true,
           "passed": false,
-          "headline": "Bond set at $51,500 for Port St. Lucie man in Fort Pierce motorcycle fleeing case",
+          "headline": "Bond set at $51,500 after alleged 140 mph motorcycle flight in Fort Pierce",
           "missing": [
             "original_event_context_missing"
           ],
           "lead_independence": {
             "required": true,
             "passed": false,
-            "headline": "Bond set at $51,500 for Port St. Lucie man in Fort Pierce motorcycle fleeing case",
-            "lead": "Bond was set at $51,500 for Mathias Arroyo, a 20-year-old Port St. Lucie man accused of fleeing Fort Pierce police on a motorcycle at more than 140 mph on U.S. 1 during a Sept. 12 incident.",
-            "lead_word_count": 40,
-            "headline_overlap_ratio": 0.923,
-            "new_context_token_count": 15,
+            "headline": "Bond set at $51,500 after alleged 140 mph motorcycle flight in Fort Pierce",
+            "lead": "Bond was set at $51,500 for Mathias Arroyo, a 20-year-old Port St. Lucie man arrested Dec. 3 after Fort Pierce police identified him as the motorcycle rider who allegedly fled officers at more than 140 mph on U.S. 1 on Sept. 12.",
+            "lead_word_count": 46,
+            "headline_overlap_ratio": 0.833,
+            "new_context_token_count": 23,
             "opaque_references": [],
             "undefined_references": [],
             "story_form": "update",
@@ -344,12 +330,13 @@
               "required": true,
               "passed": false,
               "story_form": "update",
-              "lead_word_count": 40,
+              "lead_word_count": 46,
               "baseline_anchor": "criminal_case",
               "baseline_present": false,
               "baseline_anchor_present": false,
               "baseline_details_present": true,
               "baseline_context_hits": [
+                "arrested",
                 "fort",
                 "lucie",
                 "motorcycle",
@@ -374,7 +361,7 @@
                 "original_event_context_missing"
               ],
               "source_title": "'Super speeder' arrested after motorcycle chase topped 140 mph, Fort Pierce police say - WPEC",
-              "headline": "Bond set at $51,500 for Port St. Lucie man in Fort Pierce motorcycle fleeing case"
+              "headline": "Bond set at $51,500 after alleged 140 mph motorcycle flight in Fort Pierce"
             },
             "missing": [
               "original_event_context_missing"
@@ -383,8 +370,8 @@
           "claim_consistency": {
             "required": true,
             "passed": true,
-            "headline": "Bond set at $51,500 for Port St. Lucie man in Fort Pierce motorcycle fleeing case",
-            "lead": "Bond was set at $51,500 for Mathias Arroyo, a 20-year-old Port St. Lucie man accused of fleeing Fort Pierce police on a motorcycle at more than 140 mph on U.S. 1 during a Sept. 12 incident.",
+            "headline": "Bond set at $51,500 after alleged 140 mph motorcycle flight in Fort Pierce",
+            "lead": "Bond was set at $51,500 for Mathias Arroyo, a 20-year-old Port St. Lucie man arrested Dec. 3 after Fort Pierce police identified him as the motorcycle rider who allegedly fled officers at more than 140 mph on U.S. 1 on Sept. 12.",
             "headline_money_claims": [
               51500
             ],
@@ -393,8 +380,7 @@
             ],
             "missing_money_claims": [],
             "headline_jurisdictions": [
-              "fort_pierce",
-              "port_st_lucie"
+              "fort_pierce"
             ],
             "lead_jurisdictions": [
               "fort_pierce",
@@ -412,19 +398,19 @@
           "source_focus": {
             "required": true,
             "passed": true,
-            "generated_headline": "Bond set at $51,500 for Port St. Lucie man in Fort Pierce motorcycle fleeing case",
-            "generated_lead": "Bond was set at $51,500 for Mathias Arroyo, a 20-year-old Port St. Lucie man accused of fleeing Fort Pierce police on a motorcycle at more than 140 mph on U.S.",
+            "generated_headline": "Bond set at $51,500 after alleged 140 mph motorcycle flight in Fort Pierce",
+            "generated_lead": "Bond was set at $51,500 for Mathias Arroyo, a 20-year-old Port St. Lucie man arrested Dec.",
             "source_title": "'Super speeder' arrested after motorcycle chase topped 140 mph, Fort Pierce police say - WPEC",
             "source_lead": "A 20-year-old Port St. Lucie man was arrested after Fort Pierce police say he fled a traffic stop on a motorcycle and reached speeds of more than 140 mph on U.S.",
             "title_similarity": {
-              "score": 0.3662,
-              "overlap": 0.2308,
-              "jaccard": 0.1304,
-              "sorted_sequence": 0.5101,
-              "ordered_sequence": 0.4161,
-              "shared_token_count": 3.0
+              "score": 0.414,
+              "overlap": 0.4545,
+              "jaccard": 0.2632,
+              "sorted_sequence": 0.539,
+              "ordered_sequence": 0.4539,
+              "shared_token_count": 5.0
             },
-            "lead_token_overlap": 0.652,
+            "lead_token_overlap": 0.533,
             "missing": []
           },
           "source_jurisdiction": {
@@ -446,7 +432,7 @@
       ],
       "category_eligibility_mode": "enforce",
       "category_eligibility_policy": "primary_crime_safety_focus_required",
-      "category_eligibility_assessed_count": 6,
+      "category_eligibility_assessed_count": 5,
       "category_eligibility_rejection_count": 4,
       "category_eligibility_rejections": [
         {
@@ -506,8 +492,38 @@
           "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/3-st-lucie-county-firefighters-fired-over-alleged-hazing-are-reinstated"
         }
       ],
-      "published_story_duplicate_suppression_count": 2,
+      "published_story_duplicate_suppression_count": 5,
       "published_story_duplicate_suppressions": [
+        {
+          "category_key": "crime",
+          "source_headline": "Suspected drunk driver stopped just before reaching crowded Stuart Christmas Parade route, sheriff says",
+          "source_url": "https://www.wptv.com/news/treasure-coast/region-martin-county/suspected-drunk-driver-stopped-just-before-reaching-crowded-stuart-christmas-parade-route-sheriff-says",
+          "editorial_story_id": "story_031891",
+          "canonical_slug": "2026-12-05-stuart-man-arrested-on-dui-fleeing-charges-before-reaching-christmas-parade-rout",
+          "canonical_headline": "Stuart man arrested on DUI, fleeing charges before reaching Christmas Parade route",
+          "basis": "exact_source_and_persistent_story_skip",
+          "reason": "registry_skip_story_already_published"
+        },
+        {
+          "category_key": "crime",
+          "source_headline": "Suspected drunk driver stopped just before reaching crowded Stuart Christmas Parade route, sheriff says - WPTV",
+          "source_url": "https://news.google.com/rss/articles/CBMi9wFBVV95cUxOWXRlX3JJTTdvRzRLYm9pNjVQSGJqMWFIU2xyWVhwVi1DYV9NdWRtdTdNNzFVSGE1ZnBSa3lMdjZ1WTF1eGFmMVFleVA1cjY1Z0FVYmx5MlFCT0lkMFR3SHg0blo2eFVOeHdyNUxQalg2UjM1SGxiTGtWOEhlODYtZzlyeHBQZUNWX2kxcVBZZ2hGNEFFSHhEZDdSZUJEYWt4aTQtc0VBOEI0NFhxOGZNUDQ4Q0ZEV1Q1UjdOREZ4X1Z5Sm81UF9mOE9kWmoyMC1idmVfTlduZWE5c3p1Q3oyYTdFQkJJY2JPS2RkbWJicHRKcDRBT2pr",
+          "editorial_story_id": "story_031891",
+          "canonical_slug": "2026-12-05-stuart-man-arrested-on-dui-fleeing-charges-before-reaching-christmas-parade-rout",
+          "canonical_headline": "Stuart man arrested on DUI, fleeing charges before reaching Christmas Parade route",
+          "basis": "registry_same_event_and_persistent_story_skip",
+          "reason": "registry_skip_story_already_published"
+        },
+        {
+          "category_key": "crime",
+          "source_headline": "Suspected drunk driver stopped just before reaching crowded Stuart Christmas Parade route, sheriff says - WFLX",
+          "source_url": "https://news.google.com/rss/articles/CBMi5AFBVV95cUxNZnN4X0x5YVptYXZZd2hEVEVONVBTcVU4QmNra2cySGRnXzhNWmJ4MEtYdjQ2dEJTNUZ4bGpzaG10OG9halRId1RaY0ZxMWhoY0hDQWdkXzZQSFp1d0hiVU1ybkhhWjQ5NTRHNjd6MlFZWXU1ck9FUnF4WE1CeXQ4OXU1X0JKektXWFFGeFNtaEdfdHVqMVhrcUVRd0hfckFWanNmZlpDZEJrcktMX0N4bFBSOUlFMEVyaURiOFBTT19UbEsyS24tNVFLdWd3aTh4ME5URUtEZGM2YzNKYVphaWpuY3LSAeQBQVVfeXFMTWZzeF9MeWFabWF2WXdoRFRFTjVQU3FVOEJja2tnMkhkZ184TVpieDBLWHY0NnRCUzVGeGxqc2htdDhvYWpUSHdUWmNGcTFoaGNIQ0FnZF82UEhadXdIYlVNcm5IYVo0OTU0RzY3ejJRWVl1NXJPRVJxeFhNQnl0ODl1NV9CSnpLV1hRRnhTbWhHX3R1ajFYa3FFUXdIX3JBVmpzZmZaQ2RCa3JLTF9DeGxQUjlJRTBFcmlEYjhQU09fVGxLMktuLTVRS3Vnd2k4eDBOVEVLRGRjNmMzSmFaYWlqbmNy",
+          "editorial_story_id": "story_031891",
+          "canonical_slug": "2026-12-05-stuart-man-arrested-on-dui-fleeing-charges-before-reaching-christmas-parade-rout",
+          "canonical_headline": "Stuart man arrested on DUI, fleeing charges before reaching Christmas Parade route",
+          "basis": "registry_same_event_and_persistent_story_skip",
+          "reason": "registry_skip_story_already_published"
+        },
         {
           "category_key": "crime",
           "source_headline": "'Help us, please': Flood assistance centers now open as St. Lucie County reports $34.4 million in damage",
@@ -637,8 +653,8 @@
       ],
       "material_update_promotion_evaluation_count": 3,
       "material_update_promotion_count": 3,
-      "material_update_promotion_cache_hit_count": 2,
-      "material_update_promotion_model_call_count": 1,
+      "material_update_promotion_cache_hit_count": 3,
+      "material_update_promotion_model_call_count": 0,
       "material_update_promotion_decisions": [
         {
           "category_key": "crime",
@@ -651,8 +667,8 @@
           "eligibility_reason": "newer_source_requires_materiality_decision",
           "evaluated": true,
           "promoted": true,
-          "cache_hit": false,
-          "model_call": true,
+          "cache_hit": true,
+          "model_call": false,
           "action": "update_existing_canonical",
           "semantic_status": "validated",
           "semantic_action": "update_existing_canonical",
@@ -669,6 +685,51 @@
           ],
           "reason": "The canonical has no body, and its headline and lead already establish the capture, escape charge and remaining sentence. The incoming report adds an attributed account of Rambo's stated reason for escaping, materially deepening readers' understanding beyond routine arrest details. This belongs in the existing canonical, with the explanation clearly attributed to Romero, rather than on a separate URL.",
           "validation_errors": []
+        },
+        {
+          "category_key": "crime",
+          "source_headline": "Suspected drunk driver stopped just before reaching crowded Stuart Christmas Parade route, sheriff says",
+          "source_url": "https://www.wptv.com/news/treasure-coast/region-martin-county/suspected-drunk-driver-stopped-just-before-reaching-crowded-stuart-christmas-parade-route-sheriff-says",
+          "canonical_slug": "2026-12-05-stuart-man-arrested-on-dui-fleeing-charges-before-reaching-christmas-parade-rout",
+          "canonical_headline": "Stuart man arrested on DUI, fleeing charges before reaching Christmas Parade route",
+          "canonical_is_custom": false,
+          "identity_basis": "exact_source_and_persistent_story_skip",
+          "eligibility_reason": "incoming_not_newer_than_canonical",
+          "evaluated": false,
+          "promoted": false,
+          "cache_hit": false,
+          "model_call": false,
+          "action": "preserve_existing_canonical"
+        },
+        {
+          "category_key": "crime",
+          "source_headline": "Suspected drunk driver stopped just before reaching crowded Stuart Christmas Parade route, sheriff says - WPTV",
+          "source_url": "https://news.google.com/rss/articles/CBMi9wFBVV95cUxOWXRlX3JJTTdvRzRLYm9pNjVQSGJqMWFIU2xyWVhwVi1DYV9NdWRtdTdNNzFVSGE1ZnBSa3lMdjZ1WTF1eGFmMVFleVA1cjY1Z0FVYmx5MlFCT0lkMFR3SHg0blo2eFVOeHdyNUxQalg2UjM1SGxiTGtWOEhlODYtZzlyeHBQZUNWX2kxcVBZZ2hGNEFFSHhEZDdSZUJEYWt4aTQtc0VBOEI0NFhxOGZNUDQ4Q0ZEV1Q1UjdOREZ4X1Z5Sm81UF9mOE9kWmoyMC1idmVfTlduZWE5c3p1Q3oyYTdFQkJJY2JPS2RkbWJicHRKcDRBT2pr",
+          "canonical_slug": "2026-12-05-stuart-man-arrested-on-dui-fleeing-charges-before-reaching-christmas-parade-rout",
+          "canonical_headline": "Stuart man arrested on DUI, fleeing charges before reaching Christmas Parade route",
+          "canonical_is_custom": false,
+          "identity_basis": "registry_same_event_and_persistent_story_skip",
+          "eligibility_reason": "insufficient_source_depth",
+          "evaluated": false,
+          "promoted": false,
+          "cache_hit": false,
+          "model_call": false,
+          "action": "preserve_existing_canonical"
+        },
+        {
+          "category_key": "crime",
+          "source_headline": "Suspected drunk driver stopped just before reaching crowded Stuart Christmas Parade route, sheriff says - WFLX",
+          "source_url": "https://news.google.com/rss/articles/CBMi5AFBVV95cUxNZnN4X0x5YVptYXZZd2hEVEVONVBTcVU4QmNra2cySGRnXzhNWmJ4MEtYdjQ2dEJTNUZ4bGpzaG10OG9halRId1RaY0ZxMWhoY0hDQWdkXzZQSFp1d0hiVU1ybkhhWjQ5NTRHNjd6MlFZWXU1ck9FUnF4WE1CeXQ4OXU1X0JKektXWFFGeFNtaEdfdHVqMVhrcUVRd0hfckFWanNmZlpDZEJrcktMX0N4bFBSOUlFMEVyaURiOFBTT19UbEsyS24tNVFLdWd3aTh4ME5URUtEZGM2YzNKYVphaWpuY3LSAeQBQVVfeXFMTWZzeF9MeWFabWF2WXdoRFRFTjVQU3FVOEJja2tnMkhkZ184TVpieDBLWHY0NnRCUzVGeGxqc2htdDhvYWpUSHdUWmNGcTFoaGNIQ0FnZF82UEhadXdIYlVNcm5IYVo0OTU0RzY3ejJRWVl1NXJPRVJxeFhNQnl0ODl1NV9CSnpLV1hRRnhTbWhHX3R1ajFYa3FFUXdIX3JBVmpzZmZaQ2RCa3JLTF9DeGxQUjlJRTBFcmlEYjhQU09fVGxLMktuLTVRS3Vnd2k4eDBOVEVLRGRjNmMzSmFaYWlqbmNy",
+          "canonical_slug": "2026-12-05-stuart-man-arrested-on-dui-fleeing-charges-before-reaching-christmas-parade-rout",
+          "canonical_headline": "Stuart man arrested on DUI, fleeing charges before reaching Christmas Parade route",
+          "canonical_is_custom": false,
+          "identity_basis": "registry_same_event_and_persistent_story_skip",
+          "eligibility_reason": "insufficient_source_depth",
+          "evaluated": false,
+          "promoted": false,
+          "cache_hit": false,
+          "model_call": false,
+          "action": "preserve_existing_canonical"
         },
         {
           "category_key": "crime",
@@ -763,17 +824,17 @@
       "new_publication_stale_rejected_count": 0,
       "generation_status": "success",
       "budget_seconds": 180.0,
-      "live_hero_headline": "Bond set at $51,500 for Port St. Lucie man in Fort Pierce motorcycle fleeing case",
+      "live_hero_headline": "Bond set at $51,500 after alleged 140 mph motorcycle flight in Fort Pierce",
       "generated_card_count": 0,
-      "elapsed_seconds": 75.517
+      "elapsed_seconds": 35.139
     },
     {
       "category_key": "business",
       "category_label": "Business & Development",
       "status": "category_eligibility_archive_recovery",
       "fetched_candidate_count": 24,
-      "fresh_candidate_count": 19,
-      "publishable_source_count": 8,
+      "fresh_candidate_count": 18,
+      "publishable_source_count": 7,
       "selected_source_count": 0,
       "cache_hit": false,
       "archive_recovery_requested": true,
@@ -790,34 +851,21 @@
       "article_framing_rejections": [],
       "category_eligibility_mode": "enforce",
       "category_eligibility_policy": "primary_business_development_focus_required",
-      "category_eligibility_assessed_count": 2,
-      "category_eligibility_rejection_count": 1,
-      "category_eligibility_rejections": [
-        {
-          "contract_version": "1.0-business-development-primary-focus",
-          "category_key": "business",
-          "mode": "enforce",
-          "policy": "primary_business_development_focus_required",
-          "eligible": false,
-          "would_reject": true,
-          "reason": "competing_story_form_without_business_development_focus",
-          "positive_signals": [],
-          "competing_signals": [
-            "crime_public_safety:arrested",
-            "entertainment_event:parade"
-          ],
-          "local_nexus_signals": [
-            "source_locality:treasure coast",
-            "source_locality:martin county",
-            "source_locality:stuart",
-            "source_locality:vero beach"
-          ],
-          "headline": "Suspected drunk driver stopped just before reaching crowded Stuart Christmas Parade route, sheriff says",
-          "source_url": "https://www.wptv.com/news/treasure-coast/region-martin-county/suspected-drunk-driver-stopped-just-before-reaching-crowded-stuart-christmas-parade-route-sheriff-says"
-        }
-      ],
-      "published_story_duplicate_suppression_count": 5,
+      "category_eligibility_assessed_count": 1,
+      "category_eligibility_rejection_count": 0,
+      "category_eligibility_rejections": [],
+      "published_story_duplicate_suppression_count": 6,
       "published_story_duplicate_suppressions": [
+        {
+          "category_key": "business",
+          "source_headline": "Suspected drunk driver stopped just before reaching crowded Stuart Christmas Parade route, sheriff says",
+          "source_url": "https://www.wptv.com/news/treasure-coast/region-martin-county/suspected-drunk-driver-stopped-just-before-reaching-crowded-stuart-christmas-parade-route-sheriff-says",
+          "editorial_story_id": "story_031891",
+          "canonical_slug": "2026-12-05-stuart-man-arrested-on-dui-fleeing-charges-before-reaching-christmas-parade-rout",
+          "canonical_headline": "Stuart man arrested on DUI, fleeing charges before reaching Christmas Parade route",
+          "basis": "exact_source_and_persistent_story_skip",
+          "reason": "registry_skip_story_already_published"
+        },
         {
           "category_key": "business",
           "source_headline": "'Help us, please': Flood assistance centers now open as St. Lucie County reports $34.4 million in damage",
@@ -876,6 +924,21 @@
       "material_update_promotion_cache_hit_count": 0,
       "material_update_promotion_model_call_count": 0,
       "material_update_promotion_decisions": [
+        {
+          "category_key": "business",
+          "source_headline": "Suspected drunk driver stopped just before reaching crowded Stuart Christmas Parade route, sheriff says",
+          "source_url": "https://www.wptv.com/news/treasure-coast/region-martin-county/suspected-drunk-driver-stopped-just-before-reaching-crowded-stuart-christmas-parade-route-sheriff-says",
+          "canonical_slug": "2026-12-05-stuart-man-arrested-on-dui-fleeing-charges-before-reaching-christmas-parade-rout",
+          "canonical_headline": "Stuart man arrested on DUI, fleeing charges before reaching Christmas Parade route",
+          "canonical_is_custom": false,
+          "identity_basis": "exact_source_and_persistent_story_skip",
+          "eligibility_reason": "incoming_not_newer_than_canonical",
+          "evaluated": false,
+          "promoted": false,
+          "cache_hit": false,
+          "model_call": false,
+          "action": "preserve_existing_canonical"
+        },
         {
           "category_key": "business",
           "source_headline": "'Help us, please': Flood assistance centers now open as St. Lucie County reports $34.4 million in damage",
@@ -953,7 +1016,7 @@
         }
       ],
       "new_publication_stale_rejected_count": 0,
-      "elapsed_seconds": 31.47
+      "elapsed_seconds": 19.917
     },
     {
       "category_key": "sports",
@@ -999,7 +1062,7 @@
         "available_this_run": 2
       },
       "new_publication_stale_rejected_count": 0,
-      "elapsed_seconds": 35.206
+      "elapsed_seconds": 16.119
     },
     {
       "category_key": "things_to_do",
@@ -1016,23 +1079,23 @@
         {
           "attempt": 1,
           "timeout_seconds": 120.0,
-          "elapsed_seconds": 10.565,
+          "elapsed_seconds": 14.022,
           "result": "article_framing_integrity",
           "error_type": "ArticleFramingIntegrityError",
-          "error_summary": "Article framing integrity failed for hero: generated_copy_drifted_from_source_focus — Free Stuart menorah lighting set for Dec. 9; Tradition Square celebration Sunday"
+          "error_summary": "Article framing integrity failed for hero: generated_copy_drifted_from_source_focus — Stuart plans free Dec. 9 menorah lighting; Tradition Square celebration set for Sunday"
         },
         {
           "attempt": 2,
           "timeout_seconds": 120.0,
-          "elapsed_seconds": 11.155,
+          "elapsed_seconds": 13.564,
           "result": "article_framing_integrity",
           "error_type": "ArticleFramingIntegrityError",
-          "error_summary": "Article framing integrity failed for hero: generated_copy_drifted_from_source_focus — Stuart’s free menorah lighting set for Dec. 9; Tradition Square celebration Sunday"
+          "error_summary": "Article framing integrity failed for hero: generated_copy_drifted_from_source_focus — Free Stuart menorah lighting set for Dec. 9; Tradition Square celebration Sunday"
         }
       ],
-      "model_elapsed_seconds": 21.72,
+      "model_elapsed_seconds": 27.587,
       "failure_code": "article_framing_integrity",
-      "failure_summary": "Article framing integrity failed for hero: generated_copy_drifted_from_source_focus — Stuart’s free menorah lighting set for Dec. 9; Tradition Square celebration Sunday",
+      "failure_summary": "Article framing integrity failed for hero: generated_copy_drifted_from_source_focus — Free Stuart menorah lighting set for Dec. 9; Tradition Square celebration Sunday",
       "sports_expired_event_preview_count": 0,
       "sports_expired_event_previews": [],
       "contextual_update_lead_rejection_count": 0,
@@ -1112,14 +1175,14 @@
       "new_publication_stale_rejected_count": 0,
       "generation_status": "failed",
       "budget_seconds": 180.0,
-      "elapsed_seconds": 44.463
+      "elapsed_seconds": 46.626
     },
     {
       "category_key": "florida",
       "category_label": "Florida",
       "status": "category_eligibility_archive_recovery",
       "fetched_candidate_count": 24,
-      "fresh_candidate_count": 20,
+      "fresh_candidate_count": 21,
       "publishable_source_count": 1,
       "selected_source_count": 0,
       "cache_hit": false,
@@ -1140,7 +1203,7 @@
       "category_eligibility_assessed_count": 1,
       "category_eligibility_rejection_count": 0,
       "category_eligibility_rejections": [],
-      "published_story_duplicate_suppression_count": 4,
+      "published_story_duplicate_suppression_count": 3,
       "published_story_duplicate_suppressions": [
         {
           "category_key": "florida",
@@ -1150,16 +1213,6 @@
           "canonical_slug": "2026-12-04-martin-county-considers-fire-protection-assessment-property-tax-bills",
           "canonical_headline": "Martin County considers fire protection assessment on property tax bills following Amendment 3",
           "basis": "durable_custom_incident_identity:near-term-custom-subject|2026-12-04|property-tax-bill",
-          "reason": "registry_skip_story_already_published"
-        },
-        {
-          "category_key": "florida",
-          "source_headline": "Martin County homestead exemption applications jump 56% as Amendment 3 deadline nears - WPEC",
-          "source_url": "https://cbs12.com/news/local/martin-county-homestead-exemption-applications-jump-56-as-amendment-3-deadline-nears-december-4-2026",
-          "editorial_story_id": "story_031859",
-          "canonical_slug": "2026-12-04-martin-county-homestead-applications-jump-56-as-residency-deadline-nears",
-          "canonical_headline": "Martin County homestead applications jump 56% as residency deadline nears",
-          "basis": "exact_source_and_persistent_story_skip",
           "reason": "registry_skip_story_already_published"
         },
         {
@@ -1207,21 +1260,6 @@
         },
         {
           "category_key": "florida",
-          "source_headline": "Martin County homestead exemption applications jump 56% as Amendment 3 deadline nears - WPEC",
-          "source_url": "https://cbs12.com/news/local/martin-county-homestead-exemption-applications-jump-56-as-amendment-3-deadline-nears-december-4-2026",
-          "canonical_slug": "2026-12-04-martin-county-homestead-applications-jump-56-as-residency-deadline-nears",
-          "canonical_headline": "Martin County homestead applications jump 56% as residency deadline nears",
-          "canonical_is_custom": false,
-          "identity_basis": "exact_source_and_persistent_story_skip",
-          "eligibility_reason": "incoming_not_newer_than_canonical",
-          "evaluated": false,
-          "promoted": false,
-          "cache_hit": false,
-          "model_call": false,
-          "action": "preserve_existing_canonical"
-        },
-        {
-          "category_key": "florida",
           "source_headline": "Citizens CEO Tim Cerio to step down as insurer's policy count falls from 1.4 million to 196,000",
           "source_url": "https://www.wptv.com/money/real-estate-news/citizens-ceo-tim-cerio-to-step-down-as-insurers-policy-count-falls-from-1-4-million-to-196-000",
           "canonical_slug": "2026-12-04-citizens-ceo-tim-cerio-to-step-down-in-january-as-policy-count-falls-to-196000",
@@ -1252,30 +1290,30 @@
         }
       ],
       "new_publication_stale_rejected_count": 0,
-      "elapsed_seconds": 25.267
+      "elapsed_seconds": 18.044
     },
     {
       "category_key": "martin",
       "category_label": "Martin County",
-      "status": "generated_live",
+      "status": "quality_gate_archive_recovery",
       "fetched_candidate_count": 26,
-      "fresh_candidate_count": 24,
+      "fresh_candidate_count": 21,
       "publishable_source_count": 2,
       "selected_source_count": 2,
       "cache_hit": false,
-      "archive_recovery_requested": false,
+      "archive_recovery_requested": true,
       "attempt_count": 1,
       "attempts": [
         {
           "attempt": 1,
           "timeout_seconds": 120.0,
-          "elapsed_seconds": 19.189,
+          "elapsed_seconds": 7.677,
           "result": "success"
         }
       ],
-      "model_elapsed_seconds": 19.189,
-      "failure_code": "",
-      "failure_summary": "",
+      "model_elapsed_seconds": 7.677,
+      "failure_code": "publication_quality_rejected",
+      "failure_summary": "Generated content did not pass final publication quality gates",
       "sports_expired_event_preview_count": 0,
       "sports_expired_event_previews": [],
       "contextual_update_lead_rejection_count": 0,
@@ -1287,8 +1325,28 @@
       "category_eligibility_assessed_count": 2,
       "category_eligibility_rejection_count": 0,
       "category_eligibility_rejections": [],
-      "published_story_duplicate_suppression_count": 2,
+      "published_story_duplicate_suppression_count": 5,
       "published_story_duplicate_suppressions": [
+        {
+          "category_key": "martin",
+          "source_headline": "Suspected drunk driver stopped just before reaching crowded Stuart Christmas Parade route, sheriff says - WPTV",
+          "source_url": "https://news.google.com/rss/articles/CBMi9wFBVV95cUxOWXRlX3JJTTdvRzRLYm9pNjVQSGJqMWFIU2xyWVhwVi1DYV9NdWRtdTdNNzFVSGE1ZnBSa3lMdjZ1WTF1eGFmMVFleVA1cjY1Z0FVYmx5MlFCT0lkMFR3SHg0blo2eFVOeHdyNUxQalg2UjM1SGxiTGtWOEhlODYtZzlyeHBQZUNWX2kxcVBZZ2hGNEFFSHhEZDdSZUJEYWt4aTQtc0VBOEI0NFhxOGZNUDQ4Q0ZEV1Q1UjdOREZ4X1Z5Sm81UF9mOE9kWmoyMC1idmVfTlduZWE5c3p1Q3oyYTdFQkJJY2JPS2RkbWJicHRKcDRBT2pr",
+          "editorial_story_id": "story_031891",
+          "canonical_slug": "2026-12-05-stuart-man-arrested-on-dui-fleeing-charges-before-reaching-christmas-parade-rout",
+          "canonical_headline": "Stuart man arrested on DUI, fleeing charges before reaching Christmas Parade route",
+          "basis": "registry_same_event_and_persistent_story_skip",
+          "reason": "registry_skip_story_already_published"
+        },
+        {
+          "category_key": "martin",
+          "source_headline": "Suspected drunk driver stopped just before reaching crowded Stuart Christmas Parade route, sheriff says",
+          "source_url": "https://www.wptv.com/news/treasure-coast/region-martin-county/suspected-drunk-driver-stopped-just-before-reaching-crowded-stuart-christmas-parade-route-sheriff-says",
+          "editorial_story_id": "story_031891",
+          "canonical_slug": "2026-12-05-stuart-man-arrested-on-dui-fleeing-charges-before-reaching-christmas-parade-rout",
+          "canonical_headline": "Stuart man arrested on DUI, fleeing charges before reaching Christmas Parade route",
+          "basis": "exact_source_and_persistent_story_skip",
+          "reason": "registry_skip_story_already_published"
+        },
         {
           "category_key": "martin",
           "source_headline": "Martin County homestead exemption applications jump 56% as Amendment 3 deadline nears - WPEC",
@@ -1297,6 +1355,16 @@
           "canonical_slug": "2026-12-04-martin-county-homestead-applications-jump-56-as-residency-deadline-nears",
           "canonical_headline": "Martin County homestead applications jump 56% as residency deadline nears",
           "basis": "exact_source_and_persistent_story_skip",
+          "reason": "registry_skip_story_already_published"
+        },
+        {
+          "category_key": "martin",
+          "source_headline": "Martin County homestead exemption applications jump 56% as Amendment 3 deadline nears - cw34.com",
+          "source_url": "https://news.google.com/rss/articles/CBMi5AFBVV95cUxNeFVoUXdYSE10QmtYb2hfZ2dpSTZPb2x3TnhSTXJudXd4Z3RVTVp1NFZnUGtYV3Z6X1ZRQlUta0ZYS2xIbEZDNVE0YWc3SENHaGhrZDdYT196QmYtdVhvZEJpdmtUcURqcmllQnV4REc1NUNxTnhUNnVfaWNUWm1zM1Z2YVhLWU1tOXhiYlZUVUx6RXotOFF0b2luaXBQNllRWGo1VU5lVFFGUGhjOVo0TnM4ZFRxT1EzQU00N1Q2dm9uWDJxbjdBZG15N0RpNjBtV3MzbXp4YnBPcWk1WE9ya2FBWk0",
+          "editorial_story_id": "story_031859",
+          "canonical_slug": "2026-12-04-martin-county-homestead-applications-jump-56-as-residency-deadline-nears",
+          "canonical_headline": "Martin County homestead applications jump 56% as residency deadline nears",
+          "basis": "registry_same_event_and_persistent_story_skip",
           "reason": "registry_skip_story_already_published"
         },
         {
@@ -1343,6 +1411,36 @@
       "material_update_promotion_decisions": [
         {
           "category_key": "martin",
+          "source_headline": "Suspected drunk driver stopped just before reaching crowded Stuart Christmas Parade route, sheriff says - WPTV",
+          "source_url": "https://news.google.com/rss/articles/CBMi9wFBVV95cUxOWXRlX3JJTTdvRzRLYm9pNjVQSGJqMWFIU2xyWVhwVi1DYV9NdWRtdTdNNzFVSGE1ZnBSa3lMdjZ1WTF1eGFmMVFleVA1cjY1Z0FVYmx5MlFCT0lkMFR3SHg0blo2eFVOeHdyNUxQalg2UjM1SGxiTGtWOEhlODYtZzlyeHBQZUNWX2kxcVBZZ2hGNEFFSHhEZDdSZUJEYWt4aTQtc0VBOEI0NFhxOGZNUDQ4Q0ZEV1Q1UjdOREZ4X1Z5Sm81UF9mOE9kWmoyMC1idmVfTlduZWE5c3p1Q3oyYTdFQkJJY2JPS2RkbWJicHRKcDRBT2pr",
+          "canonical_slug": "2026-12-05-stuart-man-arrested-on-dui-fleeing-charges-before-reaching-christmas-parade-rout",
+          "canonical_headline": "Stuart man arrested on DUI, fleeing charges before reaching Christmas Parade route",
+          "canonical_is_custom": false,
+          "identity_basis": "registry_same_event_and_persistent_story_skip",
+          "eligibility_reason": "insufficient_source_depth",
+          "evaluated": false,
+          "promoted": false,
+          "cache_hit": false,
+          "model_call": false,
+          "action": "preserve_existing_canonical"
+        },
+        {
+          "category_key": "martin",
+          "source_headline": "Suspected drunk driver stopped just before reaching crowded Stuart Christmas Parade route, sheriff says",
+          "source_url": "https://www.wptv.com/news/treasure-coast/region-martin-county/suspected-drunk-driver-stopped-just-before-reaching-crowded-stuart-christmas-parade-route-sheriff-says",
+          "canonical_slug": "2026-12-05-stuart-man-arrested-on-dui-fleeing-charges-before-reaching-christmas-parade-rout",
+          "canonical_headline": "Stuart man arrested on DUI, fleeing charges before reaching Christmas Parade route",
+          "canonical_is_custom": false,
+          "identity_basis": "exact_source_and_persistent_story_skip",
+          "eligibility_reason": "incoming_not_newer_than_canonical",
+          "evaluated": false,
+          "promoted": false,
+          "cache_hit": false,
+          "model_call": false,
+          "action": "preserve_existing_canonical"
+        },
+        {
+          "category_key": "martin",
           "source_headline": "Martin County homestead exemption applications jump 56% as Amendment 3 deadline nears - WPEC",
           "source_url": "https://cbs12.com/news/local/martin-county-homestead-exemption-applications-jump-56-as-amendment-3-deadline-nears-december-4-2026",
           "canonical_slug": "2026-12-04-martin-county-homestead-applications-jump-56-as-residency-deadline-nears",
@@ -1350,6 +1448,21 @@
           "canonical_is_custom": false,
           "identity_basis": "exact_source_and_persistent_story_skip",
           "eligibility_reason": "incoming_not_newer_than_canonical",
+          "evaluated": false,
+          "promoted": false,
+          "cache_hit": false,
+          "model_call": false,
+          "action": "preserve_existing_canonical"
+        },
+        {
+          "category_key": "martin",
+          "source_headline": "Martin County homestead exemption applications jump 56% as Amendment 3 deadline nears - cw34.com",
+          "source_url": "https://news.google.com/rss/articles/CBMi5AFBVV95cUxNeFVoUXdYSE10QmtYb2hfZ2dpSTZPb2x3TnhSTXJudXd4Z3RVTVp1NFZnUGtYV3Z6X1ZRQlUta0ZYS2xIbEZDNVE0YWc3SENHaGhrZDdYT196QmYtdVhvZEJpdmtUcURqcmllQnV4REc1NUNxTnhUNnVfaWNUWm1zM1Z2YVhLWU1tOXhiYlZUVUx6RXotOFF0b2luaXBQNllRWGo1VU5lVFFGUGhjOVo0TnM4ZFRxT1EzQU00N1Q2dm9uWDJxbjdBZG15N0RpNjBtV3MzbXp4YnBPcWk1WE9ya2FBWk0",
+          "canonical_slug": "2026-12-04-martin-county-homestead-applications-jump-56-as-residency-deadline-nears",
+          "canonical_headline": "Martin County homestead applications jump 56% as residency deadline nears",
+          "canonical_is_custom": false,
+          "identity_basis": "registry_same_event_and_persistent_story_skip",
+          "eligibility_reason": "insufficient_source_depth",
           "evaluated": false,
           "promoted": false,
           "cache_hit": false,
@@ -1375,333 +1488,42 @@
       "new_publication_stale_rejected_count": 0,
       "generation_status": "success",
       "budget_seconds": 180.0,
-      "live_hero_headline": "Stuart man arrested on DUI, fleeing charges before reaching Christmas Parade route",
-      "generated_card_count": 0,
-      "elapsed_seconds": 48.645
+      "final_publication_quality_rejections": [
+        {
+          "surface": "hero",
+          "headline": "Motorcyclist dies in crash at Southeast Bridge Road intersection in Martin County",
+          "source_url": "https://cbs12.com/news/local/motorcyclist-dies-in-crash-at-martin-county-intersection",
+          "canonical_slug": "",
+          "material_update_authorized": false,
+          "reason": "independent_prose_review_hold",
+          "review_unavailable": false
+        }
+      ],
+      "elapsed_seconds": 31.79
     },
     {
       "category_key": "st_lucie",
       "category_label": "St. Lucie County",
-      "status": "generated_live",
+      "status": "cache_hit",
       "fetched_candidate_count": 30,
-      "fresh_candidate_count": 24,
+      "fresh_candidate_count": 22,
       "publishable_source_count": 9,
       "selected_source_count": 9,
-      "cache_hit": false,
+      "cache_hit": true,
       "archive_recovery_requested": false,
-      "attempt_count": 1,
-      "attempts": [
-        {
-          "attempt": 1,
-          "timeout_seconds": 120.0,
-          "elapsed_seconds": 28.89,
-          "result": "success"
-        }
-      ],
-      "model_elapsed_seconds": 28.89,
+      "attempt_count": 0,
+      "attempts": [],
+      "model_elapsed_seconds": 0.0,
       "failure_code": "",
       "failure_summary": "",
       "sports_expired_event_preview_count": 0,
       "sports_expired_event_previews": [],
-      "contextual_update_lead_rejection_count": 2,
-      "contextual_update_lead_rejections": [
-        {
-          "surface": "card",
-          "required": true,
-          "passed": false,
-          "story_form": "update",
-          "lead_word_count": 44,
-          "baseline_anchor": "criminal_case",
-          "baseline_present": false,
-          "baseline_anchor_present": false,
-          "baseline_details_present": true,
-          "baseline_context_hits": [
-            "fort",
-            "lucie",
-            "motorcycle",
-            "pierce",
-            "port"
-          ],
-          "baseline_context_required": 2,
-          "canonical_context_available": true,
-          "canonical_context_headline": "Port St. Lucie man arrested after alleged high-speed motorcycle flight in Fort Pierce",
-          "novelty_anchor": "semantic_gate_novel_fact",
-          "novelty_present": true,
-          "novelty_token_hits": [
-            "140",
-            "police"
-          ],
-          "semantic_novel_fact_hits": [
-            "51500",
-            "bond"
-          ],
-          "semantic_novel_fact_token_count": 13,
-          "missing": [
-            "original_event_context_missing"
-          ],
-          "source_title": "'Super speeder' arrested after motorcycle chase topped 140 mph, Fort Pierce police say - WPEC",
-          "headline": "Bond set at $51,500 in alleged Fort Pierce motorcycle flight"
-        },
-        {
-          "surface": "card_after_enrichment",
-          "required": true,
-          "passed": false,
-          "story_form": "update",
-          "lead_word_count": 44,
-          "baseline_anchor": "criminal_case",
-          "baseline_present": false,
-          "baseline_anchor_present": false,
-          "baseline_details_present": true,
-          "baseline_context_hits": [
-            "fort",
-            "lucie",
-            "motorcycle",
-            "pierce",
-            "port"
-          ],
-          "baseline_context_required": 2,
-          "canonical_context_available": true,
-          "canonical_context_headline": "Port St. Lucie man arrested after alleged high-speed motorcycle flight in Fort Pierce",
-          "novelty_anchor": "semantic_gate_novel_fact",
-          "novelty_present": true,
-          "novelty_token_hits": [
-            "140",
-            "police"
-          ],
-          "semantic_novel_fact_hits": [
-            "51500",
-            "bond"
-          ],
-          "semantic_novel_fact_token_count": 13,
-          "missing": [
-            "original_event_context_missing"
-          ],
-          "source_title": "'Super speeder' arrested after motorcycle chase topped 140 mph, Fort Pierce police say - WPEC",
-          "headline": "Bond set at $51,500 in alleged Fort Pierce motorcycle flight"
-        }
-      ],
-      "article_framing_rejection_count": 3,
+      "contextual_update_lead_rejection_count": 0,
+      "contextual_update_lead_rejections": [],
+      "article_framing_rejection_count": 1,
       "article_framing_rejections": [
         {
-          "surface": "card",
-          "required": true,
-          "passed": false,
-          "headline": "Port St. Lucie's Festival of Lights set for Saturday at MIDFLORIDA Event Center",
-          "missing": [
-            "headline_jurisdiction_missing_from_lead"
-          ],
-          "lead_independence": {
-            "required": true,
-            "passed": true,
-            "headline": "Port St. Lucie's Festival of Lights set for Saturday at MIDFLORIDA Event Center",
-            "lead": "The event will feature a parade of lights, a tree-lighting ceremony and live music.",
-            "lead_word_count": 15,
-            "headline_overlap_ratio": 0.2,
-            "new_context_token_count": 7,
-            "opaque_references": [],
-            "undefined_references": [],
-            "story_form": "standard",
-            "surname_first_reference": {
-              "required": false,
-              "passed": true,
-              "missing": [],
-              "candidates": []
-            },
-            "update_diagnostics": {
-              "required": false,
-              "passed": true,
-              "story_form": "standard"
-            },
-            "missing": []
-          },
-          "claim_consistency": {
-            "required": true,
-            "passed": false,
-            "headline": "Port St. Lucie's Festival of Lights set for Saturday at MIDFLORIDA Event Center",
-            "lead": "The event will feature a parade of lights, a tree-lighting ceremony and live music.",
-            "headline_money_claims": [],
-            "lead_money_claims": [],
-            "missing_money_claims": [],
-            "headline_jurisdictions": [
-              "port_st_lucie"
-            ],
-            "lead_jurisdictions": [],
-            "missing_jurisdictions": [
-              "port_st_lucie"
-            ],
-            "headline_judge_claims": [],
-            "lead_judge_claims": [],
-            "missing_judge_claims": [],
-            "headline_policy_references": [],
-            "lead_policy_references": [],
-            "missing_policy_references": [],
-            "missing": [
-              "headline_jurisdiction_missing_from_lead"
-            ]
-          },
-          "source_focus": {
-            "required": true,
-            "passed": true,
-            "generated_headline": "Port St. Lucie's Festival of Lights set for Saturday at MIDFLORIDA Event Center",
-            "generated_lead": "The event will feature a parade of lights, a tree-lighting ceremony and live music.",
-            "source_title": "Tree lighting, parade and live music set for Port St. Lucie - WPBF",
-            "source_lead": "Port St. Lucie's Festival of Lights is taking over the MIDFLORIDA Event Center Saturday.",
-            "title_similarity": {
-              "score": 0.365,
-              "overlap": 0.4,
-              "jaccard": 0.25,
-              "sorted_sequence": 0.45,
-              "ordered_sequence": 0.25,
-              "shared_token_count": 4.0
-            },
-            "lead_token_overlap": 0.222,
-            "missing": []
-          },
-          "source_jurisdiction": {
-            "required": false,
-            "passed": true,
-            "missing": []
-          },
-          "official_jurisdiction": {
-            "required": false,
-            "passed": true,
-            "missing": []
-          },
-          "temporal_integrity": {
-            "required": false,
-            "passed": true,
-            "missing": []
-          }
-        },
-        {
-          "surface": "card",
-          "required": true,
-          "passed": false,
-          "headline": "Bond set at $51,500 in alleged Fort Pierce motorcycle flight",
-          "missing": [
-            "original_event_context_missing"
-          ],
-          "lead_independence": {
-            "required": true,
-            "passed": false,
-            "headline": "Bond set at $51,500 in alleged Fort Pierce motorcycle flight",
-            "lead": "Bond was set at $51,500 for Mathias Arroyo, a 20-year-old Port St. Lucie man who Fort Pierce police say fled officers on a motorcycle Sept. 12 at speeds above 140 mph. Police also released video that includes footage of the ride.",
-            "lead_word_count": 44,
-            "headline_overlap_ratio": 0.778,
-            "new_context_token_count": 26,
-            "opaque_references": [],
-            "undefined_references": [],
-            "story_form": "update",
-            "surname_first_reference": {
-              "required": false,
-              "passed": true,
-              "missing": [],
-              "candidates": []
-            },
-            "update_diagnostics": {
-              "required": true,
-              "passed": false,
-              "story_form": "update",
-              "lead_word_count": 44,
-              "baseline_anchor": "criminal_case",
-              "baseline_present": false,
-              "baseline_anchor_present": false,
-              "baseline_details_present": true,
-              "baseline_context_hits": [
-                "fort",
-                "lucie",
-                "motorcycle",
-                "pierce",
-                "port"
-              ],
-              "baseline_context_required": 2,
-              "canonical_context_available": true,
-              "canonical_context_headline": "Port St. Lucie man arrested after alleged high-speed motorcycle flight in Fort Pierce",
-              "novelty_anchor": "semantic_gate_novel_fact",
-              "novelty_present": true,
-              "novelty_token_hits": [
-                "140",
-                "police"
-              ],
-              "semantic_novel_fact_hits": [
-                "51500",
-                "bond"
-              ],
-              "semantic_novel_fact_token_count": 13,
-              "missing": [
-                "original_event_context_missing"
-              ],
-              "source_title": "'Super speeder' arrested after motorcycle chase topped 140 mph, Fort Pierce police say - WPEC",
-              "headline": "Bond set at $51,500 in alleged Fort Pierce motorcycle flight"
-            },
-            "missing": [
-              "original_event_context_missing"
-            ]
-          },
-          "claim_consistency": {
-            "required": true,
-            "passed": true,
-            "headline": "Bond set at $51,500 in alleged Fort Pierce motorcycle flight",
-            "lead": "Bond was set at $51,500 for Mathias Arroyo, a 20-year-old Port St. Lucie man who Fort Pierce police say fled officers on a motorcycle Sept. 12 at speeds above 140 mph. Police also released video that includes footage of the ride.",
-            "headline_money_claims": [
-              51500
-            ],
-            "lead_money_claims": [
-              51500
-            ],
-            "missing_money_claims": [],
-            "headline_jurisdictions": [
-              "fort_pierce"
-            ],
-            "lead_jurisdictions": [
-              "fort_pierce",
-              "port_st_lucie"
-            ],
-            "missing_jurisdictions": [],
-            "headline_judge_claims": [],
-            "lead_judge_claims": [],
-            "missing_judge_claims": [],
-            "headline_policy_references": [],
-            "lead_policy_references": [],
-            "missing_policy_references": [],
-            "missing": []
-          },
-          "source_focus": {
-            "required": true,
-            "passed": true,
-            "generated_headline": "Bond set at $51,500 in alleged Fort Pierce motorcycle flight",
-            "generated_lead": "Bond was set at $51,500 for Mathias Arroyo, a 20-year-old Port St. Lucie man who Fort Pierce police say fled officers on a motorcycle Sept.",
-            "source_title": "'Super speeder' arrested after motorcycle chase topped 140 mph, Fort Pierce police say - WPEC",
-            "source_lead": "A 20-year-old Port St. Lucie man was arrested after Fort Pierce police say he fled a traffic stop on a motorcycle and reached speeds of more than 140 mph on U.S.",
-            "title_similarity": {
-              "score": 0.3103,
-              "overlap": 0.3333,
-              "jaccard": 0.1579,
-              "sorted_sequence": 0.4812,
-              "ordered_sequence": 0.3459,
-              "shared_token_count": 3.0
-            },
-            "lead_token_overlap": 0.591,
-            "missing": []
-          },
-          "source_jurisdiction": {
-            "required": false,
-            "passed": true,
-            "missing": []
-          },
-          "official_jurisdiction": {
-            "required": false,
-            "passed": true,
-            "missing": []
-          },
-          "temporal_integrity": {
-            "required": false,
-            "passed": true,
-            "missing": []
-          }
-        },
-        {
-          "surface": "card_after_enrichment",
+          "surface": "cached_card",
           "required": true,
           "passed": false,
           "headline": "Bond set at $51,500 in alleged Fort Pierce motorcycle flight",
@@ -1833,8 +1655,18 @@
       "category_eligibility_assessed_count": 9,
       "category_eligibility_rejection_count": 0,
       "category_eligibility_rejections": [],
-      "published_story_duplicate_suppression_count": 6,
+      "published_story_duplicate_suppression_count": 8,
       "published_story_duplicate_suppressions": [
+        {
+          "category_key": "st_lucie",
+          "source_headline": "Hot Mom Run Club builds community for Port St. Lucie mothers (and their kids) - cw34.com",
+          "source_url": "https://cw34.com/news/local/hot-mom-run-club-builds-community-for-port-st-lucie-mothers-gabby-karvoski-children-welcome-social-media-health-happy-connection-exercise-workout-running",
+          "editorial_story_id": "story_031799",
+          "canonical_slug": "2026-12-04-port-st-lucie-mothers-find-connection-through-child-welcoming-run-club",
+          "canonical_headline": "Port St. Lucie mothers find connection through child-welcoming run club",
+          "basis": "same_event_and_persistent_story_skip",
+          "reason": "registry_skip_story_already_published"
+        },
         {
           "category_key": "st_lucie",
           "source_headline": "'Help us, please': Flood assistance centers now open as St. Lucie County reports $34.4 million in damage - WPTV",
@@ -1842,6 +1674,16 @@
           "editorial_story_id": "story_031700",
           "canonical_slug": "2026-12-04-flood-assistance-center-to-open-friday-in-fort-pierce-for-st-lucie-county",
           "canonical_headline": "Fort Pierce flood-assistance center now open; SBA loan deadline is Jan. 23",
+          "basis": "registry_same_event_and_persistent_story_skip",
+          "reason": "registry_skip_story_already_published"
+        },
+        {
+          "category_key": "st_lucie",
+          "source_headline": "Overturned trailer causes major traffic backup on Florida's Turnpike in St. Lucie County - cw34.com",
+          "source_url": "https://news.google.com/rss/articles/CBMiygFBVV95cUxPbFAyX1NCN1dvN3NYMk5xaHZabHlsQTA0LXBheEFiMGJMei1ldmZFcXpuSlBNekFpUzNpWHhZSVVuY3lYUVVYZ0RJejhuOVBBTV85VUlxcktmajZzMkVhbkdHMGkteEtwejBMZ3UxMzdFa2RKeTZsd2MyS2pLRjNEZ196YU4yMXdxbzJvSE5SMURnYktKOEtFTUtYYTNUSUpGOG1IR0NKX2R3NndodmJwUDdoeFliRURmdmhpcWVPX2NaNHJWSkxtNEp3",
+          "editorial_story_id": "story_027793",
+          "canonical_slug": "2026-11-15-crash-blocks-southbound-lane-on-floridas-turnpike-in-st-lucie-county",
+          "canonical_headline": "Multi-vehicle crash on Florida's Turnpike causes seven-mile backup in Martin County",
           "basis": "registry_same_event_and_persistent_story_skip",
           "reason": "registry_skip_story_already_published"
         },
@@ -1896,32 +1738,8 @@
           "reason": "registry_skip_story_already_published"
         }
       ],
-      "story_aware_update_context_count": 4,
+      "story_aware_update_context_count": 3,
       "story_aware_update_context_bindings": [
-        {
-          "source_headline": "Hot Mom Run Club builds community for Port St. Lucie mothers (and their kids) - cw34.com",
-          "source_url": "https://cw34.com/news/local/hot-mom-run-club-builds-community-for-port-st-lucie-mothers-gabby-karvoski-children-welcome-social-media-health-happy-connection-exercise-workout-running",
-          "publisher": "cw34.com",
-          "canonical_slug": "2026-12-04-port-st-lucie-mothers-find-connection-through-child-welcoming-run-club",
-          "canonical_headline": "Port St. Lucie mothers find connection through child-welcoming run club",
-          "basis": "exact_structured_incident_key",
-          "identity_keys": [
-            "incident:named-person-death:now-i-m",
-            "story:story_031799",
-            "source:https://cw34.com/news/local/hot-mom-run-club-builds-community-for-port-st-lucie-mothers-gabby-karvoski-children-welcome-social-media-health-happy-connection-exercise-workout-running"
-          ],
-          "match_confidence": 0.99,
-          "evidence_dimensions": [
-            "incident",
-            "story"
-          ],
-          "decision_trace": [
-            "deterministic_identity_keys=incident:named-person-death:now-i-m,story:story_031799",
-            "write_authorized=True"
-          ],
-          "relationship": "same_event_verified",
-          "final_publication_action": "canonical_bound_before_generation"
-        },
         {
           "source_headline": "Super speeding law: Motorcyclist accused of driving 140 mph in downtown Fort Pierce - WPBF",
           "source_url": "https://www.wpbf.com/article/florida-man-accused-140-mph-fort-pierce-arrested/74615281",
@@ -2050,6 +1868,21 @@
       "material_update_promotion_decisions": [
         {
           "category_key": "st_lucie",
+          "source_headline": "Hot Mom Run Club builds community for Port St. Lucie mothers (and their kids) - cw34.com",
+          "source_url": "https://cw34.com/news/local/hot-mom-run-club-builds-community-for-port-st-lucie-mothers-gabby-karvoski-children-welcome-social-media-health-happy-connection-exercise-workout-running",
+          "canonical_slug": "2026-12-04-port-st-lucie-mothers-find-connection-through-child-welcoming-run-club",
+          "canonical_headline": "Port St. Lucie mothers find connection through child-welcoming run club",
+          "canonical_is_custom": false,
+          "identity_basis": "same_event_and_persistent_story_skip",
+          "eligibility_reason": "insufficient_source_depth",
+          "evaluated": false,
+          "promoted": false,
+          "cache_hit": false,
+          "model_call": false,
+          "action": "preserve_existing_canonical"
+        },
+        {
+          "category_key": "st_lucie",
           "source_headline": "'Help us, please': Flood assistance centers now open as St. Lucie County reports $34.4 million in damage - WPTV",
           "source_url": "https://www.wptv.com/news/treasure-coast/help-us-please-flood-assistance-centers-now-open-as-st-lucie-county-reports-34-4-million-in-damage",
           "canonical_slug": "2026-12-04-flood-assistance-center-to-open-friday-in-fort-pierce-for-st-lucie-county",
@@ -2057,6 +1890,21 @@
           "canonical_is_custom": false,
           "identity_basis": "registry_same_event_and_persistent_story_skip",
           "eligibility_reason": "material_update_source_already_absorbed",
+          "evaluated": false,
+          "promoted": false,
+          "cache_hit": false,
+          "model_call": false,
+          "action": "preserve_existing_canonical"
+        },
+        {
+          "category_key": "st_lucie",
+          "source_headline": "Overturned trailer causes major traffic backup on Florida's Turnpike in St. Lucie County - cw34.com",
+          "source_url": "https://news.google.com/rss/articles/CBMiygFBVV95cUxPbFAyX1NCN1dvN3NYMk5xaHZabHlsQTA0LXBheEFiMGJMei1ldmZFcXpuSlBNekFpUzNpWHhZSVVuY3lYUVVYZ0RJejhuOVBBTV85VUlxcktmajZzMkVhbkdHMGkteEtwejBMZ3UxMzdFa2RKeTZsd2MyS2pLRjNEZ196YU4yMXdxbzJvSE5SMURnYktKOEtFTUtYYTNUSUpGOG1IR0NKX2R3NndodmJwUDdoeFliRURmdmhpcWVPX2NaNHJWSkxtNEp3",
+          "canonical_slug": "2026-11-15-crash-blocks-southbound-lane-on-floridas-turnpike-in-st-lucie-county",
+          "canonical_headline": "Multi-vehicle crash on Florida's Turnpike causes seven-mile backup in Martin County",
+          "canonical_is_custom": false,
+          "identity_basis": "registry_same_event_and_persistent_story_skip",
+          "eligibility_reason": "insufficient_source_depth",
           "evaluated": false,
           "promoted": false,
           "cache_hit": false,
@@ -2169,19 +2017,16 @@
         }
       ],
       "new_publication_stale_rejected_count": 1,
-      "generation_status": "success",
-      "budget_seconds": 180.0,
       "live_hero_headline": "Three St. Lucie County firefighters rehired with back pay after hazing probe",
-      "generated_card_count": 1,
-      "elapsed_seconds": 62.952
+      "elapsed_seconds": 19.827
     },
     {
       "category_key": "indian_river",
       "category_label": "Indian River County",
       "status": "category_eligibility_archive_recovery",
       "fetched_candidate_count": 29,
-      "fresh_candidate_count": 25,
-      "publishable_source_count": 4,
+      "fresh_candidate_count": 24,
+      "publishable_source_count": 3,
       "selected_source_count": 0,
       "cache_hit": false,
       "archive_recovery_requested": true,
@@ -2198,19 +2043,19 @@
       "article_framing_rejections": [],
       "category_eligibility_mode": "existing_geographic_enforce",
       "category_eligibility_policy": "county_locality",
-      "category_eligibility_assessed_count": 4,
+      "category_eligibility_assessed_count": 3,
       "category_eligibility_rejection_count": 0,
       "category_eligibility_rejections": [],
-      "published_story_duplicate_suppression_count": 4,
+      "published_story_duplicate_suppression_count": 5,
       "published_story_duplicate_suppressions": [
         {
           "category_key": "indian_river",
-          "source_headline": "'Help us, please': Flood assistance centers now open as St. Lucie County reports $34.4 million in damage - WPTV",
-          "source_url": "https://www.wptv.com/news/treasure-coast/help-us-please-flood-assistance-centers-now-open-as-st-lucie-county-reports-34-4-million-in-damage",
-          "editorial_story_id": "story_031700",
-          "canonical_slug": "2026-12-04-flood-assistance-center-to-open-friday-in-fort-pierce-for-st-lucie-county",
-          "canonical_headline": "Fort Pierce flood-assistance center now open; SBA loan deadline is Jan. 23",
-          "basis": "registry_same_event_and_persistent_story_skip",
+          "source_headline": "Suspected drunk driver stopped just before reaching crowded Stuart Christmas Parade route, sheriff says",
+          "source_url": "https://www.wptv.com/news/treasure-coast/region-martin-county/suspected-drunk-driver-stopped-just-before-reaching-crowded-stuart-christmas-parade-route-sheriff-says",
+          "editorial_story_id": "story_031891",
+          "canonical_slug": "2026-12-05-stuart-man-arrested-on-dui-fleeing-charges-before-reaching-christmas-parade-rout",
+          "canonical_headline": "Stuart man arrested on DUI, fleeing charges before reaching Christmas Parade route",
+          "basis": "exact_source_and_persistent_story_skip",
           "reason": "registry_skip_story_already_published"
         },
         {
@@ -2221,6 +2066,16 @@
           "canonical_slug": "2026-12-04-flood-assistance-center-to-open-friday-in-fort-pierce-for-st-lucie-county",
           "canonical_headline": "Fort Pierce flood-assistance center now open; SBA loan deadline is Jan. 23",
           "basis": "registry_same_event_and_persistent_story_skip",
+          "reason": "registry_skip_story_already_published"
+        },
+        {
+          "category_key": "indian_river",
+          "source_headline": "Port St. Lucie man arrested after motorcycle tops 140+ mph while fleeing officers, police say",
+          "source_url": "https://www.wptv.com/news/local-news/our-community/fort-pierce/port-st-lucie-man-arrested-after-motorcycle-tops-140-mph-while-fleeing-officers-police-say",
+          "editorial_story_id": "story_031766",
+          "canonical_slug": "2026-12-04-port-st-lucie-man-arrested-after-alleged-high-speed-motorcycle-flight-in-fort-pi",
+          "canonical_headline": "Port St. Lucie man arrested after alleged high-speed motorcycle flight in Fort Pierce",
+          "basis": "exact_source_and_persistent_story_skip",
           "reason": "registry_skip_story_already_published"
         },
         {
@@ -2253,13 +2108,13 @@
       "material_update_promotion_decisions": [
         {
           "category_key": "indian_river",
-          "source_headline": "'Help us, please': Flood assistance centers now open as St. Lucie County reports $34.4 million in damage - WPTV",
-          "source_url": "https://www.wptv.com/news/treasure-coast/help-us-please-flood-assistance-centers-now-open-as-st-lucie-county-reports-34-4-million-in-damage",
-          "canonical_slug": "2026-12-04-flood-assistance-center-to-open-friday-in-fort-pierce-for-st-lucie-county",
-          "canonical_headline": "Fort Pierce flood-assistance center now open; SBA loan deadline is Jan. 23",
+          "source_headline": "Suspected drunk driver stopped just before reaching crowded Stuart Christmas Parade route, sheriff says",
+          "source_url": "https://www.wptv.com/news/treasure-coast/region-martin-county/suspected-drunk-driver-stopped-just-before-reaching-crowded-stuart-christmas-parade-route-sheriff-says",
+          "canonical_slug": "2026-12-05-stuart-man-arrested-on-dui-fleeing-charges-before-reaching-christmas-parade-rout",
+          "canonical_headline": "Stuart man arrested on DUI, fleeing charges before reaching Christmas Parade route",
           "canonical_is_custom": false,
-          "identity_basis": "registry_same_event_and_persistent_story_skip",
-          "eligibility_reason": "material_update_source_already_absorbed",
+          "identity_basis": "exact_source_and_persistent_story_skip",
+          "eligibility_reason": "incoming_not_newer_than_canonical",
           "evaluated": false,
           "promoted": false,
           "cache_hit": false,
@@ -2275,6 +2130,21 @@
           "canonical_is_custom": false,
           "identity_basis": "registry_same_event_and_persistent_story_skip",
           "eligibility_reason": "material_update_source_already_absorbed",
+          "evaluated": false,
+          "promoted": false,
+          "cache_hit": false,
+          "model_call": false,
+          "action": "preserve_existing_canonical"
+        },
+        {
+          "category_key": "indian_river",
+          "source_headline": "Port St. Lucie man arrested after motorcycle tops 140+ mph while fleeing officers, police say",
+          "source_url": "https://www.wptv.com/news/local-news/our-community/fort-pierce/port-st-lucie-man-arrested-after-motorcycle-tops-140-mph-while-fleeing-officers-police-say",
+          "canonical_slug": "2026-12-04-port-st-lucie-man-arrested-after-alleged-high-speed-motorcycle-flight-in-fort-pi",
+          "canonical_headline": "Port St. Lucie man arrested after alleged high-speed motorcycle flight in Fort Pierce",
+          "canonical_is_custom": false,
+          "identity_basis": "exact_source_and_persistent_story_skip",
+          "eligibility_reason": "incoming_not_newer_than_canonical",
           "evaluated": false,
           "promoted": false,
           "cache_hit": false,
@@ -2325,7 +2195,7 @@
         }
       ],
       "new_publication_stale_rejected_count": 0,
-      "elapsed_seconds": 27.393
+      "elapsed_seconds": 20.327
     }
   ]
 }
