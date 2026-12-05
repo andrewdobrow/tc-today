@@ -571,6 +571,10 @@ jobs:
           python scripts/validate_seo_contracts.py
           python scripts/build_audience_features.py --validate-only
 
+      - name: Sync search identity for custom publication
+        if: ${{ inputs.custom_only }}
+        run: python scripts/sync_search_identity.py
+
       - name: Sync protected article store
         if: ${{ !inputs.custom_only || vars.TCT_READER_REVENUE_MODE != 'donation_ads' }}
         env:
@@ -669,6 +673,7 @@ jobs:
         uses: actions/configure-pages@v5
 
       - name: Apply App Store badge and official Kit popup (including deploy-only)
+        if: ${{ !inputs.custom_only }}
         run: python scripts/replace_header_app_store.py
 
       - name: Repair ambiguous editorial headline copyedits
@@ -686,17 +691,21 @@ jobs:
         run: python scripts/enforce_editorial_crash_image.py
 
       - name: Reconcile editor-approved images for deploy-only pages and iOS
+        if: ${{ !inputs.custom_only }}
         run: python scripts/reconcile_editorial_image_surfaces.py
 
       - name: Remove legacy photo credits for deploy-only
+        if: ${{ !inputs.custom_only }}
         run: |
           python scripts/clean_public_image_attributions.py
           python scripts/clean_public_image_attributions.py --check
 
       - name: Refresh article donation assurances (including deploy-only)
+        if: ${{ !inputs.custom_only }}
         run: python scripts/sync_article_reader_support.py
 
       - name: Normalize search identity before Pages deployment
+        if: ${{ !inputs.custom_only }}
         run: |
           python scripts/sync_search_identity.py
           python scripts/sync_search_identity.py --check
