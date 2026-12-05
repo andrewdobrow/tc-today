@@ -151,7 +151,14 @@ def test_production_has_reversible_provider_flag_and_preserved_gates():
     assert 'MODEL_ARTICLES = "gpt-6.1-sol"' in source
     assert 'MODEL_SELECTION = "gpt-6.1-sol"' in source
     assert "TCT_ASSIGNMENT_EDITOR_MODEL" in source
-    assert "OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}" in workflow
+    # Normal generation receives its provider keys; custom-only publishing
+    # explicitly withholds both credentials rather than changing providers.
+    assert "OPENAI_API_KEY: ${{ !inputs.custom_only && secrets.OPENAI_API_KEY || '' }}" in workflow
+    assert "ANTHROPIC_API_KEY: ${{ !inputs.custom_only && secrets.ANTHROPIC_API_KEY || '' }}" in workflow
+    assert "TCT_CUSTOM_ONLY: ${{ inputs.custom_only || false }}" in workflow
+    custom_workflow = Path(".github/workflows/publish-custom-articles.yml").read_text()
+    assert "uses: ./.github/workflows/update.yml" in custom_workflow
+    assert "custom_only: true" in custom_workflow
     assert "TCT_LLM_PROVIDER: ${{ vars.TCT_LLM_PROVIDER || 'anthropic' }}" in workflow
     assert "TCT_ENGINE_MODE:" in workflow
     assert "TCT_ENGINE_KILL_SWITCH:" in workflow

@@ -3,6 +3,17 @@ name: Update Treasure Coast Today — Bounded Runtime v1.9.6
 run-name: "TCT update v1.9.6 • ${{ github.ref_name }} • ${{ github.sha }}"
 
 on:
+  workflow_call:
+    inputs:
+      custom_only:
+        type: boolean
+        default: false
+      deploy_only:
+        type: boolean
+        default: false
+      model_bakeoff:
+        type: boolean
+        default: false
   workflow_dispatch:
     inputs:
       model_bakeoff:
@@ -77,6 +88,9 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+
+      - name: Restore misbound July firefighter article before publishing
+        run: python scripts/repair_firefighter_custom_permalink.py
 
       - name: Verify legacy membership checkout is blocked before free-news launch
         env:
@@ -221,6 +235,7 @@ jobs:
             --ignore=tests/test_matcher_contract.py
 
       - name: Clean up duplicate archives
+        if: ${{ !inputs.custom_only }}
         run: |
           /usr/bin/time -f "Cleanup elapsed: %E" python cleanup_archive.py
         env:
@@ -236,8 +251,9 @@ jobs:
           # credit guard, but terminate immediately on confirmed exhausted credits.
           /usr/bin/time -f "Generate elapsed: %E" python -u scripts/run_generator_fail_fast.py --log "$RUNNER_TEMP/tct-generate.log"
         env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ !inputs.custom_only && secrets.ANTHROPIC_API_KEY || '' }}
+          OPENAI_API_KEY: ${{ !inputs.custom_only && secrets.OPENAI_API_KEY || '' }}
+          TCT_CUSTOM_ONLY: ${{ inputs.custom_only || false }}
           # Activate OpenAI explicitly using repository variable TCT_LLM_PROVIDER=openai.
           # Anthropic remains the default and immediate rollback; no silent fallback
           # on editorial-quality failures or missing provider credentials.
@@ -278,6 +294,7 @@ jobs:
           key: tct-generation-cache-v2-source-focus-${{ github.ref_name }}-${{ github.run_id }}
 
       - name: Fail on exhausted editorial API credits
+        if: ${{ !inputs.custom_only }}
         # Archive recovery is safe for the public site, but a no-credit run must
         # fail visibly and skip commit/deploy; ordinary 429 throttling is distinct.
         run: |
@@ -294,6 +311,7 @@ jobs:
         run: cp content/advertise-page.html advertise.html
 
       - name: Refresh Treasure Coast events
+        if: ${{ !inputs.custom_only }}
         continue-on-error: true
         run: python -u scripts/update_events.py
 
