@@ -1803,9 +1803,21 @@ def _dedupe_cross_source(events: list[dict[str, Any]]) -> list[dict[str, Any]]:
             same_title = bool(title_key and title_key == existing_key)
             if event.get("county") != existing.get("county") or (event.get("city") and existing.get("city") and not city_match):
                 continue
-            if time_match and ((same_title and (venue_match or (city_match and not (e_venue and old_venue) and len(title_key) >= 16))) or
+            # The Fort Pierce civic calendar can supply its route narrative as
+            # the venue for the same parade. Match only identical occurrence
+            # clocks, titles, source and city, with a clear narrative field.
+            civic_route_duplicate = (
+                same_title and city_match and event_start == existing_start
+                and event.get("source_id") == existing.get("source_id") == "fort-pierce-community-calendar"
+                and event.get("event_url") == existing.get("event_url")
+                and "parade" in title_key.split()
+                and any(len(row.get("venue", "")) > 120 and
+                        row.get("description", "").startswith(row["venue"][:60])
+                        for row in (event, existing))
+            )
+            if civic_route_duplicate or (time_match and ((same_title and (venue_match or (city_match and not (e_venue and old_venue) and len(title_key) >= 16))) or
                                (ratio >= 0.91 and (venue_match or (city_match and not (e_venue and old_venue)))) or
-                               _same_named_festival(event, existing, title_key, existing_key)):
+                               _same_named_festival(event, existing, title_key, existing_key))):
                 merged_into = existing
                 break
         if merged_into is None:
@@ -1818,6 +1830,10 @@ def _dedupe_cross_source(events: list[dict[str, Any]]) -> list[dict[str, Any]]:
         else:
             other = event
         _merge_event_metadata(merged_into, other)
+        if (merged_into.get("source_id") == other.get("source_id") == "fort-pierce-community-calendar"
+                and len(merged_into.get("venue", "")) > 120
+                and 0 < len(other.get("venue", "")) <= 120):
+            merged_into["venue"] = other["venue"]
         # Prefer the specific event link over a generic calendar URL when
         # both rows came from the same source.
         if (other.get("source_id") == merged_into.get("source_id")
