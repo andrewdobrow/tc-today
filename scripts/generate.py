@@ -981,6 +981,7 @@ TRUSTED_SOURCE_RECOVERY_LOCK = threading.RLock()
 # supplies ANTHROPIC_API_KEY, so the runtime client is initialized there exactly
 # as before.
 _ANTHROPIC_API_KEY = os.environ.get("ANTHROPIC_API_KEY", "").strip()
+CUSTOM_ONLY_MODE = os.environ.get("TCT_CUSTOM_ONLY", "").lower() in {"1", "true"}
 TCT_LLM_PROVIDER = os.environ.get("TCT_LLM_PROVIDER", "anthropic").strip().lower() or "anthropic"
 if TCT_LLM_PROVIDER not in {"anthropic", "openai"}:
     raise ValueError("TCT_LLM_PROVIDER must be 'anthropic' or 'openai'")
@@ -988,11 +989,11 @@ MODEL_USAGE_REPORT_PATH = OUTPUT_DIR / "data" / "model-usage-report.json"
 MODEL_USAGE_TRACKER = ModelUsageTracker(MODEL_USAGE_REPORT_PATH)
 if TCT_LLM_PROVIDER == "openai":
     from tct_engine.openai_editorial_client import make_openai_editorial_client
-    _raw_openai_client = make_openai_editorial_client(
+    _raw_openai_client = None if CUSTOM_ONLY_MODE else make_openai_editorial_client(
         api_key=os.environ.get("OPENAI_API_KEY", "").strip())
     client = instrument_anthropic_client(_raw_openai_client, MODEL_USAGE_TRACKER)
 else:
-    _raw_anthropic_client = anthropic.Anthropic(api_key=_ANTHROPIC_API_KEY) if _ANTHROPIC_API_KEY else None
+    _raw_anthropic_client = anthropic.Anthropic(api_key=_ANTHROPIC_API_KEY) if _ANTHROPIC_API_KEY and not CUSTOM_ONLY_MODE else None
     client = instrument_anthropic_client(_raw_anthropic_client, MODEL_USAGE_TRACKER)
 
 # v1.13.6.5 opt-in model bake-off. Production remains on MODEL_ARTICLES. The
@@ -43299,7 +43300,7 @@ def main():
     print(f"  Timing: editorial state load {time.perf_counter() - _stage_started:.1f}s")
     _stage_started = time.perf_counter()
 
-    _custom_only = os.environ.get("TCT_CUSTOM_ONLY", "").lower() in {"1", "true"}
+    _custom_only = CUSTOM_ONLY_MODE
     # Fetch category, content-bank and image-bank RSS documents in one bounded pass.
     # The previous pipeline downloaded image/content feeds sequentially first, then
     # downloaded many of the same feeds again for categories. One slow endpoint could

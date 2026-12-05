@@ -93,3 +93,18 @@ def test_final_surface_respects_editor_locked_slug_even_with_shared_incident():
     )
     assert result["canonical_slug"] == new["slug"]
     assert result["identity_basis"] == "editor_locked_publication"
+
+
+@pytest.mark.parametrize("provider", ["openai", "anthropic"])
+def test_custom_only_import_does_not_initialize_editorial_api_client(provider):
+    import os
+    import subprocess
+    import sys
+
+    env = dict(os.environ, TCT_CUSTOM_ONLY="true", TCT_LLM_PROVIDER=provider,
+               OPENAI_API_KEY="", ANTHROPIC_API_KEY="")
+    result = subprocess.run(
+        [sys.executable, "-c", "from scripts import generate as g; assert g.CUSTOM_ONLY_MODE and g.client is None"],
+        env=env, capture_output=True, text=True, timeout=30,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
