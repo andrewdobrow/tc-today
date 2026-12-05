@@ -301,7 +301,7 @@ jobs:
           BUNNY_CDN_BASE_URL: ${{ vars.BUNNY_CDN_BASE_URL || '' }}
 
       - name: Save generation cache even when generation fails
-        if: ${{ always() && !inputs.custom_only }}
+        if: always()
         uses: actions/cache/save@v4
         with:
           path: data/generation-cache.json
