@@ -20179,7 +20179,18 @@ def validate_custom_body_fidelity(hero, page_html):
         raise RuntimeError(
             f"Custom body fidelity FAILED for '{hero.get('headline','')[:60]}': article body missing"
         )
-    rendered_text = _html.unescape(re.sub(r"<[^>]+>", " ", match.group(1)))
+    # The audience builder inserts this marker-bounded presentation module
+    # between editorial paragraphs. It is not part of the submitted article,
+    # including when a subsequent run retains an already-published custom page.
+    # Match only the known aside, not arbitrary elements or editorial links.
+    editorial_html = re.sub(
+        r'<!-- TCT_ARTICLE_INLINE_RECOMMENDATION_START -->\s*'
+        r'<aside\b(?=[^>]*\bdata-tct-recirculation=["\']inline["\'])[^>]*>'
+        r'(?:(?!</aside\s*>).)*</aside\s*>\s*'
+        r'<!-- TCT_ARTICLE_INLINE_RECOMMENDATION_END -->',
+        " ", match.group(1), flags=re.IGNORECASE | re.DOTALL,
+    )
+    rendered_text = _html.unescape(re.sub(r"<[^>]+>", " ", editorial_html))
     source_tokens = _custom_body_tokens(hero.get("body", ""))
     rendered_tokens = _custom_body_tokens(rendered_text)
     if source_tokens != rendered_tokens:

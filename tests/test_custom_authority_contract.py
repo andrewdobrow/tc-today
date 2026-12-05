@@ -200,3 +200,35 @@ def test_custom_body_fidelity_tolerates_inline_newsletter_before_share():
         + '<div class="article-share">share</div>'
     )
     assert g.validate_custom_body_fidelity(hero, page) is True
+
+
+def test_custom_body_fidelity_ignores_only_generated_inline_recommendation():
+    import pytest
+    from scripts.build_audience_features import _render_inline_recirculation
+
+    g = _load_generate()
+    body = (
+        "The district announced a new agreement today.\n\n"
+        "The [original report](https://example.com/story) explains the context.\n\n"
+        "The employees will return to work."
+    )
+    hero = {"headline": "Manual", "body": body, "is_custom": True}
+    widget = _render_inline_recirculation({
+        "slug": "2026-12-01-example",
+        "headline": "Lightning sparks house fire on Carriage Pointe Circle in Fort Pierce",
+    })
+    rendered = g.make_paragraphs(body, preserve_all=True)
+    page = '<div class="article-body">' + rendered.replace("</p>", "</p>" + widget, 1) + "</div>"
+    assert g.validate_custom_body_fidelity(hero, page) is True
+
+    # A legitimate authored link must still be compared, and any changed,
+    # missing or injected editorial prose must fail rather than be ignored.
+    for altered in (
+        page.replace("employees will return", "employees will not return"),
+        page.replace("The employees will return to work.", ""),
+        page.replace("original report", "different report"),
+        page.replace("</aside>", "</aside><p>Extra prose.</p>", 1),
+        page.replace("<!-- TCT_ARTICLE_INLINE_RECOMMENDATION_END -->", "", 1),
+    ):
+        with pytest.raises(RuntimeError, match="Custom body fidelity FAILED"):
+            g.validate_custom_body_fidelity(hero, altered)
