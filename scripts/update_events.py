@@ -1676,6 +1676,8 @@ def _event_title_identity(value: str) -> str:
 
 def _event_venue_identity(value: str) -> str:
     venue = _slug_text(_clean_venue(value))
+    # Known alternate branding for the same physical Port St. Lucie venue.
+    venue = re.sub(r"\bmidflorida credit union event center\b", "midflorida event center", venue)
     # Municipal feeds sometimes append the city, state and ZIP to a venue name.
     venue = re.sub(r"\s+(?:stuart|vero beach|fort pierce|port st lucie)\s+fl\s+\d{5}$", "", venue)
     return venue
@@ -1735,7 +1737,43 @@ def _dedupe_cross_source(events: list[dict[str, Any]]) -> list[dict[str, Any]]:
     # including rows read from an older source cache.
     for event in ordered:
         event["venue"] = _clean_venue(event.get("venue", ""))
+        # Capt Hiram's HTML headings prepend the occurrence date while its
+        # structured listings omit it. Strip only a matching date from this feed.
+        if event.get("source_id") == "capt-hirams":
+            dt = _parse_iso_datetime(event.get("starts_at"))
+            if dt:
+                prefix = rf"^0?{dt.day}\s+{dt.strftime('%b')}\s+"
+                event["title"] = re.sub(prefix, "", event["title"], flags=re.I)
         _repair_explicit_clock_conflict(event)
+    # The Elliott Museum feed emits the same occurrence through structured
+    # data and visible calendar text, with the structured clock shifted by
+    # the UTC offset. Repair only an identical occurrence-specific URL and
+    # a matching explicit local clock range from the other listing.
+    for event in ordered:
+        if event.get("source_id") != "elliott-museum-events":
+            continue
+        dt = _parse_iso_datetime(event.get("starts_at"))
+        url = event.get("event_url") or ""
+        if not dt or "occurrence=" not in url:
+            continue
+        for other in ordered:
+            if (other is event or other.get("source_id") != event.get("source_id")
+                    or other.get("event_url") != url
+                    or _event_title_identity(other["title"]) != _event_title_identity(event["title"])):
+                continue
+            correct = _parse_iso_datetime(other.get("starts_at"))
+            evidence = _clock_range_from_text(other.get("description", ""))
+            if (not correct or correct.date() != dt.date() or not evidence
+                    or not all(_valid_clock_evidence(clock) for clock in evidence)
+                    or evidence[0] != (correct.hour, correct.minute)
+                    or correct - dt != -dt.utcoffset()):
+                continue
+            _apply_time_evidence(event, evidence, source="duplicate_local_clock_correction")
+            # The detailed row has the event-specific location; the short
+            # calendar card may inherit the museum's default location.
+            if event.get("venue"):
+                other["venue"] = event["venue"]
+            break
     ordered.sort(key=lambda e: (e["starts_at"], int(e.get("source_priority", 50)), e["title"]))
     kept: list[dict[str, Any]] = []
     for event in ordered:
@@ -1780,6 +1818,13 @@ def _dedupe_cross_source(events: list[dict[str, Any]]) -> list[dict[str, Any]]:
         else:
             other = event
         _merge_event_metadata(merged_into, other)
+        # Prefer the specific event link over a generic calendar URL when
+        # both rows came from the same source.
+        if (other.get("source_id") == merged_into.get("source_id")
+                and (merged_into.get("event_url") or "").rstrip("/") == (merged_into.get("source_url") or "").rstrip("/")
+                and other.get("event_url")
+                and other["event_url"].rstrip("/") != (other.get("source_url") or "").rstrip("/")):
+            merged_into["event_url"] = other["event_url"]
         if len(other.get("venue", "")) >= 8 and len(other["venue"]) < len(merged_into.get("venue", "")) and _event_venue_identity(other["venue"]) == _event_venue_identity(merged_into["venue"]):
             merged_into["venue"] = other["venue"]
         sources = set(merged_into.get("also_listed_by", []))
