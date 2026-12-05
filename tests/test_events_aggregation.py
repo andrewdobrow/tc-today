@@ -1157,3 +1157,49 @@ def test_all_day_event_is_not_treated_as_midnight_or_expired_at_4_am(monkeypatch
     assert row is not None
     assert row["all_day"] is True
     assert events._format_time(row) == "All day"
+
+
+def test_dec4_event_duplicate_regressions():
+    def row(title, start, venue, source_id, url, description="", end=None, city="Port St. Lucie", county="St. Lucie", priority=5):
+        return {
+            "title": title, "starts_at": start, "ends_at": end,
+            "venue": venue, "city": city, "county": county,
+            "source_id": source_id, "source_name": source_id,
+            "source_priority": priority, "event_url": url,
+            "source_url": "https://example.com/calendar",
+            "description": description, "time_known": True, "all_day": False,
+        }
+
+    music = [
+        row("05 Dec Erik Winger", "2026-12-05T15:00-05:00", "Capt Hiram's Resort", "capt-hirams", "https://example.com/erik"),
+        row("Erik Winger", "2026-12-05T15:00-05:00", "Capt Hiram's Resort", "capt-hirams", "https://example.com/calendar"),
+        row("06 Dec Erik Winger", "2026-12-06T15:00-05:00", "Capt Hiram's Resort", "capt-hirams", "https://example.com/erik-next"),
+    ]
+    merged = events._dedupe_cross_source(music)
+    assert len(merged) == 2
+    assert all(e["title"] == "Erik Winger" for e in merged)
+    assert merged[0]["event_url"] == "https://example.com/erik"
+
+    lights = [
+        row("Festival of Lights", "2026-12-05T14:00-05:00", "MIDFLORIDA Event Center", "venue", "https://example.com/lights"),
+        row("Festival of Lights", "2026-12-05T14:00-05:00", "MIDFLORIDA Credit Union Event Center", "tourism", "https://example.com/lights2", priority=35),
+        row("Festival of Lights", "2026-12-05T18:00-05:00", "St. Lucie County Fairgrounds", "tourism", "https://example.com/other-lights", priority=35),
+    ]
+    assert len(events._dedupe_cross_source(lights)) == 2
+
+    occurrence = "https://example.com/exhibit/?occurrence=2026-12-05"
+    museum = [
+        row("A Land Remembered", "2026-12-05T05:00-05:00", "Elliott Museum", "elliott-museum-events", occurrence, "Exhibition description", "2026-12-05T12:00-05:00"),
+        row("A Land Remembered", "2026-12-05T10:00-05:00", "Elliott Museum", "elliott-museum-events", occurrence, "10:00 am - 5:00 pm Elliott Museum", "2026-12-05T17:00-05:00"),
+    ]
+    merged = events._dedupe_cross_source(museum)
+    assert len(merged) == 1
+    assert merged[0]["starts_at"][:16] == "2026-12-05T10:00"
+    assert merged[0]["ends_at"][:16] == "2026-12-05T17:00"
+
+    # Do not collapse a matinee and evening show simply because names match.
+    shows = [
+        row("A Good Old Fashioned Redneck Christmas", "2026-12-19T14:00-05:00", "Pineapple Playhouse", "theater", "https://example.com/show"),
+        row("A Good Old Fashioned Redneck Christmas", "2026-12-19T19:00-05:00", "Pineapple Playhouse", "theater", "https://example.com/show"),
+    ]
+    assert len(events._dedupe_cross_source(shows)) == 2
