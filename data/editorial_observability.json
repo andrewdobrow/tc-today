@@ -7,7 +7,7 @@
     "resolver_version": "3.0",
     "relationship_engine_version": "1.5"
   },
-  "generated_at": "2026-12-06T02:52:22Z",
+  "generated_at": "2026-12-06T11:53:55Z",
   "mode": "enforce",
   "publication_behavior_changed": false,
   "activation": {
@@ -23,8 +23,8 @@
     "enforceable_recommendation_count": 0,
     "applied_action_count": 0,
     "circuit_breaker_tripped": false,
-    "placements_before": 2,
-    "placements_after": 2,
+    "placements_before": 1,
+    "placements_after": 1,
     "publication_behavior_changed": false,
     "current_regression_gate_passed": true,
     "recommendations": [],
@@ -49,21 +49,22 @@
   },
   "registry_path": "data/editorial_story_registry.json",
   "audit": {
-    "candidates_processed": 193,
+    "candidates_processed": 192,
     "routes": {
-      "generate_new": 15,
-      "skip": 178
+      "generate_new": 32,
+      "skip": 159,
+      "update_existing": 1
     },
     "eligibility": {
       "listing": 1,
-      "low_value": 148,
-      "publishable": 44
+      "low_value": 153,
+      "publishable": 38
     },
     "source_classes": {
-      "aggregator": 149,
-      "local_news": 19,
-      "regional_news": 19,
-      "unknown": 6
+      "aggregator": 154,
+      "local_news": 18,
+      "regional_news": 16,
+      "unknown": 4
     },
     "rejected_count": 1,
     "rejected_examples": [
@@ -80,10 +81,59 @@
   },
   "relationships": {
     "counts": {
-      "new_story": 14,
-      "same_event": 179
+      "new_story": 27,
+      "same_event": 165
     },
     "examples": [
+      {
+        "story_id": "story_032057",
+        "title": "Brevard schools face layoffs after Rendell's costly exit - Florida Today",
+        "event_key": "unknown-event-06411c00a9",
+        "relationship": "new_story",
+        "confidence": 0.0,
+        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "decision_trace": [
+          "Sparse event-key resolver guard: true",
+          "Resolver same-event merge bypassed: true"
+        ]
+      },
+      {
+        "story_id": "story_032058",
+        "title": "5 Florida dining experiences in St. Lucie, Martin, and Indian River - Yahoo",
+        "event_key": "unknown-event-c528f97494",
+        "relationship": "new_story",
+        "confidence": 0.0,
+        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "decision_trace": [
+          "Sparse event-key resolver guard: true",
+          "Resolver same-event merge bypassed: true"
+        ]
+      },
+      {
+        "story_id": "story_016900",
+        "title": "Florida history facts & finds from Treasure Coast 50 years ago today - Treasure Coast News",
+        "event_key": "unknown-event-b75bba3c92",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "reason": "Exact normalized title already belongs to this story",
+        "decision_trace": [
+          "Relationship: same_event",
+          "Exact normalized title match: true",
+          "Confidence: 1.00"
+        ]
+      },
+      {
+        "story_id": "story_032059",
+        "title": "Jupiter holiday boat parade lights up Intracoastal, brings community together for Toys for Tots",
+        "event_key": "unknown-event-be4cb8d024",
+        "relationship": "new_story",
+        "confidence": 0.0,
+        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "decision_trace": [
+          "Sparse event-key resolver guard: true",
+          "Resolver same-event merge bypassed: true"
+        ]
+      },
       {
         "story_id": "story_031994",
         "title": "Girl Scouts break ground on major upgrades at Camp Welaka in Jupiter",
@@ -113,6 +163,18 @@
         ]
       },
       {
+        "story_id": "story_032060",
+        "title": "Martin County Escapee Matthew Rambo Caught Near Jupiter, FL - Hoodline",
+        "event_key": "unknown-event-3290b17436",
+        "relationship": "new_story",
+        "confidence": 0.0,
+        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "decision_trace": [
+          "Sparse event-key resolver guard: true",
+          "Resolver same-event merge bypassed: true"
+        ]
+      },
+      {
         "story_id": "story_030463",
         "title": "Videos - Martin County Tigers (Stuart, FL) Basketball - MaxPreps",
         "event_key": "unknown-event-4be88bebd3",
@@ -128,15 +190,14 @@
       },
       {
         "story_id": "story_031890",
-        "title": "Man fatally struck by Tri-Rail train in West Palm Beach after reportedly walking around crossing gates",
-        "event_key": "unknown-event-35fdf91822",
+        "title": "15-year-old fatally struck by Tri-Rail train in West Palm Beach while running an errand for his father",
+        "event_key": "unknown-event-e3f739763d",
         "relationship": "same_event",
         "confidence": 1.0,
-        "reason": "Exact event key already belongs to this story",
+        "reason": "Exact source article URL already belongs to this story",
         "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
+          "Exact source article identity: true",
+          "Normalized source URL: https://www.wptv.com/news/local-news/our-community/west-palm-beach/man-fatally-struck-by-tri-rail-train-in-west-palm-beach-after-reportedly-walking-around-crossing-gates",
           "Confidence: 1.00"
         ]
       },
@@ -158,6 +219,32 @@
         "story_id": "story_031891",
         "title": "Suspected drunk driver stopped just before reaching crowded Stuart Christmas Parade route, sheriff says",
         "event_key": "traffic-crash-stuart-083f9e844d",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "reason": "Exact event key already belongs to this story",
+        "decision_trace": [
+          "Relationship: same_event",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
+          "Confidence: 1.00"
+        ]
+      },
+      {
+        "story_id": "story_032061",
+        "title": "High school assistant principal dies in apparent murder-suicide in Fort Worth - NewsBreak: Local News & Alerts",
+        "event_key": "named-person-death:fort-worth",
+        "relationship": "new_story",
+        "confidence": 0.0,
+        "reason": "Created new story: conservative merge requirements were not met",
+        "decision_trace": [
+          "No sufficiently supported match",
+          "Threshold: 0.78"
+        ]
+      },
+      {
+        "story_id": "story_031996",
+        "title": "Florida Woman Accused of Driving Wrong Way at Over 105 MPH, Trying to Ram Motorists on Thanksgiving, Deputies Say - NewsBreak: Local News & Alerts",
+        "event_key": "unknown-event-cd16fa1fba",
         "relationship": "same_event",
         "confidence": 1.0,
         "reason": "Exact event key already belongs to this story",
@@ -256,104 +343,6 @@
         "story_id": "story_031805",
         "title": "'Have to figure out how to do more with less': Public hospital districts brace for Amendment 3 - WLRN",
         "event_key": "unknown-event-e575d9d435",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_031708",
-        "title": "Who will lead Florida’s education policy debate? The field is taking shape - Tampa Bay Times",
-        "event_key": "unknown-event-d92756e2ef",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_031894",
-        "title": "COACHING CHANGE: Frank Martin, the state's highest-paid employee, has been placed on administrative leave. - Facebook",
-        "event_key": "unknown-event-64fdfca600",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_031766",
-        "title": "Port St. Lucie man arrested after motorcycle tops 140+ mph while fleeing officers, police say",
-        "event_key": "unknown-event-595ca1693d",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_031767",
-        "title": "Boynton Beach man arrested on aggravated manslaughter charge in toddler's death",
-        "event_key": "named-person-death:kevens-oreste",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_031768",
-        "title": "Stuart man accused of driving away after hitting 15-year-old bicyclist, police say",
-        "event_key": "traffic-crash-stuart-3b9ca6b5df",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_031769",
-        "title": "Palm Beach County mom loses Medicaid and food assistance as benefit denials rise across the U.S.",
-        "event_key": "unknown-event-fc7b8ac699",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_031773",
-        "title": "State Road 60 blocked in both directions at 82nd Avenue due to downed wires - cw34.com",
-        "event_key": "unknown-event-3445e9e287",
         "relationship": "same_event",
         "confidence": 1.0,
         "reason": "Exact event key already belongs to this story",
@@ -367,6 +356,59 @@
     ],
     "decision_trace_examples": [
       {
+        "story_id": "story_032057",
+        "title": "Brevard schools face layoffs after Rendell's costly exit - Florida Today",
+        "event_key": "unknown-event-06411c00a9",
+        "relationship": "new_story",
+        "confidence": 0.0,
+        "matched_existing": false,
+        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "decision_trace": [
+          "Sparse event-key resolver guard: true",
+          "Resolver same-event merge bypassed: true"
+        ]
+      },
+      {
+        "story_id": "story_032058",
+        "title": "5 Florida dining experiences in St. Lucie, Martin, and Indian River - Yahoo",
+        "event_key": "unknown-event-c528f97494",
+        "relationship": "new_story",
+        "confidence": 0.0,
+        "matched_existing": false,
+        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "decision_trace": [
+          "Sparse event-key resolver guard: true",
+          "Resolver same-event merge bypassed: true"
+        ]
+      },
+      {
+        "story_id": "story_016900",
+        "title": "Florida history facts & finds from Treasure Coast 50 years ago today - Treasure Coast News",
+        "event_key": "unknown-event-b75bba3c92",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "matched_existing": true,
+        "reason": "Exact normalized title already belongs to this story",
+        "decision_trace": [
+          "Relationship: same_event",
+          "Exact normalized title match: true",
+          "Confidence: 1.00"
+        ]
+      },
+      {
+        "story_id": "story_032059",
+        "title": "Jupiter holiday boat parade lights up Intracoastal, brings community together for Toys for Tots",
+        "event_key": "unknown-event-be4cb8d024",
+        "relationship": "new_story",
+        "confidence": 0.0,
+        "matched_existing": false,
+        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "decision_trace": [
+          "Sparse event-key resolver guard: true",
+          "Resolver same-event merge bypassed: true"
+        ]
+      },
+      {
         "story_id": "story_031994",
         "title": "Girl Scouts break ground on major upgrades at Camp Welaka in Jupiter",
         "event_key": "unknown-event-3bd5f53f8f",
@@ -397,6 +439,19 @@
         ]
       },
       {
+        "story_id": "story_032060",
+        "title": "Martin County Escapee Matthew Rambo Caught Near Jupiter, FL - Hoodline",
+        "event_key": "unknown-event-3290b17436",
+        "relationship": "new_story",
+        "confidence": 0.0,
+        "matched_existing": false,
+        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "decision_trace": [
+          "Sparse event-key resolver guard: true",
+          "Resolver same-event merge bypassed: true"
+        ]
+      },
+      {
         "story_id": "story_030463",
         "title": "Videos - Martin County Tigers (Stuart, FL) Basketball - MaxPreps",
         "event_key": "unknown-event-4be88bebd3",
@@ -413,16 +468,15 @@
       },
       {
         "story_id": "story_031890",
-        "title": "Man fatally struck by Tri-Rail train in West Palm Beach after reportedly walking around crossing gates",
-        "event_key": "unknown-event-35fdf91822",
+        "title": "15-year-old fatally struck by Tri-Rail train in West Palm Beach while running an errand for his father",
+        "event_key": "unknown-event-e3f739763d",
         "relationship": "same_event",
         "confidence": 1.0,
         "matched_existing": true,
-        "reason": "Exact event key already belongs to this story",
+        "reason": "Exact source article URL already belongs to this story",
         "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
+          "Exact source article identity: true",
+          "Normalized source URL: https://www.wptv.com/news/local-news/our-community/west-palm-beach/man-fatally-struck-by-tri-rail-train-in-west-palm-beach-after-reportedly-walking-around-crossing-gates",
           "Confidence: 1.00"
         ]
       },
@@ -445,6 +499,34 @@
         "story_id": "story_031891",
         "title": "Suspected drunk driver stopped just before reaching crowded Stuart Christmas Parade route, sheriff says",
         "event_key": "traffic-crash-stuart-083f9e844d",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "matched_existing": true,
+        "reason": "Exact event key already belongs to this story",
+        "decision_trace": [
+          "Relationship: same_event",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
+          "Confidence: 1.00"
+        ]
+      },
+      {
+        "story_id": "story_032061",
+        "title": "High school assistant principal dies in apparent murder-suicide in Fort Worth - NewsBreak: Local News & Alerts",
+        "event_key": "named-person-death:fort-worth",
+        "relationship": "new_story",
+        "confidence": 0.0,
+        "matched_existing": false,
+        "reason": "Created new story: conservative merge requirements were not met",
+        "decision_trace": [
+          "No sufficiently supported match",
+          "Threshold: 0.78"
+        ]
+      },
+      {
+        "story_id": "story_031996",
+        "title": "Florida Woman Accused of Driving Wrong Way at Over 105 MPH, Trying to Ram Motorists on Thanksgiving, Deputies Say - NewsBreak: Local News & Alerts",
+        "event_key": "unknown-event-cd16fa1fba",
         "relationship": "same_event",
         "confidence": 1.0,
         "matched_existing": true,
@@ -550,111 +632,6 @@
         "story_id": "story_031805",
         "title": "'Have to figure out how to do more with less': Public hospital districts brace for Amendment 3 - WLRN",
         "event_key": "unknown-event-e575d9d435",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "matched_existing": true,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_031708",
-        "title": "Who will lead Florida’s education policy debate? The field is taking shape - Tampa Bay Times",
-        "event_key": "unknown-event-d92756e2ef",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "matched_existing": true,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_031894",
-        "title": "COACHING CHANGE: Frank Martin, the state's highest-paid employee, has been placed on administrative leave. - Facebook",
-        "event_key": "unknown-event-64fdfca600",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "matched_existing": true,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_031766",
-        "title": "Port St. Lucie man arrested after motorcycle tops 140+ mph while fleeing officers, police say",
-        "event_key": "unknown-event-595ca1693d",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "matched_existing": true,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_031767",
-        "title": "Boynton Beach man arrested on aggravated manslaughter charge in toddler's death",
-        "event_key": "named-person-death:kevens-oreste",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "matched_existing": true,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_031768",
-        "title": "Stuart man accused of driving away after hitting 15-year-old bicyclist, police say",
-        "event_key": "traffic-crash-stuart-3b9ca6b5df",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "matched_existing": true,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_031769",
-        "title": "Palm Beach County mom loses Medicaid and food assistance as benefit denials rise across the U.S.",
-        "event_key": "unknown-event-fc7b8ac699",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "matched_existing": true,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_031773",
-        "title": "State Road 60 blocked in both directions at 82nd Avenue due to downed wires - cw34.com",
-        "event_key": "unknown-event-3445e9e287",
         "relationship": "same_event",
         "confidence": 1.0,
         "matched_existing": true,
@@ -684,9 +661,9 @@
     "retrospective": {
       "mode": "retrospective_observe_only",
       "publication_behavior_changed": false,
-      "stories_with_timelines": 363,
-      "timeline_entries_examined": 1043,
-      "transitions_examined": 648,
+      "stories_with_timelines": 360,
+      "timeline_entries_examined": 1037,
+      "transitions_examined": 644,
       "candidate_scope": "distinct_article_transitions",
       "candidate_count": 10,
       "high_confidence_candidate_count": 6,
@@ -933,9 +910,9 @@
         "timeline_identity_unanchored": 4,
         "weak_title_continuity": 2
       },
-      "excluded_entry_count": 34,
+      "excluded_entry_count": 36,
       "exclusion_reasons": {
-        "insufficient_title_detail": 6,
+        "insufficient_title_detail": 8,
         "social_source": 28
       },
       "examples": [
@@ -1657,27 +1634,27 @@
   },
   "local_relevance": {
     "scopes": {
-      "florida": 704,
-      "treasure_coast_local": 528,
-      "treasure_coast_region": 126,
-      "unknown": 1666
+      "florida": 706,
+      "treasure_coast_local": 521,
+      "treasure_coast_region": 128,
+      "unknown": 1658
     },
-    "average_score": 55.83
+    "average_score": 55.82
   },
   "editorial_proximity": {
     "scopes": {
-      "florida": 704,
-      "treasure_coast_local": 528,
-      "treasure_coast_region": 126,
-      "unknown": 1666
+      "florida": 706,
+      "treasure_coast_local": 521,
+      "treasure_coast_region": 128,
+      "unknown": 1658
     },
-    "average_priority": 2.28
+    "average_priority": 2.22
   },
   "story_lifecycle": {
     "counts": {
       "active": 1753,
-      "developing": 118,
-      "ongoing": 1153
+      "developing": 114,
+      "ongoing": 1146
     }
   },
   "registry_health": {
@@ -1716,18 +1693,18 @@
     "remaining_unified_incident_groups": 0,
     "generated_at": "2026-12-05T23:41:52Z",
     "quarantined_story_records_retained": 5265,
-    "active_story_count": 3024
+    "active_story_count": 3013
   },
   "stories": {
-    "total": 3024,
+    "total": 3013,
     "importance_levels": {
       "breaking": 5,
-      "high": 38,
-      "normal": 310,
-      "low": 2671,
+      "high": 37,
+      "normal": 303,
+      "low": 2668,
       "archived": 0
     },
-    "average_importance": 5.58,
+    "average_importance": 5.5,
     "top": [
       {
         "story_id": "story_013476",
@@ -1742,7 +1719,7 @@
           "freshness_multiplier": 0.95,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 13.04
+          "age_hours": 22.0
         },
         "level": "high",
         "importance_reasons": [
@@ -1787,7 +1764,7 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-05T13:43:14.476409+00:00",
-          "hours_since_update": 13.04,
+          "hours_since_update": 22.0,
           "event_count": 37,
           "timeline_entries": 37
         }
@@ -1805,7 +1782,7 @@
           "freshness_multiplier": 0.95,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 7.97
+          "age_hours": 16.98
         },
         "level": "high",
         "importance_reasons": [
@@ -1848,7 +1825,7 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-05T18:47:49.042322+00:00",
-          "hours_since_update": 7.97,
+          "hours_since_update": 16.98,
           "event_count": 3,
           "timeline_entries": 3
         }
@@ -1866,7 +1843,7 @@
           "freshness_multiplier": 0.95,
           "source_multiplier": 1.12,
           "source_trust": 90,
-          "age_hours": 13.04
+          "age_hours": 22.06
         },
         "level": "high",
         "importance_reasons": [
@@ -1905,7 +1882,7 @@
           "state": "active",
           "reason": "Single-event story is current",
           "last_updated": "2026-12-05T13:43:14.476409+00:00",
-          "hours_since_update": 13.04,
+          "hours_since_update": 22.06,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -1923,7 +1900,7 @@
           "freshness_multiplier": 0.7,
           "source_multiplier": 1.135,
           "source_trust": 95,
-          "age_hours": 79.48
+          "age_hours": 88.48
         },
         "level": "breaking",
         "importance_reasons": [
@@ -1971,7 +1948,7 @@
           "state": "ongoing",
           "reason": "Established multi-event story has not updated in the past 72 hours",
           "last_updated": "2026-12-02T19:14:08.236014+00:00",
-          "hours_since_update": 79.48,
+          "hours_since_update": 88.48,
           "event_count": 6,
           "timeline_entries": 6
         }
@@ -1989,7 +1966,7 @@
           "freshness_multiplier": 0.85,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 39.0
+          "age_hours": 48.0
         },
         "level": "high",
         "importance_reasons": [
@@ -2030,7 +2007,7 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-04T11:43:07.350353+00:00",
-          "hours_since_update": 39.0,
+          "hours_since_update": 48.0,
           "event_count": 2,
           "timeline_entries": 2
         }
@@ -2048,7 +2025,7 @@
           "freshness_multiplier": 0.55,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 327.02
+          "age_hours": 336.02
         },
         "level": "breaking",
         "importance_reasons": [
@@ -2094,7 +2071,7 @@
           "state": "active",
           "reason": "Multi-event story remains open but is no longer rapidly developing",
           "last_updated": "2026-11-22T11:41:58.634063+00:00",
-          "hours_since_update": 327.02,
+          "hours_since_update": 336.02,
           "event_count": 2,
           "timeline_entries": 2
         }
@@ -2112,7 +2089,7 @@
           "freshness_multiplier": 0.85,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 61.0
+          "age_hours": 70.0
         },
         "level": "high",
         "importance_reasons": [
@@ -2150,7 +2127,7 @@
           "state": "ongoing",
           "reason": "Story is older than 48 hours but remains within the active news window",
           "last_updated": "2026-12-03T13:42:54.458709+00:00",
-          "hours_since_update": 61.0,
+          "hours_since_update": 70.0,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -2168,7 +2145,7 @@
           "freshness_multiplier": 0.85,
           "source_multiplier": 1.135,
           "source_trust": 95,
-          "age_hours": 54.62
+          "age_hours": 63.62
         },
         "level": "normal",
         "importance_reasons": [
@@ -2206,72 +2183,9 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-03T20:05:50.527696+00:00",
-          "hours_since_update": 54.62,
+          "hours_since_update": 63.62,
           "event_count": 3,
           "timeline_entries": 3
-        }
-      },
-      {
-        "story_id": "story_027793",
-        "title": "Crash on Florida’s Turnpike reduces traffic to one lane in St. Lucie County - WPBF",
-        "score": 45,
-        "editorial_priority": 48,
-        "editorial_score": 48,
-        "score_breakdown": {
-          "score": 48,
-          "importance": 45,
-          "proximity_multiplier": 1.0,
-          "freshness_multiplier": 0.95,
-          "source_multiplier": 1.126,
-          "source_trust": 92,
-          "age_hours": 15.06
-        },
-        "level": "normal",
-        "importance_reasons": [
-          {
-            "code": "public_safety",
-            "label": "Public-safety event",
-            "points": 25
-          },
-          {
-            "code": "follow_up",
-            "label": "Story has follow-up coverage",
-            "points": 10
-          },
-          {
-            "code": "multi_county",
-            "label": "Multi-county impact",
-            "points": 10
-          }
-        ],
-        "local_relevance": {
-          "scope": "treasure_coast_local",
-          "score": 100,
-          "counties": [
-            "Martin County",
-            "St. Lucie County"
-          ],
-          "places": [
-            "Jensen Beach",
-            "Fort Pierce"
-          ]
-        },
-        "editorial_proximity": {
-          "score": 100,
-          "scope": "treasure_coast_local",
-          "reason": "Directly affects a Treasure Coast county or municipality"
-        },
-        "event_count": 14,
-        "timeline_entries": 14,
-        "relationship_decisions": 0,
-        "canonical_source_candidates": 14,
-        "lifecycle": {
-          "state": "developing",
-          "reason": "Multiple events or follow-up decisions show the story is evolving",
-          "last_updated": "2026-12-05T11:43:00.572606+00:00",
-          "hours_since_update": 15.06,
-          "event_count": 14,
-          "timeline_entries": 14
         }
       },
       {
@@ -2287,7 +2201,7 @@
           "freshness_multiplier": 0.55,
           "source_multiplier": 1.135,
           "source_trust": 95,
-          "age_hours": 255.02
+          "age_hours": 264.02
         },
         "level": "high",
         "importance_reasons": [
@@ -2332,7 +2246,7 @@
           "state": "active",
           "reason": "Multi-event story remains open but is no longer rapidly developing",
           "last_updated": "2026-11-25T11:41:49.846940+00:00",
-          "hours_since_update": 255.02,
+          "hours_since_update": 264.02,
           "event_count": 23,
           "timeline_entries": 23
         }
@@ -2350,7 +2264,7 @@
           "freshness_multiplier": 0.55,
           "source_multiplier": 1.135,
           "source_trust": 95,
-          "age_hours": 319.01
+          "age_hours": 328.01
         },
         "level": "high",
         "importance_reasons": [
@@ -2393,7 +2307,7 @@
           "state": "active",
           "reason": "Multi-event story remains open but is no longer rapidly developing",
           "last_updated": "2026-11-22T19:42:13.208349+00:00",
-          "hours_since_update": 319.01,
+          "hours_since_update": 328.01,
           "event_count": 3,
           "timeline_entries": 3
         }
@@ -2411,7 +2325,7 @@
           "freshness_multiplier": 0.7,
           "source_multiplier": 1.135,
           "source_trust": 95,
-          "age_hours": 128.32
+          "age_hours": 137.32
         },
         "level": "breaking",
         "importance_reasons": [
@@ -2455,9 +2369,72 @@
           "state": "ongoing",
           "reason": "Established multi-event story has not updated in the past 72 hours",
           "last_updated": "2026-11-30T18:23:42.691442+00:00",
-          "hours_since_update": 128.32,
+          "hours_since_update": 137.32,
           "event_count": 10,
           "timeline_entries": 10
+        }
+      },
+      {
+        "story_id": "story_027793",
+        "title": "Crash on Florida’s Turnpike reduces traffic to one lane in St. Lucie County - WPBF",
+        "score": 45,
+        "editorial_priority": 43,
+        "editorial_score": 43,
+        "score_breakdown": {
+          "score": 43,
+          "importance": 45,
+          "proximity_multiplier": 1.0,
+          "freshness_multiplier": 0.85,
+          "source_multiplier": 1.126,
+          "source_trust": 92,
+          "age_hours": 24.07
+        },
+        "level": "normal",
+        "importance_reasons": [
+          {
+            "code": "public_safety",
+            "label": "Public-safety event",
+            "points": 25
+          },
+          {
+            "code": "follow_up",
+            "label": "Story has follow-up coverage",
+            "points": 10
+          },
+          {
+            "code": "multi_county",
+            "label": "Multi-county impact",
+            "points": 10
+          }
+        ],
+        "local_relevance": {
+          "scope": "treasure_coast_local",
+          "score": 100,
+          "counties": [
+            "Martin County",
+            "St. Lucie County"
+          ],
+          "places": [
+            "Jensen Beach",
+            "Fort Pierce"
+          ]
+        },
+        "editorial_proximity": {
+          "score": 100,
+          "scope": "treasure_coast_local",
+          "reason": "Directly affects a Treasure Coast county or municipality"
+        },
+        "event_count": 14,
+        "timeline_entries": 14,
+        "relationship_decisions": 0,
+        "canonical_source_candidates": 14,
+        "lifecycle": {
+          "state": "developing",
+          "reason": "Multiple events or follow-up decisions show the story is evolving",
+          "last_updated": "2026-12-05T11:43:00.572606+00:00",
+          "hours_since_update": 24.07,
+          "event_count": 14,
+          "timeline_entries": 14
         }
       },
       {
@@ -2473,7 +2450,7 @@
           "freshness_multiplier": 0.85,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 31.27
+          "age_hours": 40.26
         },
         "level": "normal",
         "importance_reasons": [
@@ -2511,7 +2488,7 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-04T19:27:03.756224+00:00",
-          "hours_since_update": 31.27,
+          "hours_since_update": 40.26,
           "event_count": 2,
           "timeline_entries": 2
         }
@@ -2529,7 +2506,7 @@
           "freshness_multiplier": 0.55,
           "source_multiplier": 1.0,
           "source_trust": 50,
-          "age_hours": 198.95
+          "age_hours": 207.95
         },
         "level": "high",
         "importance_reasons": [
@@ -2572,7 +2549,7 @@
           "state": "active",
           "reason": "Story remains open pending a resolution or archival threshold",
           "last_updated": "2026-11-27T19:46:02.890898+00:00",
-          "hours_since_update": 198.95,
+          "hours_since_update": 207.95,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -2590,7 +2567,7 @@
           "freshness_multiplier": 0.55,
           "source_multiplier": 1.126,
           "source_trust": 92,
-          "age_hours": 198.95
+          "age_hours": 207.95
         },
         "level": "high",
         "importance_reasons": [
@@ -2628,7 +2605,7 @@
           "state": "active",
           "reason": "Story remains open pending a resolution or archival threshold",
           "last_updated": "2026-11-27T19:46:02.890898+00:00",
-          "hours_since_update": 198.95,
+          "hours_since_update": 207.95,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -2646,7 +2623,7 @@
           "freshness_multiplier": 0.85,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 54.62
+          "age_hours": 63.62
         },
         "level": "normal",
         "importance_reasons": [
@@ -2680,175 +2657,9 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-03T20:05:50.527696+00:00",
-          "hours_since_update": 54.62,
+          "hours_since_update": 63.62,
           "event_count": 2,
           "timeline_entries": 2
-        }
-      },
-      {
-        "story_id": "story_031633",
-        "title": "Two right lanes blocked after I-95 North crash in St. Lucie County, Florida 511 says - WPEC",
-        "score": 35,
-        "editorial_priority": 39,
-        "editorial_score": 39,
-        "score_breakdown": {
-          "score": 39,
-          "importance": 35,
-          "proximity_multiplier": 1.0,
-          "freshness_multiplier": 1.0,
-          "source_multiplier": 1.12,
-          "source_trust": 90,
-          "age_hours": 3.05
-        },
-        "level": "normal",
-        "importance_reasons": [
-          {
-            "code": "public_safety",
-            "label": "Public-safety event",
-            "points": 25
-          },
-          {
-            "code": "follow_up",
-            "label": "Story has follow-up coverage",
-            "points": 10
-          }
-        ],
-        "local_relevance": {
-          "scope": "treasure_coast_local",
-          "score": 100,
-          "counties": [
-            "St. Lucie County"
-          ],
-          "places": []
-        },
-        "editorial_proximity": {
-          "score": 100,
-          "scope": "treasure_coast_local",
-          "reason": "Directly affects a Treasure Coast county or municipality"
-        },
-        "event_count": 5,
-        "timeline_entries": 5,
-        "relationship_decisions": 0,
-        "canonical_source_candidates": 5,
-        "lifecycle": {
-          "state": "developing",
-          "reason": "Multiple events or follow-up decisions show the story is evolving",
-          "last_updated": "2026-12-05T23:43:34.886811+00:00",
-          "hours_since_update": 3.05,
-          "event_count": 5,
-          "timeline_entries": 5
-        }
-      },
-      {
-        "story_id": "story_031808",
-        "title": "5,000-gallon chlorine tanker erupts in flames at I-95 rest stop in Martin County - WPEC",
-        "score": 35,
-        "editorial_priority": 39,
-        "editorial_score": 39,
-        "score_breakdown": {
-          "score": 39,
-          "importance": 35,
-          "proximity_multiplier": 1.0,
-          "freshness_multiplier": 1.0,
-          "source_multiplier": 1.12,
-          "source_trust": 90,
-          "age_hours": 3.04
-        },
-        "level": "normal",
-        "importance_reasons": [
-          {
-            "code": "public_safety",
-            "label": "Public-safety event",
-            "points": 25
-          },
-          {
-            "code": "follow_up",
-            "label": "Story has follow-up coverage",
-            "points": 10
-          }
-        ],
-        "local_relevance": {
-          "scope": "treasure_coast_local",
-          "score": 100,
-          "counties": [
-            "Martin County"
-          ],
-          "places": []
-        },
-        "editorial_proximity": {
-          "score": 100,
-          "scope": "treasure_coast_local",
-          "reason": "Directly affects a Treasure Coast county or municipality"
-        },
-        "event_count": 2,
-        "timeline_entries": 2,
-        "relationship_decisions": 0,
-        "canonical_source_candidates": 2,
-        "lifecycle": {
-          "state": "developing",
-          "reason": "Multiple events or follow-up decisions show the story is evolving",
-          "last_updated": "2026-12-05T23:43:34.886811+00:00",
-          "hours_since_update": 3.04,
-          "event_count": 2,
-          "timeline_entries": 2
-        }
-      },
-      {
-        "story_id": "story_031891",
-        "title": "Suspected drunk driver stopped just before reaching crowded Stuart Christmas Parade route, sheriff says",
-        "score": 35,
-        "editorial_priority": 38,
-        "editorial_score": 38,
-        "score_breakdown": {
-          "score": 38,
-          "importance": 35,
-          "proximity_multiplier": 1.0,
-          "freshness_multiplier": 0.95,
-          "source_multiplier": 1.135,
-          "source_trust": 95,
-          "age_hours": 15.01
-        },
-        "level": "normal",
-        "importance_reasons": [
-          {
-            "code": "public_safety",
-            "label": "Public-safety event",
-            "points": 25
-          },
-          {
-            "code": "follow_up",
-            "label": "Story has follow-up coverage",
-            "points": 10
-          }
-        ],
-        "local_relevance": {
-          "scope": "treasure_coast_local",
-          "score": 100,
-          "counties": [
-            "Martin County",
-            "Indian River County"
-          ],
-          "places": [
-            "Stuart",
-            "Vero Beach"
-          ]
-        },
-        "editorial_proximity": {
-          "score": 100,
-          "scope": "treasure_coast_local",
-          "reason": "Directly affects a Treasure Coast county or municipality"
-        },
-        "event_count": 3,
-        "timeline_entries": 3,
-        "relationship_decisions": 0,
-        "canonical_source_candidates": 3,
-        "lifecycle": {
-          "state": "developing",
-          "reason": "Multiple events or follow-up decisions show the story is evolving",
-          "last_updated": "2026-12-05T11:43:00.572606+00:00",
-          "hours_since_update": 15.01,
-          "event_count": 3,
-          "timeline_entries": 3
         }
       },
       {
@@ -2864,7 +2675,7 @@
           "freshness_multiplier": 0.55,
           "source_multiplier": 1.126,
           "source_trust": 92,
-          "age_hours": 322.02
+          "age_hours": 331.02
         },
         "level": "high",
         "importance_reasons": [
@@ -2907,9 +2718,174 @@
           "state": "active",
           "reason": "Multi-event story remains open but is no longer rapidly developing",
           "last_updated": "2026-11-22T16:42:01.366128+00:00",
-          "hours_since_update": 322.02,
+          "hours_since_update": 331.02,
           "event_count": 2,
           "timeline_entries": 2
+        }
+      },
+      {
+        "story_id": "story_031633",
+        "title": "Two right lanes blocked after I-95 North crash in St. Lucie County, Florida 511 says - WPEC",
+        "score": 35,
+        "editorial_priority": 37,
+        "editorial_score": 37,
+        "score_breakdown": {
+          "score": 37,
+          "importance": 35,
+          "proximity_multiplier": 1.0,
+          "freshness_multiplier": 0.95,
+          "source_multiplier": 1.12,
+          "source_trust": 90,
+          "age_hours": 12.06
+        },
+        "level": "normal",
+        "importance_reasons": [
+          {
+            "code": "public_safety",
+            "label": "Public-safety event",
+            "points": 25
+          },
+          {
+            "code": "follow_up",
+            "label": "Story has follow-up coverage",
+            "points": 10
+          }
+        ],
+        "local_relevance": {
+          "scope": "treasure_coast_local",
+          "score": 100,
+          "counties": [
+            "St. Lucie County"
+          ],
+          "places": []
+        },
+        "editorial_proximity": {
+          "score": 100,
+          "scope": "treasure_coast_local",
+          "reason": "Directly affects a Treasure Coast county or municipality"
+        },
+        "event_count": 5,
+        "timeline_entries": 5,
+        "relationship_decisions": 0,
+        "canonical_source_candidates": 5,
+        "lifecycle": {
+          "state": "developing",
+          "reason": "Multiple events or follow-up decisions show the story is evolving",
+          "last_updated": "2026-12-05T23:43:34.886811+00:00",
+          "hours_since_update": 12.06,
+          "event_count": 5,
+          "timeline_entries": 5
+        }
+      },
+      {
+        "story_id": "story_031808",
+        "title": "5,000-gallon chlorine tanker erupts in flames at I-95 rest stop in Martin County - WPEC",
+        "score": 35,
+        "editorial_priority": 37,
+        "editorial_score": 37,
+        "score_breakdown": {
+          "score": 37,
+          "importance": 35,
+          "proximity_multiplier": 1.0,
+          "freshness_multiplier": 0.95,
+          "source_multiplier": 1.12,
+          "source_trust": 90,
+          "age_hours": 11.99
+        },
+        "level": "normal",
+        "importance_reasons": [
+          {
+            "code": "public_safety",
+            "label": "Public-safety event",
+            "points": 25
+          },
+          {
+            "code": "follow_up",
+            "label": "Story has follow-up coverage",
+            "points": 10
+          }
+        ],
+        "local_relevance": {
+          "scope": "treasure_coast_local",
+          "score": 100,
+          "counties": [
+            "Martin County"
+          ],
+          "places": []
+        },
+        "editorial_proximity": {
+          "score": 100,
+          "scope": "treasure_coast_local",
+          "reason": "Directly affects a Treasure Coast county or municipality"
+        },
+        "event_count": 2,
+        "timeline_entries": 2,
+        "relationship_decisions": 0,
+        "canonical_source_candidates": 2,
+        "lifecycle": {
+          "state": "developing",
+          "reason": "Multiple events or follow-up decisions show the story is evolving",
+          "last_updated": "2026-12-05T23:43:34.886811+00:00",
+          "hours_since_update": 11.99,
+          "event_count": 2,
+          "timeline_entries": 2
+        }
+      },
+      {
+        "story_id": "story_029474",
+        "title": "Memorial honors two Indian River County deputies killed in line of duty - Sebastian Daily",
+        "score": 65,
+        "editorial_priority": 36,
+        "editorial_score": 36,
+        "score_breakdown": {
+          "score": 36,
+          "importance": 65,
+          "proximity_multiplier": 1.0,
+          "freshness_multiplier": 0.55,
+          "source_multiplier": 1.0,
+          "source_trust": 50,
+          "age_hours": 297.01
+        },
+        "level": "high",
+        "importance_reasons": [
+          {
+            "code": "fatality",
+            "label": "Fatality reported",
+            "points": 40
+          },
+          {
+            "code": "public_safety",
+            "label": "Public-safety event",
+            "points": 25
+          }
+        ],
+        "local_relevance": {
+          "scope": "treasure_coast_local",
+          "score": 100,
+          "counties": [
+            "Indian River County"
+          ],
+          "places": [
+            "Vero Beach",
+            "Sebastian"
+          ]
+        },
+        "editorial_proximity": {
+          "score": 100,
+          "scope": "treasure_coast_local",
+          "reason": "Directly affects a Treasure Coast county or municipality"
+        },
+        "event_count": 1,
+        "timeline_entries": 1,
+        "relationship_decisions": 0,
+        "canonical_source_candidates": 1,
+        "lifecycle": {
+          "state": "active",
+          "reason": "Story remains open pending a resolution or archival threshold",
+          "last_updated": "2026-11-24T02:42:35.119839+00:00",
+          "hours_since_update": 297.01,
+          "event_count": 1,
+          "timeline_entries": 1
         }
       }
     ]
@@ -2917,7 +2893,7 @@
   "status": "healthy",
   "category_generation": {
     "schema_version": 7,
-    "generated_at": "2026-12-06T02:47:44Z",
+    "generated_at": "2026-12-06T11:48:48Z",
     "policy": {
       "mode": "fail_closed_archive_recovery",
       "model_call_timeout_seconds": 120.0,
@@ -2935,9 +2911,9 @@
       "statuses": {
         "cache_hit": 1,
         "category_eligibility_archive_recovery": 3,
-        "generated_live": 2,
+        "generated_live": 1,
         "generation_failed_archive_recovery": 1,
-        "no_publishable_sources": 1,
+        "no_publishable_sources": 2,
         "quality_gate_archive_recovery": 1
       },
       "failures": {
@@ -2945,19 +2921,19 @@
         "no_category_eligible_sources": 3,
         "publication_quality_rejected": 1
       },
-      "model_attempt_count": 5,
-      "model_elapsed_seconds": 66.382,
-      "archive_recovery_requested_count": 6,
+      "model_attempt_count": 4,
+      "model_elapsed_seconds": 55.191,
+      "archive_recovery_requested_count": 7,
       "sports_expired_event_preview_count": 0,
       "contextual_update_lead_rejection_count": 0,
-      "article_framing_rejection_count": 3,
+      "article_framing_rejection_count": 2,
       "category_eligibility_rejection_count": 2,
-      "published_story_duplicate_suppression_count": 34,
-      "story_aware_update_context_count": 6,
-      "material_update_promotion_evaluation_count": 5,
-      "material_update_promotion_count": 3,
-      "material_update_promotion_cache_hit_count": 4,
-      "material_update_promotion_model_call_count": 1
+      "published_story_duplicate_suppression_count": 32,
+      "story_aware_update_context_count": 3,
+      "material_update_promotion_evaluation_count": 4,
+      "material_update_promotion_count": 2,
+      "material_update_promotion_cache_hit_count": 2,
+      "material_update_promotion_model_call_count": 2
     },
     "categories": [
       {
@@ -2965,8 +2941,8 @@
         "category_label": "Local Government",
         "status": "cache_hit",
         "fetched_candidate_count": 27,
-        "fresh_candidate_count": 22,
-        "publishable_source_count": 10,
+        "fresh_candidate_count": 24,
+        "publishable_source_count": 8,
         "selected_source_count": 2,
         "cache_hit": true,
         "archive_recovery_requested": false,
@@ -2986,7 +2962,7 @@
         "category_eligibility_assessed_count": 3,
         "category_eligibility_rejection_count": 0,
         "category_eligibility_rejections": [],
-        "published_story_duplicate_suppression_count": 5,
+        "published_story_duplicate_suppression_count": 3,
         "published_story_duplicate_suppressions": [
           {
             "category_key": "local_gov",
@@ -3015,26 +2991,6 @@
             "editorial_story_id": "story_031766",
             "canonical_slug": "2026-12-04-port-st-lucie-man-arrested-after-alleged-high-speed-motorcycle-flight-in-fort-pi",
             "canonical_headline": "$51,500 bond set after arrest in Fort Pierce motorcycle fleeing case",
-            "basis": "exact_source_and_persistent_story_skip",
-            "reason": "registry_skip_story_already_published"
-          },
-          {
-            "category_key": "local_gov",
-            "source_headline": "Stuart man accused of driving away after hitting 15-year-old bicyclist, police say",
-            "source_url": "https://www.wptv.com/news/local-news/our-community-stuart-martin-county-okeechobee/stuart-man-accused-of-driving-away-after-hitting-15-year-old-bicyclist-police-say",
-            "editorial_story_id": "story_031768",
-            "canonical_slug": "2026-12-04-stuart-man-arrested-in-hit-and-run-case-involving-teen-bicyclist-near-kanner-hig",
-            "canonical_headline": "Stuart man arrested in hit-and-run case involving teen bicyclist near Kanner Highway",
-            "basis": "exact_source_and_persistent_story_skip",
-            "reason": "registry_skip_story_already_published"
-          },
-          {
-            "category_key": "local_gov",
-            "source_headline": "Citizens CEO Tim Cerio to step down as insurer's policy count falls from 1.4 million to 196,000",
-            "source_url": "https://www.wptv.com/money/real-estate-news/citizens-ceo-tim-cerio-to-step-down-as-insurers-policy-count-falls-from-1-4-million-to-196-000",
-            "editorial_story_id": "story_031730",
-            "canonical_slug": "2026-12-04-citizens-ceo-tim-cerio-to-step-down-in-january-as-policy-count-falls-to-196000",
-            "canonical_headline": "Citizens CEO Tim Cerio to step down in January as policy count falls to about 196,000",
             "basis": "exact_source_and_persistent_story_skip",
             "reason": "registry_skip_story_already_published"
           }
@@ -3090,64 +3046,27 @@
             "cache_hit": false,
             "model_call": false,
             "action": "preserve_existing_canonical"
-          },
-          {
-            "category_key": "local_gov",
-            "source_headline": "Stuart man accused of driving away after hitting 15-year-old bicyclist, police say",
-            "source_url": "https://www.wptv.com/news/local-news/our-community-stuart-martin-county-okeechobee/stuart-man-accused-of-driving-away-after-hitting-15-year-old-bicyclist-police-say",
-            "canonical_slug": "2026-12-04-stuart-man-arrested-in-hit-and-run-case-involving-teen-bicyclist-near-kanner-hig",
-            "canonical_headline": "Stuart man arrested in hit-and-run case involving teen bicyclist near Kanner Highway",
-            "canonical_is_custom": false,
-            "identity_basis": "exact_source_and_persistent_story_skip",
-            "eligibility_reason": "incoming_not_newer_than_canonical",
-            "evaluated": false,
-            "promoted": false,
-            "cache_hit": false,
-            "model_call": false,
-            "action": "preserve_existing_canonical"
-          },
-          {
-            "category_key": "local_gov",
-            "source_headline": "Citizens CEO Tim Cerio to step down as insurer's policy count falls from 1.4 million to 196,000",
-            "source_url": "https://www.wptv.com/money/real-estate-news/citizens-ceo-tim-cerio-to-step-down-as-insurers-policy-count-falls-from-1-4-million-to-196-000",
-            "canonical_slug": "2026-12-04-citizens-ceo-tim-cerio-to-step-down-in-january-as-policy-count-falls-to-196000",
-            "canonical_headline": "Citizens CEO Tim Cerio to step down in January as policy count falls to about 196,000",
-            "canonical_is_custom": false,
-            "identity_basis": "exact_source_and_persistent_story_skip",
-            "eligibility_reason": "incoming_not_newer_than_canonical",
-            "evaluated": false,
-            "promoted": false,
-            "cache_hit": false,
-            "model_call": false,
-            "action": "preserve_existing_canonical"
           }
         ],
-        "new_publication_stale_rejected_count": 1,
+        "new_publication_stale_rejected_count": 2,
         "live_hero_headline": "Three St. Lucie County firefighters rehired with back pay after hazing investigation",
-        "elapsed_seconds": 25.982
+        "elapsed_seconds": 46.836
       },
       {
         "category_key": "crime",
         "category_label": "Crime & Safety",
-        "status": "quality_gate_archive_recovery",
-        "fetched_candidate_count": 29,
-        "fresh_candidate_count": 22,
+        "status": "category_eligibility_archive_recovery",
+        "fetched_candidate_count": 30,
+        "fresh_candidate_count": 23,
         "publishable_source_count": 6,
-        "selected_source_count": 1,
+        "selected_source_count": 0,
         "cache_hit": false,
         "archive_recovery_requested": true,
-        "attempt_count": 1,
-        "attempts": [
-          {
-            "attempt": 1,
-            "timeout_seconds": 120.0,
-            "elapsed_seconds": 0.103,
-            "result": "success"
-          }
-        ],
-        "model_elapsed_seconds": 0.103,
-        "failure_code": "publication_quality_rejected",
-        "failure_summary": "Generated content did not pass final publication quality gates",
+        "attempt_count": 0,
+        "attempts": [],
+        "model_elapsed_seconds": 0.0,
+        "failure_code": "no_category_eligible_sources",
+        "failure_summary": "No source passed Crime & Safety category eligibility contract",
         "sports_expired_event_preview_count": 0,
         "sports_expired_event_previews": [],
         "contextual_update_lead_rejection_count": 0,
@@ -3156,7 +3075,7 @@
         "article_framing_rejections": [],
         "category_eligibility_mode": "enforce",
         "category_eligibility_policy": "primary_crime_safety_focus_required",
-        "category_eligibility_assessed_count": 3,
+        "category_eligibility_assessed_count": 2,
         "category_eligibility_rejection_count": 2,
         "category_eligibility_rejections": [
           {
@@ -3242,8 +3161,8 @@
           },
           {
             "category_key": "crime",
-            "source_headline": "Port St. Lucie man arrested after motorcycle tops 140+ mph while fleeing officers, police say - WFLX",
-            "source_url": "https://www.wflx.com/2026/12/04/port-st-lucie-man-arrested-after-motorcycle-tops-140-mph-while-fleeing-officers-police-say",
+            "source_headline": "'Super speeder' arrested after motorcycle chase topped 140 mph, Fort Pierce police say - WPEC",
+            "source_url": "https://cbs12.com/news/local/super-speeder-arrested-after-motorcycle-chase-reached-140-mph-fort-pierce-police-say-port-st-lucie-man-video-social-media-144-mph-aggravated-fleeing-eluding-super-speeder-no-license",
             "editorial_story_id": "story_031766",
             "canonical_slug": "2026-12-04-port-st-lucie-man-arrested-after-alleged-high-speed-motorcycle-flight-in-fort-pi",
             "canonical_headline": "$51,500 bond set after arrest in Fort Pierce motorcycle fleeing case",
@@ -3252,12 +3171,12 @@
           },
           {
             "category_key": "crime",
-            "source_headline": "'Super speeder' arrested after motorcycle chase topped 140 mph, Fort Pierce police say - WPEC",
-            "source_url": "https://cbs12.com/news/local/super-speeder-arrested-after-motorcycle-chase-reached-140-mph-fort-pierce-police-say-port-st-lucie-man-video-social-media-144-mph-aggravated-fleeing-eluding-super-speeder-no-license",
+            "source_headline": "Port St. Lucie man arrested after motorcycle tops 140+ mph while fleeing officers, police say - WPTV",
+            "source_url": "https://www.wptv.com/news/local-news/our-community/fort-pierce/port-st-lucie-man-arrested-after-motorcycle-tops-140-mph-while-fleeing-officers-police-say",
             "editorial_story_id": "story_031766",
             "canonical_slug": "2026-12-04-port-st-lucie-man-arrested-after-alleged-high-speed-motorcycle-flight-in-fort-pi",
             "canonical_headline": "$51,500 bond set after arrest in Fort Pierce motorcycle fleeing case",
-            "basis": "same_event_and_persistent_story_skip",
+            "basis": "exact_source_and_persistent_story_skip",
             "reason": "registry_skip_story_already_published"
           }
         ],
@@ -3399,21 +3318,6 @@
           },
           {
             "category_key": "crime",
-            "source_headline": "Port St. Lucie man arrested after motorcycle tops 140+ mph while fleeing officers, police say - WFLX",
-            "source_url": "https://www.wflx.com/2026/12/04/port-st-lucie-man-arrested-after-motorcycle-tops-140-mph-while-fleeing-officers-police-say",
-            "canonical_slug": "2026-12-04-port-st-lucie-man-arrested-after-alleged-high-speed-motorcycle-flight-in-fort-pi",
-            "canonical_headline": "$51,500 bond set after arrest in Fort Pierce motorcycle fleeing case",
-            "canonical_is_custom": false,
-            "identity_basis": "same_event_and_persistent_story_skip",
-            "eligibility_reason": "incoming_not_newer_than_canonical",
-            "evaluated": false,
-            "promoted": false,
-            "cache_hit": false,
-            "model_call": false,
-            "action": "preserve_existing_canonical"
-          },
-          {
-            "category_key": "crime",
             "source_headline": "'Super speeder' arrested after motorcycle chase topped 140 mph, Fort Pierce police say - WPEC",
             "source_url": "https://cbs12.com/news/local/super-speeder-arrested-after-motorcycle-chase-reached-140-mph-fort-pierce-police-say-port-st-lucie-man-video-social-media-144-mph-aggravated-fleeing-eluding-super-speeder-no-license",
             "canonical_slug": "2026-12-04-port-st-lucie-man-arrested-after-alleged-high-speed-motorcycle-flight-in-fort-pi",
@@ -3426,23 +3330,25 @@
             "cache_hit": false,
             "model_call": false,
             "action": "preserve_existing_canonical"
+          },
+          {
+            "category_key": "crime",
+            "source_headline": "Port St. Lucie man arrested after motorcycle tops 140+ mph while fleeing officers, police say - WPTV",
+            "source_url": "https://www.wptv.com/news/local-news/our-community/fort-pierce/port-st-lucie-man-arrested-after-motorcycle-tops-140-mph-while-fleeing-officers-police-say",
+            "canonical_slug": "2026-12-04-port-st-lucie-man-arrested-after-alleged-high-speed-motorcycle-flight-in-fort-pi",
+            "canonical_headline": "$51,500 bond set after arrest in Fort Pierce motorcycle fleeing case",
+            "canonical_is_custom": false,
+            "identity_basis": "exact_source_and_persistent_story_skip",
+            "eligibility_reason": "incoming_not_newer_than_canonical",
+            "evaluated": false,
+            "promoted": false,
+            "cache_hit": false,
+            "model_call": false,
+            "action": "preserve_existing_canonical"
           }
         ],
         "new_publication_stale_rejected_count": 0,
-        "generation_status": "success",
-        "budget_seconds": 180.0,
-        "final_publication_quality_rejections": [
-          {
-            "surface": "hero",
-            "headline": "$51,500 bond set after arrest in Fort Pierce motorcycle fleeing case",
-            "source_url": "https://treasurecoast.today/articles/2026-12-04-port-st-lucie-man-arrested-after-alleged-high-speed-motorcycle-flight-in-fort-pi.html",
-            "canonical_slug": "",
-            "material_update_authorized": false,
-            "reason": "independent_prose_review_hold",
-            "review_unavailable": false
-          }
-        ],
-        "elapsed_seconds": 32.113
+        "elapsed_seconds": 27.109
       },
       {
         "category_key": "business",
@@ -3450,7 +3356,7 @@
         "status": "category_eligibility_archive_recovery",
         "fetched_candidate_count": 24,
         "fresh_candidate_count": 18,
-        "publishable_source_count": 7,
+        "publishable_source_count": 8,
         "selected_source_count": 0,
         "cache_hit": false,
         "archive_recovery_requested": true,
@@ -3632,7 +3538,7 @@
           }
         ],
         "new_publication_stale_rejected_count": 0,
-        "elapsed_seconds": 20.022
+        "elapsed_seconds": 29.348
       },
       {
         "category_key": "sports",
@@ -3678,7 +3584,7 @@
           "available_this_run": 2
         },
         "new_publication_stale_rejected_count": 0,
-        "elapsed_seconds": 12.295
+        "elapsed_seconds": 19.1
       },
       {
         "category_key": "things_to_do",
@@ -3695,23 +3601,23 @@
           {
             "attempt": 1,
             "timeout_seconds": 120.0,
-            "elapsed_seconds": 12.072,
+            "elapsed_seconds": 12.713,
             "result": "article_framing_integrity",
             "error_type": "ArticleFramingIntegrityError",
-            "error_summary": "Article framing integrity failed for hero: generated_copy_drifted_from_source_focus — Stuart’s free menorah lighting set for Dec. 9; Tradition Square celebration Sunday"
+            "error_summary": "Article framing integrity failed for hero: generated_copy_drifted_from_source_focus — Free Stuart menorah lighting set for Dec. 9; Tradition Square celebration Sunday"
           },
           {
             "attempt": 2,
             "timeout_seconds": 120.0,
-            "elapsed_seconds": 11.573,
+            "elapsed_seconds": 13.261,
             "result": "article_framing_integrity",
             "error_type": "ArticleFramingIntegrityError",
-            "error_summary": "Article framing integrity failed for hero: generated_copy_drifted_from_source_focus — Stuart's free menorah lighting set for Dec. 9 after Tradition Square celebration"
+            "error_summary": "Article framing integrity failed for hero: generated_copy_drifted_from_source_focus — Free Stuart menorah lighting set for Dec. 9 after Sunday's Tradition Square event"
           }
         ],
-        "model_elapsed_seconds": 23.646,
+        "model_elapsed_seconds": 25.973,
         "failure_code": "article_framing_integrity",
-        "failure_summary": "Article framing integrity failed for hero: generated_copy_drifted_from_source_focus — Stuart's free menorah lighting set for Dec. 9 after Tradition Square celebration",
+        "failure_summary": "Article framing integrity failed for hero: generated_copy_drifted_from_source_focus — Free Stuart menorah lighting set for Dec. 9 after Sunday's Tradition Square event",
         "sports_expired_event_preview_count": 0,
         "sports_expired_event_previews": [],
         "contextual_update_lead_rejection_count": 0,
@@ -3791,23 +3697,23 @@
         "new_publication_stale_rejected_count": 0,
         "generation_status": "failed",
         "budget_seconds": 180.0,
-        "elapsed_seconds": 42.569
+        "elapsed_seconds": 51.417
       },
       {
         "category_key": "florida",
         "category_label": "Florida",
-        "status": "category_eligibility_archive_recovery",
-        "fetched_candidate_count": 24,
-        "fresh_candidate_count": 22,
-        "publishable_source_count": 1,
+        "status": "no_publishable_sources",
+        "fetched_candidate_count": 25,
+        "fresh_candidate_count": 24,
+        "publishable_source_count": 0,
         "selected_source_count": 0,
         "cache_hit": false,
         "archive_recovery_requested": true,
         "attempt_count": 0,
         "attempts": [],
         "model_elapsed_seconds": 0.0,
-        "failure_code": "no_category_eligible_sources",
-        "failure_summary": "No source passed Florida category eligibility contract",
+        "failure_code": "",
+        "failure_summary": "",
         "sports_expired_event_preview_count": 0,
         "sports_expired_event_previews": [],
         "contextual_update_lead_rejection_count": 0,
@@ -3816,21 +3722,11 @@
         "article_framing_rejections": [],
         "category_eligibility_mode": "observe_only",
         "category_eligibility_policy": "future_explicit_contract",
-        "category_eligibility_assessed_count": 1,
+        "category_eligibility_assessed_count": 0,
         "category_eligibility_rejection_count": 0,
         "category_eligibility_rejections": [],
-        "published_story_duplicate_suppression_count": 2,
+        "published_story_duplicate_suppression_count": 1,
         "published_story_duplicate_suppressions": [
-          {
-            "category_key": "florida",
-            "source_headline": "Amendment 3 could mean lower property tax bills, possible escrow refunds for Florida homeowners - Tampa Bay 28",
-            "source_url": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxOSWE4YmFhN2hYRUxsVW5mR010Q3hCa2puT2ZRcXVQT2hoX0NKbkVtc1E1WFdmYTZzT09xTjZGbWxwajRXaWQ2aXFDdE9xaFRRLUhyVlNLTzFhZ1JaYUxlMXZHZklDWTJ3Nm45VnlxR3MyQ3ctZDRNaF93VldIbGYzdjYzdFREVmpBS2p0UEtuZmN6aG9pUXVZeHRKWjBJUm8tTzhoMkotbHI0YmU0VFJlTDE0TWstVFlJSXlfbEdtN1ZXYjg0TVktSWozQ3JJd0hzV2hr",
-            "editorial_story_id": "story_031786",
-            "canonical_slug": "2026-12-04-martin-county-considers-fire-protection-assessment-property-tax-bills",
-            "canonical_headline": "Martin County considers fire protection assessment on property tax bills following Amendment 3",
-            "basis": "durable_custom_incident_identity:near-term-custom-subject|2026-12-04|property-tax-bill",
-            "reason": "registry_skip_story_already_published"
-          },
           {
             "category_key": "florida",
             "source_headline": "Martin County homestead exemption applications jump 56% as Amendment 3 deadline nears - WPEC",
@@ -3851,21 +3747,6 @@
         "material_update_promotion_decisions": [
           {
             "category_key": "florida",
-            "source_headline": "Amendment 3 could mean lower property tax bills, possible escrow refunds for Florida homeowners - Tampa Bay 28",
-            "source_url": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxOSWE4YmFhN2hYRUxsVW5mR010Q3hCa2puT2ZRcXVQT2hoX0NKbkVtc1E1WFdmYTZzT09xTjZGbWxwajRXaWQ2aXFDdE9xaFRRLUhyVlNLTzFhZ1JaYUxlMXZHZklDWTJ3Nm45VnlxR3MyQ3ctZDRNaF93VldIbGYzdjYzdFREVmpBS2p0UEtuZmN6aG9pUXVZeHRKWjBJUm8tTzhoMkotbHI0YmU0VFJlTDE0TWstVFlJSXlfbEdtN1ZXYjg0TVktSWozQ3JJd0hzV2hr",
-            "canonical_slug": "2026-12-04-martin-county-considers-fire-protection-assessment-property-tax-bills",
-            "canonical_headline": "Martin County considers fire protection assessment on property tax bills following Amendment 3",
-            "canonical_is_custom": true,
-            "identity_basis": "durable_custom_incident_identity:near-term-custom-subject|2026-12-04|property-tax-bill",
-            "eligibility_reason": "insufficient_source_depth",
-            "evaluated": false,
-            "promoted": false,
-            "cache_hit": false,
-            "model_call": false,
-            "action": "preserve_existing_canonical"
-          },
-          {
-            "category_key": "florida",
             "source_headline": "Martin County homestead exemption applications jump 56% as Amendment 3 deadline nears - WPEC",
             "source_url": "https://cbs12.com/news/local/martin-county-homestead-exemption-applications-jump-56-as-amendment-3-deadline-nears-december-4-2026",
             "canonical_slug": "2026-12-04-martin-county-homestead-applications-jump-56-as-residency-deadline-nears",
@@ -3881,30 +3762,30 @@
           }
         ],
         "new_publication_stale_rejected_count": 0,
-        "elapsed_seconds": 17.121
+        "elapsed_seconds": 23.62
       },
       {
         "category_key": "martin",
         "category_label": "Martin County",
-        "status": "generated_live",
+        "status": "quality_gate_archive_recovery",
         "fetched_candidate_count": 30,
         "fresh_candidate_count": 27,
-        "publishable_source_count": 3,
-        "selected_source_count": 3,
+        "publishable_source_count": 2,
+        "selected_source_count": 2,
         "cache_hit": false,
-        "archive_recovery_requested": false,
+        "archive_recovery_requested": true,
         "attempt_count": 1,
         "attempts": [
           {
             "attempt": 1,
             "timeout_seconds": 120.0,
-            "elapsed_seconds": 24.492,
+            "elapsed_seconds": 7.594,
             "result": "success"
           }
         ],
-        "model_elapsed_seconds": 24.492,
-        "failure_code": "",
-        "failure_summary": "",
+        "model_elapsed_seconds": 7.594,
+        "failure_code": "publication_quality_rejected",
+        "failure_summary": "Generated content did not pass final publication quality gates",
         "sports_expired_event_preview_count": 0,
         "sports_expired_event_previews": [],
         "contextual_update_lead_rejection_count": 0,
@@ -3913,18 +3794,18 @@
         "article_framing_rejections": [],
         "category_eligibility_mode": "existing_geographic_enforce",
         "category_eligibility_policy": "county_locality",
-        "category_eligibility_assessed_count": 3,
+        "category_eligibility_assessed_count": 2,
         "category_eligibility_rejection_count": 0,
         "category_eligibility_rejections": [],
         "published_story_duplicate_suppression_count": 3,
         "published_story_duplicate_suppressions": [
           {
             "category_key": "martin",
-            "source_headline": "5,000-gallon chlorine tanker erupts in flames at I-95 rest stop in Martin County - cw34.com",
-            "source_url": "https://cw34.com/news/5000-gallon-chlorine-tanker-catches-fire-at-interstate-95-rest-stop-martin-county-fire-rescue-hazmat-chemical-leak-mile-marker-106-southbound-treasure-coast-florida-news-december-4-2026?teaserSource=trending",
-            "editorial_story_id": "story_031808",
-            "canonical_slug": "2026-12-04-crews-extinguish-chlorine-tanker-fire-at-i-95-rest-stop-in-martin-county",
-            "canonical_headline": "Crews extinguish chlorine tanker fire at I-95 rest stop in Martin County",
+            "source_headline": "'Help us, please': Flood assistance centers now open as St. Lucie County reports $34.4 million in damage - WPTV",
+            "source_url": "https://www.wptv.com/news/treasure-coast/help-us-please-flood-assistance-centers-now-open-as-st-lucie-county-reports-34-4-million-in-damage",
+            "editorial_story_id": "story_031700",
+            "canonical_slug": "2026-12-04-flood-assistance-center-to-open-friday-in-fort-pierce-for-st-lucie-county",
+            "canonical_headline": "Fort Pierce flood-assistance center now open; SBA loan deadline is Jan. 23",
             "basis": "registry_same_event_and_persistent_story_skip",
             "reason": "registry_skip_story_already_published"
           },
@@ -3975,40 +3856,25 @@
             "final_publication_action": "canonical_bound_before_generation"
           }
         ],
-        "material_update_promotion_evaluation_count": 1,
+        "material_update_promotion_evaluation_count": 0,
         "material_update_promotion_count": 0,
         "material_update_promotion_cache_hit_count": 0,
-        "material_update_promotion_model_call_count": 1,
+        "material_update_promotion_model_call_count": 0,
         "material_update_promotion_decisions": [
           {
             "category_key": "martin",
-            "source_headline": "5,000-gallon chlorine tanker erupts in flames at I-95 rest stop in Martin County - cw34.com",
-            "source_url": "https://cw34.com/news/5000-gallon-chlorine-tanker-catches-fire-at-interstate-95-rest-stop-martin-county-fire-rescue-hazmat-chemical-leak-mile-marker-106-southbound-treasure-coast-florida-news-december-4-2026?teaserSource=trending",
-            "canonical_slug": "2026-12-04-crews-extinguish-chlorine-tanker-fire-at-i-95-rest-stop-in-martin-county",
-            "canonical_headline": "Crews extinguish chlorine tanker fire at I-95 rest stop in Martin County",
+            "source_headline": "'Help us, please': Flood assistance centers now open as St. Lucie County reports $34.4 million in damage - WPTV",
+            "source_url": "https://www.wptv.com/news/treasure-coast/help-us-please-flood-assistance-centers-now-open-as-st-lucie-county-reports-34-4-million-in-damage",
+            "canonical_slug": "2026-12-04-flood-assistance-center-to-open-friday-in-fort-pierce-for-st-lucie-county",
+            "canonical_headline": "Fort Pierce flood-assistance center now open; SBA loan deadline is Jan. 23",
             "canonical_is_custom": false,
             "identity_basis": "registry_same_event_and_persistent_story_skip",
-            "eligibility_reason": "newer_source_requires_materiality_decision",
-            "evaluated": true,
+            "eligibility_reason": "material_update_source_already_absorbed",
+            "evaluated": false,
             "promoted": false,
             "cache_hit": false,
-            "model_call": true,
-            "action": "preserve_existing_canonical",
-            "semantic_status": "validated",
-            "semantic_action": "duplicate_use_existing_canonical",
-            "confidence": 0.97,
-            "shared_anchors": [
-              "Martin County Fire Rescue extinguished a fire involving a 5,000-gallon chlorine tanker early Thursday.",
-              "The incident occurred at a southbound Interstate 95 rest stop in Martin County.",
-              "Crews contained a product leak associated with the tanker."
-            ],
-            "novel_facts": [
-              "The incoming article specifies mile marker 106 and a start time just before 4 a.m.",
-              "MCFR reported no injuries or hospital transports and said DEP and the State Watch Office were notified.",
-              "The incoming article adds background about a paused firefighter class and department vacancies."
-            ],
-            "reason": "The distinctive tanker, location, timing and contained leak identify the same incident. Details absent from the supplied canonical text are routine scene and response information, not a revised casualty count, investigative finding or consequential development. The staffing background establishes no incident-specific consequence or accountability question warranting an update or separate story.",
-            "validation_errors": []
+            "model_call": false,
+            "action": "preserve_existing_canonical"
           },
           {
             "category_key": "martin",
@@ -4055,18 +3921,16 @@
             "review_unavailable": false
           }
         ],
-        "live_hero_headline": "Suspected impaired driver stopped before reaching Stuart Christmas Parade route",
-        "generated_card_count": 0,
-        "elapsed_seconds": 59.018
+        "elapsed_seconds": 41.15
       },
       {
         "category_key": "st_lucie",
         "category_label": "St. Lucie County",
         "status": "generated_live",
         "fetched_candidate_count": 30,
-        "fresh_candidate_count": 22,
-        "publishable_source_count": 7,
-        "selected_source_count": 7,
+        "fresh_candidate_count": 21,
+        "publishable_source_count": 5,
+        "selected_source_count": 5,
         "cache_hit": false,
         "archive_recovery_requested": false,
         "attempt_count": 1,
@@ -4074,128 +3938,26 @@
           {
             "attempt": 1,
             "timeout_seconds": 120.0,
-            "elapsed_seconds": 18.141,
+            "elapsed_seconds": 21.624,
             "result": "success"
           }
         ],
-        "model_elapsed_seconds": 18.141,
+        "model_elapsed_seconds": 21.624,
         "failure_code": "",
         "failure_summary": "",
         "sports_expired_event_preview_count": 0,
         "sports_expired_event_previews": [],
         "contextual_update_lead_rejection_count": 0,
         "contextual_update_lead_rejections": [],
-        "article_framing_rejection_count": 1,
-        "article_framing_rejections": [
-          {
-            "surface": "card",
-            "required": true,
-            "passed": false,
-            "headline": "Port St. Lucie's Festival of Lights set for Saturday at MIDFLORIDA Event Center",
-            "missing": [
-              "headline_jurisdiction_missing_from_lead"
-            ],
-            "lead_independence": {
-              "required": true,
-              "passed": true,
-              "headline": "Port St. Lucie's Festival of Lights set for Saturday at MIDFLORIDA Event Center",
-              "lead": "The event will feature a parade of lights, a tree-lighting ceremony and live music.",
-              "lead_word_count": 15,
-              "headline_overlap_ratio": 0.2,
-              "new_context_token_count": 7,
-              "opaque_references": [],
-              "undefined_references": [],
-              "story_form": "standard",
-              "surname_first_reference": {
-                "required": false,
-                "passed": true,
-                "missing": [],
-                "candidates": []
-              },
-              "update_diagnostics": {
-                "required": false,
-                "passed": true,
-                "story_form": "standard"
-              },
-              "missing": []
-            },
-            "claim_consistency": {
-              "required": true,
-              "passed": false,
-              "headline": "Port St. Lucie's Festival of Lights set for Saturday at MIDFLORIDA Event Center",
-              "lead": "The event will feature a parade of lights, a tree-lighting ceremony and live music.",
-              "headline_money_claims": [],
-              "lead_money_claims": [],
-              "missing_money_claims": [],
-              "headline_jurisdictions": [
-                "port_st_lucie"
-              ],
-              "lead_jurisdictions": [],
-              "missing_jurisdictions": [
-                "port_st_lucie"
-              ],
-              "headline_judge_claims": [],
-              "lead_judge_claims": [],
-              "missing_judge_claims": [],
-              "headline_policy_references": [],
-              "lead_policy_references": [],
-              "missing_policy_references": [],
-              "missing": [
-                "headline_jurisdiction_missing_from_lead"
-              ]
-            },
-            "source_focus": {
-              "required": true,
-              "passed": true,
-              "generated_headline": "Port St. Lucie's Festival of Lights set for Saturday at MIDFLORIDA Event Center",
-              "generated_lead": "The event will feature a parade of lights, a tree-lighting ceremony and live music.",
-              "source_title": "Tree lighting, parade and live music set for Port St. Lucie - WPBF",
-              "source_lead": "Port St. Lucie's Festival of Lights is taking over the MIDFLORIDA Event Center Saturday.",
-              "title_similarity": {
-                "score": 0.365,
-                "overlap": 0.4,
-                "jaccard": 0.25,
-                "sorted_sequence": 0.45,
-                "ordered_sequence": 0.25,
-                "shared_token_count": 4.0
-              },
-              "lead_token_overlap": 0.222,
-              "missing": []
-            },
-            "source_jurisdiction": {
-              "required": false,
-              "passed": true,
-              "missing": []
-            },
-            "official_jurisdiction": {
-              "required": false,
-              "passed": true,
-              "missing": []
-            },
-            "temporal_integrity": {
-              "required": false,
-              "passed": true,
-              "missing": []
-            }
-          }
-        ],
+        "article_framing_rejection_count": 0,
+        "article_framing_rejections": [],
         "category_eligibility_mode": "existing_geographic_enforce",
         "category_eligibility_policy": "county_locality",
-        "category_eligibility_assessed_count": 7,
+        "category_eligibility_assessed_count": 5,
         "category_eligibility_rejection_count": 0,
         "category_eligibility_rejections": [],
-        "published_story_duplicate_suppression_count": 8,
+        "published_story_duplicate_suppression_count": 9,
         "published_story_duplicate_suppressions": [
-          {
-            "category_key": "st_lucie",
-            "source_headline": "Death sentence handed down for 67-year-old Otto Lenke in Fort Pierce killing case - WPEC",
-            "source_url": "https://news.google.com/rss/articles/CBMiywFBVV95cUxPSW1VeVlNQzZkVVBiMGk1Q3Z6UnpLdmx0T3FQdUFZNW5YN2R1SkY2OXpZdFprT3pZWm9XeGNhUGdPMUgydzlsN1JKcXRCU2dEeW1RUmhIVWdFRTlzVkxMN1hFOTFlNl9HckZXRVYzdUE0TTlvWngxazZiblh6WGNMT28tR09adWNfTHVjTGlTdUtwRW5JTV92OUpLekRsa3pWM2xIc1doaTY3ck1wUGh3TTVBNnI1Z05Wc19SUkY3YXczR3M4ZHdVOWwyZw",
-            "editorial_story_id": "story_021277",
-            "canonical_slug": "2026-07-31-inmate-awaiting-retrial-for-fort-pierce-murder-charged-with-attacking-convicted",
-            "canonical_headline": "Otto Lenke Formally Sentenced to Death for Fort Pierce Murder of Richard Benson",
-            "basis": "authorized_canonical_identity_skip",
-            "reason": "registry_skip_story_already_published"
-          },
           {
             "category_key": "st_lucie",
             "source_headline": "Port St. Lucie police honor Sgt. Erik Levasseur, officers one year after shooting - WPEC",
@@ -4228,6 +3990,16 @@
           },
           {
             "category_key": "st_lucie",
+            "source_headline": "Hot Mom Run Club builds community for Port St. Lucie mothers (and their kids) - WPEC",
+            "source_url": "https://cbs12.com/news/health/hot-mom-run-club-builds-community-for-port-st-lucie-mothers-gabby-karvoski-children-welcome-social-media-health-happy-connection-exercise-workout-running",
+            "editorial_story_id": "story_031799",
+            "canonical_slug": "2026-12-04-port-st-lucie-mothers-find-connection-through-child-welcoming-run-club",
+            "canonical_headline": "Port St. Lucie mothers find connection through child-welcoming run club",
+            "basis": "same_event_and_persistent_story_skip",
+            "reason": "registry_skip_story_already_published"
+          },
+          {
+            "category_key": "st_lucie",
             "source_headline": "Super speeding law: Motorcyclist accused of driving 140 mph in downtown Fort Pierce - WPBF",
             "source_url": "https://www.wpbf.com/article/florida-man-accused-140-mph-fort-pierce-arrested/74615281",
             "editorial_story_id": "story_031766",
@@ -4248,6 +4020,26 @@
           },
           {
             "category_key": "st_lucie",
+            "source_headline": "'Super speeder' arrested after motorcycle chase topped 140 mph, Fort Pierce police say - WPEC",
+            "source_url": "https://cbs12.com/news/local/super-speeder-arrested-after-motorcycle-chase-reached-140-mph-fort-pierce-police-say-port-st-lucie-man-video-social-media-144-mph-aggravated-fleeing-eluding-super-speeder-no-license",
+            "editorial_story_id": "story_031766",
+            "canonical_slug": "2026-12-04-port-st-lucie-man-arrested-after-alleged-high-speed-motorcycle-flight-in-fort-pi",
+            "canonical_headline": "$51,500 bond set after arrest in Fort Pierce motorcycle fleeing case",
+            "basis": "same_event_and_persistent_story_skip",
+            "reason": "registry_skip_story_already_published"
+          },
+          {
+            "category_key": "st_lucie",
+            "source_headline": "Port St. Lucie man arrested after motorcycle tops 140+ mph while fleeing officers, police say - WPTV",
+            "source_url": "https://www.wptv.com/news/local-news/our-community/fort-pierce/port-st-lucie-man-arrested-after-motorcycle-tops-140-mph-while-fleeing-officers-police-say",
+            "editorial_story_id": "story_031766",
+            "canonical_slug": "2026-12-04-port-st-lucie-man-arrested-after-alleged-high-speed-motorcycle-flight-in-fort-pi",
+            "canonical_headline": "$51,500 bond set after arrest in Fort Pierce motorcycle fleeing case",
+            "basis": "exact_source_and_persistent_story_skip",
+            "reason": "registry_skip_story_already_published"
+          },
+          {
+            "category_key": "st_lucie",
             "source_headline": "St. Lucie County opens flood assistance center in Fort Pierce - WPEC",
             "source_url": "https://cbs12.com/news/local/st-lucie-county-opens-flood-assistance-center-in-fort-pierce",
             "editorial_story_id": "story_031700",
@@ -4255,145 +4047,15 @@
             "canonical_headline": "Fort Pierce flood-assistance center now open; SBA loan deadline is Jan. 23",
             "basis": "exact_source_and_persistent_story_skip",
             "reason": "registry_skip_story_already_published"
-          },
-          {
-            "category_key": "st_lucie",
-            "source_headline": "Child found parents shot in apparent murder-suicide in Port St. Lucie - WPBF",
-            "source_url": "https://www.wpbf.com/article/florida-port-st-lucie-murder-suicide-husband-wife-child/74580582",
-            "editorial_story_id": "story_030987",
-            "canonical_slug": "2026-11-30-police-identify-husband-and-wife-in-apparent-port-st-lucie-murder-suicide",
-            "canonical_headline": "Two 911 calls detailed in apparent Port St. Lucie murder-suicide investigation",
-            "basis": "exact_source_and_persistent_story_skip",
-            "reason": "registry_skip_story_already_published"
           }
         ],
-        "story_aware_update_context_count": 3,
-        "story_aware_update_context_bindings": [
-          {
-            "source_headline": "Hot Mom Run Club builds community for Port St. Lucie mothers (and their kids) - WPEC",
-            "source_url": "https://cbs12.com/news/health/hot-mom-run-club-builds-community-for-port-st-lucie-mothers-gabby-karvoski-children-welcome-social-media-health-happy-connection-exercise-workout-running",
-            "publisher": "cbs12.com",
-            "canonical_slug": "2026-12-04-port-st-lucie-mothers-find-connection-through-child-welcoming-run-club",
-            "canonical_headline": "Port St. Lucie mothers find connection through child-welcoming run club",
-            "basis": "exact_structured_incident_key",
-            "identity_keys": [
-              "incident:named-person-death:now-i-m",
-              "story:story_031799",
-              "source:https://cbs12.com/news/health/hot-mom-run-club-builds-community-for-port-st-lucie-mothers-gabby-karvoski-children-welcome-social-media-health-happy-connection-exercise-workout-running"
-            ],
-            "match_confidence": 0.99,
-            "evidence_dimensions": [
-              "incident",
-              "story"
-            ],
-            "decision_trace": [
-              "deterministic_identity_keys=incident:named-person-death:now-i-m,story:story_031799",
-              "write_authorized=True"
-            ],
-            "relationship": "same_event_verified",
-            "final_publication_action": "canonical_bound_before_generation"
-          },
-          {
-            "source_headline": "'Super speeder' arrested after motorcycle chase topped 140 mph, Fort Pierce police say - cw34.com",
-            "source_url": "https://cw34.com/news/local/super-speeder-arrested-after-motorcycle-chase-reached-140-mph-fort-pierce-police-say-port-st-lucie-man-video-social-media-144-mph-aggravated-fleeing-eluding-super-speeder-no-license",
-            "publisher": "cw34.com",
-            "canonical_slug": "2026-12-04-port-st-lucie-man-arrested-after-alleged-high-speed-motorcycle-flight-in-fort-pi",
-            "canonical_headline": "$51,500 bond set after arrest in Fort Pierce motorcycle fleeing case",
-            "basis": "event-identity-authority:participant_plus_distinctive_incident_facts",
-            "identity_keys": [
-              "story:story_031815",
-              "source:https://cw34.com/news/local/super-speeder-arrested-after-motorcycle-chase-reached-140-mph-fort-pierce-police-say-port-st-lucie-man-video-social-media-144-mph-aggravated-fleeing-eluding-super-speeder-no-license"
-            ],
-            "match_confidence": 0.95,
-            "evidence_dimensions": [
-              "bounded_time_window",
-              "shared_locality",
-              "shared_event_family",
-              "shared_named_people",
-              "shared_agency",
-              "shared_headline_topic",
-              "distinctive_fact_overlap"
-            ],
-            "decision_trace": [
-              "left_identity_origin=source_derived",
-              "right_identity_origin=source_derived",
-              "publication_gap_days=0",
-              "shared_locality=['fort-pierce', 'port-st-lucie', 'st-lucie']",
-              "shared_event_families=['vehicle-chase']",
-              "shared_named_people=['mathias arroyo']",
-              "shared_precise_locations=[]",
-              "shared_agencies=['fort-pierce-police']",
-              "shared_subject_phrases=[]",
-              "shared_headline_topic_core=['140', 'motorcycle', 'mph', 'say']",
-              "shared_distinctive_token_count=55",
-              "identity_outcome=same_event_verified",
-              "evidence_tier=hard_composite_identity",
-              "write_authorized=True"
-            ],
-            "relationship": "same_event_verified",
-            "final_publication_action": "canonical_bound_before_generation"
-          },
-          {
-            "source_headline": "Port of Fort Pierce master plan tabled, folks still voice opinions Dec 1, 2026 - WPEC",
-            "source_url": "https://cbs12.com/news/local/port-of-fort-pierce-master-plan-tabled-folks-still-voice-opinions-dec-1-2026-florida-news-local-news",
-            "publisher": "cbs12.com",
-            "canonical_slug": "2026-11-23-st-lucie-county-to-consider-port-of-fort-pierce-master-plan-dec-1",
-            "canonical_headline": "St. Lucie County set to vote Dec. 1 on Port of Fort Pierce plan for marina, space hub",
-            "basis": "event-identity-authority:governing_body_plus_policy_subject",
-            "identity_keys": [
-              "story:story_029393",
-              "source:https://cbs12.com/news/local/port-of-fort-pierce-master-plan-tabled-folks-still-voice-opinions-dec-1-2026-florida-news-local-news"
-            ],
-            "match_confidence": 0.95,
-            "evidence_dimensions": [
-              "bounded_time_window",
-              "shared_locality",
-              "shared_event_family",
-              "shared_agency",
-              "shared_subject_phrase",
-              "shared_headline_topic",
-              "distinctive_fact_overlap"
-            ],
-            "decision_trace": [
-              "left_identity_origin=source_derived",
-              "right_identity_origin=source_derived",
-              "publication_gap_days=9",
-              "shared_locality=['fort-pierce', 'st-lucie', 'st-lucie-county']",
-              "shared_event_families=['public-policy']",
-              "shared_named_people=[]",
-              "shared_precise_locations=[]",
-              "shared_agencies=['st-lucie-county-commission']",
-              "shared_subject_phrases=['fort-mast-plan']",
-              "shared_headline_topic_core=['dec', 'fort', 'mast', 'plan', 'wpec']",
-              "shared_distinctive_token_count=53",
-              "identity_outcome=same_event_verified",
-              "evidence_tier=hard_composite_identity",
-              "write_authorized=True"
-            ],
-            "relationship": "same_event_verified",
-            "final_publication_action": "canonical_bound_before_generation"
-          }
-        ],
+        "story_aware_update_context_count": 0,
+        "story_aware_update_context_bindings": [],
         "material_update_promotion_evaluation_count": 1,
-        "material_update_promotion_count": 1,
-        "material_update_promotion_cache_hit_count": 1,
-        "material_update_promotion_model_call_count": 0,
+        "material_update_promotion_count": 0,
+        "material_update_promotion_cache_hit_count": 0,
+        "material_update_promotion_model_call_count": 1,
         "material_update_promotion_decisions": [
-          {
-            "category_key": "st_lucie",
-            "source_headline": "Death sentence handed down for 67-year-old Otto Lenke in Fort Pierce killing case - WPEC",
-            "source_url": "https://news.google.com/rss/articles/CBMiywFBVV95cUxPSW1VeVlNQzZkVVBiMGk1Q3Z6UnpLdmx0T3FQdUFZNW5YN2R1SkY2OXpZdFprT3pZWm9XeGNhUGdPMUgydzlsN1JKcXRCU2dEeW1RUmhIVWdFRTlzVkxMN1hFOTFlNl9HckZXRVYzdUE0TTlvWngxazZiblh6WGNMT28tR09adWNfTHVjTGlTdUtwRW5JTV92OUpLekRsa3pWM2xIc1doaTY3ck1wUGh3TTVBNnI1Z05Wc19SUkY3YXczR3M4ZHdVOWwyZw",
-            "canonical_slug": "2026-07-31-inmate-awaiting-retrial-for-fort-pierce-murder-charged-with-attacking-convicted",
-            "canonical_headline": "Otto Lenke Formally Sentenced to Death for Fort Pierce Murder of Richard Benson",
-            "canonical_is_custom": false,
-            "identity_basis": "pre_generation_ledger:exact_structured_incident_key",
-            "eligibility_reason": "insufficient_source_depth",
-            "evaluated": false,
-            "promoted": false,
-            "cache_hit": false,
-            "model_call": false,
-            "action": "preserve_existing_canonical"
-          },
           {
             "category_key": "st_lucie",
             "source_headline": "Port St. Lucie police honor Sgt. Erik Levasseur, officers one year after shooting - WPEC",
@@ -4441,6 +4103,35 @@
           },
           {
             "category_key": "st_lucie",
+            "source_headline": "Hot Mom Run Club builds community for Port St. Lucie mothers (and their kids) - WPEC",
+            "source_url": "https://cbs12.com/news/health/hot-mom-run-club-builds-community-for-port-st-lucie-mothers-gabby-karvoski-children-welcome-social-media-health-happy-connection-exercise-workout-running",
+            "canonical_slug": "2026-12-04-port-st-lucie-mothers-find-connection-through-child-welcoming-run-club",
+            "canonical_headline": "Port St. Lucie mothers find connection through child-welcoming run club",
+            "canonical_is_custom": false,
+            "identity_basis": "same_event_and_persistent_story_skip",
+            "eligibility_reason": "newer_source_requires_materiality_decision",
+            "evaluated": true,
+            "promoted": false,
+            "cache_hit": false,
+            "model_call": true,
+            "action": "preserve_existing_canonical",
+            "semantic_status": "validated",
+            "semantic_action": "duplicate_use_existing_canonical",
+            "confidence": 0.99,
+            "shared_anchors": [
+              "Hot Mom Run Club Port St. Lucie welcomes mothers and their children.",
+              "The group meets at Winterlakes Park for walking, running and social connection.",
+              "Both articles have the same WPEC source headline and December 4, 2026 publication date."
+            ],
+            "novel_facts": [
+              "The incoming text names founder Gabby Karvoski and describes her concerns about exercising while caring for her child.",
+              "It adds member testimonials and says the club began with a handful of mothers a few months earlier."
+            ],
+            "reason": "This is the same club feature as the canonical. Although the canonical body is empty, its lead establishes the central facts. The incoming founder background and member testimonials elaborate that feature without reporting a consequential development or independently newsworthy follow-up.",
+            "validation_errors": []
+          },
+          {
+            "category_key": "st_lucie",
             "source_headline": "Super speeding law: Motorcyclist accused of driving 140 mph in downtown Fort Pierce - WPBF",
             "source_url": "https://www.wpbf.com/article/florida-man-accused-140-mph-fort-pierce-arrested/74615281",
             "canonical_slug": "2026-12-04-port-st-lucie-man-arrested-after-alleged-high-speed-motorcycle-flight-in-fort-pi",
@@ -4471,6 +4162,36 @@
           },
           {
             "category_key": "st_lucie",
+            "source_headline": "'Super speeder' arrested after motorcycle chase topped 140 mph, Fort Pierce police say - WPEC",
+            "source_url": "https://cbs12.com/news/local/super-speeder-arrested-after-motorcycle-chase-reached-140-mph-fort-pierce-police-say-port-st-lucie-man-video-social-media-144-mph-aggravated-fleeing-eluding-super-speeder-no-license",
+            "canonical_slug": "2026-12-04-port-st-lucie-man-arrested-after-alleged-high-speed-motorcycle-flight-in-fort-pi",
+            "canonical_headline": "$51,500 bond set after arrest in Fort Pierce motorcycle fleeing case",
+            "canonical_is_custom": false,
+            "identity_basis": "same_event_and_persistent_story_skip",
+            "eligibility_reason": "material_update_source_already_absorbed",
+            "evaluated": false,
+            "promoted": false,
+            "cache_hit": false,
+            "model_call": false,
+            "action": "preserve_existing_canonical"
+          },
+          {
+            "category_key": "st_lucie",
+            "source_headline": "Port St. Lucie man arrested after motorcycle tops 140+ mph while fleeing officers, police say - WPTV",
+            "source_url": "https://www.wptv.com/news/local-news/our-community/fort-pierce/port-st-lucie-man-arrested-after-motorcycle-tops-140-mph-while-fleeing-officers-police-say",
+            "canonical_slug": "2026-12-04-port-st-lucie-man-arrested-after-alleged-high-speed-motorcycle-flight-in-fort-pi",
+            "canonical_headline": "$51,500 bond set after arrest in Fort Pierce motorcycle fleeing case",
+            "canonical_is_custom": false,
+            "identity_basis": "exact_source_and_persistent_story_skip",
+            "eligibility_reason": "incoming_not_newer_than_canonical",
+            "evaluated": false,
+            "promoted": false,
+            "cache_hit": false,
+            "model_call": false,
+            "action": "preserve_existing_canonical"
+          },
+          {
+            "category_key": "st_lucie",
             "source_headline": "St. Lucie County opens flood assistance center in Fort Pierce - WPEC",
             "source_url": "https://cbs12.com/news/local/st-lucie-county-opens-flood-assistance-center-in-fort-pierce",
             "canonical_slug": "2026-12-04-flood-assistance-center-to-open-friday-in-fort-pierce-for-st-lucie-county",
@@ -4483,66 +4204,33 @@
             "cache_hit": false,
             "model_call": false,
             "action": "preserve_existing_canonical"
-          },
-          {
-            "category_key": "st_lucie",
-            "source_headline": "Child found parents shot in apparent murder-suicide in Port St. Lucie - WPBF",
-            "source_url": "https://www.wpbf.com/article/florida-port-st-lucie-murder-suicide-husband-wife-child/74580582",
-            "canonical_slug": "2026-11-30-police-identify-husband-and-wife-in-apparent-port-st-lucie-murder-suicide",
-            "canonical_headline": "Two 911 calls detailed in apparent Port St. Lucie murder-suicide investigation",
-            "canonical_is_custom": false,
-            "identity_basis": "pre_generation_ledger:exact_source_url",
-            "eligibility_reason": "material_update_source_already_absorbed",
-            "evaluated": false,
-            "promoted": false,
-            "cache_hit": false,
-            "model_call": false,
-            "action": "preserve_existing_canonical"
-          },
-          {
-            "category_key": "st_lucie",
-            "source_headline": "Port of Fort Pierce master plan tabled, folks still voice opinions Dec 1, 2026 - WPEC",
-            "source_url": "https://cbs12.com/news/local/port-of-fort-pierce-master-plan-tabled-folks-still-voice-opinions-dec-1-2026-florida-news-local-news",
-            "canonical_slug": "2026-11-23-st-lucie-county-to-consider-port-of-fort-pierce-master-plan-dec-1",
-            "canonical_headline": "St. Lucie County set to vote Dec. 1 on Port of Fort Pierce plan for marina, space hub",
-            "canonical_is_custom": false,
-            "identity_basis": "pre_generation_ledger:event-identity-authority:governing_body_plus_policy_subject",
-            "eligibility_reason": "newer_source_requires_materiality_decision",
-            "evaluated": true,
-            "promoted": true,
-            "cache_hit": true,
-            "model_call": false,
-            "action": "update_existing_canonical",
-            "semantic_status": "validated",
-            "semantic_action": "update_existing_canonical",
-            "confidence": 0.99,
-            "shared_anchors": [
-              "St. Lucie County Commission consideration of the Port of Fort Pierce master plan on Dec. 1, 2026",
-              "Proposed waterfront development involving mega-yacht facilities and space-industry recovery operations"
-            ],
-            "novel_facts": [
-              "Consideration of the final draft was pulled from the Dec. 1 meeting agenda because Commissioner Cathy Townsend was attending a Florida Association of Counties meeting.",
-              "Commissioners had not scheduled a new date to discuss the plan.",
-              "Residents delivered nearly an hour of public comment despite the postponement."
-            ],
-            "reason": "The incoming article reports the outcome of the exact Dec. 1 consideration previewed by the canonical. Postponement without a replacement date materially changes the expected vote and the plan's procedural status. The public comments supplement that development but do not establish a distinct accountability or policy story warranting another permalink.",
-            "validation_errors": []
           }
         ],
-        "new_publication_stale_rejected_count": 2,
+        "new_publication_stale_rejected_count": 1,
         "generation_status": "success",
         "budget_seconds": 180.0,
-        "live_hero_headline": "Three St. Lucie County firefighters reinstated after firings over alleged hazing",
+        "final_publication_quality_rejections": [
+          {
+            "surface": "card",
+            "headline": "Port St. Lucie's Festival of Lights schedule includes parade, tree lighting",
+            "source_url": "https://www.wpbf.com/article/port-st-lucie-festival-lights-midflorida-center/74612133",
+            "canonical_slug": "",
+            "material_update_authorized": false,
+            "reason": "independent_prose_review_hold",
+            "review_unavailable": false
+          }
+        ],
+        "live_hero_headline": "Three fired St. Lucie County firefighters reinstated with 72-hour suspensions",
         "generated_card_count": 0,
-        "elapsed_seconds": 39.25
+        "elapsed_seconds": 61.92
       },
       {
         "category_key": "indian_river",
         "category_label": "Indian River County",
         "status": "category_eligibility_archive_recovery",
-        "fetched_candidate_count": 26,
-        "fresh_candidate_count": 23,
-        "publishable_source_count": 3,
+        "fetched_candidate_count": 27,
+        "fresh_candidate_count": 24,
+        "publishable_source_count": 4,
         "selected_source_count": 0,
         "cache_hit": false,
         "archive_recovery_requested": true,
@@ -4559,7 +4247,7 @@
         "article_framing_rejections": [],
         "category_eligibility_mode": "existing_geographic_enforce",
         "category_eligibility_policy": "county_locality",
-        "category_eligibility_assessed_count": 3,
+        "category_eligibility_assessed_count": 4,
         "category_eligibility_rejection_count": 0,
         "category_eligibility_rejections": [],
         "published_story_duplicate_suppression_count": 3,
@@ -4576,21 +4264,21 @@
           },
           {
             "category_key": "indian_river",
-            "source_headline": "'Help us, please': Flood assistance centers now open as St. Lucie County reports $34.4 million in damage - WPTV",
-            "source_url": "https://www.wptv.com/news/treasure-coast/help-us-please-flood-assistance-centers-now-open-as-st-lucie-county-reports-34-4-million-in-damage",
-            "editorial_story_id": "story_031700",
-            "canonical_slug": "2026-12-04-flood-assistance-center-to-open-friday-in-fort-pierce-for-st-lucie-county",
-            "canonical_headline": "Fort Pierce flood-assistance center now open; SBA loan deadline is Jan. 23",
+            "source_headline": "The Children's Place closing all stores, including West Palm Beach, Vero Beach locations - WPEC",
+            "source_url": "https://cbs12.com/news/local/the-childrens-place-closing-all-stores-including-west-palm-beach-tanger-outlets-vero-beach-locations-gymboree-broward-mall-coral-square-mall-pembroke-lakes-mall-sawgrass-mills-sunrise-bankruptcy-filing",
+            "editorial_story_id": "story_031758",
+            "canonical_slug": "2026-12-04-the-childrens-place-at-vero-beach-outlets-faces-closure-gift-card-deadline-dec-1",
+            "canonical_headline": "The Children's Place at Vero Beach Outlets faces closure; gift-card deadline Dec. 12",
             "basis": "registry_same_event_and_persistent_story_skip",
             "reason": "registry_skip_story_already_published"
           },
           {
             "category_key": "indian_river",
-            "source_headline": "The Children's Place closing all stores, including West Palm Beach, Vero Beach locations - WPEC",
-            "source_url": "https://cbs12.com/consumer/the-childrens-place-closing-all-stores-including-west-palm-beach-tanger-outlets-vero-beach-locations-gymboree-broward-mall-coral-square-mall-pembroke-lakes-mall-sawgrass-mills-sunrise-bankruptcy-filing",
-            "editorial_story_id": "story_031758",
-            "canonical_slug": "2026-12-04-the-childrens-place-at-vero-beach-outlets-faces-closure-gift-card-deadline-dec-1",
-            "canonical_headline": "The Children's Place at Vero Beach Outlets faces closure; gift-card deadline Dec. 12",
+            "source_headline": "Former Vero Beach officer allegedly used Flock cameras to keep tabs on women he dated - WPEC",
+            "source_url": "https://cbs12.com/news/local/former-vero-beach-officer-allegedly-used-flock-cameras-to-keep-tabs-on-women-he-dated",
+            "editorial_story_id": "story_031361",
+            "canonical_slug": "2026-12-02-former-vero-beach-officer-arrested-on-felony-charge-over-flock-camera-searches",
+            "canonical_headline": "Outside tip sparked probe of Vero Beach officer's alleged unauthorized plate searches",
             "basis": "registry_same_event_and_persistent_story_skip",
             "reason": "registry_skip_story_already_published"
           }
@@ -4599,8 +4287,8 @@
         "story_aware_update_context_bindings": [],
         "material_update_promotion_evaluation_count": 1,
         "material_update_promotion_count": 0,
-        "material_update_promotion_cache_hit_count": 1,
-        "material_update_promotion_model_call_count": 0,
+        "material_update_promotion_cache_hit_count": 0,
+        "material_update_promotion_model_call_count": 1,
         "material_update_promotion_decisions": [
           {
             "category_key": "indian_river",
@@ -4619,23 +4307,8 @@
           },
           {
             "category_key": "indian_river",
-            "source_headline": "'Help us, please': Flood assistance centers now open as St. Lucie County reports $34.4 million in damage - WPTV",
-            "source_url": "https://www.wptv.com/news/treasure-coast/help-us-please-flood-assistance-centers-now-open-as-st-lucie-county-reports-34-4-million-in-damage",
-            "canonical_slug": "2026-12-04-flood-assistance-center-to-open-friday-in-fort-pierce-for-st-lucie-county",
-            "canonical_headline": "Fort Pierce flood-assistance center now open; SBA loan deadline is Jan. 23",
-            "canonical_is_custom": false,
-            "identity_basis": "registry_same_event_and_persistent_story_skip",
-            "eligibility_reason": "material_update_source_already_absorbed",
-            "evaluated": false,
-            "promoted": false,
-            "cache_hit": false,
-            "model_call": false,
-            "action": "preserve_existing_canonical"
-          },
-          {
-            "category_key": "indian_river",
             "source_headline": "The Children's Place closing all stores, including West Palm Beach, Vero Beach locations - WPEC",
-            "source_url": "https://cbs12.com/consumer/the-childrens-place-closing-all-stores-including-west-palm-beach-tanger-outlets-vero-beach-locations-gymboree-broward-mall-coral-square-mall-pembroke-lakes-mall-sawgrass-mills-sunrise-bankruptcy-filing",
+            "source_url": "https://cbs12.com/news/local/the-childrens-place-closing-all-stores-including-west-palm-beach-tanger-outlets-vero-beach-locations-gymboree-broward-mall-coral-square-mall-pembroke-lakes-mall-sawgrass-mills-sunrise-bankruptcy-filing",
             "canonical_slug": "2026-12-04-the-childrens-place-at-vero-beach-outlets-faces-closure-gift-card-deadline-dec-1",
             "canonical_headline": "The Children's Place at Vero Beach Outlets faces closure; gift-card deadline Dec. 12",
             "canonical_is_custom": false,
@@ -4643,25 +4316,40 @@
             "eligibility_reason": "newer_source_requires_materiality_decision",
             "evaluated": true,
             "promoted": false,
-            "cache_hit": true,
-            "model_call": false,
+            "cache_hit": false,
+            "model_call": true,
             "action": "preserve_existing_canonical",
             "semantic_status": "validated",
             "semantic_action": "duplicate_use_existing_canonical",
-            "confidence": 0.9,
+            "confidence": 0.91,
             "shared_anchors": [
-              "The Children's Place chainwide store-closure announcement",
-              "Affected store at Vero Beach Outlets",
-              "December 4, 2026 publication date",
-              "Identical source headlines on WPEC and CW34"
+              "The Children's Place shutdown plan affecting its Vero Beach Outlets store",
+              "December 12 deadline for using gift cards",
+              "Identical source headline and matching article URL paths on WPEC and CW34",
+              "Both reports published December 4, 2026"
             ],
             "novel_facts": [],
-            "reason": "The matching closure announcement, location and source headline establish the same event. However, the canonical body is empty and its lead is truncated. The incoming article includes consequential sale-process deadlines and closure contingencies, but the supplied canonical text cannot establish whether those facts are new. Retrieve the canonical body before deciding between preserving it and updating it; no separate follow-up is established.",
+            "reason": "The incoming article is the same closure report carried by another outlet, with matching headline, URL path, affected store and gift-card deadline. No subsequent development or correction is established. The canonical body is unavailable, limiting detailed comparison, but the matching report and persistent-story evidence support using the existing page rather than treating the fuller incoming text as a new update.",
             "validation_errors": []
+          },
+          {
+            "category_key": "indian_river",
+            "source_headline": "Former Vero Beach officer allegedly used Flock cameras to keep tabs on women he dated - WPEC",
+            "source_url": "https://cbs12.com/news/local/former-vero-beach-officer-allegedly-used-flock-cameras-to-keep-tabs-on-women-he-dated",
+            "canonical_slug": "2026-12-02-former-vero-beach-officer-arrested-on-felony-charge-over-flock-camera-searches",
+            "canonical_headline": "Outside tip sparked probe of Vero Beach officer's alleged unauthorized plate searches",
+            "canonical_is_custom": false,
+            "identity_basis": "registry_same_event_and_persistent_story_skip",
+            "eligibility_reason": "incoming_not_newer_than_canonical",
+            "evaluated": false,
+            "promoted": false,
+            "cache_hit": false,
+            "model_call": false,
+            "action": "preserve_existing_canonical"
           }
         ],
         "new_publication_stale_rejected_count": 0,
-        "elapsed_seconds": 19.203
+        "elapsed_seconds": 34.972
       }
     ]
   }
