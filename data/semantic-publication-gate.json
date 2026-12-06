@@ -1,7 +1,7 @@
 {
   "schema_version": 5,
   "gate_version": "2.0",
-  "generated_at": "2026-12-05T21:54:11.353377+00:00",
+  "generated_at": "2026-12-05T23:54:47.424177+00:00",
   "policy": {
     "recent_window_days": 7,
     "max_candidates": 4,
@@ -62,15 +62,15 @@
     }
   },
   "summary": {
-    "evaluations": 36,
+    "evaluations": 37,
     "candidate_pairs": 1,
     "structured_conflict_overrides": 0,
     "model_calls": 1,
     "cache_hits": 0,
-    "no_candidate_passes": 35,
+    "no_candidate_passes": 36,
     "duplicates_preserved": 0,
     "canonical_updates_selected": 1,
-    "new_stories_allowed": 0,
+    "new_stories_allowed": 1,
     "retroactive_rows_retained": 35,
     "holds": 0,
     "retroactive_redirects": 0,
@@ -87,16 +87,16 @@
     "pre_generation_materiality_holds": 0,
     "pre_generation_materiality_model_calls": 0,
     "pre_generation_materiality_cache_hits": 4,
-    "terminal_permalink_evaluations": 0,
-    "terminal_permalink_candidate_pairs": 0,
-    "terminal_permalink_model_calls": 0,
+    "terminal_permalink_evaluations": 1,
+    "terminal_permalink_candidate_pairs": 12,
+    "terminal_permalink_model_calls": 1,
     "terminal_permalink_cache_hits": 0,
     "terminal_permalink_resolution_evaluations": 0,
     "terminal_permalink_resolution_model_calls": 0,
     "terminal_permalink_resolution_cache_hits": 0,
     "terminal_permalink_holds_resolved": 0,
     "terminal_permalink_new_authorized": 0,
-    "terminal_permalink_duplicates_blocked": 0,
+    "terminal_permalink_duplicates_blocked": 1,
     "terminal_permalink_updates_routed": 0,
     "terminal_permalink_holds": 0,
     "late_published_skip_materiality_evaluations": 1,
@@ -925,14 +925,14 @@
     },
     {
       "phase": "forward_publication",
-      "incoming_headline": "Robert James Clarkson faces DUI, fleeing counts after stop near Stuart Christmas Parade",
+      "incoming_headline": "Robert James Clarkson faces DUI, two fleeing counts after Stuart Christmas Parade stop",
       "incoming_source_url": "https://www.wpbf.com/article/stuart-christmas-parade-drunk-driver-arrested/74619690",
       "incoming_story_id": "story_031891",
       "candidates": [
         {
           "slug": "2026-12-05-stuart-man-arrested-on-dui-fleeing-charges-before-reaching-christmas-parade-rout",
           "headline": "Stuart man arrested on DUI, fleeing charges before reaching Christmas Parade route",
-          "retrieval_score": 0.7679,
+          "retrieval_score": 0.7829,
           "headline_similarity": 0.543,
           "similarity_basis": "source_headline",
           "shared_headline_tokens": [
@@ -954,21 +954,23 @@
             "suspected"
           ],
           "content_similarity": {
-            "score": 0.613,
-            "overlap": 0.75,
-            "jaccard": 0.2609,
-            "shared_token_count": 18,
+            "score": 0.6812,
+            "overlap": 0.8333,
+            "jaccard": 0.2899,
+            "shared_token_count": 20,
             "shared_tokens": [
               "arrest",
-              "charge",
               "christmas",
               "driver",
               "drunk",
               "dui",
               "fleeing",
               "his",
+              "just",
+              "man",
               "moments",
               "night",
+              "officers",
               "parade",
               "reached",
               "route",
@@ -1000,20 +1002,224 @@
         "same_real_world_event": true,
         "material_new_update": true,
         "independently_newsworthy_followup": false,
-        "confidence": 0.94,
+        "confidence": 0.96,
         "shared_anchors": [
-          "Friday-night arrest immediately before a vehicle reached the crowded Stuart Christmas Parade route",
+          "Friday-night arrest of a Stuart man immediately before his vehicle reached the Stuart Christmas Parade route",
           "DUI and fleeing allegations",
-          "Martin County Sheriff's Office and Stuart Police involvement",
+          "Martin County Sheriff's Office involvement",
           "Both articles published December 5, 2026"
         ],
         "novel_facts": [
-          "Identifies the arrested driver as Robert James Clarkson, 65",
-          "Specifies two counts of fleeing and eluding and one count of DUI",
-          "Attributes the initial observation and attempted stop to Detective Jennifer Jaques",
-          "Reports that officers used a PIT maneuver to stop the vehicle"
+          "The incoming identifies the arrested man as Robert James Clarkson, 65; the supplied canonical identifies him only as a Stuart man.",
+          "The incoming specifies two counts of fleeing and eluding and one count of DUI.",
+          "Deputies say Detective Jennifer Jaques attempted the initial traffic stop and officers ultimately used a PIT maneuver."
         ],
-        "reason": "The distinctive parade-route interception establishes the same incident. The supplied canonical has an empty body and an unnamed driver in its headline and lead. The incoming report adds the suspect's identity, exact charges and an attributed account of the stop, materially deepening the available record. These facts belong in the existing arrest article, not a separate follow-up URL.",
+        "reason": "The distinctive parade-route interception and matching timing establish the same incident. Compared with the supplied canonical's headline and lead, which have no accompanying body, the incoming adds the defendant's identity and precise charges, materially improving the arrest report. These facts belong in the existing canonical, not a separate follow-up URL.",
+        "validation_errors": [],
+        "consistency_repairs": []
+      }
+    },
+    {
+      "phase": "forward_publication",
+      "incoming_headline": "Firefighters extinguish chlorine tanker fire at Martin County I-95 rest stop",
+      "incoming_source_url": "https://cw34.com/news/5000-gallon-chlorine-tanker-catches-fire-at-interstate-95-rest-stop-martin-county-fire-rescue-hazmat-chemical-leak-mile-marker-106-southbound-treasure-coast-florida-news-december-4-2026?teaserSource=trending",
+      "incoming_story_id": "story_031808",
+      "candidates": [],
+      "decision": {
+        "status": "no_candidates",
+        "action": "new_story",
+        "selected_candidate_slug": "",
+        "same_real_world_event": false,
+        "material_new_update": false,
+        "independently_newsworthy_followup": false,
+        "confidence": 1.0,
+        "shared_anchors": [],
+        "novel_facts": [],
+        "reason": "No recent fuzzy candidates crossed the retrieval threshold.",
+        "validation_errors": []
+      }
+    },
+    {
+      "phase": "terminal_permalink_authority",
+      "gate_version": "1.2",
+      "resolution_version": "1.0",
+      "model": "gpt-6.1-sol",
+      "incoming_headline": "Firefighters extinguish chlorine tanker fire at Martin County I-95 rest stop",
+      "incoming_source_url": "https://cw34.com/news/5000-gallon-chlorine-tanker-catches-fire-at-interstate-95-rest-stop-martin-county-fire-rescue-hazmat-chemical-leak-mile-marker-106-southbound-treasure-coast-florida-news-december-4-2026?teaserSource=trending",
+      "incoming_story_id": "story_031808",
+      "candidates": [
+        {
+          "slug": "2026-12-04-crews-extinguish-chlorine-tanker-fire-at-i-95-rest-stop-in-martin-county",
+          "headline": "Crews extinguish chlorine tanker fire at I-95 rest stop in Martin County",
+          "terminal_recall_tier": 1,
+          "terminal_recall_score": 1.037,
+          "retrieval_score": 1.0,
+          "reasons": [
+            "strong_fuzzy_headline",
+            "publication_gap_1_days"
+          ]
+        },
+        {
+          "slug": "2026-12-02-rabies-confirmed-in-coyote-near-hobe-sound-raccoon-in-stuart",
+          "headline": "60-day rabies alert issued in Martin County after coyote, raccoon test positive",
+          "terminal_recall_tier": 1,
+          "terminal_recall_score": 0.4995,
+          "retrieval_score": 0.4625,
+          "reasons": [
+            "publication_gap_3_days"
+          ]
+        },
+        {
+          "slug": "2026-11-15-crash-blocks-southbound-lane-on-floridas-turnpike-in-st-lucie-county",
+          "headline": "Multi-vehicle crash on Florida's Turnpike causes seven-mile backup in Martin County",
+          "terminal_recall_tier": 1,
+          "terminal_recall_score": 0.4605,
+          "retrieval_score": 0.4385,
+          "reasons": [
+            "publication_gap_20_days",
+            "outside_recent_window"
+          ]
+        },
+        {
+          "slug": "2026-11-24-multi-vehicle-crash-closes-all-northbound-lanes-of-floridas-turnpike-in-martin-c",
+          "headline": "Florida's Turnpike lanes reopen after Martin County crash sends five to hospitals",
+          "terminal_recall_tier": 1,
+          "terminal_recall_score": 0.4527,
+          "retrieval_score": 0.4457,
+          "reasons": [
+            "publication_gap_11_days"
+          ]
+        },
+        {
+          "slug": "2026-11-21-federal-disaster-request-for-martin-county-flooding-remains-pending",
+          "headline": "Federal disaster request for Martin County flooding remains pending",
+          "terminal_recall_tier": 1,
+          "terminal_recall_score": 0.4471,
+          "retrieval_score": 0.4471,
+          "reasons": [
+            "publication_gap_14_days"
+          ]
+        },
+        {
+          "slug": "2026-11-30-ups-employee-arrested-in-alleged-48000-pokemon-card-theft-at-stuart-facility",
+          "headline": "UPS employee arrested in alleged $48,000 Pokémon card theft at Stuart facility",
+          "terminal_recall_tier": 1,
+          "terminal_recall_score": 0.4301,
+          "retrieval_score": 0.4051,
+          "reasons": [
+            "publication_gap_5_days"
+          ]
+        },
+        {
+          "slug": "2026-11-27-applications-open-for-free-temporary-rv-housing-for-martin-county-flood-survivor",
+          "headline": "Applications open for free temporary RV housing for Martin County flood survivors",
+          "terminal_recall_tier": 1,
+          "terminal_recall_score": 0.4259,
+          "retrieval_score": 0.4099,
+          "reasons": [
+            "publication_gap_8_days"
+          ]
+        },
+        {
+          "slug": "2026-11-25-martin-county-meter-data-issue-leaves-customers-in-10-communities-with-high-wate",
+          "headline": "Martin County reviews catch-up water bills after months of estimated readings",
+          "terminal_recall_tier": 1,
+          "terminal_recall_score": 0.4233,
+          "retrieval_score": 0.3923,
+          "reasons": [
+            "publication_gap_10_days"
+          ]
+        },
+        {
+          "slug": "2026-12-03-divers-video-shows-shark-he-believes-is-a-great-white-off-fort-pierce",
+          "headline": "Diver's video shows shark he believes is a great white off Fort Pierce",
+          "terminal_recall_tier": 1,
+          "terminal_recall_score": 0.4166,
+          "retrieval_score": 0.3826,
+          "reasons": [
+            "publication_gap_2_days"
+          ]
+        },
+        {
+          "slug": "2026-12-04-martin-county-man-captured-near-jupiter-faces-escape-charge",
+          "headline": "Martin County man captured near Jupiter faces escape charge",
+          "terminal_recall_tier": 1,
+          "terminal_recall_score": 0.4165,
+          "retrieval_score": 0.3795,
+          "reasons": [
+            "publication_gap_1_days"
+          ]
+        },
+        {
+          "slug": "2026-12-01-lightning-sparks-house-fire-on-carriage-pointe-circle-in-fort-pierce",
+          "headline": "Lightning sparks house fire on Carriage Pointe Circle in Fort Pierce",
+          "terminal_recall_tier": 1,
+          "terminal_recall_score": 0.4163,
+          "retrieval_score": 0.3883,
+          "reasons": [
+            "publication_gap_4_days"
+          ]
+        },
+        {
+          "slug": "2026-11-20-martin-county-cancels-kanner-highway-data-center-meeting-promises-public-forums",
+          "headline": "‘Graveyard of bad ideas’: Martin County commissioners vote to try to kill massive data center project",
+          "terminal_recall_tier": 1,
+          "terminal_recall_score": 0.406,
+          "retrieval_score": 0.375,
+          "reasons": [
+            "publication_gap_15_days",
+            "outside_recent_window"
+          ]
+        }
+      ],
+      "initial_decision": {
+        "status": "validated",
+        "action": "duplicate_use_existing_canonical",
+        "recommended_action": "duplicate_use_existing_canonical",
+        "selected_candidate_slug": "2026-12-04-crews-extinguish-chlorine-tanker-fire-at-i-95-rest-stop-in-martin-county",
+        "same_real_world_event": true,
+        "material_new_update": false,
+        "independently_newsworthy_followup": false,
+        "confidence": 0.97,
+        "shared_anchors": [
+          "Fire involving a 5,000-gallon chlorine tanker",
+          "Southbound Interstate 95 rest stop in Martin County",
+          "Early Thursday response by Martin County Fire Rescue",
+          "Flames extinguished and product leak contained"
+        ],
+        "novel_facts": [
+          "The incoming specifies mile marker 106 and a start time just before 4 a.m.",
+          "Fire Rescue reported no injuries or hospital transports and located the leak in piping underneath the trailer.",
+          "Crews notified the Florida Department of Environmental Protection and State Watch Office.",
+          "The incoming adds previously occurring firefighter hiring and vacancy issues as background."
+        ],
+        "reason": "The candidate's headline and lead identify the same distinctive tanker fire and already report extinguishment and leak containment. Details absent from the supplied canonical are routine incident particulars and agency notifications, not a new finding or meaningful change in status. The staffing background establishes no incident-specific consequence or accountability development.",
+        "validation_errors": [],
+        "consistency_repairs": []
+      },
+      "resolution_decision": {},
+      "decision": {
+        "status": "validated",
+        "action": "duplicate_use_existing_canonical",
+        "recommended_action": "duplicate_use_existing_canonical",
+        "selected_candidate_slug": "2026-12-04-crews-extinguish-chlorine-tanker-fire-at-i-95-rest-stop-in-martin-county",
+        "same_real_world_event": true,
+        "material_new_update": false,
+        "independently_newsworthy_followup": false,
+        "confidence": 0.97,
+        "shared_anchors": [
+          "Fire involving a 5,000-gallon chlorine tanker",
+          "Southbound Interstate 95 rest stop in Martin County",
+          "Early Thursday response by Martin County Fire Rescue",
+          "Flames extinguished and product leak contained"
+        ],
+        "novel_facts": [
+          "The incoming specifies mile marker 106 and a start time just before 4 a.m.",
+          "Fire Rescue reported no injuries or hospital transports and located the leak in piping underneath the trailer.",
+          "Crews notified the Florida Department of Environmental Protection and State Watch Office.",
+          "The incoming adds previously occurring firefighter hiring and vacancy issues as background."
+        ],
+        "reason": "The candidate's headline and lead identify the same distinctive tanker fire and already report extinguishment and leak containment. Details absent from the supplied canonical are routine incident particulars and agency notifications, not a new finding or meaningful change in status. The staffing background establishes no incident-specific consequence or accountability development.",
         "validation_errors": [],
         "consistency_repairs": []
       }
@@ -1027,36 +1233,34 @@
       "incoming_slug": "",
       "status": "validated",
       "validation_errors": [],
-      "word_count": 180,
+      "word_count": 192,
       "paragraph_count": 5,
       "source_constrained_brief": false,
       "baseline_lead_hits": [
-        "arrested",
         "christmas",
         "fleeing",
         "parade",
-        "reaching",
         "route",
         "stuart"
       ],
       "novelty_lead_hits": [
-        "authorities",
         "clarkson",
         "count",
         "counts",
-        "driver",
         "driving",
         "eluding",
         "faces",
-        "impaired",
+        "gathered",
+        "had",
         "influence",
         "james",
         "office",
         "one",
         "robert",
         "sheriff",
-        "suspected",
-        "two"
+        "thousands",
+        "two",
+        "where"
       ],
       "headline_alignment": {
         "aligned": true,
@@ -1066,7 +1270,7 @@
         "meaningful_update_basis": "semantic_material_update_gate",
         "prospective": true,
         "existing_headline": "Stuart man arrested on DUI, fleeing charges before reaching Christmas Parade route",
-        "incoming_headline": "Robert James Clarkson faces DUI, fleeing counts after stop near Stuart Christmas Parade",
+        "incoming_headline": "Robert James Clarkson faces DUI, two fleeing counts after Stuart Christmas Parade stop",
         "candidate_slug": "2026-12-05-stuart-man-arrested-on-dui-fleeing-charges-before-reaching-christmas-parade-rout",
         "prospective_lastmod": "2026-12-05",
         "timestamp_evidence": "stored_archive_timestamp"
@@ -1081,11 +1285,9 @@
         "baseline_anchor_present": true,
         "baseline_details_present": true,
         "baseline_context_hits": [
-          "arrested",
           "christmas",
           "fleeing",
           "parade",
-          "reaching",
           "route",
           "stuart"
         ],
@@ -1095,27 +1297,26 @@
         "novelty_anchor": "semantic_gate_novel_fact",
         "novelty_present": true,
         "novelty_token_hits": [
-          "driver",
           "martin",
-          "moments",
-          "suspected"
+          "moments"
         ],
         "semantic_novel_fact_hits": [
           "65",
           "clarkson",
           "count",
           "counts",
-          "driver",
+          "driving",
           "eluding",
+          "influence",
           "james",
           "robert"
         ],
-        "semantic_novel_fact_token_count": 23,
+        "semantic_novel_fact_token_count": 17,
         "missing": [],
         "source_title": "Martin County deputies stop suspected drunk driver moments before Stuart Christmas Parade route - WPBF",
-        "headline": "Robert James Clarkson faces DUI, fleeing counts after stop near Stuart Christmas Parade"
+        "headline": "Robert James Clarkson faces DUI, two fleeing counts after Stuart Christmas Parade stop"
       },
-      "headline": "Robert James Clarkson faces DUI, fleeing counts after stop near Stuart Christmas Parade"
+      "headline": "Robert James Clarkson faces DUI, two fleeing counts after Stuart Christmas Parade stop"
     },
     {
       "phase": "forward_publication",
@@ -1125,31 +1326,39 @@
       "validation_errors": [
         "body_too_short"
       ],
-      "word_count": 151,
+      "word_count": 152,
       "paragraph_count": 4,
       "source_constrained_brief": false,
       "baseline_lead_hits": [
         "christmas",
         "fleeing",
-        "man",
         "parade",
         "route",
         "stuart"
       ],
       "novelty_lead_hits": [
+        "authorities",
         "clarkson",
         "count",
         "counts",
         "driving",
         "eluding",
         "faces",
+        "gathered",
+        "had",
         "influence",
         "james",
+        "maneuver",
         "office",
         "one",
+        "people",
+        "pit",
         "robert",
         "sheriff",
-        "two"
+        "stop",
+        "thousands",
+        "two",
+        "used"
       ],
       "reason": "composition_not_validated"
     }
@@ -1596,19 +1805,18 @@
       "action": "update_existing_canonical",
       "semantic_status": "validated",
       "semantic_action": "update_existing_canonical",
-      "confidence": 0.98,
+      "confidence": 0.94,
       "shared_anchors": [
-        "Friday-night arrest immediately before the driver reached the crowded Stuart Christmas Parade route",
-        "DUI and fleeing charges",
-        "Martin County Sheriff's Office and Stuart Police involvement",
-        "Matching persistent story identity"
+        "Friday-night arrest immediately before a vehicle reached the crowded Stuart Christmas Parade route",
+        "DUI and fleeing allegations",
+        "Martin County Sheriff's Office and Stuart Police Department involvement"
       ],
       "novel_facts": [
-        "The incoming report identifies the arrested driver as Robert James Clarkson, 65.",
-        "It specifies two counts of fleeing and eluding and one DUI count.",
-        "It attributes the initial attempted stop to Detective Jennifer Jaques and reports that officers ultimately stopped the vehicle with a PIT maneuver."
+        "Identifies the arrested driver as Robert James Clarkson, 65",
+        "Specifies two counts of fleeing and eluding and one count of driving under the influence",
+        "Reports that officers used a PIT maneuver to stop the vehicle"
       ],
-      "reason": "This is the same parade-route incident. The supplied canonical has an empty body and only a headline and truncated lead describing an unnamed man's arrest. The incoming article adds the suspect's identity, exact charges and the reported sequence of the attempted stop and intervention, materially deepening the available account. These facts belong in the existing canonical, not a separate follow-up URL.",
+      "reason": "Both reports concern the same distinctive parade-route interception and arrest. The supplied canonical has an empty body, and its headline and lead do not identify the arrested man or specify the charge counts. Those source-attributed details materially deepen the existing arrest report; they do not establish a separate follow-up warranting another URL.",
       "validation_errors": [],
       "composition_status": "validated"
     }
