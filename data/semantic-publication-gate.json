@@ -1,7 +1,7 @@
 {
   "schema_version": 5,
   "gate_version": "2.0",
-  "generated_at": "2026-12-06T13:50:51.292554+00:00",
+  "generated_at": "2026-12-06T16:48:30.162200+00:00",
   "policy": {
     "recent_window_days": 7,
     "max_candidates": 4,
@@ -74,19 +74,19 @@
     "retroactive_rows_retained": 35,
     "holds": 0,
     "retroactive_redirects": 0,
-    "registry_story_records_merged": 1,
-    "registry_aliases_written": 1,
+    "registry_story_records_merged": 0,
+    "registry_aliases_written": 0,
     "material_update_composer_calls": 0,
-    "material_updates_applied": 0,
+    "material_updates_applied": 1,
     "material_update_redirects": 0,
     "material_update_holds": 0,
     "material_update_replays_suppressed": 0,
-    "pre_generation_materiality_evaluations": 2,
-    "pre_generation_materiality_promotions": 1,
-    "pre_generation_materiality_duplicates": 1,
+    "pre_generation_materiality_evaluations": 5,
+    "pre_generation_materiality_promotions": 3,
+    "pre_generation_materiality_duplicates": 2,
     "pre_generation_materiality_holds": 0,
     "pre_generation_materiality_model_calls": 1,
-    "pre_generation_materiality_cache_hits": 1,
+    "pre_generation_materiality_cache_hits": 4,
     "terminal_permalink_evaluations": 0,
     "terminal_permalink_candidate_pairs": 0,
     "terminal_permalink_model_calls": 0,
@@ -105,12 +105,43 @@
   "pre_generation_materiality_decisions": [
     {
       "category_key": "crime",
-      "source_headline": "UPS employee arrested after $46,000 in Pokémon cards stolen in Stuart, sheriff says",
-      "source_url": "https://www.wptv.com/news/local-news/our-community-stuart-martin-county-okeechobee/ups-employee-arrested-after-46-000-in-pokemon-cards-stolen-in-stuart-sheriff-says",
-      "canonical_slug": "2026-11-30-ups-employee-arrested-in-alleged-48000-pokemon-card-theft-at-stuart-facility",
-      "canonical_headline": "UPS employee arrested in alleged $48,000 Pokémon card theft at Stuart facility",
+      "source_headline": "Martin County deputies stop suspected drunk driver moments before Stuart Christmas Parade route - WPBF",
+      "source_url": "https://www.wpbf.com/article/stuart-christmas-parade-drunk-driver-arrested/74619690",
+      "canonical_slug": "2026-12-05-stuart-man-arrested-on-dui-fleeing-charges-before-reaching-christmas-parade-rout",
+      "canonical_headline": "Stuart man arrested on DUI, fleeing charges before reaching Christmas Parade route",
       "canonical_is_custom": false,
-      "identity_basis": "registry_same_event_and_persistent_story_skip",
+      "identity_basis": "pre_generation_ledger:event-identity-authority:participant_plus_precise_location",
+      "eligibility_reason": "newer_source_requires_materiality_decision",
+      "evaluated": true,
+      "promoted": true,
+      "cache_hit": false,
+      "model_call": true,
+      "action": "update_existing_canonical",
+      "semantic_status": "validated",
+      "semantic_action": "update_existing_canonical",
+      "confidence": 0.96,
+      "shared_anchors": [
+        "Suspected impaired driver arrested just before reaching the crowded Stuart Christmas Parade route",
+        "East Ocean Boulevard parade location",
+        "Martin County Sheriff's Office and Stuart Police involvement",
+        "DUI and fleeing allegations"
+      ],
+      "novel_facts": [
+        "The incoming article identifies the arrested driver as Robert James Clarkson, 65.",
+        "According to the sheriff, Clarkson stopped on the Roosevelt Bridge and forced his wife out before disregarding Detective Jennifer Jaques's instruction not to leave.",
+        "Authorities say officers used a PIT maneuver to stop Clarkson before he reached the parade area."
+      ],
+      "reason": "The shared parade interception and agency/location anchors establish the same incident. The supplied canonical has no body, and its headline and lead do not identify the suspect or explain the encounter and pursuit. The incoming report adds an attributed identification and substantive account of how the incident unfolded, warranting an in-place update rather than a separate follow-up URL.",
+      "validation_errors": []
+    },
+    {
+      "category_key": "crime",
+      "source_headline": "'Had six months left': Martin County escapee found in Jupiter after leaving Orange County work camp - WPBF",
+      "source_url": "https://www.wpbf.com/article/florida-captured-escapee-work-camp-arrested/74616639",
+      "canonical_slug": "2026-12-04-martin-county-man-captured-near-jupiter-faces-escape-charge",
+      "canonical_headline": "Martin County man captured near Jupiter faces escape charge",
+      "canonical_is_custom": false,
+      "identity_basis": "exact_source_and_persistent_story_skip",
       "eligibility_reason": "newer_source_requires_materiality_decision",
       "evaluated": true,
       "promoted": true,
@@ -119,48 +150,105 @@
       "action": "update_existing_canonical",
       "semantic_status": "validated",
       "semantic_action": "update_existing_canonical",
-      "confidence": 0.96,
+      "confidence": 0.94,
       "shared_anchors": [
-        "UPS employee Mathew Mazur and an allegedly stolen Pokémon card shipment at a Stuart UPS facility",
-        "Martin County Sheriff's Office investigation",
-        "A local card dealer helped investigators trace the missing cards"
+        "Matthew Rambo left an Orange County prison work camp.",
+        "Authorities captured him at a hotel near Jupiter.",
+        "He had six months remaining on his sentence.",
+        "Both articles reference the same WPBF source URL."
       ],
       "novel_facts": [
-        "The incoming report specifies felony charges of grand theft and dealing in stolen property and a $40,000 bond.",
-        "Detectives reportedly recovered the remaining card packs at Mazur's home.",
-        "Investigators say the shipment contained 52 packs held because of a labeling error and that Mazur was the only employee with access during processing.",
-        "The incoming report attributes a $46,000 valuation to the sheriff's office, differing from the canonical headline's $48,000."
+        "Major Ruben Romero said Rambo told authorities he left because he remained addicted to drugs and wanted to obtain crack cocaine in South Florida.",
+        "Romero said Rambo cooperated during his capture and no one was hurt."
       ],
-      "reason": "The shared suspect, facility, merchandise and dealer involvement establish the same case. The supplied canonical has no body; its headline and lead establish an arrest and dealer assistance but do not contain the specific charges, bond or recovery findings. Those details materially deepen the account and belong in the existing article, not a separate follow-up. Verify the valuation discrepancy before changing the amount; the incoming report does not explicitly identify it as a correction.",
+      "reason": "The canonical has no body, and its headline and lead already establish the capture, escape charge and remaining sentence. The incoming report adds an attributed account of Rambo's stated reason for escaping, materially deepening readers' understanding beyond routine arrest details. This belongs in the existing canonical, with the explanation clearly attributed to Romero, rather than on a separate URL.",
       "validation_errors": []
     },
     {
-      "category_key": "martin",
-      "source_headline": "Martin County families displaced by flooding await free emergency RV housing",
-      "source_url": "https://www.wptv.com/news/treasure-coast/region-martin-county/martin-county-families-displaced-by-flooding-await-free-emergency-rv-housing",
-      "canonical_slug": "2026-11-27-applications-open-for-free-temporary-rv-housing-for-martin-county-flood-survivor",
-      "canonical_headline": "Applications open for free temporary RV housing for Martin County flood survivors",
+      "category_key": "things_to_do",
+      "source_headline": "Palm Beaches and Treasure Coast to host public menorah lightings for Hanukkah - WPBF",
+      "source_url": "https://www.wpbf.com/article/south-florida-public-menorah-lightings-hanukkah/74600243",
+      "canonical_slug": "2026-12-04-free-public-menorah-lighting-set-for-sunday-at-tradition-square",
+      "canonical_headline": "Free public menorah lighting set for Sunday at Tradition Square",
+      "canonical_is_custom": false,
+      "identity_basis": "exact_source_and_persistent_story_skip",
+      "eligibility_reason": "newer_source_requires_materiality_decision",
+      "evaluated": true,
+      "promoted": true,
+      "cache_hit": true,
+      "model_call": false,
+      "action": "update_existing_canonical",
+      "semantic_status": "validated",
+      "semantic_action": "update_existing_canonical",
+      "confidence": 0.93,
+      "shared_anchors": [
+        "Identical WPBF source URL and publication date.",
+        "Public menorah lighting at Tradition Square on Sunday at 4:30 p.m.",
+        "Tradition Square event hosted by the Chabad Jewish Center of Martin and Saint Lucie counties."
+      ],
+      "novel_facts": [
+        "Wellington's Grand Menorah Lighting is scheduled for Friday at 5:30 p.m. next to Wellington Amphitheater.",
+        "Boca Beach Chabad's December 8 celebration is scheduled for 7 p.m. at Mizner Park Amphitheater, with the venue moved because of high demand.",
+        "The incoming article provides additional dated event schedules across the region, including Boca Raton's Town Center Mall lighting on December 10 and Stuart's lighting on December 9.",
+        "Advance registration is requested for the Juno Beach event, and participating cars and riders must RSVP for the Palm Beach Gardens parade."
+      ],
+      "reason": "The identical source and matching Tradition Square details establish overlap with the canonical. However, the supplied canonical has no body and its lead provides only the Tradition Square schedule. The incoming adds substantial actionable schedules, a venue change and registration requirements, materially expanding its public-service value. These additions belong in an expanded regional events guide at the existing URL rather than a separate follow-up permalink.",
+      "validation_errors": []
+    },
+    {
+      "category_key": "st_lucie",
+      "source_headline": "Hot Mom Run Club builds community for Port St. Lucie mothers (and their kids) - WPEC",
+      "source_url": "https://cbs12.com/news/health/hot-mom-run-club-builds-community-for-port-st-lucie-mothers-gabby-karvoski-children-welcome-social-media-health-happy-connection-exercise-workout-running",
+      "canonical_slug": "2026-12-04-port-st-lucie-mothers-find-connection-through-child-welcoming-run-club",
+      "canonical_headline": "Port St. Lucie mothers find connection through child-welcoming run club",
+      "canonical_is_custom": false,
+      "identity_basis": "same_event_and_persistent_story_skip",
+      "eligibility_reason": "newer_source_requires_materiality_decision",
+      "evaluated": true,
+      "promoted": false,
+      "cache_hit": true,
+      "model_call": false,
+      "action": "preserve_existing_canonical",
+      "semantic_status": "validated",
+      "semantic_action": "duplicate_use_existing_canonical",
+      "confidence": 0.99,
+      "shared_anchors": [
+        "Hot Mom Run Club Port St. Lucie welcomes mothers and their children.",
+        "The group meets at Winterlakes Park for walking, running and social connection.",
+        "Both articles have the same WPEC source headline and December 4, 2026 publication date."
+      ],
+      "novel_facts": [
+        "The incoming text names founder Gabby Karvoski and describes her concerns about exercising while caring for her child.",
+        "It adds member testimonials and says the club began with a handful of mothers a few months earlier."
+      ],
+      "reason": "This is the same club feature as the canonical. Although the canonical body is empty, its lead establishes the central facts. The incoming founder background and member testimonials elaborate that feature without reporting a consequential development or independently newsworthy follow-up.",
+      "validation_errors": []
+    },
+    {
+      "category_key": "indian_river",
+      "source_headline": "The Children's Place closing all stores, including West Palm Beach, Vero Beach locations - WPEC",
+      "source_url": "https://cbs12.com/consumer/the-childrens-place-closing-all-stores-including-west-palm-beach-tanger-outlets-vero-beach-locations-gymboree-broward-mall-coral-square-mall-pembroke-lakes-mall-sawgrass-mills-sunrise-bankruptcy-filing",
+      "canonical_slug": "2026-12-04-the-childrens-place-at-vero-beach-outlets-faces-closure-gift-card-deadline-dec-1",
+      "canonical_headline": "The Children's Place at Vero Beach Outlets faces closure; gift-card deadline Dec. 12",
       "canonical_is_custom": false,
       "identity_basis": "registry_same_event_and_persistent_story_skip",
       "eligibility_reason": "newer_source_requires_materiality_decision",
       "evaluated": true,
       "promoted": false,
-      "cache_hit": false,
-      "model_call": true,
+      "cache_hit": true,
+      "model_call": false,
       "action": "preserve_existing_canonical",
       "semantic_status": "validated",
       "semantic_action": "duplicate_use_existing_canonical",
-      "confidence": 0.91,
+      "confidence": 0.9,
       "shared_anchors": [
-        "EmergencyRV's free temporary RV and travel-trailer housing program for Martin County flood survivors",
-        "Applications from residents displaced by the recent Martin County flooding"
+        "The Children's Place chainwide store-closure announcement",
+        "Affected store at Vero Beach Outlets",
+        "December 4, 2026 publication date",
+        "Identical source headlines on WPEC and CW34"
       ],
-      "novel_facts": [
-        "Lisa French and Linda Weisbecker describe their displacement and hopes of receiving an RV while rebuilding.",
-        "The incoming article lists property utility requirements and an application-response window of up to seven days.",
-        "The incoming article provides fundraising appeals for the two featured families."
-      ],
-      "reason": "The incoming article revisits the same emergency-housing application opportunity, adding applicant experiences, fundraising links and routine eligibility details. It reports no housing award, delivery, changed eligibility, consequential program expansion or other material development. The holiday framing and residents' continued wait do not warrant rewriting the canonical or creating a separate URL.",
+      "novel_facts": [],
+      "reason": "The matching closure announcement, location and source headline establish the same event. However, the canonical body is empty and its lead is truncated. The incoming article includes consequential sale-process deadlines and closure contingencies, but the supplied canonical text cannot establish whether those facts are new. Retrieve the canonical body before deciding between preserving it and updating it; no separate follow-up is established.",
       "validation_errors": []
     }
   ],
@@ -189,7 +277,7 @@
       "phase": "retroactive_recent_archive_repair",
       "incoming_headline": "New Treasure Coast residents face Dec. 31 residency deadline for larger homestead exemption",
       "incoming_source_url": "https://www.wptv.com/money/real-estate-news/amendment-3-task-force-tries-to-get-the-message-to-florida-residents",
-      "incoming_story_id": "story_028651",
+      "incoming_story_id": "story_032098",
       "candidates": [],
       "decision": {
         "status": "no_candidates",
@@ -868,36 +956,38 @@
   ],
   "archive_repairs": [],
   "material_update_compositions": [],
-  "material_updates": [],
+  "material_updates": [
+    {
+      "phase": "forward_publication",
+      "source_slug": "",
+      "target_slug": "2026-12-05-stuart-man-arrested-on-dui-fleeing-charges-before-reaching-christmas-parade-rout",
+      "source_story_id": "",
+      "target_story_id": "story_031891",
+      "source_headline": "Martin County deputies stop suspected drunk driver moments before Stuart Christmas Parade route - WPBF",
+      "updated_headline": "PIT maneuver stopped suspected impaired driver near Stuart Christmas Parade route",
+      "confidence": 0.96,
+      "shared_anchors": [
+        "Suspected impaired driver arrested just before reaching the crowded Stuart Christmas Parade route",
+        "East Ocean Boulevard parade location",
+        "Martin County Sheriff's Office and Stuart Police involvement",
+        "DUI and fleeing allegations"
+      ],
+      "novel_facts": [
+        "The incoming article identifies the arrested driver as Robert James Clarkson, 65.",
+        "According to the sheriff, Clarkson stopped on the Roosevelt Bridge and forced his wife out before disregarding Detective Jennifer Jaques's instruction not to leave.",
+        "Authorities say officers used a PIT maneuver to stop Clarkson before he reached the parade area."
+      ],
+      "updated_at": "2026-12-06T16:47:39Z",
+      "composition": {}
+    }
+  ],
   "registry_consolidation": {
-    "status": "consolidated",
+    "status": "no_changes",
     "directives_considered": 9,
-    "story_records_merged": 1,
-    "aliases_written": 1,
-    "already_consolidated": 0,
+    "story_records_merged": 0,
+    "aliases_written": 0,
+    "already_consolidated": 1,
     "skipped": [
-      {
-        "source_story_id": "story_029153",
-        "target_story_id": "story_028651",
-        "target_slug": "2026-11-19-indian-river-county-task-force-urges-residency-action-for-larger-homestead-exemp",
-        "incoming_headline": "New Florida residents face Dec. 31 ID deadline for full homestead exemption",
-        "confidence": 0.9,
-        "shared_anchors": [
-          "Amendment 3's expanded Florida homestead exemption",
-          "The year-end 2026 deadline to establish Florida residency for expanded exemption eligibility",
-          "Indian River County property appraiser outreach about that deadline"
-        ],
-        "reason": "The incoming continues the same Amendment 3 residency-deadline outreach covered by the Nov. 19 canonical, rather than reporting a separate government decision. Compared with the supplied canonical lead and empty body, it adds consequential eligibility instructions and the five-year penalty, materially improving readers' ability to act. These details belong in the existing deadline article; the application increase and resident reaction do not establish an independently newsworthy follow-up.",
-        "relationship_type": "material_update",
-        "novel_facts": [
-          "The incoming specifies that residents need a Florida driver's license or state ID by Dec. 31 and otherwise face a five-year wait for the full exemption.",
-          "The deadline also affects renters planning to purchase a home.",
-          "The expanded exemption is described as $150,000 in 2027 and $250,000 in 2028.",
-          "The Palm Beach County Appraiser's Office reports more than 1,500 homestead exemption applications since Election Day."
-        ],
-        "reason_code": "target_story_missing",
-        "resolved_target_story_id": "story_028651"
-      },
       {
         "source_story_id": "story_019789",
         "target_story_id": "story_020394",
@@ -1094,26 +1184,6 @@
     ],
     "pending_directives": [
       {
-        "source_story_id": "story_029153",
-        "target_story_id": "story_028651",
-        "target_slug": "2026-11-19-indian-river-county-task-force-urges-residency-action-for-larger-homestead-exemp",
-        "incoming_headline": "New Florida residents face Dec. 31 ID deadline for full homestead exemption",
-        "confidence": 0.9,
-        "shared_anchors": [
-          "Amendment 3's expanded Florida homestead exemption",
-          "The year-end 2026 deadline to establish Florida residency for expanded exemption eligibility",
-          "Indian River County property appraiser outreach about that deadline"
-        ],
-        "reason": "The incoming continues the same Amendment 3 residency-deadline outreach covered by the Nov. 19 canonical, rather than reporting a separate government decision. Compared with the supplied canonical lead and empty body, it adds consequential eligibility instructions and the five-year penalty, materially improving readers' ability to act. These details belong in the existing deadline article; the application increase and resident reaction do not establish an independently newsworthy follow-up.",
-        "relationship_type": "material_update",
-        "novel_facts": [
-          "The incoming specifies that residents need a Florida driver's license or state ID by Dec. 31 and otherwise face a five-year wait for the full exemption.",
-          "The deadline also affects renters planning to purchase a home.",
-          "The expanded exemption is described as $150,000 in 2027 and $250,000 in 2028.",
-          "The Palm Beach County Appraiser's Office reports more than 1,500 homestead exemption applications since Election Day."
-        ]
-      },
-      {
         "source_story_id": "story_019789",
         "target_story_id": "story_020394",
         "target_slug": "2026-10-09-port-st-lucie-police-seek-help-identifying-critically-injured-man-found-on-roadw",
@@ -1292,29 +1362,6 @@
       }
     ],
     "rejected_directives": [],
-    "merges": [
-      {
-        "source_story_id": "story_029153",
-        "target_story_id": "story_032098",
-        "target_slug": "2026-11-19-indian-river-county-task-force-urges-residency-action-for-larger-homestead-exemp",
-        "incoming_headline": "New Florida residents face Dec. 31 ID deadline for full homestead exemption",
-        "confidence": 0.9,
-        "shared_anchors": [
-          "Amendment 3's expanded Florida homestead exemption",
-          "The year-end 2026 deadline to establish Florida residency for expanded exemption eligibility",
-          "Indian River County property appraiser outreach about that deadline"
-        ],
-        "reason": "The incoming continues the same Amendment 3 residency-deadline outreach covered by the Nov. 19 canonical, rather than reporting a separate government decision. Compared with the supplied canonical lead and empty body, it adds consequential eligibility instructions and the five-year penalty, materially improving readers' ability to act. These details belong in the existing deadline article; the application increase and resident reaction do not establish an independently newsworthy follow-up.",
-        "relationship_type": "material_update",
-        "novel_facts": [
-          "The incoming specifies that residents need a Florida driver's license or state ID by Dec. 31 and otherwise face a five-year wait for the full exemption.",
-          "The deadline also affects renters planning to purchase a home.",
-          "The expanded exemption is described as $150,000 in 2027 and $250,000 in 2028.",
-          "The Palm Beach County Appraiser's Office reports more than 1,500 homestead exemption applications since Election Day."
-        ],
-        "resolved_source_story_id": "story_029153",
-        "resolved_target_story_id": "story_032098"
-      }
-    ]
+    "merges": []
   }
 }
