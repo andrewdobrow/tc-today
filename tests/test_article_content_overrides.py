@@ -204,3 +204,34 @@ def test_production_applies_content_overrides_before_homepage_and_rss_rendering(
     assert early < homepage < rss
     final_live = source.index("_final_live_content_override_count = _apply_article_content_overrides_to_categories")
     assert early < final_live < homepage
+
+
+def test_body_only_override_never_inherits_unrelated_update_banner(tmp_path, monkeypatch):
+    import sys
+    import types
+    feedparser = types.ModuleType("feedparser")
+    feedparser.parse = lambda *args, **kwargs: None
+    anthropic = types.ModuleType("anthropic")
+    anthropic.Anthropic = lambda *args, **kwargs: None
+    monkeypatch.setitem(sys.modules, "feedparser", feedparser)
+    monkeypatch.setitem(sys.modules, "anthropic", anthropic)
+    from scripts import generate
+
+    slug = "2026-12-04-test-event"
+    (tmp_path / "data").mkdir()
+    (tmp_path / "articles").mkdir()
+    (tmp_path / "archive.json").write_text(json.dumps([{"slug": slug, "headline": "Event"}]))
+    (tmp_path / "data/article-content-overrides.json").write_text(json.dumps({
+        "overrides": {slug: {"body": "Meet at RiverWalk Stage.\n\nOther upcoming events.", "mark_meaningful_update": False}}
+    }))
+    article = tmp_path / "articles" / f"{slug}.html"
+    article.write_text('<h1 class="article-headline">Event</h1><div class="article-body"><p>Old text.</p></div><div class="article-share">share</div>')
+    generate._apply_article_content_overrides_to_outputs(tmp_path)
+    first = article.read_text()
+    assert "Aug. 5" not in first
+    assert "Original report:" not in first
+    assert 'class="article-update"' not in first
+    assert "Meet at RiverWalk Stage." in first
+    assert "Other upcoming events." in first
+    generate._apply_article_content_overrides_to_outputs(tmp_path)
+    assert article.read_text() == first

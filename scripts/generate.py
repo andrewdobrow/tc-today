@@ -2646,7 +2646,7 @@ def _apply_article_content_overrides_to_outputs(output_root=None):
         image_url = str(ov.get("image_url") or '')
         rewrite_body = bool(body or ov.get("update_text"))
         modified = str(ov.get("updated") or ov.get("date_modified") or '')
-        update_label = str(ov.get("update_label") or 'UPDATE — Aug. 5, 2026, 11:44 p.m.:')
+        update_label = str(ov.get("update_label") or "UPDATE:")
         update_text = str(ov.get("update_text") or '')
         original_label = str(ov.get("original_label") or 'Original report:')
         esc_headline = html_lib.escape(headline, quote=True)
@@ -2667,7 +2667,7 @@ def _apply_article_content_overrides_to_outputs(output_root=None):
         if rewrite_body:
             update_html = f'<div class="article-update"><p><strong>{html_lib.escape(update_label)}</strong> {html_lib.escape(update_text)}</p></div>'
             original_html = ''.join(f'<p>{html_lib.escape(x.strip())}</p>' for x in body.split('\n\n') if x.strip())
-            if ov.get("replace_body_without_update_banner") is True:
+            if ov.get("replace_body_without_update_banner") is True or not update_text.strip():
                 replacement = f'<div class="article-body">{original_html}</div>'
             else:
                 replacement = f'<div class="article-body">{update_html}<p><strong>{html_lib.escape(original_label)}</strong></p>{original_html}</div>'
