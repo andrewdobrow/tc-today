@@ -22,7 +22,9 @@ from .semantic_publication_gate import (
     _is_distinct_school_day_decision,
 )
 
-SEMANTIC_MATERIAL_UPDATE_VERSION = "1.7"
+from .public_event_details import EVENT_DETAIL_RULE, public_event_detail_errors
+
+SEMANTIC_MATERIAL_UPDATE_VERSION = "1.8"
 
 _STOP_WORDS = {
     "a", "an", "and", "are", "as", "at", "be", "been", "being", "by",
@@ -250,6 +252,11 @@ def validate_material_update(
     paragraphs = _paragraphs(body)
     lead = paragraphs[0] if paragraphs else ""
     errors: list[str] = []
+    errors.extend(public_event_detail_errors(
+        headline, body,
+        source_text=incoming.get("article_text") or incoming.get("body") or "",
+        prior_text=canonical.get("body") or "",
+    ))
     # Composition is a second independent authority boundary: even if an
     # earlier gate or cached decision allowed an overbroad merge, never write
     # a school-closure/polling-place permalink as a residential flood report.
@@ -371,6 +378,7 @@ def _prompt(
         "source_headline": incoming.get("source_headline", ""),
         "teaser": incoming.get("teaser", ""),
         "body": incoming.get("body", ""),
+        "article_text": incoming.get("article_text", ""),
         "source_url": incoming.get("source_url", ""),
         "published_at": incoming.get("published_at", ""),
     }
@@ -401,6 +409,7 @@ Editorial requirements:
 - If the existing canonical headline names a meaningful place (for example Martin County, Fort Pierce, Port St. Lucie, I-95 or Florida's Turnpike), retain at least one of those original geographic anchors in the refreshed headline. A reader seeing only the new headline must still know what/where the underlying incident is.
 - Keep the refreshed headline concise and newspaper-style. Aim roughly for 65-95 characters when natural; a headline above about 110 characters should normally be rewritten more tightly instead of becoming a sentence-length summary. Preserve meaningful source-supported geographic proper names such as "Florida's Turnpike", "I-95", "Fort Pierce", or "Martin County", including meaningful possessives; do not normalize "Florida's Turnpike" to "Florida Turnpike". Keep the core development and meaningful named geography, then cut or compress secondary chronology, causal clauses, routine attribution, and granular locator details such as mile markers, exit numbers, block numbers, or street addresses unless those coordinates are themselves central to the news. Do not add formulaic labels such as "Deputies:" or "Police:" just to shorten it. Never mechanically truncate or sacrifice accuracy, clarity, or meaningful geographic specificity for length.
 - Every specific city, county, or monetary claim stated in the headline must also be explicitly stated in the FIRST paragraph.
+- {EVENT_DETAIL_RULE}
 - The teaser must be one or two complete sentences and explain the new development in context.
 
 Return ONLY this JSON object:
