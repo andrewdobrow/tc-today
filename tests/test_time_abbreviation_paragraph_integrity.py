@@ -163,7 +163,6 @@ def test_unrelated_weekday_subheading_is_left_alone():
     )
     assert repair_time_continuation_paragraph_breaks(original) == (original, 0)
 
-    
 def test_generated_bullet_list_preserves_all_items_and_surrounding_prose():
     body = (
         "Other insurance reductions with November effective dates include:\n\n"
@@ -198,3 +197,9 @@ def test_custom_bullets_keep_inline_markup_and_short_items():
 def test_inline_hyphens_in_normal_prose_do_not_create_lists():
     body = "The 25-foot sign would remain subject to existing zoning requirements."
     assert generate.make_paragraphs(body) == "<p>" + body + "</p>"
+
+
+def test_bullet_ending_in_time_does_not_absorb_following_prose():
+    body = "• Doors open at 7 p.m.\n\nFriday is the last day to register for the event."
+    rendered = generate.make_paragraphs(body)
+    assert "<ul><li>Doors open at 7 p.m.</li></ul><p>Friday" in rendered
