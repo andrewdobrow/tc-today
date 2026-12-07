@@ -898,7 +898,15 @@ def test_homepage_top_news_county_and_section_links_keep_client_side_filter_cont
     assert 'document.querySelectorAll(".category-nav [data-cat], .mobile-nav-panel [data-cat]")' in main_js
     assert 'const homepageGrid = document.getElementById("articlesGrid")' in main_js
     assert 'event.preventDefault()' in main_js
-    assert 'document.querySelector(`.category-nav [data-cat="${catParam}"], .mobile-nav-panel [data-cat="${catParam}"]`)' in main_js
+    # Deep links match the literal category value and activate the shared click path.
+    assert 'const catParam = params.get("cat")' in main_js
+    assert 'Array.from(document.querySelectorAll(".category-nav [data-cat], .mobile-nav-panel [data-cat]")).find(b => b.dataset.cat === catParam)' in main_js
+    assert 'if (btn) btn.click()' in main_js
+    # Both desktop and mobile links must reflect the selected category.
+    assert 'const active = b.dataset.cat === cat;' in main_js
+    assert 'b.classList.toggle("active", active)' in main_js
+    assert 'b.setAttribute("aria-current", "page")' in main_js
+    assert 'b.removeAttribute("aria-current")' in main_js
 
 
 def test_weather_page_loads_the_shared_mobile_hamburger_runtime():
