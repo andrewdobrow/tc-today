@@ -10204,6 +10204,7 @@ def make_paragraphs(text, preserve_all=False):
             if (
                 _joined
                 and _candidate
+                and not _is_bullet_block(_joined[-1])
                 and _time_continuation_end.search(str(_joined[-1] or "").strip())
                 and _time_continuation_start.match(_candidate)
             ):
