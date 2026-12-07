@@ -162,3 +162,44 @@ def test_unrelated_weekday_subheading_is_left_alone():
         "<p>Residents should monitor local conditions.</p>"
     )
     assert repair_time_continuation_paragraph_breaks(original) == (original, 0)
+
+def test_generated_bullet_list_preserves_all_items_and_surrounding_prose():
+    body = (
+        "Other insurance reductions with November effective dates include:\n\n"
+        "• Manatee Insurance Exchange: 10.1% for approximately 8,000 policyholders.\n"
+        "• Kin Insurance: 10% for approximately 9,600 condominium unit owners.\n"
+        "• Apex Star Reciprocal Exchange: 7.8% for approximately 200 policyholders.\n"
+        "• One Alliance North America Insurance Company: 5.6% for approximately 3,400 policyholders.\n"
+        "• Foremost Insurance Company Grand Rapids, Michigan: 4.8% for approximately 21,200 policyholders.\n\n"
+        "Other insurers implemented separate rate reductions in December."
+    )
+    rendered = generate.make_paragraphs(body)
+    assert rendered.count("<ul>") == rendered.count("</ul>") == 1
+    assert rendered.count("<li>") == rendered.count("</li>") == 5
+    assert "</p><ul><li>Manatee" in rendered
+    assert "</ul><p>Other insurers" in rendered
+    assert "•" not in rendered
+
+
+def test_markdown_cleanup_preserves_list_markers_before_rendering():
+    body = "The following companies announced rate decreases:\n- **Alpha**: 5%\n* Beta: 4%\n+ Gamma: 3%"
+    rendered = generate.make_paragraphs(generate.strip_markdown(body))
+    assert "<ul><li>Alpha: 5%</li><li>Beta: 4%</li><li>Gamma: 3%</li></ul>" in rendered
+
+
+def test_custom_bullets_keep_inline_markup_and_short_items():
+    body = "Intro.\n\n- **Alpha**\n\n- [Beta](https://example.com)\n\nOutro."
+    rendered = generate.make_paragraphs(body, preserve_all=True)
+    assert rendered.startswith("<p>Intro.</p><ul><li><strong>Alpha</strong></li>")
+    assert '<li><a href="https://example.com" target="_blank" rel="noopener">Beta</a></li></ul><p>Outro.</p>' in rendered
+
+
+def test_inline_hyphens_in_normal_prose_do_not_create_lists():
+    body = "The 25-foot sign would remain subject to existing zoning requirements."
+    assert generate.make_paragraphs(body) == "<p>" + body + "</p>"
+
+
+def test_bullet_ending_in_time_does_not_absorb_following_prose():
+    body = "• Doors open at 7 p.m.\n\nFriday is the last day to register for the event."
+    rendered = generate.make_paragraphs(body)
+    assert "<ul><li>Doors open at 7 p.m.</li></ul><p>Friday" in rendered

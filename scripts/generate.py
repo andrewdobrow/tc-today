@@ -8836,11 +8836,12 @@ def strip_markdown(text, headline=""):
     """Remove markdown formatting and headline restatements from article text."""
     if not text:
         return text
+    # Normalize list markers before stripping inline emphasis, preserving list structure.
+    text = re.sub(r"^[ \t]*[-*+][ \t]+", "• ", text, flags=re.MULTILINE)
     text = re.sub(r"#{1,6}\s*", "", text)
     text = re.sub(r"\*{1,2}([^*]+)\*{1,2}", r"\1", text)
     text = re.sub(r"_([^_]+)_", r"\1", text)
     text = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", text)
-    text = re.sub(r"^[-*]\s+", "", text, flags=re.MULTILINE)
     text = re.sub(r"\n{3,}", "\n\n", text).strip()
     # Remove common Guardian/newsletter openers
     greetings = ["good morning.", "good afternoon.", "good evening.", "good morning,", "good afternoon,", "good evening,"]
@@ -10150,10 +10151,38 @@ def canonical_image_url(url):
 def make_paragraphs(text, preserve_all=False):
     if not text:
         return ""
-    # Split on double newlines first, fall back to single newlines
-    paragraphs = text.split("\n\n")
-    if len(paragraphs) == 1:
-        paragraphs = text.split("\n")
+    # Split prose at its original paragraph boundaries, but keep consecutive
+    # explicit bullet lines together and separate them from surrounding prose.
+    bullet = re.compile(r"^[ \t]*[-*+•][ \t]+(\S.*)$")
+    def _is_bullet_block(block):
+        lines = [line for line in block.splitlines() if line.strip()]
+        return bool(lines) and all(bullet.match(line) for line in lines)
+
+    blocks = text.split("\n\n")
+    single_line_fallback = len(blocks) == 1
+    paragraphs = []
+    for block in blocks:
+        run = []
+        run_is_bullet = False
+        for line in block.splitlines():
+            if not line.strip():
+                continue
+            is_bullet = bool(bullet.match(line))
+            if run and (is_bullet != run_is_bullet or (single_line_fallback and not is_bullet)):
+                paragraphs.append("\n".join(run))
+                run = []
+            run.append(line)
+            run_is_bullet = is_bullet
+        if run:
+            paragraphs.append("\n".join(run))
+    # A blank line between list items is valid Markdown, too.
+    combined = []
+    for paragraph in paragraphs:
+        if combined and _is_bullet_block(combined[-1]) and _is_bullet_block(paragraph):
+            combined[-1] += "\n" + paragraph
+        else:
+            combined.append(paragraph)
+    paragraphs = combined
 
     # Generated copy occasionally arrives with a paragraph break immediately after
     # a time abbreviation even though the sentence continues with a weekday/date
@@ -10175,6 +10204,7 @@ def make_paragraphs(text, preserve_all=False):
             if (
                 _joined
                 and _candidate
+                and not _is_bullet_block(_joined[-1])
                 and _time_continuation_end.search(str(_joined[-1] or "").strip())
                 and _time_continuation_start.match(_candidate)
             ):
@@ -10194,7 +10224,7 @@ def make_paragraphs(text, preserve_all=False):
         if not block:
             return []
         # Leave structured/short blocks untouched
-        if block.startswith(("## ", "### ")) or len(block) < 320:
+        if _is_bullet_block(block) or block.startswith(("## ", "### ")) or len(block) < 320:
             return [block]
         # Split into sentences (keep the terminator), then group ~3 per paragraph.
         # Protect common abbreviations so names such as "St. Lucie", "Dr. Smith",
@@ -10291,13 +10321,9 @@ def make_paragraphs(text, preserve_all=False):
         # Sub-header: line starting with "### "
         elif p.startswith("### "):
             out.append(f'<h3 class="article-subhead">{_inline(p[4:].strip())}</h3>')
-        # Markdown bullet block. Custom articles preserve every submitted item and
-        # render it as a real list rather than flattening or dropping short lines.
-        elif preserve_all and all(
-            (not line.strip()) or line.lstrip().startswith("- ")
-            for line in p.splitlines()
-        ) and any(line.lstrip().startswith("- ") for line in p.splitlines()):
-            items = [line.lstrip()[2:].strip() for line in p.splitlines() if line.lstrip().startswith("- ")]
+        # Real unordered lists for generated and editor-written articles.
+        elif _is_bullet_block(p):
+            items = [bullet.match(line).group(1).strip() for line in p.splitlines() if line.strip()]
             out.append("<ul>" + "".join(f"<li>{_inline(item)}</li>" for item in items) + "</ul>")
         # Regular paragraph — generated copy may still drop stray fragments, but a
         # manually submitted custom article is an immutable payload and preserves
