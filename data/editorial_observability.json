@@ -7,7 +7,7 @@
     "resolver_version": "3.0",
     "relationship_engine_version": "1.5"
   },
-  "generated_at": "2026-12-06T23:58:10Z",
+  "generated_at": "2026-12-07T02:50:12Z",
   "mode": "enforce",
   "publication_behavior_changed": false,
   "activation": {
@@ -23,8 +23,8 @@
     "enforceable_recommendation_count": 0,
     "applied_action_count": 0,
     "circuit_breaker_tripped": false,
-    "placements_before": 4,
-    "placements_after": 4,
+    "placements_before": 1,
+    "placements_after": 1,
     "publication_behavior_changed": false,
     "current_regression_gate_passed": true,
     "recommendations": [],
@@ -49,37 +49,28 @@
   },
   "registry_path": "data/editorial_story_registry.json",
   "audit": {
-    "candidates_processed": 199,
+    "candidates_processed": 203,
     "routes": {
-      "generate_new": 23,
-      "skip": 175,
+      "generate_new": 28,
+      "skip": 174,
       "update_existing": 1
     },
     "eligibility": {
-      "listing": 2,
-      "low_value": 165,
-      "publishable": 32
+      "listing": 1,
+      "low_value": 169,
+      "publishable": 33
     },
     "source_classes": {
-      "aggregator": 167,
-      "local_news": 16,
-      "regional_news": 13,
+      "aggregator": 170,
+      "local_news": 19,
+      "regional_news": 11,
       "unknown": 3
     },
-    "rejected_count": 2,
+    "rejected_count": 1,
     "rejected_examples": [
       {
         "headline": "2200 6th St, Vero Beach, FL 32962 - Realtor.com",
         "source_url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxPd0tMQ0gzZnlVX01YY3o1dENFd2ZVek9CUVhxV1BjOERfVU9QbFc4MHpfR25YdHZkcnJXUkdOWTdQZ0tQZncxOGNEVnE2aURITzVyMGJPNXZDaXhwdUs3dWxyUXJ5ZU1TRjZEelVaS1ZucmdKTnRtbDdMUjdtMFI3TGxpQnNKRDdaOUplaw?oc=5",
-        "status": "listing",
-        "reasons": [
-          "Headline matches listing pattern 'realtor.com'"
-        ],
-        "source_class": "aggregator"
-      },
-      {
-        "headline": "1231 14th Ave, Vero Beach, FL 32960 - Realtor.com",
-        "source_url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxNSW1kZGI2RzV0bEc3SHlHUDVZNHhZaGVLcG9lekptOER6a3pPeVdJUUVsQ1NiWnRCSzRCWEEyQXZvMEFsYUpQb1NQbUNjVVEyUlRoaW5DWmhEM1dIalpfWVliQXhJU0l5N2QydGJwTHoxZlZIWUhEYWdrU21FUXppRHU4NHVwNjhZcUhkX3EtVQ?oc=5",
         "status": "listing",
         "reasons": [
           "Headline matches listing pattern 'realtor.com'"
@@ -90,8 +81,9 @@
   },
   "relationships": {
     "counts": {
-      "new_story": 22,
-      "same_event": 177
+      "follow_up": 1,
+      "new_story": 26,
+      "same_event": 176
     },
     "examples": [
       {
@@ -114,10 +106,11 @@
         "event_key": "unknown-event-2388799608",
         "relationship": "same_event",
         "confidence": 1.0,
-        "reason": "Exact normalized title already belongs to this story",
+        "reason": "Exact event key already belongs to this story",
         "decision_trace": [
           "Relationship: same_event",
-          "Exact normalized title match: true",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
           "Confidence: 1.00"
         ]
       },
@@ -139,12 +132,14 @@
         "story_id": "story_032177",
         "title": "Brevard schools face layoffs after Rendell's costly exit - Miramar News",
         "event_key": "unknown-event-eaa8dd11c6",
-        "relationship": "new_story",
-        "confidence": 0.0,
-        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "reason": "Exact event key already belongs to this story",
         "decision_trace": [
-          "Sparse event-key resolver guard: true",
-          "Resolver same-event merge bypassed: true"
+          "Relationship: same_event",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
+          "Confidence: 1.00"
         ]
       },
       {
@@ -167,10 +162,11 @@
         "event_key": "unknown-event-cb9a4dbc1f",
         "relationship": "same_event",
         "confidence": 1.0,
-        "reason": "Exact normalized title already belongs to this story",
+        "reason": "Exact event key already belongs to this story",
         "decision_trace": [
           "Relationship: same_event",
-          "Exact normalized title match: true",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
           "Confidence: 1.00"
         ]
       },
@@ -296,6 +292,20 @@
         ]
       },
       {
+        "story_id": "story_031996",
+        "title": "Florida Woman Accused of Driving Wrong Way at Over 105 MPH, Trying to Ram Motorists on Thanksgiving, Deputies Say - NewsBreak: Local News & Alerts",
+        "event_key": "unknown-event-cd16fa1fba",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "reason": "Exact event key already belongs to this story",
+        "decision_trace": [
+          "Relationship: same_event",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
+          "Confidence: 1.00"
+        ]
+      },
+      {
         "story_id": "story_031892",
         "title": "More drivers report bad gas at West Palm Beach 7-Eleven after state finds water in fuel",
         "event_key": "unknown-event-f90c3bce29",
@@ -350,20 +360,6 @@
           "No novel follow-up milestone: true",
           "Confidence: 1.00"
         ]
-      },
-      {
-        "story_id": "story_031804",
-        "title": "3 St. Lucie County firefighters fired over alleged hazing are reinstated",
-        "event_key": "fire-c18b941a3e-c18b941a3e",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
       }
     ],
     "decision_trace_examples": [
@@ -389,10 +385,11 @@
         "relationship": "same_event",
         "confidence": 1.0,
         "matched_existing": true,
-        "reason": "Exact normalized title already belongs to this story",
+        "reason": "Exact event key already belongs to this story",
         "decision_trace": [
           "Relationship: same_event",
-          "Exact normalized title match: true",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
           "Confidence: 1.00"
         ]
       },
@@ -415,13 +412,15 @@
         "story_id": "story_032177",
         "title": "Brevard schools face layoffs after Rendell's costly exit - Miramar News",
         "event_key": "unknown-event-eaa8dd11c6",
-        "relationship": "new_story",
-        "confidence": 0.0,
-        "matched_existing": false,
-        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "matched_existing": true,
+        "reason": "Exact event key already belongs to this story",
         "decision_trace": [
-          "Sparse event-key resolver guard: true",
-          "Resolver same-event merge bypassed: true"
+          "Relationship: same_event",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
+          "Confidence: 1.00"
         ]
       },
       {
@@ -446,10 +445,11 @@
         "relationship": "same_event",
         "confidence": 1.0,
         "matched_existing": true,
-        "reason": "Exact normalized title already belongs to this story",
+        "reason": "Exact event key already belongs to this story",
         "decision_trace": [
           "Relationship: same_event",
-          "Exact normalized title match: true",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
           "Confidence: 1.00"
         ]
       },
@@ -574,6 +574,21 @@
         ]
       },
       {
+        "story_id": "story_031996",
+        "title": "Florida Woman Accused of Driving Wrong Way at Over 105 MPH, Trying to Ram Motorists on Thanksgiving, Deputies Say - NewsBreak: Local News & Alerts",
+        "event_key": "unknown-event-cd16fa1fba",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "matched_existing": true,
+        "reason": "Exact event key already belongs to this story",
+        "decision_trace": [
+          "Relationship: same_event",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
+          "Confidence: 1.00"
+        ]
+      },
+      {
         "story_id": "story_031892",
         "title": "More drivers report bad gas at West Palm Beach 7-Eleven after state finds water in fuel",
         "event_key": "unknown-event-f90c3bce29",
@@ -647,43 +662,114 @@
           "No novel follow-up milestone: true",
           "Confidence: 1.00"
         ]
-      },
-      {
-        "story_id": "story_031893",
-        "title": "Florida Health Update: HIV/AIDS, Amendment 3, ACA enrollment, vaccine mandates - WLRN",
-        "event_key": "unknown-event-b8fde79d2a",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "matched_existing": true,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
       }
     ]
   },
   "follow_up_detection": {
     "mode": "observe_only",
     "publication_behavior_changed": false,
-    "candidate_count": 0,
-    "high_confidence_candidate_count": 0,
+    "candidate_count": 2,
+    "high_confidence_candidate_count": 1,
     "unanchored_candidate_suppressed_count": 0,
-    "current_relationships": {},
-    "milestones": {},
-    "reason_codes": {},
-    "examples": [],
+    "current_relationships": {
+      "follow_up": 1,
+      "new_story": 1
+    },
+    "milestones": {
+      "arrest": 1,
+      "death": 1
+    },
+    "reason_codes": {
+      "agency_match": 1,
+      "enforced_follow_up": 1,
+      "entity_match": 2,
+      "event_type_match": 1,
+      "exact_event_key": 1,
+      "fact_continuity": 1,
+      "identity_anchor_qualified": 2,
+      "location_match": 1,
+      "novel_milestone": 1,
+      "title_continuity": 2
+    },
+    "examples": [
+      {
+        "headline": "Motorcyclist dies in crash at Martin County intersection - WPEC",
+        "event_key": "named-person-death:watch-motorcyclist",
+        "current_story_id": "story_031953",
+        "current_relationship": "follow_up",
+        "candidate_story_id": "story_031953",
+        "candidate_confidence": 1.0,
+        "candidate_milestones": [
+          "arrest"
+        ],
+        "candidate_reason_codes": [
+          "enforced_follow_up",
+          "exact_event_key",
+          "agency_match",
+          "event_type_match",
+          "entity_match",
+          "title_continuity",
+          "fact_continuity",
+          "identity_anchor_qualified"
+        ],
+        "candidate_trace": [
+          "Relationship: follow_up",
+          "Distinctive facts overlap: 1.00",
+          "Identity anchor qualified: True",
+          "Location match: False",
+          "Agency match: True",
+          "Event type match: True",
+          "Entity match: True",
+          "Lifecycle signal: True",
+          "Novel milestones: arrest",
+          "Novel fact ratio: 0.25",
+          "Confidence: 1.00",
+          "Threshold: 0.68"
+        ]
+      },
+      {
+        "headline": "Vero Beach High School honors teen killed in fall at abandoned condo during season opener - cw34.com",
+        "event_key": "unknown-event-96084fdd54",
+        "current_story_id": "story_032221",
+        "current_relationship": "new_story",
+        "candidate_story_id": "story_030060",
+        "candidate_confidence": 0.644444,
+        "candidate_milestones": [
+          "death"
+        ],
+        "candidate_reason_codes": [
+          "novel_milestone",
+          "location_match",
+          "entity_match",
+          "title_continuity",
+          "identity_anchor_qualified"
+        ],
+        "candidate_trace": [
+          "Follow-up candidate mode: observe_only",
+          "Candidate story: story_030060",
+          "Novel milestones: death",
+          "Exact event-key anchor: False",
+          "Facts overlap: 0.00",
+          "Title overlap: 0.44",
+          "Location match: True",
+          "Agency match: False",
+          "Event type match: False",
+          "Entity match: True",
+          "Agency conflict: False",
+          "Event type conflict: False",
+          "Candidate confidence: 0.64"
+        ]
+      }
+    ],
     "retrospective_candidate_count": 8,
     "retrospective_high_confidence_candidate_count": 4,
     "retrospective_activation_eligible_candidate_count": 4,
     "retrospective": {
       "mode": "retrospective_observe_only",
       "publication_behavior_changed": false,
-      "stories_with_timelines": 350,
-      "timeline_entries_examined": 1014,
-      "transitions_examined": 635,
+      "stories_with_timelines": 347,
+      "timeline_entries_examined": 1009,
+      "transitions_examined": 633,
       "candidate_scope": "distinct_article_transitions",
       "candidate_count": 8,
       "high_confidence_candidate_count": 4,
@@ -1507,27 +1593,27 @@
   },
   "local_relevance": {
     "scopes": {
-      "florida": 700,
-      "treasure_coast_local": 528,
-      "treasure_coast_region": 124,
-      "unknown": 1667
+      "florida": 702,
+      "treasure_coast_local": 527,
+      "treasure_coast_region": 123,
+      "unknown": 1668
     },
-    "average_score": 55.79
+    "average_score": 55.76
   },
   "editorial_proximity": {
     "scopes": {
-      "florida": 700,
-      "treasure_coast_local": 528,
-      "treasure_coast_region": 124,
-      "unknown": 1667
+      "florida": 702,
+      "treasure_coast_local": 527,
+      "treasure_coast_region": 123,
+      "unknown": 1668
     },
-    "average_priority": 2.13
+    "average_priority": 2.12
   },
   "story_lifecycle": {
     "counts": {
-      "active": 1696,
-      "developing": 96,
-      "ongoing": 1227
+      "active": 1708,
+      "developing": 92,
+      "ongoing": 1220
     }
   },
   "registry_health": {
@@ -1566,18 +1652,18 @@
     "remaining_unified_incident_groups": 0,
     "generated_at": "2026-12-06T23:48:19Z",
     "quarantined_story_records_retained": 5265,
-    "active_story_count": 3019
+    "active_story_count": 3020
   },
   "stories": {
-    "total": 3019,
+    "total": 3020,
     "importance_levels": {
       "breaking": 4,
       "high": 34,
       "normal": 299,
-      "low": 2682,
+      "low": 2683,
       "archived": 0
     },
-    "average_importance": 5.33,
+    "average_importance": 5.31,
     "top": [
       {
         "story_id": "story_030987",
@@ -1592,7 +1678,7 @@
           "freshness_multiplier": 0.7,
           "source_multiplier": 1.135,
           "source_trust": 95,
-          "age_hours": 100.6
+          "age_hours": 103.48
         },
         "level": "breaking",
         "importance_reasons": [
@@ -1640,7 +1726,7 @@
           "state": "ongoing",
           "reason": "Established multi-event story has not updated in the past 72 hours",
           "last_updated": "2026-12-02T19:14:08.236014+00:00",
-          "hours_since_update": 100.6,
+          "hours_since_update": 103.48,
           "event_count": 6,
           "timeline_entries": 6
         }
@@ -1658,7 +1744,7 @@
           "freshness_multiplier": 0.85,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 34.11
+          "age_hours": 36.99
         },
         "level": "high",
         "importance_reasons": [
@@ -1703,7 +1789,7 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-05T13:43:14.476409+00:00",
-          "hours_since_update": 34.11,
+          "hours_since_update": 36.99,
           "event_count": 37,
           "timeline_entries": 37
         }
@@ -1721,7 +1807,7 @@
           "freshness_multiplier": 0.85,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 60.11
+          "age_hours": 62.99
         },
         "level": "high",
         "importance_reasons": [
@@ -1762,7 +1848,7 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-04T11:43:07.350353+00:00",
-          "hours_since_update": 60.11,
+          "hours_since_update": 62.99,
           "event_count": 2,
           "timeline_entries": 2
         }
@@ -1780,7 +1866,7 @@
           "freshness_multiplier": 0.85,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 29.08
+          "age_hours": 31.95
         },
         "level": "high",
         "importance_reasons": [
@@ -1823,7 +1909,7 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-05T18:47:49.042322+00:00",
-          "hours_since_update": 29.08,
+          "hours_since_update": 31.95,
           "event_count": 3,
           "timeline_entries": 3
         }
@@ -1841,7 +1927,7 @@
           "freshness_multiplier": 0.85,
           "source_multiplier": 1.12,
           "source_trust": 90,
-          "age_hours": 34.12
+          "age_hours": 37.03
         },
         "level": "high",
         "importance_reasons": [
@@ -1874,13 +1960,13 @@
         },
         "event_count": 1,
         "timeline_entries": 1,
-        "relationship_decisions": 0,
+        "relationship_decisions": 1,
         "canonical_source_candidates": 1,
         "lifecycle": {
           "state": "active",
           "reason": "Single-event story is current",
           "last_updated": "2026-12-05T13:43:14.476409+00:00",
-          "hours_since_update": 34.12,
+          "hours_since_update": 37.03,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -1898,7 +1984,7 @@
           "freshness_multiplier": 0.55,
           "source_multiplier": 1.135,
           "source_trust": 95,
-          "age_hours": 276.13
+          "age_hours": 279.01
         },
         "level": "high",
         "importance_reasons": [
@@ -1943,7 +2029,7 @@
           "state": "active",
           "reason": "Multi-event story remains open but is no longer rapidly developing",
           "last_updated": "2026-11-25T11:41:49.846940+00:00",
-          "hours_since_update": 276.13,
+          "hours_since_update": 279.01,
           "event_count": 23,
           "timeline_entries": 23
         }
@@ -1961,7 +2047,7 @@
           "freshness_multiplier": 0.7,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 82.12
+          "age_hours": 85.0
         },
         "level": "high",
         "importance_reasons": [
@@ -1999,7 +2085,7 @@
           "state": "ongoing",
           "reason": "Story is older than 48 hours but remains within the active news window",
           "last_updated": "2026-12-03T13:42:54.458709+00:00",
-          "hours_since_update": 82.12,
+          "hours_since_update": 85.0,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -2017,7 +2103,7 @@
           "freshness_multiplier": 0.7,
           "source_multiplier": 1.135,
           "source_trust": 95,
-          "age_hours": 149.44
+          "age_hours": 152.32
         },
         "level": "breaking",
         "importance_reasons": [
@@ -2061,7 +2147,7 @@
           "state": "ongoing",
           "reason": "Established multi-event story has not updated in the past 72 hours",
           "last_updated": "2026-11-30T18:23:42.691442+00:00",
-          "hours_since_update": 149.44,
+          "hours_since_update": 152.32,
           "event_count": 10,
           "timeline_entries": 10
         }
@@ -2079,7 +2165,7 @@
           "freshness_multiplier": 0.85,
           "source_multiplier": 1.126,
           "source_trust": 92,
-          "age_hours": 36.12
+          "age_hours": 39.04
         },
         "level": "normal",
         "importance_reasons": [
@@ -2124,7 +2210,7 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-05T11:43:00.572606+00:00",
-          "hours_since_update": 36.12,
+          "hours_since_update": 39.04,
           "event_count": 14,
           "timeline_entries": 14
         }
@@ -2142,7 +2228,7 @@
           "freshness_multiplier": 0.85,
           "source_multiplier": 1.12,
           "source_trust": 90,
-          "age_hours": 45.62
+          "age_hours": 48.49
         },
         "level": "normal",
         "importance_reasons": [
@@ -2187,7 +2273,7 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-05T02:15:51.950270+00:00",
-          "hours_since_update": 45.62,
+          "hours_since_update": 48.49,
           "event_count": 3,
           "timeline_entries": 3
         }
@@ -2205,7 +2291,7 @@
           "freshness_multiplier": 0.85,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 52.38
+          "age_hours": 55.26
         },
         "level": "normal",
         "importance_reasons": [
@@ -2243,7 +2329,7 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-04T19:27:03.756224+00:00",
-          "hours_since_update": 52.38,
+          "hours_since_update": 55.26,
           "event_count": 2,
           "timeline_entries": 2
         }
@@ -2261,7 +2347,7 @@
           "freshness_multiplier": 0.55,
           "source_multiplier": 1.0,
           "source_trust": 50,
-          "age_hours": 220.06
+          "age_hours": 222.94
         },
         "level": "high",
         "importance_reasons": [
@@ -2304,7 +2390,7 @@
           "state": "active",
           "reason": "Story remains open pending a resolution or archival threshold",
           "last_updated": "2026-11-27T19:46:02.890898+00:00",
-          "hours_since_update": 220.06,
+          "hours_since_update": 222.94,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -2322,7 +2408,7 @@
           "freshness_multiplier": 0.55,
           "source_multiplier": 1.126,
           "source_trust": 92,
-          "age_hours": 220.06
+          "age_hours": 222.94
         },
         "level": "high",
         "importance_reasons": [
@@ -2360,7 +2446,7 @@
           "state": "active",
           "reason": "Story remains open pending a resolution or archival threshold",
           "last_updated": "2026-11-27T19:46:02.890898+00:00",
-          "hours_since_update": 220.06,
+          "hours_since_update": 222.94,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -2378,7 +2464,7 @@
           "freshness_multiplier": 0.7,
           "source_multiplier": 1.135,
           "source_trust": 95,
-          "age_hours": 75.73
+          "age_hours": 78.61
         },
         "level": "normal",
         "importance_reasons": [
@@ -2416,9 +2502,60 @@
           "state": "ongoing",
           "reason": "Established multi-event story has not updated in the past 72 hours",
           "last_updated": "2026-12-03T20:05:50.527696+00:00",
-          "hours_since_update": 75.73,
+          "hours_since_update": 78.61,
           "event_count": 3,
           "timeline_entries": 3
+        }
+      },
+      {
+        "story_id": "story_032221",
+        "title": "Vero Beach High School honors teen killed in fall at abandoned condo during season opener - cw34.com",
+        "score": 40,
+        "editorial_priority": 39,
+        "editorial_score": 39,
+        "score_breakdown": {
+          "score": 39,
+          "importance": 40,
+          "proximity_multiplier": 1.0,
+          "freshness_multiplier": 1.0,
+          "source_multiplier": 0.985,
+          "source_trust": 45,
+          "age_hours": 0.06
+        },
+        "level": "normal",
+        "importance_reasons": [
+          {
+            "code": "fatality",
+            "label": "Fatality reported",
+            "points": 40
+          }
+        ],
+        "local_relevance": {
+          "scope": "treasure_coast_local",
+          "score": 100,
+          "counties": [
+            "Indian River County"
+          ],
+          "places": [
+            "Vero Beach"
+          ]
+        },
+        "editorial_proximity": {
+          "score": 100,
+          "scope": "treasure_coast_local",
+          "reason": "Directly affects a Treasure Coast county or municipality"
+        },
+        "event_count": 1,
+        "timeline_entries": 1,
+        "relationship_decisions": 1,
+        "canonical_source_candidates": 1,
+        "lifecycle": {
+          "state": "active",
+          "reason": "Single-event story is current",
+          "last_updated": "2026-12-07T02:42:39.656174+00:00",
+          "hours_since_update": 0.06,
+          "event_count": 1,
+          "timeline_entries": 1
         }
       },
       {
@@ -2434,7 +2571,7 @@
           "freshness_multiplier": 0.95,
           "source_multiplier": 1.135,
           "source_trust": 95,
-          "age_hours": 10.11
+          "age_hours": 12.99
         },
         "level": "normal",
         "importance_reasons": [
@@ -2467,7 +2604,7 @@
           "state": "active",
           "reason": "Single-event story is current",
           "last_updated": "2026-12-06T13:43:04.725383+00:00",
-          "hours_since_update": 10.11,
+          "hours_since_update": 12.99,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -2485,7 +2622,7 @@
           "freshness_multiplier": 0.55,
           "source_multiplier": 1.0,
           "source_trust": 50,
-          "age_hours": 309.12
+          "age_hours": 312.0
         },
         "level": "high",
         "importance_reasons": [
@@ -2524,7 +2661,7 @@
           "state": "active",
           "reason": "Story remains open pending a resolution or archival threshold",
           "last_updated": "2026-11-24T02:42:35.119839+00:00",
-          "hours_since_update": 309.12,
+          "hours_since_update": 312.0,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -2542,7 +2679,7 @@
           "freshness_multiplier": 0.55,
           "source_multiplier": 1.135,
           "source_trust": 95,
-          "age_hours": 300.11
+          "age_hours": 302.99
         },
         "level": "high",
         "importance_reasons": [
@@ -2576,7 +2713,7 @@
           "state": "active",
           "reason": "Story remains open pending a resolution or archival threshold",
           "last_updated": "2026-11-24T11:42:58.636048+00:00",
-          "hours_since_update": 300.11,
+          "hours_since_update": 302.99,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -2594,7 +2731,7 @@
           "freshness_multiplier": 0.55,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 292.13
+          "age_hours": 295.01
         },
         "level": "high",
         "importance_reasons": [
@@ -2632,7 +2769,7 @@
           "state": "active",
           "reason": "Story remains open pending a resolution or archival threshold",
           "last_updated": "2026-11-24T19:42:17.486787+00:00",
-          "hours_since_update": 292.13,
+          "hours_since_update": 295.01,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -2650,7 +2787,7 @@
           "freshness_multiplier": 0.7,
           "source_multiplier": 1.12,
           "source_trust": 90,
-          "age_hours": 124.79
+          "age_hours": 127.67
         },
         "level": "normal",
         "importance_reasons": [
@@ -2697,65 +2834,9 @@
           "state": "ongoing",
           "reason": "Story is older than 48 hours but remains within the active news window",
           "last_updated": "2026-12-01T19:02:12.068737+00:00",
-          "hours_since_update": 124.79,
+          "hours_since_update": 127.67,
           "event_count": 1,
           "timeline_entries": 1
-        }
-      },
-      {
-        "story_id": "story_031768",
-        "title": "Stuart man accused of driving away after hitting 15-year-old bicyclist, police say",
-        "score": 35,
-        "editorial_priority": 34,
-        "editorial_score": 34,
-        "score_breakdown": {
-          "score": 34,
-          "importance": 35,
-          "proximity_multiplier": 1.0,
-          "freshness_multiplier": 0.85,
-          "source_multiplier": 1.135,
-          "source_trust": 95,
-          "age_hours": 52.4
-        },
-        "level": "normal",
-        "importance_reasons": [
-          {
-            "code": "public_safety",
-            "label": "Public-safety event",
-            "points": 25
-          },
-          {
-            "code": "follow_up",
-            "label": "Story has follow-up coverage",
-            "points": 10
-          }
-        ],
-        "local_relevance": {
-          "scope": "treasure_coast_local",
-          "score": 100,
-          "counties": [
-            "Martin County"
-          ],
-          "places": [
-            "Stuart"
-          ]
-        },
-        "editorial_proximity": {
-          "score": 100,
-          "scope": "treasure_coast_local",
-          "reason": "Directly affects a Treasure Coast county or municipality"
-        },
-        "event_count": 2,
-        "timeline_entries": 2,
-        "relationship_decisions": 0,
-        "canonical_source_candidates": 2,
-        "lifecycle": {
-          "state": "developing",
-          "reason": "Multiple events or follow-up decisions show the story is evolving",
-          "last_updated": "2026-12-04T19:27:03.756224+00:00",
-          "hours_since_update": 52.4,
-          "event_count": 2,
-          "timeline_entries": 2
         }
       }
     ]
@@ -2763,7 +2844,7 @@
   "status": "healthy",
   "category_generation": {
     "schema_version": 7,
-    "generated_at": "2026-12-06T23:54:39Z",
+    "generated_at": "2026-12-07T02:46:21Z",
     "policy": {
       "mode": "fail_closed_archive_recovery",
       "model_call_timeout_seconds": 120.0,
@@ -2777,30 +2858,30 @@
     },
     "summary": {
       "category_count": 9,
-      "final_publication_quality_rejection_count": 2,
+      "final_publication_quality_rejection_count": 1,
       "statuses": {
-        "category_eligibility_archive_recovery": 3,
-        "generated_live": 3,
+        "category_eligibility_archive_recovery": 6,
+        "generated_live": 1,
         "no_publishable_sources": 1,
-        "quality_gate_archive_recovery": 2
+        "quality_gate_archive_recovery": 1
       },
       "failures": {
-        "no_category_eligible_sources": 3,
-        "publication_quality_rejected": 2
+        "no_category_eligible_sources": 6,
+        "publication_quality_rejected": 1
       },
-      "model_attempt_count": 6,
-      "model_elapsed_seconds": 86.74,
-      "archive_recovery_requested_count": 6,
+      "model_attempt_count": 2,
+      "model_elapsed_seconds": 20.795,
+      "archive_recovery_requested_count": 8,
       "sports_expired_event_preview_count": 0,
       "contextual_update_lead_rejection_count": 0,
-      "article_framing_rejection_count": 1,
+      "article_framing_rejection_count": 0,
       "category_eligibility_rejection_count": 1,
-      "published_story_duplicate_suppression_count": 17,
-      "story_aware_update_context_count": 4,
-      "material_update_promotion_evaluation_count": 4,
-      "material_update_promotion_count": 3,
-      "material_update_promotion_cache_hit_count": 3,
-      "material_update_promotion_model_call_count": 1
+      "published_story_duplicate_suppression_count": 19,
+      "story_aware_update_context_count": 2,
+      "material_update_promotion_evaluation_count": 2,
+      "material_update_promotion_count": 1,
+      "material_update_promotion_cache_hit_count": 2,
+      "material_update_promotion_model_call_count": 0
     },
     "categories": [
       {
@@ -2809,7 +2890,7 @@
         "status": "category_eligibility_archive_recovery",
         "fetched_candidate_count": 25,
         "fresh_candidate_count": 23,
-        "publishable_source_count": 4,
+        "publishable_source_count": 3,
         "selected_source_count": 0,
         "cache_hit": false,
         "archive_recovery_requested": true,
@@ -2890,31 +2971,24 @@
             "action": "preserve_existing_canonical"
           }
         ],
-        "new_publication_stale_rejected_count": 8,
-        "elapsed_seconds": 14.691
+        "new_publication_stale_rejected_count": 9,
+        "elapsed_seconds": 20.133
       },
       {
         "category_key": "crime",
         "category_label": "Crime & Safety",
-        "status": "quality_gate_archive_recovery",
-        "fetched_candidate_count": 29,
-        "fresh_candidate_count": 25,
-        "publishable_source_count": 4,
-        "selected_source_count": 1,
+        "status": "category_eligibility_archive_recovery",
+        "fetched_candidate_count": 27,
+        "fresh_candidate_count": 24,
+        "publishable_source_count": 3,
+        "selected_source_count": 0,
         "cache_hit": false,
         "archive_recovery_requested": true,
-        "attempt_count": 1,
-        "attempts": [
-          {
-            "attempt": 1,
-            "timeout_seconds": 120.0,
-            "elapsed_seconds": 9.273,
-            "result": "success"
-          }
-        ],
-        "model_elapsed_seconds": 9.273,
-        "failure_code": "publication_quality_rejected",
-        "failure_summary": "Generated content did not pass final publication quality gates",
+        "attempt_count": 0,
+        "attempts": [],
+        "model_elapsed_seconds": 0.0,
+        "failure_code": "no_category_eligible_sources",
+        "failure_summary": "No source passed Crime & Safety category eligibility contract",
         "sports_expired_event_preview_count": 0,
         "sports_expired_event_previews": [],
         "contextual_update_lead_rejection_count": 0,
@@ -2923,7 +2997,7 @@
         "article_framing_rejections": [],
         "category_eligibility_mode": "enforce",
         "category_eligibility_policy": "primary_crime_safety_focus_required",
-        "category_eligibility_assessed_count": 2,
+        "category_eligibility_assessed_count": 1,
         "category_eligibility_rejection_count": 1,
         "category_eligibility_rejections": [
           {
@@ -2941,7 +3015,7 @@
             "source_url": "https://www.wpbf.com/article/florida-captured-escapee-work-camp-arrested/74616639"
           }
         ],
-        "published_story_duplicate_suppression_count": 4,
+        "published_story_duplicate_suppression_count": 3,
         "published_story_duplicate_suppressions": [
           {
             "category_key": "crime",
@@ -2971,16 +3045,6 @@
             "canonical_slug": "2026-12-04-port-st-lucie-man-arrested-after-alleged-high-speed-motorcycle-flight-in-fort-pi",
             "canonical_headline": "$51,500 bond set after arrest in Fort Pierce motorcycle fleeing case",
             "basis": "same_event_and_persistent_story_skip",
-            "reason": "registry_skip_story_already_published"
-          },
-          {
-            "category_key": "crime",
-            "source_headline": "'Help us, please': Flood assistance centers now open as St. Lucie County reports $34.4 million in damage - WFLX",
-            "source_url": "https://www.wflx.com/2026/12/04/help-us-please-flood-assistance-centers-now-open-st-lucie-county-reports-344-million-damage?outputType=amp",
-            "editorial_story_id": "story_031700",
-            "canonical_slug": "2026-12-04-flood-assistance-center-to-open-friday-in-fort-pierce-for-st-lucie-county",
-            "canonical_headline": "Fort Pierce flood-assistance center now open; SBA loan deadline is Jan. 23",
-            "basis": "registry_same_event_and_persistent_story_skip",
             "reason": "registry_skip_story_already_published"
           }
         ],
@@ -3089,46 +3153,18 @@
             "cache_hit": false,
             "model_call": false,
             "action": "preserve_existing_canonical"
-          },
-          {
-            "category_key": "crime",
-            "source_headline": "'Help us, please': Flood assistance centers now open as St. Lucie County reports $34.4 million in damage - WFLX",
-            "source_url": "https://www.wflx.com/2026/12/04/help-us-please-flood-assistance-centers-now-open-st-lucie-county-reports-344-million-damage?outputType=amp",
-            "canonical_slug": "2026-12-04-flood-assistance-center-to-open-friday-in-fort-pierce-for-st-lucie-county",
-            "canonical_headline": "Fort Pierce flood-assistance center now open; SBA loan deadline is Jan. 23",
-            "canonical_is_custom": false,
-            "identity_basis": "registry_same_event_and_persistent_story_skip",
-            "eligibility_reason": "incoming_not_newer_than_canonical",
-            "evaluated": false,
-            "promoted": false,
-            "cache_hit": false,
-            "model_call": false,
-            "action": "preserve_existing_canonical"
           }
         ],
         "new_publication_stale_rejected_count": 0,
-        "generation_status": "success",
-        "budget_seconds": 180.0,
-        "final_publication_quality_rejections": [
-          {
-            "surface": "hero",
-            "headline": "Motorcyclist dies in single-vehicle crash at Martin County intersection",
-            "source_url": "https://cbs12.com/news/local/motorcyclist-dies-in-crash-at-martin-county-intersection",
-            "canonical_slug": "",
-            "material_update_authorized": false,
-            "reason": "independent_prose_review_hold",
-            "review_unavailable": false
-          }
-        ],
-        "elapsed_seconds": 35.954
+        "elapsed_seconds": 25.627
       },
       {
         "category_key": "business",
         "category_label": "Business & Development",
         "status": "category_eligibility_archive_recovery",
         "fetched_candidate_count": 24,
-        "fresh_candidate_count": 20,
-        "publishable_source_count": 4,
+        "fresh_candidate_count": 19,
+        "publishable_source_count": 3,
         "selected_source_count": 0,
         "cache_hit": false,
         "archive_recovery_requested": true,
@@ -3148,7 +3184,7 @@
         "category_eligibility_assessed_count": 0,
         "category_eligibility_rejection_count": 0,
         "category_eligibility_rejections": [],
-        "published_story_duplicate_suppression_count": 4,
+        "published_story_duplicate_suppression_count": 5,
         "published_story_duplicate_suppressions": [
           {
             "category_key": "business",
@@ -3187,6 +3223,16 @@
             "editorial_story_id": "story_031768",
             "canonical_slug": "2026-12-04-stuart-man-arrested-in-hit-and-run-case-involving-teen-bicyclist-near-kanner-hig",
             "canonical_headline": "Stuart man arrested in hit-and-run case involving teen bicyclist near Kanner Highway",
+            "basis": "exact_source_and_persistent_story_skip",
+            "reason": "registry_skip_story_already_published"
+          },
+          {
+            "category_key": "business",
+            "source_headline": "Citizens CEO Tim Cerio to step down as insurer's policy count falls from 1.4 million to 196,000",
+            "source_url": "https://www.wptv.com/money/real-estate-news/citizens-ceo-tim-cerio-to-step-down-as-insurers-policy-count-falls-from-1-4-million-to-196-000",
+            "editorial_story_id": "story_031730",
+            "canonical_slug": "2026-12-04-citizens-ceo-tim-cerio-to-step-down-in-january-as-policy-count-falls-to-196000",
+            "canonical_headline": "Citizens CEO Tim Cerio to step down in January as policy count falls to about 196,000",
             "basis": "exact_source_and_persistent_story_skip",
             "reason": "registry_skip_story_already_published"
           }
@@ -3257,10 +3303,25 @@
             "cache_hit": false,
             "model_call": false,
             "action": "preserve_existing_canonical"
+          },
+          {
+            "category_key": "business",
+            "source_headline": "Citizens CEO Tim Cerio to step down as insurer's policy count falls from 1.4 million to 196,000",
+            "source_url": "https://www.wptv.com/money/real-estate-news/citizens-ceo-tim-cerio-to-step-down-as-insurers-policy-count-falls-from-1-4-million-to-196-000",
+            "canonical_slug": "2026-12-04-citizens-ceo-tim-cerio-to-step-down-in-january-as-policy-count-falls-to-196000",
+            "canonical_headline": "Citizens CEO Tim Cerio to step down in January as policy count falls to about 196,000",
+            "canonical_is_custom": false,
+            "identity_basis": "exact_source_and_persistent_story_skip",
+            "eligibility_reason": "incoming_not_newer_than_canonical",
+            "evaluated": false,
+            "promoted": false,
+            "cache_hit": false,
+            "model_call": false,
+            "action": "preserve_existing_canonical"
           }
         ],
-        "new_publication_stale_rejected_count": 3,
-        "elapsed_seconds": 15.671
+        "new_publication_stale_rejected_count": 6,
+        "elapsed_seconds": 23.35
       },
       {
         "category_key": "sports",
@@ -3307,38 +3368,23 @@
         },
         "new_publication_stale_rejected_count": 0,
         "sports_editorial_source_rejections": [],
-        "elapsed_seconds": 14.335
+        "elapsed_seconds": 16.431
       },
       {
         "category_key": "things_to_do",
         "category_label": "Things To Do",
-        "status": "generated_live",
+        "status": "category_eligibility_archive_recovery",
         "fetched_candidate_count": 24,
-        "fresh_candidate_count": 24,
-        "publishable_source_count": 5,
-        "selected_source_count": 1,
+        "fresh_candidate_count": 23,
+        "publishable_source_count": 4,
+        "selected_source_count": 0,
         "cache_hit": false,
-        "archive_recovery_requested": false,
-        "attempt_count": 2,
-        "attempts": [
-          {
-            "attempt": 1,
-            "timeout_seconds": 120.0,
-            "elapsed_seconds": 16.451,
-            "result": "article_framing_integrity",
-            "error_type": "ArticleFramingIntegrityError",
-            "error_summary": "Article framing integrity failed for hero: generated_copy_drifted_from_source_focus — Free Stuart menorah lighting set for Dec. 9; Tradition Square event planned Sunday"
-          },
-          {
-            "attempt": 2,
-            "timeout_seconds": 120.0,
-            "elapsed_seconds": 14.3,
-            "result": "success"
-          }
-        ],
-        "model_elapsed_seconds": 30.751,
-        "failure_code": "",
-        "failure_summary": "",
+        "archive_recovery_requested": true,
+        "attempt_count": 0,
+        "attempts": [],
+        "model_elapsed_seconds": 0.0,
+        "failure_code": "no_category_eligible_sources",
+        "failure_summary": "No source passed Things To Do category eligibility contract",
         "sports_expired_event_preview_count": 0,
         "sports_expired_event_previews": [],
         "contextual_update_lead_rejection_count": 0,
@@ -3347,40 +3393,27 @@
         "article_framing_rejections": [],
         "category_eligibility_mode": "enforce",
         "category_eligibility_policy": "local_attendable_activity_required",
-        "category_eligibility_assessed_count": 1,
+        "category_eligibility_assessed_count": 0,
         "category_eligibility_rejection_count": 0,
         "category_eligibility_rejections": [],
-        "published_story_duplicate_suppression_count": 0,
-        "published_story_duplicate_suppressions": [],
-        "story_aware_update_context_count": 1,
-        "story_aware_update_context_bindings": [
+        "published_story_duplicate_suppression_count": 1,
+        "published_story_duplicate_suppressions": [
           {
+            "category_key": "things_to_do",
             "source_headline": "Palm Beaches and Treasure Coast to host public menorah lightings for Hanukkah - WPBF",
             "source_url": "https://www.wpbf.com/article/south-florida-public-menorah-lightings-hanukkah/74600243",
-            "publisher": "www.wpbf.com",
+            "editorial_story_id": "story_031689",
             "canonical_slug": "2026-12-04-free-public-menorah-lighting-set-for-sunday-at-tradition-square",
-            "canonical_headline": "Free public menorah lighting set for Sunday at Tradition Square",
-            "basis": "exact_source_url",
-            "identity_keys": [
-              "story:story_031689",
-              "source:https://www.wpbf.com/article/south-florida-public-menorah-lightings-hanukkah/74600243"
-            ],
-            "match_confidence": 0.99,
-            "evidence_dimensions": [
-              "story",
-              "source"
-            ],
-            "decision_trace": [
-              "deterministic_identity_keys=story:story_031689,source:https://www.wpbf.com/article/south-florida-public-menorah-lightings-hanukkah/74600243",
-              "write_authorized=True"
-            ],
-            "relationship": "same_event_verified",
-            "final_publication_action": "canonical_bound_before_generation"
+            "canonical_headline": "Free Stuart menorah lighting set for Dec. 9 as Hanukkah celebrations continue",
+            "basis": "exact_source_and_persistent_story_skip",
+            "reason": "registry_skip_story_already_published"
           }
         ],
-        "material_update_promotion_evaluation_count": 1,
-        "material_update_promotion_count": 1,
-        "material_update_promotion_cache_hit_count": 1,
+        "story_aware_update_context_count": 0,
+        "story_aware_update_context_bindings": [],
+        "material_update_promotion_evaluation_count": 0,
+        "material_update_promotion_count": 0,
+        "material_update_promotion_cache_hit_count": 0,
         "material_update_promotion_model_call_count": 0,
         "material_update_promotion_decisions": [
           {
@@ -3388,39 +3421,19 @@
             "source_headline": "Palm Beaches and Treasure Coast to host public menorah lightings for Hanukkah - WPBF",
             "source_url": "https://www.wpbf.com/article/south-florida-public-menorah-lightings-hanukkah/74600243",
             "canonical_slug": "2026-12-04-free-public-menorah-lighting-set-for-sunday-at-tradition-square",
-            "canonical_headline": "Free public menorah lighting set for Sunday at Tradition Square",
+            "canonical_headline": "Free Stuart menorah lighting set for Dec. 9 as Hanukkah celebrations continue",
             "canonical_is_custom": false,
             "identity_basis": "exact_source_and_persistent_story_skip",
-            "eligibility_reason": "newer_source_requires_materiality_decision",
-            "evaluated": true,
-            "promoted": true,
-            "cache_hit": true,
+            "eligibility_reason": "material_update_source_already_absorbed",
+            "evaluated": false,
+            "promoted": false,
+            "cache_hit": false,
             "model_call": false,
-            "action": "update_existing_canonical",
-            "semantic_status": "validated",
-            "semantic_action": "update_existing_canonical",
-            "confidence": 0.93,
-            "shared_anchors": [
-              "Identical WPBF source URL and publication date.",
-              "Public menorah lighting at Tradition Square on Sunday at 4:30 p.m.",
-              "Tradition Square event hosted by the Chabad Jewish Center of Martin and Saint Lucie counties."
-            ],
-            "novel_facts": [
-              "Wellington's Grand Menorah Lighting is scheduled for Friday at 5:30 p.m. next to Wellington Amphitheater.",
-              "Boca Beach Chabad's December 8 celebration is scheduled for 7 p.m. at Mizner Park Amphitheater, with the venue moved because of high demand.",
-              "The incoming article provides additional dated event schedules across the region, including Boca Raton's Town Center Mall lighting on December 10 and Stuart's lighting on December 9.",
-              "Advance registration is requested for the Juno Beach event, and participating cars and riders must RSVP for the Palm Beach Gardens parade."
-            ],
-            "reason": "The identical source and matching Tradition Square details establish overlap with the canonical. However, the supplied canonical has no body and its lead provides only the Tradition Square schedule. The incoming adds substantial actionable schedules, a venue change and registration requirements, materially expanding its public-service value. These additions belong in an expanded regional events guide at the existing URL rather than a separate follow-up permalink.",
-            "validation_errors": []
+            "action": "preserve_existing_canonical"
           }
         ],
         "new_publication_stale_rejected_count": 0,
-        "generation_status": "success",
-        "budget_seconds": 180.0,
-        "live_hero_headline": "Free Stuart menorah lighting set for Dec. 9 as Hanukkah celebrations continue",
-        "generated_card_count": 0,
-        "elapsed_seconds": 57.201
+        "elapsed_seconds": 16.495
       },
       {
         "category_key": "florida",
@@ -3485,14 +3498,14 @@
           }
         ],
         "new_publication_stale_rejected_count": 0,
-        "elapsed_seconds": 11.257
+        "elapsed_seconds": 13.638
       },
       {
         "category_key": "martin",
         "category_label": "Martin County",
         "status": "quality_gate_archive_recovery",
-        "fetched_candidate_count": 28,
-        "fresh_candidate_count": 26,
+        "fetched_candidate_count": 29,
+        "fresh_candidate_count": 28,
         "publishable_source_count": 2,
         "selected_source_count": 2,
         "cache_hit": false,
@@ -3502,11 +3515,11 @@
           {
             "attempt": 1,
             "timeout_seconds": 120.0,
-            "elapsed_seconds": 9.591,
+            "elapsed_seconds": 7.99,
             "result": "success"
           }
         ],
-        "model_elapsed_seconds": 9.591,
+        "model_elapsed_seconds": 7.99,
         "failure_code": "publication_quality_rejected",
         "failure_summary": "Generated content did not pass final publication quality gates",
         "sports_expired_event_preview_count": 0,
@@ -3520,18 +3533,8 @@
         "category_eligibility_assessed_count": 2,
         "category_eligibility_rejection_count": 0,
         "category_eligibility_rejections": [],
-        "published_story_duplicate_suppression_count": 2,
+        "published_story_duplicate_suppression_count": 1,
         "published_story_duplicate_suppressions": [
-          {
-            "category_key": "martin",
-            "source_headline": "Martin County deputies stop suspected drunk driver moments before Stuart Christmas Parade route - WPBF",
-            "source_url": "https://www.wpbf.com/article/stuart-christmas-parade-drunk-driver-arrested/74619690",
-            "editorial_story_id": "story_031891",
-            "canonical_slug": "2026-12-05-stuart-man-arrested-on-dui-fleeing-charges-before-reaching-christmas-parade-rout",
-            "canonical_headline": "PIT maneuver stopped suspected impaired driver near Stuart Christmas Parade route",
-            "basis": "same_event_and_persistent_story_skip",
-            "reason": "registry_skip_story_already_published"
-          },
           {
             "category_key": "martin",
             "source_headline": "5,000-gallon chlorine tanker erupts in flames at I-95 rest stop in Martin County - cw34.com",
@@ -3576,21 +3579,6 @@
         "material_update_promotion_decisions": [
           {
             "category_key": "martin",
-            "source_headline": "Martin County deputies stop suspected drunk driver moments before Stuart Christmas Parade route - WPBF",
-            "source_url": "https://www.wpbf.com/article/stuart-christmas-parade-drunk-driver-arrested/74619690",
-            "canonical_slug": "2026-12-05-stuart-man-arrested-on-dui-fleeing-charges-before-reaching-christmas-parade-rout",
-            "canonical_headline": "PIT maneuver stopped suspected impaired driver near Stuart Christmas Parade route",
-            "canonical_is_custom": false,
-            "identity_basis": "same_event_and_persistent_story_skip",
-            "eligibility_reason": "material_update_source_already_absorbed",
-            "evaluated": false,
-            "promoted": false,
-            "cache_hit": false,
-            "model_call": false,
-            "action": "preserve_existing_canonical"
-          },
-          {
-            "category_key": "martin",
             "source_headline": "5,000-gallon chlorine tanker erupts in flames at I-95 rest stop in Martin County - cw34.com",
             "source_url": "https://cw34.com/news/5000-gallon-chlorine-tanker-catches-fire-at-interstate-95-rest-stop-martin-county-fire-rescue-hazmat-chemical-leak-mile-marker-106-southbound-treasure-coast-florida-news-december-4-2026?teaserSource=trending",
             "canonical_slug": "2026-12-04-crews-extinguish-chlorine-tanker-fire-at-i-95-rest-stop-in-martin-county",
@@ -3626,7 +3614,7 @@
         "final_publication_quality_rejections": [
           {
             "surface": "hero",
-            "headline": "Motorcyclist dies in single-vehicle crash at Martin County intersection",
+            "headline": "Motorcyclist dies in crash at Southeast Bridge Road intersection in Martin County",
             "source_url": "https://cbs12.com/news/local/motorcyclist-dies-in-crash-at-martin-county-intersection",
             "canonical_slug": "",
             "material_update_authorized": false,
@@ -3634,16 +3622,16 @@
             "review_unavailable": false
           }
         ],
-        "elapsed_seconds": 29.262
+        "elapsed_seconds": 36.063
       },
       {
         "category_key": "st_lucie",
         "category_label": "St. Lucie County",
         "status": "generated_live",
         "fetched_candidate_count": 30,
-        "fresh_candidate_count": 26,
-        "publishable_source_count": 3,
-        "selected_source_count": 3,
+        "fresh_candidate_count": 25,
+        "publishable_source_count": 1,
+        "selected_source_count": 1,
         "cache_hit": false,
         "archive_recovery_requested": false,
         "attempt_count": 1,
@@ -3651,11 +3639,11 @@
           {
             "attempt": 1,
             "timeout_seconds": 120.0,
-            "elapsed_seconds": 27.512,
+            "elapsed_seconds": 12.805,
             "result": "success"
           }
         ],
-        "model_elapsed_seconds": 27.512,
+        "model_elapsed_seconds": 12.805,
         "failure_code": "",
         "failure_summary": "",
         "sports_expired_event_preview_count": 0,
@@ -3666,10 +3654,10 @@
         "article_framing_rejections": [],
         "category_eligibility_mode": "existing_geographic_enforce",
         "category_eligibility_policy": "county_locality",
-        "category_eligibility_assessed_count": 3,
+        "category_eligibility_assessed_count": 1,
         "category_eligibility_rejection_count": 0,
         "category_eligibility_rejections": [],
-        "published_story_duplicate_suppression_count": 4,
+        "published_story_duplicate_suppression_count": 5,
         "published_story_duplicate_suppressions": [
           {
             "category_key": "st_lucie",
@@ -3703,93 +3691,32 @@
           },
           {
             "category_key": "st_lucie",
-            "source_headline": "'Help us, please': Flood assistance centers now open as St. Lucie County reports $34.4 million in damage - WPTV",
-            "source_url": "https://www.wptv.com/news/treasure-coast/help-us-please-flood-assistance-centers-now-open-as-st-lucie-county-reports-34-4-million-in-damage",
+            "source_headline": "'Help us, please': Flood assistance centers now open as St. Lucie County reports $34.4 million in damage - WFLX",
+            "source_url": "https://www.wflx.com/2026/12/04/help-us-please-flood-assistance-centers-now-open-st-lucie-county-reports-344-million-damage",
             "editorial_story_id": "story_031700",
             "canonical_slug": "2026-12-04-flood-assistance-center-to-open-friday-in-fort-pierce-for-st-lucie-county",
             "canonical_headline": "Fort Pierce flood-assistance center now open; SBA loan deadline is Jan. 23",
             "basis": "registry_same_event_and_persistent_story_skip",
             "reason": "registry_skip_story_already_published"
-          }
-        ],
-        "story_aware_update_context_count": 1,
-        "story_aware_update_context_bindings": [
-          {
-            "source_headline": "140 mph downtown chase ends with Fort Pierce arrest of 20-year-old motorcyclist - WPEC",
-            "source_url": "https://cbs12.com/news/local/140-mph-downtown-chase-ends-with-fort-pierce-arrest-of-20-year-old-motorcyclist-florida-news-local-news-florida-crime-local-crime",
-            "publisher": "cbs12.com",
-            "canonical_slug": "2026-12-04-port-st-lucie-man-arrested-after-alleged-high-speed-motorcycle-flight-in-fort-pi",
-            "canonical_headline": "$51,500 bond set after arrest in Fort Pierce motorcycle fleeing case",
-            "basis": "event-identity-authority:participant_plus_distinctive_incident_facts",
-            "identity_keys": [
-              "story:story_031766",
-              "source:https://cbs12.com/news/local/140-mph-downtown-chase-ends-with-fort-pierce-arrest-of-20-year-old-motorcyclist-florida-news-local-news-florida-crime-local-crime"
-            ],
-            "match_confidence": 0.95,
-            "evidence_dimensions": [
-              "bounded_time_window",
-              "shared_locality",
-              "shared_event_family",
-              "shared_named_people",
-              "shared_agency",
-              "shared_headline_topic",
-              "distinctive_fact_overlap"
-            ],
-            "decision_trace": [
-              "left_identity_origin=source_derived",
-              "right_identity_origin=source_derived",
-              "publication_gap_days=2",
-              "shared_locality=['fort-pierce']",
-              "shared_event_families=['vehicle-chase']",
-              "shared_named_people=['mathias arroyo']",
-              "shared_precise_locations=[]",
-              "shared_agencies=['fort-pierce-police']",
-              "shared_subject_phrases=[]",
-              "shared_headline_topic_core=['140', 'mph']",
-              "shared_distinctive_token_count=38",
-              "identity_outcome=same_event_verified",
-              "evidence_tier=hard_composite_identity",
-              "write_authorized=True"
-            ],
-            "relationship": "same_event_verified",
-            "final_publication_action": "canonical_bound_before_generation"
-          }
-        ],
-        "material_update_promotion_evaluation_count": 1,
-        "material_update_promotion_count": 1,
-        "material_update_promotion_cache_hit_count": 0,
-        "material_update_promotion_model_call_count": 1,
-        "material_update_promotion_decisions": [
+          },
           {
             "category_key": "st_lucie",
-            "source_headline": "140 mph downtown chase ends with Fort Pierce arrest of 20-year-old motorcyclist - WPEC",
-            "source_url": "https://cbs12.com/news/local/140-mph-downtown-chase-ends-with-fort-pierce-arrest-of-20-year-old-motorcyclist-florida-news-local-news-florida-crime-local-crime",
-            "canonical_slug": "2026-12-04-port-st-lucie-man-arrested-after-alleged-high-speed-motorcycle-flight-in-fort-pi",
-            "canonical_headline": "$51,500 bond set after arrest in Fort Pierce motorcycle fleeing case",
-            "canonical_is_custom": false,
-            "identity_basis": "pre_generation_ledger:event-identity-authority:participant_plus_distinctive_incident_facts",
-            "eligibility_reason": "newer_source_requires_materiality_decision",
-            "evaluated": true,
-            "promoted": true,
-            "cache_hit": false,
-            "model_call": true,
-            "action": "update_existing_canonical",
-            "semantic_status": "validated",
-            "semantic_action": "update_existing_canonical",
-            "confidence": 0.93,
-            "shared_anchors": [
-              "Mathias Arroyo, age 20",
-              "Sept. 12 motorcycle flight from Fort Pierce police",
-              "Speeds exceeding 140 mph",
-              "Arrest on Thursday, Dec. 3"
-            ],
-            "novel_facts": [
-              "Police say Arroyo posted videos of the getaway on social media, helping investigators identify him.",
-              "The incoming article specifies charges of aggravated fleeing and eluding, reckless driving, super speeder, and operating a motorcycle without an endorsement."
-            ],
-            "reason": "This is the same chase and arrest. The supplied canonical has an empty body, and its headline and lead do not include the specific charges or police account of how social-media videos helped investigators. Those facts materially deepen the legal and investigative account and belong in the existing canonical, not a separate permalink.",
-            "validation_errors": []
-          },
+            "source_headline": "Overturned trailer causes major traffic backup on Florida's Turnpike in St. Lucie County - cw34.com",
+            "source_url": "https://news.google.com/rss/articles/CBMiygFBVV95cUxPbFAyX1NCN1dvN3NYMk5xaHZabHlsQTA0LXBheEFiMGJMei1ldmZFcXpuSlBNekFpUzNpWHhZSVVuY3lYUVVYZ0RJejhuOVBBTV85VUlxcktmajZzMkVhbkdHMGkteEtwejBMZ3UxMzdFa2RKeTZsd2MyS2pLRjNEZ196YU4yMXdxbzJvSE5SMURnYktKOEtFTUtYYTNUSUpGOG1IR0NKX2R3NndodmJwUDdoeFliRURmdmhpcWVPX2NaNHJWSkxtNEp3",
+            "editorial_story_id": "story_027793",
+            "canonical_slug": "2026-11-15-crash-blocks-southbound-lane-on-floridas-turnpike-in-st-lucie-county",
+            "canonical_headline": "Multi-vehicle crash on Florida's Turnpike causes seven-mile backup in Martin County",
+            "basis": "registry_same_event_and_persistent_story_skip",
+            "reason": "registry_skip_story_already_published"
+          }
+        ],
+        "story_aware_update_context_count": 0,
+        "story_aware_update_context_bindings": [],
+        "material_update_promotion_evaluation_count": 0,
+        "material_update_promotion_count": 0,
+        "material_update_promotion_cache_hit_count": 0,
+        "material_update_promotion_model_call_count": 0,
+        "material_update_promotion_decisions": [
           {
             "category_key": "st_lucie",
             "source_headline": "Death sentence handed down for 67-year-old Otto Lenke in Fort Pierce killing case - WPEC",
@@ -3837,13 +3764,28 @@
           },
           {
             "category_key": "st_lucie",
-            "source_headline": "'Help us, please': Flood assistance centers now open as St. Lucie County reports $34.4 million in damage - WPTV",
-            "source_url": "https://www.wptv.com/news/treasure-coast/help-us-please-flood-assistance-centers-now-open-as-st-lucie-county-reports-34-4-million-in-damage",
+            "source_headline": "'Help us, please': Flood assistance centers now open as St. Lucie County reports $34.4 million in damage - WFLX",
+            "source_url": "https://www.wflx.com/2026/12/04/help-us-please-flood-assistance-centers-now-open-st-lucie-county-reports-344-million-damage",
             "canonical_slug": "2026-12-04-flood-assistance-center-to-open-friday-in-fort-pierce-for-st-lucie-county",
             "canonical_headline": "Fort Pierce flood-assistance center now open; SBA loan deadline is Jan. 23",
             "canonical_is_custom": false,
             "identity_basis": "registry_same_event_and_persistent_story_skip",
-            "eligibility_reason": "material_update_source_already_absorbed",
+            "eligibility_reason": "incoming_not_newer_than_canonical",
+            "evaluated": false,
+            "promoted": false,
+            "cache_hit": false,
+            "model_call": false,
+            "action": "preserve_existing_canonical"
+          },
+          {
+            "category_key": "st_lucie",
+            "source_headline": "Overturned trailer causes major traffic backup on Florida's Turnpike in St. Lucie County - cw34.com",
+            "source_url": "https://news.google.com/rss/articles/CBMiygFBVV95cUxPbFAyX1NCN1dvN3NYMk5xaHZabHlsQTA0LXBheEFiMGJMei1ldmZFcXpuSlBNekFpUzNpWHhZSVVuY3lYUVVYZ0RJejhuOVBBTV85VUlxcktmajZzMkVhbkdHMGkteEtwejBMZ3UxMzdFa2RKeTZsd2MyS2pLRjNEZ196YU4yMXdxbzJvSE5SMURnYktKOEtFTUtYYTNUSUpGOG1IR0NKX2R3NndodmJwUDdoeFliRURmdmhpcWVPX2NaNHJWSkxtNEp3",
+            "canonical_slug": "2026-11-15-crash-blocks-southbound-lane-on-floridas-turnpike-in-st-lucie-county",
+            "canonical_headline": "Multi-vehicle crash on Florida's Turnpike causes seven-mile backup in Martin County",
+            "canonical_is_custom": false,
+            "identity_basis": "registry_same_event_and_persistent_story_skip",
+            "eligibility_reason": "insufficient_source_depth",
             "evaluated": false,
             "promoted": false,
             "cache_hit": false,
@@ -3854,32 +3796,25 @@
         "new_publication_stale_rejected_count": 1,
         "generation_status": "success",
         "budget_seconds": 180.0,
-        "live_hero_headline": "Flood assistance centers open as St. Lucie County estimates $34.4 million in damage",
-        "generated_card_count": 1,
-        "elapsed_seconds": 56.335
+        "live_hero_headline": "Three St. Lucie County firefighters reinstated after firings over alleged hazing",
+        "generated_card_count": 0,
+        "elapsed_seconds": 34.386
       },
       {
         "category_key": "indian_river",
         "category_label": "Indian River County",
-        "status": "generated_live",
-        "fetched_candidate_count": 25,
-        "fresh_candidate_count": 25,
-        "publishable_source_count": 4,
-        "selected_source_count": 1,
+        "status": "category_eligibility_archive_recovery",
+        "fetched_candidate_count": 27,
+        "fresh_candidate_count": 26,
+        "publishable_source_count": 2,
+        "selected_source_count": 0,
         "cache_hit": false,
-        "archive_recovery_requested": false,
-        "attempt_count": 1,
-        "attempts": [
-          {
-            "attempt": 1,
-            "timeout_seconds": 120.0,
-            "elapsed_seconds": 9.613,
-            "result": "success"
-          }
-        ],
-        "model_elapsed_seconds": 9.613,
-        "failure_code": "",
-        "failure_summary": "",
+        "archive_recovery_requested": true,
+        "attempt_count": 0,
+        "attempts": [],
+        "model_elapsed_seconds": 0.0,
+        "failure_code": "no_category_eligible_sources",
+        "failure_summary": "No source passed Indian River County category eligibility contract",
         "sports_expired_event_preview_count": 0,
         "sports_expired_event_previews": [],
         "contextual_update_lead_rejection_count": 0,
@@ -3888,24 +3823,47 @@
         "article_framing_rejections": [],
         "category_eligibility_mode": "existing_geographic_enforce",
         "category_eligibility_policy": "county_locality",
-        "category_eligibility_assessed_count": 4,
+        "category_eligibility_assessed_count": 2,
         "category_eligibility_rejection_count": 0,
         "category_eligibility_rejections": [],
-        "published_story_duplicate_suppression_count": 0,
-        "published_story_duplicate_suppressions": [],
+        "published_story_duplicate_suppression_count": 1,
+        "published_story_duplicate_suppressions": [
+          {
+            "category_key": "indian_river",
+            "source_headline": "West Boca, Vero Beach advance to high school championship games - WPBF",
+            "source_url": "https://www.wpbf.com/article/west-boca-vero-beach-advance-high-school-title-games/74623616",
+            "editorial_story_id": "story_032153",
+            "canonical_slug": "2026-12-06-vero-beach-beats-riverview-sarasota-36-12-advances-to-class-6a-title-game",
+            "canonical_headline": "Vero Beach beats Riverview Sarasota 36-12, advances to Class 6A title game",
+            "basis": "exact_source_and_persistent_story_skip",
+            "reason": "registry_skip_story_already_published"
+          }
+        ],
         "story_aware_update_context_count": 0,
         "story_aware_update_context_bindings": [],
         "material_update_promotion_evaluation_count": 0,
         "material_update_promotion_count": 0,
         "material_update_promotion_cache_hit_count": 0,
         "material_update_promotion_model_call_count": 0,
-        "material_update_promotion_decisions": [],
+        "material_update_promotion_decisions": [
+          {
+            "category_key": "indian_river",
+            "source_headline": "West Boca, Vero Beach advance to high school championship games - WPBF",
+            "source_url": "https://www.wpbf.com/article/west-boca-vero-beach-advance-high-school-title-games/74623616",
+            "canonical_slug": "2026-12-06-vero-beach-beats-riverview-sarasota-36-12-advances-to-class-6a-title-game",
+            "canonical_headline": "Vero Beach beats Riverview Sarasota 36-12, advances to Class 6A title game",
+            "canonical_is_custom": false,
+            "identity_basis": "exact_source_and_persistent_story_skip",
+            "eligibility_reason": "incoming_not_newer_than_canonical",
+            "evaluated": false,
+            "promoted": false,
+            "cache_hit": false,
+            "model_call": false,
+            "action": "preserve_existing_canonical"
+          }
+        ],
         "new_publication_stale_rejected_count": 0,
-        "generation_status": "success",
-        "budget_seconds": 180.0,
-        "live_hero_headline": "Vero Beach beats Riverview Sarasota 36-12, advances to Class 6A title game",
-        "generated_card_count": 0,
-        "elapsed_seconds": 38.095
+        "elapsed_seconds": 20.216
       }
     ]
   }
