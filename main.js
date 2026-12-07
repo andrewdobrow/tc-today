@@ -149,15 +149,22 @@ document.querySelectorAll(".category-nav [data-cat], .mobile-nav-panel [data-cat
       if (!cat) return;
       event.preventDefault();
 
-      document.querySelectorAll(".category-nav [data-cat], .mobile-nav-panel [data-cat]").forEach(b => b.classList.remove("active"));
       document.querySelectorAll(".nav-sections-toggle").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      const sections = btn.closest(".nav-sections");
-      if (sections) {
-        const toggle = sections.querySelector(".nav-sections-toggle");
-        if (toggle) toggle.classList.add("active");
-        sections.removeAttribute("open");
-      }
+      document.querySelectorAll(".category-nav [data-cat], .mobile-nav-panel [data-cat]").forEach(b => {
+        const active = b.dataset.cat === cat;
+        b.classList.toggle("active", active);
+        if (active) {
+          b.setAttribute("aria-current", "page");
+          const sections = b.closest(".nav-sections");
+          if (sections) {
+            const toggle = sections.querySelector(".nav-sections-toggle");
+            if (toggle) toggle.classList.add("active");
+            sections.removeAttribute("open");
+          }
+        } else {
+          b.removeAttribute("aria-current");
+        }
+      });
 
       const titles = {
         "all":          "Treasure Coast Today | Local News",
@@ -253,7 +260,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const params = new URLSearchParams(window.location.search);
   const catParam = params.get("cat");
   if (catParam) {
-    const btn = document.querySelector(`.category-nav [data-cat="${catParam}"], .mobile-nav-panel [data-cat="${catParam}"]`);
+    const btn = Array.from(document.querySelectorAll(".category-nav [data-cat], .mobile-nav-panel [data-cat]")).find(b => b.dataset.cat === catParam);
     if (btn) btn.click();
   }
 });

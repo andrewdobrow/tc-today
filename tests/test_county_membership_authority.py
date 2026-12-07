@@ -408,3 +408,57 @@ def test_generated_single_county_headline_narrows_regional_source_projection():
     assert assessment["supported_counties"] == ["indian_river"]
     assert sorted(assessment["rejected_memberships"]) == ["martin", "st_lucie"]
     assert "display_headline_single_county_focus" in assessment["supporting_evidence"]["indian_river"]
+
+
+@pytest.mark.parametrize("county", ["martin", "st_lucie", "indian_river"])
+def test_custom_county_destination_is_not_authority(county):
+    g = _load_generate()
+    row = {
+        "headline": "St. Lucie County approves mine near Indrio Road",
+        "is_custom": True, "authoritative_custom": True,
+        "category_key": "st_lucie", "cat_key": county,
+        "category_keys": ["st_lucie"], "county_keys": ["st_lucie"],
+        "body": "The St. Lucie County commission considered a permit.",
+    }
+    assert g._county_membership_authority_assessment(row, county)["supported_counties"] == ["st_lucie"]
+    assert g._item_category_memberships(row, county) == ["st_lucie"]
+
+
+def test_stuart_headline_excludes_incidental_vero_beach_reference():
+    g = _load_generate()
+    row = _source_entry(
+        "Driver stopped near Stuart Christmas Parade route",
+        "Martin County deputies stopped a driver from Vero Beach in Stuart.",
+        "https://publisher.example/martin-county/parade",
+        category_key="martin", category_keys=["martin", "indian_river"],
+        county_keys=["martin", "indian_river"],
+    )
+    assert g._county_membership_authority_assessment(row, "indian_river")["supported_counties"] == ["martin"]
+
+
+@pytest.mark.parametrize("surface", [
+    '<section data-cat-hero="indian_river"><a href="/articles/mine.html">Mine</a></section>',
+    '<a href="/articles/mine.html" data-section-owner="indian_river">Mine</a>',
+    '<section data-older-cat="indian_river"><a href="/articles/mine.html">Mine</a></section>',
+    '<section class="county-panel county-indian_river"><a href="/articles/mine.html">Mine</a></section>',
+])
+def test_final_county_html_rejects_contaminated_links(tmp_path, surface):
+    g = _load_generate()
+    (tmp_path / "archive.json").write_text(json.dumps([{
+        "slug": "mine", "headline": "St. Lucie County approves mine",
+        "is_custom": True, "category_key": "st_lucie",
+        "county_keys": ["st_lucie"],
+    }]))
+    with pytest.raises(RuntimeError, match="Rendered county section authority FAILED"):
+        g.validate_rendered_county_sections(surface, tmp_path)
+    assert g.validate_rendered_county_sections(
+        surface.replace("indian_river", "st_lucie"), tmp_path
+    )["passed"]
+
+
+def test_category_nav_synchronizes_every_matching_link():
+    js = (Path(__file__).resolve().parents[1] / "main.js").read_text()
+    assert 'b.classList.toggle("active", active)' in js
+    assert 'const active = b.dataset.cat === cat;' in js
+    assert 'b.setAttribute("aria-current", "page")' in js
+    assert 'b.removeAttribute("aria-current")' in js

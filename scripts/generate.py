@@ -4924,9 +4924,13 @@ def _county_membership_authority_assessment(item, primary_category=""):
         declared.update(
             key for key in (item.get("county_keys") or []) if key in COUNTY_KEYS
         )
-        for key in (primary_category, item.get("category_key"), item.get("cat_key"), item.get("category")):
-            if key in COUNTY_KEYS:
-                declared.add(key)
+        # The requested section and projected cat_key are presentation, never evidence.
+        # An explicitly county-assigned custom article is owned by that county.
+        # Topic-assigned regional customs may still have multiple supported counties.
+        assigned = item.get("category") or item.get("category_key")
+        if assigned in COUNTY_KEYS:
+            declared = {assigned}
+            supported.intersection_update(declared)
         for county_key in declared:
             supported.add(county_key)
             evidence[county_key].append("trusted_custom_declaration")
@@ -4940,7 +4944,10 @@ def _county_membership_authority_assessment(item, primary_category=""):
     if not custom and display_headline and len(supported) > 1:
         focused_counties = {
             county_key for county_key in COUNTY_KEYS
-            if _county_authority_phrase_hits(display_headline, _COUNTY_AUTHORITY_TERMS[county_key])
+            if _county_authority_phrase_hits(
+                display_headline, _COUNTY_AUTHORITY_TERMS[county_key] +
+                (("stuart",) if county_key == "martin" else ())
+            )
         }
         if len(focused_counties) == 1:
             focused = next(iter(focused_counties))
@@ -17203,6 +17210,50 @@ def validate_rendered_homepage_hero_headline_permalink(index_html, output_root):
     return {"action": "verified", "slug": slug}
 
 
+def validate_rendered_county_sections(index_html, output_root):
+    """Check actual county hero, card, archive and panel links against canonical owners."""
+    rows = load_archive(Path(output_root) / "archive.json")
+    owners = {
+        _normalize_existing_article_slug(row.get("slug")): row
+        for row in rows if isinstance(row, dict) and row.get("slug")
+    }
+    checked = 0
+    violations = []
+
+    def check(county, href, surface):
+        nonlocal checked
+        slug = _article_slug_from_permalink(html_lib.unescape(href))
+        if not slug:
+            return
+        checked += 1
+        owner = owners.get(slug)
+        supported = _county_membership_authority_assessment(owner).get("supported_counties", ()) if owner else ()
+        if county not in supported:
+            violations.append({"county": county, "slug": slug, "surface": surface})
+
+    keys = r"(martin|st_lucie|indian_river)"
+    html = str(index_html or "")
+    for match in re.finditer(
+        r'<section\b[^>]*data-cat-hero="' + keys + r'"[^>]*>(.*?)</section>',
+        html, re.S | re.I,
+    ):
+        for href in re.findall(r'<a\b[^>]*href="([^"]+)"', match.group(2), re.I):
+            check(match.group(1), href, "hero")
+    for match in re.finditer(r'<a\b[^>]*\bdata-section-owner="' + keys + r'"[^>]*>', html, re.I):
+        href = re.search(r'\bhref="([^"]+)"', match.group(0), re.I)
+        if href:
+            check(match.group(1), href.group(1), "card")
+    for match in re.finditer(
+        r'<section\b[^>]*(?:data-older-cat="|class="county-panel county-)' + keys + r'"[^>]*>(.*?)</section>',
+        html, re.S | re.I,
+    ):
+        for href in re.findall(r'<a\b[^>]*href="([^"]+)"', match.group(2), re.I):
+            check(match.group(1), href, "archive_or_panel")
+    if violations:
+        raise RuntimeError("Rendered county section authority FAILED: " + json.dumps(violations))
+    return {"checked": checked, "passed": True}
+
+
 def _homepage_backfill_headlines(enriched_pool, all_categories, top_cat):
     """Exclude current real headlines without assuming every section has a hero."""
     headlines = set()
@@ -17348,12 +17399,12 @@ def render_index(all_categories, top_cat):
         if contract.get("mode") == "enforce" and not contract.get("eligible"):
             return False
         if section_key in COUNTY_KEYS:
-            authority = _county_membership_authority_assessment(entry, section_key)
+            authority = _county_membership_authority_assessment(entry)
             return section_key in authority.get("supported_counties", ())
         return _category_membership_contains(entry, section_key)
 
     def _section_archive_projection(entry, section_key, section_label):
-        memberships = _item_category_memberships(entry, section_key)
+        memberships = _item_category_memberships(entry)
         try:
             urgency = int(entry.get("urgency_score", 4) or 4)
         except (TypeError, ValueError):
@@ -17376,7 +17427,7 @@ def render_index(all_categories, top_cat):
             "is_breaking": bool(entry.get("is_breaking")),
             "enriched": True,
             "source_quality": "archive",
-            "category_key": section_key,
+            "category_key": entry.get("category_key", ""),
             "category_label": section_label,
             "cat_key": section_key,
             "cat_label": section_label,
@@ -17388,6 +17439,19 @@ def render_index(all_categories, top_cat):
             "is_custom": bool(entry.get("is_custom") or entry.get("authoritative_custom")),
             "authoritative_custom": bool(entry.get("is_custom") or entry.get("authoritative_custom")),
         }
+
+    def _county_surface_allowed(item, county_key):
+        if county_key not in COUNTY_KEYS:
+            return True
+        if not isinstance(item, dict) or item.get("_section_placeholder"):
+            return False
+        permalink = _raw_surface_permalink(item, allow_fallback=False)
+        identity = _final_canonical_surface_identity(item, permalink, _surface_context)
+        slug = identity.get("canonical_slug") or _article_slug_from_permalink(permalink)
+        owner = _section_archive_by_slug.get(slug)
+        if owner is None:
+            return False
+        return county_key in _county_membership_authority_assessment(owner).get("supported_counties", ())
 
     _section_views = {}
     _section_ranking_reports = []
@@ -17412,6 +17476,8 @@ def render_index(all_categories, top_cat):
         for _candidate in _live_candidates:
             if _candidate.get("_section_placeholder") or not _candidate.get("headline"):
                 continue
+            if not _county_surface_allowed(_candidate, _section_key):
+                continue
             _candidate_permalink = _raw_surface_permalink(_candidate, allow_fallback=False)
             _candidate_identity = (
                 _homepage_permalink_key(_candidate_permalink)
@@ -17433,6 +17499,8 @@ def render_index(all_categories, top_cat):
             if _age_hours > SECTION_EDITORIAL_EXTENDED_WINDOW_HOURS:
                 continue
             _projection = _section_archive_projection(_entry, _section_key, _section_label)
+            if not _county_surface_allowed(_projection, _section_key):
+                continue
             _projection_permalink = _raw_surface_permalink(_projection, allow_fallback=False)
             _projection_identity = (
                 _homepage_permalink_key(_projection_permalink)
@@ -18115,7 +18183,7 @@ def render_index(all_categories, top_cat):
         ("indian_river", "Indian River County", "Vero Beach · Sebastian · Fellsmere"),
     ]:
         _county_cards = [
-            c for c in all_cards_display if _category_membership_contains(c, _county_key)
+            c for c in all_cards_display if _county_surface_allowed(c, _county_key)
         ][:3]
         if not _county_cards:
             continue
@@ -44781,6 +44849,7 @@ def main():
     # The final URL-only projection may rewrite a link after in-memory repairs;
     # inspect the actual hero headline + href together before publishing HTML.
     validate_rendered_homepage_hero_headline_permalink(index_html, OUTPUT_DIR)
+    validate_rendered_county_sections(index_html, OUTPUT_DIR)
     (OUTPUT_DIR / "index.html").write_text(index_html, encoding="utf-8")
 
     # Normalize persistent article files, then stop the deployment if the unified
