@@ -95,6 +95,19 @@ with sync_playwright() as p:
     assert not deck.inner_text().endswith(('...', '…'))
     assert deck.bounding_box()['y'] >= page.locator('.article-headline').bounding_box()['y']
     assert deck.bounding_box()['y'] < page.locator('.tct-v8-byline-row').bounding_box()['y']
+    # The article header must stay within the main column, leaving the ad rail clear.
+    for width in (1920, 1440, 1024, 901, 900, 390):
+        page.set_viewport_size({'width': width, 'height': 900})
+        column = page.locator('.article-main-column').bounding_box()
+        for selector in ('.article-headline', '.tct-v8-article-deck'):
+            rect = page.locator(selector).bounding_box()
+            assert abs(rect['x'] - column['x']) < 2, (width, selector, rect, column)
+            assert rect['x'] + rect['width'] <= column['x'] + column['width'] + 2, (width, selector, rect, column)
+        if width > 900:
+            rail = page.locator('.article-side-rail').bounding_box()
+            assert rail['x'] >= column['x'] + column['width'], (width, rail, column)
+            assert rail['width'] >= 300, (width, rail)
+    page.set_viewport_size({'width': 1440, 'height': 900})
     # The real GA loader is blocked above, but its local gtag queue remains.
     # Exercise the actual delegated analytics listener without sending test data.
     tracked = next(x for x in articles if all(
