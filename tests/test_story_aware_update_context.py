@@ -241,3 +241,28 @@ def test_write_barrier_accepts_contextual_replacement():
     diagnostics = generate._update_replacement_diagnostics(item, dict(CANONICAL))
 
     assert diagnostics["passed"] is True
+
+
+def test_spillway_recovery_is_missing_person_update_not_infrastructure():
+    generate = _load_generate()
+    canonical = {
+        "slug": "2026-12-07-search-continues-for-boy-pulled-into-drainage-system-near-rosarita-road-in-st-lu",
+        "headline": "Search continues for boy pulled into drainage system near Rosarita Road in St. Lucie County",
+        "body": "Deputies are searching for a 14-year-old boy pulled into the drainage system while fishing Sunday.",
+    }
+    decision = {"novel_facts": ["Authorities recovered a body Monday; identification was pending."]}
+    item = {
+        "headline": "Body recovered after search for boy swept into St. Lucie County spillway",
+        "source_headline": "Body recovered after search for boy swept into St. Lucie County spillway",
+        "body": "Authorities recovered a body Monday afternoon after a nearly 24-hour search for a boy swept into the Rosarita spillway in St. Lucie County while fishing Sunday. Formal identification remained pending.",
+        "_semantic_material_update_decision": decision,
+    }
+    diagnostics = generate._update_replacement_diagnostics(item, canonical)
+    assert diagnostics["baseline_anchor"] == "missing_person"
+    assert diagnostics["passed"] is True
+
+    # A geographically matching but contextless recovery still cannot overwrite.
+    item["body"] = "Authorities recovered a body Monday afternoon near Rosarita Road in St. Lucie County. Officials said identification remained pending following the recovery operation."
+    diagnostics = generate._update_replacement_diagnostics(item, canonical)
+    assert diagnostics["passed"] is False
+    assert "original_event_context_missing" in diagnostics["missing"]
