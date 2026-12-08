@@ -58,7 +58,7 @@ with sync_playwright() as p:
         assert not page.locator('.tct-v8-advertise').is_visible()
         assert page.locator('.mobile-nav-toggle-button').is_visible()
         assert not page.locator('.masthead-nav-row').is_visible()
-        assert page.locator('.tct-donate-header').evaluate("(e)=>getComputedStyle(e).backgroundColor") == 'rgb(189, 81, 66)'
+        assert page.locator('.tct-donate-header').evaluate("(e)=>getComputedStyle(e).backgroundColor") == 'rgb(237, 130, 111)'
         if width == 390 and os.environ.get('TCT_DESIGN_SCREENSHOTS'):
             page.screenshot(path=str(Path(os.environ['TCT_DESIGN_SCREENSHOTS'])/'v8-mobile-verification.png'))
         page.locator('.mobile-nav-toggle-button').click()
