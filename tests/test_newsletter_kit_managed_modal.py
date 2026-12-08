@@ -11,14 +11,14 @@ from scripts.replace_header_app_store import (
 )
 
 ROOT = Path(__file__).resolve().parents[1]
-POPUP_UID = "be625cadfe"
+POPUP_UID = "bdf645fbde"
 INLINE_UID = "30e15672d3"
 
 
 def test_kit_code_is_direct_embed_not_custom_triggers():
     assert KIT_MODAL_EMBED == (
-        '<script async data-uid="be625cadfe" '
-        'src="https://treasure-coast-today.kit.com/be625cadfe/index.js"></script>'
+        '<script async data-uid="bdf645fbde" '
+        'src="https://treasure-coast-today.kit.com/bdf645fbde/index.js"></script>'
     )
     js = (ROOT / "main.js").read_text(encoding="utf-8")
     css = (ROOT / "style.css").read_text(encoding="utf-8")
@@ -59,18 +59,18 @@ def test_reconcile_upgrades_absent_or_duplicate_modal_without_touching_inline():
 
 def test_kit_script_attribute_order_is_deduplicated():
     alt = (
-        '<script src="https://treasure-coast-today.kit.com/be625cadfe/index.js" '
-        'async data-uid="be625cadfe"></script>'
+        '<script src="https://treasure-coast-today.kit.com/bdf645fbde/index.js" '
+        'async data-uid="bdf645fbde"></script>'
     )
     page = '<html><body><header class="site-masthead"></header>' + alt + '</body></html>'
     result = ensure_kit_modal_embed(page)
     assert result.count(KIT_MODAL_EMBED) == 1
-    assert 'src="https://treasure-coast-today.kit.com/be625cadfe/index.js" async' not in result
+    assert 'src="https://treasure-coast-today.kit.com/bdf645fbde/index.js" async' not in result
 
 
 def test_generator_and_all_publishing_pipelines_preserve_kit_embed():
     audience = (ROOT / "scripts/build_audience_features.py").read_text(encoding="utf-8")
-    assert 'data-uid="be625cadfe"' in audience
+    assert 'data-uid="bdf645fbde"' in audience
     assert "kit_tag" in audience
     for path in (
         ".github/workflows/update.yml",
@@ -79,3 +79,15 @@ def test_generator_and_all_publishing_pipelines_preserve_kit_embed():
     ):
         workflow = (ROOT / path).read_text(encoding="utf-8")
         assert "python scripts/replace_header_app_store.py" in workflow, path
+
+
+def test_retired_modal_is_removed_even_when_new_modal_is_already_present():
+    retired = '<script async data-uid="be625cadfe" src="https://treasure-coast-today.kit.com/be625cadfe/index.js"></script>'
+    inline = '<script async data-uid="30e15672d3" src="https://treasure-coast-today.kit.com/30e15672d3/index.js"></script>'
+    before = '<html><body><header class="site-masthead"></header>' + retired + KIT_MODAL_EMBED + inline + '<script src="/main.js"></script></body></html>'
+    result = ensure_kit_modal_embed(before)
+    assert 'be625cadfe' not in result
+    assert result.count(KIT_MODAL_EMBED) == 1
+    assert result.count(inline) == 1
+    assert ensure_kit_modal_embed(result) == result
+    assert ensure_kit_modal_embed(before.replace(KIT_MODAL_EMBED, '')) == result

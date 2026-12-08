@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def test_sitewide_popup_is_html_embedded_not_manually_triggered():
     main = (ROOT / "main.js").read_text(encoding="utf-8")
     css = (ROOT / "style.css").read_text(encoding="utf-8")
-    assert "be625cadfe" not in main
+    assert "bdf645fbde" not in main
     assert "loadSitewideKitModal" not in main
     assert "showMobileSubscriptionModal" not in main
     assert ".tct-mobile-subscription-overlay" not in css
@@ -25,5 +25,5 @@ def test_newsletter_inline_signup_is_still_available():
 
 def test_generated_pages_include_official_kit_embed():
     audience = (ROOT / "scripts/build_audience_features.py").read_text(encoding="utf-8")
-    assert 'data-uid="be625cadfe"' in audience
+    assert 'data-uid="bdf645fbde"' in audience
     assert "NEWSLETTER_URL" in audience

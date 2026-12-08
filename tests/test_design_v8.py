@@ -1,12 +1,12 @@
 from scripts.apply_design_v8 import transform, MARK, PHOTO, CSS, JS, retire_directory
 
 def test_transform_preserves_integrations_and_named_author():
-    source = '''<!doctype html><html><head><link rel="canonical" href="https://treasurecoast.today/articles/a.html"><script data-tct-mediavine-src="//example.test/ad"></script></head><body><header class="site-masthead"><div class="masthead-promo-slot"><a class="masthead-app-store" href="/app">App</a></div></header><div class="article-meta"><span class="article-category">Martin County</span><span class="article-byline">By <a href="/author/andrew-dobrow.html" rel="author">Andrew Dobrow</a></span></div><div class="article-times"><span>Published Dec 7</span></div><h1 class="article-headline">A headline</h1><div class="article-body"><p>Original text.</p></div><script data-uid="30e15672d3"></script><script data-uid="be625cadfe"></script><footer></footer></body></html>'''
+    source = '''<!doctype html><html><head><link rel="canonical" href="https://treasurecoast.today/articles/a.html"><script data-tct-mediavine-src="//example.test/ad"></script></head><body><header class="site-masthead"><div class="masthead-promo-slot"><a class="masthead-app-store" href="/app">App</a></div></header><div class="article-meta"><span class="article-category">Martin County</span><span class="article-byline">By <a href="/author/andrew-dobrow.html" rel="author">Andrew Dobrow</a></span></div><div class="article-times"><span>Published Dec 7</span></div><h1 class="article-headline">A headline</h1><div class="article-body"><p>Original text.</p></div><script data-uid="30e15672d3"></script><script data-uid="bdf645fbde"></script><footer></footer></body></html>'''
     result = transform(source, 'articles/a.html')
     assert MARK in result and PHOTO in result and CSS in result
     assert result.index('A headline') < result.index(PHOTO)
     assert '<div class="article-body"><p>Original text.</p></div>' in result
-    for marker in ('data-uid="30e15672d3"', 'data-uid="be625cadfe"', 'data-tct-mediavine-src=', 'rel="canonical"'):
+    for marker in ('data-uid="30e15672d3"', 'data-uid="bdf645fbde"', 'data-tct-mediavine-src=', 'rel="canonical"'):
         assert source.count(marker) == result.count(marker)
     assert transform(result,'articles/a.html') == result
 

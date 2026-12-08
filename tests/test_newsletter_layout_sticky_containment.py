@@ -31,7 +31,7 @@ def test_desktop_latest_rail_stretches_beside_hero_and_newsletter_stack():
 def test_inline_newsletter_remains_without_sitewide_popup():
     js = _read("main.js")
     source = _read("scripts/generate.py")
-    assert "be625cadfe" not in js
+    assert "bdf645fbde" not in js
     assert "loadSitewideKitModal" not in js
     assert "_newsletter_inline_embed" in source
     assert "4edef44197" not in js

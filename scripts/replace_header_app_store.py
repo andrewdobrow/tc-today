@@ -46,11 +46,11 @@ JS_REFERENCE = re.compile(r'(/main\.js\?v=)\d+(?:\.\d+)+')
 # Exact Kit embed: Kit handles timing, targeting, frequency and dismissal.
 # The inline Morning Brief forms use other UIDs and remain untouched.
 KIT_MODAL_EMBED = (
-    '<script async data-uid="be625cadfe" '
-    'src="https://treasure-coast-today.kit.com/be625cadfe/index.js"></script>'
+    '<script async data-uid="bdf645fbde" '
+    'src="https://treasure-coast-today.kit.com/bdf645fbde/index.js"></script>'
 )
 KIT_MODAL_SCRIPT = re.compile(
-    r"""[ \t]*<script\b(?=[^>]*(?:\bdata-uid\s*=\s*["']be625cadfe["']|\bsrc\s*=\s*["']https://treasure-coast-today\.kit\.com/be625cadfe/index\.js["']))[^>]*>\s*</script>[ \t]*(?:\r?\n)?""",
+    r"""[ \t]*<script\b(?=[^>]*(?:\bdata-uid\s*=\s*["'](?:be625cadfe|bdf645fbde)["']|\bsrc\s*=\s*["']https://treasure-coast-today\.kit\.com/(?:be625cadfe|bdf645fbde)/index\.js["']))[^>]*>\s*</script>[ \t]*(?:\r?\n)?""",
     re.I,
 )
 MAIN_JS_SCRIPT = re.compile(
