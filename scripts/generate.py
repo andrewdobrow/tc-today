@@ -12832,14 +12832,14 @@ def _run_assignment_writer(packet, assignment, *, role, timeout_seconds=None):
         full_article_rule = SPORTS_WRITER_RULE
     if role == "hero":
         output_contract = (
-            'Return ONLY one JSON object: {"headline":"...","body":"full standalone article",'
+            'Return ONLY one JSON object: {"headline":"...","deck":"one distinct sentence","body":"full standalone article",'
             f'"urgency_score":{json.dumps(urgency)},"published":{json.dumps(published)},'
             f'"source_index":{source_index}}}'
         )
         max_tokens = ASSIGNMENT_WRITER_HERO_MAX_TOKENS
     else:
         output_contract = (
-            'Return ONLY one JSON object: {"headline":"...","teaser":"one to two sentences",'
+            'Return ONLY one JSON object: {"headline":"...","deck":"one distinct sentence","teaser":"one to two sentences",'
             '"body":"full standalone article",'
             f'"urgency_score":{json.dumps(urgency)},"published":{json.dumps(published)},'
             f'"source_index":{source_index}}}'
@@ -12876,6 +12876,7 @@ Writing rules:
 - If this is an update, the opening must identify the new development and enough prior context to stand alone; do not open only with a quote, scene, reaction, or investigative procedure.
 - When a direct quotation spans multiple paragraphs, every continuation paragraph must begin with a new opening quotation mark. Do not close intermediate paragraphs; close the quotation only at the end of the final quoted paragraph.
 - Avoid generic filler and unsupported "what happens next" language.
+- Write a separate article deck: one complete sentence of 15–30 words that adds a substantive verified detail from deeper in the article, rather than repeating or paraphrasing the headline or opening paragraph. No rhetorical questions, clickbait, speculation, or new facts. Leave deck empty if there is no distinct supporting fact. The deck is not the SEO description or card teaser.
 - {length_rule}
 - The source_index, urgency_score, and published value are fixed editorial metadata. Echo them exactly.
 
@@ -20366,6 +20367,8 @@ def render_article_page(hero, category_label, category_key, pub_date, slug, rela
     )
 
     description = (hero.get("meta_description") or hero.get("teaser") or hero.get("body", "")[:155]).replace('"', '')
+    _deck_text = str(hero.get("deck") or "").strip()
+    _deck_meta = f'<meta name="tct:article-deck" content="{html_lib.escape(_deck_text, quote=True)}">' if _deck_text else ""
     _is_sponsored = bool(hero.get("sponsored") or hero.get("is_sponsored"))
     _sponsor_name = str(hero.get("sponsor_name") or "").strip()
     _sponsor_url = str(hero.get("sponsor_url") or "").strip()
@@ -20669,6 +20672,7 @@ def render_article_page(hero, category_label, category_key, pub_date, slug, rela
 <html lang="en">
 <head>
 {head}
+{_deck_meta}
   <style>
     .article-wrap {{ max-width: 1180px; margin: 0 auto; padding: 52px 28px 96px; position: relative; }}
     .article-banner-slot {{ width: min(100%, 970px); margin: 0 auto 30px; }}
@@ -39061,6 +39065,7 @@ def write_archives(all_categories, top_cat):
                 _forward_identity_report["custom_payloads_verified"] += 1
             existing["headline"]  = headline
             existing["teaser"]    = hero.get("teaser","") or hero.get("body","")[:180]
+            existing["deck"] = hero.get("deck", "")
             incoming_image = str(hero.get("source_image_url") or hero.get("image_url") or "").strip()
             if _is_real_source_image_url(incoming_image) or not _is_real_source_image_url(existing.get("image_url")):
                 existing["image_url"] = incoming_image or hero.get("image_url","")
@@ -39168,6 +39173,7 @@ def write_archives(all_categories, top_cat):
                 "permalink_origin_headline": headline,
                 "permalink_origin_date": today,
                 "teaser": hero.get("teaser","") or hero.get("body","")[:180],
+                "deck": hero.get("deck", ""),
                 "category_key": cat_key, "category_label": cat_label,
                 "category_keys": _item_category_memberships(hero, cat_key),
                 "county_keys": [key for key in _item_category_memberships(hero, cat_key) if key in COUNTY_KEYS],
@@ -40147,6 +40153,7 @@ def ensure_all_category_sections(all_categories, min_cards=6):
         return {
             "headline": e.get("headline", ""),
             "teaser": e.get("teaser", "") or body[:220],
+            "deck": e.get("deck", ""),
             "body": body,
             "image_url": image_url,
             "image_credit": image_credit,
