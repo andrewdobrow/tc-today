@@ -87,6 +87,14 @@ with sync_playwright() as p:
     page.locator('.tct-v8-author-photo').wait_for()
     assert page.locator('.tct-v8-author-photo').get_attribute('src')=='/images/andrew-dobrow.png'
     page.wait_for_function("document.querySelector('.tct-v8-author-photo').naturalWidth > 0")
+    # Article decks are a distinct presentation element, not homepage previews.
+    page.goto(origin+'/articles/2026-12-07-fort-pierce-billboard-height-ordinance.html',wait_until='domcontentloaded')
+    deck = page.locator('.article-headline + .tct-v8-article-deck')
+    assert deck.count() == 1 and deck.is_visible()
+    assert '25 feet' in deck.inner_text()
+    assert not deck.inner_text().endswith(('...', '…'))
+    assert deck.bounding_box()['y'] >= page.locator('.article-headline').bounding_box()['y']
+    assert deck.bounding_box()['y'] < page.locator('.tct-v8-byline-row').bounding_box()['y']
     # The real GA loader is blocked above, but its local gtag queue remains.
     # Exercise the actual delegated analytics listener without sending test data.
     tracked = next(x for x in articles if all(
