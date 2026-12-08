@@ -1,5 +1,5 @@
 name: Deploy TCT site (safe content hotfix)
-# Approved TCT 2.0 design release; gate Pages upload on real browser smoke test.
+# V8 visual parity correction; assert approved nav geometry and colors before publication.
 
 on:
   workflow_dispatch:
@@ -66,6 +66,17 @@ jobs:
           python -m pip install playwright
           python -m playwright install chromium
           python scripts/test_design_v8_browser.py
+
+      - name: Save rendered design verification
+        uses: actions/upload-artifact@v4
+        with:
+          name: v8-visual-verification
+          path: |
+            v8-desktop-verification.png
+            v8-mobile-verification.png
+
+      - name: Remove review screenshots from public artifact
+        run: rm -f v8-desktop-verification.png v8-mobile-verification.png
 
       - name: Upload unique-run Pages artifact
         uses: actions/upload-pages-artifact@v3

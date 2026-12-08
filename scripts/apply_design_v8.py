@@ -11,8 +11,8 @@ import re
 ROOT = Path(__file__).resolve().parents[1]
 MARK = 'data-tct-design="v8"'
 PHOTO = '<img class="tct-v8-author-photo" src="/images/andrew-dobrow.png" alt="" width="40" height="40" decoding="async">'
-CSS = '<link rel="stylesheet" href="/tct-v8.css?v=1" data-tct-v8-style>'
-JS = '<script src="/tct-v8.js?v=1" data-tct-v8-script></script>'
+CSS = '<link rel="stylesheet" href="/tct-v8.css?v=2" data-tct-v8-style>'
+JS = '<script src="/tct-v8.js?v=2" data-tct-v8-script></script>'
 ADVERTISE = '<a class="tct-v8-advertise" href="/advertise.html">ADVERTISE</a>'
 HEADER = re.compile(r'<header\b[^>]*class="[^"]*\bsite-masthead\b[^"]*"[^>]*>[\s\S]*?</header>', re.I)
 FOOTER = re.compile(r'<footer\b[^>]*>[\s\S]*?</footer>', re.I)
