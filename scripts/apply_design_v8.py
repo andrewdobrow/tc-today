@@ -7,13 +7,12 @@ prototype or its review controls. This pass is repeatable and stdlib-only.
 """
 from pathlib import Path
 import html as html_lib
-import json
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
 MARK = 'data-tct-design="v8"'
 PHOTO = '<img class="tct-v8-author-photo" src="/images/andrew-dobrow.png" alt="" width="40" height="40" decoding="async">'
-CSS = '<link rel="stylesheet" href="/tct-v8.css?v=10" data-tct-v8-style>'
+CSS = '<link rel="stylesheet" href="/tct-v8.css?v=11" data-tct-v8-style>'
 JS = '<script src="/tct-v8.js?v=3" data-tct-v8-script></script>'
 ADVERTISE = '<a class="tct-v8-advertise" href="/advertise.html">ADVERTISE</a>'
 HEADER = re.compile(r'<header\b[^>]*class="[^"]*\bsite-masthead\b[^"]*"[^>]*>[\s\S]*?</header>', re.I)
@@ -25,83 +24,14 @@ ARTICLE_HEADER = re.compile(r'<div class="article-meta">\s*(<span class="article
 
 ARTICLE_HEADLINE = re.compile(r'<h1 class="article-headline"[^>]*>[\s\S]*?</h1>', re.I)
 ARTICLE_DECK = re.compile(r'\n<p class="tct-v8-article-deck">[\s\S]*?</p>', re.I)
-DESCRIPTION = re.compile(r'<meta\s+name="description"\s+content="([^"]*)"', re.I)
-NEWS_SCHEMA = re.compile(r'<script\b[^>]*type="application/ld\+json"[^>]*>([\s\S]*?)</script>', re.I)
-FIRST_BODY = re.compile(r'<div class="article-body"[^>]*>\s*<p\b[^>]*>([\s\S]*?)</p>', re.I)
-
 def _plain(value):
     return ' '.join(html_lib.unescape(re.sub(r'<[^>]+>', '', str(value or ''))).split())
 
-def _first_complete_sentence(value):
-    text = _plain(value)
-    for match in re.finditer(r'[.!?](?:["”’)]*)(?=\s|$)', text):
-        end = match.end()
-        sentence = text[:end]
-        if sentence.endswith(('...', '…')) or text[end:end+1] == '.':
-            return ''
-        if end < len(text) and re.search(r'\b(?:St|Ft|Dr|Mr|Mrs|Ms|Jr|Sr|No|Gov|Rep|Sen|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec|[A-Z]|a\.m|p\.m)\.$', sentence, re.I):
-            continue
-        if 6 <= len(sentence.split()) and len(sentence) <= 280:
-            return sentence
-        return ''
-    return ''
-
-DECK_META = re.compile(r'<meta\s+name="tct:article-deck"\s+content="([^"]*)"', re.I)
-BODY_PARAGRAPH = re.compile(r'<p\b[^>]*>([\s\S]*?)</p>', re.I)
-DECK_STOP = set("a an the and or but of in on at to for from by with as is are was were be been being it its that this these those has have had will would could should can may".split())
-
-def _deck_words(text):
-    return set(re.findall(r"\b[\w'-]+\b", _plain(text).casefold())) - DECK_STOP
-
-def _distinct_deck(candidate, headline, lead, body):
-    if not candidate or not 12 <= len(candidate.split()) <= 34:
-        return False
-    if candidate.startswith(('"', '“', '‘')) or re.match(r'^(?:He|She|They|It|This|That|These|Those|His|Her|Their|The former|The latter|According to him|According to her)\b', candidate):
-        return False
-    words = _deck_words(candidate)
-    if not words:
-        return False
-    for prior in (headline, lead):
-        other = _deck_words(prior)
-        if len(words & other) / len(words) >= .75:
-            return False
-    novel = words - _deck_words(headline + ' ' + lead)
-    if len(novel) < 3:
-        return False
-    # The deck cannot introduce numbers not supported in the article.
-    numbers = set(re.findall(r'\d[\d,.]*\d|\d', candidate))
-    if not numbers <= set(re.findall(r'\d[\d,.]*\d|\d', body)):
-        return False
-    return len(words & _deck_words(body)) / len(words) >= .65
-
-def _article_deck(h):
+def _remove_article_deck(h):
+    # Regular article decks are disabled. Leave authored guest subheads,
+    # SEO metadata and the original reporting untouched.
     h = ARTICLE_DECK.sub('', h)
-    if 'class="article-guest-deck"' in h:
-        return h
-    headline = ARTICLE_HEADLINE.search(h)
-    body_start = re.search(r'<div class="article-body"[^>]*>', h, re.I)
-    if not headline or not body_start:
-        return h
-    # Exclude recirculation and support blocks, which are outside the story copy.
-    body_html = h[body_start.end():].split('</div>', 1)[0]
-    paragraphs = [_plain(p) for p in BODY_PARAGRAPH.findall(body_html)]
-    paragraphs = [p for p in paragraphs if p]
-    if len(paragraphs) < 2:
-        return h
-    lead = paragraphs[0]
-    body = ' '.join(paragraphs)
-    title = _plain(headline[0])
-    authored = DECK_META.search(h)
-    candidates = []
-    if authored:
-        candidates.append(_first_complete_sentence(authored[1]))
-    # Legacy or rejected model decks: extract a standalone supporting fact
-    # from later reporting, never copy the opening paragraph or SEO metadata.
-    candidates.extend(_first_complete_sentence(p) for p in paragraphs[1:8])
-    for deck in candidates:
-        if _distinct_deck(deck, title, lead, body):
-            return h[:headline.end()] + '\n<p class="tct-v8-article-deck">' + html_lib.escape(deck) + '</p>' + h[headline.end():]
-    return h
+    return re.sub(r'<meta\s+name="tct:article-deck"\s+content="[^"]*"\s*/?>', '', h, flags=re.I)
 
 
 def _fit_article_headline(h):
@@ -143,9 +73,9 @@ def header_update(match):
 def transform(html, relative):
     if MARK in html:
         # Refresh cache keys even for previously transformed HTML.
-        h = re.sub(r'/tct-v8\.css\?v=\d+', '/tct-v8.css?v=10',
+        h = re.sub(r'/tct-v8\.css\?v=\d+', '/tct-v8.css?v=11',
                       re.sub(r'/tct-v8\.js\?v=\d+', '/tct-v8.js?v=3', html))
-        return _fit_article_headline(_article_deck(h)) if relative.startswith('articles/') else h
+        return _fit_article_headline(_remove_article_deck(h)) if relative.startswith('articles/') else h
     if not HEADER.search(html):
         return html
     h = HEADER.sub(header_update, html, count=1)
@@ -155,7 +85,7 @@ def transform(html, relative):
     if relative.startswith('articles/'):
         h = ARTICLE_HEADER.sub(lambda m: '<div class="tct-v8-article-category">' + m[1] + '</div>\n' + m[4] + '\n<div class="article-meta tct-v8-byline-row">' + m[2] + '</div>\n' + m[3], h, count=1)
         h = BYLINE.sub(lambda m: m[1] + PHOTO + '<span>' + m[2] + '</span>', h, count=1)
-        h = _fit_article_headline(_article_deck(h))
+        h = _fit_article_headline(_remove_article_deck(h))
     if relative == 'newsroom.html':
         h = h.replace('<h2>Andrew Dobrow</h2>', '<img class="tct-v8-newsroom-photo" src="/images/andrew-dobrow.png" alt="Andrew Dobrow" width="144" height="144" loading="lazy"><h2>Andrew Dobrow</h2>', 1)
     if relative == 'author/andrew-dobrow.html':
