@@ -7706,7 +7706,14 @@ _UPDATE_BASELINE_ANCHORS = (
     ("shooting", re.compile(r"\b(?:shooting|shot|gunfire)\b", re.IGNORECASE)),
     ("crash", re.compile(r"\b(?:crash|collision|wreck)\b", re.IGNORECASE)),
     ("fire", re.compile(r"\b(?:fire|blaze|burned|burning)\b", re.IGNORECASE)),
-    ("missing_person", re.compile(r"\b(?:missing|disappeared|located safe|found safe)\b", re.IGNORECASE)),
+    ("missing_person", re.compile(
+        r"\b(?:missing|disappeared|located safe|found safe)\b"
+        r"|\b(?:search(?:es|ing)?(?:\s+continues?)?|search crews?|search teams?)\b"
+        r".{0,100}\b(?:boy|girl|teen(?:ager)?|child|person|man|woman)\b"
+        r".{0,90}\b(?:pulled|swept|washed|carried)\b"
+        r".{0,65}\b(?:water|spillway|drainage|current|river|canal|ocean|sea)\b",
+        re.IGNORECASE,
+    )),
     (
         "abuse_or_neglect",
         re.compile(
@@ -31838,8 +31845,9 @@ def _semantic_material_update_composition(
     report,
     *,
     phase,
+    _context_retry=False,
 ):
-    """Compose and validate one grounded update, failing closed on any defect."""
+    """Compose and validate one grounded update, with one bounded context repair."""
     if _homestead_deadline_editorial_lock(canonical):
         result = {
             "phase": phase,
@@ -31973,6 +31981,33 @@ def _semantic_material_update_composition(
     if not diagnostics.get("passed", False):
         result["status"] = "context_contract_failed"
         result["validation_errors"] = list(diagnostics.get("missing") or [])
+        # The composer has its own validation retries, but this independent
+        # canonical-lead check runs later. Give a verified same-event update one
+        # bounded recomposition with the exact failed context checks as feedback.
+        repairable = {
+            "original_event_context_missing", "original_event_details_missing",
+            "new_development_missing", "lead_too_short_for_context", "lead_missing",
+        }
+        if (not _context_retry and result["validation_errors"]
+                and set(result["validation_errors"]).issubset(repairable)):
+            result["status"] = "context_recomposition_requested"
+            report.setdefault("material_update_compositions", []).append(result)
+            summary["material_update_context_retries"] = int(
+                summary.get("material_update_context_retries", 0) or 0
+            ) + 1
+            repair_decision = dict(decision)
+            repair_decision["reason"] = (
+                str(decision.get("reason") or "") +
+                " The previous draft failed the independent canonical lead checks: " +
+                ", ".join(result["validation_errors"]) +
+                ". Recompose with the verified new development and explicit original "
+                "incident together in the first paragraph; retain the named locality "
+                "and incident details, without changing uncertainty or inventing facts."
+            )
+            return _semantic_material_update_composition(
+                canonical, incoming, repair_decision, report,
+                phase=phase, _context_retry=True,
+            )
         report.setdefault("material_update_compositions", []).append(result)
         summary["material_update_holds"] = int(
             summary.get("material_update_holds", 0) or 0
