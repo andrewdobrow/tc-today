@@ -2,8 +2,7 @@ name: Update Treasure Coast Missing Persons
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '43 10,22 * * *'
+  # Retired from public navigation; automatic missing-person refresh ended.
 
 permissions:
   contents: write
@@ -19,6 +18,7 @@ concurrency:
 
 jobs:
   update:
+    if: ${{ false }} # Retired directory; preserve workflow history, do not refresh.
     name: Refresh FDLE missing-person records
     runs-on: ubuntu-latest
     timeout-minutes: 20

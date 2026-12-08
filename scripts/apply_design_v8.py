@@ -1,0 +1,90 @@
+#!/usr/bin/env python3
+"""Apply the approved V8 presentation to the deployment checkout.
+
+The canonical generated HTML, editorial ranking, feeds, article copy, and ad
+and newsletter integration remain authoritative. Never deploy the shadow
+prototype or its review controls. This pass is repeatable and stdlib-only.
+"""
+from pathlib import Path
+import re
+
+ROOT = Path(__file__).resolve().parents[1]
+MARK = 'data-tct-design="v8"'
+PHOTO = '<img class="tct-v8-author-photo" src="/images/andrew-dobrow.png" alt="" width="40" height="40" decoding="async">'
+CSS = '<link rel="stylesheet" href="/tct-v8.css?v=1" data-tct-v8-style>'
+JS = '<script src="/tct-v8.js?v=1" data-tct-v8-script></script>'
+ADVERTISE = '<a class="tct-v8-advertise" href="/advertise.html">ADVERTISE</a>'
+HEADER = re.compile(r'<header\b[^>]*class="[^"]*\bsite-masthead\b[^"]*"[^>]*>[\s\S]*?</header>', re.I)
+FOOTER = re.compile(r'<footer\b[^>]*>[\s\S]*?</footer>', re.I)
+MISSING_LINK = re.compile(r'<a\b[^>]*href="/missing-persons\.html"[^>]*>\s*Missing Persons\s*</a>', re.I)
+APP_PROMO = re.compile(r'<a\b[^>]*class="(?:masthead-app-store|masthead-newsletter)"[^>]*>[\s\S]*?</a>', re.I)
+BYLINE = re.compile(r'(<span class="article-byline">)(By\s+<a href="/author/andrew-dobrow\.html" rel="author">Andrew Dobrow</a>)')
+ARTICLE_HEADER = re.compile(r'<div class="article-meta">\s*(<span class="article-category"[^>]*>[\s\S]*?</span>)\s*(<span class="article-byline">[\s\S]*?</span>)\s*</div>\s*(<div class="article-times">[\s\S]*?</div>)\s*(<h1 class="article-headline"[^>]*>[\s\S]*?</h1>)', re.I)
+def header_update(match):
+    h = MISSING_LINK.sub('', match.group())
+    h = APP_PROMO.sub(ADVERTISE, h, count=1)
+    if ADVERTISE not in h:
+        h = h.replace('<div class="masthead-promo-slot">', '<div class="masthead-promo-slot">' + ADVERTISE, 1)
+    h = re.sub(r'<time\b[^>]*id="tct-live-time"[^>]*>[\s\S]*?</time>', '', h, count=1)
+    h = re.sub(r'<a\b[^>]*id="tct-live-weather"[^>]*>[\s\S]*?</a>', '', h, count=1)
+    h = re.sub(r'<script data-tct-live-masthead>[\s\S]*?</script>', '', h, count=1)
+    # Add the podcast to both existing menu groups; preserve other links,
+    # native disclosure triangle, data-cat attributes and hamburger logic.
+    if not re.search(r'href="/podcast/"[^>]*class="mobile-nav-link', h):
+        h = re.sub(r'(<a href="/archive\.html" class="mobile-nav-link[^"]*"[^>]*>Archive</a>)', r'<a href="/podcast/" class="mobile-nav-link">Podcast</a>\n          \1', h, count=1)
+    if not re.search(r'href="/podcast/"[^>]*class="nav-section-link', h):
+        h = re.sub(r'(<a href="/archive\.html" class="nav-section-link[^"]*"[^>]*>Archive</a>)', r'<a href="/podcast/" class="nav-section-link">Podcast</a>\n              \1', h, count=1)
+    primary = re.search(r'<nav class="category-nav category-nav--primary"[^>]*>[\s\S]*?</nav>', h)
+    if primary:
+        nav = primary.group()
+        if not re.search(r'<a href="/advertise\.html" class="cat-btn', nav):
+            nav = re.sub(r'(<details class="nav-sections">)', r'<a href="/advertise.html" class="cat-btn">Advertise</a>\n        \1', nav, count=1)
+        h = h[:primary.start()] + nav + h[primary.end():]
+    return h
+
+def transform(html, relative):
+    if MARK in html or not HEADER.search(html):
+        return html
+    h = HEADER.sub(header_update, html, count=1)
+    h = FOOTER.sub(lambda m: MISSING_LINK.sub('', m.group()), h)
+    h = re.sub(r'<html(?=\s|>)', '<html ' + MARK, h, count=1, flags=re.I)
+    h = re.sub(r'</head>', CSS + '\n</head>', h, count=1, flags=re.I)
+    if relative.startswith('articles/'):
+        h = ARTICLE_HEADER.sub(lambda m: '<div class="tct-v8-article-category">' + m[1] + '</div>\n' + m[4] + '\n<div class="article-meta tct-v8-byline-row">' + m[2] + '</div>\n' + m[3], h, count=1)
+        h = BYLINE.sub(lambda m: m[1] + PHOTO + '<span>' + m[2] + '</span>', h, count=1)
+    if relative == 'newsroom.html':
+        h = h.replace('<h2>Andrew Dobrow</h2>', '<img class="tct-v8-newsroom-photo" src="/images/andrew-dobrow.png" alt="Andrew Dobrow" width="144" height="144" loading="lazy"><h2>Andrew Dobrow</h2>', 1)
+    if relative == 'author/andrew-dobrow.html':
+        h = h.replace('<h1 class="author-name">Andrew Dobrow</h1>', '<img class="tct-v8-newsroom-photo" src="/images/andrew-dobrow.png" alt="Andrew Dobrow" width="144" height="144"><h1 class="author-name">Andrew Dobrow</h1>', 1)
+    if relative == 'index.html':
+        h = h.replace('class="grid-card tct-membership-card tct-donation-card"', 'class="grid-card support-grid-card tct-membership-card tct-donation-card"')
+        h = re.sub(r'</body>', JS + '\n</body>', h, count=1, flags=re.I)
+    return h
+
+def run(root=ROOT):
+    assert (root / 'images/andrew-dobrow.png').is_file(), 'Author portrait missing'
+    for name in ('tct-v8.css', 'tct-v8.js'):
+        assert (root / name).is_file(), name
+    updated = 0
+    for path in root.rglob('*.html'):
+        relative = path.relative_to(root).as_posix()
+        if any(x.startswith('.') or x in ('node_modules','venv','__pycache__') for x in path.relative_to(root).parts):
+            continue
+        before = path.read_text(encoding='utf-8')
+        after = transform(before, relative)
+        if after != before:
+            # Guard publisher scripts and canonical metadata against accidental edits.
+            for marker in ('data-uid="30e15672d3"', 'data-uid="be625cadfe"', 'data-tct-mediavine-src=', 'rel="canonical"'):
+                assert before.count(marker) == after.count(marker), (relative, marker)
+            if relative.startswith('articles/') and '<div class="article-body">' in before:
+                assert before.split('<div class="article-body">',1)[1].split('</footer>',1)[0].split('<footer',1)[0] == after.split('<div class="article-body">',1)[1].split('</footer>',1)[0].split('<footer',1)[0], ('Article body changed',relative)
+            assert transform(after, relative) == after, ('Non-idempotent',relative)
+            path.write_text(after, encoding='utf-8')
+            updated += 1
+    for name in ('index.html','events.html','advertise.html','podcast/index.html','archive.html','newsroom.html','author/andrew-dobrow.html'):
+        h = (root / name).read_text(encoding='utf-8')
+        assert MARK in h and CSS in h and ADVERTISE in h, ('Missing V8 presentation',name)
+    print(f'V8 presentation applied to {updated} pages; canonical, Kit, and Mediavine markers unchanged.')
+
+if __name__ == '__main__':
+    run()

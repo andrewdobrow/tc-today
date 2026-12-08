@@ -1,0 +1,50 @@
+"""Release gate: smoke-test real production HTML after the V8 adapter."""
+from pathlib import Path
+from functools import partial
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+from threading import Thread
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+server = ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,directory=str(ROOT)))
+Thread(target=server.serve_forever,daemon=True).start()
+origin=f'http://127.0.0.1:{server.server_port}'
+with sync_playwright() as p:
+    browser=p.chromium.launch()
+    page=browser.new_page(viewport={'width':1440,'height':900})
+    # Do not load external advertising, subscriptions, tracking or payment.
+    page.route('**/*', lambda route: route.continue_() if route.request.url.startswith(origin+'/') else route.abort())
+    page.goto(origin+'/',wait_until='domcontentloaded')
+    page.locator('.homepage-v2.tct-v8-ready').wait_for()
+    assert page.locator('.tct-v8-rail-story').count() > 0
+    assert page.locator('.tct-v8-county-lead').count()==3
+    assert page.locator('.tct-v8-support').is_visible()
+    for key in ['martin','st_lucie','indian_river','sports','things_to_do']:
+        page.goto(origin+'/?cat='+key,wait_until='domcontentloaded')
+        page.locator('.homepage-v2.tct-v8-ready').wait_for()
+        assert page.locator('.tct-v8-section-heading h1').inner_text().endswith('News')
+        assert page.locator('[data-cat-hero="'+key+'"]').is_visible()
+        assert not page.locator('.county-panels-grid').is_visible()
+    for path in ['/events.html','/advertise.html','/podcast/','/archive.html']:
+        page.goto(origin+path,wait_until='domcontentloaded')
+        assert page.locator('.tct-v8-advertise').is_visible()
+    articles=sorted((ROOT/'articles').glob('*.html'),reverse=True)
+    chosen=next(x for x in articles if 'class="tct-v8-author-photo"' in x.read_text(encoding='utf-8'))
+    page.goto(origin+'/articles/'+chosen.name,wait_until='domcontentloaded')
+    page.locator('.tct-v8-author-photo').wait_for()
+    assert page.locator('.tct-v8-author-photo').get_attribute('src')=='/images/andrew-dobrow.png'
+    page.wait_for_function("document.querySelector('.tct-v8-author-photo').naturalWidth > 0")
+    for width in [390,320]:
+        page.set_viewport_size({'width':width,'height':844})
+        page.goto(origin+'/',wait_until='domcontentloaded')
+        page.locator('.homepage-v2.tct-v8-ready').wait_for()
+        assert not page.locator('.tct-v8-advertise').is_visible()
+        assert page.locator('.mobile-nav-toggle-button').is_visible()
+        assert not page.locator('.masthead-nav-row').is_visible()
+        page.locator('.mobile-nav-toggle-button').click()
+        assert page.locator('#tct-mobile-nav').is_visible()
+        assert page.locator('#tct-mobile-nav a[href="/advertise.html"]').is_visible()
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 2')
+    browser.close()
+server.shutdown()
+print('PASS: production V8 browser smoke test, article photo, category navigation, mobile drawer and utility pages.')
