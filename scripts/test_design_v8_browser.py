@@ -17,6 +17,12 @@ with sync_playwright() as p:
     page.route('**/*', lambda route: route.continue_() if route.request.url.startswith(origin+'/') else route.abort())
     page.goto(origin+'/',wait_until='domcontentloaded')
     page.locator('.homepage-v2.tct-v8-ready').wait_for()
+    # The legacy hero fadeUp animation translates the hero by 10px before
+    # settling. Measure the actual final layout, not an intermediate frame.
+    page.wait_for_function("""() => {
+        const hero = document.querySelector('[data-cat-hero="all"]');
+        return hero && hero.getAnimations().every(a => a.playState === 'finished' || a.playState === 'idle');
+    }""")
     assert page.locator('.tct-v8-rail-story').count() > 0
     assert page.locator('.tct-v8-county-lead').count()==3
     assert page.locator('.tct-v8-support').is_visible()
