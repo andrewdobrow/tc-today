@@ -32,15 +32,33 @@ def test_article_deck_sentence_boundaries_and_truncation():
     assert _first_complete_sentence('The meeting will begin at 7 p.m. Tuesday in Stuart. Doors open early.') == 'The meeting will begin at 7 p.m. Tuesday in Stuart.'
 
 
+
 def test_article_deck_is_idempotent_and_preserves_body_and_sponsored_deck():
     from scripts.apply_design_v8 import _article_deck
     headline = '<h1 class="article-headline">New billboard proposal</h1>'
-    body = '<div class="article-body"><p>Fort Pierce officials are considering new rules for signs.</p></div>'
-    source = '<meta name="description" content="Fort Pierce considers allowing qualifying billboards to reach 25 feet after a denied variance for a sign on North 25th Street.">' + headline + body
+    lead = 'Fort Pierce officials are considering new rules for signs at their next commission meeting.'
+    detail = 'The proposed ordinance would allow qualifying billboards to reach 25 feet without a height variance on smaller properties.'
+    body = '<div class="article-body"><p>' + lead + '</p><p>' + detail + '</p></div>'
+    source = '<meta name="description" content="' + lead + '">' + headline + body
     transformed = _article_deck(source)
-    assert headline + '\n<p class="tct-v8-article-deck">Fort Pierce considers allowing qualifying billboards to reach 25 feet after a denied variance for a sign on North 25th Street.</p>' in transformed
+    assert headline + '\n<p class="tct-v8-article-deck">' + detail + '</p>' in transformed
     assert _article_deck(transformed) == transformed
     assert body in transformed
+    assert '<meta name="description" content="' + lead + '">' in transformed
     sponsored = headline + '<p class="article-guest-deck">An authored subhead.</p>' + body
     assert _article_deck(sponsored) == sponsored
-    assert 'tct-v8-article-deck' in _article_deck(headline + body)
+    assert 'tct-v8-article-deck' not in _article_deck(headline + '<div class="article-body"><p>' + lead + '</p></div>')
+
+
+def test_article_deck_prefers_distinct_authored_text_and_rejects_redundant_or_unsupported_numbers():
+    from scripts.apply_design_v8 import _article_deck
+    headline = '<h1 class="article-headline">City considers billboard rules</h1>'
+    lead = 'Fort Pierce commissioners are considering a change to the existing city billboard regulations.'
+    detail = 'The proposed ordinance would allow qualifying billboards to reach 25 feet without a height variance on smaller properties.'
+    body = '<div class="article-body"><p>' + lead + '</p><p>' + detail + '</p></div>'
+    authored = 'Smaller properties could qualify for billboards reaching 25 feet without a height variance under the proposed ordinance.'
+    def render(value):
+        return _article_deck('<meta name="tct:article-deck" content="' + value + '">' + headline + body)
+    assert '<p class="tct-v8-article-deck">' + authored + '</p>' in render(authored)
+    assert '<p class="tct-v8-article-deck">' + detail + '</p>' in render(lead)
+    assert '<p class="tct-v8-article-deck">' + detail + '</p>' in render(authored.replace('25 feet', '90 feet'))
