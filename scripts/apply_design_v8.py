@@ -93,8 +93,17 @@ def run(root=ROOT):
         after = transform(before, relative)
         if after != before:
             # Guard publisher scripts and canonical metadata against accidental edits.
-            for marker in ('data-uid="30e15672d3"', 'data-uid="bdf645fbde"', 'data-tct-mediavine-src=', 'rel="canonical"'):
+            for marker in ('G-GLJY7M6F3G', 'data-tct-mediavine-src=', 'rel="canonical"',
+                           'data-tct-recirculation-link="inline"',
+                           'data-tct-recirculation-link="read_next"',
+                           'data-tct-recirculation-link="sidebar"',
+                           'data-tct-recirculation="inline"', 'class="mv-leader"'):
                 assert before.count(marker) == after.count(marker), (relative, marker)
+            # Preserve every Kit form/modal and the shared analytics listener,
+            # not just the two known homepage forms.
+            for pattern in (r'data-uid="[^"]+"', r'<script[^>]+src="/main\.js[^"]*"',
+                            r'data-tct-mediavine-src="[^"]+"'):
+                assert sorted(re.findall(pattern, before)) == sorted(re.findall(pattern, after)), (relative, pattern)
             if relative.startswith('articles/') and '<div class="article-body">' in before:
                 assert before.split('<div class="article-body">',1)[1].split('</footer>',1)[0].split('<footer',1)[0] == after.split('<div class="article-body">',1)[1].split('</footer>',1)[0].split('<footer',1)[0], ('Article body changed',relative)
             assert transform(after, relative) == after, ('Non-idempotent',relative)
