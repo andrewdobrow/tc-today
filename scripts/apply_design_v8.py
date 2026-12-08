@@ -13,7 +13,7 @@ import re
 ROOT = Path(__file__).resolve().parents[1]
 MARK = 'data-tct-design="v8"'
 PHOTO = '<img class="tct-v8-author-photo" src="/images/andrew-dobrow.png" alt="" width="40" height="40" decoding="async">'
-CSS = '<link rel="stylesheet" href="/tct-v8.css?v=7" data-tct-v8-style>'
+CSS = '<link rel="stylesheet" href="/tct-v8.css?v=8" data-tct-v8-style>'
 JS = '<script src="/tct-v8.js?v=3" data-tct-v8-script></script>'
 ADVERTISE = '<a class="tct-v8-advertise" href="/advertise.html">ADVERTISE</a>'
 HEADER = re.compile(r'<header\b[^>]*class="[^"]*\bsite-masthead\b[^"]*"[^>]*>[\s\S]*?</header>', re.I)
@@ -73,6 +73,17 @@ def _article_deck(h):
             return h[:headline.end()] + '\n<p class="tct-v8-article-deck">' + html_lib.escape(deck) + '</p>' + h[headline.end():]
     return h
 
+
+def _fit_article_headline(h):
+    """Set a typography tier from the complete headline, not the story body."""
+    def fit(match):
+        title = _plain(match[0])
+        n = len(title)
+        tier = 'short' if n <= 55 else 'medium' if n <= 85 else 'long' if n <= 110 else 'extended'
+        original = re.sub(r'\s+data-v8-headline-size="[^"]*"', '', match[0], count=1)
+        return original.replace('<h1 class="article-headline"', '<h1 class="article-headline" data-v8-headline-size="' + tier + '"', 1)
+    return ARTICLE_HEADLINE.sub(fit, h, count=1)
+
 def header_update(match):
     h = MISSING_LINK.sub('', match.group())
     h = APP_PROMO.sub(ADVERTISE, h, count=1)
@@ -102,9 +113,9 @@ def header_update(match):
 def transform(html, relative):
     if MARK in html:
         # Refresh cache keys even for previously transformed HTML.
-        h = re.sub(r'/tct-v8\.css\?v=\d+', '/tct-v8.css?v=7',
+        h = re.sub(r'/tct-v8\.css\?v=\d+', '/tct-v8.css?v=8',
                       re.sub(r'/tct-v8\.js\?v=\d+', '/tct-v8.js?v=3', html))
-        return _article_deck(h) if relative.startswith('articles/') else h
+        return _fit_article_headline(_article_deck(h)) if relative.startswith('articles/') else h
     if not HEADER.search(html):
         return html
     h = HEADER.sub(header_update, html, count=1)
@@ -114,7 +125,7 @@ def transform(html, relative):
     if relative.startswith('articles/'):
         h = ARTICLE_HEADER.sub(lambda m: '<div class="tct-v8-article-category">' + m[1] + '</div>\n' + m[4] + '\n<div class="article-meta tct-v8-byline-row">' + m[2] + '</div>\n' + m[3], h, count=1)
         h = BYLINE.sub(lambda m: m[1] + PHOTO + '<span>' + m[2] + '</span>', h, count=1)
-        h = _article_deck(h)
+        h = _fit_article_headline(_article_deck(h))
     if relative == 'newsroom.html':
         h = h.replace('<h2>Andrew Dobrow</h2>', '<img class="tct-v8-newsroom-photo" src="/images/andrew-dobrow.png" alt="Andrew Dobrow" width="144" height="144" loading="lazy"><h2>Andrew Dobrow</h2>', 1)
     if relative == 'author/andrew-dobrow.html':
