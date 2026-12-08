@@ -318,3 +318,23 @@ html[data-tct-design=v8] .article-wrap .tct-v8-article-deck {
    line-height:1.5;
  }
 }
+
+
+/* Reserve the desktop right rail for Related Coverage and a future ad.
+   Headline and deck share the exact main-column width, not independent caps. */
+@media (min-width:901px) {
+ html[data-tct-design=v8] .article-wrap:has(> .article-editorial-grid) {
+   --v8-article-rail-width:320px;
+   --v8-article-column-gap:clamp(42px,6vw,82px);
+   --v8-article-copy-width:min(760px,calc(100% - var(--v8-article-rail-width) - var(--v8-article-column-gap)));
+ }
+ html[data-tct-design=v8] .article-wrap > .article-editorial-grid {
+   grid-template-columns:minmax(0,var(--v8-article-copy-width)) minmax(0,var(--v8-article-rail-width));
+   column-gap:var(--v8-article-column-gap);
+ }
+ html[data-tct-design=v8] .article-wrap:has(> .article-editorial-grid) > :is(.article-headline,.tct-v8-article-deck,.article-guest-deck,.tct-v8-byline-row,.article-times,.article-guest-author-byline) {
+   max-width:var(--v8-article-copy-width)!important;
+   box-sizing:border-box;
+   overflow-wrap:anywhere;
+ }
+}
