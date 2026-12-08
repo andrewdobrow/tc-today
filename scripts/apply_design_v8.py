@@ -11,8 +11,8 @@ import re
 ROOT = Path(__file__).resolve().parents[1]
 MARK = 'data-tct-design="v8"'
 PHOTO = '<img class="tct-v8-author-photo" src="/images/andrew-dobrow.png" alt="" width="40" height="40" decoding="async">'
-CSS = '<link rel="stylesheet" href="/tct-v8.css?v=3" data-tct-v8-style>'
-JS = '<script src="/tct-v8.js?v=2" data-tct-v8-script></script>'
+CSS = '<link rel="stylesheet" href="/tct-v8.css?v=4" data-tct-v8-style>'
+JS = '<script src="/tct-v8.js?v=3" data-tct-v8-script></script>'
 ADVERTISE = '<a class="tct-v8-advertise" href="/advertise.html">ADVERTISE</a>'
 HEADER = re.compile(r'<header\b[^>]*class="[^"]*\bsite-masthead\b[^"]*"[^>]*>[\s\S]*?</header>', re.I)
 FOOTER = re.compile(r'<footer\b[^>]*>[\s\S]*?</footer>', re.I)
@@ -47,7 +47,11 @@ def header_update(match):
     return h
 
 def transform(html, relative):
-    if MARK in html or not HEADER.search(html):
+    if MARK in html:
+        # Refresh cache keys even for previously transformed HTML.
+        return re.sub(r'/tct-v8\.css\?v=\d+', '/tct-v8.css?v=4',
+                      re.sub(r'/tct-v8\.js\?v=\d+', '/tct-v8.js?v=3', html))
+    if not HEADER.search(html):
         return html
     h = HEADER.sub(header_update, html, count=1)
     h = FOOTER.sub(lambda m: MISSING_LINK.sub('', m.group()), h)
