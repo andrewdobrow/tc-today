@@ -1,5 +1,5 @@
 name: Deploy TCT site (safe content hotfix)
-# Content-only redeploy: repair property insurance article list formatting.
+# Approved TCT 2.0 design release; gate Pages upload on real browser smoke test.
 
 on:
   workflow_dispatch:
@@ -55,6 +55,17 @@ jobs:
 
       - name: Verify corrected content after presentation changes
         run: python scripts/verify_safe_content_hotfix.py
+
+      - name: Apply approved TCT V8 presentation
+        run: |
+          python scripts/apply_design_v8.py
+          node --check tct-v8.js
+
+      - name: Browser smoke test before design publication
+        run: |
+          python -m pip install playwright
+          python -m playwright install chromium
+          python scripts/test_design_v8_browser.py
 
       - name: Upload unique-run Pages artifact
         uses: actions/upload-pages-artifact@v3

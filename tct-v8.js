@@ -1,0 +1,104 @@
+/* V8 home presentation. Original ranked decks remain in their existing DOM.
+   No sorting, recategorization, API calls to editorial models, or ranking edits. */
+(() => {
+  'use strict';
+  const home = document.querySelector('.homepage-v2');
+  const grid = document.getElementById('articlesGrid');
+  if (!home || !grid) return;
+  const labels = {all:'Today’s top stories',martin:'Martin County News',st_lucie:'St. Lucie County News',indian_river:'Indian River County News',local_gov:'Local Government News',crime:'Crime & Safety News',business:'Business & Development News',sports:'Sports News',things_to_do:'Things To Do News',florida:'Florida News'};
+  const desc = {all:'The latest news from Martin, St. Lucie and Indian River counties',martin:'Stuart · Jensen Beach · Palm City · Hobe Sound · Indiantown',st_lucie:'Port St. Lucie · Fort Pierce · Tradition',indian_river:'Vero Beach · Sebastian · Fellsmere',local_gov:'Local decisions and the communities they affect',crime:'Public safety and local investigations',business:'Local business, housing and development',sports:'Teams, athletes and competitions',things_to_do:'Local events, culture and community',florida:'State news that matters on the Treasure Coast'};
+  const leadLayout = home.querySelector('.lead-layout');
+  if (!leadLayout) return;
+  const make = (tag, cls, text) => {const n=document.createElement(tag);if(cls)n.className=cls;if(text)n.textContent=text;return n};
+  const content = (el, selector) => el?.querySelector(selector)?.textContent.trim() || '';
+  const support = () => {
+    const source = grid.querySelector('[data-support-card],.support-grid-card');
+    if (!source?.href) return null;
+    const a=make('a','tct-v8-support'); a.href=source.href;
+    a.append(make('span','tct-v8-story-tag','A NOTE TO OUR READERS'),make('h2','',content(source,'.tct-membership-headline')||'Local news needs local support.'));
+    source.querySelectorAll('.tct-membership-copy').forEach(p=>a.append(make('p','',p.textContent.trim())));
+    a.append(make('span','tct-v8-support-cta','♥ SUPPORT TCT TODAY'));
+    return a;
+  };
+  const cards = () => Array.from(grid.querySelectorAll('a.grid-card')).filter(x=>!x.matches('[data-support-card],.support-grid-card,.tct-donation-card'));
+  const deck = k => cards().filter(x=>k==='all'? !x.dataset.sectionOwner&&x.dataset.topnews==='true':x.dataset.sectionOwner===k);
+  function story(el, cls, hero=false){
+    const a=make('a',cls);
+    a.href=hero?el.querySelector('a.hero-v3-link').href:el.href;
+    const info=make('div','tct-v8-story-copy');
+    const tag=content(el,hero?'.hero-v3-tag':'.grid-card-tag');
+    const title=content(el,hero?'.hero-v3-headline':'.grid-card-headline');
+    const dt=content(el,hero?'.hero-v3-foot .meta':'.grid-card-time');
+    if(tag)info.append(make('span','tct-v8-story-tag',tag));
+    info.append(make('h3','',title));
+    if(dt)info.append(make('span','tct-v8-story-date',dt));
+    a.append(info);
+    const src=el.querySelector('img')?.getAttribute('src');
+    if(src){const img=make('img');img.alt='';img.loading='lazy';img.decoding='async';img.addEventListener('error',()=>{img.remove();a.style.gridTemplateColumns='1fr'},{once:true});img.src=src;a.append(img)}
+    else a.style.gridTemplateColumns='1fr';
+    return a;
+  }
+  function oldStory(el){
+    const a=make('a','tct-v8-archive-link',content(el,'.older-headline'));a.href=el.href;
+    a.append(make('small','',content(el,'.older-date')));return a;
+  }
+  const sectionTitle=make('div','tct-v8-section-heading'); const heading=make('h1');const sub=make('p');sectionTitle.append(heading,sub);home.insertBefore(sectionTitle,leadLayout);
+  const rail=make('aside','tct-v8-rail');rail.setAttribute('aria-label','More editorial stories');leadLayout.append(rail);
+  const countyGrid=home.querySelector('.county-panels-grid');const countyHeading=make('h2','tct-v8-county-heading','County coverage');
+  if(countyGrid)countyGrid.before(countyHeading);
+  let eventPromise=null,seq=0;
+  const current=()=>{const k=new URLSearchParams(location.search).get('cat')||'all';return labels[k]?k:'all'};
+  function calendar(parent,token){
+    parent.append(make('h2','tct-v8-rail-title','Coming up on the events calendar'));
+    const list=make('div');parent.append(list);
+    const link=make('a','tct-v8-calendar-link','View all events →');link.href='/events.html';parent.append(link);
+    eventPromise ||= fetch('/data/events.json',{credentials:'same-origin'}).then(r=>{if(!r.ok)throw Error('calendar');return r.json()}).catch(()=>null);
+    eventPromise.then(data=>{
+      if(token!==seq||!list.isConnected)return;
+      const now=Date.now(),seen=new Set();
+      const events=(data?.events||[]).filter(x=>Date.parse(x.starts_at)>=now&&x.title&&x.detail_url&&!seen.has(x.title)&&(seen.add(x.title),true)).slice(0,4);
+      events.forEach(x=>{if(!/^\/events\/[a-zA-Z0-9-]+\.html$/.test(x.detail_url))return;const a=make('a','tct-v8-archive-link',x.title);a.href=x.detail_url;const date=new Date(x.starts_at).toLocaleString('en-US',{timeZone:'America/New_York',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});a.append(make('small','',[date,x.city||x.county].filter(Boolean).join(' · ')));list.append(a)});
+    });
+  }
+  function render(){
+    const k=current(),token=++seq;
+    const ranked=deck(k);
+    const hero=home.querySelector('[data-cat-hero="'+k+'"]');
+    if(!hero||!hero.querySelector('a.hero-v3-link'))return;
+    const remaining=ranked.slice(3);
+    const newRail=document.createDocumentFragment();
+    if(k==='things_to_do')calendar(newRail,token);
+    else if(ranked.length)newRail.append(make('h2','tct-v8-rail-title','Also making news'));
+    ranked.slice(0,3).forEach(el=>newRail.append(story(el,'tct-v8-rail-story')));
+    if(k!=='all'&&k!=='things_to_do'&&ranked.length<3){
+      const older=home.querySelector('[data-older-cat="'+k+'"]');
+      const existing=new Set([hero.querySelector('a.hero-v3-link').href,...ranked.map(x=>x.href)]);
+      const archive=Array.from(older?.querySelectorAll('a.older-link')||[]).filter(a=>!existing.has(a.href)).slice(0,Math.max(0,4-ranked.length));
+      if(archive.length){newRail.append(make('h2','tct-v8-rail-title',k==='sports'?'Recent sports coverage':'From the archive'),make('p','tct-v8-rail-note','Published stories with their original dates.'));archive.forEach(a=>newRail.append(oldStory(a)))}
+    }
+    const ask=support();if(ask)newRail.append(ask);
+    rail.replaceChildren(newRail);
+    cards().forEach(x=>x.classList.toggle('tct-v8-promoted',ranked.slice(0,3).includes(x)));
+    grid.querySelectorAll('[data-support-card],.support-grid-card').forEach(x=>x.classList.toggle('tct-v8-promoted',!!ask));
+    home.querySelector('.top-stories-v2')?.classList.toggle('tct-v8-hidden',!remaining.length);
+    const title=home.querySelector('.top-stories-v2 .section-kicker h2');if(title)title.textContent='More top stories';
+    heading.textContent=labels[k];sub.textContent=desc[k];
+    // Keep a single visible H1; the section title is H1, ranked hero remains H2.
+    home.querySelectorAll('.hero-v3-headline').forEach(node=>{if(node.tagName==='H1'){const h=make('h2',node.className,node.textContent);for(const attr of node.attributes)if(attr.name!=='class')h.setAttribute(attr.name,attr.value);node.replaceWith(h)}});
+    if(k!=='all')document.title=labels[k]+' — Treasure Coast Today';
+    if(countyGrid){
+      countyGrid.classList.toggle('tct-v8-hidden',k!=='all');countyHeading.classList.toggle('tct-v8-hidden',k!=='all');
+      if(k==='all')for(const key of ['martin','st_lucie','indian_river']){
+        const panel=countyGrid.querySelector('.county-'+key+' .county-panel-list');
+        const lead=home.querySelector('[data-cat-hero="'+key+'"]');
+        if(!panel||!lead?.querySelector('a.hero-v3-link'))continue;
+        const items=[story(lead,'tct-v8-county-story tct-v8-county-lead',true),...deck(key).slice(0,3).map(x=>story(x,'tct-v8-county-story'))];
+        panel.replaceChildren(...items);
+      }
+    }
+    home.classList.add('tct-v8-ready');
+  }
+  const safeRender=()=>{try{render()}catch(err){console.error('TCT V8 layout:',err);home.classList.remove('tct-v8-ready');home.querySelectorAll('.tct-v8-promoted,.tct-v8-hidden').forEach(x=>x.classList.remove('tct-v8-promoted','tct-v8-hidden'));rail.replaceChildren();sectionTitle.remove();countyHeading.remove()}};
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',safeRender,{once:true});else safeRender();
+  document.addEventListener('click',e=>{if(e.target.closest('.category-nav [data-cat],.mobile-nav-panel [data-cat]'))queueMicrotask(safeRender)});
+})();

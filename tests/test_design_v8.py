@@ -1,0 +1,23 @@
+from scripts.apply_design_v8 import transform, MARK, PHOTO, CSS, JS, retire_directory
+
+def test_transform_preserves_integrations_and_named_author():
+    source = '''<!doctype html><html><head><link rel="canonical" href="https://treasurecoast.today/articles/a.html"><script data-tct-mediavine-src="//example.test/ad"></script></head><body><header class="site-masthead"><div class="masthead-promo-slot"><a class="masthead-app-store" href="/app">App</a></div></header><div class="article-meta"><span class="article-category">Martin County</span><span class="article-byline">By <a href="/author/andrew-dobrow.html" rel="author">Andrew Dobrow</a></span></div><div class="article-times"><span>Published Dec 7</span></div><h1 class="article-headline">A headline</h1><div class="article-body"><p>Original text.</p></div><script data-uid="30e15672d3"></script><script data-uid="be625cadfe"></script><footer></footer></body></html>'''
+    result = transform(source, 'articles/a.html')
+    assert MARK in result and PHOTO in result and CSS in result
+    assert result.index('A headline') < result.index(PHOTO)
+    assert '<div class="article-body"><p>Original text.</p></div>' in result
+    for marker in ('data-uid="30e15672d3"', 'data-uid="be625cadfe"', 'data-tct-mediavine-src=', 'rel="canonical"'):
+        assert source.count(marker) == result.count(marker)
+    assert transform(result,'articles/a.html') == result
+
+def test_retired_directory_does_not_remove_news_articles(tmp_path):
+    (tmp_path/'missing-persons').mkdir()
+    (tmp_path/'missing-persons.html').write_text('Old directory')
+    (tmp_path/'missing-persons'/'person.html').write_text('Old record')
+    (tmp_path/'sitemap.xml').write_text('<urlset><url><loc>https://treasurecoast.today/articles/missing-persons-report.html</loc></url><url><loc>https://treasurecoast.today/missing-persons.html</loc></url><url><loc>https://treasurecoast.today/missing-persons/person.html</loc></url><url><loc>https://treasurecoast.today/archive.html</loc></url></urlset>')
+    retire_directory(tmp_path)
+    assert 'noindex,follow' in (tmp_path/'missing-persons.html').read_text()
+    assert 'noindex,follow' in (tmp_path/'missing-persons'/'person.html').read_text()
+    sitemap=(tmp_path/'sitemap.xml').read_text()
+    assert '/articles/missing-persons-report.html' in sitemap and '/archive.html' in sitemap
+    assert '/missing-persons.html' not in sitemap and '/missing-persons/person.html' not in sitemap
