@@ -87,22 +87,17 @@ with sync_playwright() as p:
     page.locator('.tct-v8-author-photo').wait_for()
     assert page.locator('.tct-v8-author-photo').get_attribute('src')=='/images/andrew-dobrow.png'
     page.wait_for_function("document.querySelector('.tct-v8-author-photo').naturalWidth > 0")
-    # Article decks are a distinct presentation element, not homepage previews.
+    # Regular articles have no generated deck. Keep the headline and byline aligned.
     page.goto(origin+'/articles/2026-12-07-fort-pierce-billboard-height-ordinance.html',wait_until='domcontentloaded')
-    deck = page.locator('.article-headline + .tct-v8-article-deck')
-    assert deck.count() == 1 and deck.is_visible()
-    assert '25 feet' in deck.inner_text()
-    assert not deck.inner_text().endswith(('...', '…'))
-    assert deck.bounding_box()['y'] >= page.locator('.article-headline').bounding_box()['y']
-    assert deck.bounding_box()['y'] < page.locator('.tct-v8-byline-row').bounding_box()['y']
-    # The article header must stay within the main column, leaving the ad rail clear.
+    assert page.locator('.tct-v8-article-deck').count() == 0
+    assert page.locator('meta[name="tct:article-deck"]').count() == 0
+    assert page.locator('.article-headline + .tct-v8-byline-row').count() == 1
     for width in (1920, 1440, 1024, 901, 900, 390):
         page.set_viewport_size({'width': width, 'height': 900})
         column = page.locator('.article-main-column').bounding_box()
-        for selector in ('.article-headline', '.tct-v8-article-deck'):
-            rect = page.locator(selector).bounding_box()
-            assert abs(rect['x'] - column['x']) < 2, (width, selector, rect, column)
-            assert rect['x'] + rect['width'] <= column['x'] + column['width'] + 2, (width, selector, rect, column)
+        rect = page.locator('.article-headline').bounding_box()
+        assert abs(rect['x'] - column['x']) < 2, (width, rect, column)
+        assert rect['x'] + rect['width'] <= column['x'] + column['width'] + 2, (width, rect, column)
         if width > 900:
             rail = page.locator('.article-side-rail').bounding_box()
             assert rail['x'] >= column['x'] + column['width'], (width, rail, column)
