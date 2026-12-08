@@ -23,42 +23,16 @@ def test_retired_directory_does_not_remove_news_articles(tmp_path):
     assert '/missing-persons.html' not in sitemap and '/missing-persons/person.html' not in sitemap
 
 
-def test_article_deck_sentence_boundaries_and_truncation():
-    from scripts.apply_design_v8 import _first_complete_sentence
-    assert _first_complete_sentence('St. Lucie County officials approved the plan on Dec. 7. More follows.') == 'St. Lucie County officials approved the plan on Dec. 7.'
-    assert _first_complete_sentence('The new rate is 11.6 percent for eligible homeowners. More follows.') == 'The new rate is 11.6 percent for eligible homeowners.'
-    assert _first_complete_sentence('Fort Pierce officials are considering a new plan...') == ''
-    assert _first_complete_sentence('Fort Pierce officials are considering a new plan') == ''
-    assert _first_complete_sentence('The meeting will begin at 7 p.m. Tuesday in Stuart. Doors open early.') == 'The meeting will begin at 7 p.m. Tuesday in Stuart.'
-
-
-
-def test_article_deck_is_idempotent_and_preserves_body_and_sponsored_deck():
-    from scripts.apply_design_v8 import _article_deck
-    headline = '<h1 class="article-headline">New billboard proposal</h1>'
-    lead = 'Fort Pierce officials are considering new rules for signs at their next commission meeting.'
-    detail = 'The proposed ordinance would allow qualifying billboards to reach 25 feet without a height variance on smaller properties.'
-    body = '<div class="article-body"><p>' + lead + '</p><p>' + detail + '</p></div>'
-    source = '<meta name="description" content="' + lead + '">' + headline + body
-    transformed = _article_deck(source)
-    assert headline + '\n<p class="tct-v8-article-deck">' + detail + '</p>' in transformed
-    assert _article_deck(transformed) == transformed
-    assert body in transformed
-    assert '<meta name="description" content="' + lead + '">' in transformed
-    sponsored = headline + '<p class="article-guest-deck">An authored subhead.</p>' + body
-    assert _article_deck(sponsored) == sponsored
-    assert 'tct-v8-article-deck' not in _article_deck(headline + '<div class="article-body"><p>' + lead + '</p></div>')
-
-
-def test_article_deck_prefers_distinct_authored_text_and_rejects_redundant_or_unsupported_numbers():
-    from scripts.apply_design_v8 import _article_deck
-    headline = '<h1 class="article-headline">City considers billboard rules</h1>'
-    lead = 'Fort Pierce commissioners are considering a change to the existing city billboard regulations.'
-    detail = 'The proposed ordinance would allow qualifying billboards to reach 25 feet without a height variance on smaller properties.'
-    body = '<div class="article-body"><p>' + lead + '</p><p>' + detail + '</p></div>'
-    authored = 'Smaller properties could qualify for billboards reaching 25 feet without a height variance under the proposed ordinance.'
-    def render(value):
-        return _article_deck('<meta name="tct:article-deck" content="' + value + '">' + headline + body)
-    assert '<p class="tct-v8-article-deck">' + authored + '</p>' in render(authored)
-    assert '<p class="tct-v8-article-deck">' + detail + '</p>' in render(lead)
-    assert '<p class="tct-v8-article-deck">' + detail + '</p>' in render(authored.replace('25 feet', '90 feet'))
+def test_regular_article_decks_are_removed_without_touching_seo_or_guest_subheads():
+    from scripts.apply_design_v8 import _remove_article_deck
+    seo = '<meta name="description" content="Original SEO description.">'
+    old_meta = '<meta name="tct:article-deck" content="Previously generated deck.">'
+    headline = '<h1 class="article-headline">A headline</h1>'
+    old_deck = '\n<p class="tct-v8-article-deck">Previously generated deck.</p>'
+    guest = '<p class="article-guest-deck">Editor-approved guest subhead.</p>'
+    body = '<div class="article-body"><p>Original reporting stays intact.</p></div>'
+    source = seo + old_meta + headline + old_deck + body
+    assert _remove_article_deck(source) == seo + headline + body
+    assert _remove_article_deck(seo + headline + body) == seo + headline + body
+    assert _remove_article_deck(seo + headline + guest + body) == seo + headline + guest + body
+    assert _remove_article_deck(_remove_article_deck(source)) == _remove_article_deck(source)
