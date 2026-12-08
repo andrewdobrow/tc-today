@@ -338,3 +338,34 @@ html[data-tct-design=v8] .article-wrap .tct-v8-article-deck {
    overflow-wrap:anywhere;
  }
 }
+
+
+/* Scale headlines with the actual reading column and headline length.
+   Short titles retain editorial impact; long titles use less vertical space. */
+html[data-tct-design=v8] .article-wrap > .article-headline {
+  --v8-headline-max:46px;
+  font-size:clamp(29px,4.1vw,var(--v8-headline-max))!important;
+  line-height:1.12!important;
+  letter-spacing:-.038em!important;
+  text-wrap:pretty!important;
+  overflow-wrap:anywhere!important;
+}
+html[data-tct-design=v8] .article-wrap > .article-headline[data-v8-headline-size="short"] {--v8-headline-max:50px}
+html[data-tct-design=v8] .article-wrap > .article-headline[data-v8-headline-size="medium"] {--v8-headline-max:46px}
+html[data-tct-design=v8] .article-wrap > .article-headline[data-v8-headline-size="long"] {--v8-headline-max:42px}
+html[data-tct-design=v8] .article-wrap > .article-headline[data-v8-headline-size="extended"] {--v8-headline-max:38px}
+@media(min-width:901px) {
+ html[data-tct-design=v8] .article-wrap:has(> .article-editorial-grid) {container-type:inline-size}
+ html[data-tct-design=v8] .article-wrap:has(> .article-editorial-grid) > .article-headline {
+   font-size:clamp(28px,calc((100cqw - var(--v8-article-rail-width) - var(--v8-article-column-gap)) * .069),var(--v8-headline-max))!important;
+ }
+}
+@media(max-width:620px) {
+ html[data-tct-design=v8] .article-wrap > .article-headline {
+   font-size:clamp(26px,7.6vw,34px)!important;
+   line-height:1.12!important;
+ }
+ html[data-tct-design=v8] .article-wrap > .article-headline:is([data-v8-headline-size="long"],[data-v8-headline-size="extended"]) {
+   font-size:clamp(25px,7.1vw,31px)!important;
+ }
+}
