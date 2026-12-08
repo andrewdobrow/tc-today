@@ -62,6 +62,8 @@ jobs:
           node --check tct-v8.js
 
       - name: Browser smoke test before design publication
+        env:
+          TCT_DESIGN_SCREENSHOTS: ${{ runner.temp }}
         run: |
           python -m pip install playwright
           python -m playwright install chromium
@@ -72,11 +74,8 @@ jobs:
         with:
           name: v8-visual-verification
           path: |
-            v8-desktop-verification.png
-            v8-mobile-verification.png
-
-      - name: Remove review screenshots from public artifact
-        run: rm -f v8-desktop-verification.png v8-mobile-verification.png
+            ${{ runner.temp }}/v8-desktop-verification.png
+            ${{ runner.temp }}/v8-mobile-verification.png
 
       - name: Upload unique-run Pages artifact
         uses: actions/upload-pages-artifact@v3

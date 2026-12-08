@@ -1,5 +1,6 @@
 """Release gate: smoke-test real production HTML after the V8 adapter."""
 from pathlib import Path
+import os
 from functools import partial
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from threading import Thread
@@ -33,7 +34,8 @@ with sync_playwright() as p:
     assert active.evaluate("(e)=>getComputedStyle(e).borderBottomColor") == 'rgb(255, 255, 255)'
     for legacy in page.locator('.membership-header-signin,.membership-header-welcome').all():
         assert not legacy.is_visible()
-    page.screenshot(path=str(ROOT/'v8-desktop-verification.png'))
+    if os.environ.get('TCT_DESIGN_SCREENSHOTS'):
+        page.screenshot(path=str(Path(os.environ['TCT_DESIGN_SCREENSHOTS'])/'v8-desktop-verification.png'))
     for key in ['martin','st_lucie','indian_river','sports','things_to_do']:
         page.goto(origin+'/?cat='+key,wait_until='domcontentloaded')
         page.locator('.homepage-v2.tct-v8-ready').wait_for()
@@ -57,8 +59,8 @@ with sync_playwright() as p:
         assert page.locator('.mobile-nav-toggle-button').is_visible()
         assert not page.locator('.masthead-nav-row').is_visible()
         assert page.locator('.tct-donate-header').evaluate("(e)=>getComputedStyle(e).backgroundColor") == 'rgb(189, 81, 66)'
-        if width == 390:
-            page.screenshot(path=str(ROOT/'v8-mobile-verification.png'))
+        if width == 390 and os.environ.get('TCT_DESIGN_SCREENSHOTS'):
+            page.screenshot(path=str(Path(os.environ['TCT_DESIGN_SCREENSHOTS'])/'v8-mobile-verification.png'))
         page.locator('.mobile-nav-toggle-button').click()
         assert page.locator('#tct-mobile-nav').is_visible()
         assert page.locator('#tct-mobile-nav a[href="/advertise.html"]').is_visible()
