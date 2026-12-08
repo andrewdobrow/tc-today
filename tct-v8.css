@@ -369,3 +369,21 @@ html[data-tct-design=v8] .article-wrap > .article-headline[data-v8-headline-size
    font-size:clamp(25px,7.1vw,31px)!important;
  }
 }
+
+
+/* V8 places the category above the headline, not alongside the author.
+   Remove the old mobile category/byline separator and its flex-item spacing. */
+html[data-tct-design=v8] .tct-v8-byline-row {
+  justify-content:flex-start!important;
+  align-items:center!important;
+  padding-inline:0!important;
+}
+html[data-tct-design=v8] .tct-v8-byline-row .article-byline::before {
+  content:none!important;
+  display:none!important;
+  margin:0!important;
+}
+html[data-tct-design=v8] .tct-v8-byline-row .article-byline {
+  margin-inline:0!important;
+  padding-inline:0!important;
+}
