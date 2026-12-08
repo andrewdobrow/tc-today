@@ -108,6 +108,20 @@ with sync_playwright() as p:
             assert rail['x'] >= column['x'] + column['width'], (width, rail, column)
             assert rail['width'] >= 300, (width, rail)
     page.set_viewport_size({'width': 1440, 'height': 900})
+    # Long headlines must use a compact, width-aware size without overflow.
+    page.goto(origin+'/articles/2026-12-07-property-insurance-rates-fall-up-to-116-for-more-than-177100-florida-policyholde.html',wait_until='domcontentloaded')
+    long_headline = page.locator('.article-headline')
+    assert long_headline.get_attribute('data-v8-headline-size') in ('long','extended')
+    for width in (1440, 1024, 390):
+        page.set_viewport_size({'width':width,'height':900})
+        metrics = long_headline.evaluate("""e => {
+            const s = getComputedStyle(e);
+            return {font:parseFloat(s.fontSize),lines:e.getBoundingClientRect().height/parseFloat(s.lineHeight),
+                    overflow:e.scrollWidth>e.clientWidth+1};
+        }""")
+        assert metrics['font'] <= (42 if width>900 else 31), (width,metrics)
+        assert not metrics['overflow'], (width,metrics)
+    page.set_viewport_size({'width':1440,'height':900})
     # The real GA loader is blocked above, but its local gtag queue remains.
     # Exercise the actual delegated analytics listener without sending test data.
     tracked = next(x for x in articles if all(
