@@ -92,6 +92,10 @@ with sync_playwright() as p:
     assert page.locator('.tct-v8-article-deck').count() == 0
     assert page.locator('meta[name="tct:article-deck"]').count() == 0
     assert page.locator('.article-headline + .tct-v8-byline-row').count() == 1
+    ad = page.locator('.mv-headline-ad')
+    assert ad.count() == 1
+    target = ad.locator('.mv_slot_target_desktop[data-slot="SidebarAtf"][data-hint-slot-sizes="d300x250"]')
+    assert target.count() == 1
     for width in (1920, 1440, 1024, 901, 900, 390):
         page.set_viewport_size({'width': width, 'height': 900})
         column = page.locator('.article-main-column').bounding_box()
@@ -102,6 +106,23 @@ with sync_playwright() as p:
             rail = page.locator('.article-side-rail').bounding_box()
             assert rail['x'] >= column['x'] + column['width'], (width, rail, column)
             assert rail['width'] >= 300, (width, rail)
+            slot = ad.bounding_box()
+            assert slot and abs(slot['width'] - 300) < 1 and slot['height'] >= 250, (width, slot)
+            assert slot['x'] >= rect['x'] + rect['width'] - 1, (width, slot, rect)
+            assert abs(slot['x'] - rail['x']) < 2, (width, slot, rail)
+            assert abs(slot['y'] - rect['y']) < 4, (width, slot, rect)
+            assert column['y'] >= slot['y'] + slot['height'] - 1, (width, slot, column)
+            # A filled ad of the specified size must not shift the story down.
+            target.evaluate("(e) => { e.style.height = '250px'; e.style.width = '300px'; }")
+            assert abs(page.locator('.article-main-column').bounding_box()['y'] - column['y']) < 1
+            target.evaluate("(e) => e.removeAttribute('style')")
+        else:
+            assert not ad.is_visible() and ad.bounding_box() is None, width
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 2'), width
+    page.set_viewport_size({'width': 1440, 'height': 900})
+    page.evaluate("document.body.classList.add('mv-no-ads')")
+    assert not ad.is_visible()
+    page.evaluate("document.body.classList.remove('mv-no-ads')")
     page.set_viewport_size({'width': 1440, 'height': 900})
     # Long headlines must use a compact, width-aware size without overflow.
     page.goto(origin+'/articles/2026-12-07-property-insurance-rates-fall-up-to-116-for-more-than-177100-florida-policyholde.html',wait_until='domcontentloaded')

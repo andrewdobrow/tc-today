@@ -369,3 +369,23 @@ html[data-tct-design=v8] .tct-v8-byline-row .article-byline {
   margin-inline:0!important;
   padding-inline:0!important;
 }
+
+/* Mediavine desktop headline placement — exact vendor slot, reserved at paint. */
+html[data-tct-design=v8] .mv-headline-ad {
+  display:none;
+  width:300px;
+  min-height:250px;
+}
+@media (min-width:901px) {
+  html[data-tct-design=v8] .article-wrap > .mv-headline-ad {
+    display:block;
+    float:right;
+    margin:12px 20px 0 0;
+  }
+  html[data-tct-design=v8] .article-wrap:has(> .mv-headline-ad) > .article-editorial-grid {
+    clear:both;
+  }
+}
+html[data-tct-design=v8] body.mv-no-ads .mv-headline-ad {
+  display:none!important;
+}

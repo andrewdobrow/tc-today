@@ -36,3 +36,24 @@ def test_regular_article_decks_are_removed_without_touching_seo_or_guest_subhead
     assert _remove_article_deck(seo + headline + body) == seo + headline + body
     assert _remove_article_deck(seo + headline + guest + body) == seo + headline + guest + body
     assert _remove_article_deck(_remove_article_deck(source)) == _remove_article_deck(source)
+
+
+def test_mediavine_desktop_headline_slot_is_exact_and_idempotent():
+    from scripts.apply_design_v8 import HEADLINE_AD, _add_headline_ad
+    headline = '<h1 class="article-headline">Headline</h1>'
+    grid = '<div class="article-editorial-grid"><div class="article-body">Original copy</div></div>'
+    loader = '<script data-tct-mediavine-src="//example.test/ad"></script>'
+    source = loader + headline + grid
+    result = _add_headline_ad(source)
+    assert result == loader + HEADLINE_AD + '\n' + headline + grid
+    assert result.count('data-slot="SidebarAtf"') == 1
+    assert 'class="mv_slot_target_desktop" data-slot="SidebarAtf" data-hint-slot-sizes="d300x250"' in result
+    assert _add_headline_ad(result) == result
+    assert _add_headline_ad(headline + grid) == headline + grid
+    assert _add_headline_ad(loader + headline) == loader + headline
+    assert _add_headline_ad(loader + headline + grid + '<div data-slot="SidebarAtf"></div>') == loader + headline + grid + '<div data-slot="SidebarAtf"></div>'
+    marked = '<html data-tct-design="v8"><head><link rel="stylesheet" href="/tct-v8.css?v=11"></head><body>' + source + '</body></html>'
+    updated = transform(marked, 'articles/a.html')
+    assert HEADLINE_AD in updated and '/tct-v8.css?v=12' in updated
+    assert transform(updated, 'articles/a.html') == updated
+    assert HEADLINE_AD not in transform(marked, 'index.html')

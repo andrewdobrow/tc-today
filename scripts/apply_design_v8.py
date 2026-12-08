@@ -12,7 +12,7 @@ import re
 ROOT = Path(__file__).resolve().parents[1]
 MARK = 'data-tct-design="v8"'
 PHOTO = '<img class="tct-v8-author-photo" src="/images/andrew-dobrow.png" alt="" width="40" height="40" decoding="async">'
-CSS = '<link rel="stylesheet" href="/tct-v8.css?v=11" data-tct-v8-style>'
+CSS = '<link rel="stylesheet" href="/tct-v8.css?v=12" data-tct-v8-style>'
 JS = '<script src="/tct-v8.js?v=3" data-tct-v8-script></script>'
 ADVERTISE = '<a class="tct-v8-advertise" href="/advertise.html">ADVERTISE</a>'
 HEADER = re.compile(r'<header\b[^>]*class="[^"]*\bsite-masthead\b[^"]*"[^>]*>[\s\S]*?</header>', re.I)
@@ -33,6 +33,17 @@ def _remove_article_deck(h):
     h = ARTICLE_DECK.sub('', h)
     return re.sub(r'<meta\s+name="tct:article-deck"\s+content="[^"]*"\s*/?>', '', h, flags=re.I)
 
+
+HEADLINE_AD = '<div class="mv-headline-ad">\n  <div class="mv_slot_target_desktop" data-slot="SidebarAtf" data-hint-slot-sizes="d300x250"></div>\n</div>'
+
+def _add_headline_ad(h):
+    # Only full news articles with a Mediavine loader and desktop rail.
+    # Place the slot before the headline so the headline/byline stay adjacent.
+    if ('data-tct-mediavine-src=' not in h or
+            '<div class="article-editorial-grid">' not in h or
+            'class="mv-headline-ad"' in h or 'data-slot="SidebarAtf"' in h):
+        return h
+    return ARTICLE_HEADLINE.sub(lambda m: HEADLINE_AD + '\n' + m[0], h, count=1)
 
 def _fit_article_headline(h):
     """Set a typography tier from the complete headline, not the story body."""
@@ -73,9 +84,9 @@ def header_update(match):
 def transform(html, relative):
     if MARK in html:
         # Refresh cache keys even for previously transformed HTML.
-        h = re.sub(r'/tct-v8\.css\?v=\d+', '/tct-v8.css?v=11',
+        h = re.sub(r'/tct-v8\.css\?v=\d+', '/tct-v8.css?v=12',
                       re.sub(r'/tct-v8\.js\?v=\d+', '/tct-v8.js?v=3', html))
-        return _fit_article_headline(_remove_article_deck(h)) if relative.startswith('articles/') else h
+        return _add_headline_ad(_fit_article_headline(_remove_article_deck(h))) if relative.startswith('articles/') else h
     if not HEADER.search(html):
         return html
     h = HEADER.sub(header_update, html, count=1)
@@ -85,7 +96,7 @@ def transform(html, relative):
     if relative.startswith('articles/'):
         h = ARTICLE_HEADER.sub(lambda m: '<div class="tct-v8-article-category">' + m[1] + '</div>\n' + m[4] + '\n<div class="article-meta tct-v8-byline-row">' + m[2] + '</div>\n' + m[3], h, count=1)
         h = BYLINE.sub(lambda m: m[1] + PHOTO + '<span>' + m[2] + '</span>', h, count=1)
-        h = _fit_article_headline(_remove_article_deck(h))
+        h = _add_headline_ad(_fit_article_headline(_remove_article_deck(h)))
     if relative == 'newsroom.html':
         h = h.replace('<h2>Andrew Dobrow</h2>', '<img class="tct-v8-newsroom-photo" src="/images/andrew-dobrow.png" alt="Andrew Dobrow" width="144" height="144" loading="lazy"><h2>Andrew Dobrow</h2>', 1)
     if relative == 'author/andrew-dobrow.html':
