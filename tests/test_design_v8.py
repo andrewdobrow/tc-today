@@ -21,3 +21,26 @@ def test_retired_directory_does_not_remove_news_articles(tmp_path):
     sitemap=(tmp_path/'sitemap.xml').read_text()
     assert '/articles/missing-persons-report.html' in sitemap and '/archive.html' in sitemap
     assert '/missing-persons.html' not in sitemap and '/missing-persons/person.html' not in sitemap
+
+
+def test_article_deck_sentence_boundaries_and_truncation():
+    from scripts.apply_design_v8 import _first_complete_sentence
+    assert _first_complete_sentence('St. Lucie County officials approved the plan on Dec. 7. More follows.') == 'St. Lucie County officials approved the plan on Dec. 7.'
+    assert _first_complete_sentence('The new rate is 11.6 percent for eligible homeowners. More follows.') == 'The new rate is 11.6 percent for eligible homeowners.'
+    assert _first_complete_sentence('Fort Pierce officials are considering a new plan...') == ''
+    assert _first_complete_sentence('Fort Pierce officials are considering a new plan') == ''
+    assert _first_complete_sentence('The meeting will begin at 7 p.m. Tuesday in Stuart. Doors open early.') == 'The meeting will begin at 7 p.m. Tuesday in Stuart.'
+
+
+def test_article_deck_is_idempotent_and_preserves_body_and_sponsored_deck():
+    from scripts.apply_design_v8 import _article_deck
+    headline = '<h1 class="article-headline">New billboard proposal</h1>'
+    body = '<div class="article-body"><p>Fort Pierce officials are considering new rules for signs.</p></div>'
+    source = '<meta name="description" content="Fort Pierce considers allowing qualifying billboards to reach 25 feet after a denied variance for a sign on North 25th Street.">' + headline + body
+    transformed = _article_deck(source)
+    assert headline + '\n<p class="tct-v8-article-deck">Fort Pierce considers allowing qualifying billboards to reach 25 feet after a denied variance for a sign on North 25th Street.</p>' in transformed
+    assert _article_deck(transformed) == transformed
+    assert body in transformed
+    sponsored = headline + '<p class="article-guest-deck">An authored subhead.</p>' + body
+    assert _article_deck(sponsored) == sponsored
+    assert 'tct-v8-article-deck' in _article_deck(headline + body)
