@@ -51,6 +51,42 @@ with sync_playwright() as p:
     page.locator('.tct-v8-author-photo').wait_for()
     assert page.locator('.tct-v8-author-photo').get_attribute('src')=='/images/andrew-dobrow.png'
     page.wait_for_function("document.querySelector('.tct-v8-author-photo').naturalWidth > 0")
+    # The real GA loader is blocked above, but its local gtag queue remains.
+    # Exercise the actual delegated analytics listener without sending test data.
+    tracked = next(x for x in articles if all(
+        marker in x.read_text(encoding='utf-8') for marker in (
+            'data-tct-recirculation-link="inline"',
+            'data-tct-recirculation-link="read_next"',
+            'data-tct-recirculation-link="sidebar"',
+        )
+    ))
+    page.goto(origin+'/articles/'+tracked.name,wait_until='domcontentloaded')
+    assert page.evaluate("""() => window.dataLayer.some(e =>
+        e[0] === 'config' && e[1] === 'G-GLJY7M6F3G')""")
+    page.evaluate("""() => sessionStorage.removeItem('tct_article_paths_in_session')""")
+    page.reload(wait_until='domcontentloaded')
+    for placement in ('inline','read_next','sidebar'):
+        link = page.locator('a[data-tct-recirculation-link="'+placement+'"]').first
+        assert link.is_visible(), placement
+        destination = link.get_attribute('href')
+        assert destination.startswith('/articles/'), destination
+        assert link.evaluate("""(a) => {
+            const before = window.dataLayer.length;
+            a.addEventListener('click', e => e.preventDefault(), {once:true});
+            a.dispatchEvent(new MouseEvent('click', {bubbles:true,cancelable:true}));
+            const events = window.dataLayer.slice(before).filter(e =>
+                e[0] === 'event' && e[1] === 'article_recirculation_click');
+            return events.length === 1 &&
+                events[0][2].placement === a.dataset.tctRecirculationLink &&
+                events[0][2].source_article === location.pathname.split('/').pop().replace(/\\.html$/i,'') &&
+                events[0][2].destination_article === a.getAttribute('href').split('/').pop().replace(/\\.html$/i,'');
+        }"""), placement
+    page.goto(origin+destination,wait_until='domcontentloaded')
+    assert page.evaluate("""() => window.dataLayer.filter(e =>
+        e[0] === 'event' && e[1] === 'article_second_view').length === 1""")
+    page.reload(wait_until='domcontentloaded')
+    assert page.evaluate("""() => !window.dataLayer.some(e =>
+        e[0] === 'event' && e[1] === 'article_second_view')""")
     for width in [390,320]:
         page.set_viewport_size({'width':width,'height':844})
         page.goto(origin+'/',wait_until='domcontentloaded')
