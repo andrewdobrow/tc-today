@@ -20,6 +20,30 @@ with sync_playwright() as p:
     assert page.locator('.tct-v8-rail-story').count() > 0
     assert page.locator('.tct-v8-county-lead').count()==3
     assert page.locator('.tct-v8-support').is_visible()
+    ranked = page.locator('#articlesGrid a.grid-card[data-topnews="true"]:not([data-section-owner]):not([data-support-card])')
+    promoted = page.locator('.tct-v8-rail-story')
+    assert promoted.count() == min(4, ranked.count())
+    assert promoted.evaluate_all('(nodes) => nodes.map(a => a.href)') == ranked.evaluate_all('(nodes) => nodes.slice(0,4).map(a => a.href)')
+    assert page.locator('#articlesGrid a.grid-card[data-topnews="true"].tct-v8-promoted:not([data-support-card])').count() == promoted.count()
+    # Mock the late-loading external Kit embed without changing its DOM slot.
+    # Verify both edges at multiple desktop widths and after the form expands.
+    for width in (1440, 1024):
+        page.set_viewport_size({'width':width,'height':900})
+        page.locator('.newsletter-inline-slot--category-hero').evaluate("""(slot) => {
+            let form = slot.querySelector('[data-tct-test-form]');
+            if (!form) {
+                form = document.createElement('div');
+                form.dataset.tctTestForm = '';
+                slot.append(form);
+            }
+            form.style.height = '340px';
+        }""")
+        newsletter = page.locator('.newsletter-inline-slot--category-hero').bounding_box()
+        support = page.locator('.tct-v8-support').bounding_box()
+        assert abs(newsletter['y']-support['y'])<1, (width,newsletter,support)
+        assert abs(newsletter['y']+newsletter['height']-support['y']-support['height'])<1, (width,newsletter,support)
+    page.locator('[data-tct-test-form]').evaluate('(e) => e.remove()')
+    page.set_viewport_size({'width':1440,'height':900})
     # Approved V8 values were measured directly in Chromium from the preview.
     assert page.locator('.tct-v8-advertise').evaluate("(e)=>getComputedStyle(e).backgroundColor") == 'rgb(237, 130, 111)'
     assert page.locator('.tct-v8-advertise').evaluate("(e)=>getComputedStyle(e).borderRadius") == '12px'
