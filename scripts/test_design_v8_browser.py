@@ -20,6 +20,7 @@ with sync_playwright() as p:
     assert page.locator('.tct-v8-rail-story').count() > 0
     assert page.locator('.tct-v8-county-lead').count()==3
     assert page.locator('.tct-v8-support').is_visible()
+    assert page.locator('.homepage-v2 .hero-v3-summary:visible').count() == 0
     ranked = page.locator('#articlesGrid a.grid-card[data-topnews="true"]:not([data-section-owner]):not([data-support-card])')
     promoted = page.locator('.tct-v8-rail-story')
     assert promoted.count() == min(4, ranked.count())
@@ -40,6 +41,10 @@ with sync_playwright() as p:
         }""")
         newsletter = page.locator('.newsletter-inline-slot--category-hero').bounding_box()
         support = page.locator('.tct-v8-support').bounding_box()
+        hero = page.locator('[data-cat-hero="all"] .hero-v3-link').bounding_box()
+        rail = page.locator('.tct-v8-rail-stories').bounding_box()
+        assert abs(hero['y']-rail['y'])<1, (width,hero,rail)
+        assert abs(hero['y']+hero['height']-rail['y']-rail['height'])<2, (width,hero,rail)
         assert abs(newsletter['y']-support['y'])<1, (width,newsletter,support)
         assert abs(newsletter['y']+newsletter['height']-support['y']-support['height'])<1, (width,newsletter,support)
     page.locator('[data-tct-test-form]').evaluate('(e) => e.remove()')
@@ -65,6 +70,7 @@ with sync_playwright() as p:
         page.locator('.homepage-v2.tct-v8-ready').wait_for()
         assert page.locator('.tct-v8-section-heading h1').inner_text().endswith('News')
         assert page.locator('[data-cat-hero="'+key+'"]').is_visible()
+        assert page.locator('[data-cat-hero="'+key+'"] .hero-v3-summary:visible').count() == 0
         assert not page.locator('.county-panels-grid').is_visible()
     for path in ['/events.html','/advertise.html','/podcast/','/archive.html']:
         page.goto(origin+path,wait_until='domcontentloaded')
@@ -116,6 +122,7 @@ with sync_playwright() as p:
         page.goto(origin+'/',wait_until='domcontentloaded')
         page.locator('.homepage-v2.tct-v8-ready').wait_for()
         assert not page.locator('.tct-v8-advertise').is_visible()
+        assert page.locator('.homepage-v2 .hero-v3-summary:visible').count() == 0
         assert page.locator('.mobile-nav-toggle-button').is_visible()
         assert not page.locator('.masthead-nav-row').is_visible()
         assert page.locator('.tct-donate-header').evaluate("(e)=>getComputedStyle(e).backgroundColor") == 'rgb(237, 130, 111)'
