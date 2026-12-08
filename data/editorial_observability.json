@@ -7,7 +7,7 @@
     "resolver_version": "3.0",
     "relationship_engine_version": "1.5"
   },
-  "generated_at": "2026-12-07T23:51:28Z",
+  "generated_at": "2026-12-08T02:57:06Z",
   "mode": "enforce",
   "publication_behavior_changed": false,
   "activation": {
@@ -23,8 +23,8 @@
     "enforceable_recommendation_count": 0,
     "applied_action_count": 0,
     "circuit_breaker_tripped": false,
-    "placements_before": 4,
-    "placements_after": 4,
+    "placements_before": 5,
+    "placements_after": 5,
     "publication_behavior_changed": false,
     "current_regression_gate_passed": true,
     "recommendations": [],
@@ -49,24 +49,24 @@
   },
   "registry_path": "data/editorial_story_registry.json",
   "audit": {
-    "candidates_processed": 182,
+    "candidates_processed": 170,
     "routes": {
-      "generate_new": 43,
-      "skip": 139
+      "generate_new": 29,
+      "skip": 141
     },
     "eligibility": {
-      "listing": 1,
-      "low_value": 151,
-      "publishable": 29,
+      "listing": 2,
+      "low_value": 136,
+      "publishable": 31,
       "search_page": 1
     },
     "source_classes": {
-      "aggregator": 152,
-      "local_news": 13,
-      "regional_news": 13,
-      "unknown": 4
+      "aggregator": 138,
+      "local_news": 17,
+      "regional_news": 12,
+      "unknown": 3
     },
-    "rejected_count": 2,
+    "rejected_count": 3,
     "rejected_examples": [
       {
         "headline": "Body believed to be missing 14-year-old boy found near St. Lucie County spillway, sheriff says",
@@ -76,6 +76,15 @@
           "URL path matches blocked pattern '/search'"
         ],
         "source_class": "local_news"
+      },
+      {
+        "headline": "Florida HOA President, 71, Gets a Decade in Prison After She Fell for Romance Scam and Stole $170K - Realtor.com",
+        "source_url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxOSmRRWFlvbThGTnZVTVZYekVMZmZuNndIY3VfdEowQlgyd2Y3dVJJNndWOEptTTdjOGpOTHRXdy1zV1Z4d2Q3bVdvY2l4Mnlybk55bHhCbnJ5Nl93TGh2ZTFjTWFqWU41N1QxSnpacVB6TDh2YnFmN0lHZktvcUNaWlZScFg3S1lzemU2cW9fbW0wQk5wdTlqY0RyVWE1Sk11UU9rSGVrdk5EZw?oc=5",
+        "status": "listing",
+        "reasons": [
+          "Headline matches listing pattern 'realtor.com'"
+        ],
+        "source_class": "aggregator"
       },
       {
         "headline": "838 Seminole Ln, Vero Beach, FL 32963 - Realtor.com",
@@ -90,68 +99,145 @@
   },
   "relationships": {
     "counts": {
-      "new_story": 32,
-      "same_event": 150
+      "new_story": 26,
+      "same_event": 144
     },
     "examples": [
       {
-        "story_id": "story_032439",
-        "title": "Palm Beach County schools to dismiss 2 hours early Dec. 14 due to G20 Summit road closures",
-        "event_key": "unknown-event-ad91f83c68",
+        "story_id": "story_031402",
+        "title": "West Palm Beach driver gets $1,859 refund after investigation by WPTV's Michael Hoffman into contaminated gas",
+        "event_key": "unknown-event-7c0e22eda3",
+        "relationship": "same_event",
+        "confidence": 0.95,
+        "reason": "Verified cross-source incident evidence belongs to an existing story",
+        "decision_trace": [
+          "Unified incident match: true",
+          "Compatible event family: True",
+          "Event family: shooting",
+          "Shared people: west palm beach",
+          "Shared person aliases: none",
+          "Shared locations: none",
+          "Shared agencies: none",
+          "Shared concepts: public_search",
+          "Shared distinctive tokens: 21",
+          "Distinctive-token overlap: 0.44",
+          "Title overlap: 0.33",
+          "Identity anchors qualified: True",
+          "Confidence: 0.95"
+        ]
+      },
+      {
+        "story_id": "story_032469",
+        "title": "Person found with gunshot wound after Riviera Beach police respond to reported pedestrian crash",
+        "event_key": "traffic-crash-1aca4f5444-1aca4f5444",
         "relationship": "new_story",
         "confidence": 0.0,
         "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
         "decision_trace": [
           "Sparse event-key resolver guard: true",
           "Resolver same-event merge bypassed: true"
+        ]
+      },
+      {
+        "story_id": "story_032470",
+        "title": "'I tried to ... save him': Friend recounts desperate attempt to rescue teen swept into St. Lucie Co. spillway",
+        "event_key": "missing-person-fort-pierce-b20978b78d",
+        "relationship": "new_story",
+        "confidence": 0.0,
+        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "decision_trace": [
+          "Sparse event-key resolver guard: true",
+          "Resolver same-event merge bypassed: true"
+        ]
+      },
+      {
+        "story_id": "story_032471",
+        "title": "Groza finalists trade cleats for holiday cheer at Boca Raton Regional Hospital ahead of bowl games",
+        "event_key": "unknown-event-408be45682",
+        "relationship": "new_story",
+        "confidence": 0.0,
+        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "decision_trace": [
+          "Sparse event-key resolver guard: true",
+          "Resolver same-event merge bypassed: true"
+        ]
+      },
+      {
+        "story_id": "story_032472",
+        "title": "Flagler Commission Rejects Fire Tax Plan and Wrestles With Amendment 3 Cuts - Flagler County Buzz",
+        "event_key": "fire-4939b9b38f-4939b9b38f",
+        "relationship": "new_story",
+        "confidence": 0.0,
+        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "decision_trace": [
+          "Sparse event-key resolver guard: true",
+          "Resolver same-event merge bypassed: true"
+        ]
+      },
+      {
+        "story_id": "story_032439",
+        "title": "Palm Beach County schools to dismiss 2 hours early Dec. 14 due to G20 Summit road closures - WFLX",
+        "event_key": "unknown-event-d56c8c47a1",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "reason": "Exact normalized title already belongs to this story",
+        "decision_trace": [
+          "Relationship: same_event",
+          "Exact normalized title match: true",
+          "Confidence: 1.00"
+        ]
+      },
+      {
+        "story_id": "story_032473",
+        "title": "Superintendent finalists unveil plans for first 90 days - Treasure Coast News",
+        "event_key": "unknown-event-d806a75edb",
+        "relationship": "new_story",
+        "confidence": 0.0,
+        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "decision_trace": [
+          "Sparse event-key resolver guard: true",
+          "Resolver same-event merge bypassed: true"
+        ]
+      },
+      {
+        "story_id": "story_032439",
+        "title": "Palm Beach County schools to dismiss 2 hours early Dec. 14 due to G20 Summit road closures",
+        "event_key": "unknown-event-ad91f83c68",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "reason": "Exact event key already belongs to this story",
+        "decision_trace": [
+          "Relationship: same_event",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
+          "Confidence: 1.00"
+        ]
+      },
+      {
+        "story_id": "story_032439",
+        "title": "Palm Beach County schools to dismiss 2 hours early Dec. 14 due to G20 Summit road closures - WPTV",
+        "event_key": "unknown-event-b8b1e4f7df",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "reason": "Exact normalized title already belongs to this story",
+        "decision_trace": [
+          "Relationship: same_event",
+          "Exact normalized title match: true",
+          "Confidence: 1.00"
         ]
       },
       {
         "story_id": "story_032440",
         "title": "Former Fort Pierce city manager's last-ditch effort to overturn guilty verdict fails - WPEC",
         "event_key": "unknown-event-4d1a32a55b",
-        "relationship": "new_story",
-        "confidence": 0.0,
-        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "reason": "Exact event key already belongs to this story",
         "decision_trace": [
-          "Sparse event-key resolver guard: true",
-          "Resolver same-event merge bypassed: true"
-        ]
-      },
-      {
-        "story_id": "story_032441",
-        "title": "West Palm Beach homeowner fights My Safe Florida Home denial after county labels house a 5-unit building",
-        "event_key": "unknown-event-c1b040d0e5",
-        "relationship": "new_story",
-        "confidence": 0.0,
-        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
-        "decision_trace": [
-          "Sparse event-key resolver guard: true",
-          "Resolver same-event merge bypassed: true"
-        ]
-      },
-      {
-        "story_id": "story_032442",
-        "title": "Flagler, Putnam taxpayers get more time to file after storms and flooding - News4JAX",
-        "event_key": "unknown-event-e49b95ad37",
-        "relationship": "new_story",
-        "confidence": 0.0,
-        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
-        "decision_trace": [
-          "Sparse event-key resolver guard: true",
-          "Resolver same-event merge bypassed: true"
-        ]
-      },
-      {
-        "story_id": "story_032443",
-        "title": "St. Lucie County Fire District reveals terms of agreement to reinstate firefighters fired over alleged hazing",
-        "event_key": "fire-faa1283662-faa1283662",
-        "relationship": "new_story",
-        "confidence": 0.0,
-        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
-        "decision_trace": [
-          "Sparse event-key resolver guard: true",
-          "Resolver same-event merge bypassed: true"
+          "Relationship: same_event",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
+          "Confidence: 1.00"
         ]
       },
       {
@@ -169,15 +255,44 @@
         ]
       },
       {
+        "story_id": "story_032441",
+        "title": "West Palm Beach homeowner fights My Safe Florida Home denial after county labels house a 5-unit building",
+        "event_key": "unknown-event-c1b040d0e5",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "reason": "Exact event key already belongs to this story",
+        "decision_trace": [
+          "Relationship: same_event",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
+          "Confidence: 1.00"
+        ]
+      },
+      {
+        "story_id": "story_032443",
+        "title": "St. Lucie County Fire District reveals terms of agreement to reinstate firefighters fired over alleged hazing",
+        "event_key": "fire-faa1283662-faa1283662",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "reason": "Exact event key already belongs to this story",
+        "decision_trace": [
+          "Relationship: same_event",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
+          "Confidence: 1.00"
+        ]
+      },
+      {
         "story_id": "story_032394",
         "title": "Ex-Fort Pierce city manager asks judge to toss conviction | Exclusive - Treasure Coast News",
         "event_key": "unknown-event-ddabf1e45f",
         "relationship": "same_event",
         "confidence": 1.0,
-        "reason": "Exact normalized title already belongs to this story",
+        "reason": "Exact event key already belongs to this story",
         "decision_trace": [
           "Relationship: same_event",
-          "Exact normalized title match: true",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
           "Confidence: 1.00"
         ]
       },
@@ -213,32 +328,6 @@
         "story_id": "story_031320",
         "title": "Palm Beach County civil rights champion Edith Bush dies at 94 - Bradenton Herald",
         "event_key": "named-person-death:edith-bush",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_032444",
-        "title": "Boyd Names Additional Florida Senate Committee Leaders - Wisevoter",
-        "event_key": "unknown-event-d49970e12a",
-        "relationship": "new_story",
-        "confidence": 0.0,
-        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
-        "decision_trace": [
-          "Sparse event-key resolver guard: true",
-          "Resolver same-event merge bypassed: true"
-        ]
-      },
-      {
-        "story_id": "story_032397",
-        "title": "West Palm Beach Mayor Forms Charter Review Committee - Wisevoter",
-        "event_key": "unknown-event-b558412305",
         "relationship": "same_event",
         "confidence": 1.0,
         "reason": "Exact event key already belongs to this story",
@@ -285,83 +374,37 @@
           "No novel follow-up milestone: true",
           "Confidence: 1.00"
         ]
-      },
-      {
-        "story_id": "story_032346",
-        "title": "St. Lucie, FL, Firefighters Reinstated after Zapping Incident - Firehouse.com",
-        "event_key": "unknown-event-b2dedeb591",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_032321",
-        "title": "Home insurance rates drop for over 177,100 Floridians; some see double-digit cuts - WPEC",
-        "event_key": "unknown-event-c05dffb9fc",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_032323",
-        "title": "More than 177,000 Florida insurance customers to see rate decreases of up to 11.6%",
-        "event_key": "unknown-event-849308b8d2",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_032347",
-        "title": "Vote for Jackson area girls high school athlete of the week Nov. 30-Dec. 5 - Yahoo Sports",
-        "event_key": "unknown-event-67109e287c",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_032301",
-        "title": "VIDEO | Woman punched, kicked at her Cumberland County home, woman, kids charged - WHP Harrisburg",
-        "event_key": "unknown-event-0338e4bccc",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
       }
     ],
     "decision_trace_examples": [
       {
-        "story_id": "story_032439",
-        "title": "Palm Beach County schools to dismiss 2 hours early Dec. 14 due to G20 Summit road closures",
-        "event_key": "unknown-event-ad91f83c68",
+        "story_id": "story_031402",
+        "title": "West Palm Beach driver gets $1,859 refund after investigation by WPTV's Michael Hoffman into contaminated gas",
+        "event_key": "unknown-event-7c0e22eda3",
+        "relationship": "same_event",
+        "confidence": 0.95,
+        "matched_existing": true,
+        "reason": "Verified cross-source incident evidence belongs to an existing story",
+        "decision_trace": [
+          "Unified incident match: true",
+          "Compatible event family: True",
+          "Event family: shooting",
+          "Shared people: west palm beach",
+          "Shared person aliases: none",
+          "Shared locations: none",
+          "Shared agencies: none",
+          "Shared concepts: public_search",
+          "Shared distinctive tokens: 21",
+          "Distinctive-token overlap: 0.44",
+          "Title overlap: 0.33",
+          "Identity anchors qualified: True",
+          "Confidence: 0.95"
+        ]
+      },
+      {
+        "story_id": "story_032469",
+        "title": "Person found with gunshot wound after Riviera Beach police respond to reported pedestrian crash",
+        "event_key": "traffic-crash-1aca4f5444-1aca4f5444",
         "relationship": "new_story",
         "confidence": 0.0,
         "matched_existing": false,
@@ -369,58 +412,116 @@
         "decision_trace": [
           "Sparse event-key resolver guard: true",
           "Resolver same-event merge bypassed: true"
+        ]
+      },
+      {
+        "story_id": "story_032470",
+        "title": "'I tried to ... save him': Friend recounts desperate attempt to rescue teen swept into St. Lucie Co. spillway",
+        "event_key": "missing-person-fort-pierce-b20978b78d",
+        "relationship": "new_story",
+        "confidence": 0.0,
+        "matched_existing": false,
+        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "decision_trace": [
+          "Sparse event-key resolver guard: true",
+          "Resolver same-event merge bypassed: true"
+        ]
+      },
+      {
+        "story_id": "story_032471",
+        "title": "Groza finalists trade cleats for holiday cheer at Boca Raton Regional Hospital ahead of bowl games",
+        "event_key": "unknown-event-408be45682",
+        "relationship": "new_story",
+        "confidence": 0.0,
+        "matched_existing": false,
+        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "decision_trace": [
+          "Sparse event-key resolver guard: true",
+          "Resolver same-event merge bypassed: true"
+        ]
+      },
+      {
+        "story_id": "story_032472",
+        "title": "Flagler Commission Rejects Fire Tax Plan and Wrestles With Amendment 3 Cuts - Flagler County Buzz",
+        "event_key": "fire-4939b9b38f-4939b9b38f",
+        "relationship": "new_story",
+        "confidence": 0.0,
+        "matched_existing": false,
+        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "decision_trace": [
+          "Sparse event-key resolver guard: true",
+          "Resolver same-event merge bypassed: true"
+        ]
+      },
+      {
+        "story_id": "story_032439",
+        "title": "Palm Beach County schools to dismiss 2 hours early Dec. 14 due to G20 Summit road closures - WFLX",
+        "event_key": "unknown-event-d56c8c47a1",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "matched_existing": true,
+        "reason": "Exact normalized title already belongs to this story",
+        "decision_trace": [
+          "Relationship: same_event",
+          "Exact normalized title match: true",
+          "Confidence: 1.00"
+        ]
+      },
+      {
+        "story_id": "story_032473",
+        "title": "Superintendent finalists unveil plans for first 90 days - Treasure Coast News",
+        "event_key": "unknown-event-d806a75edb",
+        "relationship": "new_story",
+        "confidence": 0.0,
+        "matched_existing": false,
+        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "decision_trace": [
+          "Sparse event-key resolver guard: true",
+          "Resolver same-event merge bypassed: true"
+        ]
+      },
+      {
+        "story_id": "story_032439",
+        "title": "Palm Beach County schools to dismiss 2 hours early Dec. 14 due to G20 Summit road closures",
+        "event_key": "unknown-event-ad91f83c68",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "matched_existing": true,
+        "reason": "Exact event key already belongs to this story",
+        "decision_trace": [
+          "Relationship: same_event",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
+          "Confidence: 1.00"
+        ]
+      },
+      {
+        "story_id": "story_032439",
+        "title": "Palm Beach County schools to dismiss 2 hours early Dec. 14 due to G20 Summit road closures - WPTV",
+        "event_key": "unknown-event-b8b1e4f7df",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "matched_existing": true,
+        "reason": "Exact normalized title already belongs to this story",
+        "decision_trace": [
+          "Relationship: same_event",
+          "Exact normalized title match: true",
+          "Confidence: 1.00"
         ]
       },
       {
         "story_id": "story_032440",
         "title": "Former Fort Pierce city manager's last-ditch effort to overturn guilty verdict fails - WPEC",
         "event_key": "unknown-event-4d1a32a55b",
-        "relationship": "new_story",
-        "confidence": 0.0,
-        "matched_existing": false,
-        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "matched_existing": true,
+        "reason": "Exact event key already belongs to this story",
         "decision_trace": [
-          "Sparse event-key resolver guard: true",
-          "Resolver same-event merge bypassed: true"
-        ]
-      },
-      {
-        "story_id": "story_032441",
-        "title": "West Palm Beach homeowner fights My Safe Florida Home denial after county labels house a 5-unit building",
-        "event_key": "unknown-event-c1b040d0e5",
-        "relationship": "new_story",
-        "confidence": 0.0,
-        "matched_existing": false,
-        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
-        "decision_trace": [
-          "Sparse event-key resolver guard: true",
-          "Resolver same-event merge bypassed: true"
-        ]
-      },
-      {
-        "story_id": "story_032442",
-        "title": "Flagler, Putnam taxpayers get more time to file after storms and flooding - News4JAX",
-        "event_key": "unknown-event-e49b95ad37",
-        "relationship": "new_story",
-        "confidence": 0.0,
-        "matched_existing": false,
-        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
-        "decision_trace": [
-          "Sparse event-key resolver guard: true",
-          "Resolver same-event merge bypassed: true"
-        ]
-      },
-      {
-        "story_id": "story_032443",
-        "title": "St. Lucie County Fire District reveals terms of agreement to reinstate firefighters fired over alleged hazing",
-        "event_key": "fire-faa1283662-faa1283662",
-        "relationship": "new_story",
-        "confidence": 0.0,
-        "matched_existing": false,
-        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
-        "decision_trace": [
-          "Sparse event-key resolver guard: true",
-          "Resolver same-event merge bypassed: true"
+          "Relationship: same_event",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
+          "Confidence: 1.00"
         ]
       },
       {
@@ -439,16 +540,47 @@
         ]
       },
       {
+        "story_id": "story_032441",
+        "title": "West Palm Beach homeowner fights My Safe Florida Home denial after county labels house a 5-unit building",
+        "event_key": "unknown-event-c1b040d0e5",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "matched_existing": true,
+        "reason": "Exact event key already belongs to this story",
+        "decision_trace": [
+          "Relationship: same_event",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
+          "Confidence: 1.00"
+        ]
+      },
+      {
+        "story_id": "story_032443",
+        "title": "St. Lucie County Fire District reveals terms of agreement to reinstate firefighters fired over alleged hazing",
+        "event_key": "fire-faa1283662-faa1283662",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "matched_existing": true,
+        "reason": "Exact event key already belongs to this story",
+        "decision_trace": [
+          "Relationship: same_event",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
+          "Confidence: 1.00"
+        ]
+      },
+      {
         "story_id": "story_032394",
         "title": "Ex-Fort Pierce city manager asks judge to toss conviction | Exclusive - Treasure Coast News",
         "event_key": "unknown-event-ddabf1e45f",
         "relationship": "same_event",
         "confidence": 1.0,
         "matched_existing": true,
-        "reason": "Exact normalized title already belongs to this story",
+        "reason": "Exact event key already belongs to this story",
         "decision_trace": [
           "Relationship: same_event",
-          "Exact normalized title match: true",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
           "Confidence: 1.00"
         ]
       },
@@ -486,34 +618,6 @@
         "story_id": "story_031320",
         "title": "Palm Beach County civil rights champion Edith Bush dies at 94 - Bradenton Herald",
         "event_key": "named-person-death:edith-bush",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "matched_existing": true,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_032444",
-        "title": "Boyd Names Additional Florida Senate Committee Leaders - Wisevoter",
-        "event_key": "unknown-event-d49970e12a",
-        "relationship": "new_story",
-        "confidence": 0.0,
-        "matched_existing": false,
-        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
-        "decision_trace": [
-          "Sparse event-key resolver guard: true",
-          "Resolver same-event merge bypassed: true"
-        ]
-      },
-      {
-        "story_id": "story_032397",
-        "title": "West Palm Beach Mayor Forms Charter Review Committee - Wisevoter",
-        "event_key": "unknown-event-b558412305",
         "relationship": "same_event",
         "confidence": 1.0,
         "matched_existing": true,
@@ -569,149 +673,30 @@
           "No novel follow-up milestone: true",
           "Confidence: 1.00"
         ]
-      },
-      {
-        "story_id": "story_032321",
-        "title": "Home insurance rates drop for over 177,100 Floridians; some see double-digit cuts - WPEC",
-        "event_key": "unknown-event-c05dffb9fc",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "matched_existing": true,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_032323",
-        "title": "More than 177,000 Florida insurance customers to see rate decreases of up to 11.6%",
-        "event_key": "unknown-event-849308b8d2",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "matched_existing": true,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_032347",
-        "title": "Vote for Jackson area girls high school athlete of the week Nov. 30-Dec. 5 - Yahoo Sports",
-        "event_key": "unknown-event-67109e287c",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "matched_existing": true,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_032301",
-        "title": "VIDEO | Woman punched, kicked at her Cumberland County home, woman, kids charged - WHP Harrisburg",
-        "event_key": "unknown-event-0338e4bccc",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "matched_existing": true,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_032348",
-        "title": "Florida house fire kills 3-year-old boy and two dogs; 9-year-old brother survives - cw34.com",
-        "event_key": "fire-2fcad9d5bc-2fcad9d5bc",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "matched_existing": true,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
       }
     ]
   },
   "follow_up_detection": {
     "mode": "observe_only",
     "publication_behavior_changed": false,
-    "candidate_count": 1,
+    "candidate_count": 0,
     "high_confidence_candidate_count": 0,
     "unanchored_candidate_suppressed_count": 0,
-    "current_relationships": {
-      "new_story": 1
-    },
-    "milestones": {
-      "arrest": 1
-    },
-    "reason_codes": {
-      "entity_match": 1,
-      "identity_anchor_qualified": 1,
-      "location_match": 1,
-      "novel_milestone": 1,
-      "title_continuity": 1
-    },
-    "examples": [
-      {
-        "headline": "Vero Beach officer charged, 4th facing Flock fallout on Treasure Coast - Treasure Coast News",
-        "event_key": "unknown-event-6d12798df1",
-        "current_story_id": "story_032448",
-        "current_relationship": "new_story",
-        "candidate_story_id": "story_030280",
-        "candidate_confidence": 0.64,
-        "candidate_milestones": [
-          "arrest"
-        ],
-        "candidate_reason_codes": [
-          "novel_milestone",
-          "location_match",
-          "entity_match",
-          "title_continuity",
-          "identity_anchor_qualified"
-        ],
-        "candidate_trace": [
-          "Follow-up candidate mode: observe_only",
-          "Candidate story: story_030280",
-          "Novel milestones: arrest",
-          "Exact event-key anchor: False",
-          "Facts overlap: 0.00",
-          "Title overlap: 0.40",
-          "Location match: True",
-          "Agency match: False",
-          "Event type match: False",
-          "Entity match: True",
-          "Agency conflict: False",
-          "Event type conflict: False",
-          "Candidate confidence: 0.64"
-        ]
-      }
-    ],
-    "retrospective_candidate_count": 8,
+    "current_relationships": {},
+    "milestones": {},
+    "reason_codes": {},
+    "examples": [],
+    "retrospective_candidate_count": 9,
     "retrospective_high_confidence_candidate_count": 4,
     "retrospective_activation_eligible_candidate_count": 4,
     "retrospective": {
       "mode": "retrospective_observe_only",
       "publication_behavior_changed": false,
-      "stories_with_timelines": 356,
-      "timeline_entries_examined": 1034,
+      "stories_with_timelines": 354,
+      "timeline_entries_examined": 1032,
       "transitions_examined": 648,
       "candidate_scope": "distinct_article_transitions",
-      "candidate_count": 8,
+      "candidate_count": 9,
       "high_confidence_candidate_count": 4,
       "activation_eligible_candidate_count": 4,
       "same_source_evolution_count": 2,
@@ -792,9 +777,9 @@
           }
         }
       ],
-      "identity_anchor_rejected_count": 4,
-      "incoherent_transition_count": 4,
-      "incoherent_story_count": 4,
+      "identity_anchor_rejected_count": 5,
+      "incoherent_transition_count": 5,
+      "incoherent_story_count": 5,
       "incoherent_stories": [
         {
           "story_id": "story_026946",
@@ -939,6 +924,42 @@
               "prior_title_overlap": 0.3
             }
           ]
+        },
+        {
+          "story_id": "story_031402",
+          "story_title": "West Palm Beach driver gets $1,859 refund after investigation by WPTV's Michael Hoffman into contaminated gas",
+          "transition_count": 1,
+          "blocking_reasons": {
+            "timeline_identity_unanchored": 1
+          },
+          "examples": [
+            {
+              "prior_article": {
+                "article_id": "rss-d3ce8d88a86ece85d637",
+                "event_key": "unknown-event-7c0e22eda3",
+                "published_at": "2026-12-03T03:10:48.339966+00:00",
+                "title": "Water found in fuel at West Palm Beach 7-Eleven after driver reports nearly $2,000 in damage",
+                "source": "https://www.wptv.com/news/local-news/our-community/west-palm-beach/water-found-in-fuel-at-west-palm-beach-7-eleven-after-driver-reports-nearly-2-000-in-damage",
+                "url": "https://www.wptv.com/news/local-news/our-community/west-palm-beach/water-found-in-fuel-at-west-palm-beach-7-eleven-after-driver-reports-nearly-2-000-in-damage"
+              },
+              "newer_article": {
+                "article_id": "rss-155c7f50b3e340f69cc0",
+                "event_key": "unknown-event-8f5567f4a7",
+                "published_at": "2026-12-08T02:43:14.053822+00:00",
+                "title": "West Palm Beach driver gets $1,859 refund after investigation by WPTV's Michael Hoffman into contaminated gas",
+                "source": "https://www.wptv.com/news/local-news/our-community/west-palm-beach/west-palm-beach-driver-gets-1-859-refund-after-investigation-by-wptvs-michael-hoffman-into-contaminated-gas",
+                "url": "https://www.wptv.com/news/local-news/our-community/west-palm-beach/west-palm-beach-driver-gets-1-859-refund-after-investigation-by-wptvs-michael-hoffman-into-contaminated-gas"
+              },
+              "milestones": [
+                "investigation"
+              ],
+              "identity_anchor_codes": [
+                "shared_discriminative_title_tokens",
+                "identity_anchor_missing"
+              ],
+              "prior_title_overlap": 0.333333
+            }
+          ]
         }
       ],
       "milestones": {
@@ -946,13 +967,14 @@
         "arrest": 3,
         "death": 2,
         "identified": 1,
+        "investigation": 1,
         "recovery": 1,
         "resolution": 1
       },
       "blocking_conflicts": {
         "event_family_conflict": 1,
         "same_timestamp_order_uncertain": 1,
-        "timeline_identity_unanchored": 4,
+        "timeline_identity_unanchored": 5,
         "weak_title_continuity": 2
       },
       "excluded_entry_count": 33,
@@ -1396,6 +1418,76 @@
           ]
         },
         {
+          "story_id": "story_031402",
+          "story_title": "West Palm Beach driver gets $1,859 refund after investigation by WPTV's Michael Hoffman into contaminated gas",
+          "milestones": [
+            "investigation"
+          ],
+          "matched_phrases": {
+            "investigation": [
+              "investigation"
+            ]
+          },
+          "confidence": 0.74,
+          "activation_eligible": false,
+          "timeline_incoherent": true,
+          "identity_anchor_qualified": false,
+          "identity_anchor_codes": [
+            "shared_discriminative_title_tokens",
+            "identity_anchor_missing"
+          ],
+          "shared_title_tokens": [
+            "beach",
+            "driver",
+            "palm",
+            "west"
+          ],
+          "blocking_conflicts": [
+            "timeline_identity_unanchored"
+          ],
+          "reason_codes": [
+            "retrospective_timeline_transition",
+            "novel_milestone",
+            "persistent_story_identity_untrusted",
+            "shared_discriminative_title_tokens",
+            "identity_anchor_missing",
+            "canonical_title_continuity_context_only",
+            "chronology_supported",
+            "timeline_incoherent"
+          ],
+          "prior_title_overlap": 0.333333,
+          "canonical_title_overlap": 1.0,
+          "prior_article": {
+            "article_id": "rss-d3ce8d88a86ece85d637",
+            "event_key": "unknown-event-7c0e22eda3",
+            "published_at": "2026-12-03T03:10:48.339966+00:00",
+            "title": "Water found in fuel at West Palm Beach 7-Eleven after driver reports nearly $2,000 in damage",
+            "source": "https://www.wptv.com/news/local-news/our-community/west-palm-beach/water-found-in-fuel-at-west-palm-beach-7-eleven-after-driver-reports-nearly-2-000-in-damage",
+            "url": "https://www.wptv.com/news/local-news/our-community/west-palm-beach/water-found-in-fuel-at-west-palm-beach-7-eleven-after-driver-reports-nearly-2-000-in-damage"
+          },
+          "newer_article": {
+            "article_id": "rss-155c7f50b3e340f69cc0",
+            "event_key": "unknown-event-8f5567f4a7",
+            "published_at": "2026-12-08T02:43:14.053822+00:00",
+            "title": "West Palm Beach driver gets $1,859 refund after investigation by WPTV's Michael Hoffman into contaminated gas",
+            "source": "https://www.wptv.com/news/local-news/our-community/west-palm-beach/west-palm-beach-driver-gets-1-859-refund-after-investigation-by-wptvs-michael-hoffman-into-contaminated-gas",
+            "url": "https://www.wptv.com/news/local-news/our-community/west-palm-beach/west-palm-beach-driver-gets-1-859-refund-after-investigation-by-wptvs-michael-hoffman-into-contaminated-gas"
+          },
+          "candidate_trace": [
+            "Follow-up candidate mode: retrospective_observe_only",
+            "Story: story_031402",
+            "Novel milestones: investigation",
+            "Identity anchor qualified: False",
+            "Identity anchor codes: shared_discriminative_title_tokens, identity_anchor_missing",
+            "Prior title overlap: 0.33",
+            "Canonical title overlap (context only): 1.00",
+            "Same timestamp: False",
+            "Blocking conflicts: timeline_identity_unanchored",
+            "Candidate confidence: 0.74",
+            "Activation eligible: False"
+          ]
+        },
+        {
           "story_id": "story_028286",
           "story_title": "'WE NEED HELP': Martin County flood victims fear more devastation as county braces for another foot of rain",
           "milestones": [
@@ -1533,35 +1625,35 @@
   },
   "local_relevance": {
     "scopes": {
-      "florida": 729,
-      "treasure_coast_local": 533,
+      "florida": 726,
+      "treasure_coast_local": 537,
       "treasure_coast_region": 108,
-      "unknown": 1688
+      "unknown": 1682
     },
-    "average_score": 55.6
+    "average_score": 55.69
   },
   "editorial_proximity": {
     "scopes": {
-      "florida": 729,
-      "treasure_coast_local": 533,
+      "florida": 726,
+      "treasure_coast_local": 537,
       "treasure_coast_region": 108,
-      "unknown": 1688
+      "unknown": 1682
     },
-    "average_priority": 2.17
+    "average_priority": 2.19
   },
   "story_lifecycle": {
     "counts": {
-      "active": 1843,
+      "active": 1853,
       "developing": 82,
-      "ongoing": 1133
+      "ongoing": 1118
     }
   },
   "registry_health": {
     "repair_version": 16,
     "changed": false,
     "status": "clean",
-    "active_stories_before": 3023,
-    "active_stories_after": 3023,
+    "active_stories_before": 3030,
+    "active_stories_after": 3030,
     "quarantined_story_count": 0,
     "quarantined_story_ids": [],
     "quarantine_reasons": {},
@@ -1590,20 +1682,20 @@
     "unified_incident_groups_resolved": 0,
     "unified_incident_story_records_removed": 0,
     "remaining_unified_incident_groups": 0,
-    "generated_at": "2026-12-07T23:41:29Z",
+    "generated_at": "2026-12-08T02:41:36Z",
     "quarantined_story_records_retained": 5265,
-    "active_story_count": 3058
+    "active_story_count": 3053
   },
   "stories": {
-    "total": 3058,
+    "total": 3053,
     "importance_levels": {
       "breaking": 4,
-      "high": 36,
-      "normal": 311,
-      "low": 2707,
+      "high": 37,
+      "normal": 313,
+      "low": 2699,
       "archived": 0
     },
-    "average_importance": 5.38,
+    "average_importance": 5.42,
     "top": [
       {
         "story_id": "story_030987",
@@ -1618,7 +1710,7 @@
           "freshness_multiplier": 0.7,
           "source_multiplier": 1.135,
           "source_trust": 95,
-          "age_hours": 124.49
+          "age_hours": 127.49
         },
         "level": "breaking",
         "importance_reasons": [
@@ -1666,7 +1758,7 @@
           "state": "ongoing",
           "reason": "Established multi-event story has not updated in the past 72 hours",
           "last_updated": "2026-12-02T19:14:08.236014+00:00",
-          "hours_since_update": 124.49,
+          "hours_since_update": 127.49,
           "event_count": 6,
           "timeline_entries": 6
         }
@@ -1684,7 +1776,7 @@
           "freshness_multiplier": 0.85,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 58.0
+          "age_hours": 61.0
         },
         "level": "high",
         "importance_reasons": [
@@ -1729,7 +1821,7 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-05T13:43:14.476409+00:00",
-          "hours_since_update": 58.0,
+          "hours_since_update": 61.0,
           "event_count": 37,
           "timeline_entries": 37
         }
@@ -1747,7 +1839,7 @@
           "freshness_multiplier": 0.85,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 52.92
+          "age_hours": 55.93
         },
         "level": "high",
         "importance_reasons": [
@@ -1790,7 +1882,7 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-05T18:47:49.042322+00:00",
-          "hours_since_update": 52.92,
+          "hours_since_update": 55.93,
           "event_count": 3,
           "timeline_entries": 3
         }
@@ -1808,7 +1900,7 @@
           "freshness_multiplier": 0.85,
           "source_multiplier": 1.12,
           "source_trust": 90,
-          "age_hours": 58.0
+          "age_hours": 61.0
         },
         "level": "high",
         "importance_reasons": [
@@ -1848,7 +1940,7 @@
           "state": "ongoing",
           "reason": "Story is older than 48 hours but remains within the active news window",
           "last_updated": "2026-12-05T13:43:14.476409+00:00",
-          "hours_since_update": 58.0,
+          "hours_since_update": 61.0,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -1866,7 +1958,7 @@
           "freshness_multiplier": 1.0,
           "source_multiplier": 1.12,
           "source_trust": 90,
-          "age_hours": 0.06
+          "age_hours": 3.12
         },
         "level": "high",
         "importance_reasons": [
@@ -1913,7 +2005,7 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-07T23:43:00.685857+00:00",
-          "hours_since_update": 0.06,
+          "hours_since_update": 3.12,
           "event_count": 3,
           "timeline_entries": 3
         }
@@ -1931,7 +2023,7 @@
           "freshness_multiplier": 0.7,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 84.0
+          "age_hours": 87.0
         },
         "level": "high",
         "importance_reasons": [
@@ -1972,9 +2064,69 @@
           "state": "ongoing",
           "reason": "Established multi-event story has not updated in the past 72 hours",
           "last_updated": "2026-12-04T11:43:07.350353+00:00",
-          "hours_since_update": 84.0,
+          "hours_since_update": 87.0,
           "event_count": 2,
           "timeline_entries": 2
+        }
+      },
+      {
+        "story_id": "story_032489",
+        "title": "'It's just shocking': Body of missing St. Lucie County teen recovered after spillway accident - WPBF",
+        "score": 45,
+        "editorial_priority": 51,
+        "editorial_score": 51,
+        "score_breakdown": {
+          "score": 51,
+          "importance": 45,
+          "proximity_multiplier": 1.0,
+          "freshness_multiplier": 1.0,
+          "source_multiplier": 1.126,
+          "source_trust": 92,
+          "age_hours": 0.08
+        },
+        "level": "normal",
+        "importance_reasons": [
+          {
+            "code": "public_safety",
+            "label": "Public-safety event",
+            "points": 25
+          },
+          {
+            "code": "multi_agency",
+            "label": "Multiple agencies involved",
+            "points": 10
+          },
+          {
+            "code": "multi_county",
+            "label": "Multi-county impact",
+            "points": 10
+          }
+        ],
+        "local_relevance": {
+          "scope": "treasure_coast_local",
+          "score": 100,
+          "counties": [
+            "St. Lucie County",
+            "Indian River County"
+          ],
+          "places": []
+        },
+        "editorial_proximity": {
+          "score": 100,
+          "scope": "treasure_coast_local",
+          "reason": "Directly affects a Treasure Coast county or municipality"
+        },
+        "event_count": 1,
+        "timeline_entries": 1,
+        "relationship_decisions": 1,
+        "canonical_source_candidates": 1,
+        "lifecycle": {
+          "state": "active",
+          "reason": "Single-event story is current",
+          "last_updated": "2026-12-08T02:43:14.053822+00:00",
+          "hours_since_update": 0.08,
+          "event_count": 1,
+          "timeline_entries": 1
         }
       },
       {
@@ -1990,7 +2142,7 @@
           "freshness_multiplier": 1.0,
           "source_multiplier": 1.12,
           "source_trust": 90,
-          "age_hours": 2.06
+          "age_hours": 5.01
         },
         "level": "normal",
         "importance_reasons": [
@@ -2033,7 +2185,7 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-07T21:42:46.285785+00:00",
-          "hours_since_update": 2.06,
+          "hours_since_update": 5.01,
           "event_count": 3,
           "timeline_entries": 2
         }
@@ -2051,7 +2203,7 @@
           "freshness_multiplier": 0.55,
           "source_multiplier": 1.135,
           "source_trust": 95,
-          "age_hours": 300.02
+          "age_hours": 303.02
         },
         "level": "high",
         "importance_reasons": [
@@ -2096,7 +2248,7 @@
           "state": "active",
           "reason": "Multi-event story remains open but is no longer rapidly developing",
           "last_updated": "2026-11-25T11:41:49.846940+00:00",
-          "hours_since_update": 300.02,
+          "hours_since_update": 303.02,
           "event_count": 23,
           "timeline_entries": 23
         }
@@ -2114,7 +2266,7 @@
           "freshness_multiplier": 0.7,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 106.01
+          "age_hours": 109.01
         },
         "level": "high",
         "importance_reasons": [
@@ -2152,7 +2304,7 @@
           "state": "ongoing",
           "reason": "Story is older than 48 hours but remains within the active news window",
           "last_updated": "2026-12-03T13:42:54.458709+00:00",
-          "hours_since_update": 106.01,
+          "hours_since_update": 109.01,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -2170,7 +2322,7 @@
           "freshness_multiplier": 0.85,
           "source_multiplier": 1.126,
           "source_trust": 92,
-          "age_hours": 60.06
+          "age_hours": 63.08
         },
         "level": "normal",
         "importance_reasons": [
@@ -2215,72 +2367,9 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-05T11:43:00.572606+00:00",
-          "hours_since_update": 60.06,
+          "hours_since_update": 63.08,
           "event_count": 14,
           "timeline_entries": 14
-        }
-      },
-      {
-        "story_id": "story_031862",
-        "title": "Three St. Lucie County firefighters rehired after hazing probe, get back pay - WPEC",
-        "score": 45,
-        "editorial_priority": 43,
-        "editorial_score": 43,
-        "score_breakdown": {
-          "score": 43,
-          "importance": 45,
-          "proximity_multiplier": 1.0,
-          "freshness_multiplier": 0.85,
-          "source_multiplier": 1.12,
-          "source_trust": 90,
-          "age_hours": 69.46
-        },
-        "level": "normal",
-        "importance_reasons": [
-          {
-            "code": "public_safety",
-            "label": "Public-safety event",
-            "points": 25
-          },
-          {
-            "code": "follow_up",
-            "label": "Story has follow-up coverage",
-            "points": 10
-          },
-          {
-            "code": "multi_agency",
-            "label": "Multiple agencies involved",
-            "points": 10
-          }
-        ],
-        "local_relevance": {
-          "scope": "treasure_coast_local",
-          "score": 100,
-          "counties": [
-            "Martin County",
-            "St. Lucie County"
-          ],
-          "places": [
-            "Stuart",
-            "Fort Pierce"
-          ]
-        },
-        "editorial_proximity": {
-          "score": 100,
-          "scope": "treasure_coast_local",
-          "reason": "Directly affects a Treasure Coast county or municipality"
-        },
-        "event_count": 3,
-        "timeline_entries": 3,
-        "relationship_decisions": 0,
-        "canonical_source_candidates": 3,
-        "lifecycle": {
-          "state": "developing",
-          "reason": "Multiple events or follow-up decisions show the story is evolving",
-          "last_updated": "2026-12-05T02:15:51.950270+00:00",
-          "hours_since_update": 69.46,
-          "event_count": 3,
-          "timeline_entries": 3
         }
       },
       {
@@ -2296,7 +2385,7 @@
           "freshness_multiplier": 0.55,
           "source_multiplier": 1.0,
           "source_trust": 50,
-          "age_hours": 243.95
+          "age_hours": 246.95
         },
         "level": "high",
         "importance_reasons": [
@@ -2339,7 +2428,7 @@
           "state": "active",
           "reason": "Story remains open pending a resolution or archival threshold",
           "last_updated": "2026-11-27T19:46:02.890898+00:00",
-          "hours_since_update": 243.95,
+          "hours_since_update": 246.95,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -2357,7 +2446,7 @@
           "freshness_multiplier": 0.55,
           "source_multiplier": 1.126,
           "source_trust": 92,
-          "age_hours": 243.95
+          "age_hours": 246.95
         },
         "level": "high",
         "importance_reasons": [
@@ -2395,7 +2484,7 @@
           "state": "active",
           "reason": "Story remains open pending a resolution or archival threshold",
           "last_updated": "2026-11-27T19:46:02.890898+00:00",
-          "hours_since_update": 243.95,
+          "hours_since_update": 246.95,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -2413,7 +2502,7 @@
           "freshness_multiplier": 0.7,
           "source_multiplier": 1.135,
           "source_trust": 95,
-          "age_hours": 99.62
+          "age_hours": 102.63
         },
         "level": "normal",
         "importance_reasons": [
@@ -2451,42 +2540,47 @@
           "state": "ongoing",
           "reason": "Established multi-event story has not updated in the past 72 hours",
           "last_updated": "2026-12-03T20:05:50.527696+00:00",
-          "hours_since_update": 99.62,
+          "hours_since_update": 102.63,
           "event_count": 3,
           "timeline_entries": 3
         }
       },
       {
-        "story_id": "story_032221",
-        "title": "Vero Beach High School honors teen killed in fall at abandoned condo during season opener - cw34.com",
-        "score": 40,
-        "editorial_priority": 37,
-        "editorial_score": 37,
+        "story_id": "story_032470",
+        "title": "'I tried to ... save him': Friend recounts desperate attempt to rescue teen swept into St. Lucie Co. spillway",
+        "score": 35,
+        "editorial_priority": 40,
+        "editorial_score": 40,
         "score_breakdown": {
-          "score": 37,
-          "importance": 40,
+          "score": 40,
+          "importance": 35,
           "proximity_multiplier": 1.0,
-          "freshness_multiplier": 0.95,
-          "source_multiplier": 0.985,
-          "source_trust": 45,
-          "age_hours": 21.01
+          "freshness_multiplier": 1.0,
+          "source_multiplier": 1.135,
+          "source_trust": 95,
+          "age_hours": 0.08
         },
         "level": "normal",
         "importance_reasons": [
           {
-            "code": "fatality",
-            "label": "Fatality reported",
-            "points": 40
+            "code": "public_safety",
+            "label": "Public-safety event",
+            "points": 25
+          },
+          {
+            "code": "follow_up",
+            "label": "Story has follow-up coverage",
+            "points": 10
           }
         ],
         "local_relevance": {
           "scope": "treasure_coast_local",
           "score": 100,
           "counties": [
-            "Indian River County"
+            "St. Lucie County"
           ],
           "places": [
-            "Vero Beach"
+            "Fort Pierce"
           ]
         },
         "editorial_proximity": {
@@ -2494,17 +2588,17 @@
           "scope": "treasure_coast_local",
           "reason": "Directly affects a Treasure Coast county or municipality"
         },
-        "event_count": 1,
-        "timeline_entries": 1,
-        "relationship_decisions": 0,
-        "canonical_source_candidates": 1,
+        "event_count": 2,
+        "timeline_entries": 2,
+        "relationship_decisions": 1,
+        "canonical_source_candidates": 2,
         "lifecycle": {
-          "state": "active",
-          "reason": "Single-event story is current",
-          "last_updated": "2026-12-07T02:42:39.656174+00:00",
-          "hours_since_update": 21.01,
-          "event_count": 1,
-          "timeline_entries": 1
+          "state": "developing",
+          "reason": "Multiple events or follow-up decisions show the story is evolving",
+          "last_updated": "2026-12-08T02:43:14.053822+00:00",
+          "hours_since_update": 0.08,
+          "event_count": 2,
+          "timeline_entries": 2
         }
       },
       {
@@ -2520,7 +2614,7 @@
           "freshness_multiplier": 0.55,
           "source_multiplier": 1.0,
           "source_trust": 50,
-          "age_hours": 333.01
+          "age_hours": 336.01
         },
         "level": "high",
         "importance_reasons": [
@@ -2559,7 +2653,7 @@
           "state": "active",
           "reason": "Story remains open pending a resolution or archival threshold",
           "last_updated": "2026-11-24T02:42:35.119839+00:00",
-          "hours_since_update": 333.01,
+          "hours_since_update": 336.01,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -2577,7 +2671,7 @@
           "freshness_multiplier": 0.55,
           "source_multiplier": 1.135,
           "source_trust": 95,
-          "age_hours": 324.0
+          "age_hours": 327.0
         },
         "level": "high",
         "importance_reasons": [
@@ -2611,7 +2705,7 @@
           "state": "active",
           "reason": "Story remains open pending a resolution or archival threshold",
           "last_updated": "2026-11-24T11:42:58.636048+00:00",
-          "hours_since_update": 324.0,
+          "hours_since_update": 327.0,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -2629,7 +2723,7 @@
           "freshness_multiplier": 0.55,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 316.01
+          "age_hours": 319.02
         },
         "level": "high",
         "importance_reasons": [
@@ -2667,7 +2761,7 @@
           "state": "active",
           "reason": "Story remains open pending a resolution or archival threshold",
           "last_updated": "2026-11-24T19:42:17.486787+00:00",
-          "hours_since_update": 316.01,
+          "hours_since_update": 319.02,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -2685,7 +2779,7 @@
           "freshness_multiplier": 1.0,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 2.01
+          "age_hours": 5.01
         },
         "level": "high",
         "importance_reasons": [
@@ -2719,7 +2813,7 @@
           "state": "active",
           "reason": "Single-event story is current",
           "last_updated": "2026-12-07T21:42:46.285785+00:00",
-          "hours_since_update": 2.01,
+          "hours_since_update": 5.01,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -2737,7 +2831,7 @@
           "freshness_multiplier": 0.7,
           "source_multiplier": 1.12,
           "source_trust": 90,
-          "age_hours": 148.68
+          "age_hours": 151.68
         },
         "level": "normal",
         "importance_reasons": [
@@ -2784,7 +2878,7 @@
           "state": "ongoing",
           "reason": "Story is older than 48 hours but remains within the active news window",
           "last_updated": "2026-12-01T19:02:12.068737+00:00",
-          "hours_since_update": 148.68,
+          "hours_since_update": 151.68,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -2794,7 +2888,7 @@
   "status": "healthy",
   "category_generation": {
     "schema_version": 7,
-    "generated_at": "2026-12-07T23:48:27Z",
+    "generated_at": "2026-12-08T02:50:43Z",
     "policy": {
       "mode": "fail_closed_archive_recovery",
       "model_call_timeout_seconds": 120.0,
@@ -2811,27 +2905,26 @@
       "final_publication_quality_rejection_count": 0,
       "statuses": {
         "category_eligibility_archive_recovery": 4,
-        "generated_live": 1,
-        "generation_failed_archive_recovery": 2,
+        "generated_live": 2,
+        "generation_failed_archive_recovery": 1,
         "no_publishable_sources": 2
       },
       "failures": {
         "contextless_update_lead": 1,
-        "invalid_json": 1,
         "no_category_eligible_sources": 4
       },
       "model_attempt_count": 5,
-      "model_elapsed_seconds": 105.547,
-      "archive_recovery_requested_count": 8,
+      "model_elapsed_seconds": 150.068,
+      "archive_recovery_requested_count": 7,
       "sports_expired_event_preview_count": 0,
-      "contextual_update_lead_rejection_count": 2,
+      "contextual_update_lead_rejection_count": 4,
       "article_framing_rejection_count": 0,
-      "category_eligibility_rejection_count": 4,
+      "category_eligibility_rejection_count": 6,
       "published_story_duplicate_suppression_count": 15,
-      "story_aware_update_context_count": 11,
-      "material_update_promotion_evaluation_count": 3,
-      "material_update_promotion_count": 0,
-      "material_update_promotion_cache_hit_count": 1,
+      "story_aware_update_context_count": 10,
+      "material_update_promotion_evaluation_count": 4,
+      "material_update_promotion_count": 2,
+      "material_update_promotion_cache_hit_count": 2,
       "material_update_promotion_model_call_count": 2
     },
     "categories": [
@@ -2841,7 +2934,7 @@
         "status": "generation_failed_archive_recovery",
         "fetched_candidate_count": 24,
         "fresh_candidate_count": 23,
-        "publishable_source_count": 8,
+        "publishable_source_count": 11,
         "selected_source_count": 1,
         "cache_hit": false,
         "archive_recovery_requested": true,
@@ -2850,7 +2943,7 @@
           {
             "attempt": 1,
             "timeout_seconds": 120.0,
-            "elapsed_seconds": 21.669,
+            "elapsed_seconds": 19.67,
             "result": "contextless_update_lead",
             "error_type": "ContextualUpdateLeadError",
             "error_summary": "Contextless update lead for hero: new_development_missing — St. Lucie County Fire District reveals terms of agreement to reinstate firefighters fired over alleged hazing"
@@ -2858,13 +2951,13 @@
           {
             "attempt": 2,
             "timeout_seconds": 120.0,
-            "elapsed_seconds": 25.127,
+            "elapsed_seconds": 14.107,
             "result": "contextless_update_lead",
             "error_type": "ContextualUpdateLeadError",
             "error_summary": "Contextless update lead for hero: new_development_missing — St. Lucie County Fire District reveals terms of agreement to reinstate firefighters fired over alleged hazing"
           }
         ],
-        "model_elapsed_seconds": 46.795,
+        "model_elapsed_seconds": 33.776,
         "failure_code": "contextless_update_lead",
         "failure_summary": "Contextless update lead for hero: new_development_missing — St. Lucie County Fire District reveals terms of agreement to reinstate firefighters fired over alleged hazing",
         "sports_expired_event_preview_count": 0,
@@ -2875,9 +2968,24 @@
         "article_framing_rejections": [],
         "category_eligibility_mode": "enforce",
         "category_eligibility_policy": "central_government_action_required",
-        "category_eligibility_assessed_count": 4,
-        "category_eligibility_rejection_count": 0,
-        "category_eligibility_rejections": [],
+        "category_eligibility_assessed_count": 5,
+        "category_eligibility_rejection_count": 1,
+        "category_eligibility_rejections": [
+          {
+            "contract_version": "1.0-local-government-central-action",
+            "category_key": "local_gov",
+            "mode": "enforce",
+            "policy": "central_government_action_required",
+            "eligible": false,
+            "would_reject": true,
+            "reason": "missing_central_government_action",
+            "positive_signals": [],
+            "competing_signals": [],
+            "local_nexus_signals": [],
+            "headline": "'I tried to ... save him': Friend recounts desperate attempt to rescue teen swept into St. Lucie Co. spillway",
+            "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/i-tried-to-save-him-friend-recounts-desperate-attempt-to-rescue-teen-swept-into-st-lucie-co-spillway"
+          }
+        ],
         "published_story_duplicate_suppression_count": 1,
         "published_story_duplicate_suppressions": [
           {
@@ -2998,40 +3106,30 @@
         "new_publication_stale_rejected_count": 0,
         "generation_status": "failed",
         "budget_seconds": 180.0,
-        "elapsed_seconds": 66.786
+        "elapsed_seconds": 70.311
       },
       {
         "category_key": "crime",
         "category_label": "Crime & Safety",
-        "status": "generation_failed_archive_recovery",
-        "fetched_candidate_count": 27,
-        "fresh_candidate_count": 25,
-        "publishable_source_count": 6,
+        "status": "generated_live",
+        "fetched_candidate_count": 26,
+        "fresh_candidate_count": 24,
+        "publishable_source_count": 9,
         "selected_source_count": 1,
         "cache_hit": false,
-        "archive_recovery_requested": true,
-        "attempt_count": 2,
+        "archive_recovery_requested": false,
+        "attempt_count": 1,
         "attempts": [
           {
             "attempt": 1,
             "timeout_seconds": 120.0,
-            "elapsed_seconds": 6.775,
-            "result": "invalid_json",
-            "error_type": "ValueError",
-            "error_summary": "Assignment editor returned no valid hero source"
-          },
-          {
-            "attempt": 2,
-            "timeout_seconds": 120.0,
-            "elapsed_seconds": 6.735,
-            "result": "invalid_json",
-            "error_type": "ValueError",
-            "error_summary": "Assignment editor returned no valid hero source"
+            "elapsed_seconds": 16.447,
+            "result": "success"
           }
         ],
-        "model_elapsed_seconds": 13.51,
-        "failure_code": "invalid_json",
-        "failure_summary": "Assignment editor returned no valid hero source",
+        "model_elapsed_seconds": 16.447,
+        "failure_code": "",
+        "failure_summary": "",
         "sports_expired_event_preview_count": 0,
         "sports_expired_event_previews": [],
         "contextual_update_lead_rejection_count": 0,
@@ -3043,6 +3141,20 @@
         "category_eligibility_assessed_count": 4,
         "category_eligibility_rejection_count": 3,
         "category_eligibility_rejections": [
+          {
+            "contract_version": "1.0-primary-crime-safety-focus",
+            "category_key": "crime",
+            "mode": "enforce",
+            "policy": "primary_crime_safety_focus_required",
+            "eligible": false,
+            "would_reject": true,
+            "reason": "missing_primary_crime_safety_focus",
+            "positive_signals": [],
+            "competing_signals": [],
+            "local_nexus_signals": [],
+            "headline": "14-year-old boy missing after being pulled into St. Lucie County drainage system - WPEC",
+            "source_url": "https://cbs12.com/news/local/urgent-search-14-year-old-boy-pulled-drainage-system-rosarita-road-fishing-trip-dive-team-searches-drainage-system-search-st-lucie-county-sheriffs-office-florida-news"
+          },
           {
             "contract_version": "1.0-primary-crime-safety-focus",
             "category_key": "crime",
@@ -3070,83 +3182,51 @@
             "local_nexus_signals": [],
             "headline": "St. Lucie County Fire District reveals terms of agreement to reinstate firefighters fired over alleged hazing",
             "source_url": "https://www.wptv.com/wptv-investigates/st-lucie-county-fire-district-reveals-terms-of-agreement-to-reinstate-firefighters-fired-over-alleged-hazing"
-          },
-          {
-            "contract_version": "1.0-primary-crime-safety-focus",
-            "category_key": "crime",
-            "mode": "enforce",
-            "policy": "primary_crime_safety_focus_required",
-            "eligible": false,
-            "would_reject": true,
-            "reason": "missing_primary_crime_safety_focus",
-            "positive_signals": [],
-            "competing_signals": [],
-            "local_nexus_signals": [],
-            "headline": "Flock camera backlash raises a costly question for Port St. Lucie: Is a refund possible? - WPEC",
-            "source_url": "https://cbs12.com/news/local/flock-camera-backlash-raises-a-costly-question-for-port-st-lucie-is-a-refund-possible"
           }
         ],
         "published_story_duplicate_suppression_count": 2,
         "published_story_duplicate_suppressions": [
           {
             "category_key": "crime",
-            "source_headline": "14-year-old boy missing after being pulled into St. Lucie County drainage system - WPEC",
-            "source_url": "https://cbs12.com/news/local/urgent-search-14-year-old-boy-pulled-drainage-system-rosarita-road-fishing-trip-dive-team-searches-drainage-system-search-st-lucie-county-sheriffs-office-florida-news",
-            "editorial_story_id": "story_032388",
-            "canonical_slug": "2026-12-07-search-continues-for-boy-pulled-into-drainage-system-near-rosarita-road-in-st-lu",
-            "canonical_headline": "Search continues for boy pulled into drainage system near Rosarita Road in St. Lucie County",
-            "basis": "exact_source_and_persistent_story_skip",
+            "source_headline": "'Seconds matter': Port St. Lucie police use drones to locate endangered elderly women - WPEC",
+            "source_url": "https://cbs12.com/news/videos/seconds-matter-port-st-lucie-police-use-drones-to-locate-endangered-elderly-women-dementia-patients-",
+            "editorial_story_id": "story_032399",
+            "canonical_slug": "2026-12-07-port-st-lucie-police-drones-find-two-elderly-women-with-dementia-in-under-10-min",
+            "canonical_headline": "Port St. Lucie police drones find two elderly women with dementia in under 10 minutes each",
+            "basis": "same_event_and_persistent_story_skip",
             "reason": "registry_skip_story_already_published"
           },
           {
             "category_key": "crime",
-            "source_headline": "Martin County deputies stop suspected drunk driver moments before Stuart Christmas Parade route - WPBF",
-            "source_url": "https://www.wpbf.com/article/stuart-christmas-parade-drunk-driver-arrested/74619690",
-            "editorial_story_id": "story_031891",
-            "canonical_slug": "2026-12-05-stuart-man-arrested-on-dui-fleeing-charges-before-reaching-christmas-parade-rout",
-            "canonical_headline": "PIT maneuver stopped suspected impaired driver near Stuart Christmas Parade route",
-            "basis": "same_event_and_persistent_story_skip",
+            "source_headline": "Flock camera backlash raises a costly question for Port St. Lucie: Is a refund possible? - WPEC",
+            "source_url": "https://cbs12.com/news/cbs12-news-i-team/flock-camera-backlash-raises-a-costly-question-for-port-st-lucie-is-a-refund-possible",
+            "editorial_story_id": "story_032289",
+            "canonical_slug": "2026-12-07-port-st-lucie-flock-camera-pause-raises-refund-removal-and-legal-cost-questions",
+            "canonical_headline": "Port St. Lucie Flock camera pause raises refund, removal and legal cost questions",
+            "basis": "exact_source_and_persistent_story_skip",
             "reason": "registry_skip_story_already_published"
           }
         ],
         "story_aware_update_context_count": 1,
         "story_aware_update_context_bindings": [
           {
-            "source_headline": "'Seconds matter': Port St. Lucie police use drones to locate endangered elderly women - WPEC",
-            "source_url": "https://cbs12.com/news/videos/seconds-matter-port-st-lucie-police-use-drones-to-locate-endangered-elderly-women-dementia-patients-",
+            "source_headline": "14-year-old boy missing after being pulled into St. Lucie County drainage system - WPEC",
+            "source_url": "https://cbs12.com/news/local/urgent-search-14-year-old-boy-pulled-drainage-system-rosarita-road-fishing-trip-dive-team-searches-drainage-system-search-st-lucie-county-sheriffs-office-florida-news",
             "publisher": "cbs12.com",
-            "canonical_slug": "2026-12-07-port-st-lucie-police-drones-find-two-elderly-women-with-dementia-in-under-10-min",
-            "canonical_headline": "Port St. Lucie police drones find two elderly women with dementia in under 10 minutes each",
-            "basis": "event-identity-authority:participant_plus_distinctive_incident_facts",
+            "canonical_slug": "2026-12-07-search-continues-for-boy-pulled-into-drainage-system-near-rosarita-road-in-st-lu",
+            "canonical_headline": "Search continues for boy pulled into drainage system near Rosarita Road in St. Lucie County",
+            "basis": "exact_source_url",
             "identity_keys": [
-              "story:story_032399",
-              "source:https://cbs12.com/news/videos/seconds-matter-port-st-lucie-police-use-drones-to-locate-endangered-elderly-women-dementia-patients-"
+              "story:story_032388",
+              "source:https://cbs12.com/news/local/urgent-search-14-year-old-boy-pulled-drainage-system-rosarita-road-fishing-trip-dive-team-searches-drainage-system-search-st-lucie-county-sheriffs-office-florida-news"
             ],
-            "match_confidence": 0.95,
+            "match_confidence": 0.99,
             "evidence_dimensions": [
-              "bounded_time_window",
-              "shared_locality",
-              "shared_event_family",
-              "shared_named_people",
-              "shared_agency",
-              "shared_subject_phrase",
-              "shared_headline_topic",
-              "distinctive_fact_overlap"
+              "story",
+              "source"
             ],
             "decision_trace": [
-              "left_identity_origin=source_derived",
-              "right_identity_origin=source_derived",
-              "publication_gap_days=0",
-              "shared_locality=['port-st-lucie', 'st-lucie']",
-              "shared_event_families=['vehicle-chase']",
-              "shared_named_people=['each in less', 'endangered elderly women', 'two endangered elderly']",
-              "shared_precise_locations=[]",
-              "shared_agencies=['port-st-lucie-police']",
-              "shared_subject_phrases=['dron-locate-endanger', 'dron-locate-endanger-elderly', 'elderly-women-wpec', 'endanger-elderly-women', 'endanger-elderly-women-wpec', 'locate-endanger-elderly', 'locate-endanger-elderly-women', 'matt-use-dron', 'matt-use-dron-locate', 'second-matt-use', 'second-matt-use-dron', 'use-dron-locate', 'use-dron-locate-endanger']",
-              "shared_headline_topic_core=['dron', 'elderly', 'endanger', 'locate', 'matt', 'second', 'use', 'women', 'wpec']",
-              "shared_distinctive_token_count=94",
-              "identity_outcome=same_event_verified",
-              "evidence_tier=hard_composite_identity",
+              "deterministic_identity_keys=story:story_032388,source:https://cbs12.com/news/local/urgent-search-14-year-old-boy-pulled-drainage-system-rosarita-road-fishing-trip-dive-team-searches-drainage-system-search-st-lucie-county-sheriffs-office-florida-news",
               "write_authorized=True"
             ],
             "relationship": "same_event_verified",
@@ -3154,7 +3234,7 @@
           }
         ],
         "material_update_promotion_evaluation_count": 1,
-        "material_update_promotion_count": 0,
+        "material_update_promotion_count": 1,
         "material_update_promotion_cache_hit_count": 0,
         "material_update_promotion_model_call_count": 1,
         "material_update_promotion_decisions": [
@@ -3168,35 +3248,49 @@
             "identity_basis": "exact_source_and_persistent_story_skip",
             "eligibility_reason": "newer_source_requires_materiality_decision",
             "evaluated": true,
-            "promoted": false,
+            "promoted": true,
             "cache_hit": false,
             "model_call": true,
-            "action": "preserve_existing_canonical",
+            "action": "update_existing_canonical",
             "semantic_status": "validated",
-            "semantic_action": "duplicate_use_existing_canonical",
+            "semantic_action": "update_existing_canonical",
             "confidence": 0.99,
             "shared_anchors": [
-              "14-year-old boy pulled into a drainage system near Rosarita Road while fishing Sunday",
-              "Search led by the St. Lucie County Sheriff’s Office",
-              "Identical WPEC source URL and matching persistent story identity"
+              "A 14-year-old boy pulled into a drainage system near Rosarita Road in St. Lucie County while fishing Sunday",
+              "Search conducted by the St. Lucie County Sheriff’s Office",
+              "Identical WPEC source URL"
             ],
             "novel_facts": [
-              "The incoming text specifies a 2:59 p.m. response time.",
-              "The teen was fishing with a friend and was last seen throwing a cast net attached to his right wrist; a net believed to be his was recovered.",
-              "Indian River County sheriff’s dive teams are assisting."
+              "The sheriff’s office reported finding a body believed to be the missing teenager around 3:15 p.m. Monday near where he disappeared.",
+              "The recovered body’s identity has not been confirmed."
             ],
-            "reason": "The incoming article repeats the same missing-boy search represented by the canonical. Details absent from the available canonical lead add scene and search context, but do not establish a changed outcome, consequential investigative finding, or meaningful change in search status. No material update or independently newsworthy follow-up is demonstrated.",
+            "reason": "The canonical’s available text describes an ongoing search and does not report a body recovery. The attributed discovery materially changes the search’s status and belongs in the existing canonical, with identification explicitly described as unconfirmed. It does not introduce a distinct independently newsworthy follow-up.",
             "validation_errors": []
           },
           {
             "category_key": "crime",
-            "source_headline": "Martin County deputies stop suspected drunk driver moments before Stuart Christmas Parade route - WPBF",
-            "source_url": "https://www.wpbf.com/article/stuart-christmas-parade-drunk-driver-arrested/74619690",
-            "canonical_slug": "2026-12-05-stuart-man-arrested-on-dui-fleeing-charges-before-reaching-christmas-parade-rout",
-            "canonical_headline": "PIT maneuver stopped suspected impaired driver near Stuart Christmas Parade route",
+            "source_headline": "'Seconds matter': Port St. Lucie police use drones to locate endangered elderly women - WPEC",
+            "source_url": "https://cbs12.com/news/videos/seconds-matter-port-st-lucie-police-use-drones-to-locate-endangered-elderly-women-dementia-patients-",
+            "canonical_slug": "2026-12-07-port-st-lucie-police-drones-find-two-elderly-women-with-dementia-in-under-10-min",
+            "canonical_headline": "Port St. Lucie police drones find two elderly women with dementia in under 10 minutes each",
             "canonical_is_custom": false,
-            "identity_basis": "pre_generation_ledger:event-identity-authority:participant_plus_precise_location",
-            "eligibility_reason": "material_update_source_already_absorbed",
+            "identity_basis": "same_event_and_persistent_story_skip",
+            "eligibility_reason": "incoming_not_newer_than_canonical",
+            "evaluated": false,
+            "promoted": false,
+            "cache_hit": false,
+            "model_call": false,
+            "action": "preserve_existing_canonical"
+          },
+          {
+            "category_key": "crime",
+            "source_headline": "Flock camera backlash raises a costly question for Port St. Lucie: Is a refund possible? - WPEC",
+            "source_url": "https://cbs12.com/news/cbs12-news-i-team/flock-camera-backlash-raises-a-costly-question-for-port-st-lucie-is-a-refund-possible",
+            "canonical_slug": "2026-12-07-port-st-lucie-flock-camera-pause-raises-refund-removal-and-legal-cost-questions",
+            "canonical_headline": "Port St. Lucie Flock camera pause raises refund, removal and legal cost questions",
+            "canonical_is_custom": false,
+            "identity_basis": "exact_source_and_persistent_story_skip",
+            "eligibility_reason": "incoming_not_newer_than_canonical",
             "evaluated": false,
             "promoted": false,
             "cache_hit": false,
@@ -3205,9 +3299,11 @@
           }
         ],
         "new_publication_stale_rejected_count": 0,
-        "generation_status": "failed",
+        "generation_status": "success",
         "budget_seconds": 180.0,
-        "elapsed_seconds": 42.077
+        "live_hero_headline": "Body recovered at Rosarita Spillway north of Fort Pierce after search for teen",
+        "generated_card_count": 0,
+        "elapsed_seconds": 55.782
       },
       {
         "category_key": "business",
@@ -3215,7 +3311,7 @@
         "status": "category_eligibility_archive_recovery",
         "fetched_candidate_count": 24,
         "fresh_candidate_count": 23,
-        "publishable_source_count": 8,
+        "publishable_source_count": 12,
         "selected_source_count": 0,
         "cache_hit": false,
         "archive_recovery_requested": true,
@@ -3232,9 +3328,27 @@
         "article_framing_rejections": [],
         "category_eligibility_mode": "enforce",
         "category_eligibility_policy": "primary_business_development_focus_required",
-        "category_eligibility_assessed_count": 2,
-        "category_eligibility_rejection_count": 1,
+        "category_eligibility_assessed_count": 3,
+        "category_eligibility_rejection_count": 2,
         "category_eligibility_rejections": [
+          {
+            "contract_version": "1.0-business-development-primary-focus",
+            "category_key": "business",
+            "mode": "enforce",
+            "policy": "primary_business_development_focus_required",
+            "eligible": false,
+            "would_reject": true,
+            "reason": "missing_primary_business_development_focus",
+            "positive_signals": [],
+            "competing_signals": [],
+            "local_nexus_signals": [
+              "source_locality:treasure coast",
+              "source_locality:st lucie county",
+              "source_locality:fort pierce"
+            ],
+            "headline": "'I tried to ... save him': Friend recounts desperate attempt to rescue teen swept into St. Lucie Co. spillway",
+            "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/i-tried-to-save-him-friend-recounts-desperate-attempt-to-rescue-teen-swept-into-st-lucie-co-spillway"
+          },
           {
             "contract_version": "1.0-business-development-primary-focus",
             "category_key": "business",
@@ -3332,7 +3446,7 @@
           }
         ],
         "new_publication_stale_rejected_count": 0,
-        "elapsed_seconds": 16.169
+        "elapsed_seconds": 31.204
       },
       {
         "category_key": "sports",
@@ -3340,7 +3454,7 @@
         "status": "category_eligibility_archive_recovery",
         "fetched_candidate_count": 24,
         "fresh_candidate_count": 24,
-        "publishable_source_count": 2,
+        "publishable_source_count": 3,
         "selected_source_count": 0,
         "cache_hit": false,
         "archive_recovery_requested": true,
@@ -3379,7 +3493,7 @@
         },
         "new_publication_stale_rejected_count": 0,
         "sports_editorial_source_rejections": [],
-        "elapsed_seconds": 12.969
+        "elapsed_seconds": 25.954
       },
       {
         "category_key": "things_to_do",
@@ -3444,7 +3558,7 @@
           }
         ],
         "new_publication_stale_rejected_count": 0,
-        "elapsed_seconds": 12.904
+        "elapsed_seconds": 21.923
       },
       {
         "category_key": "florida",
@@ -3476,22 +3590,22 @@
         "published_story_duplicate_suppressions": [
           {
             "category_key": "florida",
-            "source_headline": "More than 177,000 Florida insurance customers to see rate decreases of up to 11.6% - WPTV",
-            "source_url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxPb3d6U2prcHNwbm1VNkNHR1RjSUdfckJHaGota0VuN2lMZXBQYVIwYzlWSGQtSHRZVHVWam93LWE1dFU5UnJxendyb3FaOUtZTFNyTjExbmhuTWl4ZU1ibGxMSHpkVnNvbHZhRjM0SF9ycXoxSERBRm1rOTFFck80WEJXVlZ4SUZ2YW5EZmNTN0lab0ZqcW9fRThnZWIzNDVjcUVqcnVUZ01qRHlRREJYSHNISGdlVHVrbS1RQzREei1Nanc",
-            "editorial_story_id": "story_032323",
-            "canonical_slug": "2026-12-07-property-insurance-rates-fall-up-to-116-for-more-than-177100-florida-policyholde",
-            "canonical_headline": "Property insurance rates fall up to 11.6% for more than 177,100 Florida policyholders",
-            "basis": "registry_same_event_and_persistent_story_skip",
-            "reason": "registry_skip_story_already_published"
-          },
-          {
-            "category_key": "florida",
             "source_headline": "More than 177,000 Florida insurance customers to see rate decreases of up to 11.6%",
             "source_url": "https://www.wptv.com/money/real-estate-news/more-than-177-000-florida-insurance-customers-to-see-rate-decreases-of-up-to-11-6",
             "editorial_story_id": "story_032323",
             "canonical_slug": "2026-12-07-property-insurance-rates-fall-up-to-116-for-more-than-177100-florida-policyholde",
             "canonical_headline": "Property insurance rates fall up to 11.6% for more than 177,100 Florida policyholders",
             "basis": "exact_source_and_persistent_story_skip",
+            "reason": "registry_skip_story_already_published"
+          },
+          {
+            "category_key": "florida",
+            "source_headline": "More than 177,000 Florida insurance customers to see rate decreases of up to 11.6% - WPTV",
+            "source_url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxPb3d6U2prcHNwbm1VNkNHR1RjSUdfckJHaGota0VuN2lMZXBQYVIwYzlWSGQtSHRZVHVWam93LWE1dFU5UnJxendyb3FaOUtZTFNyTjExbmhuTWl4ZU1ibGxMSHpkVnNvbHZhRjM0SF9ycXoxSERBRm1rOTFFck80WEJXVlZ4SUZ2YW5EZmNTN0lab0ZqcW9fRThnZWIzNDVjcUVqcnVUZ01qRHlRREJYSHNISGdlVHVrbS1RQzREei1Nanc",
+            "editorial_story_id": "story_032323",
+            "canonical_slug": "2026-12-07-property-insurance-rates-fall-up-to-116-for-more-than-177100-florida-policyholde",
+            "canonical_headline": "Property insurance rates fall up to 11.6% for more than 177,100 Florida policyholders",
+            "basis": "registry_same_event_and_persistent_story_skip",
             "reason": "registry_skip_story_already_published"
           }
         ],
@@ -3502,21 +3616,6 @@
         "material_update_promotion_cache_hit_count": 0,
         "material_update_promotion_model_call_count": 0,
         "material_update_promotion_decisions": [
-          {
-            "category_key": "florida",
-            "source_headline": "More than 177,000 Florida insurance customers to see rate decreases of up to 11.6% - WPTV",
-            "source_url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxPb3d6U2prcHNwbm1VNkNHR1RjSUdfckJHaGota0VuN2lMZXBQYVIwYzlWSGQtSHRZVHVWam93LWE1dFU5UnJxendyb3FaOUtZTFNyTjExbmhuTWl4ZU1ibGxMSHpkVnNvbHZhRjM0SF9ycXoxSERBRm1rOTFFck80WEJXVlZ4SUZ2YW5EZmNTN0lab0ZqcW9fRThnZWIzNDVjcUVqcnVUZ01qRHlRREJYSHNISGdlVHVrbS1RQzREei1Nanc",
-            "canonical_slug": "2026-12-07-property-insurance-rates-fall-up-to-116-for-more-than-177100-florida-policyholde",
-            "canonical_headline": "Property insurance rates fall up to 11.6% for more than 177,100 Florida policyholders",
-            "canonical_is_custom": false,
-            "identity_basis": "registry_same_event_and_persistent_story_skip",
-            "eligibility_reason": "insufficient_source_depth",
-            "evaluated": false,
-            "promoted": false,
-            "cache_hit": false,
-            "model_call": false,
-            "action": "preserve_existing_canonical"
-          },
           {
             "category_key": "florida",
             "source_headline": "More than 177,000 Florida insurance customers to see rate decreases of up to 11.6%",
@@ -3531,16 +3630,31 @@
             "cache_hit": false,
             "model_call": false,
             "action": "preserve_existing_canonical"
+          },
+          {
+            "category_key": "florida",
+            "source_headline": "More than 177,000 Florida insurance customers to see rate decreases of up to 11.6% - WPTV",
+            "source_url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxPb3d6U2prcHNwbm1VNkNHR1RjSUdfckJHaGota0VuN2lMZXBQYVIwYzlWSGQtSHRZVHVWam93LWE1dFU5UnJxendyb3FaOUtZTFNyTjExbmhuTWl4ZU1ibGxMSHpkVnNvbHZhRjM0SF9ycXoxSERBRm1rOTFFck80WEJXVlZ4SUZ2YW5EZmNTN0lab0ZqcW9fRThnZWIzNDVjcUVqcnVUZ01qRHlRREJYSHNISGdlVHVrbS1RQzREei1Nanc",
+            "canonical_slug": "2026-12-07-property-insurance-rates-fall-up-to-116-for-more-than-177100-florida-policyholde",
+            "canonical_headline": "Property insurance rates fall up to 11.6% for more than 177,100 Florida policyholders",
+            "canonical_is_custom": false,
+            "identity_basis": "registry_same_event_and_persistent_story_skip",
+            "eligibility_reason": "insufficient_source_depth",
+            "evaluated": false,
+            "promoted": false,
+            "cache_hit": false,
+            "model_call": false,
+            "action": "preserve_existing_canonical"
           }
         ],
         "new_publication_stale_rejected_count": 0,
-        "elapsed_seconds": 13.584
+        "elapsed_seconds": 22.934
       },
       {
         "category_key": "martin",
         "category_label": "Martin County",
         "status": "no_publishable_sources",
-        "fetched_candidate_count": 25,
+        "fetched_candidate_count": 24,
         "fresh_candidate_count": 24,
         "publishable_source_count": 0,
         "selected_source_count": 0,
@@ -3562,71 +3676,86 @@
         "category_eligibility_assessed_count": 0,
         "category_eligibility_rejection_count": 0,
         "category_eligibility_rejections": [],
-        "published_story_duplicate_suppression_count": 1,
-        "published_story_duplicate_suppressions": [
-          {
-            "category_key": "martin",
-            "source_headline": "Martin County deputies stop suspected drunk driver moments before Stuart Christmas Parade route - WPBF",
-            "source_url": "https://www.wpbf.com/article/stuart-christmas-parade-drunk-driver-arrested/74619690",
-            "editorial_story_id": "story_031891",
-            "canonical_slug": "2026-12-05-stuart-man-arrested-on-dui-fleeing-charges-before-reaching-christmas-parade-rout",
-            "canonical_headline": "PIT maneuver stopped suspected impaired driver near Stuart Christmas Parade route",
-            "basis": "same_event_and_persistent_story_skip",
-            "reason": "registry_skip_story_already_published"
-          }
-        ],
+        "published_story_duplicate_suppression_count": 0,
+        "published_story_duplicate_suppressions": [],
         "story_aware_update_context_count": 0,
         "story_aware_update_context_bindings": [],
         "material_update_promotion_evaluation_count": 0,
         "material_update_promotion_count": 0,
         "material_update_promotion_cache_hit_count": 0,
         "material_update_promotion_model_call_count": 0,
-        "material_update_promotion_decisions": [
-          {
-            "category_key": "martin",
-            "source_headline": "Martin County deputies stop suspected drunk driver moments before Stuart Christmas Parade route - WPBF",
-            "source_url": "https://www.wpbf.com/article/stuart-christmas-parade-drunk-driver-arrested/74619690",
-            "canonical_slug": "2026-12-05-stuart-man-arrested-on-dui-fleeing-charges-before-reaching-christmas-parade-rout",
-            "canonical_headline": "PIT maneuver stopped suspected impaired driver near Stuart Christmas Parade route",
-            "canonical_is_custom": false,
-            "identity_basis": "same_event_and_persistent_story_skip",
-            "eligibility_reason": "material_update_source_already_absorbed",
-            "evaluated": false,
-            "promoted": false,
-            "cache_hit": false,
-            "model_call": false,
-            "action": "preserve_existing_canonical"
-          }
-        ],
+        "material_update_promotion_decisions": [],
         "new_publication_stale_rejected_count": 0,
-        "elapsed_seconds": 11.624
+        "elapsed_seconds": 15.597
       },
       {
         "category_key": "st_lucie",
         "category_label": "St. Lucie County",
         "status": "generated_live",
         "fetched_candidate_count": 30,
-        "fresh_candidate_count": 26,
+        "fresh_candidate_count": 25,
         "publishable_source_count": 7,
         "selected_source_count": 7,
         "cache_hit": false,
         "archive_recovery_requested": false,
-        "attempt_count": 1,
+        "attempt_count": 2,
         "attempts": [
           {
             "attempt": 1,
             "timeout_seconds": 120.0,
-            "elapsed_seconds": 45.242,
+            "elapsed_seconds": 54.669,
+            "result": "contextless_update_lead",
+            "error_type": "ContextualUpdateLeadError",
+            "error_summary": "Contextless update lead for hero: new_development_missing — St. Lucie County Fire District reveals terms of agreement to reinstate firefighters fired over alleged hazing"
+          },
+          {
+            "attempt": 2,
+            "timeout_seconds": 120.0,
+            "elapsed_seconds": 45.176,
             "result": "success"
           }
         ],
-        "model_elapsed_seconds": 45.242,
+        "model_elapsed_seconds": 99.845,
         "failure_code": "",
         "failure_summary": "",
         "sports_expired_event_preview_count": 0,
         "sports_expired_event_previews": [],
-        "contextual_update_lead_rejection_count": 0,
-        "contextual_update_lead_rejections": [],
+        "contextual_update_lead_rejection_count": 1,
+        "contextual_update_lead_rejections": [
+          {
+            "surface": "card",
+            "required": true,
+            "passed": false,
+            "story_form": "update",
+            "lead_word_count": 32,
+            "baseline_anchor": "fire",
+            "baseline_present": true,
+            "baseline_anchor_present": true,
+            "baseline_details_present": true,
+            "baseline_context_hits": [],
+            "baseline_context_required": 0,
+            "canonical_context_available": false,
+            "canonical_context_headline": "",
+            "novelty_anchor": "disclosure",
+            "novelty_present": false,
+            "novelty_token_hits": [
+              "agreement",
+              "district",
+              "fire",
+              "fired",
+              "firefighters",
+              "hazing",
+              "lucie"
+            ],
+            "semantic_novel_fact_hits": [],
+            "semantic_novel_fact_token_count": 0,
+            "missing": [
+              "new_development_missing"
+            ],
+            "source_title": "St. Lucie County Fire District reveals terms of agreement to reinstate firefighters fired over alleged hazing",
+            "headline": "Three St. Lucie County firefighters to return with back pay after hazing investigation"
+          }
+        ],
         "article_framing_rejection_count": 0,
         "article_framing_rejections": [],
         "category_eligibility_mode": "existing_geographic_enforce",
@@ -3634,8 +3763,28 @@
         "category_eligibility_assessed_count": 7,
         "category_eligibility_rejection_count": 0,
         "category_eligibility_rejections": [],
-        "published_story_duplicate_suppression_count": 4,
+        "published_story_duplicate_suppression_count": 5,
         "published_story_duplicate_suppressions": [
+          {
+            "category_key": "st_lucie",
+            "source_headline": "Former Fort Pierce city manager's last-ditch effort to overturn guilty verdict fails - WPEC",
+            "source_url": "https://cbs12.com/news/local/former-fort-pierce-city-manager-nicholas-mimms-guilty-verdict-official-misconduct-conviction-judge-michael-linn-denies-motions-sentencing-probation-bid-tampering-lincoln-park-st-lucie-county-florida?teaserSource=trending",
+            "editorial_story_id": "story_032440",
+            "canonical_slug": "2026-12-07-judge-rejects-former-fort-pierce-city-managers-bid-to-overturn-misconduct-verdic",
+            "canonical_headline": "Judge rejects former Fort Pierce city manager's bid to overturn misconduct verdict",
+            "basis": "exact_source_and_persistent_story_skip",
+            "reason": "registry_skip_story_already_published"
+          },
+          {
+            "category_key": "st_lucie",
+            "source_headline": "'Seconds matter': Port St. Lucie police use drones to locate endangered elderly women - WPEC",
+            "source_url": "https://cbs12.com/news/videos/seconds-matter-port-st-lucie-police-use-drones-to-locate-endangered-elderly-women-dementia-patients-",
+            "editorial_story_id": "story_032399",
+            "canonical_slug": "2026-12-07-port-st-lucie-police-drones-find-two-elderly-women-with-dementia-in-under-10-min",
+            "canonical_headline": "Port St. Lucie police drones find two elderly women with dementia in under 10 minutes each",
+            "basis": "same_event_and_persistent_story_skip",
+            "reason": "registry_skip_story_already_published"
+          },
           {
             "category_key": "st_lucie",
             "source_headline": "Flock camera backlash raises a costly question for Port St. Lucie: Is a refund possible? - cw34.com",
@@ -3643,16 +3792,6 @@
             "editorial_story_id": "story_032289",
             "canonical_slug": "2026-12-07-port-st-lucie-flock-camera-pause-raises-refund-removal-and-legal-cost-questions",
             "canonical_headline": "Port St. Lucie Flock camera pause raises refund, removal and legal cost questions",
-            "basis": "registry_same_event_and_persistent_story_skip",
-            "reason": "registry_skip_story_already_published"
-          },
-          {
-            "category_key": "st_lucie",
-            "source_headline": "'Help us, please': Flood assistance centers now open as St. Lucie County reports $34.4 million in damage - WFLX",
-            "source_url": "https://www.wflx.com/2026/12/04/help-us-please-flood-assistance-centers-now-open-st-lucie-county-reports-344-million-damage",
-            "editorial_story_id": "story_031700",
-            "canonical_slug": "2026-12-04-flood-assistance-center-to-open-friday-in-fort-pierce-for-st-lucie-county",
-            "canonical_headline": "Fort Pierce flood-assistance center now open; SBA loan deadline is Jan. 23",
             "basis": "registry_same_event_and_persistent_story_skip",
             "reason": "registry_skip_story_already_published"
           },
@@ -3677,86 +3816,26 @@
             "reason": "registry_skip_story_already_published"
           }
         ],
-        "story_aware_update_context_count": 4,
+        "story_aware_update_context_count": 3,
         "story_aware_update_context_bindings": [
           {
-            "source_headline": "14-year-old boy missing after being pulled into St. Lucie County drainage system - cw34.com",
-            "source_url": "https://cw34.com/news/local/urgent-search-14-year-old-boy-pulled-drainage-system-rosarita-road-fishing-trip-dive-team-searches-drainage-system-search-st-lucie-county-sheriffs-office-florida-news",
-            "publisher": "cw34.com",
+            "source_headline": "14-year-old boy missing after being pulled into St. Lucie County drainage system - WPEC",
+            "source_url": "https://cbs12.com/news/local/urgent-search-14-year-old-boy-pulled-drainage-system-rosarita-road-fishing-trip-dive-team-searches-drainage-system-search-st-lucie-county-sheriffs-office-florida-news",
+            "publisher": "cbs12.com",
             "canonical_slug": "2026-12-07-search-continues-for-boy-pulled-into-drainage-system-near-rosarita-road-in-st-lu",
             "canonical_headline": "Search continues for boy pulled into drainage system near Rosarita Road in St. Lucie County",
-            "basis": "event-identity-authority:participant_plus_precise_location",
+            "basis": "exact_source_url",
             "identity_keys": [
               "story:story_032388",
-              "source:https://cw34.com/news/local/urgent-search-14-year-old-boy-pulled-drainage-system-rosarita-road-fishing-trip-dive-team-searches-drainage-system-search-st-lucie-county-sheriffs-office-florida-news"
+              "source:https://cbs12.com/news/local/urgent-search-14-year-old-boy-pulled-drainage-system-rosarita-road-fishing-trip-dive-team-searches-drainage-system-search-st-lucie-county-sheriffs-office-florida-news"
             ],
-            "match_confidence": 0.95,
+            "match_confidence": 0.99,
             "evidence_dimensions": [
-              "bounded_time_window",
-              "shared_locality",
-              "shared_event_family",
-              "shared_named_people",
-              "shared_precise_location",
-              "shared_agency",
-              "shared_subject_phrase",
-              "shared_headline_topic",
-              "distinctive_fact_overlap"
+              "story",
+              "source"
             ],
             "decision_trace": [
-              "left_identity_origin=source_derived",
-              "right_identity_origin=source_derived",
-              "publication_gap_days=0",
-              "shared_locality=['indian-river', 'indian-river-county', 'st-lucie', 'st-lucie-county']",
-              "shared_event_families=['missing-person']",
-              "shared_named_people=['investigators said the', 'the teen']",
-              "shared_precise_locations=['rosarita-road']",
-              "shared_agencies=['indian-river-county-sheriff', 'st-lucie-county-sheriff']",
-              "shared_subject_phrases=['being-pull-drainage', 'being-pull-drainage-system', 'miss-being-pull', 'miss-being-pull-drainage', 'old-miss-being', 'old-miss-being-pull', 'pull-drainage-system']",
-              "shared_headline_topic_core=['being', 'drainage', 'miss', 'old', 'pull', 'system']",
-              "shared_distinctive_token_count=55",
-              "identity_outcome=same_event_verified",
-              "evidence_tier=hard_composite_identity",
-              "write_authorized=True"
-            ],
-            "relationship": "same_event_verified",
-            "final_publication_action": "canonical_bound_before_generation"
-          },
-          {
-            "source_headline": "'Seconds matter': Port St. Lucie police use drones to locate endangered elderly women - WPEC",
-            "source_url": "https://cbs12.com/news/videos/seconds-matter-port-st-lucie-police-use-drones-to-locate-endangered-elderly-women-dementia-patients-",
-            "publisher": "cbs12.com",
-            "canonical_slug": "2026-12-07-port-st-lucie-police-drones-find-two-elderly-women-with-dementia-in-under-10-min",
-            "canonical_headline": "Port St. Lucie police drones find two elderly women with dementia in under 10 minutes each",
-            "basis": "event-identity-authority:participant_plus_distinctive_incident_facts",
-            "identity_keys": [
-              "story:story_032399",
-              "source:https://cbs12.com/news/videos/seconds-matter-port-st-lucie-police-use-drones-to-locate-endangered-elderly-women-dementia-patients-"
-            ],
-            "match_confidence": 0.95,
-            "evidence_dimensions": [
-              "bounded_time_window",
-              "shared_locality",
-              "shared_event_family",
-              "shared_named_people",
-              "shared_agency",
-              "shared_subject_phrase",
-              "shared_headline_topic",
-              "distinctive_fact_overlap"
-            ],
-            "decision_trace": [
-              "left_identity_origin=source_derived",
-              "right_identity_origin=source_derived",
-              "publication_gap_days=0",
-              "shared_locality=['port-st-lucie', 'st-lucie']",
-              "shared_event_families=['vehicle-chase']",
-              "shared_named_people=['each in less', 'endangered elderly women', 'two endangered elderly']",
-              "shared_precise_locations=[]",
-              "shared_agencies=['port-st-lucie-police']",
-              "shared_subject_phrases=['dron-locate-endanger', 'dron-locate-endanger-elderly', 'elderly-women-wpec', 'endanger-elderly-women', 'endanger-elderly-women-wpec', 'locate-endanger-elderly', 'locate-endanger-elderly-women', 'matt-use-dron', 'matt-use-dron-locate', 'second-matt-use', 'second-matt-use-dron', 'use-dron-locate', 'use-dron-locate-endanger']",
-              "shared_headline_topic_core=['dron', 'elderly', 'endanger', 'locate', 'matt', 'second', 'use', 'women', 'wpec']",
-              "shared_distinctive_token_count=94",
-              "identity_outcome=same_event_verified",
-              "evidence_tier=hard_composite_identity",
+              "deterministic_identity_keys=story:story_032388,source:https://cbs12.com/news/local/urgent-search-14-year-old-boy-pulled-drainage-system-rosarita-road-fishing-trip-dive-team-searches-drainage-system-search-st-lucie-county-sheriffs-office-florida-news",
               "write_authorized=True"
             ],
             "relationship": "same_event_verified",
@@ -3845,9 +3924,39 @@
         ],
         "material_update_promotion_evaluation_count": 1,
         "material_update_promotion_count": 0,
-        "material_update_promotion_cache_hit_count": 0,
-        "material_update_promotion_model_call_count": 1,
+        "material_update_promotion_cache_hit_count": 1,
+        "material_update_promotion_model_call_count": 0,
         "material_update_promotion_decisions": [
+          {
+            "category_key": "st_lucie",
+            "source_headline": "Former Fort Pierce city manager's last-ditch effort to overturn guilty verdict fails - WPEC",
+            "source_url": "https://cbs12.com/news/local/former-fort-pierce-city-manager-nicholas-mimms-guilty-verdict-official-misconduct-conviction-judge-michael-linn-denies-motions-sentencing-probation-bid-tampering-lincoln-park-st-lucie-county-florida?teaserSource=trending",
+            "canonical_slug": "2026-12-07-judge-rejects-former-fort-pierce-city-managers-bid-to-overturn-misconduct-verdic",
+            "canonical_headline": "Judge rejects former Fort Pierce city manager's bid to overturn misconduct verdict",
+            "canonical_is_custom": false,
+            "identity_basis": "exact_source_and_persistent_story_skip",
+            "eligibility_reason": "incoming_not_newer_than_canonical",
+            "evaluated": false,
+            "promoted": false,
+            "cache_hit": false,
+            "model_call": false,
+            "action": "preserve_existing_canonical"
+          },
+          {
+            "category_key": "st_lucie",
+            "source_headline": "'Seconds matter': Port St. Lucie police use drones to locate endangered elderly women - WPEC",
+            "source_url": "https://cbs12.com/news/videos/seconds-matter-port-st-lucie-police-use-drones-to-locate-endangered-elderly-women-dementia-patients-",
+            "canonical_slug": "2026-12-07-port-st-lucie-police-drones-find-two-elderly-women-with-dementia-in-under-10-min",
+            "canonical_headline": "Port St. Lucie police drones find two elderly women with dementia in under 10 minutes each",
+            "canonical_is_custom": false,
+            "identity_basis": "same_event_and_persistent_story_skip",
+            "eligibility_reason": "incoming_not_newer_than_canonical",
+            "evaluated": false,
+            "promoted": false,
+            "cache_hit": false,
+            "model_call": false,
+            "action": "preserve_existing_canonical"
+          },
           {
             "category_key": "st_lucie",
             "source_headline": "Flock camera backlash raises a costly question for Port St. Lucie: Is a refund possible? - cw34.com",
@@ -3859,8 +3968,8 @@
             "eligibility_reason": "newer_source_requires_materiality_decision",
             "evaluated": true,
             "promoted": false,
-            "cache_hit": false,
-            "model_call": true,
+            "cache_hit": true,
+            "model_call": false,
             "action": "preserve_existing_canonical",
             "semantic_status": "validated",
             "semantic_action": "duplicate_use_existing_canonical",
@@ -3875,21 +3984,6 @@
             "novel_facts": [],
             "reason": "The incoming article is a republication of the same I-Team report underlying the canonical, not a subsequent development. Although the supplied canonical body is empty, its headline, lead, source metadata and persistent-story match establish the same report. No distinct new finding, decision or change in status is established.",
             "validation_errors": []
-          },
-          {
-            "category_key": "st_lucie",
-            "source_headline": "'Help us, please': Flood assistance centers now open as St. Lucie County reports $34.4 million in damage - WFLX",
-            "source_url": "https://www.wflx.com/2026/12/04/help-us-please-flood-assistance-centers-now-open-st-lucie-county-reports-344-million-damage",
-            "canonical_slug": "2026-12-04-flood-assistance-center-to-open-friday-in-fort-pierce-for-st-lucie-county",
-            "canonical_headline": "Fort Pierce flood-assistance center now open; SBA loan deadline is Jan. 23",
-            "canonical_is_custom": false,
-            "identity_basis": "registry_same_event_and_persistent_story_skip",
-            "eligibility_reason": "incoming_not_newer_than_canonical",
-            "evaluated": false,
-            "promoted": false,
-            "cache_hit": false,
-            "model_call": false,
-            "action": "preserve_existing_canonical"
           },
           {
             "category_key": "st_lucie",
@@ -3925,17 +4019,17 @@
         "new_publication_stale_rejected_count": 2,
         "generation_status": "success",
         "budget_seconds": 180.0,
-        "live_hero_headline": "Body believed to be missing 14-year-old found near Rosarita Road spillway",
-        "generated_card_count": 2,
-        "elapsed_seconds": 99.04
+        "live_hero_headline": "Body recovered at Rosarita Spillway north of Fort Pierce after search for missing teen",
+        "generated_card_count": 1,
+        "elapsed_seconds": 135.533
       },
       {
         "category_key": "indian_river",
         "category_label": "Indian River County",
         "status": "category_eligibility_archive_recovery",
-        "fetched_candidate_count": 25,
-        "fresh_candidate_count": 22,
-        "publishable_source_count": 8,
+        "fetched_candidate_count": 27,
+        "fresh_candidate_count": 24,
+        "publishable_source_count": 11,
         "selected_source_count": 0,
         "cache_hit": false,
         "archive_recovery_requested": true,
@@ -3952,7 +4046,7 @@
         "article_framing_rejections": [],
         "category_eligibility_mode": "existing_geographic_enforce",
         "category_eligibility_policy": "county_locality",
-        "category_eligibility_assessed_count": 8,
+        "category_eligibility_assessed_count": 11,
         "category_eligibility_rejection_count": 0,
         "category_eligibility_rejections": [],
         "published_story_duplicate_suppression_count": 3,
@@ -4033,46 +4127,6 @@
             "final_publication_action": "canonical_bound_before_generation"
           },
           {
-            "source_headline": "Body believed to be missing 14-year-old boy found near St. Lucie County spillway, sheriff says - WPTV",
-            "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/search-continues-for-14-year-old-boy-pulled-into-st-lucie-county-spillway-while-fishing",
-            "publisher": "www.wptv.com",
-            "canonical_slug": "2026-12-07-search-continues-for-boy-pulled-into-drainage-system-near-rosarita-road-in-st-lu",
-            "canonical_headline": "Search continues for boy pulled into drainage system near Rosarita Road in St. Lucie County",
-            "basis": "event-identity-authority:participant_plus_precise_location",
-            "identity_keys": [
-              "source:https://www.wptv.com/news/treasure-coast/region-st-lucie-county/search-continues-for-14-year-old-boy-pulled-into-st-lucie-county-spillway-while-fishing"
-            ],
-            "match_confidence": 0.95,
-            "evidence_dimensions": [
-              "bounded_time_window",
-              "shared_locality",
-              "shared_event_family",
-              "shared_named_people",
-              "shared_precise_location",
-              "shared_agency",
-              "shared_headline_topic",
-              "distinctive_fact_overlap"
-            ],
-            "decision_trace": [
-              "left_identity_origin=source_derived",
-              "right_identity_origin=source_derived",
-              "publication_gap_days=0",
-              "shared_locality=['indian-river', 'indian-river-county', 'st-lucie', 'st-lucie-county']",
-              "shared_event_families=['missing-person']",
-              "shared_named_people=['investigators said the']",
-              "shared_precise_locations=['rosarita-road']",
-              "shared_agencies=['st-lucie-county-sheriff']",
-              "shared_subject_phrases=[]",
-              "shared_headline_topic_core=['miss', 'old']",
-              "shared_distinctive_token_count=52",
-              "identity_outcome=same_event_verified",
-              "evidence_tier=hard_composite_identity",
-              "write_authorized=True"
-            ],
-            "relationship": "same_event_verified",
-            "final_publication_action": "canonical_bound_before_generation"
-          },
-          {
             "source_headline": "Body believed to be missing 14-year-old boy found near St. Lucie County spillway, sheriff says",
             "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/search-continues-for-14-year-old-boy-pulled-into-st-lucie-county-spillway-while-fishing",
             "publisher": "www.wptv.com",
@@ -4111,13 +4165,80 @@
             ],
             "relationship": "same_event_verified",
             "final_publication_action": "canonical_bound_before_generation"
+          },
+          {
+            "source_headline": "Body believed to be missing 14-year-old boy found near St. Lucie County spillway, sheriff says - WPTV",
+            "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/search-continues-for-14-year-old-boy-pulled-into-st-lucie-county-spillway-while-fishing",
+            "publisher": "www.wptv.com",
+            "canonical_slug": "2026-12-07-search-continues-for-boy-pulled-into-drainage-system-near-rosarita-road-in-st-lu",
+            "canonical_headline": "Search continues for boy pulled into drainage system near Rosarita Road in St. Lucie County",
+            "basis": "event-identity-authority:participant_plus_precise_location",
+            "identity_keys": [
+              "source:https://www.wptv.com/news/treasure-coast/region-st-lucie-county/search-continues-for-14-year-old-boy-pulled-into-st-lucie-county-spillway-while-fishing"
+            ],
+            "match_confidence": 0.95,
+            "evidence_dimensions": [
+              "bounded_time_window",
+              "shared_locality",
+              "shared_event_family",
+              "shared_named_people",
+              "shared_precise_location",
+              "shared_agency",
+              "shared_headline_topic",
+              "distinctive_fact_overlap"
+            ],
+            "decision_trace": [
+              "left_identity_origin=source_derived",
+              "right_identity_origin=source_derived",
+              "publication_gap_days=0",
+              "shared_locality=['indian-river', 'indian-river-county', 'st-lucie', 'st-lucie-county']",
+              "shared_event_families=['missing-person']",
+              "shared_named_people=['investigators said the']",
+              "shared_precise_locations=['rosarita-road']",
+              "shared_agencies=['st-lucie-county-sheriff']",
+              "shared_subject_phrases=[]",
+              "shared_headline_topic_core=['miss', 'old']",
+              "shared_distinctive_token_count=52",
+              "identity_outcome=same_event_verified",
+              "evidence_tier=hard_composite_identity",
+              "write_authorized=True"
+            ],
+            "relationship": "same_event_verified",
+            "final_publication_action": "canonical_bound_before_generation"
           }
         ],
-        "material_update_promotion_evaluation_count": 1,
-        "material_update_promotion_count": 0,
+        "material_update_promotion_evaluation_count": 2,
+        "material_update_promotion_count": 1,
         "material_update_promotion_cache_hit_count": 1,
-        "material_update_promotion_model_call_count": 0,
+        "material_update_promotion_model_call_count": 1,
         "material_update_promotion_decisions": [
+          {
+            "category_key": "indian_river",
+            "source_headline": "14-year-old boy missing after being pulled into St. Lucie County drainage system - cw34.com",
+            "source_url": "https://cw34.com/news/local/urgent-search-14-year-old-boy-pulled-drainage-system-rosarita-road-fishing-trip-dive-team-searches-drainage-system-search-st-lucie-county-sheriffs-office-florida-news",
+            "canonical_slug": "2026-12-07-search-continues-for-boy-pulled-into-drainage-system-near-rosarita-road-in-st-lu",
+            "canonical_headline": "Search continues for boy pulled into drainage system near Rosarita Road in St. Lucie County",
+            "canonical_is_custom": false,
+            "identity_basis": "same_event_and_persistent_story_skip",
+            "eligibility_reason": "newer_source_requires_materiality_decision",
+            "evaluated": true,
+            "promoted": true,
+            "cache_hit": false,
+            "model_call": true,
+            "action": "update_existing_canonical",
+            "semantic_status": "validated",
+            "semantic_action": "update_existing_canonical",
+            "confidence": 0.99,
+            "shared_anchors": [
+              "14-year-old boy pulled into a drainage system while fishing Sunday near Rosarita Road in St. Lucie County",
+              "Search led by the St. Lucie County Sheriff’s Office with dive teams"
+            ],
+            "novel_facts": [
+              "According to the sheriff’s office, a body believed to be the missing teenager was found around 3:15 p.m. Monday near where he disappeared; identification remains unconfirmed."
+            ],
+            "reason": "The canonical describes an ongoing search, while the incoming article adds an officially attributed recovery of a body believed to be the missing boy. This materially changes the search status and belongs in the existing article, with the unconfirmed identification clearly preserved, rather than on a separate URL.",
+            "validation_errors": []
+          },
           {
             "category_key": "indian_river",
             "source_headline": "Aerial mosquito spraying rescheduled for Monday night in Indian River County - WPEC",
@@ -4179,7 +4300,7 @@
           }
         ],
         "new_publication_stale_rejected_count": 0,
-        "elapsed_seconds": 15.518
+        "elapsed_seconds": 38.311
       }
     ]
   }
