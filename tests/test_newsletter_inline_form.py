@@ -3,7 +3,7 @@ from pathlib import Path
 
 KIT_INLINE_FORM_UID = "30e15672d3"
 KIT_INLINE_FORM_SRC = "https://treasure-coast-today.kit.com/30e15672d3/index.js"
-KIT_MODAL_FORM_UID = "be625cadfe"
+KIT_MODAL_FORM_UID = "bdf645fbde"
 
 
 def _source() -> str:

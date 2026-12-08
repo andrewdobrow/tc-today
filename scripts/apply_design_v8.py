@@ -93,7 +93,7 @@ def run(root=ROOT):
         after = transform(before, relative)
         if after != before:
             # Guard publisher scripts and canonical metadata against accidental edits.
-            for marker in ('data-uid="30e15672d3"', 'data-uid="be625cadfe"', 'data-tct-mediavine-src=', 'rel="canonical"'):
+            for marker in ('data-uid="30e15672d3"', 'data-uid="bdf645fbde"', 'data-tct-mediavine-src=', 'rel="canonical"'):
                 assert before.count(marker) == after.count(marker), (relative, marker)
             if relative.startswith('articles/') and '<div class="article-body">' in before:
                 assert before.split('<div class="article-body">',1)[1].split('</footer>',1)[0].split('<footer',1)[0] == after.split('<div class="article-body">',1)[1].split('</footer>',1)[0].split('<footer',1)[0], ('Article body changed',relative)
