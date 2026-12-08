@@ -1,5 +1,5 @@
 name: Deploy TCT site (safe content hotfix)
-# Approved TCT 2.0 design release; gate Pages upload on real browser smoke test.
+# V8 visual parity correction; assert approved nav geometry and colors before publication.
 
 on:
   workflow_dispatch:
@@ -62,10 +62,20 @@ jobs:
           node --check tct-v8.js
 
       - name: Browser smoke test before design publication
+        env:
+          TCT_DESIGN_SCREENSHOTS: ${{ runner.temp }}
         run: |
           python -m pip install playwright
           python -m playwright install chromium
           python scripts/test_design_v8_browser.py
+
+      - name: Save rendered design verification
+        uses: actions/upload-artifact@v4
+        with:
+          name: v8-visual-verification
+          path: |
+            ${{ runner.temp }}/v8-desktop-verification.png
+            ${{ runner.temp }}/v8-mobile-verification.png
 
       - name: Upload unique-run Pages artifact
         uses: actions/upload-pages-artifact@v3

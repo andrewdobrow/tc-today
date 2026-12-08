@@ -1,5 +1,6 @@
 """Release gate: smoke-test real production HTML after the V8 adapter."""
 from pathlib import Path
+import os
 from functools import partial
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from threading import Thread
@@ -19,6 +20,22 @@ with sync_playwright() as p:
     assert page.locator('.tct-v8-rail-story').count() > 0
     assert page.locator('.tct-v8-county-lead').count()==3
     assert page.locator('.tct-v8-support').is_visible()
+    # Approved V8 values were measured directly in Chromium from the preview.
+    assert page.locator('.tct-v8-advertise').evaluate("(e)=>getComputedStyle(e).backgroundColor") == 'rgb(237, 130, 111)'
+    assert page.locator('.tct-v8-advertise').evaluate("(e)=>getComputedStyle(e).borderRadius") == '12px'
+    nav = page.locator('.masthead-nav-row').bounding_box()
+    tabs = page.locator('.category-nav--primary > .cat-btn, .nav-sections-toggle')
+    assert abs(nav['height']-44.25)<1, nav
+    for tab in tabs.all():
+        r = tab.bounding_box()
+        assert abs(r['y']-nav['y'])<1 and abs(r['height']-nav['height'])<1, (tab.inner_text(),r,nav)
+    active = page.locator('.category-nav--primary > .cat-btn.active')
+    assert active.evaluate("(e)=>getComputedStyle(e).borderBottomWidth") == '3px'
+    assert active.evaluate("(e)=>getComputedStyle(e).borderBottomColor") == 'rgb(255, 255, 255)'
+    for legacy in page.locator('.membership-header-signin,.membership-header-welcome').all():
+        assert not legacy.is_visible()
+    if os.environ.get('TCT_DESIGN_SCREENSHOTS'):
+        page.screenshot(path=str(Path(os.environ['TCT_DESIGN_SCREENSHOTS'])/'v8-desktop-verification.png'))
     for key in ['martin','st_lucie','indian_river','sports','things_to_do']:
         page.goto(origin+'/?cat='+key,wait_until='domcontentloaded')
         page.locator('.homepage-v2.tct-v8-ready').wait_for()
@@ -41,6 +58,9 @@ with sync_playwright() as p:
         assert not page.locator('.tct-v8-advertise').is_visible()
         assert page.locator('.mobile-nav-toggle-button').is_visible()
         assert not page.locator('.masthead-nav-row').is_visible()
+        assert page.locator('.tct-donate-header').evaluate("(e)=>getComputedStyle(e).backgroundColor") == 'rgb(189, 81, 66)'
+        if width == 390 and os.environ.get('TCT_DESIGN_SCREENSHOTS'):
+            page.screenshot(path=str(Path(os.environ['TCT_DESIGN_SCREENSHOTS'])/'v8-mobile-verification.png'))
         page.locator('.mobile-nav-toggle-button').click()
         assert page.locator('#tct-mobile-nav').is_visible()
         assert page.locator('#tct-mobile-nav a[href="/advertise.html"]').is_visible()

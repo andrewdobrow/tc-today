@@ -17,7 +17,7 @@
     const a=make('a','tct-v8-support'); a.href=source.href;
     a.append(make('span','tct-v8-story-tag','A NOTE TO OUR READERS'),make('h2','',content(source,'.tct-membership-headline')||'Local news needs local support.'));
     source.querySelectorAll('.tct-membership-copy').forEach(p=>a.append(make('p','',p.textContent.trim())));
-    a.append(make('span','tct-v8-support-cta','♥ SUPPORT TCT TODAY'));
+    a.append(make('span','tct-v8-support-cta','Support TCT Today'));
     return a;
   };
   const cards = () => Array.from(grid.querySelectorAll('a.grid-card')).filter(x=>!x.matches('[data-support-card],.support-grid-card,.tct-donation-card'));
