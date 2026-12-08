@@ -34,11 +34,15 @@ def header_update(match):
         h = re.sub(r'(<a href="/archive\.html" class="mobile-nav-link[^"]*"[^>]*>Archive</a>)', r'<a href="/podcast/" class="mobile-nav-link">Podcast</a>\n          \1', h, count=1)
     if not re.search(r'href="/podcast/"[^>]*class="nav-section-link', h):
         h = re.sub(r'(<a href="/archive\.html" class="nav-section-link[^"]*"[^>]*>Archive</a>)', r'<a href="/podcast/" class="nav-section-link">Podcast</a>\n              \1', h, count=1)
+    # Search remains accessible from the mobile drawer, not a second header button.
+    if not re.search(r'href="/search\.html"[^>]*class="mobile-nav-link', h):
+        h = re.sub(r'(<a href="/archive\.html" class="mobile-nav-link[^"]*"[^>]*>Archive</a>)', r'<a href="/search.html" class="mobile-nav-link">Search</a>\n          \1', h, count=1)
     primary = re.search(r'<nav class="category-nav category-nav--primary"[^>]*>[\s\S]*?</nav>', h)
     if primary:
         nav = primary.group()
         if not re.search(r'<a href="/advertise\.html" class="cat-btn', nav):
             nav = re.sub(r'(<details class="nav-sections">)', r'<a href="/advertise.html" class="cat-btn">Advertise</a>\n        \1', nav, count=1)
+        nav = re.sub(r'<a href="/advertise\.html" class="nav-section-link[^"]*"[^>]*>Advertise</a>', '', nav)
         h = h[:primary.start()] + nav + h[primary.end():]
     return h
 
@@ -60,6 +64,21 @@ def transform(html, relative):
         h = h.replace('class="grid-card tct-membership-card tct-donation-card"', 'class="grid-card support-grid-card tct-membership-card tct-donation-card"')
         h = re.sub(r'</body>', JS + '\n</body>', h, count=1, flags=re.I)
     return h
+
+RETIRED = '''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,follow"><meta http-equiv="refresh" content="0;url=/archive.html"><title>Treasure Coast Today — News Archive</title></head><body><p>The missing-person directory is no longer maintained. <a href="/archive.html">Browse Treasure Coast Today news coverage.</a></p></body></html>'''
+def retire_directory(root):
+    # The former directory and its record pages are not news articles.
+    # Do not leave stale FDLE record cards presented as current listings.
+    pages = [root / 'missing-persons.html', *(root / 'missing-persons').rglob('*.html')]
+    for page in pages:
+        if page.is_file():
+            page.write_text(RETIRED, encoding='utf-8')
+    sitemap = root / 'sitemap.xml'
+    if sitemap.is_file():
+        before = sitemap.read_text(encoding='utf-8')
+        after = re.sub(r'<url>(?:(?!</url>)[\s\S])*?<loc>https://treasurecoast\.today/missing-persons(?:\.html|/[^<]*)</loc>[\s\S]*?</url>\s*', '', before)
+        if after != before:
+            sitemap.write_text(after, encoding='utf-8')
 
 def run(root=ROOT):
     assert (root / 'images/andrew-dobrow.png').is_file(), 'Author portrait missing'
@@ -84,6 +103,7 @@ def run(root=ROOT):
     for name in ('index.html','events.html','advertise.html','podcast/index.html','archive.html','newsroom.html','author/andrew-dobrow.html'):
         h = (root / name).read_text(encoding='utf-8')
         assert MARK in h and CSS in h and ADVERTISE in h, ('Missing V8 presentation',name)
+    retire_directory(root)
     print(f'V8 presentation applied to {updated} pages; canonical, Kit, and Mediavine markers unchanged.')
 
 if __name__ == '__main__':

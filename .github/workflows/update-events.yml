@@ -143,6 +143,12 @@ jobs:
           python scripts/apply_design_v8.py
           node --check tct-v8.js
 
+      - name: Browser smoke test before design publication
+        run: |
+          python -m pip install playwright
+          python -m playwright install chromium
+          python scripts/test_design_v8_browser.py
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
