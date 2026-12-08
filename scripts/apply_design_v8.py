@@ -46,30 +46,60 @@ def _first_complete_sentence(value):
         return ''
     return ''
 
+DECK_META = re.compile(r'<meta\s+name="tct:article-deck"\s+content="([^"]*)"', re.I)
+BODY_PARAGRAPH = re.compile(r'<p\b[^>]*>([\s\S]*?)</p>', re.I)
+DECK_STOP = set("a an the and or but of in on at to for from by with as is are was were be been being it its that this these those has have had will would could should can may".split())
+
+def _deck_words(text):
+    return set(re.findall(r"\b[\w'-]+\b", _plain(text).casefold())) - DECK_STOP
+
+def _distinct_deck(candidate, headline, lead, body):
+    if not candidate or not 12 <= len(candidate.split()) <= 34:
+        return False
+    if candidate.startswith(('"', '“', '‘')) or re.match(r'^(?:He|She|They|It|This|That|These|Those|His|Her|Their|The former|The latter|According to him|According to her)\b', candidate):
+        return False
+    words = _deck_words(candidate)
+    if not words:
+        return False
+    for prior in (headline, lead):
+        other = _deck_words(prior)
+        if len(words & other) / len(words) >= .75:
+            return False
+    novel = words - _deck_words(headline + ' ' + lead)
+    if len(novel) < 3:
+        return False
+    # The deck cannot introduce numbers not supported in the article.
+    numbers = set(re.findall(r'\d[\d,.]*\d|\d', candidate))
+    if not numbers <= set(re.findall(r'\d[\d,.]*\d|\d', body)):
+        return False
+    return len(words & _deck_words(body)) / len(words) >= .65
+
 def _article_deck(h):
     h = ARTICLE_DECK.sub('', h)
     if 'class="article-guest-deck"' in h:
         return h
     headline = ARTICLE_HEADLINE.search(h)
-    if not headline:
+    body_start = re.search(r'<div class="article-body"[^>]*>', h, re.I)
+    if not headline or not body_start:
         return h
+    # Exclude recirculation and support blocks, which are outside the story copy.
+    body_html = h[body_start.end():].split('</div>', 1)[0]
+    paragraphs = [_plain(p) for p in BODY_PARAGRAPH.findall(body_html)]
+    paragraphs = [p for p in paragraphs if p]
+    if len(paragraphs) < 2:
+        return h
+    lead = paragraphs[0]
+    body = ' '.join(paragraphs)
+    title = _plain(headline[0])
+    authored = DECK_META.search(h)
     candidates = []
-    meta = DESCRIPTION.search(h)
-    if meta:
-        candidates.append(meta[1])
-    for match in NEWS_SCHEMA.finditer(h):
-        try:
-            schema = json.loads(match[1])
-        except (ValueError, TypeError):
-            continue
-        if isinstance(schema, dict) and schema.get('@type') == 'NewsArticle':
-            candidates.append(schema.get('description', ''))
-    body = FIRST_BODY.search(h)
-    if body:
-        candidates.append(body[1])
-    for candidate in candidates:
-        deck = _first_complete_sentence(candidate)
-        if deck and deck.rstrip('.!?').casefold() != _plain(headline[0]).rstrip('.!?').casefold():
+    if authored:
+        candidates.append(_first_complete_sentence(authored[1]))
+    # Legacy or rejected model decks: extract a standalone supporting fact
+    # from later reporting, never copy the opening paragraph or SEO metadata.
+    candidates.extend(_first_complete_sentence(p) for p in paragraphs[1:8])
+    for deck in candidates:
+        if _distinct_deck(deck, title, lead, body):
             return h[:headline.end()] + '\n<p class="tct-v8-article-deck">' + html_lib.escape(deck) + '</p>' + h[headline.end():]
     return h
 
