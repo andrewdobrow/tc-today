@@ -229,3 +229,42 @@ html[data-tct-design=v8] .tct-article-reader-support__button {background:white!i
  html[data-tct-design=v8] .article-wrap .article-body p {margin-bottom:18px!important}
 }
 html[data-tct-design=v8] .homepage-v2 .articles-grid .tct-v8-promoted {display:none!important}
+
+
+/* Homepage: the editorial row and the two reader-support cards share tracks.
+   Keep the live Kit form in its original DOM; no reparenting or reinitialization. */
+@media (min-width:901px) {
+ html[data-tct-design=v8] .homepage-v2.tct-v8-aligned-home .lead-layout {
+   grid-template-rows:auto auto;row-gap:20px!important;align-items:stretch!important;
+ }
+ html[data-tct-design=v8] .homepage-v2.tct-v8-aligned-home .lead-stack,
+ html[data-tct-design=v8] .homepage-v2.tct-v8-aligned-home .tct-v8-rail {
+   display:grid!important;grid-row:1 / span 2;grid-template-rows:subgrid;
+   row-gap:20px;align-items:stretch;min-width:0;
+ }
+ html[data-tct-design=v8] .homepage-v2.tct-v8-aligned-home .lead-stack {grid-column:1}
+ html[data-tct-design=v8] .homepage-v2.tct-v8-aligned-home .tct-v8-rail {grid-column:2}
+ html[data-tct-design=v8] .homepage-v2.tct-v8-aligned-home .lead-primary {grid-row:1}
+ html[data-tct-design=v8] .homepage-v2.tct-v8-aligned-home .lead-stack > .newsletter-inline-slot {
+   grid-row:2;align-self:stretch;margin:0!important;box-sizing:border-box;
+ }
+ html[data-tct-design=v8] .homepage-v2.tct-v8-aligned-home .newsletter-inline-slot .formkit-form {
+   min-height:100%;
+ }
+ html[data-tct-design=v8] .homepage-v2.tct-v8-aligned-home .tct-v8-rail-stories {
+   grid-row:1;display:flex;flex-direction:column;min-width:0;
+ }
+ html[data-tct-design=v8] .homepage-v2.tct-v8-aligned-home .tct-v8-rail-story {
+   flex:1 0 auto;align-content:start;
+ }
+ html[data-tct-design=v8] .homepage-v2.tct-v8-aligned-home .tct-v8-support {
+   grid-row:2;display:flex!important;flex-direction:column;box-sizing:border-box;
+   margin:0;border-radius:14px;
+ }
+ html[data-tct-design=v8] .homepage-v2.tct-v8-aligned-home .tct-v8-support p + p {margin-top:7px}
+ html[data-tct-design=v8] .homepage-v2.tct-v8-aligned-home .tct-v8-support p:last-of-type {margin-bottom:17px}
+ html[data-tct-design=v8] .homepage-v2.tct-v8-aligned-home .tct-v8-support-cta {margin-top:auto}
+}
+@media (max-width:900px) {
+ html[data-tct-design=v8] .homepage-v2 .tct-v8-rail-stories + .tct-v8-support {margin-top:18px}
+}
