@@ -79,7 +79,7 @@ def _fit_article_headline(h):
     def fit(match):
         title = _plain(match[0])
         n = len(title)
-        tier = 'short' if n <= 55 else 'medium' if n <= 85 else 'long' if n <= 110 else 'extended'
+        tier = 'short' if n <= 55 else 'medium' if n <= 75 else 'long' if n <= 110 else 'extended'
         original = re.sub(r'\s+data-v8-headline-size="[^"]*"', '', match[0], count=1)
         return original.replace('<h1 class="article-headline"', '<h1 class="article-headline" data-v8-headline-size="' + tier + '"', 1)
     return ARTICLE_HEADLINE.sub(fit, h, count=1)
