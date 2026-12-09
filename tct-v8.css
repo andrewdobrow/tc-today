@@ -441,6 +441,11 @@ html[data-tct-design=v8] .tct-v8-compact-byline > .article-times {
 }
 html[data-tct-design=v8] .tct-v8-compact-byline :is(.article-published,.article-updated) {
   font-size:12px!important;line-height:1.35!important;
+  margin-inline:0!important;padding-inline:0!important;text-indent:0!important;
+}
+/* Stacked timestamps must not inherit separators from the old inline byline. */
+html[data-tct-design=v8] .tct-v8-compact-byline :is(.article-published,.article-updated)::before {
+  content:none!important;display:none!important;margin:0!important;padding:0!important;
 }
 @media(max-width:620px) {
   html[data-tct-design=v8] .article-meta.tct-v8-compact-byline {margin-bottom:14px!important}

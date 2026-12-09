@@ -150,6 +150,20 @@ with sync_playwright() as p:
     assert not ad.is_visible()
     page.evaluate("document.body.classList.remove('mv-no-ads')")
     page.set_viewport_size({'width': 1440, 'height': 900})
+    # Use an actual article with both publication and update timestamps.
+    page.goto(origin+'/articles/2026-12-07-search-continues-for-boy-pulled-into-drainage-system-near-rosarita-road-in-st-lu.html',wait_until='domcontentloaded')
+    for width in (1440, 1024, 390):
+        page.set_viewport_size({'width':width,'height':900})
+        byline = page.locator('.tct-v8-compact-byline > .article-byline')
+        published = page.locator('.tct-v8-compact-byline .article-published')
+        updated = page.locator('.tct-v8-compact-byline .article-updated')
+        assert byline.count() == published.count() == updated.count() == 1
+        for timestamp in (published, updated):
+            assert abs(timestamp.bounding_box()['x'] - byline.bounding_box()['x']) < 1
+            assert timestamp.evaluate("e => ['none','normal'].includes(getComputedStyle(e,'::before').content)")
+            assert timestamp.evaluate("e => parseFloat(getComputedStyle(e).paddingLeft) === 0 && parseFloat(getComputedStyle(e).textIndent) === 0")
+        assert updated.bounding_box()['y'] >= published.bounding_box()['y'] + published.bounding_box()['height'] - 1
+    page.set_viewport_size({'width':1440,'height':900})
     # Long headlines must use a compact, width-aware size without overflow.
     page.goto(origin+'/articles/2026-12-07-property-insurance-rates-fall-up-to-116-for-more-than-177100-florida-policyholde.html',wait_until='domcontentloaded')
     long_headline = page.locator('.article-headline')
