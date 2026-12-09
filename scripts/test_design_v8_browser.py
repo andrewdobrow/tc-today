@@ -98,6 +98,15 @@ with sync_playwright() as p:
     assert target.count() == 1
     for width in (1920, 1440, 1024, 901, 900, 390):
         page.set_viewport_size({'width': width, 'height': 900})
+        # Only the editorial reading text changes; headline and UI retain DM Sans.
+        body_font = page.locator('.article-body p').first.evaluate("""e => {
+            const s = getComputedStyle(e);
+            return {family:s.fontFamily,size:parseFloat(s.fontSize),line:parseFloat(s.lineHeight)};
+        }""")
+        assert body_font['family'].split(',')[0].strip(' "').lower() == 'georgia', (width, body_font)
+        assert body_font['size'] == (19 if width > 900 else 18), (width, body_font)
+        assert abs(body_font['line'] / body_font['size'] - 1.75) < .01, (width, body_font)
+        assert 'DM Sans' in page.locator('.article-headline').evaluate('e => getComputedStyle(e).fontFamily')
         column = page.locator('.article-main-column').bounding_box()
         rect = page.locator('.article-headline').bounding_box()
         assert abs(rect['x'] - column['x']) < 2, (width, rect, column)
