@@ -41,3 +41,14 @@ def test_modern_archive_body_and_full_update_context(tmp_path, monkeypatch):
     assert "Main Street" in generate._canonical_update_context_excerpt(entry)
     assert "Unrelated story" not in generate._archive_article_body(entry)
     assert "short teaser" not in generate._archive_article_body(entry)
+
+def test_search_slug_is_not_a_search_page():
+    from tct_engine.editorial_eligibility import EditorialEligibilityEngine, EligibilityStatus
+    engine = EditorialEligibilityEngine()
+    entry = {"title": "Search continues for missing swimmer off Fort Pierce",
+             "link": "https://www.wpbf.com/article/search-continues-for-missing-swimmer/123456"}
+    assert engine.evaluate(entry).status != EligibilityStatus.SEARCH_PAGE
+    for url in ("https://www.wpbf.com/search?q=swimmer",
+                "https://www.wpbf.com/search.html?q=swimmer",
+                "https://www.wpbf.com/news/search/results"):
+        assert engine.evaluate(dict(entry, link=url)).status == EligibilityStatus.SEARCH_PAGE
