@@ -561,6 +561,20 @@ def _recirculation_topics(entry: dict) -> set[str]:
     return {topic for topic, keywords in RECIRCULATION_TOPICS.items() if tokens & keywords}
 
 
+# A specific news subject outranks incidental setting (school, road, etc.).
+# ICE must be recognized as an acronym, not the common word ice.
+RECIRCULATION_SPECIFIC = {
+    "immigration": re.compile(r"\b(?:immigration|immigrant[s]?|deport(?:ed|ation|ing)?|migrant[s]?)\b|\bICE\b(?=\s+(?:custody|agent[s]?|detention|arrest[s]?|officer[s]?|raid[s]?))|\b(?:U\.S\.\s+)?Immigration and Customs Enforcement\b", re.I),
+    "school_disruption": re.compile(r"\b(?:school[s]?|district|student[s]?)\b.*\b(?:clos(?:e[sd]?|ing|ure[s]?)|dismiss(?:al|ed|ing)?|cancel(?:s|ed|led|lation[s]?)?|flood(?:ing|ed)?|rain|storm)\b|\b(?:flood(?:ing|ed)?|rain|storm)\b.*\b(?:school[s]?|student[s]?)\b", re.I),
+}
+
+def _specific_recirculation_topics(entry: dict) -> set[str]:
+    if "_tct_specific_topics" in entry:
+        return entry["_tct_specific_topics"]
+    text = str(entry.get("headline") or "")
+    # Avoid entertainer/weather references to ice, even if capitalization varies.
+    return {key for key, pattern in RECIRCULATION_SPECIFIC.items() if pattern.search(text)}
+
 def _related_strength(entry: dict, candidate: dict) -> tuple[bool, bool, int, bool]:
     """Identity, series, number of shared meaningful terms, shared topic."""
     event = str(entry.get("editorial_event_key") or "").strip()
@@ -572,7 +586,13 @@ def _related_strength(entry: dict, candidate: dict) -> tuple[bool, bool, int, bo
     )
     same_series = bool(series and series == str(candidate.get("custom_series_key") or "").strip())
     overlap = len(_recirculation_subject_tokens(entry) & _recirculation_subject_tokens(candidate))
-    same_topic = bool(_recirculation_topics(entry) & _recirculation_topics(candidate))
+    left, right = _specific_recirculation_topics(entry), _specific_recirculation_topics(candidate)
+    if left or right:
+        # A generic school connection cannot override a different core subject.
+        same_topic = bool(left & right)
+        overlap = max(overlap, 2) if same_topic else 0
+    else:
+        same_topic = bool(_recirculation_topics(entry) & _recirculation_topics(candidate))
     return same_story, same_series, overlap, same_topic
 
 
@@ -611,6 +631,12 @@ def _related_entries(entry: dict, candidates: list[dict], limit: int = 5) -> tup
         same_county = bool(current_counties & candidate_counties)
         same_category = bool(current_category and current_category == candidate.get("category_key"))
         same_story, same_series, overlap, topic = _related_strength(entry, candidate)
+        specific_match = bool(_specific_recirculation_topics(entry) & _specific_recirculation_topics(candidate))
+        if not (same_story or same_series or specific_match) and (
+            ("immigration" in _specific_recirculation_topics(entry) and "school_disruption" in _specific_recirculation_topics(candidate))
+            or ("school_disruption" in _specific_recirculation_topics(entry) and "immigration" in _specific_recirculation_topics(candidate))
+        ):
+            continue
         dt = candidate.get("_tct_date_dt")
         if dt is None:
             try:
@@ -621,7 +647,15 @@ def _related_entries(entry: dict, candidates: list[dict], limit: int = 5) -> tup
         if same_story or same_series or overlap >= 2 or (topic and overlap >= 1):
             # A real follow-up always outranks merely geographic suggestions.
             strength = (1000 if same_story else 0) + (500 if same_series else 0)
-            strength += overlap * 80 + (20 if topic else 0)
+            strength += min(overlap, 6) * 80 + (20 if topic else 0)
+            strength += 300 if specific_match else 0
+            # Prefer recent coverage when relevance is otherwise comparable.
+            try:
+                age = abs((datetime.strptime(_entry_date(entry), "%Y-%m-%d") - dt).days) if dt else 0
+            except (ValueError, TypeError):
+                age = 0
+            if not (same_story or same_series):
+                strength -= min(age, 180) * (1 if specific_match else 3)
             strength += (12 if same_city else 0) + (6 if same_county else 0)
             strongly_related.append((-strength, -timestamp, slug, candidate))
         elif same_city or same_county:
@@ -630,14 +664,14 @@ def _related_entries(entry: dict, candidates: list[dict], limit: int = 5) -> tup
             # to recommend stories from unrelated counties.
             geographic_fallback.append((
                 0 if same_city else 1,
-                0 if same_category else 1,
-                -timestamp, slug, candidate,
+                -timestamp,
+                0 if same_category else 1, slug, candidate,
             ))
         else:
             # Last-resort regional discovery when locality metadata is missing
             # or the recent candidate pool lacks enough same-county stories.
             # Never label these items as the same developing news event.
-            regional_fallback.append((0 if same_category else 1, -timestamp, slug, candidate))
+            regional_fallback.append((-timestamp, 0 if same_category else 1, slug, candidate))
         seen.add(slug)
 
     strongly_related.sort(key=lambda row: row[:3])
@@ -967,13 +1001,25 @@ def enhance_articles(archive: list[dict]) -> dict:
     # pool so this postprocessor stays fast even as the archive grows.
     for e in archive:
         e["_tct_tokens"] = _token_set(e)
+        e["_tct_specific_topics"] = _specific_recirculation_topics(e)
         e["_tct_cities"] = {c["slug"] for c in _entry_cities(e)}
         e["_tct_counties"] = _entry_county_keys(e)
         try:
             e["_tct_date_dt"] = datetime.strptime(_entry_date(e), "%Y-%m-%d")
         except Exception:
             e["_tct_date_dt"] = None
-    candidates = sorted(archive, key=lambda e: _entry_date(e), reverse=True)[:300]
+    ranked_archive = sorted(archive, key=lambda e: _entry_date(e), reverse=True)
+    candidates = ranked_archive[:300]
+    # Do not lose directly related older coverage merely because it falls
+    # outside the recent fallback pool.
+    specific_index = defaultdict(list)
+    identity_index = defaultdict(list)
+    for row in ranked_archive:
+        for topic in _specific_recirculation_topics(row):
+            specific_index[topic].append(row)
+        for key in ("editorial_event_key", "incident_anchor_key", "custom_series_key"):
+            if row.get(key):
+                identity_index[(key, str(row[key]))].append(row)
     index = {str(e.get("slug") or ""): e for e in archive if str(e.get("slug") or "")}
     # Canonical slugs can differ from retained row slugs after historical migrations.
     for e in archive:
@@ -1013,7 +1059,13 @@ def enhance_articles(archive: list[dict]) -> dict:
             if close:
                 text = text[:close.start()] + breadcrumb_json + "\n" + text[close.start():]
         text = _ensure_newsarticle_schema(text, entry)
-        title, related = _related_entries(entry, candidates)
+        relevant_pool = []
+        for topic in _specific_recirculation_topics(entry):
+            relevant_pool.extend(specific_index[topic])
+        for key in ("editorial_event_key", "incident_anchor_key", "custom_series_key"):
+            if entry.get(key):
+                relevant_pool.extend(identity_index[(key, str(entry[key]))])
+        title, related = _related_entries(entry, candidates + relevant_pool)
         has_strong_match = bool(related and _strong_related_match(entry, related[0]))
         text = _insert_article_recirculation(
             text, related,
@@ -2430,11 +2482,15 @@ def build() -> dict:
 def main(argv=None) -> int:
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--validate-only", action="store_true")
+    parser.add_argument("--article-recirculation-only", action="store_true", help="Refresh article recommendations and existing article presentation metadata without rebuilding events or generating news.")
     parser.add_argument("--events-only", action="store_true", help="Render and retire event detail pages, reconcile event sitemap URLs, and validate the event lifecycle.")
     parser.add_argument("--validate-events-only", action="store_true", help="Validate only the event-detail lifecycle contract.")
     parser.add_argument("--prune-expired-events", action="store_true", help="Final prevalidation pass: reconcile newly ended and expired inactive event pages and the sitemap.")
     args=parser.parse_args(argv)
     archive=_read_json(ROOT/"archive.json",[])
+    if args.article_recirculation_only:
+        print("Article recommendations refreshed:", json.dumps(enhance_articles(archive), ensure_ascii=False))
+        return 0
     if args.prune_expired_events:
         report = prune_expired_event_detail_pages()
         print("Late event expiration cleanup:", json.dumps(report, ensure_ascii=False))

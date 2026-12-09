@@ -138,6 +138,9 @@ jobs:
       - name: Validate shared JavaScript syntax
         run: node --check main.js
 
+      - name: Refresh article recommendations from the current archive
+        run: python scripts/build_audience_features.py --article-recirculation-only
+
       - name: Apply approved TCT V8 presentation
         run: |
           python scripts/apply_design_v8.py

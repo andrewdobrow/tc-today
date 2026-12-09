@@ -386,3 +386,25 @@ def test_read_next_css_and_tracking_are_built_into_shared_assets():
     assert f"/style.css?v={ASSET_VERSION}" in (
         ROOT / "index.html"
     ).read_text(encoding="utf-8")
+
+
+def test_immigration_detention_is_not_a_school_weather_story():
+    current = _story("alvarez", "St. Lucie County high school senior transferred to ICE custody in Louisiana", date="2026-12-08")
+    similar = _story("football", "Port St. Lucie High School football player held in ICE custody after school zone speeding violation", date="2026-08-26")
+    funding = _story("funding", "Florida agencies could qualify for $1.4 billion in immigration enforcement funds", date="2026-11-23")
+    storm = _story("storm", "St. Lucie County schools to close Friday as heavy rain threatens morning commute", date="2026-11-19")
+    dismissal = _story("dismissal", "St. Lucie County schools to close Wednesday after early dismissal amid flood threat", date="2026-11-17")
+    local = _story("local", "Port St. Lucie Flock camera pause raises legal questions", date="2026-12-07")
+    assert not features._strong_related_match(current, storm)
+    assert features._strong_related_match(current, similar)
+    assert features._strong_related_match(current, funding)
+    title, rows = features._related_entries(current, [storm, dismissal, local, similar, funding])
+    slugs = [row["slug"] for row in rows]
+    assert set(slugs[:2]) == {"football", "funding"}
+    assert slugs[-1] == "local"
+    assert "storm" not in slugs and "dismissal" not in slugs
+
+def test_specific_immigration_topic_ignores_ordinary_ice_and_school_closures():
+    assert features._specific_recirculation_topics(_story("ice", "Vanilla Ice visits local school")) == set()
+    assert features._specific_recirculation_topics(_story("weather", "School closes after ice storm")) == {"school_disruption"}
+    assert features._specific_recirculation_topics(_story("imm", "24 immigration arrests conducted in Martin County")) == {"immigration"}

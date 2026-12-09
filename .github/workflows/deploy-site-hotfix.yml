@@ -1,5 +1,5 @@
 name: Deploy TCT site (safe content hotfix)
-# Deploy V8 with independent article and Mediavine sidebar columns.
+# Deploy V8 and subject-aware recirculation from the retained archive.
 
 on:
   workflow_dispatch:
@@ -55,6 +55,9 @@ jobs:
 
       - name: Verify corrected content after presentation changes
         run: python scripts/verify_safe_content_hotfix.py
+
+      - name: Refresh article recommendations from the current archive
+        run: python scripts/build_audience_features.py --article-recirculation-only
 
       - name: Apply approved TCT V8 presentation
         run: |
