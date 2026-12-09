@@ -33919,8 +33919,8 @@ def _canonical_update_context_excerpt(entry, max_chars=14000):
     if not isinstance(entry, dict):
         return ""
     body = str(
-        _archive_article_body(entry)
-        or entry.get("body")
+        entry.get("body")
+        or _archive_article_body(entry)
         or entry.get("article_text")
         or entry.get("teaser")
         or ""
