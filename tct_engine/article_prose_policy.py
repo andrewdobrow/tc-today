@@ -30,7 +30,7 @@ _KNOWN_OUTLET_RE = re.compile(
 _REPORTING_PROCESS_RE = re.compile(
     r"\b(?:"
     r"according\s+to|reported(?:\s+by)?|reports?|"
-    r"told|spoke\s+(?:to|with)|said\s+to|confirmed\s+to|"
+    r"told|spoke\s+(?:to|with)|said\s+to|said\s+in\s+an?\s+(?:exclusive\s+)?interview\s+(?:with|to)|confirmed\s+to|"
     r"provided\s+to|shared\s+with|obtained\s+by|reviewed\s+by|"
     r"learned\s+by|asked\s+by|interviewed\s+by|"
     r"reached\s+out\s+to|contacted"
