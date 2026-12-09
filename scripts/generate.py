@@ -5986,10 +5986,6 @@ def _archive_article_metrics(entry):
     path = OUTPUT_DIR / "articles" / f"{slug}.html"
     try:
         html_text = path.read_text(encoding="utf-8", errors="ignore")
-        html_text = re.sub(
-            r"<!-- TCT_ARTICLE_(INLINE_RECOMMENDATION|RECIRCULATION)_START -->.*?<!-- TCT_ARTICLE_\1_END -->",
-            "", html_text, flags=re.DOTALL,
-        )
         match = re.search(
             r'<div class="article-body">(.*?)</div>\s*(?:<aside class="article-contributor-card"[^>]*>.*?</aside>\s*)?(?:<p class="article-sponsored-partnership"[^>]*>.*?</p>\s*)?(?:<aside class="newsletter-inline-slot[^>]*>.*?</aside>\s*)?<div class="article-share">',
             html_text, re.IGNORECASE | re.DOTALL,
@@ -6022,6 +6018,10 @@ def _archive_article_body(entry):
     path = OUTPUT_DIR / "articles" / f"{slug}.html"
     try:
         html_text = path.read_text(encoding="utf-8", errors="ignore")
+        html_text = re.sub(
+            r"<!-- TCT_ARTICLE_(INLINE_RECOMMENDATION|RECIRCULATION)_START -->.*?<!-- TCT_ARTICLE_\1_END -->",
+            "", html_text, flags=re.DOTALL,
+        )
         match = re.search(
             r'<div class="article-body">(.*?)</div>\s*(?:<aside class="article-contributor-card"[^>]*>.*?</aside>\s*)?(?:<p class="article-sponsored-partnership"[^>]*>.*?</p>\s*)?(?:<aside class="newsletter-inline-slot[^>]*>.*?</aside>\s*)?<div class="article-share">',
             html_text, re.IGNORECASE | re.DOTALL,
