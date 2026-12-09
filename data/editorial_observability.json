@@ -7,7 +7,7 @@
     "resolver_version": "3.0",
     "relationship_engine_version": "1.5"
   },
-  "generated_at": "2026-12-09T13:53:09Z",
+  "generated_at": "2026-12-09T16:54:11Z",
   "mode": "enforce",
   "publication_behavior_changed": false,
   "activation": {
@@ -23,8 +23,8 @@
     "enforceable_recommendation_count": 0,
     "applied_action_count": 0,
     "circuit_breaker_tripped": false,
-    "placements_before": 3,
-    "placements_after": 3,
+    "placements_before": 4,
+    "placements_after": 4,
     "publication_behavior_changed": false,
     "current_regression_gate_passed": true,
     "recommendations": [],
@@ -49,24 +49,24 @@
   },
   "registry_path": "data/editorial_story_registry.json",
   "audit": {
-    "candidates_processed": 179,
+    "candidates_processed": 181,
     "routes": {
-      "generate_new": 26,
-      "skip": 153
+      "generate_new": 49,
+      "skip": 132
     },
     "eligibility": {
-      "listing": 4,
-      "low_value": 134,
-      "publishable": 40,
+      "listing": 5,
+      "low_value": 139,
+      "publishable": 36,
       "search_page": 1
     },
     "source_classes": {
-      "aggregator": 138,
-      "local_news": 23,
+      "aggregator": 144,
+      "local_news": 20,
       "regional_news": 14,
-      "unknown": 4
+      "unknown": 3
     },
-    "rejected_count": 5,
+    "rejected_count": 6,
     "rejected_examples": [
       {
         "headline": "360 Borraclough St, Fort Pierce, FL 34982 - Realtor.com",
@@ -112,19 +112,28 @@
           "URL path matches blocked pattern '/search'"
         ],
         "source_class": "local_news"
+      },
+      {
+        "headline": "Sebastian Landing - Voyage Collection Community - Realtor.com",
+        "source_url": "https://news.google.com/rss/articles/CBMizgFBVV95cUxPVkVSV1B3UjFGejRCS2VaejBHQVNwRlNtXzQ4UUNqRTdocTVtdDBJeHdwUVJCa09kR0gtcjRrZmJIeHRTUm9hb056Ulk1ZWsxLXY0c0w5UTZ1NXRJSGY1MGlwRndPcDNnMXEzY2J6Qk13QTFJRThlbjJyNFpzNE5TbjFOb3lPTTBPcGd0dzNQcFIyaFVzWmdyVlBqd2FidEstYnFzaGJpcENZRzhIRkkwamtQZ3JzVzJVRTlYQjl2R1pBSUwwQTRNU0tNcjItQQ?oc=5",
+        "status": "listing",
+        "reasons": [
+          "Headline matches listing pattern 'realtor.com'"
+        ],
+        "source_class": "aggregator"
       }
     ]
   },
   "relationships": {
     "counts": {
-      "new_story": 28,
-      "same_event": 151
+      "new_story": 46,
+      "same_event": 135
     },
     "examples": [
       {
-        "story_id": "story_032788",
-        "title": "Charlotte County man accused of sexual assault on child church member - Gulf Coast News and Weather",
-        "event_key": "unknown-event-d2599bf6bf",
+        "story_id": "story_032811",
+        "title": "Fla.'s Amendment 3: What the property tax change means for fire departments - FireRescue1",
+        "event_key": "fire-83e979e814-83e979e814",
         "relationship": "new_story",
         "confidence": 0.0,
         "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
@@ -134,9 +143,45 @@
         ]
       },
       {
-        "story_id": "story_032789",
-        "title": "Lehigh Acres man accused of biting FHP trooper after chase arrested months later in South Carolina - Gulf Coast News and Weather",
-        "event_key": "unknown-event-ae96b67df1",
+        "story_id": "story_032812",
+        "title": "Former Palm Beach County clerk of courts fights to be released from jail before child sex abuse trial",
+        "event_key": "unknown-event-fba4034ecf",
+        "relationship": "new_story",
+        "confidence": 0.0,
+        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "decision_trace": [
+          "Sparse event-key resolver guard: true",
+          "Resolver same-event merge bypassed: true"
+        ]
+      },
+      {
+        "story_id": "story_032813",
+        "title": "Vero Beach Ends Three Corners Developer Negotiations - Hoodline",
+        "event_key": "unknown-event-ecc514d3b3",
+        "relationship": "new_story",
+        "confidence": 0.0,
+        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "decision_trace": [
+          "Sparse event-key resolver guard: true",
+          "Resolver same-event merge bypassed: true"
+        ]
+      },
+      {
+        "story_id": "story_032814",
+        "title": "Traffic delays expected Thursday in Palm Beach County during funeral procession for PBSO detective",
+        "event_key": "unknown-event-4e89d3235f",
+        "relationship": "new_story",
+        "confidence": 0.0,
+        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "decision_trace": [
+          "Sparse event-key resolver guard: true",
+          "Resolver same-event merge bypassed: true"
+        ]
+      },
+      {
+        "story_id": "story_032815",
+        "title": "Vero Beach ends talks with Three Corners developer - Sebastian Daily",
+        "event_key": "unknown-event-91530eaa21",
         "relationship": "new_story",
         "confidence": 0.0,
         "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
@@ -149,6 +194,56 @@
         "story_id": "story_032790",
         "title": "Travel America Groundbreaking in Stuart - Raccoon Valley Radio",
         "event_key": "unknown-event-b482d6e1b9",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "reason": "Exact event key already belongs to this story",
+        "decision_trace": [
+          "Relationship: same_event",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
+          "Confidence: 1.00"
+        ]
+      },
+      {
+        "story_id": "story_032816",
+        "title": "SCPA Girls Varsity Soccer @ Martin County - MaxPreps",
+        "event_key": "unknown-event-d8849d852f",
+        "relationship": "new_story",
+        "confidence": 0.0,
+        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "decision_trace": [
+          "Sparse event-key resolver guard: true",
+          "Resolver same-event merge bypassed: true"
+        ]
+      },
+      {
+        "story_id": "story_032817",
+        "title": "Dr. Maxwell C. King, Former BCC President and King Center Namesake, Dies at 98 - The Space Coast Rocket",
+        "event_key": "named-person-death:rocket-dr",
+        "relationship": "new_story",
+        "confidence": 0.0,
+        "reason": "Created new story: conservative merge requirements were not met",
+        "decision_trace": [
+          "No sufficiently supported match",
+          "Threshold: 0.78"
+        ]
+      },
+      {
+        "story_id": "story_032818",
+        "title": "Hot holiday toys for people of all ages",
+        "event_key": "unknown-event-b0a6934afe",
+        "relationship": "new_story",
+        "confidence": 0.0,
+        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "decision_trace": [
+          "Sparse event-key resolver guard: true",
+          "Resolver same-event merge bypassed: true"
+        ]
+      },
+      {
+        "story_id": "story_032819",
+        "title": "ROAD CLOSURE: Portion of Rangeline Road closed in St. Lucie County after 3 die in crash, FHP says",
+        "event_key": "traffic-crash-c3c91a73b5-c3c91a73b5",
         "relationship": "new_story",
         "confidence": 0.0,
         "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
@@ -161,12 +256,28 @@
         "story_id": "story_032791",
         "title": "Who goes first at a four-way stop? South Florida drivers put to the test",
         "event_key": "unknown-event-3b571ad6bb",
-        "relationship": "new_story",
-        "confidence": 0.0,
-        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "reason": "Exact event key already belongs to this story",
         "decision_trace": [
-          "Sparse event-key resolver guard: true",
-          "Resolver same-event merge bypassed: true"
+          "Relationship: same_event",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
+          "Confidence: 1.00"
+        ]
+      },
+      {
+        "story_id": "story_032736",
+        "title": "Timeline pushes completion of King's Landing construction into 2030 - Treasure Coast News",
+        "event_key": "unknown-event-6e937768b6",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "reason": "Exact event key already belongs to this story",
+        "decision_trace": [
+          "Relationship: same_event",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
+          "Confidence: 1.00"
         ]
       },
       {
@@ -184,9 +295,21 @@
         ]
       },
       {
-        "story_id": "story_032617",
-        "title": "'Bored': Hobe Sound man accused of offering $350 for sex with purported children - KABB",
-        "event_key": "unknown-event-cfc263def4",
+        "story_id": "story_032820",
+        "title": "This Florida creature is America’s most dangerous invasive lizard - WKMG",
+        "event_key": "unknown-event-5bbbcffb4c",
+        "relationship": "new_story",
+        "confidence": 0.0,
+        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "decision_trace": [
+          "Sparse event-key resolver guard: true",
+          "Resolver same-event merge bypassed: true"
+        ]
+      },
+      {
+        "story_id": "story_032792",
+        "title": "Lee County School Board approves closures of Orangewood, Tice elementary schools - Gulf Coast News and Weather",
+        "event_key": "unknown-event-e3fa3a2699",
         "relationship": "same_event",
         "confidence": 1.0,
         "reason": "Exact event key already belongs to this story",
@@ -195,18 +318,6 @@
           "Exact event-key mapping: true",
           "No novel follow-up milestone: true",
           "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_032792",
-        "title": "Lee County School Board approves closures of Orangewood, Tice elementary schools - Gulf Coast News and Weather",
-        "event_key": "unknown-event-e3fa3a2699",
-        "relationship": "new_story",
-        "confidence": 0.0,
-        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
-        "decision_trace": [
-          "Sparse event-key resolver guard: true",
-          "Resolver same-event merge bypassed: true"
         ]
       },
       {
@@ -221,18 +332,6 @@
           "Exact event-key mapping: true",
           "No novel follow-up milestone: true",
           "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_032793",
-        "title": "Foggy morning Wednesday; Cold front on the way to SW Florida - WBBH - Gulf Coast News and Weather",
-        "event_key": "unknown-event-aba65e4628",
-        "relationship": "new_story",
-        "confidence": 0.0,
-        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
-        "decision_trace": [
-          "Sparse event-key resolver guard: true",
-          "Resolver same-event merge bypassed: true"
         ]
       },
       {
@@ -281,102 +380,6 @@
         "story_id": "story_032713",
         "title": "City ends negotiations with the team it selected to develop $250 million Three Corners project - Vero News",
         "event_key": "unknown-event-736de99c87",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_032714",
-        "title": "Massachusetts net outmigration among highest in country: Tax Foundation analysis - Lowell Sun",
-        "event_key": "unknown-event-9b777df561",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_032794",
-        "title": "Suspect accused of driving through local school charged with illegal foreign entry - WOAI",
-        "event_key": "unknown-event-a63ef853a0",
-        "relationship": "new_story",
-        "confidence": 0.0,
-        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
-        "decision_trace": [
-          "Sparse event-key resolver guard: true",
-          "Resolver same-event merge bypassed: true"
-        ]
-      },
-      {
-        "story_id": "story_032715",
-        "title": "Lehigh Acres neighbors say trash heap with 7 code violations since 2012 is drawing rats - Gulf Coast News and Weather",
-        "event_key": "unknown-event-eeb2cd266b",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_032687",
-        "title": "Vero Beach ends negotiations with Three Corners developer, leaving major waterfront project in limbo - WFLX",
-        "event_key": "unknown-event-aef8eec7ae",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_032687",
-        "title": "Vero Beach ends negotiations with Three Corners developer, leaving major waterfront project in limbo",
-        "event_key": "unknown-event-4e0b9a986c",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_032716",
-        "title": "Peterborough police board formalizes revised 5.96% budget increase request for 2027 - The Peterborough Examiner",
-        "event_key": "unknown-event-74670b0ff9",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_032688",
-        "title": "Palm Beach County businesses brace for traffic gridlock as G20 Summit brings major road closures",
-        "event_key": "unknown-event-d0a6261bcf",
         "relationship": "same_event",
         "confidence": 1.0,
         "reason": "Exact event key already belongs to this story",
@@ -390,9 +393,9 @@
     ],
     "decision_trace_examples": [
       {
-        "story_id": "story_032788",
-        "title": "Charlotte County man accused of sexual assault on child church member - Gulf Coast News and Weather",
-        "event_key": "unknown-event-d2599bf6bf",
+        "story_id": "story_032811",
+        "title": "Fla.'s Amendment 3: What the property tax change means for fire departments - FireRescue1",
+        "event_key": "fire-83e979e814-83e979e814",
         "relationship": "new_story",
         "confidence": 0.0,
         "matched_existing": false,
@@ -403,9 +406,48 @@
         ]
       },
       {
-        "story_id": "story_032789",
-        "title": "Lehigh Acres man accused of biting FHP trooper after chase arrested months later in South Carolina - Gulf Coast News and Weather",
-        "event_key": "unknown-event-ae96b67df1",
+        "story_id": "story_032812",
+        "title": "Former Palm Beach County clerk of courts fights to be released from jail before child sex abuse trial",
+        "event_key": "unknown-event-fba4034ecf",
+        "relationship": "new_story",
+        "confidence": 0.0,
+        "matched_existing": false,
+        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "decision_trace": [
+          "Sparse event-key resolver guard: true",
+          "Resolver same-event merge bypassed: true"
+        ]
+      },
+      {
+        "story_id": "story_032813",
+        "title": "Vero Beach Ends Three Corners Developer Negotiations - Hoodline",
+        "event_key": "unknown-event-ecc514d3b3",
+        "relationship": "new_story",
+        "confidence": 0.0,
+        "matched_existing": false,
+        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "decision_trace": [
+          "Sparse event-key resolver guard: true",
+          "Resolver same-event merge bypassed: true"
+        ]
+      },
+      {
+        "story_id": "story_032814",
+        "title": "Traffic delays expected Thursday in Palm Beach County during funeral procession for PBSO detective",
+        "event_key": "unknown-event-4e89d3235f",
+        "relationship": "new_story",
+        "confidence": 0.0,
+        "matched_existing": false,
+        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "decision_trace": [
+          "Sparse event-key resolver guard: true",
+          "Resolver same-event merge bypassed: true"
+        ]
+      },
+      {
+        "story_id": "story_032815",
+        "title": "Vero Beach ends talks with Three Corners developer - Sebastian Daily",
+        "event_key": "unknown-event-91530eaa21",
         "relationship": "new_story",
         "confidence": 0.0,
         "matched_existing": false,
@@ -419,6 +461,60 @@
         "story_id": "story_032790",
         "title": "Travel America Groundbreaking in Stuart - Raccoon Valley Radio",
         "event_key": "unknown-event-b482d6e1b9",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "matched_existing": true,
+        "reason": "Exact event key already belongs to this story",
+        "decision_trace": [
+          "Relationship: same_event",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
+          "Confidence: 1.00"
+        ]
+      },
+      {
+        "story_id": "story_032816",
+        "title": "SCPA Girls Varsity Soccer @ Martin County - MaxPreps",
+        "event_key": "unknown-event-d8849d852f",
+        "relationship": "new_story",
+        "confidence": 0.0,
+        "matched_existing": false,
+        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "decision_trace": [
+          "Sparse event-key resolver guard: true",
+          "Resolver same-event merge bypassed: true"
+        ]
+      },
+      {
+        "story_id": "story_032817",
+        "title": "Dr. Maxwell C. King, Former BCC President and King Center Namesake, Dies at 98 - The Space Coast Rocket",
+        "event_key": "named-person-death:rocket-dr",
+        "relationship": "new_story",
+        "confidence": 0.0,
+        "matched_existing": false,
+        "reason": "Created new story: conservative merge requirements were not met",
+        "decision_trace": [
+          "No sufficiently supported match",
+          "Threshold: 0.78"
+        ]
+      },
+      {
+        "story_id": "story_032818",
+        "title": "Hot holiday toys for people of all ages",
+        "event_key": "unknown-event-b0a6934afe",
+        "relationship": "new_story",
+        "confidence": 0.0,
+        "matched_existing": false,
+        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "decision_trace": [
+          "Sparse event-key resolver guard: true",
+          "Resolver same-event merge bypassed: true"
+        ]
+      },
+      {
+        "story_id": "story_032819",
+        "title": "ROAD CLOSURE: Portion of Rangeline Road closed in St. Lucie County after 3 die in crash, FHP says",
+        "event_key": "traffic-crash-c3c91a73b5-c3c91a73b5",
         "relationship": "new_story",
         "confidence": 0.0,
         "matched_existing": false,
@@ -432,13 +528,30 @@
         "story_id": "story_032791",
         "title": "Who goes first at a four-way stop? South Florida drivers put to the test",
         "event_key": "unknown-event-3b571ad6bb",
-        "relationship": "new_story",
-        "confidence": 0.0,
-        "matched_existing": false,
-        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "matched_existing": true,
+        "reason": "Exact event key already belongs to this story",
         "decision_trace": [
-          "Sparse event-key resolver guard: true",
-          "Resolver same-event merge bypassed: true"
+          "Relationship: same_event",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
+          "Confidence: 1.00"
+        ]
+      },
+      {
+        "story_id": "story_032736",
+        "title": "Timeline pushes completion of King's Landing construction into 2030 - Treasure Coast News",
+        "event_key": "unknown-event-6e937768b6",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "matched_existing": true,
+        "reason": "Exact event key already belongs to this story",
+        "decision_trace": [
+          "Relationship: same_event",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
+          "Confidence: 1.00"
         ]
       },
       {
@@ -457,9 +570,22 @@
         ]
       },
       {
-        "story_id": "story_032617",
-        "title": "'Bored': Hobe Sound man accused of offering $350 for sex with purported children - KABB",
-        "event_key": "unknown-event-cfc263def4",
+        "story_id": "story_032820",
+        "title": "This Florida creature is America’s most dangerous invasive lizard - WKMG",
+        "event_key": "unknown-event-5bbbcffb4c",
+        "relationship": "new_story",
+        "confidence": 0.0,
+        "matched_existing": false,
+        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "decision_trace": [
+          "Sparse event-key resolver guard: true",
+          "Resolver same-event merge bypassed: true"
+        ]
+      },
+      {
+        "story_id": "story_032792",
+        "title": "Lee County School Board approves closures of Orangewood, Tice elementary schools - Gulf Coast News and Weather",
+        "event_key": "unknown-event-e3fa3a2699",
         "relationship": "same_event",
         "confidence": 1.0,
         "matched_existing": true,
@@ -469,19 +595,6 @@
           "Exact event-key mapping: true",
           "No novel follow-up milestone: true",
           "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_032792",
-        "title": "Lee County School Board approves closures of Orangewood, Tice elementary schools - Gulf Coast News and Weather",
-        "event_key": "unknown-event-e3fa3a2699",
-        "relationship": "new_story",
-        "confidence": 0.0,
-        "matched_existing": false,
-        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
-        "decision_trace": [
-          "Sparse event-key resolver guard: true",
-          "Resolver same-event merge bypassed: true"
         ]
       },
       {
@@ -497,19 +610,6 @@
           "Exact event-key mapping: true",
           "No novel follow-up milestone: true",
           "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_032793",
-        "title": "Foggy morning Wednesday; Cold front on the way to SW Florida - WBBH - Gulf Coast News and Weather",
-        "event_key": "unknown-event-aba65e4628",
-        "relationship": "new_story",
-        "confidence": 0.0,
-        "matched_existing": false,
-        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
-        "decision_trace": [
-          "Sparse event-key resolver guard: true",
-          "Resolver same-event merge bypassed: true"
         ]
       },
       {
@@ -561,109 +661,6 @@
         "story_id": "story_032713",
         "title": "City ends negotiations with the team it selected to develop $250 million Three Corners project - Vero News",
         "event_key": "unknown-event-736de99c87",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "matched_existing": true,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_032714",
-        "title": "Massachusetts net outmigration among highest in country: Tax Foundation analysis - Lowell Sun",
-        "event_key": "unknown-event-9b777df561",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "matched_existing": true,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_032794",
-        "title": "Suspect accused of driving through local school charged with illegal foreign entry - WOAI",
-        "event_key": "unknown-event-a63ef853a0",
-        "relationship": "new_story",
-        "confidence": 0.0,
-        "matched_existing": false,
-        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
-        "decision_trace": [
-          "Sparse event-key resolver guard: true",
-          "Resolver same-event merge bypassed: true"
-        ]
-      },
-      {
-        "story_id": "story_032715",
-        "title": "Lehigh Acres neighbors say trash heap with 7 code violations since 2012 is drawing rats - Gulf Coast News and Weather",
-        "event_key": "unknown-event-eeb2cd266b",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "matched_existing": true,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_032687",
-        "title": "Vero Beach ends negotiations with Three Corners developer, leaving major waterfront project in limbo - WFLX",
-        "event_key": "unknown-event-aef8eec7ae",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "matched_existing": true,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_032687",
-        "title": "Vero Beach ends negotiations with Three Corners developer, leaving major waterfront project in limbo",
-        "event_key": "unknown-event-4e0b9a986c",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "matched_existing": true,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_032716",
-        "title": "Peterborough police board formalizes revised 5.96% budget increase request for 2027 - The Peterborough Examiner",
-        "event_key": "unknown-event-74670b0ff9",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "matched_existing": true,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_032688",
-        "title": "Palm Beach County businesses brace for traffic gridlock as G20 Summit brings major road closures",
-        "event_key": "unknown-event-d0a6261bcf",
         "relationship": "same_event",
         "confidence": 1.0,
         "matched_existing": true,
@@ -680,66 +677,22 @@
   "follow_up_detection": {
     "mode": "observe_only",
     "publication_behavior_changed": false,
-    "candidate_count": 1,
+    "candidate_count": 0,
     "high_confidence_candidate_count": 0,
     "unanchored_candidate_suppressed_count": 0,
-    "current_relationships": {
-      "new_story": 1
-    },
-    "milestones": {
-      "arrest": 1
-    },
-    "reason_codes": {
-      "entity_match": 1,
-      "identity_anchor_qualified": 1,
-      "location_match": 1,
-      "novel_milestone": 1,
-      "title_continuity": 1
-    },
-    "examples": [
-      {
-        "headline": "Port St. Lucie stadium plan draws questions as soccer league faces uncertainty - cw34.com",
-        "event_key": "unknown-event-1dd6f431a9",
-        "current_story_id": "story_032805",
-        "current_relationship": "new_story",
-        "candidate_story_id": "story_031727",
-        "candidate_confidence": 0.66,
-        "candidate_milestones": [
-          "arrest"
-        ],
-        "candidate_reason_codes": [
-          "novel_milestone",
-          "location_match",
-          "entity_match",
-          "title_continuity",
-          "identity_anchor_qualified"
-        ],
-        "candidate_trace": [
-          "Follow-up candidate mode: observe_only",
-          "Candidate story: story_031727",
-          "Novel milestones: arrest",
-          "Exact event-key anchor: False",
-          "Facts overlap: 0.00",
-          "Title overlap: 0.60",
-          "Location match: True",
-          "Agency match: False",
-          "Event type match: False",
-          "Entity match: True",
-          "Agency conflict: False",
-          "Event type conflict: False",
-          "Candidate confidence: 0.66"
-        ]
-      }
-    ],
+    "current_relationships": {},
+    "milestones": {},
+    "reason_codes": {},
+    "examples": [],
     "retrospective_candidate_count": 9,
     "retrospective_high_confidence_candidate_count": 3,
     "retrospective_activation_eligible_candidate_count": 3,
     "retrospective": {
       "mode": "retrospective_observe_only",
       "publication_behavior_changed": false,
-      "stories_with_timelines": 365,
-      "timeline_entries_examined": 1066,
-      "transitions_examined": 672,
+      "stories_with_timelines": 368,
+      "timeline_entries_examined": 1077,
+      "transitions_examined": 680,
       "candidate_scope": "distinct_article_transitions",
       "candidate_count": 9,
       "high_confidence_candidate_count": 3,
@@ -1007,7 +960,7 @@
         },
         {
           "story_id": "story_032654",
-          "story_title": "4 Atlanta men accused of traveling more than 500 miles to burglarize Palm City home",
+          "story_title": "4 Atlanta men accused of traveling more than 500 miles to burglarize Palm City home - WPTV",
           "transition_count": 1,
           "blocking_reasons": {
             "timeline_identity_unanchored": 1
@@ -1457,7 +1410,7 @@
         },
         {
           "story_id": "story_032654",
-          "story_title": "4 Atlanta men accused of traveling more than 500 miles to burglarize Palm City home",
+          "story_title": "4 Atlanta men accused of traveling more than 500 miles to burglarize Palm City home - WPTV",
           "milestones": [
             "arrest"
           ],
@@ -1493,7 +1446,7 @@
             "timeline_incoherent"
           ],
           "prior_title_overlap": 0.333333,
-          "canonical_title_overlap": 0.333333,
+          "canonical_title_overlap": 0.307692,
           "prior_article": {
             "article_id": "rss-328f04b2e8a9bba115d6",
             "event_key": "unknown-event-9f12b6cf7e",
@@ -1517,7 +1470,7 @@
             "Identity anchor qualified: False",
             "Identity anchor codes: shared_discriminative_title_tokens, identity_anchor_missing",
             "Prior title overlap: 0.33",
-            "Canonical title overlap (context only): 0.33",
+            "Canonical title overlap (context only): 0.31",
             "Same timestamp: False",
             "Blocking conflicts: timeline_identity_unanchored",
             "Candidate confidence: 0.74",
@@ -1733,26 +1686,26 @@
   "local_relevance": {
     "scopes": {
       "florida": 732,
-      "treasure_coast_local": 553,
-      "treasure_coast_region": 119,
-      "unknown": 1684
+      "treasure_coast_local": 561,
+      "treasure_coast_region": 120,
+      "unknown": 1692
     },
-    "average_score": 56.06
+    "average_score": 56.14
   },
   "editorial_proximity": {
     "scopes": {
       "florida": 732,
-      "treasure_coast_local": 553,
-      "treasure_coast_region": 119,
-      "unknown": 1684
+      "treasure_coast_local": 561,
+      "treasure_coast_region": 120,
+      "unknown": 1692
     },
-    "average_priority": 2.18
+    "average_priority": 2.21
   },
   "story_lifecycle": {
     "counts": {
-      "active": 2002,
-      "developing": 94,
-      "ongoing": 992
+      "active": 1973,
+      "developing": 96,
+      "ongoing": 1036
     }
   },
   "registry_health": {
@@ -1791,87 +1744,33 @@
     "remaining_unified_incident_groups": 0,
     "generated_at": "2026-12-09T13:41:29Z",
     "quarantined_story_records_retained": 5268,
-    "active_story_count": 3088
+    "active_story_count": 3105
   },
   "stories": {
-    "total": 3088,
+    "total": 3105,
     "importance_levels": {
       "breaking": 4,
       "high": 37,
-      "normal": 315,
-      "low": 2732,
+      "normal": 320,
+      "low": 2744,
       "archived": 0
     },
-    "average_importance": 5.41,
+    "average_importance": 5.44,
     "top": [
       {
         "story_id": "story_032796",
-        "title": "Three killed in crash on Rangeline Road in St. Lucie County - WPBF",
-        "score": 65,
-        "editorial_priority": 73,
-        "editorial_score": 73,
+        "title": "Three killed in fiery three-vehicle crash on Rangeline Road in St. Lucie County - WPBF",
+        "score": 75,
+        "editorial_priority": 84,
+        "editorial_score": 84,
         "score_breakdown": {
-          "score": 73,
-          "importance": 65,
+          "score": 84,
+          "importance": 75,
           "proximity_multiplier": 1.0,
           "freshness_multiplier": 1.0,
           "source_multiplier": 1.126,
           "source_trust": 92,
           "age_hours": 0.02
-        },
-        "level": "high",
-        "importance_reasons": [
-          {
-            "code": "fatality",
-            "label": "Fatality reported",
-            "points": 40
-          },
-          {
-            "code": "public_safety",
-            "label": "Public-safety event",
-            "points": 25
-          }
-        ],
-        "local_relevance": {
-          "scope": "treasure_coast_local",
-          "score": 100,
-          "counties": [
-            "St. Lucie County"
-          ],
-          "places": []
-        },
-        "editorial_proximity": {
-          "score": 100,
-          "scope": "treasure_coast_local",
-          "reason": "Directly affects a Treasure Coast county or municipality"
-        },
-        "event_count": 1,
-        "timeline_entries": 1,
-        "relationship_decisions": 1,
-        "canonical_source_candidates": 1,
-        "lifecycle": {
-          "state": "active",
-          "reason": "Single-event story is current",
-          "last_updated": "2026-12-09T13:42:56.617628+00:00",
-          "hours_since_update": 0.02,
-          "event_count": 1,
-          "timeline_entries": 1
-        }
-      },
-      {
-        "story_id": "story_013476",
-        "title": "Former Fox producer, podcaster Jennifer Eckhart found dead in Florida home (1) - Treasure Coast News",
-        "score": 75,
-        "editorial_priority": 70,
-        "editorial_score": 70,
-        "score_breakdown": {
-          "score": 70,
-          "importance": 75,
-          "proximity_multiplier": 1.0,
-          "freshness_multiplier": 0.95,
-          "source_multiplier": 0.985,
-          "source_trust": 45,
-          "age_hours": 21.0
         },
         "level": "high",
         "importance_reasons": [
@@ -1895,30 +1794,26 @@
           "scope": "treasure_coast_local",
           "score": 100,
           "counties": [
-            "St. Lucie County",
-            "Martin County"
+            "St. Lucie County"
           ],
-          "places": [
-            "Port St. Lucie",
-            "Fort Pierce"
-          ]
+          "places": []
         },
         "editorial_proximity": {
           "score": 100,
           "scope": "treasure_coast_local",
           "reason": "Directly affects a Treasure Coast county or municipality"
         },
-        "event_count": 38,
-        "timeline_entries": 38,
+        "event_count": 2,
+        "timeline_entries": 2,
         "relationship_decisions": 0,
-        "canonical_source_candidates": 63,
+        "canonical_source_candidates": 2,
         "lifecycle": {
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
-          "last_updated": "2026-12-08T16:43:03.195963+00:00",
-          "hours_since_update": 21.0,
-          "event_count": 38,
-          "timeline_entries": 38
+          "last_updated": "2026-12-09T16:43:09.856448+00:00",
+          "hours_since_update": 0.02,
+          "event_count": 2,
+          "timeline_entries": 2
         }
       },
       {
@@ -1934,7 +1829,7 @@
           "freshness_multiplier": 0.7,
           "source_multiplier": 1.135,
           "source_trust": 95,
-          "age_hours": 162.48
+          "age_hours": 165.48
         },
         "level": "breaking",
         "importance_reasons": [
@@ -1982,9 +1877,72 @@
           "state": "ongoing",
           "reason": "Established multi-event story has not updated in the past 72 hours",
           "last_updated": "2026-12-02T19:14:08.236014+00:00",
-          "hours_since_update": 162.48,
+          "hours_since_update": 165.48,
           "event_count": 6,
           "timeline_entries": 6
+        }
+      },
+      {
+        "story_id": "story_013476",
+        "title": "Former Fox producer, podcaster Jennifer Eckhart found dead in Florida home (1) - Treasure Coast News",
+        "score": 75,
+        "editorial_priority": 63,
+        "editorial_score": 63,
+        "score_breakdown": {
+          "score": 63,
+          "importance": 75,
+          "proximity_multiplier": 1.0,
+          "freshness_multiplier": 0.85,
+          "source_multiplier": 0.985,
+          "source_trust": 45,
+          "age_hours": 24.12
+        },
+        "level": "high",
+        "importance_reasons": [
+          {
+            "code": "fatality",
+            "label": "Fatality reported",
+            "points": 40
+          },
+          {
+            "code": "public_safety",
+            "label": "Public-safety event",
+            "points": 25
+          },
+          {
+            "code": "follow_up",
+            "label": "Story has follow-up coverage",
+            "points": 10
+          }
+        ],
+        "local_relevance": {
+          "scope": "treasure_coast_local",
+          "score": 100,
+          "counties": [
+            "St. Lucie County",
+            "Martin County"
+          ],
+          "places": [
+            "Port St. Lucie",
+            "Fort Pierce"
+          ]
+        },
+        "editorial_proximity": {
+          "score": 100,
+          "scope": "treasure_coast_local",
+          "reason": "Directly affects a Treasure Coast county or municipality"
+        },
+        "event_count": 38,
+        "timeline_entries": 38,
+        "relationship_decisions": 0,
+        "canonical_source_candidates": 64,
+        "lifecycle": {
+          "state": "developing",
+          "reason": "Multiple events or follow-up decisions show the story is evolving",
+          "last_updated": "2026-12-08T16:43:03.195963+00:00",
+          "hours_since_update": 24.12,
+          "event_count": 38,
+          "timeline_entries": 38
         }
       },
       {
@@ -2000,7 +1958,7 @@
           "freshness_multiplier": 1.0,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 0.07
+          "age_hours": 3.08
         },
         "level": "high",
         "importance_reasons": [
@@ -2028,13 +1986,13 @@
         },
         "event_count": 1,
         "timeline_entries": 1,
-        "relationship_decisions": 1,
+        "relationship_decisions": 0,
         "canonical_source_candidates": 1,
         "lifecycle": {
           "state": "active",
           "reason": "Single-event story is current",
           "last_updated": "2026-12-09T13:42:56.617628+00:00",
-          "hours_since_update": 0.07,
+          "hours_since_update": 3.08,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -2052,7 +2010,7 @@
           "freshness_multiplier": 0.95,
           "source_multiplier": 1.135,
           "source_trust": 95,
-          "age_hours": 14.06
+          "age_hours": 17.06
         },
         "level": "high",
         "importance_reasons": [
@@ -2101,7 +2059,7 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-08T23:43:40.689236+00:00",
-          "hours_since_update": 14.06,
+          "hours_since_update": 17.06,
           "event_count": 9,
           "timeline_entries": 9
         }
@@ -2119,7 +2077,7 @@
           "freshness_multiplier": 0.7,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 122.0
+          "age_hours": 125.0
         },
         "level": "high",
         "importance_reasons": [
@@ -2160,7 +2118,7 @@
           "state": "ongoing",
           "reason": "Established multi-event story has not updated in the past 72 hours",
           "last_updated": "2026-12-04T11:43:07.350353+00:00",
-          "hours_since_update": 122.0,
+          "hours_since_update": 125.0,
           "event_count": 2,
           "timeline_entries": 2
         }
@@ -2178,7 +2136,7 @@
           "freshness_multiplier": 0.7,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 90.92
+          "age_hours": 93.92
         },
         "level": "high",
         "importance_reasons": [
@@ -2221,7 +2179,7 @@
           "state": "ongoing",
           "reason": "Established multi-event story has not updated in the past 72 hours",
           "last_updated": "2026-12-05T18:47:49.042322+00:00",
-          "hours_since_update": 90.92,
+          "hours_since_update": 93.92,
           "event_count": 3,
           "timeline_entries": 3
         }
@@ -2239,7 +2197,7 @@
           "freshness_multiplier": 0.7,
           "source_multiplier": 1.12,
           "source_trust": 90,
-          "age_hours": 96.0
+          "age_hours": 99.0
         },
         "level": "high",
         "importance_reasons": [
@@ -2279,7 +2237,7 @@
           "state": "ongoing",
           "reason": "Story is older than 48 hours but remains within the active news window",
           "last_updated": "2026-12-05T13:43:14.476409+00:00",
-          "hours_since_update": 96.0,
+          "hours_since_update": 99.0,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -2297,7 +2255,7 @@
           "freshness_multiplier": 0.95,
           "source_multiplier": 1.126,
           "source_trust": 92,
-          "age_hours": 16.07
+          "age_hours": 19.07
         },
         "level": "normal",
         "importance_reasons": [
@@ -2339,7 +2297,7 @@
           "state": "active",
           "reason": "Single-event story is current",
           "last_updated": "2026-12-08T21:43:02.756498+00:00",
-          "hours_since_update": 16.07,
+          "hours_since_update": 19.07,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -2357,7 +2315,7 @@
           "freshness_multiplier": 0.7,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 144.0
+          "age_hours": 147.0
         },
         "level": "high",
         "importance_reasons": [
@@ -2395,7 +2353,7 @@
           "state": "ongoing",
           "reason": "Story is older than 48 hours but remains within the active news window",
           "last_updated": "2026-12-03T13:42:54.458709+00:00",
-          "hours_since_update": 144.0,
+          "hours_since_update": 147.0,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -2413,7 +2371,7 @@
           "freshness_multiplier": 0.85,
           "source_multiplier": 1.12,
           "source_trust": 90,
-          "age_hours": 40.01
+          "age_hours": 43.01
         },
         "level": "normal",
         "importance_reasons": [
@@ -2456,7 +2414,7 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-07T21:42:46.285785+00:00",
-          "hours_since_update": 40.01,
+          "hours_since_update": 43.01,
           "event_count": 4,
           "timeline_entries": 2
         }
@@ -2474,7 +2432,7 @@
           "freshness_multiplier": 0.55,
           "source_multiplier": 1.0,
           "source_trust": 50,
-          "age_hours": 281.95
+          "age_hours": 284.95
         },
         "level": "high",
         "importance_reasons": [
@@ -2517,7 +2475,7 @@
           "state": "active",
           "reason": "Story remains open pending a resolution or archival threshold",
           "last_updated": "2026-11-27T19:46:02.890898+00:00",
-          "hours_since_update": 281.95,
+          "hours_since_update": 284.95,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -2535,7 +2493,7 @@
           "freshness_multiplier": 0.55,
           "source_multiplier": 1.126,
           "source_trust": 92,
-          "age_hours": 281.95
+          "age_hours": 284.95
         },
         "level": "high",
         "importance_reasons": [
@@ -2573,7 +2531,7 @@
           "state": "active",
           "reason": "Story remains open pending a resolution or archival threshold",
           "last_updated": "2026-11-27T19:46:02.890898+00:00",
-          "hours_since_update": 281.95,
+          "hours_since_update": 284.95,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -2591,7 +2549,7 @@
           "freshness_multiplier": 0.7,
           "source_multiplier": 1.135,
           "source_trust": 95,
-          "age_hours": 137.62
+          "age_hours": 140.62
         },
         "level": "normal",
         "importance_reasons": [
@@ -2629,9 +2587,218 @@
           "state": "ongoing",
           "reason": "Established multi-event story has not updated in the past 72 hours",
           "last_updated": "2026-12-03T20:05:50.527696+00:00",
-          "hours_since_update": 137.62,
+          "hours_since_update": 140.62,
           "event_count": 3,
           "timeline_entries": 3
+        }
+      },
+      {
+        "story_id": "story_031633",
+        "title": "Two right lanes blocked after I-95 North crash in St. Lucie County, Florida 511 says - WPEC",
+        "score": 35,
+        "editorial_priority": 39,
+        "editorial_score": 39,
+        "score_breakdown": {
+          "score": 39,
+          "importance": 35,
+          "proximity_multiplier": 1.0,
+          "freshness_multiplier": 1.0,
+          "source_multiplier": 1.12,
+          "source_trust": 90,
+          "age_hours": 0.07
+        },
+        "level": "normal",
+        "importance_reasons": [
+          {
+            "code": "public_safety",
+            "label": "Public-safety event",
+            "points": 25
+          },
+          {
+            "code": "follow_up",
+            "label": "Story has follow-up coverage",
+            "points": 10
+          }
+        ],
+        "local_relevance": {
+          "scope": "treasure_coast_local",
+          "score": 100,
+          "counties": [
+            "St. Lucie County"
+          ],
+          "places": []
+        },
+        "editorial_proximity": {
+          "score": 100,
+          "scope": "treasure_coast_local",
+          "reason": "Directly affects a Treasure Coast county or municipality"
+        },
+        "event_count": 6,
+        "timeline_entries": 6,
+        "relationship_decisions": 0,
+        "canonical_source_candidates": 6,
+        "lifecycle": {
+          "state": "developing",
+          "reason": "Multiple events or follow-up decisions show the story is evolving",
+          "last_updated": "2026-12-09T16:43:09.856448+00:00",
+          "hours_since_update": 0.07,
+          "event_count": 6,
+          "timeline_entries": 6
+        }
+      },
+      {
+        "story_id": "story_032391",
+        "title": "Aerial mosquito spraying rescheduled for Monday night in Indian River County - WPEC",
+        "score": 35,
+        "editorial_priority": 39,
+        "editorial_score": 39,
+        "score_breakdown": {
+          "score": 39,
+          "importance": 35,
+          "proximity_multiplier": 1.0,
+          "freshness_multiplier": 1.0,
+          "source_multiplier": 1.12,
+          "source_trust": 90,
+          "age_hours": 0.12
+        },
+        "level": "normal",
+        "importance_reasons": [
+          {
+            "code": "public_safety",
+            "label": "Public-safety event",
+            "points": 25
+          },
+          {
+            "code": "follow_up",
+            "label": "Story has follow-up coverage",
+            "points": 10
+          }
+        ],
+        "local_relevance": {
+          "scope": "treasure_coast_local",
+          "score": 100,
+          "counties": [
+            "Indian River County"
+          ],
+          "places": []
+        },
+        "editorial_proximity": {
+          "score": 100,
+          "scope": "treasure_coast_local",
+          "reason": "Directly affects a Treasure Coast county or municipality"
+        },
+        "event_count": 4,
+        "timeline_entries": 4,
+        "relationship_decisions": 0,
+        "canonical_source_candidates": 4,
+        "lifecycle": {
+          "state": "developing",
+          "reason": "Multiple events or follow-up decisions show the story is evolving",
+          "last_updated": "2026-12-09T16:43:09.856448+00:00",
+          "hours_since_update": 0.12,
+          "event_count": 4,
+          "timeline_entries": 4
+        }
+      },
+      {
+        "story_id": "story_032795",
+        "title": "Multi-vehicle crash kills 3, closes stretch of road in St. Lucie County - WPEC",
+        "score": 35,
+        "editorial_priority": 39,
+        "editorial_score": 39,
+        "score_breakdown": {
+          "score": 39,
+          "importance": 35,
+          "proximity_multiplier": 1.0,
+          "freshness_multiplier": 1.0,
+          "source_multiplier": 1.12,
+          "source_trust": 90,
+          "age_hours": 0.07
+        },
+        "level": "normal",
+        "importance_reasons": [
+          {
+            "code": "public_safety",
+            "label": "Public-safety event",
+            "points": 25
+          },
+          {
+            "code": "follow_up",
+            "label": "Story has follow-up coverage",
+            "points": 10
+          }
+        ],
+        "local_relevance": {
+          "scope": "treasure_coast_local",
+          "score": 100,
+          "counties": [
+            "St. Lucie County"
+          ],
+          "places": []
+        },
+        "editorial_proximity": {
+          "score": 100,
+          "scope": "treasure_coast_local",
+          "reason": "Directly affects a Treasure Coast county or municipality"
+        },
+        "event_count": 2,
+        "timeline_entries": 2,
+        "relationship_decisions": 0,
+        "canonical_source_candidates": 2,
+        "lifecycle": {
+          "state": "developing",
+          "reason": "Multiple events or follow-up decisions show the story is evolving",
+          "last_updated": "2026-12-09T16:43:09.856448+00:00",
+          "hours_since_update": 0.07,
+          "event_count": 2,
+          "timeline_entries": 2
+        }
+      },
+      {
+        "story_id": "story_032849",
+        "title": "More details on 3-month-old baby found dead in hot Florida vehicle - Treasure Coast News",
+        "score": 40,
+        "editorial_priority": 37,
+        "editorial_score": 37,
+        "score_breakdown": {
+          "score": 37,
+          "importance": 40,
+          "proximity_multiplier": 0.95,
+          "freshness_multiplier": 1.0,
+          "source_multiplier": 0.985,
+          "source_trust": 45,
+          "age_hours": 0.12
+        },
+        "level": "normal",
+        "importance_reasons": [
+          {
+            "code": "fatality",
+            "label": "Fatality reported",
+            "points": 40
+          }
+        ],
+        "local_relevance": {
+          "scope": "treasure_coast_region",
+          "score": 95,
+          "counties": [],
+          "places": []
+        },
+        "editorial_proximity": {
+          "score": 95,
+          "scope": "treasure_coast_region",
+          "reason": "Directly affects the Treasure Coast region"
+        },
+        "event_count": 1,
+        "timeline_entries": 1,
+        "relationship_decisions": 1,
+        "canonical_source_candidates": 1,
+        "lifecycle": {
+          "state": "active",
+          "reason": "Single-event story is current",
+          "last_updated": "2026-12-09T16:43:09.856448+00:00",
+          "hours_since_update": 0.12,
+          "event_count": 1,
+          "timeline_entries": 1
         }
       },
       {
@@ -2647,7 +2814,7 @@
           "freshness_multiplier": 0.95,
           "source_multiplier": 1.12,
           "source_trust": 90,
-          "age_hours": 14.04
+          "age_hours": 17.05
         },
         "level": "normal",
         "importance_reasons": [
@@ -2686,7 +2853,7 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-08T23:43:40.689236+00:00",
-          "hours_since_update": 14.04,
+          "hours_since_update": 17.05,
           "event_count": 2,
           "timeline_entries": 2
         }
@@ -2704,7 +2871,7 @@
           "freshness_multiplier": 0.7,
           "source_multiplier": 1.126,
           "source_trust": 92,
-          "age_hours": 98.0
+          "age_hours": 101.0
         },
         "level": "normal",
         "importance_reasons": [
@@ -2749,241 +2916,9 @@
           "state": "ongoing",
           "reason": "Established multi-event story has not updated in the past 72 hours",
           "last_updated": "2026-12-05T11:43:00.572606+00:00",
-          "hours_since_update": 98.0,
+          "hours_since_update": 101.0,
           "event_count": 14,
           "timeline_entries": 14
-        }
-      },
-      {
-        "story_id": "story_031862",
-        "title": "Three St. Lucie County firefighters rehired after hazing probe, get back pay - WPEC",
-        "score": 45,
-        "editorial_priority": 35,
-        "editorial_score": 35,
-        "score_breakdown": {
-          "score": 35,
-          "importance": 45,
-          "proximity_multiplier": 1.0,
-          "freshness_multiplier": 0.7,
-          "source_multiplier": 1.12,
-          "source_trust": 90,
-          "age_hours": 107.46
-        },
-        "level": "normal",
-        "importance_reasons": [
-          {
-            "code": "public_safety",
-            "label": "Public-safety event",
-            "points": 25
-          },
-          {
-            "code": "follow_up",
-            "label": "Story has follow-up coverage",
-            "points": 10
-          },
-          {
-            "code": "multi_agency",
-            "label": "Multiple agencies involved",
-            "points": 10
-          }
-        ],
-        "local_relevance": {
-          "scope": "treasure_coast_local",
-          "score": 100,
-          "counties": [
-            "Martin County",
-            "St. Lucie County"
-          ],
-          "places": [
-            "Stuart",
-            "Fort Pierce"
-          ]
-        },
-        "editorial_proximity": {
-          "score": 100,
-          "scope": "treasure_coast_local",
-          "reason": "Directly affects a Treasure Coast county or municipality"
-        },
-        "event_count": 3,
-        "timeline_entries": 3,
-        "relationship_decisions": 0,
-        "canonical_source_candidates": 3,
-        "lifecycle": {
-          "state": "ongoing",
-          "reason": "Established multi-event story has not updated in the past 72 hours",
-          "last_updated": "2026-12-05T02:15:51.950270+00:00",
-          "hours_since_update": 107.46,
-          "event_count": 3,
-          "timeline_entries": 3
-        }
-      },
-      {
-        "story_id": "story_029957",
-        "title": "1 dead, 1 seriously injured in wrong-way crash on I-95 in northern Palm Beach County on Thanksgiving morning",
-        "score": 100,
-        "editorial_priority": 34,
-        "editorial_score": 34,
-        "score_breakdown": {
-          "score": 34,
-          "importance": 100,
-          "proximity_multiplier": 0.55,
-          "freshness_multiplier": 0.55,
-          "source_multiplier": 1.135,
-          "source_trust": 95,
-          "age_hours": 211.32
-        },
-        "level": "breaking",
-        "importance_reasons": [
-          {
-            "code": "fatality",
-            "label": "Fatality reported",
-            "points": 40
-          },
-          {
-            "code": "serious_injury",
-            "label": "Serious injury reported",
-            "points": 30
-          },
-          {
-            "code": "public_safety",
-            "label": "Public-safety event",
-            "points": 25
-          },
-          {
-            "code": "follow_up",
-            "label": "Story has follow-up coverage",
-            "points": 10
-          }
-        ],
-        "local_relevance": {
-          "scope": "florida",
-          "score": 65,
-          "counties": [],
-          "places": []
-        },
-        "editorial_proximity": {
-          "score": 55,
-          "scope": "florida",
-          "reason": "Florida-wide coverage with indirect local relevance"
-        },
-        "event_count": 10,
-        "timeline_entries": 10,
-        "relationship_decisions": 0,
-        "canonical_source_candidates": 10,
-        "lifecycle": {
-          "state": "active",
-          "reason": "Multi-event story remains open but is no longer rapidly developing",
-          "last_updated": "2026-11-30T18:23:42.691442+00:00",
-          "hours_since_update": 211.32,
-          "event_count": 10,
-          "timeline_entries": 10
-        }
-      },
-      {
-        "story_id": "story_031634",
-        "title": "Missing 5-year-old girl found dead in Fort Pierce body of water - WPEC",
-        "score": 50,
-        "editorial_priority": 34,
-        "editorial_score": 34,
-        "score_breakdown": {
-          "score": 34,
-          "importance": 50,
-          "proximity_multiplier": 1.0,
-          "freshness_multiplier": 0.7,
-          "source_multiplier": 0.985,
-          "source_trust": 45,
-          "age_hours": 114.27
-        },
-        "level": "normal",
-        "importance_reasons": [
-          {
-            "code": "fatality",
-            "label": "Fatality reported",
-            "points": 40
-          },
-          {
-            "code": "follow_up",
-            "label": "Story has follow-up coverage",
-            "points": 10
-          }
-        ],
-        "local_relevance": {
-          "scope": "treasure_coast_local",
-          "score": 100,
-          "counties": [
-            "St. Lucie County"
-          ],
-          "places": [
-            "Fort Pierce"
-          ]
-        },
-        "editorial_proximity": {
-          "score": 100,
-          "scope": "treasure_coast_local",
-          "reason": "Directly affects a Treasure Coast county or municipality"
-        },
-        "event_count": 2,
-        "timeline_entries": 2,
-        "relationship_decisions": 0,
-        "canonical_source_candidates": 2,
-        "lifecycle": {
-          "state": "ongoing",
-          "reason": "Established multi-event story has not updated in the past 72 hours",
-          "last_updated": "2026-12-04T19:27:03.756224+00:00",
-          "hours_since_update": 114.27,
-          "event_count": 2,
-          "timeline_entries": 2
-        }
-      },
-      {
-        "story_id": "story_032096",
-        "title": "Recent rainfall worsens Hurricane Milton damage at Port St. Lucie home",
-        "score": 35,
-        "editorial_priority": 34,
-        "editorial_score": 34,
-        "score_breakdown": {
-          "score": 34,
-          "importance": 35,
-          "proximity_multiplier": 1.0,
-          "freshness_multiplier": 0.85,
-          "source_multiplier": 1.135,
-          "source_trust": 95,
-          "age_hours": 72.0
-        },
-        "level": "normal",
-        "importance_reasons": [
-          {
-            "code": "weather_emergency",
-            "label": "Weather emergency",
-            "points": 35
-          }
-        ],
-        "local_relevance": {
-          "scope": "treasure_coast_local",
-          "score": 100,
-          "counties": [
-            "St. Lucie County"
-          ],
-          "places": [
-            "Port St. Lucie"
-          ]
-        },
-        "editorial_proximity": {
-          "score": 100,
-          "scope": "treasure_coast_local",
-          "reason": "Directly affects a Treasure Coast county or municipality"
-        },
-        "event_count": 1,
-        "timeline_entries": 1,
-        "relationship_decisions": 0,
-        "canonical_source_candidates": 1,
-        "lifecycle": {
-          "state": "ongoing",
-          "reason": "Story is older than 48 hours but remains within the active news window",
-          "last_updated": "2026-12-06T13:43:04.725383+00:00",
-          "hours_since_update": 72.0,
-          "event_count": 1,
-          "timeline_entries": 1
         }
       }
     ]
@@ -2991,7 +2926,7 @@
   "status": "healthy",
   "category_generation": {
     "schema_version": 7,
-    "generated_at": "2026-12-09T13:49:34Z",
+    "generated_at": "2026-12-09T16:50:28Z",
     "policy": {
       "mode": "fail_closed_archive_recovery",
       "model_call_timeout_seconds": 120.0,
@@ -3005,40 +2940,38 @@
     },
     "summary": {
       "category_count": 9,
-      "final_publication_quality_rejection_count": 1,
+      "final_publication_quality_rejection_count": 2,
       "statuses": {
         "category_eligibility_archive_recovery": 6,
-        "generated_live": 1,
-        "generation_failed_archive_recovery": 1,
-        "quality_gate_archive_recovery": 1
+        "generated_live": 2,
+        "generation_failed_archive_recovery": 1
       },
       "failures": {
-        "invalid_json": 1,
-        "no_category_eligible_sources": 6,
-        "publication_quality_rejected": 1
+        "contextless_update_lead": 1,
+        "no_category_eligible_sources": 6
       },
-      "model_attempt_count": 4,
-      "model_elapsed_seconds": 141.096,
-      "archive_recovery_requested_count": 8,
+      "model_attempt_count": 5,
+      "model_elapsed_seconds": 193.764,
+      "archive_recovery_requested_count": 7,
       "sports_expired_event_preview_count": 0,
-      "contextual_update_lead_rejection_count": 0,
+      "contextual_update_lead_rejection_count": 3,
       "article_framing_rejection_count": 0,
-      "category_eligibility_rejection_count": 7,
-      "published_story_duplicate_suppression_count": 27,
-      "story_aware_update_context_count": 1,
-      "material_update_promotion_evaluation_count": 3,
-      "material_update_promotion_count": 2,
+      "category_eligibility_rejection_count": 8,
+      "published_story_duplicate_suppression_count": 19,
+      "story_aware_update_context_count": 12,
+      "material_update_promotion_evaluation_count": 1,
+      "material_update_promotion_count": 0,
       "material_update_promotion_cache_hit_count": 1,
-      "material_update_promotion_model_call_count": 2
+      "material_update_promotion_model_call_count": 0
     },
     "categories": [
       {
         "category_key": "local_gov",
         "category_label": "Local Government",
         "status": "category_eligibility_archive_recovery",
-        "fetched_candidate_count": 26,
-        "fresh_candidate_count": 21,
-        "publishable_source_count": 7,
+        "fetched_candidate_count": 25,
+        "fresh_candidate_count": 22,
+        "publishable_source_count": 8,
         "selected_source_count": 0,
         "cache_hit": false,
         "archive_recovery_requested": true,
@@ -3055,9 +2988,23 @@
         "article_framing_rejections": [],
         "category_eligibility_mode": "enforce",
         "category_eligibility_policy": "central_government_action_required",
-        "category_eligibility_assessed_count": 2,
-        "category_eligibility_rejection_count": 2,
+        "category_eligibility_assessed_count": 3,
+        "category_eligibility_rejection_count": 3,
         "category_eligibility_rejections": [
+          {
+            "contract_version": "1.0-local-government-central-action",
+            "category_key": "local_gov",
+            "mode": "enforce",
+            "policy": "central_government_action_required",
+            "eligible": false,
+            "would_reject": true,
+            "reason": "missing_central_government_action",
+            "positive_signals": [],
+            "competing_signals": [],
+            "local_nexus_signals": [],
+            "headline": "ROAD CLOSURE: Portion of Rangeline Road closed in St. Lucie County after 3 die in crash, FHP says",
+            "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/road-closure-portion-of-rangeline-road-closed-after-3-die-in-crash-fhp-says"
+          },
           {
             "contract_version": "1.0-local-government-central-action",
             "category_key": "local_gov",
@@ -3087,18 +3034,8 @@
             "source_url": "https://www.wptv.com/news/protecting-paradise/ecofloat-martin-county-student-develops-floating-wetlands-to-combat-algae-blooms-in-florida-waterways"
           }
         ],
-        "published_story_duplicate_suppression_count": 5,
+        "published_story_duplicate_suppression_count": 3,
         "published_story_duplicate_suppressions": [
-          {
-            "category_key": "local_gov",
-            "source_headline": "'Bored': Hobe Sound man accused of offering $350 for sex with purported children - KABB",
-            "source_url": "https://news.google.com/rss/articles/CBMi7AJBVV95cUxPUjFEWmxRbDZPODNIeDhiRkthbjVaTkpkRTRZNzNCU3BzQW05TzFfbGxkY2ZvNzB0ZHZMSFZVLUUxUmd3czBkWUhBQzI3ME01NUgxYmVBZ0d4bUpUdC1keVNPY1VPcFRkLXVmTFRXb3lHR0ZaV0MwRUtjaEs3WXdHSFhabEZOcXZ2ZEZpdWFvWGwzcGlGRDBmb1lwcFh6aGExV2RaUi12dDlPeW5KLVVUdTNyXzR0OHFjQjZtRUxhODUtU1Y5TGt6Y3hVSFJ6R2ZrVFNvbWVBMTgxMlFpZlllbEtzY0hBaThWcmRnSXZiNHhyc19aYU1xUjJmdk5heVBtRDVvTkYxLVJtV2pVYnMyZ1hMYS1IZnB0VkRzTnMxU1MzUE9fLTlEMlB6d3cxSW5iSlNINC0wVjRBMTBxSjYyTGlMY2VRd3NTMUxvclVHeW9MZnVLSDBNTUJiQkRHbHFUcHdEVmFSQXdfdVRn",
-            "editorial_story_id": "story_032617",
-            "canonical_slug": "2026-12-08-hobe-sound-man-arrested-on-three-felonies-in-undercover-child-solicitation-case",
-            "canonical_headline": "Hobe Sound man arrested on three felonies in undercover child-solicitation case",
-            "basis": "registry_same_event_and_persistent_story_skip",
-            "reason": "registry_skip_story_already_published"
-          },
           {
             "category_key": "local_gov",
             "source_headline": "Vero Beach ends negotiations with Three Corners developer, leaving major waterfront project in limbo - WFLX",
@@ -3128,40 +3065,55 @@
             "canonical_headline": "Sheriff links Palm City armed burglary plot to vacation post; four face charges",
             "basis": "registry_same_event_and_persistent_story_skip",
             "reason": "registry_skip_story_already_published"
-          },
-          {
-            "category_key": "local_gov",
-            "source_headline": "St. Lucie County high school senior detained by ICE, transferred to Louisiana - WFLX",
-            "source_url": "https://www.wflx.com/2026/12/08/st-lucie-county-high-school-senior-detained-by-ice-transferred-louisiana?outputType=amp",
-            "editorial_story_id": "story_032499",
-            "canonical_slug": "2026-12-08-st-lucie-county-senior-transferred-to-ice-custody-in-louisiana",
-            "canonical_headline": "St. Lucie County high school senior transferred to ICE custody in Louisiana",
-            "basis": "registry_same_event_and_persistent_story_skip",
-            "reason": "registry_skip_story_already_published"
           }
         ],
-        "story_aware_update_context_count": 0,
-        "story_aware_update_context_bindings": [],
+        "story_aware_update_context_count": 1,
+        "story_aware_update_context_bindings": [
+          {
+            "source_headline": "ROAD CLOSURE: Portion of Rangeline Road closed in St. Lucie County after 3 die in crash, FHP says",
+            "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/road-closure-portion-of-rangeline-road-closed-after-3-die-in-crash-fhp-says",
+            "publisher": "www.wptv.com",
+            "canonical_slug": "2026-12-09-three-killed-in-multi-vehicle-crash-rangeline-road-closed-in-st-lucie-county",
+            "canonical_headline": "Three killed in multi-vehicle crash; Rangeline Road closed in St. Lucie County",
+            "basis": "event-identity-authority:precise_location_plus_distinctive_facts",
+            "identity_keys": [
+              "story:story_032819",
+              "source:https://www.wptv.com/news/treasure-coast/region-st-lucie-county/road-closure-portion-of-rangeline-road-closed-after-3-die-in-crash-fhp-says"
+            ],
+            "match_confidence": 0.95,
+            "evidence_dimensions": [
+              "bounded_time_window",
+              "shared_locality",
+              "shared_event_family",
+              "shared_precise_location",
+              "shared_headline_topic",
+              "distinctive_fact_overlap"
+            ],
+            "decision_trace": [
+              "left_identity_origin=source_derived",
+              "right_identity_origin=source_derived",
+              "publication_gap_days=0",
+              "shared_locality=['st-lucie', 'st-lucie-county']",
+              "shared_event_families=['crash']",
+              "shared_named_people=[]",
+              "shared_precise_locations=['becker-road', 'crosstown-parkway', 'rangeline-road']",
+              "shared_agencies=[]",
+              "shared_subject_phrases=[]",
+              "shared_headline_topic_core=['clos', 'crash', 'road']",
+              "shared_distinctive_token_count=21",
+              "identity_outcome=same_event_verified",
+              "evidence_tier=hard_composite_identity",
+              "write_authorized=True"
+            ],
+            "relationship": "same_event_verified",
+            "final_publication_action": "canonical_bound_before_generation"
+          }
+        ],
         "material_update_promotion_evaluation_count": 0,
         "material_update_promotion_count": 0,
         "material_update_promotion_cache_hit_count": 0,
         "material_update_promotion_model_call_count": 0,
         "material_update_promotion_decisions": [
-          {
-            "category_key": "local_gov",
-            "source_headline": "'Bored': Hobe Sound man accused of offering $350 for sex with purported children - KABB",
-            "source_url": "https://news.google.com/rss/articles/CBMi7AJBVV95cUxPUjFEWmxRbDZPODNIeDhiRkthbjVaTkpkRTRZNzNCU3BzQW05TzFfbGxkY2ZvNzB0ZHZMSFZVLUUxUmd3czBkWUhBQzI3ME01NUgxYmVBZ0d4bUpUdC1keVNPY1VPcFRkLXVmTFRXb3lHR0ZaV0MwRUtjaEs3WXdHSFhabEZOcXZ2ZEZpdWFvWGwzcGlGRDBmb1lwcFh6aGExV2RaUi12dDlPeW5KLVVUdTNyXzR0OHFjQjZtRUxhODUtU1Y5TGt6Y3hVSFJ6R2ZrVFNvbWVBMTgxMlFpZlllbEtzY0hBaThWcmRnSXZiNHhyc19aYU1xUjJmdk5heVBtRDVvTkYxLVJtV2pVYnMyZ1hMYS1IZnB0VkRzTnMxU1MzUE9fLTlEMlB6d3cxSW5iSlNINC0wVjRBMTBxSjYyTGlMY2VRd3NTMUxvclVHeW9MZnVLSDBNTUJiQkRHbHFUcHdEVmFSQXdfdVRn",
-            "canonical_slug": "2026-12-08-hobe-sound-man-arrested-on-three-felonies-in-undercover-child-solicitation-case",
-            "canonical_headline": "Hobe Sound man arrested on three felonies in undercover child-solicitation case",
-            "canonical_is_custom": false,
-            "identity_basis": "registry_same_event_and_persistent_story_skip",
-            "eligibility_reason": "insufficient_source_depth",
-            "evaluated": false,
-            "promoted": false,
-            "cache_hit": false,
-            "model_call": false,
-            "action": "preserve_existing_canonical"
-          },
           {
             "category_key": "local_gov",
             "source_headline": "Vero Beach ends negotiations with Three Corners developer, leaving major waterfront project in limbo - WFLX",
@@ -3206,48 +3158,43 @@
             "cache_hit": false,
             "model_call": false,
             "action": "preserve_existing_canonical"
-          },
-          {
-            "category_key": "local_gov",
-            "source_headline": "St. Lucie County high school senior detained by ICE, transferred to Louisiana - WFLX",
-            "source_url": "https://www.wflx.com/2026/12/08/st-lucie-county-high-school-senior-detained-by-ice-transferred-louisiana?outputType=amp",
-            "canonical_slug": "2026-12-08-st-lucie-county-senior-transferred-to-ice-custody-in-louisiana",
-            "canonical_headline": "St. Lucie County high school senior transferred to ICE custody in Louisiana",
-            "canonical_is_custom": false,
-            "identity_basis": "registry_same_event_and_persistent_story_skip",
-            "eligibility_reason": "incoming_not_newer_than_canonical",
-            "evaluated": false,
-            "promoted": false,
-            "cache_hit": false,
-            "model_call": false,
-            "action": "preserve_existing_canonical"
           }
         ],
         "new_publication_stale_rejected_count": 0,
-        "elapsed_seconds": 28.857
+        "elapsed_seconds": 38.898
       },
       {
         "category_key": "crime",
         "category_label": "Crime & Safety",
-        "status": "generated_live",
+        "status": "generation_failed_archive_recovery",
         "fetched_candidate_count": 26,
-        "fresh_candidate_count": 21,
-        "publishable_source_count": 11,
+        "fresh_candidate_count": 22,
+        "publishable_source_count": 13,
         "selected_source_count": 2,
         "cache_hit": false,
-        "archive_recovery_requested": false,
-        "attempt_count": 1,
+        "archive_recovery_requested": true,
+        "attempt_count": 2,
         "attempts": [
           {
             "attempt": 1,
             "timeout_seconds": 120.0,
-            "elapsed_seconds": 12.432,
-            "result": "success"
+            "elapsed_seconds": 17.228,
+            "result": "contextless_update_lead",
+            "error_type": "ContextualUpdateLeadError",
+            "error_summary": "Contextless update lead for hero: new_development_missing — Three killed in fiery three-vehicle crash on Rangeline Road in St. Lucie County - WPBF"
+          },
+          {
+            "attempt": 2,
+            "timeout_seconds": 120.0,
+            "elapsed_seconds": 29.884,
+            "result": "contextless_update_lead",
+            "error_type": "ContextualUpdateLeadError",
+            "error_summary": "Contextless update lead for hero: new_development_missing — Three killed in fiery three-vehicle crash on Rangeline Road in St. Lucie County - WPBF"
           }
         ],
-        "model_elapsed_seconds": 12.432,
-        "failure_code": "",
-        "failure_summary": "",
+        "model_elapsed_seconds": 47.112,
+        "failure_code": "contextless_update_lead",
+        "failure_summary": "Contextless update lead for hero: new_development_missing — Three killed in fiery three-vehicle crash on Rangeline Road in St. Lucie County - WPBF",
         "sports_expired_event_preview_count": 0,
         "sports_expired_event_previews": [],
         "contextual_update_lead_rejection_count": 0,
@@ -3299,10 +3246,10 @@
             "competing_signals": [],
             "local_nexus_signals": [],
             "headline": "Aerial mosquito spraying rescheduled for Monday night in Indian River County - cw34.com",
-            "source_url": "https://cw34.com/news/aerial-mosquito-control-spraying-rescheduled-for-monday-night-in-indian-river-county-indian-river-county-news"
+            "source_url": "https://cw34.com/news/local/aerial-mosquito-control-spraying-rescheduled-for-monday-night-in-indian-river-county-indian-river-county-news"
           }
         ],
-        "published_story_duplicate_suppression_count": 5,
+        "published_story_duplicate_suppression_count": 4,
         "published_story_duplicate_suppressions": [
           {
             "category_key": "crime",
@@ -3336,16 +3283,6 @@
           },
           {
             "category_key": "crime",
-            "source_headline": "'Bored': Hobe Sound man accused of offering $350 for sex with purported children - WACH.com",
-            "source_url": "https://news.google.com/rss/articles/CBMi4AJBVV95cUxOOWt3MjZZUkVaQkF0WWpTX0pabFJuNUlRLWlYTEpEYm5CNFIzeWxVQlBLQjJfdVl5M1k2N25NVS1mc01OTDdPSkc1VHMwd3hKN3h1bWRsQURMSWFMX05RMUZwMVlaajlObFlna1dHQXZtVTVPV0tqY2NoV0FWaEJjU2o1UFJkdXY3aTU5eEpPS1p0ZEtRa2luWF9GZllBRnBLTmtQejloZXBjOUJ5SmV4cUVHR0FWbjRQdEd5OFhhR09qRFJIdFY3dnFFUmZxcldZWm8zMjZWaExOWjkxT1V2bzFGS3lIWjNYa0hhMGdmZWJwQ1RETEZ5SGNETXBMTkFlaXVnM1NVaWhsNU9wUDlZYzZReDNWQl81V1NGeXN1Z0JoU0tHeTZpUl9GM3hMcFpTak52U1ZwVXpDa1FzS0FIY1NtQm9iUG5xVFQxWlRVY05iRzA3cjBoZ3MtWWdqenJm",
-            "editorial_story_id": "story_032617",
-            "canonical_slug": "2026-12-08-hobe-sound-man-arrested-on-three-felonies-in-undercover-child-solicitation-case",
-            "canonical_headline": "Hobe Sound man arrested on three felonies in undercover child-solicitation case",
-            "basis": "registry_same_event_and_persistent_story_skip",
-            "reason": "registry_skip_story_already_published"
-          },
-          {
-            "category_key": "crime",
             "source_headline": "'Seconds matter': Port St. Lucie police use drones to locate endangered elderly women - cw34.com",
             "source_url": "https://cw34.com/news/seconds-matter-port-st-lucie-police-use-drones-to-locate-endangered-elderly-women-dementia-patients-",
             "editorial_story_id": "story_032399",
@@ -3355,12 +3292,91 @@
             "reason": "registry_skip_story_already_published"
           }
         ],
-        "story_aware_update_context_count": 0,
-        "story_aware_update_context_bindings": [],
-        "material_update_promotion_evaluation_count": 1,
-        "material_update_promotion_count": 1,
+        "story_aware_update_context_count": 2,
+        "story_aware_update_context_bindings": [
+          {
+            "source_headline": "Three killed in fiery three-vehicle crash on Rangeline Road in St. Lucie County - WPBF",
+            "source_url": "https://www.wpbf.com/article/three-killed-rangeline-road-crash-st-lucie-county-florida/74650585",
+            "publisher": "www.wpbf.com",
+            "canonical_slug": "2026-12-09-three-killed-in-multi-vehicle-crash-rangeline-road-closed-in-st-lucie-county",
+            "canonical_headline": "Three killed in multi-vehicle crash; Rangeline Road closed in St. Lucie County",
+            "basis": "event-identity-authority:precise_location_plus_distinctive_facts",
+            "identity_keys": [
+              "story:story_032796",
+              "source:https://www.wpbf.com/article/three-killed-rangeline-road-crash-st-lucie-county-florida/74650585"
+            ],
+            "match_confidence": 0.95,
+            "evidence_dimensions": [
+              "bounded_time_window",
+              "shared_locality",
+              "shared_event_family",
+              "shared_precise_location",
+              "shared_headline_topic",
+              "distinctive_fact_overlap"
+            ],
+            "decision_trace": [
+              "left_identity_origin=source_derived",
+              "right_identity_origin=source_derived",
+              "publication_gap_days=0",
+              "shared_locality=['st-lucie', 'st-lucie-county']",
+              "shared_event_families=['crash']",
+              "shared_named_people=[]",
+              "shared_precise_locations=['becker-road', 'crosstown-parkway', 'rangeline-road']",
+              "shared_agencies=[]",
+              "shared_subject_phrases=[]",
+              "shared_headline_topic_core=['crash', 'kill', 'road', 'vehicle']",
+              "shared_distinctive_token_count=19",
+              "identity_outcome=same_event_verified",
+              "evidence_tier=hard_composite_identity",
+              "write_authorized=True"
+            ],
+            "relationship": "same_event_verified",
+            "final_publication_action": "canonical_bound_before_generation"
+          },
+          {
+            "source_headline": "ROAD CLOSURE: Portion of Rangeline Road closed in St. Lucie County after 3 die in crash, FHP says",
+            "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/road-closure-portion-of-rangeline-road-closed-after-3-die-in-crash-fhp-says",
+            "publisher": "www.wptv.com",
+            "canonical_slug": "2026-12-09-three-killed-in-multi-vehicle-crash-rangeline-road-closed-in-st-lucie-county",
+            "canonical_headline": "Three killed in multi-vehicle crash; Rangeline Road closed in St. Lucie County",
+            "basis": "event-identity-authority:precise_location_plus_distinctive_facts",
+            "identity_keys": [
+              "story:story_032795",
+              "source:https://www.wptv.com/news/treasure-coast/region-st-lucie-county/road-closure-portion-of-rangeline-road-closed-after-3-die-in-crash-fhp-says"
+            ],
+            "match_confidence": 0.95,
+            "evidence_dimensions": [
+              "bounded_time_window",
+              "shared_locality",
+              "shared_event_family",
+              "shared_precise_location",
+              "shared_headline_topic",
+              "distinctive_fact_overlap"
+            ],
+            "decision_trace": [
+              "left_identity_origin=source_derived",
+              "right_identity_origin=source_derived",
+              "publication_gap_days=0",
+              "shared_locality=['st-lucie', 'st-lucie-county']",
+              "shared_event_families=['crash']",
+              "shared_named_people=[]",
+              "shared_precise_locations=['becker-road', 'crosstown-parkway', 'rangeline-road']",
+              "shared_agencies=[]",
+              "shared_subject_phrases=[]",
+              "shared_headline_topic_core=['clos', 'crash', 'road']",
+              "shared_distinctive_token_count=21",
+              "identity_outcome=same_event_verified",
+              "evidence_tier=hard_composite_identity",
+              "write_authorized=True"
+            ],
+            "relationship": "same_event_verified",
+            "final_publication_action": "canonical_bound_before_generation"
+          }
+        ],
+        "material_update_promotion_evaluation_count": 0,
+        "material_update_promotion_count": 0,
         "material_update_promotion_cache_hit_count": 0,
-        "material_update_promotion_model_call_count": 1,
+        "material_update_promotion_model_call_count": 0,
         "material_update_promotion_decisions": [
           {
             "category_key": "crime",
@@ -3409,49 +3425,6 @@
           },
           {
             "category_key": "crime",
-            "source_headline": "'Bored': Hobe Sound man accused of offering $350 for sex with purported children - WACH.com",
-            "source_url": "https://news.google.com/rss/articles/CBMi4AJBVV95cUxOOWt3MjZZUkVaQkF0WWpTX0pabFJuNUlRLWlYTEpEYm5CNFIzeWxVQlBLQjJfdVl5M1k2N25NVS1mc01OTDdPSkc1VHMwd3hKN3h1bWRsQURMSWFMX05RMUZwMVlaajlObFlna1dHQXZtVTVPV0tqY2NoV0FWaEJjU2o1UFJkdXY3aTU5eEpPS1p0ZEtRa2luWF9GZllBRnBLTmtQejloZXBjOUJ5SmV4cUVHR0FWbjRQdEd5OFhhR09qRFJIdFY3dnFFUmZxcldZWm8zMjZWaExOWjkxT1V2bzFGS3lIWjNYa0hhMGdmZWJwQ1RETEZ5SGNETXBMTkFlaXVnM1NVaWhsNU9wUDlZYzZReDNWQl81V1NGeXN1Z0JoU0tHeTZpUl9GM3hMcFpTak52U1ZwVXpDa1FzS0FIY1NtQm9iUG5xVFQxWlRVY05iRzA3cjBoZ3MtWWdqenJm",
-            "canonical_slug": "2026-12-08-hobe-sound-man-arrested-on-three-felonies-in-undercover-child-solicitation-case",
-            "canonical_headline": "Hobe Sound man arrested on three felonies in undercover child-solicitation case",
-            "canonical_is_custom": false,
-            "identity_basis": "registry_same_event_and_persistent_story_skip",
-            "eligibility_reason": "insufficient_source_depth",
-            "evaluated": false,
-            "promoted": false,
-            "cache_hit": false,
-            "model_call": false,
-            "action": "preserve_existing_canonical"
-          },
-          {
-            "category_key": "crime",
-            "source_headline": "Aerial mosquito spraying rescheduled for Monday night in Indian River County - cw34.com",
-            "source_url": "https://cw34.com/news/aerial-mosquito-control-spraying-rescheduled-for-monday-night-in-indian-river-county-indian-river-county-news",
-            "canonical_slug": "2026-12-07-indian-river-county-aerial-mosquito-spraying-rescheduled-for-monday-night",
-            "canonical_headline": "Indian River County aerial mosquito spraying rescheduled for Monday night",
-            "canonical_is_custom": false,
-            "identity_basis": "registry_same_event_and_persistent_story_skip",
-            "eligibility_reason": "newer_source_requires_materiality_decision",
-            "evaluated": true,
-            "promoted": true,
-            "cache_hit": false,
-            "model_call": true,
-            "action": "update_existing_canonical",
-            "semantic_status": "validated",
-            "semantic_action": "update_existing_canonical",
-            "confidence": 0.9,
-            "shared_anchors": [
-              "Indian River County aerial mosquito spraying rescheduled for Monday night, Dec. 7",
-              "Treatments continuing into early Tuesday following recent rainfall and flooding"
-            ],
-            "novel_facts": [
-              "Additional large outdoor events, gatherings and organic farm exclusion requests must be reported to the Indian River Mosquito Control District by 5 p.m. Monday.",
-              "The incoming article provides the district's phone number and email address for those requests."
-            ],
-            "reason": "Both articles concern the same rescheduled spraying operation. The supplied canonical has no body, and its lead does not include the actionable reporting and exclusion deadline or contact information. Those details materially improve the public-service notice and belong in the existing canonical, not a separate URL. Confirm that the deadline remains relevant before presenting it as actionable.",
-            "validation_errors": []
-          },
-          {
-            "category_key": "crime",
             "source_headline": "'Seconds matter': Port St. Lucie police use drones to locate endangered elderly women - cw34.com",
             "source_url": "https://cw34.com/news/seconds-matter-port-st-lucie-police-use-drones-to-locate-endangered-elderly-women-dementia-patients-",
             "canonical_slug": "2026-12-07-port-st-lucie-police-drones-find-two-elderly-women-with-dementia-in-under-10-min",
@@ -3467,19 +3440,17 @@
           }
         ],
         "new_publication_stale_rejected_count": 0,
-        "generation_status": "success",
+        "generation_status": "failed",
         "budget_seconds": 180.0,
-        "live_hero_headline": "Three killed in multi-vehicle crash; Rangeline Road closed in St. Lucie County",
-        "generated_card_count": 0,
-        "elapsed_seconds": 60.827
+        "elapsed_seconds": 73.695
       },
       {
         "category_key": "business",
         "category_label": "Business & Development",
         "status": "category_eligibility_archive_recovery",
         "fetched_candidate_count": 24,
-        "fresh_candidate_count": 22,
-        "publishable_source_count": 10,
+        "fresh_candidate_count": 23,
+        "publishable_source_count": 11,
         "selected_source_count": 0,
         "cache_hit": false,
         "archive_recovery_requested": true,
@@ -3496,7 +3467,7 @@
         "article_framing_rejections": [],
         "category_eligibility_mode": "enforce",
         "category_eligibility_policy": "primary_business_development_focus_required",
-        "category_eligibility_assessed_count": 2,
+        "category_eligibility_assessed_count": 3,
         "category_eligibility_rejection_count": 2,
         "category_eligibility_rejections": [
           {
@@ -3533,7 +3504,7 @@
             "source_url": "https://www.wptv.com/news/protecting-paradise/ecofloat-martin-county-student-develops-floating-wetlands-to-combat-algae-blooms-in-florida-waterways"
           }
         ],
-        "published_story_duplicate_suppression_count": 2,
+        "published_story_duplicate_suppression_count": 1,
         "published_story_duplicate_suppressions": [
           {
             "category_key": "business",
@@ -3544,20 +3515,50 @@
             "canonical_headline": "Vero Beach ends Three Corners talks amid dispute over deposit extension",
             "basis": "exact_source_and_persistent_story_skip",
             "reason": "registry_skip_story_already_published"
-          },
-          {
-            "category_key": "business",
-            "source_headline": "4 Atlanta men accused of traveling more than 500 miles to burglarize Palm City home",
-            "source_url": "https://www.wptv.com/news/region-martin-county/palm-city/4-atlanta-men-accused-of-traveling-more-than-500-miles-to-burglarize-palm-city-home",
-            "editorial_story_id": "story_032654",
-            "canonical_slug": "2026-12-08-4-atlanta-men-arrested-in-alleged-palm-city-armed-burglary-plot",
-            "canonical_headline": "Sheriff links Palm City armed burglary plot to vacation post; four face charges",
-            "basis": "exact_source_and_persistent_story_skip",
-            "reason": "registry_skip_story_already_published"
           }
         ],
-        "story_aware_update_context_count": 0,
-        "story_aware_update_context_bindings": [],
+        "story_aware_update_context_count": 1,
+        "story_aware_update_context_bindings": [
+          {
+            "source_headline": "ROAD CLOSURE: Portion of Rangeline Road closed in St. Lucie County after 3 die in crash, FHP says",
+            "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/road-closure-portion-of-rangeline-road-closed-after-3-die-in-crash-fhp-says",
+            "publisher": "www.wptv.com",
+            "canonical_slug": "2026-12-09-three-killed-in-multi-vehicle-crash-rangeline-road-closed-in-st-lucie-county",
+            "canonical_headline": "Three killed in multi-vehicle crash; Rangeline Road closed in St. Lucie County",
+            "basis": "event-identity-authority:precise_location_plus_distinctive_facts",
+            "identity_keys": [
+              "story:story_032795",
+              "source:https://www.wptv.com/news/treasure-coast/region-st-lucie-county/road-closure-portion-of-rangeline-road-closed-after-3-die-in-crash-fhp-says"
+            ],
+            "match_confidence": 0.95,
+            "evidence_dimensions": [
+              "bounded_time_window",
+              "shared_locality",
+              "shared_event_family",
+              "shared_precise_location",
+              "shared_headline_topic",
+              "distinctive_fact_overlap"
+            ],
+            "decision_trace": [
+              "left_identity_origin=source_derived",
+              "right_identity_origin=source_derived",
+              "publication_gap_days=0",
+              "shared_locality=['st-lucie', 'st-lucie-county']",
+              "shared_event_families=['crash']",
+              "shared_named_people=[]",
+              "shared_precise_locations=['becker-road', 'crosstown-parkway', 'rangeline-road']",
+              "shared_agencies=[]",
+              "shared_subject_phrases=[]",
+              "shared_headline_topic_core=['clos', 'crash', 'road']",
+              "shared_distinctive_token_count=21",
+              "identity_outcome=same_event_verified",
+              "evidence_tier=hard_composite_identity",
+              "write_authorized=True"
+            ],
+            "relationship": "same_event_verified",
+            "final_publication_action": "canonical_bound_before_generation"
+          }
+        ],
         "material_update_promotion_evaluation_count": 0,
         "material_update_promotion_count": 0,
         "material_update_promotion_cache_hit_count": 0,
@@ -3577,25 +3578,10 @@
             "cache_hit": false,
             "model_call": false,
             "action": "preserve_existing_canonical"
-          },
-          {
-            "category_key": "business",
-            "source_headline": "4 Atlanta men accused of traveling more than 500 miles to burglarize Palm City home",
-            "source_url": "https://www.wptv.com/news/region-martin-county/palm-city/4-atlanta-men-accused-of-traveling-more-than-500-miles-to-burglarize-palm-city-home",
-            "canonical_slug": "2026-12-08-4-atlanta-men-arrested-in-alleged-palm-city-armed-burglary-plot",
-            "canonical_headline": "Sheriff links Palm City armed burglary plot to vacation post; four face charges",
-            "canonical_is_custom": false,
-            "identity_basis": "exact_source_and_persistent_story_skip",
-            "eligibility_reason": "incoming_not_newer_than_canonical",
-            "evaluated": false,
-            "promoted": false,
-            "cache_hit": false,
-            "model_call": false,
-            "action": "preserve_existing_canonical"
           }
         ],
         "new_publication_stale_rejected_count": 0,
-        "elapsed_seconds": 21.145
+        "elapsed_seconds": 23.181
       },
       {
         "category_key": "sports",
@@ -3669,7 +3655,7 @@
         },
         "new_publication_stale_rejected_count": 0,
         "sports_editorial_source_rejections": [],
-        "elapsed_seconds": 15.88
+        "elapsed_seconds": 19.147
       },
       {
         "category_key": "things_to_do",
@@ -3677,7 +3663,7 @@
         "status": "category_eligibility_archive_recovery",
         "fetched_candidate_count": 24,
         "fresh_candidate_count": 24,
-        "publishable_source_count": 6,
+        "publishable_source_count": 3,
         "selected_source_count": 0,
         "cache_hit": false,
         "archive_recovery_requested": true,
@@ -3707,7 +3693,7 @@
         "material_update_promotion_model_call_count": 0,
         "material_update_promotion_decisions": [],
         "new_publication_stale_rejected_count": 0,
-        "elapsed_seconds": 16.252
+        "elapsed_seconds": 14.417
       },
       {
         "category_key": "florida",
@@ -3715,7 +3701,7 @@
         "status": "category_eligibility_archive_recovery",
         "fetched_candidate_count": 24,
         "fresh_candidate_count": 24,
-        "publishable_source_count": 2,
+        "publishable_source_count": 1,
         "selected_source_count": 0,
         "cache_hit": false,
         "archive_recovery_requested": true,
@@ -3732,7 +3718,7 @@
         "article_framing_rejections": [],
         "category_eligibility_mode": "observe_only",
         "category_eligibility_policy": "future_explicit_contract",
-        "category_eligibility_assessed_count": 2,
+        "category_eligibility_assessed_count": 1,
         "category_eligibility_rejection_count": 0,
         "category_eligibility_rejections": [],
         "published_story_duplicate_suppression_count": 0,
@@ -3745,30 +3731,30 @@
         "material_update_promotion_model_call_count": 0,
         "material_update_promotion_decisions": [],
         "new_publication_stale_rejected_count": 0,
-        "elapsed_seconds": 12.879
+        "elapsed_seconds": 13.221
       },
       {
         "category_key": "martin",
         "category_label": "Martin County",
-        "status": "quality_gate_archive_recovery",
-        "fetched_candidate_count": 27,
-        "fresh_candidate_count": 21,
+        "status": "generated_live",
+        "fetched_candidate_count": 28,
+        "fresh_candidate_count": 24,
         "publishable_source_count": 6,
         "selected_source_count": 4,
         "cache_hit": false,
-        "archive_recovery_requested": true,
+        "archive_recovery_requested": false,
         "attempt_count": 1,
         "attempts": [
           {
             "attempt": 1,
             "timeout_seconds": 120.0,
-            "elapsed_seconds": 19.313,
+            "elapsed_seconds": 27.74,
             "result": "success"
           }
         ],
-        "model_elapsed_seconds": 19.313,
-        "failure_code": "publication_quality_rejected",
-        "failure_summary": "Generated content did not pass final publication quality gates",
+        "model_elapsed_seconds": 27.74,
+        "failure_code": "",
+        "failure_summary": "",
         "sports_expired_event_preview_count": 0,
         "sports_expired_event_previews": [],
         "contextual_update_lead_rejection_count": 0,
@@ -3780,7 +3766,7 @@
         "category_eligibility_assessed_count": 6,
         "category_eligibility_rejection_count": 0,
         "category_eligibility_rejections": [],
-        "published_story_duplicate_suppression_count": 6,
+        "published_story_duplicate_suppression_count": 4,
         "published_story_duplicate_suppressions": [
           {
             "category_key": "martin",
@@ -3814,26 +3800,6 @@
           },
           {
             "category_key": "martin",
-            "source_headline": "4 Atlanta men accused of traveling more than 500 miles to burglarize Palm City home",
-            "source_url": "https://www.wptv.com/news/region-martin-county/palm-city/4-atlanta-men-accused-of-traveling-more-than-500-miles-to-burglarize-palm-city-home",
-            "editorial_story_id": "story_032654",
-            "canonical_slug": "2026-12-08-4-atlanta-men-arrested-in-alleged-palm-city-armed-burglary-plot",
-            "canonical_headline": "Sheriff links Palm City armed burglary plot to vacation post; four face charges",
-            "basis": "exact_source_and_persistent_story_skip",
-            "reason": "registry_skip_story_already_published"
-          },
-          {
-            "category_key": "martin",
-            "source_headline": "4 Atlanta men accused of traveling more than 500 miles to burglarize Palm City home - WPTV",
-            "source_url": "https://www.wptv.com/news/region-martin-county/palm-city/4-atlanta-men-accused-of-traveling-more-than-500-miles-to-burglarize-palm-city-home",
-            "editorial_story_id": "story_032654",
-            "canonical_slug": "2026-12-08-4-atlanta-men-arrested-in-alleged-palm-city-armed-burglary-plot",
-            "canonical_headline": "Sheriff links Palm City armed burglary plot to vacation post; four face charges",
-            "basis": "exact_source_and_persistent_story_skip",
-            "reason": "registry_skip_story_already_published"
-          },
-          {
-            "category_key": "martin",
             "source_headline": "'Bored': Hobe Sound man accused of offering $350 for sex with purported children - WPEC",
             "source_url": "https://news.google.com/rss/articles/CBMi5gJBVV95cUxNSzBHTFNtTFQydk5QSENYbjh4bmZTNnQ1NFk0X2pmeTc1QXZuWTA4Z0RINVREbWQ0QWVpYWFScjNYcEZKbXNDOENGWF8yM0NaV3RRZFFaNTdjbUViNGl2T21VdmppdnFPeFoyM0tQcWtqZEhmMzg4eFdTYTN5ZktuS2lGNkFWTUJhOFNOTHoxemJiMmVmRFBvVVRZQ2o2bkdKR21FSTlMRElua0VEVVRsQURkMEVWQTFHaldFaU5oNDI2dFNneXppUjlvZHNNSXpLMlgtT2FwTzNQTjhzWjJHczY1aGR3RTdCRU56bjdGR0NuUXkzd0VTM2k3LXBEZ2daTS1aLUVuTDc4NzJOcG1ORVZlZ3FsU0lYVGk1cEtwRTFKMDNIbEtGbWJQZ1BMbnExN21uX29JQkItRHhPaVIybGJXN2pYSkg4Ty16MktvMUpiSFo2bTlOQlltS2ZBOEFmY0tfNHpn",
             "editorial_story_id": "story_032617",
@@ -3843,44 +3809,76 @@
             "reason": "registry_skip_story_already_published"
           }
         ],
-        "story_aware_update_context_count": 0,
-        "story_aware_update_context_bindings": [],
-        "material_update_promotion_evaluation_count": 1,
-        "material_update_promotion_count": 1,
-        "material_update_promotion_cache_hit_count": 0,
-        "material_update_promotion_model_call_count": 1,
-        "material_update_promotion_decisions": [
+        "story_aware_update_context_count": 2,
+        "story_aware_update_context_bindings": [
           {
-            "category_key": "martin",
-            "source_headline": "'Bored': Hobe Sound man accused of offering $350 for sex with purported children - cw34.com",
-            "source_url": "https://cw34.com/newsletter-daily/hobe-sound-man-arrested-after-allegedly-offering-350-for-sex-with-children-ethan-bryce-smith-undercover-detective-martin-county-sheriffs-office-john-budensiek-special-victims-unit-florida-news-december-8-2026",
-            "canonical_slug": "2026-12-08-hobe-sound-man-arrested-on-three-felonies-in-undercover-child-solicitation-case",
-            "canonical_headline": "Hobe Sound man arrested on three felonies in undercover child-solicitation case",
-            "canonical_is_custom": false,
-            "identity_basis": "registry_same_event_and_persistent_story_skip",
-            "eligibility_reason": "newer_source_requires_materiality_decision",
-            "evaluated": true,
-            "promoted": true,
-            "cache_hit": false,
-            "model_call": true,
-            "action": "update_existing_canonical",
-            "semantic_status": "validated",
-            "semantic_action": "update_existing_canonical",
-            "confidence": 0.9,
-            "shared_anchors": [
-              "Ethan Bryce Smith, 29, of Hobe Sound",
-              "Martin County Sheriff's Office undercover child-solicitation investigation",
-              "Alleged agreement to pay $350 for sexual activity with two purported children",
-              "Three felony charges and an appeal for information about potential additional victims"
+            "source_headline": "Three killed in fiery three-vehicle crash on Rangeline Road in St. Lucie County - WPBF",
+            "source_url": "https://www.wpbf.com/article/three-killed-rangeline-road-crash-st-lucie-county-florida/74650585",
+            "publisher": "www.wpbf.com",
+            "canonical_slug": "2026-12-09-three-killed-in-multi-vehicle-crash-rangeline-road-closed-in-st-lucie-county",
+            "canonical_headline": "Three killed in multi-vehicle crash; Rangeline Road closed in St. Lucie County",
+            "basis": "event-identity-authority:precise_location_plus_distinctive_facts",
+            "identity_keys": [
+              "story:story_032795",
+              "source:https://www.wpbf.com/article/three-killed-rangeline-road-crash-st-lucie-county-florida/74650585"
             ],
-            "novel_facts": [
-              "The purported children were represented as 7 and 13 years old, and an undercover detective posed as their mother.",
-              "The incoming article identifies the three felony charges, including traveling to meet a minor following solicitation.",
-              "According to the arrest affidavit cited by CBS12, Smith denied intending sexual activity with a child and said he was bored."
+            "match_confidence": 0.95,
+            "evidence_dimensions": [
+              "bounded_time_window",
+              "shared_locality",
+              "shared_event_family",
+              "shared_precise_location",
+              "shared_headline_topic",
+              "distinctive_fact_overlap"
             ],
-            "reason": "This is the same arrest, not a separate event. The supplied canonical has an empty body and a brief lead that omits the specific charges, undercover setup and affidavit-attributed denial. Together, those facts meaningfully deepen readers' understanding of the allegations and Smith's response, warranting an in-place update rather than another URL.",
-            "validation_errors": []
+            "decision_trace": [
+              "left_identity_origin=source_derived",
+              "right_identity_origin=source_derived",
+              "publication_gap_days=0",
+              "shared_locality=['st-lucie', 'st-lucie-county']",
+              "shared_event_families=['crash']",
+              "shared_named_people=[]",
+              "shared_precise_locations=['becker-road', 'crosstown-parkway', 'rangeline-road']",
+              "shared_agencies=[]",
+              "shared_subject_phrases=[]",
+              "shared_headline_topic_core=['crash', 'kill', 'road', 'vehicle']",
+              "shared_distinctive_token_count=19",
+              "identity_outcome=same_event_verified",
+              "evidence_tier=hard_composite_identity",
+              "write_authorized=True"
+            ],
+            "relationship": "same_event_verified",
+            "final_publication_action": "canonical_bound_before_generation"
           },
+          {
+            "source_headline": "4 Atlanta men accused of traveling more than 500 miles to burglarize Palm City home - WPTV",
+            "source_url": "https://www.wptv.com/news/region-martin-county/palm-city/4-atlanta-men-accused-of-traveling-more-than-500-miles-to-burglarize-palm-city-home",
+            "publisher": "www.wptv.com",
+            "canonical_slug": "2026-12-08-4-atlanta-men-arrested-in-alleged-palm-city-armed-burglary-plot",
+            "canonical_headline": "Sheriff links Palm City armed burglary plot to vacation post; four face charges",
+            "basis": "exact_source_url",
+            "identity_keys": [
+              "story:story_032654",
+              "source:https://www.wptv.com/news/region-martin-county/palm-city/4-atlanta-men-accused-of-traveling-more-than-500-miles-to-burglarize-palm-city-home"
+            ],
+            "match_confidence": 0.99,
+            "evidence_dimensions": [
+              "story",
+              "source"
+            ],
+            "decision_trace": [
+              "deterministic_identity_keys=story:story_032654,source:https://www.wptv.com/news/region-martin-county/palm-city/4-atlanta-men-accused-of-traveling-more-than-500-miles-to-burglarize-palm-city-home",
+              "write_authorized=True"
+            ],
+            "relationship": "same_event_verified",
+            "final_publication_action": "canonical_bound_before_generation"
+          }
+        ],
+        "material_update_promotion_evaluation_count": 0,
+        "material_update_promotion_count": 0,
+        "material_update_promotion_cache_hit_count": 0,
+        "material_update_promotion_model_call_count": 0,
+        "material_update_promotion_decisions": [
           {
             "category_key": "martin",
             "source_headline": "'Bored': Hobe Sound man accused of offering $350 for sex with purported children - KUTV",
@@ -3928,36 +3926,6 @@
           },
           {
             "category_key": "martin",
-            "source_headline": "4 Atlanta men accused of traveling more than 500 miles to burglarize Palm City home",
-            "source_url": "https://www.wptv.com/news/region-martin-county/palm-city/4-atlanta-men-accused-of-traveling-more-than-500-miles-to-burglarize-palm-city-home",
-            "canonical_slug": "2026-12-08-4-atlanta-men-arrested-in-alleged-palm-city-armed-burglary-plot",
-            "canonical_headline": "Sheriff links Palm City armed burglary plot to vacation post; four face charges",
-            "canonical_is_custom": false,
-            "identity_basis": "exact_source_and_persistent_story_skip",
-            "eligibility_reason": "incoming_not_newer_than_canonical",
-            "evaluated": false,
-            "promoted": false,
-            "cache_hit": false,
-            "model_call": false,
-            "action": "preserve_existing_canonical"
-          },
-          {
-            "category_key": "martin",
-            "source_headline": "4 Atlanta men accused of traveling more than 500 miles to burglarize Palm City home - WPTV",
-            "source_url": "https://www.wptv.com/news/region-martin-county/palm-city/4-atlanta-men-accused-of-traveling-more-than-500-miles-to-burglarize-palm-city-home",
-            "canonical_slug": "2026-12-08-4-atlanta-men-arrested-in-alleged-palm-city-armed-burglary-plot",
-            "canonical_headline": "Sheriff links Palm City armed burglary plot to vacation post; four face charges",
-            "canonical_is_custom": false,
-            "identity_basis": "exact_source_and_persistent_story_skip",
-            "eligibility_reason": "incoming_not_newer_than_canonical",
-            "evaluated": false,
-            "promoted": false,
-            "cache_hit": false,
-            "model_call": false,
-            "action": "preserve_existing_canonical"
-          },
-          {
-            "category_key": "martin",
             "source_headline": "'Bored': Hobe Sound man accused of offering $350 for sex with purported children - WPEC",
             "source_url": "https://news.google.com/rss/articles/CBMi5gJBVV95cUxNSzBHTFNtTFQydk5QSENYbjh4bmZTNnQ1NFk0X2pmeTc1QXZuWTA4Z0RINVREbWQ0QWVpYWFScjNYcEZKbXNDOENGWF8yM0NaV3RRZFFaNTdjbUViNGl2T21VdmppdnFPeFoyM0tQcWtqZEhmMzg4eFdTYTN5ZktuS2lGNkFWTUJhOFNOTHoxemJiMmVmRFBvVVRZQ2o2bkdKR21FSTlMRElua0VEVVRsQURkMEVWQTFHaldFaU5oNDI2dFNneXppUjlvZHNNSXpLMlgtT2FwTzNQTjhzWjJHczY1aGR3RTdCRU56bjdGR0NuUXkzd0VTM2k3LXBEZ2daTS1aLUVuTDc4NzJOcG1ORVZlZ3FsU0lYVGk1cEtwRTFKMDNIbEtGbWJQZ1BMbnExN21uX29JQkItRHhPaVIybGJXN2pYSkg4Ty16MktvMUpiSFo2bTlOQlltS2ZBOEFmY0tfNHpn",
             "canonical_slug": "2026-12-08-hobe-sound-man-arrested-on-three-felonies-in-undercover-child-solicitation-case",
@@ -3975,51 +3943,40 @@
         "new_publication_stale_rejected_count": 0,
         "generation_status": "success",
         "budget_seconds": 180.0,
-        "final_publication_quality_rejections": [
-          {
-            "surface": "hero",
-            "headline": "Sheriff links Palm City armed burglary plot to vacation post; four face charges",
-            "source_url": "https://treasurecoast.today/articles/2026-12-08-4-atlanta-men-arrested-in-alleged-palm-city-armed-burglary-plot.html",
-            "canonical_slug": "",
-            "material_update_authorized": false,
-            "reason": "independent_prose_review_hold",
-            "review_unavailable": false
-          }
-        ],
-        "elapsed_seconds": 54.051
+        "live_hero_headline": "Hobe Sound man arrested, accused of arranging to pay for sex with children",
+        "generated_card_count": 0,
+        "elapsed_seconds": 53.047
       },
       {
         "category_key": "st_lucie",
         "category_label": "St. Lucie County",
-        "status": "generation_failed_archive_recovery",
+        "status": "generated_live",
         "fetched_candidate_count": 30,
-        "fresh_candidate_count": 25,
-        "publishable_source_count": 5,
-        "selected_source_count": 5,
+        "fresh_candidate_count": 26,
+        "publishable_source_count": 7,
+        "selected_source_count": 7,
         "cache_hit": false,
-        "archive_recovery_requested": true,
+        "archive_recovery_requested": false,
         "attempt_count": 2,
         "attempts": [
           {
             "attempt": 1,
             "timeout_seconds": 120.0,
-            "elapsed_seconds": 50.867,
-            "result": "invalid_json",
-            "error_type": "ValueError",
-            "error_summary": "SOURCE FACT GUARD: refusing generated article missing explicitly named suspect(s) from the same source: Jason Perry, Benoit Eugene Alphonse"
+            "elapsed_seconds": 54.91,
+            "result": "contextless_update_lead",
+            "error_type": "ContextualUpdateLeadError",
+            "error_summary": "Contextless update lead for hero: new_development_missing — Three killed in fiery three-vehicle crash on Rangeline Road in St. Lucie County - WPBF"
           },
           {
             "attempt": 2,
             "timeout_seconds": 120.0,
-            "elapsed_seconds": 58.484,
-            "result": "invalid_json",
-            "error_type": "ValueError",
-            "error_summary": "SOURCE FACT GUARD: refusing generated article missing explicitly named suspect(s) from the same source: Jason Perry, Benoit Eugene Alphonse"
+            "elapsed_seconds": 64.002,
+            "result": "success"
           }
         ],
-        "model_elapsed_seconds": 109.351,
-        "failure_code": "invalid_json",
-        "failure_summary": "SOURCE FACT GUARD: refusing generated article missing explicitly named suspect(s) from the same source: Jason Perry, Benoit Eugene Alphonse",
+        "model_elapsed_seconds": 118.912,
+        "failure_code": "",
+        "failure_summary": "",
         "sports_expired_event_preview_count": 0,
         "sports_expired_event_previews": [],
         "contextual_update_lead_rejection_count": 0,
@@ -4028,10 +3985,10 @@
         "article_framing_rejections": [],
         "category_eligibility_mode": "existing_geographic_enforce",
         "category_eligibility_policy": "county_locality",
-        "category_eligibility_assessed_count": 5,
+        "category_eligibility_assessed_count": 7,
         "category_eligibility_rejection_count": 0,
         "category_eligibility_rejections": [],
-        "published_story_duplicate_suppression_count": 5,
+        "published_story_duplicate_suppression_count": 4,
         "published_story_duplicate_suppressions": [
           {
             "category_key": "st_lucie",
@@ -4065,16 +4022,6 @@
           },
           {
             "category_key": "st_lucie",
-            "source_headline": "Former Fort Pierce city manager's last-ditch effort to overturn guilty verdict fails - WPEC",
-            "source_url": "https://cbs12.com/news/local/former-fort-pierce-city-manager-nicholas-mimms-guilty-verdict-official-misconduct-conviction-judge-michael-linn-denies-motions-sentencing-probation-bid-tampering-lincoln-park-st-lucie-county-florida",
-            "editorial_story_id": "story_032440",
-            "canonical_slug": "2026-12-07-judge-rejects-former-fort-pierce-city-managers-bid-to-overturn-misconduct-verdic",
-            "canonical_headline": "Judge rejects former Fort Pierce city manager's bid to overturn misconduct verdict",
-            "basis": "exact_source_and_persistent_story_skip",
-            "reason": "registry_skip_story_already_published"
-          },
-          {
-            "category_key": "st_lucie",
             "source_headline": "St. Lucie County opens flood assistance center in Fort Pierce - WPEC",
             "source_url": "https://cbs12.com/news/local/st-lucie-county-opens-flood-assistance-center-in-fort-pierce",
             "editorial_story_id": "story_031700",
@@ -4084,8 +4031,149 @@
             "reason": "registry_skip_story_already_published"
           }
         ],
-        "story_aware_update_context_count": 1,
+        "story_aware_update_context_count": 5,
         "story_aware_update_context_bindings": [
+          {
+            "source_headline": "Three killed in fiery three-vehicle crash on Rangeline Road in St. Lucie County - WPBF",
+            "source_url": "https://www.wpbf.com/article/three-killed-rangeline-road-crash-st-lucie-county-florida/74650585",
+            "publisher": "www.wpbf.com",
+            "canonical_slug": "2026-12-09-three-killed-in-multi-vehicle-crash-rangeline-road-closed-in-st-lucie-county",
+            "canonical_headline": "Three killed in multi-vehicle crash; Rangeline Road closed in St. Lucie County",
+            "basis": "event-identity-authority:precise_location_plus_distinctive_facts",
+            "identity_keys": [
+              "story:story_032795",
+              "source:https://www.wpbf.com/article/three-killed-rangeline-road-crash-st-lucie-county-florida/74650585"
+            ],
+            "match_confidence": 0.95,
+            "evidence_dimensions": [
+              "bounded_time_window",
+              "shared_locality",
+              "shared_event_family",
+              "shared_precise_location",
+              "shared_headline_topic",
+              "distinctive_fact_overlap"
+            ],
+            "decision_trace": [
+              "left_identity_origin=source_derived",
+              "right_identity_origin=source_derived",
+              "publication_gap_days=0",
+              "shared_locality=['st-lucie', 'st-lucie-county']",
+              "shared_event_families=['crash']",
+              "shared_named_people=[]",
+              "shared_precise_locations=['becker-road', 'crosstown-parkway', 'rangeline-road']",
+              "shared_agencies=[]",
+              "shared_subject_phrases=[]",
+              "shared_headline_topic_core=['crash', 'kill', 'road', 'vehicle']",
+              "shared_distinctive_token_count=19",
+              "identity_outcome=same_event_verified",
+              "evidence_tier=hard_composite_identity",
+              "write_authorized=True"
+            ],
+            "relationship": "same_event_verified",
+            "final_publication_action": "canonical_bound_before_generation"
+          },
+          {
+            "source_headline": "Multi-vehicle kills 3, closes stretch of road in St. Lucie County - WPEC",
+            "source_url": "https://cbs12.com/news/local/multi-vehicle-crash-kills-3-closes-stretch-of-road-in-st-lucie-county",
+            "publisher": "cbs12.com",
+            "canonical_slug": "2026-12-09-three-killed-in-multi-vehicle-crash-rangeline-road-closed-in-st-lucie-county",
+            "canonical_headline": "Three killed in multi-vehicle crash; Rangeline Road closed in St. Lucie County",
+            "basis": "exact_source_url",
+            "identity_keys": [
+              "incident:named-person-death:hyundai-elantra",
+              "story:story_032795",
+              "source:https://cbs12.com/news/local/multi-vehicle-crash-kills-3-closes-stretch-of-road-in-st-lucie-county"
+            ],
+            "match_confidence": 0.99,
+            "evidence_dimensions": [
+              "story",
+              "source"
+            ],
+            "decision_trace": [
+              "deterministic_identity_keys=story:story_032795,source:https://cbs12.com/news/local/multi-vehicle-crash-kills-3-closes-stretch-of-road-in-st-lucie-county",
+              "write_authorized=True"
+            ],
+            "relationship": "same_event_verified",
+            "final_publication_action": "canonical_bound_before_generation"
+          },
+          {
+            "source_headline": "ROAD CLOSURE: Portion of Rangeline Road closed in St. Lucie County after 3 die in crash, FHP says - WPTV",
+            "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/road-closure-portion-of-rangeline-road-closed-after-3-die-in-crash-fhp-says",
+            "publisher": "www.wptv.com",
+            "canonical_slug": "2026-12-09-three-killed-in-multi-vehicle-crash-rangeline-road-closed-in-st-lucie-county",
+            "canonical_headline": "Three killed in multi-vehicle crash; Rangeline Road closed in St. Lucie County",
+            "basis": "event-identity-authority:precise_location_plus_distinctive_facts",
+            "identity_keys": [
+              "story:story_032795",
+              "source:https://www.wptv.com/news/treasure-coast/region-st-lucie-county/road-closure-portion-of-rangeline-road-closed-after-3-die-in-crash-fhp-says"
+            ],
+            "match_confidence": 0.95,
+            "evidence_dimensions": [
+              "bounded_time_window",
+              "shared_locality",
+              "shared_event_family",
+              "shared_precise_location",
+              "shared_headline_topic",
+              "distinctive_fact_overlap"
+            ],
+            "decision_trace": [
+              "left_identity_origin=source_derived",
+              "right_identity_origin=source_derived",
+              "publication_gap_days=0",
+              "shared_locality=['st-lucie', 'st-lucie-county']",
+              "shared_event_families=['crash']",
+              "shared_named_people=[]",
+              "shared_precise_locations=['becker-road', 'crosstown-parkway', 'rangeline-road']",
+              "shared_agencies=[]",
+              "shared_subject_phrases=[]",
+              "shared_headline_topic_core=['clos', 'crash', 'road']",
+              "shared_distinctive_token_count=22",
+              "identity_outcome=same_event_verified",
+              "evidence_tier=hard_composite_identity",
+              "write_authorized=True"
+            ],
+            "relationship": "same_event_verified",
+            "final_publication_action": "canonical_bound_before_generation"
+          },
+          {
+            "source_headline": "ROAD CLOSURE: Portion of Rangeline Road closed in St. Lucie County after 3 die in crash, FHP says",
+            "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/road-closure-portion-of-rangeline-road-closed-after-3-die-in-crash-fhp-says",
+            "publisher": "www.wptv.com",
+            "canonical_slug": "2026-12-09-three-killed-in-multi-vehicle-crash-rangeline-road-closed-in-st-lucie-county",
+            "canonical_headline": "Three killed in multi-vehicle crash; Rangeline Road closed in St. Lucie County",
+            "basis": "event-identity-authority:precise_location_plus_distinctive_facts",
+            "identity_keys": [
+              "story:story_032795",
+              "source:https://www.wptv.com/news/treasure-coast/region-st-lucie-county/road-closure-portion-of-rangeline-road-closed-after-3-die-in-crash-fhp-says"
+            ],
+            "match_confidence": 0.95,
+            "evidence_dimensions": [
+              "bounded_time_window",
+              "shared_locality",
+              "shared_event_family",
+              "shared_precise_location",
+              "shared_headline_topic",
+              "distinctive_fact_overlap"
+            ],
+            "decision_trace": [
+              "left_identity_origin=source_derived",
+              "right_identity_origin=source_derived",
+              "publication_gap_days=0",
+              "shared_locality=['st-lucie', 'st-lucie-county']",
+              "shared_event_families=['crash']",
+              "shared_named_people=[]",
+              "shared_precise_locations=['becker-road', 'crosstown-parkway', 'rangeline-road']",
+              "shared_agencies=[]",
+              "shared_subject_phrases=[]",
+              "shared_headline_topic_core=['clos', 'crash', 'road']",
+              "shared_distinctive_token_count=21",
+              "identity_outcome=same_event_verified",
+              "evidence_tier=hard_composite_identity",
+              "write_authorized=True"
+            ],
+            "relationship": "same_event_verified",
+            "final_publication_action": "canonical_bound_before_generation"
+          },
           {
             "source_headline": "Body of missing 14-year-old boy found near St. Lucie County spillway, sheriff says - WPTV",
             "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/search-continues-for-14-year-old-boy-pulled-into-st-lucie-county-spillway-while-fishing",
@@ -4196,21 +4284,6 @@
           },
           {
             "category_key": "st_lucie",
-            "source_headline": "Former Fort Pierce city manager's last-ditch effort to overturn guilty verdict fails - WPEC",
-            "source_url": "https://cbs12.com/news/local/former-fort-pierce-city-manager-nicholas-mimms-guilty-verdict-official-misconduct-conviction-judge-michael-linn-denies-motions-sentencing-probation-bid-tampering-lincoln-park-st-lucie-county-florida",
-            "canonical_slug": "2026-12-07-judge-rejects-former-fort-pierce-city-managers-bid-to-overturn-misconduct-verdic",
-            "canonical_headline": "Judge rejects former Fort Pierce city manager's bid to overturn misconduct verdict",
-            "canonical_is_custom": false,
-            "identity_basis": "exact_source_and_persistent_story_skip",
-            "eligibility_reason": "incoming_not_newer_than_canonical",
-            "evaluated": false,
-            "promoted": false,
-            "cache_hit": false,
-            "model_call": false,
-            "action": "preserve_existing_canonical"
-          },
-          {
-            "category_key": "st_lucie",
             "source_headline": "St. Lucie County opens flood assistance center in Fort Pierce - WPEC",
             "source_url": "https://cbs12.com/news/local/st-lucie-county-opens-flood-assistance-center-in-fort-pierce",
             "canonical_slug": "2026-12-04-flood-assistance-center-to-open-friday-in-fort-pierce-for-st-lucie-county",
@@ -4225,18 +4298,40 @@
             "action": "preserve_existing_canonical"
           }
         ],
-        "new_publication_stale_rejected_count": 0,
-        "generation_status": "failed",
+        "new_publication_stale_rejected_count": 1,
+        "generation_status": "success",
         "budget_seconds": 180.0,
-        "elapsed_seconds": 129.216
+        "final_publication_quality_rejections": [
+          {
+            "surface": "card",
+            "headline": "Port St. Lucie pledges public answers on stadium risks",
+            "source_url": "https://cbs12.com/news/local/port-st-lucie-stadium-plan-draws-questions-soccer-league-faces-uncertainty-financial-risk-assessment-walton-and-one-developement-port-st-lucie-city-council-cra-funding-sarasota-soccer-team-usl-league-oone-275-million-stadium-sports-florida-news",
+            "canonical_slug": "",
+            "material_update_authorized": false,
+            "reason": "independent_prose_review_hold",
+            "review_unavailable": false
+          },
+          {
+            "surface": "hero",
+            "headline": "Three killed in St. Lucie County crash; Rangeline Road remains closed",
+            "source_url": "https://www.wpbf.com/article/three-killed-rangeline-road-crash-st-lucie-county-florida/74650585",
+            "canonical_slug": "2026-12-09-three-killed-in-multi-vehicle-crash-rangeline-road-closed-in-st-lucie-county",
+            "material_update_authorized": false,
+            "reason": "independent_prose_review_hold",
+            "review_unavailable": false
+          }
+        ],
+        "live_hero_headline": "Sheriff confirms body near Rosarita Road spillway was missing 14-year-old",
+        "generated_card_count": 0,
+        "elapsed_seconds": 159.522
       },
       {
         "category_key": "indian_river",
         "category_label": "Indian River County",
         "status": "category_eligibility_archive_recovery",
         "fetched_candidate_count": 26,
-        "fresh_candidate_count": 23,
-        "publishable_source_count": 8,
+        "fresh_candidate_count": 24,
+        "publishable_source_count": 6,
         "selected_source_count": 0,
         "cache_hit": false,
         "archive_recovery_requested": true,
@@ -4253,28 +4348,18 @@
         "article_framing_rejections": [],
         "category_eligibility_mode": "existing_geographic_enforce",
         "category_eligibility_policy": "county_locality",
-        "category_eligibility_assessed_count": 8,
+        "category_eligibility_assessed_count": 6,
         "category_eligibility_rejection_count": 0,
         "category_eligibility_rejections": [],
-        "published_story_duplicate_suppression_count": 3,
+        "published_story_duplicate_suppression_count": 2,
         "published_story_duplicate_suppressions": [
           {
             "category_key": "indian_river",
-            "source_headline": "Vero Beach ends negotiations with Three Corners developer, leaving major waterfront project in limbo",
+            "source_headline": "Vero Beach ends negotiations with Three Corners developer, leaving major waterfront project in limbo - WPTV",
             "source_url": "https://www.wptv.com/news/local-news/our-community/vero-beach/indian-river-county/vero-beach-ends-negotiations-with-three-corners-developer-leaving-major-waterfront-project-in-limbo",
             "editorial_story_id": "story_032687",
             "canonical_slug": "2026-12-08-vero-beach-council-votes-4-1-to-end-three-corners-developer-negotiations",
             "canonical_headline": "Vero Beach ends Three Corners talks amid dispute over deposit extension",
-            "basis": "exact_source_and_persistent_story_skip",
-            "reason": "registry_skip_story_already_published"
-          },
-          {
-            "category_key": "indian_river",
-            "source_headline": "4 Atlanta men accused of traveling more than 500 miles to burglarize Palm City home",
-            "source_url": "https://www.wptv.com/news/region-martin-county/palm-city/4-atlanta-men-accused-of-traveling-more-than-500-miles-to-burglarize-palm-city-home",
-            "editorial_story_id": "story_032654",
-            "canonical_slug": "2026-12-08-4-atlanta-men-arrested-in-alleged-palm-city-armed-burglary-plot",
-            "canonical_headline": "Sheriff links Palm City armed burglary plot to vacation post; four face charges",
             "basis": "exact_source_and_persistent_story_skip",
             "reason": "registry_skip_story_already_published"
           },
@@ -4289,8 +4374,48 @@
             "reason": "registry_skip_story_already_published"
           }
         ],
-        "story_aware_update_context_count": 0,
-        "story_aware_update_context_bindings": [],
+        "story_aware_update_context_count": 1,
+        "story_aware_update_context_bindings": [
+          {
+            "source_headline": "ROAD CLOSURE: Portion of Rangeline Road closed in St. Lucie County after 3 die in crash, FHP says",
+            "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/road-closure-portion-of-rangeline-road-closed-after-3-die-in-crash-fhp-says",
+            "publisher": "www.wptv.com",
+            "canonical_slug": "2026-12-09-three-killed-in-multi-vehicle-crash-rangeline-road-closed-in-st-lucie-county",
+            "canonical_headline": "Three killed in multi-vehicle crash; Rangeline Road closed in St. Lucie County",
+            "basis": "event-identity-authority:precise_location_plus_distinctive_facts",
+            "identity_keys": [
+              "story:story_032795",
+              "source:https://www.wptv.com/news/treasure-coast/region-st-lucie-county/road-closure-portion-of-rangeline-road-closed-after-3-die-in-crash-fhp-says"
+            ],
+            "match_confidence": 0.95,
+            "evidence_dimensions": [
+              "bounded_time_window",
+              "shared_locality",
+              "shared_event_family",
+              "shared_precise_location",
+              "shared_headline_topic",
+              "distinctive_fact_overlap"
+            ],
+            "decision_trace": [
+              "left_identity_origin=source_derived",
+              "right_identity_origin=source_derived",
+              "publication_gap_days=0",
+              "shared_locality=['st-lucie', 'st-lucie-county']",
+              "shared_event_families=['crash']",
+              "shared_named_people=[]",
+              "shared_precise_locations=['becker-road', 'crosstown-parkway', 'rangeline-road']",
+              "shared_agencies=[]",
+              "shared_subject_phrases=[]",
+              "shared_headline_topic_core=['clos', 'crash', 'road']",
+              "shared_distinctive_token_count=21",
+              "identity_outcome=same_event_verified",
+              "evidence_tier=hard_composite_identity",
+              "write_authorized=True"
+            ],
+            "relationship": "same_event_verified",
+            "final_publication_action": "canonical_bound_before_generation"
+          }
+        ],
         "material_update_promotion_evaluation_count": 0,
         "material_update_promotion_count": 0,
         "material_update_promotion_cache_hit_count": 0,
@@ -4298,25 +4423,10 @@
         "material_update_promotion_decisions": [
           {
             "category_key": "indian_river",
-            "source_headline": "Vero Beach ends negotiations with Three Corners developer, leaving major waterfront project in limbo",
+            "source_headline": "Vero Beach ends negotiations with Three Corners developer, leaving major waterfront project in limbo - WPTV",
             "source_url": "https://www.wptv.com/news/local-news/our-community/vero-beach/indian-river-county/vero-beach-ends-negotiations-with-three-corners-developer-leaving-major-waterfront-project-in-limbo",
             "canonical_slug": "2026-12-08-vero-beach-council-votes-4-1-to-end-three-corners-developer-negotiations",
             "canonical_headline": "Vero Beach ends Three Corners talks amid dispute over deposit extension",
-            "canonical_is_custom": false,
-            "identity_basis": "exact_source_and_persistent_story_skip",
-            "eligibility_reason": "incoming_not_newer_than_canonical",
-            "evaluated": false,
-            "promoted": false,
-            "cache_hit": false,
-            "model_call": false,
-            "action": "preserve_existing_canonical"
-          },
-          {
-            "category_key": "indian_river",
-            "source_headline": "4 Atlanta men accused of traveling more than 500 miles to burglarize Palm City home",
-            "source_url": "https://www.wptv.com/news/region-martin-county/palm-city/4-atlanta-men-accused-of-traveling-more-than-500-miles-to-burglarize-palm-city-home",
-            "canonical_slug": "2026-12-08-4-atlanta-men-arrested-in-alleged-palm-city-armed-burglary-plot",
-            "canonical_headline": "Sheriff links Palm City armed burglary plot to vacation post; four face charges",
             "canonical_is_custom": false,
             "identity_basis": "exact_source_and_persistent_story_skip",
             "eligibility_reason": "incoming_not_newer_than_canonical",
@@ -4343,7 +4453,7 @@
           }
         ],
         "new_publication_stale_rejected_count": 0,
-        "elapsed_seconds": 23.929
+        "elapsed_seconds": 22.633
       }
     ]
   }
