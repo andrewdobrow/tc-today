@@ -12,7 +12,7 @@ import re
 ROOT = Path(__file__).resolve().parents[1]
 MARK = 'data-tct-design="v8"'
 PHOTO = '<img class="tct-v8-author-photo" src="/images/andrew-dobrow.png" alt="" width="40" height="40" decoding="async">'
-CSS = '<link rel="stylesheet" href="/tct-v8.css?v=14" data-tct-v8-style>'
+CSS = '<link rel="stylesheet" href="/tct-v8.css?v=15" data-tct-v8-style>'
 JS = '<script src="/tct-v8.js?v=3" data-tct-v8-script></script>'
 ADVERTISE = '<a class="tct-v8-advertise" href="/advertise.html">ADVERTISE</a>'
 HEADER = re.compile(r'<header\b[^>]*class="[^"]*\bsite-masthead\b[^"]*"[^>]*>[\s\S]*?</header>', re.I)
@@ -59,6 +59,20 @@ def _add_headline_ad(h):
     h = h[:match.start()] + match[2] + '\n<div class="tct-v8-article-heading">' + match[1] + '</div>\n' + h[match.end():]
     return h.replace(RAIL, RAIL + HEADLINE_AD, 1)
 
+# Keep the author and original publication/update timestamps together.
+# Match only the standard named-author header, leaving guest layouts intact.
+COMPACT_BYLINE = re.compile(
+    r'<div class="article-meta tct-v8-byline-row">\s*'
+    r'<span class="article-byline">\s*(' + re.escape(PHOTO) + r')'
+    r'<span>(By\s+<a href="/author/andrew-dobrow\.html" rel="author">Andrew Dobrow</a>)</span>\s*</span>\s*</div>\s*'
+    r'(<div class="article-times">[\s\S]*?</div>)', re.I)
+
+def _compact_article_byline(h):
+    return COMPACT_BYLINE.sub(
+        lambda m: '<div class="article-meta tct-v8-byline-row tct-v8-compact-byline">'
+        + m[1] + '<span class="article-byline">' + m[2] + '</span>' + m[3] + '</div>',
+        h, count=1)
+
 def _fit_article_headline(h):
     """Set a typography tier from the complete headline, not the story body."""
     def fit(match):
@@ -98,9 +112,9 @@ def header_update(match):
 def transform(html, relative):
     if MARK in html:
         # Refresh cache keys even for previously transformed HTML.
-        h = re.sub(r'/tct-v8\.css\?v=\d+', '/tct-v8.css?v=14',
+        h = re.sub(r'/tct-v8\.css\?v=\d+', '/tct-v8.css?v=15',
                       re.sub(r'/tct-v8\.js\?v=\d+', '/tct-v8.js?v=3', html))
-        return _add_headline_ad(_fit_article_headline(_remove_article_deck(h))) if relative.startswith('articles/') else h
+        return _add_headline_ad(_compact_article_byline(_fit_article_headline(_remove_article_deck(h)))) if relative.startswith('articles/') else h
     if not HEADER.search(html):
         return html
     h = HEADER.sub(header_update, html, count=1)
@@ -110,7 +124,7 @@ def transform(html, relative):
     if relative.startswith('articles/'):
         h = ARTICLE_HEADER.sub(lambda m: '<div class="tct-v8-article-category">' + m[1] + '</div>\n' + m[4] + '\n<div class="article-meta tct-v8-byline-row">' + m[2] + '</div>\n' + m[3], h, count=1)
         h = BYLINE.sub(lambda m: m[1] + PHOTO + '<span>' + m[2] + '</span>', h, count=1)
-        h = _add_headline_ad(_fit_article_headline(_remove_article_deck(h)))
+        h = _add_headline_ad(_compact_article_byline(_fit_article_headline(_remove_article_deck(h))))
     if relative == 'newsroom.html':
         h = h.replace('<h2>Andrew Dobrow</h2>', '<img class="tct-v8-newsroom-photo" src="/images/andrew-dobrow.png" alt="Andrew Dobrow" width="144" height="144" loading="lazy"><h2>Andrew Dobrow</h2>', 1)
     if relative == 'author/andrew-dobrow.html':

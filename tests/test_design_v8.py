@@ -57,6 +57,18 @@ def test_mediavine_desktop_headline_slot_is_exact_and_idempotent():
     assert _add_headline_ad(loader + headline) == loader + headline
     marked = '<html data-tct-design="v8"><head><link rel="stylesheet" href="/tct-v8.css?v=12"></head><body>' + source + '</body></html>'
     updated = transform(marked, 'articles/a.html')
-    assert HEADLINE_AD in updated and '/tct-v8.css?v=13' in updated
+    assert HEADLINE_AD in updated and '/tct-v8.css?v=15' in updated
     assert transform(updated, 'articles/a.html') == updated
     assert HEADLINE_AD not in transform(marked, 'index.html')
+
+
+def test_compact_author_block_preserves_both_timestamp_values_and_is_idempotent():
+    from scripts.apply_design_v8 import _compact_article_byline
+    byline = 'By <a href="/author/andrew-dobrow.html" rel="author">Andrew Dobrow</a>'
+    dates = '<div class="article-times"><span class="article-published">Published Dec 8</span><span class="article-updated">Updated Dec 9</span></div>'
+    original = '<div class="article-meta tct-v8-byline-row"><span class="article-byline">' + PHOTO + '<span>' + byline + '</span></span></div>\n' + dates
+    updated = _compact_article_byline(original)
+    assert 'tct-v8-compact-byline' in updated
+    assert PHOTO + '<span class="article-byline">' + byline + '</span>' + dates in updated
+    assert updated.count('Published Dec 8') == updated.count('Updated Dec 9') == 1
+    assert _compact_article_byline(updated) == updated

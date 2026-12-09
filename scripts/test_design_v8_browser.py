@@ -91,7 +91,8 @@ with sync_playwright() as p:
     page.goto(origin+'/articles/2026-12-07-fort-pierce-billboard-height-ordinance.html',wait_until='domcontentloaded')
     assert page.locator('.tct-v8-article-deck').count() == 0
     assert page.locator('meta[name="tct:article-deck"]').count() == 0
-    assert page.locator('.article-headline + .tct-v8-byline-row').count() == 1
+    assert page.locator('.article-headline + .tct-v8-compact-byline').count() == 1
+    assert page.locator('.tct-v8-compact-byline > .article-times').count() == 1
     ad = page.locator('.mv-headline-ad')
     assert ad.count() == 1
     target = ad.locator('.mv_slot_target_desktop[data-slot="SidebarAtf"][data-hint-slot-sizes="d300x250"]')
@@ -107,13 +108,21 @@ with sync_playwright() as p:
         assert body_font['size'] == (19 if width > 900 else 18), (width, body_font)
         assert abs(body_font['line'] / body_font['size'] - 1.75) < .01, (width, body_font)
         assert 'DM Sans' in page.locator('.article-headline').evaluate('e => getComputedStyle(e).fontFamily')
+        assert page.locator('.article-headline').evaluate("e => getComputedStyle(e).textWrap") == 'balance'
+        photo = page.locator('.tct-v8-compact-byline > .tct-v8-author-photo').bounding_box()
+        author = page.locator('.tct-v8-compact-byline > .article-byline').bounding_box()
+        date = page.locator('.tct-v8-compact-byline > .article-times').bounding_box()
+        assert abs(author['x'] - date['x']) < 1, (width, author, date)
+        assert author['x'] >= photo['x'] + photo['width'] + 8
+        assert date['y'] >= author['y'] + author['height'] - 1
+        assert abs(author['y'] - photo['y']) <= 10
         column = page.locator('.article-main-column').bounding_box()
         rect = page.locator('.article-headline').bounding_box()
         assert abs(rect['x'] - column['x']) < 2, (width, rect, column)
         assert rect['x'] + rect['width'] <= column['x'] + column['width'] + 2, (width, rect, column)
         if width > 900:
             rail = page.locator('.article-side-rail').bounding_box()
-            assert rail['x'] >= column['x'] + column['width'], (width, rail, column)
+            assert abs(rail['x'] - column['x'] - column['width'] - 32) < 2, (width, rail, column)
             assert rail['width'] >= 300, (width, rail)
             slot = ad.bounding_box()
             assert slot and abs(slot['width'] - 300) < 1 and slot['height'] >= 250, (width, slot)
