@@ -247,6 +247,54 @@ with sync_playwright() as p:
         assert page.locator('#tct-mobile-nav').is_visible()
         assert page.locator('#tct-mobile-nav a[href="/advertise.html"]').is_visible()
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 2')
+    # Mediavine placeholders track rendered story cards, never hidden/support cards.
+    def grid_ad_state():
+        return page.locator('#articlesGrid').evaluate("""grid => {
+            const children = [...grid.children];
+            const visible = children.filter(e => e.matches('a.grid-card:not([data-support-card]):not(.support-grid-card):not(.tct-donation-card):not(.tct-advertise-card)') && getComputedStyle(e).display !== 'none' && getComputedStyle(e).visibility !== 'hidden' && e.getClientRects().length)
+                .sort((a,b)=>Number(getComputedStyle(a).order)-Number(getComputedStyle(b).order));
+            const slots = children.filter(e=>e.matches('.mv-grid-ad'));
+            return {count:visible.length, positions:slots.map(e=>visible.indexOf(e.previousElementSibling)+1), empty:slots.every(e=>!e.childNodes.length)};
+        }""")
+    def assert_grid_ads():
+        state = grid_ad_state()
+        assert state['positions'] == list(range(6,state['count']+1,6)), state
+        assert state['empty'], state
+    page.set_viewport_size({'width':390,'height':844})
+    for cat in ('all','martin','st_lucie','indian_river'):
+        page.goto(origin+('/' if cat=='all' else '/?cat='+cat),wait_until='domcontentloaded')
+        page.locator('.homepage-v2.tct-v8-ready').wait_for()
+        assert_grid_ads()
+    # Force a long county deck so the sixth-card case remains tested even when
+    # the current newsroom has fewer than six visible cards after promotion.
+    page.locator('#articlesGrid').evaluate("""grid => {
+        const card = [...grid.children].find(e=>e.matches('a.grid-card') && e.dataset.sectionOwner==='indian_river' && getComputedStyle(e).display!=='none');
+        if (!card) throw Error('No county card fixture');
+        for(let i=0;i<13;i++){
+            const clone=card.cloneNode(true);
+            clone.dataset.tctAdTest='true';
+            clone.style.order='99';
+            if(i===2)clone.style.display='none';
+            grid.append(clone);
+        }
+    }""")
+    page.wait_for_function("document.querySelectorAll('#articlesGrid > .mv-grid-ad').length >= 2")
+    assert_grid_ads()
+    page.locator('#articlesGrid > .mv-grid-ad').first.evaluate("e=>{e.dataset.testFilled='yes'; e.append(document.createElement('span'))}")
+    page.locator('#articlesGrid a[data-tct-ad-test]').last.evaluate("e=>e.style.color='red'")
+    assert page.locator('#articlesGrid > .mv-grid-ad[data-test-filled="yes"] span').count()==1
+    page.set_viewport_size({'width':1440,'height':900})
+    page.wait_for_function("document.querySelectorAll('#articlesGrid > .mv-grid-ad').length === 0")
+    page.set_viewport_size({'width':390,'height':844})
+    page.wait_for_function("document.querySelectorAll('#articlesGrid > .mv-grid-ad').length >= 2")
+    assert_grid_ads()
+    page.locator('.mobile-nav-toggle-button').click()
+    page.locator('#tct-mobile-nav [data-cat="martin"]').click()
+    page.wait_for_function("location.search === '?cat=martin' && document.querySelector('.tct-v8-section-heading h1').textContent === 'Martin County News'")
+    assert_grid_ads()
+    page.goto(origin+'/?cat=sports',wait_until='domcontentloaded')
+    page.locator('.homepage-v2.tct-v8-ready').wait_for()
+    assert page.locator('#articlesGrid > .mv-grid-ad').count()==0
     browser.close()
 server.shutdown()
 print('PASS: production V8 browser smoke test, article photo, category navigation, mobile drawer and utility pages.')

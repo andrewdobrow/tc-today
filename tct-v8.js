@@ -48,6 +48,47 @@
   if(countyGrid)countyGrid.before(countyHeading);
   let eventPromise=null,seq=0;
   const current=()=>{const k=new URLSearchParams(location.search).get('cat')||'all';return labels[k]?k:'all'};
+  // Mediavine mobile grid targets: count the cards that are actually rendered
+  // after category filtering and V8 rail promotion. Do not count support cards,
+  // hidden cards or ads. Keep existing targets in place when nothing changed.
+  const mobileAds = window.matchMedia('(max-width: 900px)');
+  const adSections = new Set(['all', 'martin', 'st_lucie', 'indian_river']);
+  const isGridStory = el => el.matches('a.grid-card:not([data-support-card]):not(.support-grid-card):not(.tct-donation-card):not(.tct-advertise-card)');
+  function syncMobileGridAds(){
+    const targets = Array.from(grid.children).filter(el=>el.matches('.mv-grid-ad'));
+    const active = mobileAds.matches && adSections.has(current()) &&
+      !home.querySelector('.top-stories-v2')?.classList.contains('tct-v8-hidden');
+    const visible = active ? Array.from(grid.children)
+      .filter(el=>isGridStory(el) && getComputedStyle(el).display!=='none' &&
+        getComputedStyle(el).visibility!=='hidden' && el.getClientRects().length)
+      .sort((a,b)=>(Number(getComputedStyle(a).order)||0)-(Number(getComputedStyle(b).order)||0)) : [];
+    const anchors = visible.filter((_,i)=>(i+1)%6===0);
+    const wanted = new Set(anchors);
+    const retained = new Set();
+    for(const slot of targets){
+      const anchor=slot.previousElementSibling;
+      if(!wanted.has(anchor)||retained.has(anchor)){slot.remove();continue}
+      const order=getComputedStyle(anchor).order;
+      if(slot.style.order!==order)slot.style.order=order;
+      retained.add(anchor);
+    }
+    for(const anchor of anchors){
+      if(retained.has(anchor))continue;
+      const slot=make('div','mv-grid-ad');
+      // Category decks use CSS order as well as DOM order.
+      slot.style.order=getComputedStyle(anchor).order;
+      anchor.after(slot);
+    }
+  }
+  mobileAds.addEventListener('change',syncMobileGridAds);
+  // Observe only direct story-card changes. Ad creative mutations must not
+  // trigger a rebuild or destroy an already filled Mediavine target.
+  new MutationObserver(records=>{
+    if(records.some(r=>r.type==='attributes'
+      ? r.target.parentElement===grid && isGridStory(r.target)
+      : r.target===grid && [...r.addedNodes,...r.removedNodes].some(n=>n.nodeType===1&&isGridStory(n))))
+      syncMobileGridAds();
+  }).observe(grid,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style','hidden']});
   function calendar(parent,token){
     parent.append(make('h2','tct-v8-rail-title','Coming up on the events calendar'));
     const list=make('div');parent.append(list);
@@ -102,6 +143,7 @@
     }
     home.classList.toggle('tct-v8-aligned-home',k==='all'&&!!ask);
     home.classList.add('tct-v8-ready');
+    syncMobileGridAds();
   }
   const safeRender=()=>{try{render()}catch(err){console.error('TCT V8 layout:',err);home.classList.remove('tct-v8-ready','tct-v8-aligned-home');home.querySelectorAll('.tct-v8-promoted,.tct-v8-hidden').forEach(x=>x.classList.remove('tct-v8-promoted','tct-v8-hidden'));rail.replaceChildren();sectionTitle.remove();countyHeading.remove()}};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',safeRender,{once:true});else safeRender();
