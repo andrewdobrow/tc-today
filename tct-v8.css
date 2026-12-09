@@ -231,7 +231,13 @@ html[data-tct-design=v8] .tct-article-reader-support__button {background:white!i
  html[data-tct-design=v8] .article-wrap .article-headline {font-size:33px!important;line-height:1.06!important;letter-spacing:-.045em!important}
  html[data-tct-design=v8] .article-wrap .article-body p {margin-bottom:18px!important}
 }
-html[data-tct-design=v8] .homepage-v2 .articles-grid .tct-v8-promoted {display:none!important}
+/* Explicit deck state must win over the mobile grid-card display rule,
+   regardless of how inline styles were serialized in generated HTML. */
+html[data-tct-design=v8] #articlesGrid > .tct-v8-promoted,
+html[data-tct-design=v8] #articlesGrid > .tct-v8-filtered,
+html[data-tct-design=v8] #articlesGrid > .grid-card[hidden],
+html[data-tct-design=v8] #articlesGrid > .grid-card[style*="display: none"],
+html[data-tct-design=v8] #articlesGrid > .grid-card[style*="display:none"] {display:none!important}
 
 
 /* Homepage: the editorial row and the two reader-support cards share tracks.

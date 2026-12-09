@@ -253,12 +253,27 @@ with sync_playwright() as p:
             const children = [...grid.children];
             const visible = children.filter(e => e.matches('a.grid-card:not([data-support-card]):not(.support-grid-card):not(.tct-donation-card):not(.tct-advertise-card)') && getComputedStyle(e).display !== 'none' && getComputedStyle(e).visibility !== 'hidden' && e.getClientRects().length)
                 .sort((a,b)=>Number(getComputedStyle(a).order)-Number(getComputedStyle(b).order));
-            const slots = children.filter(e=>e.matches('.mv-grid-ad'));
-            return {count:visible.length, positions:slots.map(e=>visible.indexOf(e.previousElementSibling)+1), empty:slots.every(e=>!e.childNodes.length)};
+            const slots = children.filter(e=>e.matches('.mv-grid-ad'))
+                .sort((a,b)=>Number(getComputedStyle(a).order)-Number(getComputedStyle(b).order));
+            const cat = new URLSearchParams(location.search).get('cat') || 'all';
+            const expected = children.filter(e=>e.matches('a.grid-card:not([data-support-card]):not(.support-grid-card):not(.tct-donation-card):not(.tct-advertise-card)') &&
+                (cat === 'all' ? !e.dataset.sectionOwner && e.dataset.topnews === 'true' : e.dataset.sectionOwner === cat))
+                .slice(cat === 'all' ? 4 : 3)
+                .filter(e=>e.style.display !== 'none' && !e.hidden);
+            const sequence = children.filter(e=>visible.includes(e) || slots.includes(e))
+                .sort((a,b)=>Number(getComputedStyle(a).order)-Number(getComputedStyle(b).order));
+            let seen=0;
+            const visualPositions=[];
+            for (const e of sequence) {if (slots.includes(e)) visualPositions.push(seen); else seen++;}
+            return {count:visible.length, expected:expected.length,
+                correctDeck:visible.every((e,i)=>e===expected[i]),
+                positions:slots.map(e=>visible.indexOf(e.previousElementSibling)+1),
+                visualPositions, empty:slots.every(e=>!e.childNodes.length)};
         }""")
     def assert_grid_ads():
         state = grid_ad_state()
-        assert state['positions'] == list(range(6,state['count']+1,6)), state
+        assert state['count'] == state['expected'] and state['correctDeck'], state
+        assert state['positions'] == state['visualPositions'] == list(range(6,state['count']+1,6)), state
         assert state['empty'], state
     page.set_viewport_size({'width':390,'height':844})
     for cat in ('all','martin','st_lucie','indian_river'):
@@ -268,11 +283,13 @@ with sync_playwright() as p:
     # Force a long county deck so the sixth-card case remains tested even when
     # the current newsroom has fewer than six visible cards after promotion.
     page.locator('#articlesGrid').evaluate("""grid => {
-        const card = [...grid.children].find(e=>e.matches('a.grid-card') && e.dataset.sectionOwner==='indian_river' && getComputedStyle(e).display!=='none');
+        const card = [...grid.children].find(e=>e.matches('a.grid-card') && e.dataset.sectionOwner==='indian_river');
         if (!card) throw Error('No county card fixture');
         for(let i=0;i<13;i++){
             const clone=card.cloneNode(true);
             clone.dataset.tctAdTest='true';
+            clone.classList.remove('tct-v8-promoted','tct-v8-filtered');
+            clone.style.display='flex';
             clone.style.order='99';
             if(i===2)clone.style.display='none';
             grid.append(clone);
