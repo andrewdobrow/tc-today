@@ -41,19 +41,22 @@ def test_regular_article_decks_are_removed_without_touching_seo_or_guest_subhead
 def test_mediavine_desktop_headline_slot_is_exact_and_idempotent():
     from scripts.apply_design_v8 import HEADLINE_AD, _add_headline_ad
     headline = '<h1 class="article-headline">Headline</h1>'
-    grid = '<div class="article-editorial-grid"><div class="article-body">Original copy</div></div>'
+    byline = '<div class="article-meta tct-v8-byline-row">Byline</div>'
+    opening = '<div class="article-editorial-grid">'
+    main = '<div class="article-main-column"><div class="article-body">Original copy</div></div>'
+    rail = '<aside class="article-side-rail"><section>Related</section></aside></div>'
     loader = '<script data-tct-mediavine-src="//example.test/ad"></script>'
-    source = loader + headline + grid
+    source = loader + headline + byline + opening + main + rail
     result = _add_headline_ad(source)
-    assert result == loader + HEADLINE_AD + '\n' + headline + grid
+    assert result == loader + opening + '\n<div class="tct-v8-article-heading">' + headline + byline + '</div>\n' + main + rail.replace('<aside class="article-side-rail">', '<aside class="article-side-rail">' + HEADLINE_AD)
     assert result.count('data-slot="SidebarAtf"') == 1
     assert 'class="mv_slot_target_desktop" data-slot="SidebarAtf" data-hint-slot-sizes="d300x250"' in result
     assert _add_headline_ad(result) == result
-    assert _add_headline_ad(headline + grid) == headline + grid
+    assert _add_headline_ad(loader + HEADLINE_AD + '\n' + headline + byline + opening + main + rail) == result
+    assert _add_headline_ad(headline + byline + opening + main + rail) == headline + byline + opening + main + rail
     assert _add_headline_ad(loader + headline) == loader + headline
-    assert _add_headline_ad(loader + headline + grid + '<div data-slot="SidebarAtf"></div>') == loader + headline + grid + '<div data-slot="SidebarAtf"></div>'
-    marked = '<html data-tct-design="v8"><head><link rel="stylesheet" href="/tct-v8.css?v=11"></head><body>' + source + '</body></html>'
+    marked = '<html data-tct-design="v8"><head><link rel="stylesheet" href="/tct-v8.css?v=12"></head><body>' + source + '</body></html>'
     updated = transform(marked, 'articles/a.html')
-    assert HEADLINE_AD in updated and '/tct-v8.css?v=12' in updated
+    assert HEADLINE_AD in updated and '/tct-v8.css?v=13' in updated
     assert transform(updated, 'articles/a.html') == updated
     assert HEADLINE_AD not in transform(marked, 'index.html')

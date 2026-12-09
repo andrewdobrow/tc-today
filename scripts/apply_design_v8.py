@@ -12,7 +12,7 @@ import re
 ROOT = Path(__file__).resolve().parents[1]
 MARK = 'data-tct-design="v8"'
 PHOTO = '<img class="tct-v8-author-photo" src="/images/andrew-dobrow.png" alt="" width="40" height="40" decoding="async">'
-CSS = '<link rel="stylesheet" href="/tct-v8.css?v=12" data-tct-v8-style>'
+CSS = '<link rel="stylesheet" href="/tct-v8.css?v=13" data-tct-v8-style>'
 JS = '<script src="/tct-v8.js?v=3" data-tct-v8-script></script>'
 ADVERTISE = '<a class="tct-v8-advertise" href="/advertise.html">ADVERTISE</a>'
 HEADER = re.compile(r'<header\b[^>]*class="[^"]*\bsite-masthead\b[^"]*"[^>]*>[\s\S]*?</header>', re.I)
@@ -36,14 +36,28 @@ def _remove_article_deck(h):
 
 HEADLINE_AD = '<div class="mv-headline-ad">\n  <div class="mv_slot_target_desktop" data-slot="SidebarAtf" data-hint-slot-sizes="d300x250"></div>\n</div>'
 
+HEADING_GRID = re.compile(
+    r'(<h1 class="article-headline"[^>]*>[\s\S]*?</h1>[\s\S]*?)'
+    r'(<div class="article-editorial-grid">)(?=\s*<div class="article-main-column">)', re.I)
+RAIL = '<aside class="article-side-rail">'
+
 def _add_headline_ad(h):
-    # Only full news articles with a Mediavine loader and desktop rail.
-    # Place the slot before the headline so the headline/byline stay adjacent.
-    if ('data-tct-mediavine-src=' not in h or
-            '<div class="article-editorial-grid">' not in h or
-            'class="mv-headline-ad"' in h or 'data-slot="SidebarAtf"' in h):
+    # Keep the text header and main story in their own grid track;
+    # the ad and Related Coverage share the independent sidebar.
+    if 'data-tct-mediavine-src=' not in h or RAIL not in h:
         return h
-    return ARTICLE_HEADLINE.sub(lambda m: HEADLINE_AD + '\n' + m[0], h, count=1)
+    if 'class="tct-v8-article-heading"' in h:
+        return h
+    # Migrate the previous float-based placement if already applied.
+    if HEADLINE_AD in h:
+        h = h.replace(HEADLINE_AD + '\n', '', 1)
+    if 'data-slot="SidebarAtf"' in h:
+        return h
+    match = HEADING_GRID.search(h)
+    if not match:
+        return h
+    h = h[:match.start()] + match[2] + '\n<div class="tct-v8-article-heading">' + match[1] + '</div>\n' + h[match.end():]
+    return h.replace(RAIL, RAIL + HEADLINE_AD, 1)
 
 def _fit_article_headline(h):
     """Set a typography tier from the complete headline, not the story body."""
@@ -84,7 +98,7 @@ def header_update(match):
 def transform(html, relative):
     if MARK in html:
         # Refresh cache keys even for previously transformed HTML.
-        h = re.sub(r'/tct-v8\.css\?v=\d+', '/tct-v8.css?v=12',
+        h = re.sub(r'/tct-v8\.css\?v=\d+', '/tct-v8.css?v=13',
                       re.sub(r'/tct-v8\.js\?v=\d+', '/tct-v8.js?v=3', html))
         return _add_headline_ad(_fit_article_headline(_remove_article_deck(h))) if relative.startswith('articles/') else h
     if not HEADER.search(html):
@@ -146,7 +160,7 @@ def run(root=ROOT):
                             r'data-tct-mediavine-src="[^"]+"'):
                 assert sorted(re.findall(pattern, before)) == sorted(re.findall(pattern, after)), (relative, pattern)
             if relative.startswith('articles/') and '<div class="article-body">' in before:
-                assert before.split('<div class="article-body">',1)[1].split('</footer>',1)[0].split('<footer',1)[0] == after.split('<div class="article-body">',1)[1].split('</footer>',1)[0].split('<footer',1)[0], ('Article body changed',relative)
+                assert before.split('<div class="article-body">',1)[1].split('</footer>',1)[0].split('<footer',1)[0].replace(HEADLINE_AD, '') == after.split('<div class="article-body">',1)[1].split('</footer>',1)[0].split('<footer',1)[0].replace(HEADLINE_AD, ''), ('Article body changed',relative)
             assert transform(after, relative) == after, ('Non-idempotent',relative)
             path.write_text(after, encoding='utf-8')
             updated += 1

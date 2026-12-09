@@ -111,7 +111,15 @@ with sync_playwright() as p:
             assert slot['x'] >= rect['x'] + rect['width'] - 1, (width, slot, rect)
             assert abs(slot['x'] - rail['x']) < 2, (width, slot, rail)
             assert abs(slot['y'] - rect['y']) < 4, (width, slot, rect)
-            assert column['y'] >= slot['y'] + slot['height'] - 1, (width, slot, column)
+            date = page.locator('.article-times').bounding_box()
+            hero_image = page.locator('.article-hero-image').bounding_box()
+            assert 0 <= hero_image['y'] - date['y'] - date['height'] <= 40, (width, hero_image, date)
+            related = page.locator('.article-side-rail .related-section').first.bounding_box()
+            assert related['y'] >= slot['y'] + slot['height'] - 1, (width, related, slot)
+            # Enlarging the reserved right-column box must not shift the image.
+            ad.evaluate("(e) => e.style.minHeight = '420px'")
+            assert abs(page.locator('.article-hero-image').bounding_box()['y'] - hero_image['y']) < 1
+            ad.evaluate("(e) => e.removeAttribute('style')")
             # A filled ad of the specified size must not shift the story down.
             target.evaluate("(e) => { e.style.height = '250px'; e.style.width = '300px'; }")
             assert abs(page.locator('.article-main-column').bounding_box()['y'] - column['y']) < 1
