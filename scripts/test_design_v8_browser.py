@@ -214,6 +214,24 @@ with sync_playwright() as p:
     page.reload(wait_until='domcontentloaded')
     assert page.evaluate("""() => !window.dataLayer.some(e =>
         e[0] === 'event' && e[1] === 'article_second_view')""")
+    # Verify real scroll behavior on both homepage and article pages.
+    # A computed sticky declaration alone is insufficient if an ancestor clips it.
+    for width in (1440, 1024, 390, 320):
+        page.set_viewport_size({'width':width,'height':844})
+        for path in ('/', '/articles/2026-12-07-fort-pierce-billboard-height-ordinance.html'):
+            page.goto(origin+path,wait_until='domcontentloaded')
+            masthead = page.locator('header.site-masthead')
+            assert masthead.evaluate("e => getComputedStyle(e).position") == 'sticky', (width,path)
+            page.evaluate("window.scrollTo(0, Math.min(650, document.documentElement.scrollHeight - innerHeight))")
+            page.wait_for_function("window.scrollY > 100")
+            page.wait_for_function("Math.abs(document.querySelector('header.site-masthead').getBoundingClientRect().top - parseFloat(getComputedStyle(document.querySelector('header.site-masthead')).top)) <= 2")
+            if width <= 900:
+                page.locator('.mobile-nav-toggle-button').click()
+                assert page.locator('#tct-mobile-nav').is_visible()
+                assert page.locator('#tct-mobile-nav a[href="/advertise.html"]').is_visible()
+                page.locator('.mobile-nav-toggle-button').click()
+            assert masthead.evaluate("e => { const r=e.getBoundingClientRect(); const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2); return !!hit && e.contains(hit); }"), (width,path)
+            page.evaluate("window.scrollTo(0,0)")
     for width in [390,320]:
         page.set_viewport_size({'width':width,'height':844})
         page.goto(origin+'/',wait_until='domcontentloaded')

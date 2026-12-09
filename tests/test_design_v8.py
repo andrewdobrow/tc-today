@@ -57,7 +57,7 @@ def test_mediavine_desktop_headline_slot_is_exact_and_idempotent():
     assert _add_headline_ad(loader + headline) == loader + headline
     marked = '<html data-tct-design="v8"><head><link rel="stylesheet" href="/tct-v8.css?v=12"></head><body>' + source + '</body></html>'
     updated = transform(marked, 'articles/a.html')
-    assert HEADLINE_AD in updated and '/tct-v8.css?v=16' in updated
+    assert HEADLINE_AD in updated and '/tct-v8.css?v=17' in updated
     assert transform(updated, 'articles/a.html') == updated
     assert HEADLINE_AD not in transform(marked, 'index.html')
 
