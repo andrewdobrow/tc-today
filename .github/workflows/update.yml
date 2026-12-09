@@ -229,6 +229,16 @@ jobs:
         if: ${{ !inputs.custom_only }}
         run: python scripts/compact_editorial_audit.py
 
+      - name: Validate custom article links (including custom-only runs)
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from scripts.validate_package import validate_custom_queue
+          errors = validate_custom_queue(Path("custom_articles.json"))
+          if errors:
+              raise SystemExit("; ".join(errors))
+          PY
+
       - name: Validate editorial package
         if: ${{ !inputs.custom_only }}
         run: python scripts/validate_package.py
