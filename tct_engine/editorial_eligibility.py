@@ -53,7 +53,13 @@ class EditorialEligibilityEngine:
             return EligibilityDecision(False, EligibilityStatus.LISTING, tuple(reasons), profile)
 
         for pattern in self.policy.blocked_path_patterns:
-            if pattern and pattern in path:
+            # Search is a route segment, not a prefix of an article slug.
+            # Preserve all other existing exclusions.
+            matched = (
+                bool(re.search(r"(?:^|/)search(?:\.[a-z0-9]+)?(?:/|$)", path))
+                if pattern == "/search" else bool(pattern and pattern in path)
+            )
+            if matched:
                 if "search" in pattern:
                     status = EligibilityStatus.SEARCH_PAGE
                 elif "archive" in pattern:
