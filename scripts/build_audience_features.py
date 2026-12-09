@@ -1722,6 +1722,8 @@ def render_event_detail_pages(*, now: datetime | None = None) -> dict:
     payload["events"] = events
     _write_json(path, payload)
     _rewrite_event_listing_links(events)
+    from scripts.event_article_links import sync_event_article_links
+    sync_event_article_links(ROOT, _read_json(ROOT / "archive.json", []), events)
     return {
         "rendered": rendered,
         "enriched_venue_addresses": enriched_venues,
@@ -2490,6 +2492,8 @@ def main(argv=None) -> int:
     archive=_read_json(ROOT/"archive.json",[])
     if args.article_recirculation_only:
         print("Article recommendations refreshed:", json.dumps(enhance_articles(archive), ensure_ascii=False))
+        from scripts.event_article_links import sync_event_article_links
+        print("Event article links:", json.dumps(sync_event_article_links(ROOT, archive, _read_json(ROOT / "data/events.json", {}).get("events", []))))
         return 0
     if args.prune_expired_events:
         report = prune_expired_event_detail_pages()

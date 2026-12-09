@@ -77,6 +77,8 @@ def validate_custom_queue(path: Path) -> list[str]:
                 errors.append(f"{label} ('{headline}') requires a non-empty products array")
         elif not str(item.get("body") or "").strip():
             errors.append(f"{label} ('{headline}') is missing a non-empty body")
+        from scripts.event_article_links import roundup_link_errors
+        errors.extend(f"{label} ('{headline}'): {error}" for error in roundup_link_errors(item, path.parent))
     return errors
 
 
