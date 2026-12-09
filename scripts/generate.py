@@ -1071,6 +1071,10 @@ NEWSROOM_COPY_DESK_STANDARD = """NEWSROOM COPY DESK STANDARD:
 - Build a clear narrative: lead with the new development, then arrange the distinct facts in a logical or chronological sequence. Explain who did what to whom, why it matters if known, and the outcome. Use short, direct sentences and natural attribution.
 - Every sentence must add a material fact, necessary explanation, attribution, or useful context. Do not restate facts with synonyms, repeat the lead as a concluding summary, narrate obvious implications, or repeatedly reintroduce the same person or event. Combine related facts once. A brief lead summary may be developed with NEW detail later, but not simply repeated.
 - Read the result as a whole: can a reader unfamiliar with the story understand the sequence on one reading? If not, rewrite for clarity and stop when the evidence runs out.
+Editorial relevance and completeness: material means useful to the specific story promised by the headline, not every fact in the source. Preserve relevant local facts; statewide articles retain their statewide focus. Exclude unrelated teams, unrelated policy/budget digressions, generic statistics and background that does not explain this event. Check paraphrases of speakers' positions, votes, allegations, qualifications and chronology against their actual meaning. A true quote does not excuse a misleading introduction.
+Consider, when relevant and supported: breaking news (location, timing, consequences); crime (allegation status, charges, chronology); public assistance (eligibility, address, hours, documents, deadlines, contact and application instructions); government (exact action, vote, status, consequences); sports (local result, significance, next contest); community features (central human story); consumer news (affected people, conditions, practical next steps). These are optional evidence checks, NEVER required fields, length targets, or reasons to hold an otherwise valid article. Include material details that actually exist in the evidence. Silently omit unavailable or inapplicable details; never write a sentence about missing eligibility, instructions, dates, contacts, or other absent information. Preserve verified uncertainty, actual denials and substantive procedural status when material; do not turn source silence into news.
+Media attribution is exceptional: only attach a concise outlet credit directly to a retained direct quotation explicitly identified by the source as given in its own interview or exclusively to that outlet. Do not infer exclusivity from quotation marks, publication byline or the presence of a quote. Do not call an interview exclusive unless the source says it was. No outlet credits on routine facts, public statements, hearings, press conferences, releases or ordinary quotes; no blanket source notes, repeated credits or outreach boilerplate. Never imply TCT conducted another outlet's interview. Prefer a supported paraphrase or omit a nonessential quote rather than create unsupported attribution.
+For updates, reconcile the prior canonical article with incoming evidence: retain every still-relevant material fact, add verified new facts, correct or supersede obsolete facts and remove only genuinely irrelevant or duplicative context. Pay particular attention to practical instructions, addresses, hours, deadlines, contact details, numbers and legal status. Preserve the prior article if reconciliation fails. A new detail may belong in the body without changing the central event; never manufacture a headline-worthy change.
 - Before returning JSON, perform a final copy-desk read from the perspective of a professional local-news editor. The draft should be ready to publish without a human grammar cleanup.
 
 """
@@ -6014,6 +6018,10 @@ def _archive_article_body(entry):
     path = OUTPUT_DIR / "articles" / f"{slug}.html"
     try:
         html_text = path.read_text(encoding="utf-8", errors="ignore")
+        html_text = re.sub(
+            r"<!-- TCT_ARTICLE_(INLINE_RECOMMENDATION|RECIRCULATION)_START -->.*?<!-- TCT_ARTICLE_\1_END -->",
+            "", html_text, flags=re.DOTALL,
+        )
         match = re.search(
             r'<div class="article-body">(.*?)</div>\s*(?:<aside class="article-contributor-card"[^>]*>.*?</aside>\s*)?(?:<p class="article-sponsored-partnership"[^>]*>.*?</p>\s*)?(?:<aside class="newsletter-inline-slot[^>]*>.*?</aside>\s*)?<div class="article-share">',
             html_text, re.IGNORECASE | re.DOTALL,
@@ -6024,6 +6032,12 @@ def _archive_article_body(entry):
                 r'<div class="tct-member-only"[^>]*>',
                 html_text, re.IGNORECASE | re.DOTALL,
             )
+        if not match:
+            # Modern layouts may put an ad or other section between the body
+            # and share controls. Restrict fallback to the actual article body,
+            # never the teaser or related-story cards.
+            match = re.search(r'<div class="article-body(?:\s+[^"]*)?"[^>]*>(.*?)</div>',
+                              html_text, re.IGNORECASE | re.DOTALL)
         if not match:
             return ""
         body_html = match.group(1)
@@ -7561,9 +7575,7 @@ LOCAL_SYSTEM_PROMPT = (
     "Towns include: Stuart, Jensen Beach, Palm City, Hobe Sound, Port Salerno, Port St. Lucie, Fort Pierce, Vero Beach, Sebastian, Fellsmere. "
     "Always preserve proper nouns exactly as they appear in the source. "
     "Never fabricate names, numbers, dates, or quotes not in the source. "
-    "Never name or credit another news outlet in published article prose and never narrate another outlet's reporting process. "
-    "If source material says someone told, spoke to, or declined to speak to another outlet, restate only the underlying confirmed fact without the outlet name when possible; otherwise omit the sentence. "
-    "Only mention a media organization when that organization itself is genuinely the subject of the story. "
+    "Never routinely name or credit another news outlet or narrate its reporting process. The sole provenance exception is the directly attached interview-quote credit defined in the newsroom copy desk standard. Media organizations may also be named when genuinely the subject of the story. "
     "Never write absence phrases like 'no further details available' or 'details were not disclosed'. "
     "CRITICAL: Never reference your own information, input, or what you were or were not given. Never write "
     "phrases like 'the available information', 'the source does not specify', 'was not detailed', 'not provided', "
@@ -7582,9 +7594,7 @@ FLORIDA_SYSTEM_PROMPT = (
     "Write in plain direct English. No em dashes. No fluff. No absence language. "
     "Every sentence must be a confirmed fact from the provided source material. "
     "Never fabricate names, numbers, dates, or quotes not in the source. "
-    "Never name or credit another news outlet in published article prose and never narrate another outlet's reporting process. "
-    "If source material says someone told, spoke to, or declined to speak to another outlet, restate only the underlying confirmed fact without the outlet name when possible; otherwise omit the sentence. "
-    "Only mention a media organization when that organization itself is genuinely the subject of the story. "
+    "Never routinely name or credit another news outlet or narrate its reporting process. The sole provenance exception is the directly attached interview-quote credit defined in the newsroom copy desk standard. Media organizations may also be named when genuinely the subject of the story. "
     "Write around missing details — do not reference their absence. "
     "CRITICAL: Never reference your own information, input, or what you were or were not given. Never write "
     "phrases like 'the available information', 'the source does not specify', 'was not detailed', 'not provided', "
@@ -7988,9 +7998,9 @@ def _archive_entry_has_contextless_update_lead(entry):
     probe = dict(entry)
     probe["story_form"] = story_form
     probe["body"] = (
-        entry.get("body")
+        _archive_article_body(entry)
+        or entry.get("body")
         or entry.get("article_text")
-        or _archive_article_body(entry)
         or entry.get("teaser")
         or ""
     )
@@ -8002,9 +8012,9 @@ def _archive_entry_has_article_framing_failure(entry):
         return False
     probe = dict(entry)
     probe["body"] = (
-        entry.get("body")
+        _archive_article_body(entry)
+        or entry.get("body")
         or entry.get("article_text")
-        or _archive_article_body(entry)
         or entry.get("teaser")
         or ""
     )
@@ -9060,7 +9070,7 @@ def generate_category_content(category_key, category_label, headlines, request_t
         # numbers) always reach the model. Only a pathologically long page would be cut.
         if story_form == "update" and h.get("_canonical_context_headline"):
             original_headline = sanitize(h.get("_canonical_context_headline", ""))
-            original_body = sanitize(h.get("_canonical_context_body", ""))[:2400]
+            original_body = sanitize(h.get("_canonical_context_body", ""))[:14000]
             return (
                 f"{i+1}. {title} [source_type:{stype}] [source_quality:{quality}] "
                 f"[hero_eligible:{hero_eligible}] [category_match_score:{match_score}] "
@@ -9193,7 +9203,7 @@ Tasks:
 1. Pick the single most important/urgent story for Treasure Coast Florida residents. LOCAL stories (county commission decisions, local crime, school district news, local business, road/infrastructure, local sports) rank ABOVE national or state stories unless the national story has very direct local impact.
 2. Write an accurate, locally-framed headline. Name the specific county, city, or town in the headline when relevant.
 3. Write a complete, readable factual article. For a fresh [breaking_brief:yes] source, write a concise standalone breaking-news brief. Use every material verified fact, once, in logical order. Do not skip a real breaking story merely because the first report is short, and do not pad it with invented context. Never write absence language.
-4. For the next {CARDS_PER_CATEGORY} most important stories write a teaser (one to two sentences) AND a complete standalone factual article, using the same source-led standard as the hero. No length quota; preserve every material fact without repetition or padding. Always preserve proper nouns — school names, road names, business names, people's names. If the source names specific schools, streets, or institutions, those names MUST appear in the article. Never write absence language. Include an urgency_score (1-10). Cards MUST be different stories from the hero.
+4. For the next {CARDS_PER_CATEGORY} most important stories write a teaser (one to two sentences) AND a complete standalone factual article, using the same source-led standard as the hero. No length quota; preserve every material fact without repetition or padding. Always preserve proper nouns — school names, road names, business names, people's names. Preserve specific schools, streets, and institutions when materially relevant to the selected story. Never write absence language. Include an urgency_score (1-10). Cards MUST be different stories from the hero.
 
 Return ONLY valid JSON:
 {{
@@ -10665,8 +10675,7 @@ def enhance_card(card, content_bank, headlines):
             f"Write {target}. Use only confirmed facts from the source. "
             "Include concrete names, places, agencies, dates, numbers, votes, charges, locations, schools, roads, or businesses when present. "
             "Do not write generic background, typical patterns, community-impact filler, or advice unless explicitly stated in the source. "
-            "Do not name or credit the source news outlet, and do not include its interview, outreach, or no-comment process. "
-            "If the source says someone told or declined to speak to the outlet, use only the underlying confirmed fact when possible and otherwise omit it. "
+            "Do not routinely name or credit the source outlet. Apply only the narrow direct-quote interview exception in the newsroom copy desk standard. Omit outreach and no-comment boilerplate. "
             f"If the source lacks enough facts, write less and stop.{update_lead_instruction} "
             "No em dashes. Return only the rewritten body.\n\n" + NEWSROOM_COPY_DESK_STANDARD
         )
@@ -10722,8 +10731,7 @@ def enhance_hero_article(hero, full_text):
         "Otherwise, rewrite your article using confirmed facts from the source. "
         "Write in your own words — paraphrase everything except direct quotes from named individuals. "
         "Do not invent details not in the source. Do not comment on absent information. "
-        "Do not name or credit the source news outlet, and do not include its interview, outreach, or no-comment process. "
-        "If the source says someone told or declined to speak to the outlet, use only the underlying confirmed fact when possible and otherwise omit it. "
+        "Do not routinely name or credit the source outlet. Apply only the narrow direct-quote interview exception in the newsroom copy desk standard. Omit outreach and no-comment boilerplate. "
         "Do not copy newsletter openers like 'Good morning'. "
         f"Include the distinct concrete facts from the source in a clear sequence.{update_lead_instruction} "
         "No length quota. Stop when the facts run out. Plain direct English. No em dashes.\n\n" + NEWSROOM_COPY_DESK_STANDARD
@@ -12198,10 +12206,10 @@ def _build_assignment_editor_packet(
             ],
             "canonical_context_slug": str(source.get("_canonical_context_slug") or ""),
             "canonical_context_headline": str(source.get("_canonical_context_headline") or ""),
-            "canonical_context_body": str(source.get("_canonical_context_body") or "")[:2400],
+            "canonical_context_body": str(source.get("_canonical_context_body") or "")[:14000],
             "_canonical_context_slug": str(source.get("_canonical_context_slug") or ""),
             "_canonical_context_headline": str(source.get("_canonical_context_headline") or ""),
-            "_canonical_context_body": str(source.get("_canonical_context_body") or "")[:2400],
+            "_canonical_context_body": str(source.get("_canonical_context_body") or "")[:14000],
             "link": str(source.get("link") or ""),
             "source_url": str(source.get("source_url") or source.get("link") or ""),
             "image_url": str(source.get("image_url") or ""),
@@ -31860,8 +31868,8 @@ def _semantic_material_update_composition(
         return None, result
     canonical_payload = dict(canonical or {})
     canonical_payload["body"] = (
-        canonical_payload.get("body")
-        or _archive_article_body(canonical_payload)
+        _archive_article_body(canonical_payload)
+        or canonical_payload.get("body")
         or canonical_payload.get("teaser")
         or ""
     )
@@ -33907,24 +33915,17 @@ def _canonical_publication_ledger_target(item, ledger, identity_index=None):
     return canonical, basis, keys
 
 
-def _canonical_update_context_excerpt(entry, max_chars=2400):
+def _canonical_update_context_excerpt(entry, max_chars=14000):
     if not isinstance(entry, dict):
         return ""
     body = str(
         entry.get("body")
+        or _archive_article_body(entry)
         or entry.get("article_text")
         or entry.get("teaser")
         or ""
     ).strip()
-    if not body and entry.get("slug"):
-        body = str(_archive_article_body(entry) or "").strip()
-    paragraphs = [
-        part.strip()
-        for part in re.split(r"\n\s*\n", body)
-        if part.strip()
-    ]
-    excerpt = "\n\n".join(paragraphs[:3]) if paragraphs else body
-    return excerpt[:max_chars].strip()
+    return body[:max_chars].strip()
 
 
 def _attach_canonical_update_context(item, canonical, basis=""):

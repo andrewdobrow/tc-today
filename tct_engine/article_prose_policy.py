@@ -1,9 +1,8 @@
 """Published-article prose policy helpers.
 
-These guards keep source/news-outlet provenance out of Treasure Coast Today copy
-and remove outreach/no-comment boilerplate. Source provenance belongs in internal
-metadata, not in reader-facing article prose, unless a media organization is
-itself the subject of the story.
+These guards suppress routine outlet provenance and outreach boilerplate. A narrow
+exception permits direct-quote interview credit; the semantic copy desk checks
+that the source explicitly identifies the quote as given to that outlet.
 """
 from __future__ import annotations
 
@@ -31,7 +30,7 @@ _KNOWN_OUTLET_RE = re.compile(
 _REPORTING_PROCESS_RE = re.compile(
     r"\b(?:"
     r"according\s+to|reported(?:\s+by)?|reports?|"
-    r"told|spoke\s+(?:to|with)|said\s+to|confirmed\s+to|"
+    r"told|spoke\s+(?:to|with)|said\s+to|said\s+in\s+an?\s+(?:exclusive\s+)?interview\s+(?:with|to)|confirmed\s+to|"
     r"provided\s+to|shared\s+with|obtained\s+by|reviewed\s+by|"
     r"learned\s+by|asked\s+by|interviewed\s+by|"
     r"reached\s+out\s+to|contacted"
@@ -108,6 +107,31 @@ _INFORMATION_ABSENCE_RE = re.compile(
     r")",
     re.IGNORECASE,
 )
+
+# Information-gap filler specific to optional completeness considerations.
+_COMPLETENESS_GAP_RE = re.compile(
+    r"\b(?:no\s+(?:specific\s+)?(?:eligibility\s+(?:details|specifics|criteria|requirements)|"
+    r"application\s+(?:instructions|details)|operating\s+hours|contact\s+(?:details|information)|"
+    r"deadline(?:s)?|address(?:es)?)\s+(?:(?:was|were|has\s+been|have\s+been)\s+)?"
+    r"(?:announced|provided|listed|specified|released|published|disclosed)|"
+    r"(?:eligibility\s+(?:details|specifics|criteria|requirements)|application\s+(?:instructions|details)|"
+    r"operating\s+hours|contact\s+(?:details|information)|deadlines?|addresses?)\s+"
+    r"(?:was|were|has\s+been|have\s+been|is|are)\s+not\s+(?:yet\s+)?"
+    r"(?:announced|provided|listed|specified|released|published|disclosed)|"
+    r"(?:the\s+)?(?:website|release|announcement|source|report|materials)\s+"
+    r"(?:provided|listed|included|gave|offered)\s+no\s+(?:application\s+instructions|"
+    r"eligibility\s+(?:details|specifics|criteria|requirements)|operating\s+hours|"
+    r"contact\s+(?:details|information)|deadlines?|addresses?))\b", re.I
+)
+
+# The text-level exception is intentionally quote-bound. The copy desk validates
+# the actual source evidence; quote punctuation alone never establishes exclusivity.
+_INTERVIEW_CREDIT_RE = re.compile(
+    r'\b(?:told|said\s+in\s+an?\s+(?:exclusive\s+)?interview\s+with|'
+    r'said\s+in\s+an?\s+(?:exclusive\s+)?interview\s+to)\s+', re.I
+)
+_DIRECT_QUOTE_RE = re.compile(r'“[^”]+”|"[^"]+"')
+
 
 _TAG_RE = re.compile(r"<[^>]+>")
 _P_RE = re.compile(r"<p\b([^>]*)>(.*?)</p>", re.IGNORECASE | re.DOTALL)
@@ -361,6 +385,8 @@ def sentence_violates_article_prose_policy(
         return True
     if _OFFICIAL_INFORMATION_GAP_RE.search(sentence):
         return True
+    if _COMPLETENESS_GAP_RE.search(sentence):
+        return True
     if _INFORMATION_ABSENCE_RE.search(sentence):
         return True
     # Document silence is not an established event or outcome. This intentionally
@@ -373,10 +399,15 @@ def sentence_violates_article_prose_policy(
         r"provide|list|identify|confirm|state\s+whether)\b", sentence, re.I
     ) and not re.search(r"\b(?:contaminat\w*|causation|guilt|wrongdoing)\b", sentence, re.I):
         return True
-    return bool(
-        _has_outlet_marker(sentence, source_url, source_headline)
-        and _REPORTING_PROCESS_RE.search(sentence)
-    )
+    if _has_outlet_marker(sentence, source_url, source_headline) and _REPORTING_PROCESS_RE.search(sentence):
+        # Keep a directly attached credit only; routine reporting attribution
+        # remains prohibited. Source-specific interview evidence is checked by
+        # the existing independent semantic reviewer.
+        for credit in _INTERVIEW_CREDIT_RE.finditer(sentence):
+            if _has_outlet_marker(sentence[credit.end():], source_url, source_headline) and _DIRECT_QUOTE_RE.search(sentence):
+                return False
+        return True
+    return False
 
 
 def sanitize_article_text(
