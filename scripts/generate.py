@@ -5757,8 +5757,11 @@ def _breaking_brief_body_floor(item):
     """Scale the concise article floor to the amount of verified reporting available."""
     source_words = _source_word_count(item)
     # A 50-word verified bulletin must not require a longer article than its source.
-    if source_words < BREAKING_BRIEF_MIN_BODY_WORDS:
-        return max(35, source_words - 10)
+    if item.get("article_text") and re.search(
+        r"\b(?:outage|out of service|restored|overturn\w*|rollover|road closure|crash|collision)\b",
+        str(item.get("source_title") or item.get("title") or item.get("headline") or ""), re.I,
+    ):
+        return max(35, min(60, int(source_words * 0.60)))
     return max(
         BREAKING_BRIEF_MIN_BODY_WORDS,
         min(BREAKING_BRIEF_STANDARD_BODY_FLOOR, source_words),
@@ -6965,7 +6968,7 @@ def _things_to_do_category_contract_assessment(item, base):
         "scheduled_event": [
             "festival", "concert", "parade", "fair", "farmers market", "community event",
             "family event", "holiday event", "celebration", "fundraiser", "benefit",
-            "movie night", "live music", "performance", "production", "recital", "workshop", "class", "lecture",
+            "movie night", "live music", "performance", "dance production", "holiday production", "recital", "workshop", "class", "lecture",
             "tickets", "registration", "open house", "block party", "street festival",
         ],
         "food_dining_experience": [
@@ -44638,12 +44641,17 @@ def main():
                         f"  Material-update commit queue: {_remembered_updates} surviving "
                         f"canonical update(s) retained for {cat_config['label']}"
                     )
-                GENERATION_CACHE.put(
-                    "categories",
-                    _category_cache_key,
-                    {"category_key": cat_key, "data": data},
-                    ttl_seconds=7 * 24 * 3600,
-                )
+                if data.get("_coverage_writer_holds"):
+                    _category_record["coverage_writer_holds"] = data["_coverage_writer_holds"]
+                    # A partial success must never cache a missing assigned story.
+                    GENERATION_CACHE.delete("categories", _category_cache_key, reason="coverage_writer_hold")
+                else:
+                    GENERATION_CACHE.put(
+                        "categories",
+                        _category_cache_key,
+                        {"category_key": cat_key, "data": data},
+                        ttl_seconds=7 * 24 * 3600,
+                    )
                 GENERATION_CACHE.save()
 
             if _category_record.get("status") == "pending":
