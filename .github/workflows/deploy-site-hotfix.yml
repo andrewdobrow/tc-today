@@ -64,6 +64,12 @@ jobs:
           python scripts/apply_design_v8.py
           node --check tct-v8.js
 
+
+      - name: Reconcile and verify canonical article update timestamps
+        run: |
+          python scripts/sync_article_update_timestamps.py
+          python scripts/sync_article_update_timestamps.py --check
+
       - name: Browser smoke test before design publication
         env:
           TCT_DESIGN_SCREENSHOTS: ${{ runner.temp }}

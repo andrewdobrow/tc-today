@@ -942,6 +942,8 @@ def _ensure_newsarticle_schema(text: str, entry: dict) -> str:
     url = f"{SITE_URL}/articles/{slug}.html"
     published = str(entry.get("canonical_first_published_at") or entry.get("first_published") or entry.get("date") or "").strip()
     modified = str(entry.get("canonical_last_material_update_at") or entry.get("lastmod") or published or entry.get("date") or "").strip()
+    from scripts.sync_article_update_timestamps import canonical_iso_dates
+    authoritative_dates = canonical_iso_dates(entry, text)
     paywalled = bool(re.search(r'(?<![\w-])data-tct-paywall(?![\w-])|tct-paywalled-content', text, re.I))
     found = False
     for match in list(pattern.finditer(text)):
@@ -961,8 +963,11 @@ def _ensure_newsarticle_schema(text: str, entry: dict) -> str:
         image = str(entry.get("image_url") or "").strip()
         if image and not target.get("image"):
             target["image"] = [image]
-        target["datePublished"] = _iso8601_article_date(target.get("datePublished") or published or _entry_date(entry))
-        target["dateModified"] = _iso8601_article_date(target.get("dateModified") or modified or target["datePublished"])
+        if authoritative_dates:
+            target["datePublished"], target["dateModified"] = authoritative_dates
+        else:
+            target["datePublished"] = _iso8601_article_date(target.get("datePublished") or published or _entry_date(entry))
+            target["dateModified"] = _iso8601_article_date(target.get("dateModified") or modified or target["datePublished"])
         target["author"] = desired_author
         target["publisher"] = target.get("publisher") or {"@type":"Organization","name":"Treasure Coast Today","url":SITE_URL,"logo":{"@type":"ImageObject","url":f"{SITE_URL}/logo.png","width":1200,"height":120}}
         target["articleSection"] = target.get("articleSection") or str(entry.get("category_label") or "Local News")
@@ -991,6 +996,8 @@ def _ensure_newsarticle_schema(text: str, entry: dict) -> str:
         data["image"] = [image]
     if paywalled:
         data["hasPart"] = {"@type":"WebPageElement","isAccessibleForFree":False,"cssSelector":".tct-paywalled-content"}
+    if authoritative_dates:
+        data["datePublished"], data["dateModified"] = authoritative_dates
     tag = '<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + '</script>'
     close = re.search(r'</head\s*>', text, re.I)
     return text[:close.start()] + tag + '\n' + text[close.start():] if close else text
