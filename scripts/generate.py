@@ -35426,12 +35426,22 @@ def apply_canonical_story_cleanup(archive, articles_dir, output_root):
     if not redirects:
         return cleaned, []
 
+    unchanged_redirect_pages = 0
     for record in redirects:
         redirect_file = articles_dir / f"{record['source_slug']}.html"
-        redirect_file.write_text(
-            _render_canonical_redirect_page(record["source_slug"], record["target_slug"], record["target_headline"]),
-            encoding="utf-8",
+        expected_page = _render_canonical_redirect_page(
+            record["source_slug"], record["target_slug"], record["target_headline"]
         )
+        # Still verify and record every authorized redirect, but do not rewrite
+        # historical pages whose exact bytes already match the approved output.
+        try:
+            if redirect_file.read_bytes() == expected_page.encode("utf-8"):
+                unchanged_redirect_pages += 1
+                continue
+        except OSError:
+            pass
+        redirect_file.write_text(expected_page, encoding="utf-8")
+    print(f"  Canonical cleanup reused {unchanged_redirect_pages} exact redirect page(s)")
 
     data_dir = output_root / "data"
     data_dir.mkdir(parents=True, exist_ok=True)
