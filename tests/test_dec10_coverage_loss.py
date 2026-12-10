@@ -99,3 +99,24 @@ def test_writer_failure_does_not_discard_unrelated_valid_assignments(monkeypatch
     result = generate._run_live_assignment_editor_category("martin", "Martin County", [])
     assert result["hero"]["source_index"] == 2
     assert result["_coverage_writer_holds"][0]["source_index"] == 1
+
+
+def test_coverage_recovery_invalidates_old_category_cache_independently(monkeypatch):
+    source = {"title": "Martin County phone service restored", "article_text": "Verified source."}
+    old_key = generate._category_generation_cache_key("martin", [source])
+    source_key = generate._source_text_cache_key("https://example.com/article", 2500)
+    monkeypatch.setattr(generate, "COVERAGE_RECOVERY_CONTRACT_VERSION", "older-contract")
+    assert generate._category_generation_cache_key("martin", [source]) != old_key
+    assert generate._source_text_cache_key("https://example.com/article", 2500) == source_key
+
+
+def test_nested_recommendation_removal_preserves_following_reporting_and_json_ld():
+    html = ('<article><p>First &amp; second.</p><aside class="related-stories">'
+            '<div><img src="image.jpg"><p>Unrelated.</p></div></aside>'
+            '<p>Keep this paragraph.</p></article>'
+            '<script type="application/ld+json">{"articleBody":"Keep structured reporting."}</script>')
+    cleaned = remove_recirc_html(html)
+    assert "Unrelated" not in cleaned
+    assert "First &amp; second." in cleaned
+    assert "Keep this paragraph." in cleaned
+    assert '{"articleBody":"Keep structured reporting."}' in cleaned
