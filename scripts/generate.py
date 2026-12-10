@@ -23,6 +23,7 @@ from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 from pathlib import Path
 from collections import defaultdict
+from functools import lru_cache
 from concurrent.futures import ThreadPoolExecutor, as_completed, TimeoutError as FuturesTimeoutError
 
 # Ensure repository-root packages are importable when this file is executed as
@@ -6080,52 +6081,60 @@ def _archive_article_metrics(entry):
         return 0, 0
 
 def _archive_article_body(entry):
-    """Return the best article text available from an existing public article page.
+    """Return actual published prose (or the public member preview).
 
-    Legacy/unprotected pages still contain the complete ``article-body``. Membership
-    pages intentionally do not expose the protected remainder in the repository, but
-    they do retain the complete public preview lead. Returning that preview is more
-    authoritative than falling back to the shorter archive teaser and prevents final
-    framing checks from evaluating text the reader never actually sees.
+    Reuse extraction only while the exact file version is unchanged. The cache
+    is process-local, bounded and never persisted as editorial evidence.
     """
     slug = entry.get("slug", "")
     if not slug:
         return ""
     path = OUTPUT_DIR / "articles" / f"{slug}.html"
     try:
-        html_text = path.read_text(encoding="utf-8", errors="ignore")
-        html_text = re.sub(
-            r"<!-- TCT_ARTICLE_(INLINE_RECOMMENDATION|RECIRCULATION)_START -->.*?<!-- TCT_ARTICLE_\1_END -->",
-            "", html_text, flags=re.DOTALL,
-        )
-        match = re.search(
-            r'<div class="article-body">(.*?)</div>\s*(?:<aside class="article-contributor-card"[^>]*>.*?</aside>\s*)?(?:<p class="article-sponsored-partnership"[^>]*>.*?</p>\s*)?(?:<aside class="newsletter-inline-slot[^>]*>.*?</aside>\s*)?<div class="article-share">',
-            html_text, re.IGNORECASE | re.DOTALL,
-        )
-        if not match:
-            match = re.search(
-                r'<div class="article-body tct-member-preview"[^>]*>(.*?)</div>\s*'
-                r'<div class="tct-member-only"[^>]*>',
-                html_text, re.IGNORECASE | re.DOTALL,
-            )
-        if not match:
-            # Modern layouts may put an ad or other section between the body
-            # and share controls. Restrict fallback to the actual article body,
-            # never the teaser or related-story cards.
-            match = re.search(r'<div class="article-body(?:\s+[^"]*)?"[^>]*>(.*?)</div>',
-                              html_text, re.IGNORECASE | re.DOTALL)
-        if not match:
-            return ""
-        body_html = match.group(1)
-        body_html = re.sub(r"</p>", "\n\n", body_html, flags=re.IGNORECASE)
-        body_html = re.sub(r"</h[2-4]>", "\n\n", body_html, flags=re.IGNORECASE)
-        import html as _html
-        plain = _html.unescape(re.sub(r"<[^>]+>", " ", body_html))
-        plain = re.sub(r"[ \t]+", " ", plain)
-        plain = re.sub(r"\n\s*\n+", "\n\n", plain)
-        return plain.strip()
+        stat = path.stat()
+        version = (stat.st_dev, stat.st_ino, stat.st_size,
+                   stat.st_mtime_ns, stat.st_ctime_ns)
+        return _archive_article_body_for_version(path, version)
     except Exception:
         return ""
+
+
+@lru_cache(maxsize=4096)
+def _archive_article_body_for_version(path, version):
+    # A missing/unreadable file raises rather than caching a failure. The version
+    # includes ctime and inode, so replacements and same-size edits invalidate.
+    html_text = path.read_text(encoding="utf-8", errors="ignore")
+    html_text = re.sub(
+        r"<!-- TCT_ARTICLE_(INLINE_RECOMMENDATION|RECIRCULATION)_START -->.*?<!-- TCT_ARTICLE_\1_END -->",
+        "", html_text, flags=re.DOTALL,
+    )
+    match = re.search(
+        r'<div class="article-body">(.*?)</div>\s*(?:<aside class="article-contributor-card"[^>]*>.*?</aside>\s*)?(?:<p class="article-sponsored-partnership"[^>]*>.*?</p>\s*)?(?:<aside class="newsletter-inline-slot[^>]*>.*?</aside>\s*)?<div class="article-share">',
+        html_text, re.IGNORECASE | re.DOTALL,
+    )
+    if not match:
+        match = re.search(
+            r'<div class="article-body tct-member-preview"[^>]*>(.*?)</div>\s*'
+            r'<div class="tct-member-only"[^>]*>',
+            html_text, re.IGNORECASE | re.DOTALL,
+        )
+    if not match:
+        # Modern layouts may put an ad or other section between the body
+        # and share controls. Restrict fallback to the actual article body,
+        # never the teaser or related-story cards.
+        match = re.search(r'<div class="article-body(?:\s+[^"]*)?"[^>]*>(.*?)</div>',
+                          html_text, re.IGNORECASE | re.DOTALL)
+    if not match:
+        return ""
+    body_html = match.group(1)
+    body_html = re.sub(r"</p>", "\n\n", body_html, flags=re.IGNORECASE)
+    body_html = re.sub(r"</h[2-4]>", "\n\n", body_html, flags=re.IGNORECASE)
+    import html as _html
+    plain = _html.unescape(re.sub(r"<[^>]+>", " ", body_html))
+    plain = re.sub(r"[ \t]+", " ", plain)
+    plain = re.sub(r"\n\s*\n+", "\n\n", plain)
+    return plain.strip()
+
 
 def _durable_incident_anchor(item, include_archive_body=False):
     """Return one deterministic structured incident identity for any article-like item.
@@ -24115,7 +24124,7 @@ def _durable_custom_local_alpr_policy_identity_match(candidate, authority):
     return True, f"local-alpr-policy|st-lucie|{authority_date.isoformat()}"
 
 
-def _durable_custom_near_term_subject_identity_match(candidate, authority):
+def _durable_custom_near_term_subject_identity_match(candidate, authority, *, precomputed=None):
     """Bind a near-term publisher rewording to an authoritative custom canonical.
 
     Manually written TCT stories are permanent publication authority, but ordinary
@@ -24138,15 +24147,15 @@ def _durable_custom_near_term_subject_identity_match(candidate, authority):
     if not (authority.get("is_custom") or authority.get("authoritative_custom")):
         return False, ""
 
-    candidate_date = _cross_source_date_value(candidate)
-    authority_date = _cross_source_date_value(authority)
+    candidate_date = _custom_subject_input(candidate, precomputed, "candidate", "date", _cross_source_date_value)
+    authority_date = _custom_subject_input(authority, precomputed, "authority", "date", _cross_source_date_value)
     if candidate_date is None or authority_date is None:
         return False, ""
     if abs((candidate_date - authority_date).days) > 3:
         return False, ""
 
-    candidate_features = _cross_source_feature_bundle(candidate)
-    authority_features = _cross_source_feature_bundle(authority)
+    candidate_features = _custom_subject_input(candidate, precomputed, "candidate", "source_features", _cross_source_feature_bundle)
+    authority_features = _custom_subject_input(authority, precomputed, "authority", "source_features", _cross_source_feature_bundle)
 
     candidate_locality = set(candidate_features.get("locality") or ()) - {"i-95"}
     authority_locality = set(authority_features.get("locality") or ()) - {"i-95"}
@@ -24210,7 +24219,21 @@ def _westmoreland_alf_custom_authority_match(candidate, authority):
     return _westmoreland_alf_project_identity(candidate) and _westmoreland_alf_project_identity(authority)
 
 
-def _durable_custom_extended_subject_identity_match(candidate, authority):
+def _custom_subject_input(item, precomputed, side, name, factory):
+    """Lazily reuse exact per-entry inputs during one immutable custom matrix pass.
+
+    Raw-row features and normalized audit features are intentionally separate.
+    Outside that pass, compute normally; never reuse a prior publication decision.
+    """
+    cache = (precomputed or {}).get(side + "_subject_inputs")
+    if not isinstance(cache, dict):
+        return factory(item)
+    if name not in cache:
+        cache[name] = factory(item)
+    return cache[name]
+
+
+def _durable_custom_extended_subject_identity_match(candidate, authority, *, precomputed=None):
     """Bind delayed publisher re-reporting to a manually published custom canonical.
 
     Manual TCT scoops can be re-reported days or weeks later with completely different
@@ -24226,20 +24249,21 @@ def _durable_custom_extended_subject_identity_match(candidate, authority):
     if not (authority.get("is_custom") or authority.get("authoritative_custom")):
         return False, ""
 
-    candidate_date = _cross_source_date_value(candidate)
-    authority_date = _cross_source_date_value(authority)
+    candidate_date = _custom_subject_input(candidate, precomputed, "candidate", "date", _cross_source_date_value)
+    authority_date = _custom_subject_input(authority, precomputed, "authority", "date", _cross_source_date_value)
     if candidate_date is None or authority_date is None:
         return False, ""
     day_gap = abs((candidate_date - authority_date).days)
     if day_gap <= 3 or day_gap > 45:
         return False, ""
 
-    candidate_features = _cross_source_feature_bundle(candidate)
+    candidate_features = _custom_subject_input(candidate, precomputed, "candidate", "source_features", _cross_source_feature_bundle)
     # For manual custom work, the published TCT article is authoritative reporting.
     # Use its final-copy facts as corroboration without rewriting the immutable source
     # identity snapshot that protects other generated stories.
-    authority_features = _final_publication_identity_features(
-        authority, include_archive_body=True
+    authority_features = _custom_subject_input(
+        authority, precomputed, "authority", "final_features",
+        lambda row: _final_publication_identity_features(row, include_archive_body=True),
     )
 
     route_only = {"i-95"}
@@ -24361,12 +24385,12 @@ def _durable_custom_identity_match(candidate, authority, *, precomputed=None):
         # Recurring awards are resolved by their edition-specific identity above.
         # Only unrelated subject families may use the extended custom-scoop fallback.
         extended_match, extended_key = _durable_custom_extended_subject_identity_match(
-            candidate, authority
+            candidate, authority, precomputed=precomputed
         )
         if extended_match:
             return True, extended_key
         near_term_match, near_term_key = _durable_custom_near_term_subject_identity_match(
-            candidate, authority
+            candidate, authority, precomputed=precomputed
         )
         if near_term_match:
             return True, near_term_key
@@ -34539,6 +34563,9 @@ def apply_canonical_story_cleanup(archive, articles_dir, output_root):
     # extraction is entry-local rather than pair-local. Build exactly the same audit
     # payload/features once per archive row, then reuse them for every custom comparison.
     # This changes no candidate set, threshold, authority rule or redirect decision.
+    _matrix_started = time.perf_counter()
+    _body_cache_before = _archive_article_body_for_version.cache_info()
+    _custom_subject_inputs = {}
     _custom_audit_cache = {}
     _custom_feature_cache = {}
     _custom_known_event_cache = {}
@@ -34568,6 +34595,7 @@ def apply_canonical_story_cleanup(archive, articles_dir, output_root):
             if cache_key not in _custom_candidate_anchor_cache:
                 _custom_candidate_anchor_cache[cache_key] = _durable_incident_anchor(entry)
         return {
+            "subject_inputs": _custom_subject_inputs.setdefault(cache_key, {}),
             "audit": audit,
             "features": _custom_feature_cache[cache_key],
             "known_event": _custom_known_event_cache[cache_key],
@@ -34582,8 +34610,8 @@ def apply_canonical_story_cleanup(archive, articles_dir, output_root):
 
     # Prime custom rows once because every non-custom archive candidate may compare
     # against all of them. Candidate rows are populated lazily below.
-    for canonical in customs:
-        _custom_identity_inputs(canonical, authority=True)
+    authority_inputs = [(canonical, _custom_identity_inputs(canonical, authority=True))
+                        for canonical in customs]
 
     for candidate in archive:
         if not candidate.get("slug") or candidate.get("slug") in removed_slugs:
@@ -34595,8 +34623,7 @@ def apply_canonical_story_cleanup(archive, articles_dir, output_root):
         best = None
         best_confidence = 0
         candidate_inputs = _custom_identity_inputs(candidate, authority=False)
-        for canonical in customs:
-            canonical_inputs = _custom_identity_inputs(canonical, authority=True)
+        for canonical, canonical_inputs in authority_inputs:
             ok, confidence = _strict_custom_duplicate_pair(
                 candidate,
                 canonical,
@@ -34607,6 +34634,8 @@ def apply_canonical_story_cleanup(archive, articles_dir, output_root):
                 candidate_known_event=candidate_inputs["known_event"],
                 canonical_known_event=canonical_inputs["known_event"],
                 durable_precomputed={
+                    "candidate_subject_inputs": candidate_inputs["subject_inputs"],
+                    "authority_subject_inputs": canonical_inputs["subject_inputs"],
                     "candidate_missing_anchor": candidate_inputs["missing_anchor"],
                     "authority_missing_anchor": canonical_inputs["missing_anchor"],
                     "candidate_missing_evidence": candidate_inputs["missing_evidence"],
@@ -34631,6 +34660,13 @@ def apply_canonical_story_cleanup(archive, articles_dir, output_root):
             "canonical_is_custom": True,
             "reason": "High-confidence duplicate consolidated into authoritative custom coverage.",
         })
+
+    _runtime_timing_detail("canonical cleanup exhaustive custom matrix", _matrix_started)
+    _matrix_body_cache = _archive_article_body_for_version.cache_info()
+    print(f"  Canonical cleanup article-body cache: "
+          f"{_matrix_body_cache.hits - _body_cache_before.hits} hits, "
+          f"{_matrix_body_cache.misses - _body_cache_before.misses} misses during custom matrix")
+    _other_cleanup_started = time.perf_counter()
 
     # Legacy migration: older generated pages often lack editorial_story_id, but
     # several duplicates still carry the exact same external article URL. Exact safe
@@ -35385,6 +35421,7 @@ def apply_canonical_story_cleanup(archive, articles_dir, output_root):
             "rejected_redirects": rejected_redirects,
         }, indent=2, ensure_ascii=False), encoding="utf-8")
 
+    _runtime_timing_detail("canonical cleanup remaining identity and redirect checks", _other_cleanup_started)
     cleaned = [e for e in archive if e.get("slug") not in removed_slugs]
     if not redirects:
         return cleaned, []
