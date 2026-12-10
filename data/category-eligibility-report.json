@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-10T18:15:39Z",
+  "generated_at": "2026-12-10T19:52:22Z",
   "contract_version": "1.0-local-government-central-action",
   "category_contract_versions": {
     "local_gov": "1.0-local-government-central-action",
@@ -10,8 +10,8 @@
   },
   "rollout_policy": "shared_contract_interface; Local Government, Business & Development, Crime & Safety, and Things To Do enforced; remaining topic contracts observe-only until regression fixtures are production-validated",
   "summary": {
-    "assessed_count": 32,
-    "rejected_count": 7,
+    "assessed_count": 39,
+    "rejected_count": 8,
     "enforced_categories": [
       "business",
       "crime",
@@ -34,9 +34,23 @@
       "category_label": "Local Government",
       "mode": "enforce",
       "policy": "central_government_action_required",
-      "assessed_count": 4,
-      "rejected_count": 4,
+      "assessed_count": 5,
+      "rejected_count": 3,
       "rejections": [
+        {
+          "contract_version": "1.0-local-government-central-action",
+          "category_key": "local_gov",
+          "mode": "enforce",
+          "policy": "central_government_action_required",
+          "eligible": false,
+          "would_reject": true,
+          "reason": "missing_central_government_action",
+          "positive_signals": [],
+          "competing_signals": [],
+          "local_nexus_signals": [],
+          "headline": "Helicopter crashes north of Treasure Coast Elementary School in Indian River County; pilot hospitalized",
+          "source_url": "https://www.wptv.com/news/treasure-coast/region-indian-river-county/helicopter-crashes-north-of-treasure-coast-elementary-school-pilot-hospitalized"
+        },
         {
           "contract_version": "1.0-local-government-central-action",
           "category_key": "local_gov",
@@ -66,34 +80,6 @@
           "local_nexus_signals": [],
           "headline": "St. Lucie County high school senior detained by ICE, family fighting for his return - WPEC",
           "source_url": "https://cbs12.com/news/instagram/st-lucie-county-high-school-senior-detained-by-ice-family-fighting-for-his-return-port-st-lucie-transferred-facility-louisiana-father-detained-immigration-customs-enforcement-dhs-florida-immigration-news"
-        },
-        {
-          "contract_version": "1.0-local-government-central-action",
-          "category_key": "local_gov",
-          "mode": "enforce",
-          "policy": "central_government_action_required",
-          "eligible": false,
-          "would_reject": true,
-          "reason": "missing_central_government_action",
-          "positive_signals": [],
-          "competing_signals": [],
-          "local_nexus_signals": [],
-          "headline": "An overlooked source of flood relief: Could an SBA disaster loan help you recover?",
-          "source_url": "https://www.wptv.com/wptv-investigates/an-overlooked-source-of-flood-relief-could-an-sba-disaster-loan-help-you-recover"
-        },
-        {
-          "contract_version": "1.0-local-government-central-action",
-          "category_key": "local_gov",
-          "mode": "enforce",
-          "policy": "central_government_action_required",
-          "eligible": false,
-          "would_reject": true,
-          "reason": "missing_central_government_action",
-          "positive_signals": [],
-          "competing_signals": [],
-          "local_nexus_signals": [],
-          "headline": "Teacher Feature: Treasure Coast High teacher challenges students to think for themselves - WPEC",
-          "source_url": "https://cbs12.com/news/local/teacher-feature-treasure-coast-high-teacher-challenges-students-to-think-for-themselves-december-9-2026-florida-news-local-news-teacher-feature"
         }
       ]
     },
@@ -102,9 +88,23 @@
       "category_label": "Crime & Safety",
       "mode": "enforce",
       "policy": "primary_crime_safety_focus_required",
-      "assessed_count": 3,
-      "rejected_count": 1,
+      "assessed_count": 4,
+      "rejected_count": 2,
       "rejections": [
+        {
+          "contract_version": "1.0-primary-crime-safety-focus",
+          "category_key": "crime",
+          "mode": "enforce",
+          "policy": "primary_crime_safety_focus_required",
+          "eligible": false,
+          "would_reject": true,
+          "reason": "missing_primary_crime_safety_focus",
+          "positive_signals": [],
+          "competing_signals": [],
+          "local_nexus_signals": [],
+          "headline": "Helicopter crashes in field near Treasure Coast Elementary School; pilot, 75, injured - WPEC",
+          "source_url": "https://cbs12.com/news/local/helicopter-crashes-in-field-near-treasure-coast-elementary-school-pilot-injured-75-year-old-sebastian-man-indian-river-county-fire-rescue"
+        },
         {
           "contract_version": "1.0-primary-crime-safety-focus",
           "category_key": "crime",
@@ -126,9 +126,26 @@
       "category_label": "Business & Development",
       "mode": "enforce",
       "policy": "primary_business_development_focus_required",
-      "assessed_count": 1,
-      "rejected_count": 1,
+      "assessed_count": 2,
+      "rejected_count": 2,
       "rejections": [
+        {
+          "contract_version": "1.0-business-development-primary-focus",
+          "category_key": "business",
+          "mode": "enforce",
+          "policy": "primary_business_development_focus_required",
+          "eligible": false,
+          "would_reject": true,
+          "reason": "missing_primary_business_development_focus",
+          "positive_signals": [],
+          "competing_signals": [],
+          "local_nexus_signals": [
+            "source_locality:treasure coast",
+            "source_locality:indian river county"
+          ],
+          "headline": "Helicopter crashes north of Treasure Coast Elementary School in Indian River County; pilot hospitalized",
+          "source_url": "https://www.wptv.com/news/treasure-coast/region-indian-river-county/helicopter-crashes-north-of-treasure-coast-elementary-school-pilot-hospitalized"
+        },
         {
           "contract_version": "1.0-business-development-primary-focus",
           "category_key": "business",
@@ -188,7 +205,7 @@
       "category_label": "Florida",
       "mode": "observe_only",
       "policy": "future_explicit_contract",
-      "assessed_count": 1,
+      "assessed_count": 2,
       "rejected_count": 0,
       "rejections": []
     },
@@ -206,7 +223,7 @@
       "category_label": "St. Lucie County",
       "mode": "existing_geographic_enforce",
       "policy": "county_locality",
-      "assessed_count": 7,
+      "assessed_count": 4,
       "rejected_count": 0,
       "rejections": []
     },
@@ -215,7 +232,7 @@
       "category_label": "Indian River County",
       "mode": "existing_geographic_enforce",
       "policy": "county_locality",
-      "assessed_count": 5,
+      "assessed_count": 11,
       "rejected_count": 0,
       "rejections": []
     }
