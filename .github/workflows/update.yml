@@ -275,8 +275,9 @@ jobs:
           # credit guard, but terminate immediately on confirmed exhausted credits.
           /usr/bin/time -f "Generate elapsed: %E" python -u scripts/run_generator_fail_fast.py --log "$RUNNER_TEMP/tct-generate.log"
         env:
-          ANTHROPIC_API_KEY: ${{ !inputs.custom_only && secrets.ANTHROPIC_API_KEY || '' }}
-          OPENAI_API_KEY: ${{ !inputs.custom_only && secrets.OPENAI_API_KEY || '' }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          TCT_HOMEPAGE_EDITORIAL_DESK: 'true'
           TCT_CUSTOM_ONLY: ${{ inputs.custom_only || false }}
           # Activate OpenAI explicitly using repository variable TCT_LLM_PROVIDER=openai.
           # Anthropic remains the default and immediate rollback; no silent fallback

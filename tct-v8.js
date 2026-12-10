@@ -154,3 +154,6 @@
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',safeRender,{once:true});else safeRender();
   document.addEventListener('click',e=>{if(e.target.closest('.category-nav [data-cat],.mobile-nav-panel [data-cat]'))queueMicrotask(safeRender)});
 })();
+
+/* Expire old update markers even on a retained static homepage. */
+(()=>{const expire=()=>document.querySelectorAll(".tct-story-updated[data-material-updated-at]").forEach(el=>{const age=Date.now()-Date.parse(el.dataset.materialUpdatedAt);if(!Number.isFinite(age)||age<0||age>=48*3600000)el.hidden=true});expire();document.addEventListener("DOMContentLoaded",expire,{once:true});setInterval(expire,60000)})();
