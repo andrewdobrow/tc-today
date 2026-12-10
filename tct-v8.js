@@ -30,6 +30,8 @@
     const title=content(el,hero?'.hero-v3-headline':'.grid-card-headline');
     const dt=content(el,hero?'.hero-v3-foot .meta':'.grid-card-time');
     if(tag)info.append(make('span','tct-v8-story-tag',tag));
+    const updated=el.querySelector('.tct-story-updated');
+    if(updated)info.append(updated.cloneNode(true));
     info.append(make('h3','',title));
     if(dt)info.append(make('span','tct-v8-story-date',dt));
     a.append(info);
@@ -40,6 +42,7 @@
   }
   function oldStory(el){
     const a=make('a','tct-v8-archive-link',content(el,'.older-headline'));a.href=el.href;
+    const updated=el.querySelector('.tct-story-updated');if(updated)a.prepend(updated.cloneNode(true));
     a.append(make('small','',content(el,'.older-date')));return a;
   }
   const sectionTitle=make('div','tct-v8-section-heading'); const heading=make('h1');const sub=make('p');sectionTitle.append(heading,sub);home.insertBefore(sectionTitle,leadLayout);
@@ -154,3 +157,6 @@
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',safeRender,{once:true});else safeRender();
   document.addEventListener('click',e=>{if(e.target.closest('.category-nav [data-cat],.mobile-nav-panel [data-cat]'))queueMicrotask(safeRender)});
 })();
+
+/* Expire old update markers even on a retained static homepage. */
+(()=>{const expire=()=>document.querySelectorAll(".tct-story-updated[data-material-updated-at]").forEach(el=>{const age=Date.now()-Date.parse(el.dataset.materialUpdatedAt);if(!Number.isFinite(age)||age<0||age>=48*3600000)el.hidden=true});expire();document.addEventListener("DOMContentLoaded",expire,{once:true});setInterval(expire,60000)})();

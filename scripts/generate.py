@@ -999,6 +999,19 @@ else:
 # v1.13.6.5 opt-in model bake-off. Production remains on MODEL_ARTICLES. The
 # challenger receives copies of successful live category request packets only after
 # the normal site build is complete, and its output can never enter publication.
+from tct_engine.homepage_editorial_desk import urgency as editorial_urgency, rank_candidates, update_badge
+HOMEPAGE_DESK_ENABLED = os.environ.get("TCT_HOMEPAGE_EDITORIAL_DESK", "false").strip().lower() in {"1", "true", "yes", "on"}
+HOMEPAGE_DESK_ORDER = {}
+HOMEPAGE_DESK_CLIENT = client
+if HOMEPAGE_DESK_ENABLED and CUSTOM_ONLY_MODE:
+    _desk_openai_key = os.environ.get("TCT_DESK_OPENAI_API_KEY", "").strip()
+    _desk_anthropic_key = os.environ.get("TCT_DESK_ANTHROPIC_API_KEY", "").strip()
+    if TCT_LLM_PROVIDER == "openai" and _desk_openai_key:
+        HOMEPAGE_DESK_CLIENT = instrument_anthropic_client(
+            make_openai_editorial_client(api_key=_desk_openai_key), MODEL_USAGE_TRACKER)
+    elif TCT_LLM_PROVIDER == "anthropic" and _desk_anthropic_key:
+        HOMEPAGE_DESK_CLIENT = instrument_anthropic_client(
+            anthropic.Anthropic(api_key=_desk_anthropic_key), MODEL_USAGE_TRACKER)
 MODEL_BAKEOFF_ENABLED = os.environ.get("TCT_MODEL_BAKEOFF", "false").strip().lower() in {
     "1", "true", "yes", "on"
 }
@@ -2574,6 +2587,47 @@ def _article_content_override_body_replacements(value, override, html_encoded=Fa
     return text, changed
 
 
+def _record_publisher_material_update(existing, item):
+    if not (item.get("material_update") is True and item.get("_custom_active_queue")
+            and (item.get("is_custom") or item.get("authoritative_custom"))
+            and not item.get("_custom_payload_unchanged")):
+        return False
+    old_hash = str(existing.get("custom_body_hash") or "")
+    new_hash = str(item.get("custom_body_hash") or _custom_body_hash(item.get("body", "")))
+    if not old_hash or not new_hash or old_hash == new_hash:
+        return False
+    stamp = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+    for row in (existing, item):
+        row["canonical_last_material_update_at"] = stamp
+        row["last_meaningful_update_at"] = stamp
+        row["meaningful_update_validated"] = True
+        row["meaningful_update_basis"] = "explicit_publisher_material_update"
+    CANONICAL_HERO_REFRESHED_SLUGS_THIS_RUN.add(str(existing.get("slug") or ""))
+    return True
+
+
+def _apply_publisher_override_update_receipt(row, ov):
+    if not (ov.get("mark_meaningful_update") is True and ov.get("update_status") == "material_update"):
+        return False
+    if ov.get("expected_headline") and row.get("headline") != ov["expected_headline"]:
+        return False
+    stamp = _parse_publication_timestamp(ov.get("meaningful_update_at"))
+    first = _parse_publication_timestamp(row.get("canonical_first_published_at") or row.get("first_published") or row.get("date"))
+    old = _parse_publication_timestamp(row.get("canonical_last_material_update_at"))
+    if stamp is not None:
+        stamp = stamp.replace(microsecond=0)
+    if stamp is None or (first is not None and stamp <= first) or stamp > datetime.now(timezone.utc) + timedelta(minutes=5):
+        return False
+    if old is not None and old >= stamp:
+        return False
+    value = stamp.astimezone(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+    row["canonical_last_material_update_at"] = value
+    row["last_meaningful_update_at"] = value
+    row["meaningful_update_validated"] = True
+    row["meaningful_update_basis"] = "explicit_publisher_material_update_receipt"
+    return True
+
+
 def _apply_article_content_overrides_to_outputs(output_root=None):
     root = Path(output_root or OUTPUT_DIR)
     overrides = _load_article_content_overrides(root / "data" / "article-content-overrides.json")
@@ -2585,8 +2639,9 @@ def _apply_article_content_overrides_to_outputs(output_root=None):
     for row in archive:
         slug = _normalize_article_slug(row.get("slug") or row.get("link") or row.get("permalink"))
         ov = overrides.get(slug)
-        if not ov:
+        if not ov or (ov.get("expected_headline") and row.get("headline") != ov["expected_headline"]):
             continue
+        _apply_publisher_override_update_receipt(row, ov)
         for field in ("headline", "teaser", "body", "image_url", "updated", "date_modified", "meaningful_update_at"):
             if ov.get(field):
                 row[field] = ov[field]
@@ -2614,7 +2669,8 @@ def _apply_article_content_overrides_to_outputs(output_root=None):
                         if node_slug:
                             break
                     ov = overrides.get(node_slug)
-                    if ov:
+                    if ov and (not ov.get("expected_headline") or node.get("headline") == ov["expected_headline"]):
+                        _apply_publisher_override_update_receipt(node, ov)
                         for field in ("headline", "teaser", "body", "image_url", "updated", "date_modified", "meaningful_update_at"):
                             if ov.get(field):
                                 node[field] = ov[field]
@@ -2644,6 +2700,8 @@ def _apply_article_content_overrides_to_outputs(output_root=None):
         text = page.read_text(encoding="utf-8")
         old_h1 = re.search(r'<h1 class="article-headline">(.*?)</h1>', text, re.S)
         old_headline = html_lib.unescape(re.sub(r'<[^>]+>', '', old_h1.group(1))) if old_h1 else ''
+        if ov.get("expected_headline") and old_headline != ov["expected_headline"]:
+            continue
         headline = str(ov.get("headline") or old_headline)
         teaser = str(ov.get("teaser") or '')
         body = str(ov.get("body") or '')
@@ -2868,9 +2926,9 @@ def _apply_article_content_overrides_to_categories(all_categories, top_cat=None,
                 if slug:
                     break
             ov = mapping.get(slug)
-            if not ov:
+            if not ov or (ov.get("expected_headline") and item.get("headline") != ov["expected_headline"]):
                 continue
-            item_changed = False
+            item_changed = _apply_publisher_override_update_receipt(item, ov)
             for field in (
                 "headline", "teaser", "image_url", "updated", "date_modified",
                 "meaningful_update_at",
@@ -11137,7 +11195,7 @@ def _write_canonical_hero_freshness_report(report):
     return report
 
 
-def _recent_canonical_archive_homepage_hero(archive, output_root, *, now=None, max_age_hours=72):
+def _recent_canonical_archive_homepage_hero(archive, output_root, *, now=None, max_age_hours=72, candidate_sink=None):
     """Recover a homepage candidate from the FULL canonical published archive.
 
     This is intentionally independent of category hero/card selection: that small
@@ -11176,7 +11234,8 @@ def _recent_canonical_archive_homepage_hero(archive, output_root, *, now=None, m
             continue
         if not _archive_entry_publishable(entry):
             continue
-        if (_is_nonstory_placeholder(entry)
+        if (entry.get("sponsored") or entry.get("is_sponsored")
+                or _is_nonstory_placeholder(entry)
                 or _is_publisher_self_promotion(entry)
                 or _is_external_weekend_event_roundup(entry)
                 or _archive_entry_has_contextless_update_lead(entry)
@@ -11249,7 +11308,7 @@ def _recent_canonical_archive_homepage_hero(archive, output_root, *, now=None, m
             "category_label": CATEGORIES[key]["label"],
             "category_keys": sorted(memberships),
             "county_keys": sorted(memberships.intersection(COUNTY_KEYS)),
-            "urgency_score": 4 if key in ("crime", "local_gov") else 3,
+            "urgency_score": editorial_urgency(entry),
             "image_url": entry.get("image_url") or "",
             "image_credit": entry.get("image_credit") or "",
             "enriched": True,
@@ -11258,6 +11317,9 @@ def _recent_canonical_archive_homepage_hero(archive, output_root, *, now=None, m
         # category-page placements, overwrite archived content or alter URLs.
         verified.append((age, row))
 
+    if candidate_sink is not None:
+        candidate_sink.extend({"category_key": row["category_key"], "category_label": row["category_label"],
+                               "hero": row, "cards": []} for _, row in verified)
     if not verified:
         return None, {"recent_timestamp_candidates": checked, "eligible": 0}
     # Newsworthiness is considered within the freshest 12-hour band, rather
@@ -11380,7 +11442,7 @@ def enforce_final_canonical_hero_freshness(all_categories, top_cat, output_root=
         # canonical is not excluded merely because its permalink is older. Use the
         # normal selector (including its editorial model choice) rather than forcing
         # a deterministic promotion of the updated story.
-        selected = select_front_page_hero(all_categories)
+        selected = select_front_page_hero(all_categories, deterministic_only=HOMEPAGE_DESK_ENABLED)
         if selected is None:
             raise RuntimeError(
                 "Canonical hero freshness contract FAILED: a same-run validated material "
@@ -11496,7 +11558,7 @@ def _write_front_page_hero_audit(output_root=None):
     )
     return path
 
-def select_front_page_hero(all_categories, deterministic_only=False):
+def select_front_page_hero(all_categories, deterministic_only=False, editorial_order=None):
     """Select the strongest current front-page story across every live placement.
 
     Section heroes are editorial layout choices, not the complete candidate pool. A
@@ -11541,6 +11603,8 @@ def select_front_page_hero(all_categories, deterministic_only=False):
         cat_key = candidate.get("category_key", "")
         item = candidate.get("hero") or {}
         if not item.get("headline") or _is_nonstory_placeholder(item):
+            return False
+        if item.get("sponsored") or item.get("is_sponsored"):
             return False
         if item.get("ranking_eligible") is False:
             return False
@@ -11671,12 +11735,7 @@ def select_front_page_hero(all_categories, deterministic_only=False):
         score += category_bonus.get(candidate.get("category_key", ""), 0)
         if item.get("force_hero"):
             score += 1000
-        if item.get("is_custom") or item.get("authoritative_custom"):
-            score += 8
-        if candidate.get("_source_placement") == "hero":
-            score += 1
-        if item.get("_archive_only") and not item.get("_custom_active_queue"):
-            score -= 35
+        # Publication provenance and prior placement never increase prominence.
         assessment = _stale_assessment(candidate)
         age = assessment.get("age_hours")
         if age is not None:
@@ -11824,7 +11883,7 @@ def select_front_page_hero(all_categories, deterministic_only=False):
     archive_candidates = [
         candidate for candidate in candidate_pool if id(candidate) not in active_ids
     ]
-    working = active_candidates if active_candidates else list(candidate_pool)
+    working = list(candidate_pool)  # Fresh archive and current stories compete together.
 
     # Even an editorial pin cannot turn an expired story into breaking news.
     # Evaluate its canonical publication/update timestamp before honoring a pin.
@@ -11846,7 +11905,8 @@ def select_front_page_hero(all_categories, deterministic_only=False):
         else:
             fresh_candidates.append(candidate)
 
-    selection_mode = "fresh_live_candidate" if active_candidates else "fresh_archive_recovery"
+    selection_mode = ("fresh_live_candidate" if any(id(c) in active_ids for c in fresh_candidates)
+                      else "fresh_archive_recovery")
 
     # The final canonical-freshness barrier evaluates every eligible canonical
     # placement, including recent archive-recovery stories.  Hero selection must use
@@ -11903,16 +11963,17 @@ def select_front_page_hero(all_categories, deterministic_only=False):
                 continue
             # A 25-hour-old story should beat a 44-hour-old one before
             # urgency and other editorial weighting break ties.
-            youngest_band = min(int(_stale_assessment(c)["age_hours"] // 12) for c in recent)
-            recent = [
-                c for c in recent
-                if int(_stale_assessment(c)["age_hours"] // 12) == youngest_band
-            ]
+            if not editorial_order:
+                youngest_band = min(int(_stale_assessment(c)["age_hours"] // 12) for c in recent)
+                recent = [c for c in recent if int(_stale_assessment(c)["age_hours"] // 12) == youngest_band]
             non_sports = [c for c in recent if c.get("category_key") != "sports"]
             if non_sports:
                 recent = non_sports
             forced_recent = [c for c in recent if (c.get("hero") or {}).get("force_hero")]
-            choice = max(forced_recent or recent, key=_priority)
+            eligible_recent = forced_recent or recent
+            ranked_recent = [c for c in eligible_recent if editorial_order and _top_story_archive_slug(c.get("hero")) in editorial_order]
+            choice = (min(ranked_recent, key=lambda c: editorial_order[_top_story_archive_slug(c["hero"])])
+                      if ranked_recent else max(eligible_recent, key=_priority))
             print(
                 f"  Hero pre-filter: no story within 18 hours; selecting a "
                 f"canonical story within {limit} hours rather than an outdated lead"
@@ -11927,6 +11988,11 @@ def select_front_page_hero(all_categories, deterministic_only=False):
         provisional = max(non_sports or candidate_pool, key=_priority)
         return _materialize(provisional, "provisional_pending_full_archive_freshness_recovery")
 
+    if editorial_order:
+        ranked = [c for c in working if _top_story_archive_slug(c.get("hero")) in editorial_order]
+        if ranked:
+            return _materialize(min(ranked, key=lambda c: editorial_order[_top_story_archive_slug(c["hero"])]),
+                                "editorial_desk_validated_order")
     working = sorted(working, key=_priority, reverse=True)[:12]
     if deterministic_only:
         reason = (
@@ -16598,6 +16664,7 @@ def _rank_section_editorial_candidates(cards, archive_entries=(), *, category_ke
 
     rows.sort(key=lambda row: (
         0 if row["forced"] else 1,
+        HOMEPAGE_DESK_ORDER.get(_top_story_archive_slug(row["card"]), 10**9),
         -float(row["priority_score"]),
         float(row["age_hours"]) if row["age_hours"] is not None else 999999.0,
         -int(row["urgency_score"]),
@@ -16608,7 +16675,7 @@ def _rank_section_editorial_candidates(cards, archive_entries=(), *, category_ke
     report = {
         "schema_version": SECTION_EDITORIAL_RANKING_SCHEMA_VERSION,
         "category_key": category_key,
-        "policy": "freshness_gate_then_urgency_plus_recency_editorial_rank",
+        "policy": ("freshness_gate_then_editorial_desk" if HOMEPAGE_DESK_ORDER else "freshness_gate_then_urgency_plus_recency_editorial_rank"),
         "fresh_window_hours": SECTION_EDITORIAL_FRESH_WINDOW_HOURS,
         "extended_window_hours": SECTION_EDITORIAL_EXTENDED_WINDOW_HOURS,
         "extended_urgency_min": SECTION_EDITORIAL_EXTENDED_URGENCY_MIN,
@@ -16862,6 +16929,7 @@ def _select_top_story_cards(cards, archive_entries=(), *, hero_headline="", limi
 
     sort_key = lambda row: (
         0 if row["pinned"] else 1,
+        HOMEPAGE_DESK_ORDER.get(row["slug"], 10**9),
         -float(row["priority_score"]),
         float(row["age_hours"]) if row["age_hours"] is not None else 999999.0,
         -int(row["urgency_score"]),
@@ -16913,7 +16981,8 @@ def _select_top_story_cards(cards, archive_entries=(), *, hero_headline="", limi
         "schema_version": TOP_STORIES_RANKING_SCHEMA_VERSION,
         "generated_at": now.isoformat(),
         "policy": (
-            "deterministic_urgency_plus_recency; normal<=48h; high_urgency<=60h; "
+            ("editorial_desk_order; " if HOMEPAGE_DESK_ORDER else "deterministic_urgency_plus_recency; ") +
+            "normal<=48h; high_urgency<=60h; "
             "transient_and_routine_sports<=24h; no_stale_backfill; max_12; "
             "event_cluster_max_2"
         ),
@@ -17309,6 +17378,62 @@ def _homepage_backfill_headlines(enriched_pool, all_categories, top_cat):
     return headlines
 
 
+def _final_homepage_editorial_desk(all_categories, top_cat, output_root):
+    """One final model decision after canonical publication and editorial corrections."""
+    global HOMEPAGE_DESK_ORDER
+    HOMEPAGE_DESK_ORDER = {}
+    root = Path(output_root)
+    now = datetime.now(timezone.utc)
+    archive = load_archive(root / "archive.json")
+    candidates = []
+    seen = set()
+    for entry in _filter_source_retirement_archive_view(archive, root):
+        if not isinstance(entry, dict):
+            continue
+        slug = str(entry.get("slug") or "")
+        if not slug or slug in seen or entry.get("canonical_slug", slug) != slug:
+            continue
+        if entry.get("sponsored") or entry.get("is_sponsored"):
+            continue
+        dt, _ = _top_story_effective_datetime(entry)
+        if dt is None or dt > now + timedelta(minutes=5):
+            continue
+        age = max(0, (now - dt).total_seconds() / 3600)
+        if age > SECTION_EDITORIAL_EXTENDED_WINDOW_HOURS:
+            continue
+        if age > SECTION_EDITORIAL_FRESH_WINDOW_HOURS and editorial_urgency(entry) < SECTION_EDITORIAL_EXTENDED_URGENCY_MIN:
+            continue
+        if (entry.get("ranking_eligible") is not True or not _latest_news_entry_eligible(entry)
+                or not _archive_entry_live_identity_safe(entry)
+                or not _published_article_path(slug, root / "articles")
+                or _archive_entry_has_contextless_update_lead(entry)
+                or _archive_entry_has_article_framing_failure(entry)):
+            continue
+        body = (_archive_article_body(entry) or entry.get("body") or entry.get("teaser") or "").strip()
+        candidates.append({"slug": slug, "headline": entry["headline"],
+            "summary": (str(entry.get("teaser") or "") + " " + body[:550]).strip(),
+            "age_hours": age, "categories": _item_category_memberships(entry),
+            "material_update": bool(entry.get("meaningful_update_validated"))})
+        seen.add(slug)
+    report = {"version": 1, "generated_at": now.isoformat(), "candidate_count": len(candidates),
+              "candidates": candidates, "custom_only": CUSTOM_ONLY_MODE}
+    try:
+        decision = rank_candidates(HOMEPAGE_DESK_CLIENT, MODEL_SELECTION, candidates)
+        HOMEPAGE_DESK_ORDER = {slug: i for i, slug in enumerate(decision["order"])}
+        report.update(decision, status="model_ranked", model=MODEL_SELECTION)
+    except Exception as exc:
+        report.update(status="source_neutral_fallback", error_type=type(exc).__name__)
+        print("  Final editorial desk unavailable; using source-neutral guarded fallback:", type(exc).__name__)
+    extra = []
+    _recent_canonical_archive_homepage_hero(archive, root, now=now,
+        max_age_hours=CANONICAL_HERO_FALLBACK_MAX_AGE_HOURS, candidate_sink=extra)
+    # Do not let an ineligible live placement hide a verified archive candidate.
+    # The selector deduplicates after eligibility and honors live publisher pins.
+    pool = [dict(cat, cards=list(cat.get("cards") or [])) for cat in all_categories] + extra
+    selected = select_front_page_hero(pool, deterministic_only=True, editorial_order=HOMEPAGE_DESK_ORDER)
+    return selected or top_cat, report
+
+
 def render_index(all_categories, top_cat):
     COUNTY_KEYS = {"martin", "st_lucie", "indian_river"}
     archive = load_archive(OUTPUT_DIR / "archive.json")
@@ -17377,6 +17502,10 @@ def render_index(all_categories, top_cat):
             })
         return identity.get("canonical_permalink") or raw_permalink
 
+    _badge_owners = {str(row.get("slug") or ""): row for row in archive if isinstance(row, dict)}
+    def story_badge(item):
+        return update_badge(_badge_owners.get(_top_story_archive_slug(item), item))
+
     def hero_section(cat_key, cat_label, hero, visible=False):
         article_url = _surface_permalink(
             hero,
@@ -17407,7 +17536,7 @@ def render_index(all_categories, top_cat):
         <div class="hero-v3-media">{img_html}</div>
         <div class="hero-v3-content">
           <span class="tag hero-v3-tag{urgency_cls}">{cat_label}</span>
-          <h1 class="hero-v3-headline">{hero["headline"]}</h1>
+          {story_badge(hero)}<h1 class="hero-v3-headline">{hero["headline"]}</h1>
           <p class="hero-summary hero-v3-summary">{preview}...</p>
           <div class="hero-foot hero-v3-foot">
             <span class="meta">{pub_time}</span>
@@ -17600,7 +17729,7 @@ def render_index(all_categories, top_cat):
     _section_ranking_path.write_text(json.dumps({
         "schema_version": SECTION_EDITORIAL_RANKING_SCHEMA_VERSION,
         "generated_at": datetime.now(timezone.utc).isoformat(),
-        "policy": "section_owned_fresh_candidate_pool_then_urgency_plus_recency_rank",
+        "policy": ("section_owned_fresh_candidate_pool_then_editorial_desk" if HOMEPAGE_DESK_ORDER else "section_owned_fresh_candidate_pool_then_urgency_plus_recency_rank"),
         "sections": _section_ranking_reports,
     }, indent=2, ensure_ascii=False), encoding="utf-8")
 
@@ -17640,12 +17769,14 @@ def render_index(all_categories, top_cat):
     _bf_archive = load_archive(OUTPUT_DIR / "archive.json")
     _bf_archive.sort(key=_section_publication_sort_key, reverse=True)
     for e in _bf_archive:
+        if not _latest_news_entry_eligible(e) or not _archive_entry_live_identity_safe(e):
+            continue
         hl = (e.get("headline", "") or "").strip()
         if not hl or hl.lower() in _current_hls:
             continue
         date_str = _section_publication_value(e)
         try:
-            edt = _section_publication_datetime(e)
+            edt, _ = _top_story_effective_datetime(e)
             if edt is None:
                 raise ValueError("missing publication date")
             if (_now_bf - edt).days > 3:
@@ -17665,7 +17796,7 @@ def render_index(all_categories, top_cat):
             "published":  _section_publication_value(e),
             "published_raw": _section_publication_value(e),
             "enriched":   True,
-            "urgency_score": 4,  # Backfill ranks below fresh cards
+            "urgency_score": editorial_urgency(e),
             "link":       f"{SITE_URL}/articles/{e['slug']}.html",
             "_archived_slug": e["slug"],
         }
@@ -18000,7 +18131,7 @@ def render_index(all_categories, top_cat):
         </div>
         <div class="grid-card-body">
           <span class="grid-card-tag{urgency_cls}">{cl}</span>
-          <h2 class="grid-card-headline">{card["headline"]}</h2>
+          {story_badge(card)}<h2 class="grid-card-headline">{card["headline"]}</h2>
           <span class="grid-card-time">{card_time}</span>
         </div>
       </a>"""
@@ -18097,7 +18228,7 @@ def render_index(all_categories, top_cat):
         </div>
         <div class="grid-card-body">
           <span class="grid-card-tag{urgency_cls}">{cl}</span>
-          <h2 class="grid-card-headline">{card["headline"]}</h2>
+          {story_badge(card)}<h2 class="grid-card-headline">{card["headline"]}</h2>
           <span class="grid-card-time">{card_time}</span>
         </div>
       </a>'''
@@ -18171,7 +18302,7 @@ def render_index(all_categories, top_cat):
             items_html += f"""
         <li class="older-item">
           <a href="/articles/{e['slug']}.html" class="older-link">
-            <span class="older-headline">{e['headline']}</span>
+            {story_badge(e)}<span class="older-headline">{e['headline']}</span>
             <span class="older-date">{e.get('date','')}</span>
           </a>
         </li>"""
@@ -18239,7 +18370,7 @@ def render_index(all_categories, top_cat):
             _county_items += f'''
               <a class="county-panel-story" href="{_curl}">
                 <img src="{_cimg}" alt="" loading="lazy">
-                <span>{_cc.get("headline", "")}</span>
+                <span>{story_badge(_cc)}{_cc.get("headline", "")}</span>
               </a>'''
         county_panels_html += f'''
           <section class="county-panel county-{_county_key}">
@@ -38983,6 +39114,8 @@ def write_archives(all_categories, top_cat):
 
             if hero.get("_custom_payload_unchanged") and (hero.get("is_custom") or hero.get("authoritative_custom")):
                 if _published_article_path(slug, articles_dir):
+                    if hero.get("_custom_active_queue") and hero.get("urgency_score") is not None:
+                        existing["urgency_score"] = editorial_urgency(hero)
                     if existing.get("editorial_story_id"):
                         hero["editorial_story_id"] = existing.get("editorial_story_id")
                         hero["_editorial_story_id"] = existing.get("editorial_story_id")
@@ -39004,6 +39137,7 @@ def write_archives(all_categories, top_cat):
                 existing, hero, _context_diagnostics,
                 changed=_content_changed,
             )
+            _meaningful_update_stamped = _record_publisher_material_update(existing, hero) or _meaningful_update_stamped
             if _meaningful_update_stamped:
                 print(
                     "  Validated meaningful update refreshed canonical hero eligibility: "
@@ -39060,6 +39194,9 @@ def write_archives(all_categories, top_cat):
             (articles_dir / f"{slug}.html").write_text(_page_html, encoding="utf-8")
             if hero.get("is_custom") or hero.get("authoritative_custom"):
                 _forward_identity_report["custom_payloads_verified"] += 1
+            if not hero.get("_archive_only") or hero.get("_custom_active_queue"):
+                if hero.get("urgency_score") is not None:
+                    existing["urgency_score"] = editorial_urgency(hero)
             existing["headline"]  = headline
             existing["teaser"]    = hero.get("teaser","") or hero.get("body","")[:180]
             incoming_image = str(hero.get("source_image_url") or hero.get("image_url") or "").strip()
@@ -39180,6 +39317,8 @@ def write_archives(all_categories, top_cat):
                 "first_published": hero.get("first_published", ""),
                 "canonical_first_published_at": hero.get("first_published", ""),
                 "canonical_last_material_update_at": "",
+                "urgency_score": editorial_urgency(hero),
+                "is_breaking": bool(hero.get("is_breaking")),
                 "image_url": hero.get("image_url",""),
                 "source_image_url": (hero.get("source_image_url") or hero.get("image_url", ""))
                     if _is_real_source_image_url(hero.get("source_image_url") or hero.get("image_url", "")) else "",
@@ -40153,7 +40292,10 @@ def ensure_all_category_sections(all_categories, min_cards=6):
             "image_credit": image_credit,
             "published": _section_publication_value(e),
             "published_raw": _section_publication_value(e),
-            "urgency_score": 2,
+            "urgency_score": editorial_urgency(e),
+            "canonical_first_published_at": e.get("canonical_first_published_at") or e.get("first_published", ""),
+            "canonical_last_material_update_at": e.get("canonical_last_material_update_at", ""),
+            "meaningful_update_validated": bool(e.get("meaningful_update_validated")),
             "enriched": True,
             "source_quality": "archive",
             "category_key": category_key,
@@ -44622,7 +44764,7 @@ def main():
     apply_source_retirements_to_live(all_categories, output_root=OUTPUT_DIR)
 
     # Front page hero selection
-    top_cat = select_front_page_hero(all_categories)
+    top_cat = select_front_page_hero(all_categories, deterministic_only=HOMEPAGE_DESK_ENABLED)
     if top_cat is None:
         # A missing real hero is a deployment failure, not permission to promote a
         # section/status placeholder.  Prefer any real eligible section lead; fail
@@ -44880,6 +45022,9 @@ def main():
     # otherwise-valid publication run.  The strict contracts still execute next.
     # Final hard boundary after county/topic recovery and canonical rebinds.
     # No late mutation may publish an expired homepage hero after the earlier gate.
+    _desk_report = None
+    if HOMEPAGE_DESK_ENABLED:
+        top_cat, _desk_report = _final_homepage_editorial_desk(all_categories, top_cat, OUTPUT_DIR)
     _published_hero_assessment = _canonical_hero_freshness_assessment(
         (top_cat or {}).get("hero") or {}
     )
@@ -44903,6 +45048,16 @@ def main():
     top_cat = enforce_final_homepage_hero_feed_parity(top_cat, OUTPUT_DIR)
     _write_front_page_hero_audit(OUTPUT_DIR)
     index_html = render_index(all_categories, top_cat)
+    if _desk_report is not None:
+        _desk_report["published_hero"] = _top_story_archive_slug((top_cat or {}).get("hero"))
+        _desk_report["hero_selection_reason"] = FRONT_PAGE_HERO_AUDIT.get("selection_reason", "")
+        for name, key in (("top-stories-ranking-report.json", "top_stories"),
+                          ("section-editorial-ranking.json", "sections")):
+            path = OUTPUT_DIR / "data" / name
+            if path.is_file():
+                _desk_report[key] = json.loads(path.read_text(encoding="utf-8"))
+        (OUTPUT_DIR / "data" / "homepage-editorial-desk-report.json").write_text(
+            json.dumps(_desk_report, ensure_ascii=False, indent=2), encoding="utf-8")
     index_html, _final_surface_projection_repair = repair_final_canonical_surface_projection(
         index_html, OUTPUT_DIR
     )
