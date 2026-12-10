@@ -12,33 +12,33 @@
 
 | Rank | Current | Recommended | Score | Why |
 | ---: | --- | --- | ---: | --- |
-| 1 | Vero Beach ends Three Corners talks amid dispute over deposit extension | Martin County Sheriff's Office non-emergency lines restored after AT&T outage | 61 | importance 0; freshness 99.92; urgency 8/10 |
-| 2 | Port St. Lucie approves $26.8 million advance to accelerate boulevard widening | Pilot hospitalized after helicopter crash north of Treasure Coast Elementary School | 60 | importance 0; freshness 96.84; urgency 8/10 |
-| 3 | Fort Pierce approves another extension for King's Landing development | Cattle killed as tractor-trailer overturns on SW Conners Highway in Martin County | 57 | importance 0; freshness 99.95; urgency 6/10 |
-| 4 | Port St. Lucie faces stadium risk questions ahead of Saturday groundbreaking | Bloodhound finds 83-year-old man trapped in Indian River County palms | 54 | importance 0; freshness 99.96; urgency 5/10 |
-| 5 | Pilot hospitalized after helicopter crash north of Treasure Coast Elementary School | Port St. Lucie approves $26.8 million advance to accelerate boulevard widening | 54 | importance 0; freshness 67.54; urgency 7/10; validated material update |
-| 6 | Port St. Lucie police announce 22 felony charges in child sexual abuse material case | Fort Pierce approves another extension for King's Landing development | 54 | importance 0; freshness 67.54; urgency 7/10; validated material update |
-| 7 | Sheriff links Palm City armed burglary plot to vacation post; four face charges | Martin County sheriff details six arrests in three separate investigations | 57 | importance 0; freshness 83.61; urgency 8/10; -6 category saturation |
-| 8 | Hobe Sound man arrested on three felonies in undercover child-solicitation case | Vero Beach ends Three Corners talks amid dispute over deposit extension | 45 | importance 0; freshness 43.5; urgency 4/10; validated material update |
-| 9 | 96-home development proposed at 74th Avenue and 33rd Street in Indian River County | Port St. Lucie faces stadium risk questions ahead of Saturday groundbreaking | 43 | importance 0; freshness 63.61; urgency 4/10 |
-| 10 | Port St. Lucie moving regular City Council meetings to evenings | 96-home development proposed at 74th Avenue and 33rd Street in Indian River County | 43 | importance 0; freshness 67.53; urgency 5/10; -4 county saturation |
-| 11 | Cattle killed as tractor-trailer overturns on SW Conners Highway in Martin County | Florida homeownership costs reach $27,052 a year, 26% above national average | 39 | importance 0; freshness 63.58; urgency 4/10 |
-| 12 | Martin County Sheriff's Office non-emergency lines restored after AT&T outage | Port St. Lucie moving regular City Council meetings to evenings | 45 | importance 0; freshness 67.54; urgency 6/10; -6 category saturation; -4 county saturation |
+| 1 | Vero Beach ends Three Corners talks amid dispute over deposit extension | Martin County Sheriff's Office non-emergency lines restored after AT&T outage | 60 | importance 0; freshness 98.27; urgency 8/10 |
+| 2 | Port St. Lucie approves $26.8 million advance to accelerate boulevard widening | Pilot hospitalized after helicopter crash north of Treasure Coast Elementary School | 60 | importance 0; freshness 95.19; urgency 8/10 |
+| 3 | Fort Pierce approves another extension for King's Landing development | Martin County sheriff details six arrests in three separate investigations | 57 | importance 0; freshness 81.96; urgency 8/10 |
+| 4 | Port St. Lucie faces stadium risk questions ahead of Saturday groundbreaking | Cattle killed as tractor-trailer overturns on SW Conners Highway in Martin County | 56 | importance 0; freshness 98.31; urgency 6/10 |
+| 5 | Port St. Lucie awarded $500,000 federal grant for four police officers | Bloodhound finds 83-year-old man trapped in Indian River County palms | 54 | importance 0; freshness 98.31; urgency 5/10 |
+| 6 | Pilot hospitalized after helicopter crash north of Treasure Coast Elementary School | Port St. Lucie awarded $500,000 federal grant for four police officers | 53 | importance 0; freshness 99.97; urgency 6/10 |
+| 7 | Hobe Sound man arrested on three felonies in undercover child-solicitation case | Port St. Lucie approves $26.8 million advance to accelerate boulevard widening | 53 | importance 0; freshness 65.9; urgency 7/10; validated material update |
+| 8 | Port St. Lucie police announce 22 felony charges in child sexual abuse material case | Fort Pierce approves another extension for King's Landing development | 53 | importance 0; freshness 65.9; urgency 7/10; validated material update; -6 category saturation |
+| 9 | Sheriff links Palm City armed burglary plot to vacation post; four face charges | Vero Beach ends Three Corners talks amid dispute over deposit extension | 44 | importance 0; freshness 41.86; urgency 4/10; validated material update |
+| 10 | 96-home development proposed at 74th Avenue and 33rd Street in Indian River County | Passenger killed in Rangeline Road crash was 19 and heading to work, family says | 49 | importance 0; freshness 61.92; urgency 4/10; validated material update; -6 category saturation; -4 county saturation |
+| 11 | Martin County Sheriff's Office non-emergency lines restored after AT&T outage | 96-home development proposed at 74th Avenue and 33rd Street in Indian River County | 43 | importance 0; freshness 65.89; urgency 5/10; -4 county saturation |
+| 12 | Port St. Lucie moving regular City Council meetings to evenings | Florida homeownership costs reach $27,052 a year, 26% above national average | 39 | importance 0; freshness 61.93; urgency 4/10 |
 
 ## Recommended moves
 
-- **Florida homeownership costs reach $27,052 a year, 26% above national average**: 41 → 11 — importance 0; freshness 63.58; urgency 4/10
-- **Martin County Sheriff's Office non-emergency lines restored after AT&T outage**: 12 → 1 — importance 0; freshness 99.92; urgency 8/10
-- **Bloodhound finds 83-year-old man trapped in Indian River County palms**: 15 → 4 — importance 0; freshness 99.96; urgency 5/10
-- **Cattle killed as tractor-trailer overturns on SW Conners Highway in Martin County**: 11 → 3 — importance 0; freshness 99.95; urgency 6/10
-- **Vero Beach ends Three Corners talks amid dispute over deposit extension**: 1 → 8 — importance 0; freshness 43.5; urgency 4/10; validated material update
-- **Sheriff links Palm City armed burglary plot to vacation post; four face charges**: 7 → 14 — importance 0; freshness 43.52; urgency 4/10; validated material update
-- **Port St. Lucie police announce 22 felony charges in child sexual abuse material case**: 6 → 13 — importance 0; freshness 56.82; urgency 4/10
-- **Hobe Sound man arrested on three felonies in undercover child-solicitation case**: 8 → 15 — importance 0; freshness 28.36; urgency 4/10
-- **Martin County sheriff details six arrests in three separate investigations**: 13 → 7 — importance 0; freshness 83.61; urgency 8/10; -6 category saturation
-- **Port St. Lucie faces stadium risk questions ahead of Saturday groundbreaking**: 4 → 9 — importance 0; freshness 63.61; urgency 4/10
-- **Pilot hospitalized after helicopter crash north of Treasure Coast Elementary School**: 5 → 2 — importance 0; freshness 96.84; urgency 8/10
-- **Port St. Lucie approves $26.8 million advance to accelerate boulevard widening**: 2 → 5 — importance 0; freshness 67.54; urgency 7/10; validated material update
+- **Passenger killed in Rangeline Road crash was 19 and heading to work, family says**: 55 → 10 — importance 0; freshness 61.92; urgency 4/10; validated material update; -6 category saturation; -4 county saturation
+- **Martin County Sheriff's Office non-emergency lines restored after AT&T outage**: 11 → 1 — importance 0; freshness 98.27; urgency 8/10
+- **Martin County sheriff details six arrests in three separate investigations**: 13 → 3 — importance 0; freshness 81.96; urgency 8/10
+- **Cattle killed as tractor-trailer overturns on SW Conners Highway in Martin County**: 14 → 4 — importance 0; freshness 98.31; urgency 6/10
+- **Bloodhound finds 83-year-old man trapped in Indian River County palms**: 15 → 5 — importance 0; freshness 98.31; urgency 5/10
+- **Port St. Lucie faces stadium risk questions ahead of Saturday groundbreaking**: 4 → 13 — importance 0; freshness 61.96; urgency 4/10
+- **Vero Beach ends Three Corners talks amid dispute over deposit extension**: 1 → 9 — importance 0; freshness 41.86; urgency 4/10; validated material update
+- **Sheriff links Palm City armed burglary plot to vacation post; four face charges**: 9 → 16 — importance 0; freshness 41.87; urgency 4/10; validated material update
+- **Port St. Lucie police announce 22 felony charges in child sexual abuse material case**: 8 → 15 — importance 0; freshness 55.18; urgency 4/10
+- **Florida homeownership costs reach $27,052 a year, 26% above national average**: 19 → 12 — importance 0; freshness 61.93; urgency 4/10
+- **Hobe Sound man arrested on three felonies in undercover child-solicitation case**: 7 → 14 — importance 0; freshness 26.71; urgency 4/10
+- **Port St. Lucie approves $26.8 million advance to accelerate boulevard widening**: 2 → 7 — importance 0; freshness 65.9; urgency 7/10; validated material update
 
 ## Guardrails
 
