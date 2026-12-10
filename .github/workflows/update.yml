@@ -502,19 +502,16 @@ jobs:
           if [ "$TCT_READER_REVENUE_MODE" = "donation_ads" ]; then
             # The migration cannot publish stripped article previews without a full
             # secure snapshot. Abort rather than exposing an incomplete archive.
-            # Custom publication normally starts with a fully public archive.
-            # Only contact Supabase when an actual locked preview needs recovery.
-            if [ "$TCT_CUSTOM_ONLY" = "true" ] && python - <<'PY'
+            # Normal and custom publication both start with a fully public archive.
+            # Only fetch the protected store if a locked preview or unreadable
+            # archive requires recovery. The final transition still fails closed.
+            if python - <<'PY'
           from pathlib import Path
-          from scripts.free_news_transition import ACTUAL_PAYWALL_MARKER_RE
-          import json
+          from scripts.free_news_transition import write_empty_snapshot_if_public
 
-          locked = any(ACTUAL_PAYWALL_MARKER_RE.search(p.read_text(encoding="utf-8", errors="ignore"))
-                       for p in Path("articles").glob("*.html"))
-          if locked:
+          if not write_empty_snapshot_if_public(Path("."), Path("/tmp/tct-protected-current.json")):
               raise SystemExit(1)
-          Path("/tmp/tct-protected-current.json").write_text(json.dumps({"articles": []}), encoding="utf-8")
-          print("Custom-only: archive already public; no remote snapshot required.")
+          print("Archive already public; no remote snapshot required.")
           PY
             then
               :
