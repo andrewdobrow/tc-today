@@ -906,7 +906,7 @@ CATEGORY_ELIGIBILITY_REPORT_SCHEMA_VERSION = 1
 CATEGORY_ELIGIBILITY_CONTRACT_VERSION = "1.0-local-government-central-action"
 BUSINESS_ELIGIBILITY_CONTRACT_VERSION = "1.0-business-development-primary-focus"
 CRIME_ELIGIBILITY_CONTRACT_VERSION = "1.0-primary-crime-safety-focus"
-THINGS_TO_DO_ELIGIBILITY_CONTRACT_VERSION = "1.0-local-attendable-activity-focus"
+THINGS_TO_DO_ELIGIBILITY_CONTRACT_VERSION = "1.1-complete-event-evidence"
 CLASSIFICATION_BATCH_SIZE = 120
 TOPIC_CATEGORY_KEYS = frozenset({"local_gov", "crime", "business", "sports", "things_to_do", "florida"})
 LOCAL_TOPIC_CATEGORY_KEYS = TOPIC_CATEGORY_KEYS - {"florida"}
@@ -1067,6 +1067,7 @@ GENERATION_CACHE_PATH = OUTPUT_DIR / "data" / "generation-cache.json"
 GENERATION_CACHE_SCHEMA_VERSION = 1
 GENERATION_PROMPT_VERSION = "v1.9.4-incremental-generation-1"
 CATEGORY_GENERATION_PROMPT_VERSION = "v1.13.9.86-narrative-cohesion-fact-preservation-structure-judgment"
+COVERAGE_RECOVERY_CONTRACT_VERSION = "1.0-dec10-coverage-loss-recovery"
 _PRODUCTION_PROSE_REVIEW = False
 
 # Shared by the live mixed selector/writer and the publication-isolated assignment
@@ -1317,6 +1318,9 @@ def _focus_extracted_source_text(text, source):
     if not text:
         return text
     source = source if isinstance(source, dict) else {}
+    # Apply known structural footer boundaries even to short and cached text.
+    from tct_engine.source_boundaries import strip_recirc_suffix
+    text = strip_recirc_suffix(text, source)
     # Recognizable publisher chrome can contaminate a 100-word breaking
     # bulletin. The 220-word heuristic applies only to generic page cleanup.
     chrome_focused = _focus_sinclair_chrome_article(text, source)
@@ -1564,6 +1568,7 @@ def _source_fetch_lock(cache_key):
 def _source_text_cache_key(url, max_words, content_hint=""):
     return _cache_hash({
         "version": GENERATION_PROMPT_VERSION,
+        "extraction_contract": "article-boundary-v2",
         "url": _normalize_cache_url(url),
         "max_words": int(max_words or 0),
         "content_hint": content_hint or "",
@@ -1598,6 +1603,7 @@ def _category_generation_cache_key(category_key, headlines):
         })
     return _cache_hash({
         "version": CATEGORY_GENERATION_PROMPT_VERSION,
+        "coverage_recovery_contract": COVERAGE_RECOVERY_CONTRACT_VERSION,
         "model_articles": MODEL_ARTICLES,
         "model_selection": MODEL_SELECTION,
         "assignment_editor_live": bool(ASSIGNMENT_EDITOR_LIVE_ENABLED),
@@ -4724,6 +4730,18 @@ def fetch_headlines(feeds, limit=HEADLINES_PER_CATEGORY, feed_cache=None):
                 h["article_text"] = full
                 h["source_quality"] = "full"
                 return h
+            if full and len(full.split()) >= 40 and _verified_public_service_bulletin(dict(h, article_text=full, source_quality="full")):
+                age = _source_publication_age_hours(h)
+                if age is not None and age <= BREAKING_BRIEF_MAX_AGE_HOURS:
+                    h["article_text"] = full
+                    h["source_quality"] = "full"
+                    return h
+            if full and len(full.split()) >= BREAKING_BRIEF_MIN_SOURCE_WORDS:
+                age = _source_publication_age_hours(h)
+                if age is not None and age <= BREAKING_BRIEF_MAX_AGE_HOURS:
+                    h["article_text"] = full
+                    h["source_quality"] = "summary"
+                    return h
             # Scrape failed or was blocked (e.g. WPTV returns 403 to bots). Many
             # full_source feeds embed the ENTIRE article in the RSS content:encoded
             # field, which extract_rss_text already captured into summary. Analysis of
@@ -5693,6 +5711,17 @@ def _source_publication_age_hours(item, now=None):
     return max(0.0, (now.astimezone(timezone.utc) - dt).total_seconds() / 3600.0)
 
 
+def _verified_public_service_bulletin(item):
+    title = str(item.get("source_title") or item.get("title") or item.get("headline") or "")
+    return bool(
+        item.get("source_type") == "full_source"
+        and item.get("source_quality") == "full"
+        and item.get("article_text")
+        and _has_treasure_coast_locality(item)
+        and re.search(r"\b(?:outage|out of service|restored|road closure)\b", title, re.I)
+    )
+
+
 def _fresh_short_verified_source_candidate(item, now=None):
     """Allow a fresh verified short report to reach editorial selection.
 
@@ -5708,7 +5737,10 @@ def _fresh_short_verified_source_candidate(item, now=None):
     if str(item.get("source_type") or "").lower() == "discovery_only":
         return False
     source_words = _source_word_count(item)
-    if source_words < BREAKING_BRIEF_MIN_SOURCE_WORDS or source_words > BREAKING_BRIEF_MAX_SOURCE_WORDS:
+    # A complete, directly sourced public-service bulletin can be shorter than
+    # a conventional incident report. Never extend this to RSS discovery blurbs.
+    minimum = 40 if _verified_public_service_bulletin(item) else BREAKING_BRIEF_MIN_SOURCE_WORDS
+    if source_words < minimum or source_words > BREAKING_BRIEF_MAX_SOURCE_WORDS:
         return False
     age_hours = _source_publication_age_hours(item, now=now)
     return age_hours is not None and age_hours <= BREAKING_BRIEF_MAX_AGE_HOURS
@@ -5732,13 +5764,26 @@ def _source_constrained_breaking_brief(item, now=None):
     except Exception:
         urgency = 0
     if urgency < BREAKING_BRIEF_MIN_URGENCY:
-        return False
+        # Public-service and concrete incident briefs remain useful even if the
+        # assignment desk does not rank them as urgent homepage leads.
+        title = str(item.get("source_title") or item.get("title") or item.get("headline") or "")
+        evidence = str(item.get("article_text") or "")
+        if not (_has_treasure_coast_locality(item) and evidence and re.search(
+            r"\b(?:outage|out of service|restored|overturn\w*|rollover|road closure|crash|collision)\b", title, re.I
+        )):
+            return False
     return True
 
 
 def _breaking_brief_body_floor(item):
     """Scale the concise article floor to the amount of verified reporting available."""
     source_words = _source_word_count(item)
+    # A 50-word verified bulletin must not require a longer article than its source.
+    if item.get("article_text") and re.search(
+        r"\b(?:outage|out of service|restored|overturn\w*|rollover|road closure|crash|collision)\b",
+        str(item.get("source_title") or item.get("title") or item.get("headline") or ""), re.I,
+    ):
+        return max(35, min(60, int(source_words * 0.60)))
     return max(
         BREAKING_BRIEF_MIN_BODY_WORDS,
         min(BREAKING_BRIEF_STANDARD_BODY_FLOOR, source_words),
@@ -6937,14 +6982,15 @@ def _things_to_do_category_contract_assessment(item, base):
     presentation = _normalize_nonstory_text(" ".join([
         str(item.get("headline") or item.get("title") or ""),
         str(item.get("teaser") or item.get("summary") or ""),
-        str(item.get("body") or item.get("article_text") or "")[:700],
+        str(item.get("body") or ""),
+        _focus_extracted_source_text(str(item.get("article_text") or ""), item),
     ]))
 
     activity_groups = {
         "scheduled_event": [
             "festival", "concert", "parade", "fair", "farmers market", "community event",
             "family event", "holiday event", "celebration", "fundraiser", "benefit",
-            "movie night", "live music", "performance", "workshop", "class", "lecture",
+            "movie night", "live music", "performance", "dance production", "holiday production", "recital", "workshop", "class", "lecture",
             "tickets", "registration", "open house", "block party", "street festival",
         ],
         "food_dining_experience": [
@@ -7797,7 +7843,7 @@ _UPDATE_SOURCE_PATTERNS = (
 )
 
 _UPDATE_BASELINE_ANCHORS = (
-    ("fatality", re.compile(r"\b(?:death|died|dead|kill(?:ed|ing|s)?|fatal(?:ity)?|homicide|murder(?:ed|ing|s)?)\b", re.IGNORECASE)),
+    ("fatality", re.compile(r"\b(?:death|died|dead|deadly|kill(?:ed|ing|s)?|fatal(?:ity|ities)?|homicide|murder(?:ed|ing|s)?)\b", re.IGNORECASE)),
     ("shooting", re.compile(r"\b(?:shooting|shot|gunfire)\b", re.IGNORECASE)),
     ("crash", re.compile(r"\b(?:crash|collision|wreck)\b", re.IGNORECASE)),
     ("fire", re.compile(r"\b(?:fire|blaze|burned|burning)\b", re.IGNORECASE)),
@@ -7820,7 +7866,8 @@ _UPDATE_BASELINE_ANCHORS = (
             re.IGNORECASE,
         ),
     ),
-    ("criminal_case", re.compile(r"\b(?:crime|criminal(?:\s+case|\s+investigation)?|investigation|suspect|victim)\b", re.IGNORECASE)),
+    ("immigration_detention", re.compile(r"\b(?:ICE|immigration|deportation|detain(?:ed|ment|ee|ees)|detention|custody)\b", re.IGNORECASE)),
+    ("criminal_case", re.compile(r"\b(?:crime|criminal(?:\s+case|\s+investigation)?|investigation|suspect|victim|burglar\w*|arrest\w*|charg(?:e|ed|es)|robber\w*|defendants?)\b", re.IGNORECASE)),
     ("legal_case", re.compile(r"\b(?:lawsuit|trial|hearing|court|appeal)\b", re.IGNORECASE)),
     ("government_matter", re.compile(r"\b(?:proposal|application|ordinance|budget|project|rezoning|development)\b", re.IGNORECASE)),
     ("infrastructure_issue", re.compile(r"\b(?:traffic signal|traffic light|stoplight|bridge|road|intersection|crossing|station|facility|outage)\b", re.IGNORECASE)),
@@ -7965,11 +8012,9 @@ def _update_lead_diagnostics(item, source=None):
         or ""
     ).strip()
     canonical_context_available = bool(canonical_headline or canonical_body)
-    baseline_text = " ".join(filter(None, [
-        canonical_headline,
-        canonical_body,
-        current_source_text if not canonical_context_available else "",
-    ]))
+    # The original event is established by its headline, not incidental words
+    # buried in the article (e.g. detention facility, road or unrelated death).
+    baseline_text = canonical_headline or _first_body_paragraph(canonical_body) or source_title
 
     baseline_name, baseline_pattern = _first_matching_anchor(
         baseline_text, _UPDATE_BASELINE_ANCHORS
@@ -10552,7 +10597,8 @@ def fetch_article_text(url, max_words=2500, content_hint="", source=None):
         if resp.status_code != 200:
             return _finish("")
 
-        html = resp.text
+        from tct_engine.source_boundaries import remove_recirc_html
+        html = remove_recirc_html(resp.text)
 
         def clean_article_text(raw):
             # Source extraction must protect place names like "St. Lucie"
@@ -10586,10 +10632,10 @@ def fetch_article_text(url, max_words=2500, content_hint="", source=None):
                 url=url,
                 include_comments=False,
                 include_tables=False,
-                favor_precision=False,
+                favor_precision=True,
             )
-            cleaned = clean_article_text(extracted or "")
-            if len(cleaned.split()) >= 80:
+            cleaned = _focus_extracted_source_text(clean_article_text(extracted or ""), source)
+            if len(cleaned.split()) >= 40:
                 primary = cleaned
         except Exception:
             pass
@@ -10639,19 +10685,22 @@ def fetch_article_text(url, max_words=2500, content_hint="", source=None):
                         # be a recommended news item rather than this article.
                         continue
                     cleaned = clean_article_text(c.get("articleBody", ""))
-                    if len(cleaned.split()) >= 80:
+                    if len(cleaned.split()) >= 40:
+                        cleaned = _focus_extracted_source_text(cleaned, source)
                         primary = reconcile_same_article_extraction(primary, cleaned, source_title=source_headline)
 
         # The <article> element belongs to the same page even when trafilatura
         # missed an updated paragraph. Never search all image captions or the
         # surrounding recommended-story cards for people to identify.
         article_match = re.search(r"<article[^>]*>(.*?)</article>", html, re.DOTALL | re.IGNORECASE)
-        scope = article_match.group(1) if article_match else html
-        paras = re.findall(r"<p[^>]*>(.*?)</p>", scope, re.DOTALL | re.IGNORECASE)
-        paragraph_text = clean_article_text(" ".join(paras))
-        if len(paragraph_text.split()) >= 80:
-            primary = reconcile_same_article_extraction(primary, paragraph_text, source_title=source_headline)
-        return _finish(primary if len(primary.split()) >= 80 else "")
+        # Never reconcile suspect names from page-wide paragraphs. Related stories
+        # are not evidence even when they appear on the same HTML page.
+        if article_match:
+            paras = re.findall(r"<p[^>]*>(.*?)</p>", article_match.group(1), re.DOTALL | re.IGNORECASE)
+            paragraph_text = _focus_extracted_source_text(clean_article_text(" ".join(paras)), source)
+            if len(paragraph_text.split()) >= 40 and not primary:
+                primary = paragraph_text
+        return _finish(primary if len(primary.split()) >= 40 else "")
 
     except Exception:
         return _finish("")
@@ -12281,7 +12330,7 @@ def _build_assignment_editor_packet(
         if not isinstance(source, dict):
             continue
         index = len(source_inputs) + 1
-        complete_article_text = str(source.get("article_text") or source.get("summary") or "")
+        complete_article_text = _focus_extracted_source_text(str(source.get("article_text") or source.get("summary") or ""), source)
         article_text = complete_article_text[:14000]
         source_named_facts = named_suspect_facts(complete_article_text, source_title=str(source.get("title") or ""))
         source_inputs.append({
@@ -13257,25 +13306,35 @@ def _run_live_assignment_editor_category(
         )
         return {"hero": {}, "cards": []}
 
-    hero, hero_writer_model, hero_writer_duration = _run_assignment_writer(
-        packet,
-        plan["hero"],
-        role="hero",
-        timeout_seconds=remaining_timeout(ASSIGNMENT_WRITER_TIMEOUT_SECONDS),
-    )
+    hero = {}
     cards = []
-    writer_models = [hero_writer_model]
-    writer_duration = hero_writer_duration
-    for assignment in plan.get("cards") or []:
-        card, writer_model, duration = _run_assignment_writer(
-            packet,
-            assignment,
-            role="card",
-            timeout_seconds=remaining_timeout(ASSIGNMENT_WRITER_TIMEOUT_SECONDS),
-        )
-        cards.append(card)
+    writer_models = []
+    writer_duration = 0.0
+    failures = []
+    for role, assignment in [("hero", plan["hero"])] + [
+        ("card", value) for value in plan.get("cards") or []
+    ]:
+        try:
+            item, writer_model, duration = _run_assignment_writer(
+                packet, assignment, role=role,
+                timeout_seconds=remaining_timeout(ASSIGNMENT_WRITER_TIMEOUT_SECONDS),
+            )
+        except Exception as exc:
+            source = _assignment_source_by_index(packet, assignment.get("source_index"))
+            failure = {"source_index": assignment.get("source_index"), "role": role,
+                       "title": source.get("title"), "source_url": source.get("source_url") or source.get("link"),
+                       "reason": str(exc)[:500]}
+            failures.append(failure)
+            print("  COVERAGE HOLD: " + json.dumps(failure, ensure_ascii=False))
+            continue
         writer_models.append(writer_model)
         writer_duration += duration
+        if role == "hero":
+            hero = item
+        else:
+            cards.append(item)
+    if not hero and cards:
+        hero = cards.pop(0)
 
     selected_indexes = [int(plan["hero"]["source_index"])] + [
         int(card["source_index"]) for card in plan.get("cards") or []
@@ -13286,7 +13345,7 @@ def _run_live_assignment_editor_category(
         f"editor {editor_duration:.1f}s + {len(writer_models)} "
         f"{MODEL_ARTICLES} writer call(s) {writer_duration:.1f}s"
     )
-    return {"hero": hero, "cards": cards}
+    return {"hero": hero, "cards": cards, "_coverage_writer_holds": failures}
 
 
 def _assignment_shadow_restore_source_index(item, packet):
@@ -44604,12 +44663,17 @@ def main():
                         f"  Material-update commit queue: {_remembered_updates} surviving "
                         f"canonical update(s) retained for {cat_config['label']}"
                     )
-                GENERATION_CACHE.put(
-                    "categories",
-                    _category_cache_key,
-                    {"category_key": cat_key, "data": data},
-                    ttl_seconds=7 * 24 * 3600,
-                )
+                if data.get("_coverage_writer_holds"):
+                    _category_record["coverage_writer_holds"] = data["_coverage_writer_holds"]
+                    # A partial success must never cache a missing assigned story.
+                    GENERATION_CACHE.delete("categories", _category_cache_key, reason="coverage_writer_hold")
+                else:
+                    GENERATION_CACHE.put(
+                        "categories",
+                        _category_cache_key,
+                        {"category_key": cat_key, "data": data},
+                        ttl_seconds=7 * 24 * 3600,
+                    )
                 GENERATION_CACHE.save()
 
             if _category_record.get("status") == "pending":
