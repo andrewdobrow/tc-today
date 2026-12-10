@@ -11230,7 +11230,8 @@ def _recent_canonical_archive_homepage_hero(archive, output_root, *, now=None, m
             continue
         if not _archive_entry_publishable(entry):
             continue
-        if (_is_nonstory_placeholder(entry)
+        if (entry.get("sponsored") or entry.get("is_sponsored")
+                or _is_nonstory_placeholder(entry)
                 or _is_publisher_self_promotion(entry)
                 or _is_external_weekend_event_roundup(entry)
                 or _archive_entry_has_contextless_update_lead(entry)
@@ -11598,6 +11599,8 @@ def select_front_page_hero(all_categories, deterministic_only=False, editorial_o
         cat_key = candidate.get("category_key", "")
         item = candidate.get("hero") or {}
         if not item.get("headline") or _is_nonstory_placeholder(item):
+            return False
+        if item.get("sponsored") or item.get("is_sponsored"):
             return False
         if item.get("ranking_eligible") is False:
             return False
@@ -16670,7 +16673,7 @@ def _rank_section_editorial_candidates(cards, archive_entries=(), *, category_ke
     report = {
         "schema_version": SECTION_EDITORIAL_RANKING_SCHEMA_VERSION,
         "category_key": category_key,
-        "policy": "freshness_gate_then_urgency_plus_recency_editorial_rank",
+        "policy": ("freshness_gate_then_editorial_desk" if HOMEPAGE_DESK_ORDER else "freshness_gate_then_urgency_plus_recency_editorial_rank"),
         "fresh_window_hours": SECTION_EDITORIAL_FRESH_WINDOW_HOURS,
         "extended_window_hours": SECTION_EDITORIAL_EXTENDED_WINDOW_HOURS,
         "extended_urgency_min": SECTION_EDITORIAL_EXTENDED_URGENCY_MIN,
@@ -16976,7 +16979,8 @@ def _select_top_story_cards(cards, archive_entries=(), *, hero_headline="", limi
         "schema_version": TOP_STORIES_RANKING_SCHEMA_VERSION,
         "generated_at": now.isoformat(),
         "policy": (
-            "deterministic_urgency_plus_recency; normal<=48h; high_urgency<=60h; "
+            ("editorial_desk_order; " if HOMEPAGE_DESK_ORDER else "deterministic_urgency_plus_recency; ") +
+            "normal<=48h; high_urgency<=60h; "
             "transient_and_routine_sports<=24h; no_stale_backfill; max_12; "
             "event_cluster_max_2"
         ),
@@ -17387,6 +17391,8 @@ def _final_homepage_editorial_desk(all_categories, top_cat, output_root):
         slug = str(entry.get("slug") or "")
         if not slug or slug in seen or entry.get("canonical_slug", slug) != slug:
             continue
+        if entry.get("sponsored") or entry.get("is_sponsored"):
+            continue
         dt, _ = _top_story_effective_datetime(entry)
         if dt is None or dt > now + timedelta(minutes=5):
             continue
@@ -17421,7 +17427,8 @@ def _final_homepage_editorial_desk(all_categories, top_cat, output_root):
         max_age_hours=CANONICAL_HERO_FALLBACK_MAX_AGE_HOURS, candidate_sink=extra)
     live_slugs = {_top_story_archive_slug(item) for cat in all_categories
                   for item in [cat.get("hero")] + list(cat.get("cards") or []) if isinstance(item, dict)}
-    pool = list(all_categories) + [cat for cat in extra if _top_story_archive_slug(cat["hero"]) not in live_slugs]
+    pool = [dict(cat, cards=list(cat.get("cards") or [])) for cat in all_categories]
+    pool += [cat for cat in extra if _top_story_archive_slug(cat["hero"]) not in live_slugs]
     selected = select_front_page_hero(pool, deterministic_only=True, editorial_order=HOMEPAGE_DESK_ORDER)
     return selected or top_cat, report
 
@@ -17721,7 +17728,7 @@ def render_index(all_categories, top_cat):
     _section_ranking_path.write_text(json.dumps({
         "schema_version": SECTION_EDITORIAL_RANKING_SCHEMA_VERSION,
         "generated_at": datetime.now(timezone.utc).isoformat(),
-        "policy": "section_owned_fresh_candidate_pool_then_urgency_plus_recency_rank",
+        "policy": ("section_owned_fresh_candidate_pool_then_editorial_desk" if HOMEPAGE_DESK_ORDER else "section_owned_fresh_candidate_pool_then_urgency_plus_recency_rank"),
         "sections": _section_ranking_reports,
     }, indent=2, ensure_ascii=False), encoding="utf-8")
 
@@ -18362,7 +18369,7 @@ def render_index(all_categories, top_cat):
             _county_items += f'''
               <a class="county-panel-story" href="{_curl}">
                 <img src="{_cimg}" alt="" loading="lazy">
-                <span>{_cc.get("headline", "")}</span>
+                <span>{story_badge(_cc)}{_cc.get("headline", "")}</span>
               </a>'''
         county_panels_html += f'''
           <section class="county-panel county-{_county_key}">
@@ -39129,6 +39136,7 @@ def write_archives(all_categories, top_cat):
                 existing, hero, _context_diagnostics,
                 changed=_content_changed,
             )
+            _meaningful_update_stamped = _record_publisher_material_update(existing, hero) or _meaningful_update_stamped
             if _meaningful_update_stamped:
                 print(
                     "  Validated meaningful update refreshed canonical hero eligibility: "
@@ -39188,7 +39196,6 @@ def write_archives(all_categories, top_cat):
             if not hero.get("_archive_only") or hero.get("_custom_active_queue"):
                 if hero.get("urgency_score") is not None:
                     existing["urgency_score"] = editorial_urgency(hero)
-            _record_publisher_material_update(existing, hero)
             existing["headline"]  = headline
             existing["teaser"]    = hero.get("teaser","") or hero.get("body","")[:180]
             incoming_image = str(hero.get("source_image_url") or hero.get("image_url") or "").strip()

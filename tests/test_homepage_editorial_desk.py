@@ -26,3 +26,54 @@ def test_urgency_and_update_marker():
     assert update_badge(row,now+timedelta(hours=48))==""
     assert update_badge(dict(row,meaningful_update_validated=False),now)==""
     assert update_badge(dict(row,first_published=row["canonical_last_material_update_at"]),now)==""
+
+def test_hero_selection_uses_model_order_across_provenance(monkeypatch):
+    from scripts import generate as g
+    now=datetime.now(timezone.utc)
+    def card(slug,headline,score,archive=False,custom=False):
+        return {"slug":slug,"canonical_slug":slug,"headline":headline,"body":headline+" "+("local details "*30),
+                "teaser":headline,"first_published":(now-timedelta(hours=2)).isoformat(),
+                "urgency_score":score,"ranking_eligible":True,"enriched":True,
+                "_archive_only":archive,"is_custom":custom,"_custom_active_queue":custom}
+    def cat(item):
+        return {"category_key":"st_lucie","category_label":"St. Lucie County","hero":item,"cards":[]}
+    older=card("prior-safety","Fort Pierce major public safety warning",9,archive=True)
+    new=card("new-custom","Port St. Lucie council changes meeting hours",6,custom=True)
+    selected=g.select_front_page_hero([cat(new),cat(older)],deterministic_only=True,
+                                     editorial_order={"prior-safety":0,"new-custom":1})
+    assert selected["hero"]["slug"]=="prior-safety"
+    assert g.FRONT_PAGE_HERO_AUDIT["selection_reason"]=="editorial_desk_validated_order"
+    other=card("equal","Other local story",9,archive=False,custom=True)
+    g.select_front_page_hero([cat(older),cat(other)],deterministic_only=True)
+    scores={r["headline"]:r["priority_score"] for r in g.FRONT_PAGE_HERO_AUDIT["candidates"]}
+    assert scores[older["headline"]]==scores[other["headline"]]
+    new["force_hero"]=True
+    assert g.select_front_page_hero([cat(new),cat(older)],deterministic_only=True,
+             editorial_order={"prior-safety":0,"new-custom":1})["hero"]["slug"]=="new-custom"
+
+def test_model_order_controls_deck_and_county_without_stale_resurrection(monkeypatch):
+    from scripts import generate as g
+    now=datetime.now(timezone.utc)
+    def card(slug,age,score):
+        return {"slug":slug,"headline":"Story "+slug,"first_published":(now-timedelta(hours=age)).isoformat(),
+                "urgency_score":score,"category_key":"st_lucie","enriched":True}
+    a,b,c=card("a",1,9),card("b",2,2),card("c",200,10)
+    monkeypatch.setattr(g,"HOMEPAGE_DESK_ORDER",{"c":0,"b":1,"a":2})
+    ranked,_=g._select_top_story_cards([a,b,c],now=now,limit=3)
+    assert [row["slug"] for row in ranked]==["b","a"]
+    ranked,_=g._rank_section_editorial_candidates([a,b],now=now,category_key="st_lucie",limit=2)
+    assert [row["slug"] for row in ranked]==["b","a"]
+
+def test_publisher_update_receipt_is_fixed_and_idempotent():
+    from scripts import generate as g
+    now=datetime.now(timezone.utc)
+    row={"headline":"Changed story","first_published":(now-timedelta(days=4)).isoformat()}
+    ov={"expected_headline":"Changed story","mark_meaningful_update":True,
+        "update_status":"material_update","meaningful_update_at":(now-timedelta(hours=3)).isoformat()}
+    assert g._apply_publisher_override_update_receipt(row,ov)
+    stamp=row["canonical_last_material_update_at"]
+    assert row["meaningful_update_validated"]
+    assert not g._apply_publisher_override_update_receipt(row,ov)
+    assert row["canonical_last_material_update_at"]==stamp
+    assert not g._apply_publisher_override_update_receipt({"headline":"Different story"},ov)
+    assert not g._apply_publisher_override_update_receipt({},dict(ov,mark_meaningful_update=False))
