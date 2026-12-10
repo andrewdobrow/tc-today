@@ -36,20 +36,71 @@ def strip_recirc_suffix(text, source=None):
     return text
 
 def remove_recirc_html(html):
-    """Remove explicitly identified recommendation containers, not article sections.
+    """Remove explicit recirculation subtrees using Python's standard parser.
 
-    lxml is already a dependency of trafilatura. If parsing fails, retain the
-    source for the precision extractor; never manufacture or append evidence.
+    Do not depend on optional extractor libraries. Preserve non-widget markup,
+    article paragraphs, structured JSON-LD, and character references.
     """
-    try:
-        from lxml import html as lhtml
-        root = lhtml.fromstring(html)
-        for node in list(root.iter()):
-            if not isinstance(node.tag, str) or node.getparent() is None:
-                continue
-            label = " ".join(node.get(k, "") for k in ("class", "id", "data-testid", "aria-label"))
-            if _RECIRC.search(label):
-                node.drop_tree()
-        return lhtml.tostring(root, encoding="unicode", method="html")
-    except Exception:
-        return html
+    from html.parser import HTMLParser
+
+    void_tags = frozenset({
+        "area", "base", "br", "col", "embed", "hr", "img", "input", "link",
+        "meta", "param", "source", "track", "wbr",
+    })
+
+    class BoundaryParser(HTMLParser):
+        def __init__(self):
+            super().__init__(convert_charrefs=False)
+            self.parts = []
+            self.skip = []
+
+        def _widget(self, attrs):
+            label = " ".join(value or "" for key, value in attrs
+                             if key in ("class", "id", "data-testid", "aria-label"))
+            return bool(_RECIRC.search(label))
+
+        def handle_starttag(self, tag, attrs):
+            if self.skip:
+                if tag not in void_tags:
+                    self.skip.append(tag)
+            elif self._widget(attrs):
+                if tag not in void_tags:
+                    self.skip.append(tag)
+            else:
+                self.parts.append(self.get_starttag_text())
+
+        def handle_startendtag(self, tag, attrs):
+            if not self.skip and not self._widget(attrs):
+                self.parts.append(self.get_starttag_text())
+
+        def handle_endtag(self, tag):
+            if self.skip:
+                if tag in self.skip:
+                    index = len(self.skip) - 1 - self.skip[::-1].index(tag)
+                    del self.skip[index:]
+            else:
+                self.parts.append("</" + tag + ">")
+
+        def handle_data(self, data):
+            if not self.skip:
+                self.parts.append(data)
+
+        def handle_entityref(self, name):
+            self.handle_data("&" + name + ";")
+
+        def handle_charref(self, name):
+            self.handle_data("&#" + name + ";")
+
+        def handle_comment(self, data):
+            self.handle_data("<!--" + data + "-->")
+
+        def handle_decl(self, decl):
+            self.handle_data("<!" + decl + ">")
+
+        def handle_pi(self, data):
+            self.handle_data("<?" + data + ">")
+
+    parser = BoundaryParser()
+    parser.feed(html)
+    parser.close()
+    return "".join(parser.parts)
