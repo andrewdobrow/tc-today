@@ -38,6 +38,27 @@ DONATE_HEART_SVG = '<svg class="tct-donate-heart" viewBox="0 0 24 24" width="14"
 LEGACY_DONATE_HEART = '<span class="tct-donate-heart" aria-hidden="true">&#9829;</span>'
 
 
+def write_empty_snapshot_if_public(root: Path, snapshot_path: Path) -> bool:
+    """Reuse the public archive only when every article is readable and unlocked.
+
+    If any actual protected preview exists, require the remote snapshot exactly
+    as before. The transition independently checks and restores all locked pages
+    before publishing, so this shortcut cannot deploy a truncated preview.
+    """
+    articles = root / "articles"
+    paths = sorted(articles.glob("*.html"))
+    if not articles.is_dir() or not paths:
+        return False
+    try:
+        for path in paths:
+            if ACTUAL_PAYWALL_MARKER_RE.search(path.read_text(encoding="utf-8", errors="ignore")):
+                return False
+    except OSError:
+        return False
+    snapshot_path.write_text(json.dumps({"articles": []}), encoding="utf-8")
+    return True
+
+
 def load_snapshot(path: Path) -> dict[str, str]:
     if not path.is_file():
         raise RuntimeError("A full Supabase protected-content snapshot is required before opening TCT articles.")
