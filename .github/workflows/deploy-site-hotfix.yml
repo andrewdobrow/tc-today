@@ -56,6 +56,10 @@ jobs:
       - name: Verify corrected content after presentation changes
         run: python scripts/verify_safe_content_hotfix.py
 
+
+      - name: Apply approved editorial copy rewrites to publication surfaces
+        run: python scripts/sync_approved_copy_rewrites.py
+
       - name: Refresh article recommendations from the current archive
         run: python scripts/build_audience_features.py --article-recirculation-only
 
