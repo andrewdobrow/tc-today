@@ -143,13 +143,13 @@ jobs:
           python -m pip install feedparser anthropic 'openai>=2,<3' requests beautifulsoup4 json-repair pytest pypdf pymupdf pillow
 
       - name: Set up Node for pinned Supabase CLI
-        if: ${{ !inputs.custom_only || (vars.TCT_READER_REVENUE_MODE != 'donation_ads' && vars.TCT_MEMBERSHIP_UI_ENABLED == 'true') }}
+        if: ${{ (!inputs.custom_only || (vars.TCT_READER_REVENUE_MODE != 'donation_ads' && vars.TCT_MEMBERSHIP_UI_ENABLED == 'true')) && (vars.TCT_READER_REVENUE_MODE != 'donation_ads' || vars.TCT_MEMBERSHIP_UI_ENABLED == 'true') }}
         uses: actions/setup-node@v6
         with:
           node-version: '24'
 
       - name: Preflight pinned Supabase CLI
-        if: ${{ !inputs.custom_only || (vars.TCT_READER_REVENUE_MODE != 'donation_ads' && vars.TCT_MEMBERSHIP_UI_ENABLED == 'true') }}
+        if: ${{ (!inputs.custom_only || (vars.TCT_READER_REVENUE_MODE != 'donation_ads' && vars.TCT_MEMBERSHIP_UI_ENABLED == 'true')) && (vars.TCT_READER_REVENUE_MODE != 'donation_ads' || vars.TCT_MEMBERSHIP_UI_ENABLED == 'true') }}
         run: |
           set -euo pipefail
 
