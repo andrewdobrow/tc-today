@@ -152,9 +152,14 @@ def test_production_has_reversible_provider_flag_and_preserved_gates():
     assert 'MODEL_SELECTION = "gpt-6.1-sol"' in source
     assert "TCT_ASSIGNMENT_EDITOR_MODEL" in source
     # Normal generation receives its provider keys; custom-only publishing
-    # explicitly withholds both credentials rather than changing providers.
+    # withholds the main reporting credentials. The final desk receives isolated credentials.
     assert "OPENAI_API_KEY: ${{ !inputs.custom_only && secrets.OPENAI_API_KEY || '' }}" in workflow
     assert "ANTHROPIC_API_KEY: ${{ !inputs.custom_only && secrets.ANTHROPIC_API_KEY || '' }}" in workflow
+    assert "TCT_DESK_OPENAI_API_KEY: ${{ inputs.custom_only && secrets.OPENAI_API_KEY || '' }}" in workflow
+    assert "TCT_DESK_ANTHROPIC_API_KEY: ${{ inputs.custom_only && secrets.ANTHROPIC_API_KEY || '' }}" in workflow
+    assert 'HOMEPAGE_DESK_CLIENT = client' in source
+    assert 'if HOMEPAGE_DESK_ENABLED and CUSTOM_ONLY_MODE:' in source
+    assert 'TCT_HOMEPAGE_EDITORIAL_DESK:' in workflow
     assert "TCT_CUSTOM_ONLY: ${{ inputs.custom_only || false }}" in workflow
     custom_workflow = Path(".github/workflows/publish-custom-articles.yml").read_text()
     assert "uses: ./.github/workflows/update.yml" in custom_workflow

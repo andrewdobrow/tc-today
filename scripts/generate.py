@@ -1004,12 +1004,14 @@ HOMEPAGE_DESK_ENABLED = os.environ.get("TCT_HOMEPAGE_EDITORIAL_DESK", "false").s
 HOMEPAGE_DESK_ORDER = {}
 HOMEPAGE_DESK_CLIENT = client
 if HOMEPAGE_DESK_ENABLED and CUSTOM_ONLY_MODE:
-    if TCT_LLM_PROVIDER == "openai" and os.environ.get("OPENAI_API_KEY", "").strip():
+    _desk_openai_key = os.environ.get("TCT_DESK_OPENAI_API_KEY", "").strip()
+    _desk_anthropic_key = os.environ.get("TCT_DESK_ANTHROPIC_API_KEY", "").strip()
+    if TCT_LLM_PROVIDER == "openai" and _desk_openai_key:
         HOMEPAGE_DESK_CLIENT = instrument_anthropic_client(
-            make_openai_editorial_client(api_key=os.environ["OPENAI_API_KEY"].strip()), MODEL_USAGE_TRACKER)
-    elif TCT_LLM_PROVIDER == "anthropic" and _ANTHROPIC_API_KEY:
+            make_openai_editorial_client(api_key=_desk_openai_key), MODEL_USAGE_TRACKER)
+    elif TCT_LLM_PROVIDER == "anthropic" and _desk_anthropic_key:
         HOMEPAGE_DESK_CLIENT = instrument_anthropic_client(
-            anthropic.Anthropic(api_key=_ANTHROPIC_API_KEY), MODEL_USAGE_TRACKER)
+            anthropic.Anthropic(api_key=_desk_anthropic_key), MODEL_USAGE_TRACKER)
 MODEL_BAKEOFF_ENABLED = os.environ.get("TCT_MODEL_BAKEOFF", "false").strip().lower() in {
     "1", "true", "yes", "on"
 }

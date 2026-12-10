@@ -77,3 +77,26 @@ def test_publisher_update_receipt_is_fixed_and_idempotent():
     assert row["canonical_last_material_update_at"]==stamp
     assert not g._apply_publisher_override_update_receipt({"headline":"Different story"},ov)
     assert not g._apply_publisher_override_update_receipt({},dict(ov,mark_meaningful_update=False))
+
+def test_final_desk_one_structured_provider_call():
+    from types import SimpleNamespace
+    from tct_engine.homepage_editorial_desk import rank_candidates
+    class Client:
+        def __init__(self):
+            self.messages=self
+            self.calls=[]
+        def with_options(self, **kwargs):
+            assert kwargs["timeout"]==75
+            return self
+        def create(self, **kwargs):
+            self.calls.append(kwargs)
+            packet=json.loads(kwargs["messages"][0]["content"])
+            assert [row["headline"] for row in packet]==["Council schedule","Road emergency"]
+            return SimpleNamespace(content=[SimpleNamespace(text='{"order":[2,1],"rationale":"Immediate road impact","reasons":{"2":"Closure","1":"Future meeting"}}')])
+    client=Client()
+    rows=[dict(slug="b",headline="Road emergency",summary="Closure",age_hours=2,categories=["crime"],material_update=False),
+          dict(slug="a",headline="Council schedule",summary="New hours",age_hours=0,categories=["local_gov"],material_update=False)]
+    decision=rank_candidates(client,"configured-model",rows)
+    assert decision["order"]==["b","a"]
+    assert len(client.calls)==1
+    assert client.calls[0]["model"]=="configured-model"
