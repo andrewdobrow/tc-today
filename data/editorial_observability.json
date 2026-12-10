@@ -7,7 +7,7 @@
     "resolver_version": "3.0",
     "relationship_engine_version": "1.5"
   },
-  "generated_at": "2026-12-10T03:40:48Z",
+  "generated_at": "2026-12-10T12:06:35Z",
   "mode": "enforce",
   "publication_behavior_changed": false,
   "activation": {
@@ -23,8 +23,8 @@
     "enforceable_recommendation_count": 0,
     "applied_action_count": 0,
     "circuit_breaker_tripped": false,
-    "placements_before": 5,
-    "placements_after": 5,
+    "placements_before": 7,
+    "placements_after": 7,
     "publication_behavior_changed": false,
     "current_regression_gate_passed": true,
     "recommendations": [],
@@ -49,36 +49,27 @@
   },
   "registry_path": "data/editorial_story_registry.json",
   "audit": {
-    "candidates_processed": 168,
+    "candidates_processed": 162,
     "routes": {
-      "generate_new": 33,
-      "skip": 135
+      "generate_new": 55,
+      "skip": 107
     },
     "eligibility": {
-      "listing": 2,
-      "low_value": 117,
-      "publishable": 49
+      "listing": 1,
+      "low_value": 110,
+      "publishable": 51
     },
     "source_classes": {
-      "aggregator": 119,
+      "aggregator": 111,
       "local_news": 29,
-      "regional_news": 15,
+      "regional_news": 17,
       "unknown": 5
     },
-    "rejected_count": 2,
+    "rejected_count": 1,
     "rejected_examples": [
       {
         "headline": "2707 S 15th St, Fort Pierce, FL 34982 - Realtor.com",
         "source_url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxPV2s1SDh0WmVjbVJNOXNxQVpXdWhHelJaSElJc0J3bktKWGN4dzJHUXJEWW5OcTNMbUprR0tfNDRXakF5bUNWa29fTE9JX3NYQWhTWWNnUnRlLVZySVo5ZWp2cHFpWHVJQUZuQmY1UlBrVUFUZ0hCVW1UNzdwSWV0QXRZWjFTam9PX2cyYjk4aEdvdw?oc=5",
-        "status": "listing",
-        "reasons": [
-          "Headline matches listing pattern 'realtor.com'"
-        ],
-        "source_class": "aggregator"
-      },
-      {
-        "headline": "3215 Hibiscus Ave, Fort Pierce, FL 34947 - Realtor.com",
-        "source_url": "https://news.google.com/rss/articles/CBMilgFBVV95cUxQS05BdVQwSWJXeWpQcTduZXZqbjdteEY0ZFFvS29ac1BrWnpfVzlfVmQzekZRalJUbDVGOWltVjFXcTM1cmdVYVdLeER4YkJ6V3lwdnlWclpkM3pvaG80bEhnZkhEOF8zUHdodjVLQklZUU5FV19fbDdub05Db2x2eGhpSkNkTlpXQVZGRl9QYzQ2bEpMRWc?oc=5",
         "status": "listing",
         "reasons": [
           "Headline matches listing pattern 'realtor.com'"
@@ -89,14 +80,86 @@
   },
   "relationships": {
     "counts": {
-      "new_story": 28,
-      "same_event": 140
+      "new_story": 47,
+      "same_event": 115
     },
     "examples": [
       {
-        "story_id": "story_032863",
-        "title": "St. Lucie County high school senior detained by ICE, family fighting for his return - WPEC",
-        "event_key": "unknown-event-d6cae94b71",
+        "story_id": "story_032973",
+        "title": "G20 Summit to shut down nearly 70 miles of Florida's Turnpike: What Palm Beach County drivers need to know",
+        "event_key": "unknown-event-fa640a47e4",
+        "relationship": "new_story",
+        "confidence": 0.0,
+        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "decision_trace": [
+          "Sparse event-key resolver guard: true",
+          "Resolver same-event merge bypassed: true"
+        ]
+      },
+      {
+        "story_id": "story_032974",
+        "title": "Tractor-trailer overturns on SW Conners Highway, killing cattle",
+        "event_key": "traffic-crash-00f2674db4-00f2674db4",
+        "relationship": "new_story",
+        "confidence": 0.0,
+        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "decision_trace": [
+          "Sparse event-key resolver guard: true",
+          "Resolver same-event merge bypassed: true"
+        ]
+      },
+      {
+        "story_id": "story_032975",
+        "title": "Duval students get 18 days off for Christmas. When the break starts - The Florida Times-Union",
+        "event_key": "unknown-event-f3d7b82da6",
+        "relationship": "new_story",
+        "confidence": 0.0,
+        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "decision_trace": [
+          "Sparse event-key resolver guard: true",
+          "Resolver same-event merge bypassed: true"
+        ]
+      },
+      {
+        "story_id": "story_032976",
+        "title": "Alonzo Mourning Honored at V Foundation's Boo-Yah Gala in Midtown Manhattan - Wisevoter",
+        "event_key": "named-person-death:midtown-manhattan",
+        "relationship": "new_story",
+        "confidence": 0.0,
+        "reason": "Created new story: conservative merge requirements were not met",
+        "decision_trace": [
+          "No sufficiently supported match",
+          "Threshold: 0.78"
+        ]
+      },
+      {
+        "story_id": "story_032977",
+        "title": "Power outage restored after some FPL customers left in the dark in south Lee County - Gulf Coast News and Weather",
+        "event_key": "unknown-event-4d2fb6b3f9",
+        "relationship": "new_story",
+        "confidence": 0.0,
+        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "decision_trace": [
+          "Sparse event-key resolver guard: true",
+          "Resolver same-event merge bypassed: true"
+        ]
+      },
+      {
+        "story_id": "story_032978",
+        "title": "6 arrested in 3 Martin County investigations involving burglary, child sex crimes and prison contraband - WFLX",
+        "event_key": "fire-stuart-f46ef70e21",
+        "relationship": "new_story",
+        "confidence": 0.0,
+        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "decision_trace": [
+          "Sparse event-key resolver guard: true",
+          "Resolver same-event merge bypassed: true"
+        ]
+      },
+      {
+        "story_id": "story_032978",
+        "title": "6 arrested in 3 Martin County investigations involving burglary, child sex crimes and prison contraband",
+        "event_key": "fire-stuart-05d53d35df",
         "relationship": "same_event",
         "confidence": 1.0,
         "reason": "Exact normalized title already belongs to this story",
@@ -107,21 +170,63 @@
         ]
       },
       {
+        "story_id": "story_032863",
+        "title": "St. Lucie County high school senior detained by ICE, family fighting for his return - WPEC",
+        "event_key": "unknown-event-d6cae94b71",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "reason": "Exact event key already belongs to this story",
+        "decision_trace": [
+          "Relationship: same_event",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
+          "Confidence: 1.00"
+        ]
+      },
+      {
         "story_id": "story_032945",
         "title": "Jupiter Army veteran surprised with thousands of Christmas lights in tribute to his service",
         "event_key": "named-person-death:jupiter-army",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "reason": "Exact event key already belongs to this story",
+        "decision_trace": [
+          "Relationship: same_event",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
+          "Confidence: 1.00"
+        ]
+      },
+      {
+        "story_id": "story_032979",
+        "title": "What’s on Rob’s Radar? El Niño raises Florida’s winter severe weather risk: Know watch vs. warning - Gulf Coast News and Weather",
+        "event_key": "unknown-event-d69d9bd84c",
         "relationship": "new_story",
         "confidence": 0.0,
-        "reason": "Created new story: conservative merge requirements were not met",
+        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
         "decision_trace": [
-          "No sufficiently supported match",
-          "Threshold: 0.78"
+          "Sparse event-key resolver guard: true",
+          "Resolver same-event merge bypassed: true"
         ]
       },
       {
         "story_id": "story_032946",
         "title": "Palm Beach County breaks ground on $145 million Two Waters Mental Health Center",
         "event_key": "unknown-event-f015da1cea",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "reason": "Exact event key already belongs to this story",
+        "decision_trace": [
+          "Relationship: same_event",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
+          "Confidence: 1.00"
+        ]
+      },
+      {
+        "story_id": "story_032980",
+        "title": "New federal hemp rules forced Bonita Springs CBD shop to close, owner says - Gulf Coast News and Weather",
+        "event_key": "unknown-event-cba0510b66",
         "relationship": "new_story",
         "confidence": 0.0,
         "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
@@ -134,6 +239,32 @@
         "story_id": "story_032947",
         "title": "Lee County state lawmakers back bill to merge 17 fire districts despite chiefs’ objections - Gulf Coast News and Weather",
         "event_key": "fire-380f3d3eb2-380f3d3eb2",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "reason": "Exact event key already belongs to this story",
+        "decision_trace": [
+          "Relationship: same_event",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
+          "Confidence: 1.00"
+        ]
+      },
+      {
+        "story_id": "story_032981",
+        "title": "Florida city axes NYE fireworks weeks before Amendment 3 takes effect - Yahoo",
+        "event_key": "unknown-event-3da15fd212",
+        "relationship": "new_story",
+        "confidence": 0.0,
+        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "decision_trace": [
+          "Sparse event-key resolver guard: true",
+          "Resolver same-event merge bypassed: true"
+        ]
+      },
+      {
+        "story_id": "story_032982",
+        "title": "SW Florida lawmakers back airport board overhaul ahead of session - The News-Press",
+        "event_key": "unknown-event-4d4de6942b",
         "relationship": "new_story",
         "confidence": 0.0,
         "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
@@ -171,18 +302,6 @@
         ]
       },
       {
-        "story_id": "story_032948",
-        "title": "FWC says Florida bear hunt’s 2026 opening weekend went ‘smoothly’ with 7 bears killed - Gulf Coast News and Weather",
-        "event_key": "unknown-event-8be462317c",
-        "relationship": "new_story",
-        "confidence": 0.0,
-        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
-        "decision_trace": [
-          "Sparse event-key resolver guard: true",
-          "Resolver same-event merge bypassed: true"
-        ]
-      },
-      {
         "story_id": "story_032928",
         "title": "Owning a home in Florida costs more than $27,000 a year, 26% above national average, report finds",
         "event_key": "unknown-event-d1e2b64bcb",
@@ -197,161 +316,23 @@
         ]
       },
       {
+        "story_id": "story_032948",
+        "title": "FWC says Florida bear hunt’s 2026 opening weekend went ‘smoothly’ with 7 bears killed - Gulf Coast News and Weather",
+        "event_key": "unknown-event-8be462317c",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "reason": "Exact event key already belongs to this story",
+        "decision_trace": [
+          "Relationship: same_event",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
+          "Confidence: 1.00"
+        ]
+      },
+      {
         "story_id": "story_032929",
         "title": "Florida woman arrested after confronting students accused of bullying her child - WPEC",
         "event_key": "unknown-event-c138497b9a",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_032930",
-        "title": "An overlooked source of flood relief: Could an SBA disaster loan help you recover?",
-        "event_key": "unknown-event-890223d698",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_032949",
-        "title": "Teen fleeing ICE traffic stop runs red light, kills Jacksonville driver in T-bone crash - cw34.com",
-        "event_key": "traffic-crash-38a1a888c5-38a1a888c5",
-        "relationship": "new_story",
-        "confidence": 0.0,
-        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
-        "decision_trace": [
-          "Sparse event-key resolver guard: true",
-          "Resolver same-event merge bypassed: true"
-        ]
-      },
-      {
-        "story_id": "story_032931",
-        "title": "Rooney's Golf Foundation luncheon raises $15,000 for local veteran charities",
-        "event_key": "unknown-event-4479788024",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_032893",
-        "title": "Delray Beach Holiday Parade returns with 'Neon North Pole' theme",
-        "event_key": "unknown-event-99d1dd1dd9",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_032895",
-        "title": "Jacksonville Bold for 12.9.26: Lice-nse to ill - Florida Politics",
-        "event_key": "unknown-event-c637b40fc3",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_032896",
-        "title": "Montana Women's Soccer Coach Stuart Gore Resigns After One Season to Return to England - Wisevoter",
-        "event_key": "unknown-event-111c22b5b8",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_032897",
-        "title": "'I only want my doggy back': Woman takes Florida animal rescue to court over adopted dog",
-        "event_key": "animal-rescue-2a8eb8473b-cats",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_032898",
-        "title": "Kelowna Mayor Lights First Candle at 17th Annual Chabad Okanagan Menorah Lighting - Wisevoter",
-        "event_key": "unknown-event-21532de647",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_032899",
-        "title": "From classroom to clouds: West Palm Beach students build real airplane they could one day fly",
-        "event_key": "unknown-event-94ea7e70e0",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_032932",
-        "title": "Lake Okeechobee rose 2.5 feet from November rains, hits 15 feet for first time since 2024 - WPEC",
-        "event_key": "unknown-event-12e99e7e6d",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_032853",
-        "title": "Florida Virtual School board praises, increases pay for attorney who was key player in ‘abusive’ suit - Sun Sentinel",
-        "event_key": "unknown-event-6d864a2c8c",
         "relationship": "same_event",
         "confidence": 1.0,
         "reason": "Exact event key already belongs to this story",
@@ -365,9 +346,87 @@
     ],
     "decision_trace_examples": [
       {
-        "story_id": "story_032863",
-        "title": "St. Lucie County high school senior detained by ICE, family fighting for his return - WPEC",
-        "event_key": "unknown-event-d6cae94b71",
+        "story_id": "story_032973",
+        "title": "G20 Summit to shut down nearly 70 miles of Florida's Turnpike: What Palm Beach County drivers need to know",
+        "event_key": "unknown-event-fa640a47e4",
+        "relationship": "new_story",
+        "confidence": 0.0,
+        "matched_existing": false,
+        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "decision_trace": [
+          "Sparse event-key resolver guard: true",
+          "Resolver same-event merge bypassed: true"
+        ]
+      },
+      {
+        "story_id": "story_032974",
+        "title": "Tractor-trailer overturns on SW Conners Highway, killing cattle",
+        "event_key": "traffic-crash-00f2674db4-00f2674db4",
+        "relationship": "new_story",
+        "confidence": 0.0,
+        "matched_existing": false,
+        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "decision_trace": [
+          "Sparse event-key resolver guard: true",
+          "Resolver same-event merge bypassed: true"
+        ]
+      },
+      {
+        "story_id": "story_032975",
+        "title": "Duval students get 18 days off for Christmas. When the break starts - The Florida Times-Union",
+        "event_key": "unknown-event-f3d7b82da6",
+        "relationship": "new_story",
+        "confidence": 0.0,
+        "matched_existing": false,
+        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "decision_trace": [
+          "Sparse event-key resolver guard: true",
+          "Resolver same-event merge bypassed: true"
+        ]
+      },
+      {
+        "story_id": "story_032976",
+        "title": "Alonzo Mourning Honored at V Foundation's Boo-Yah Gala in Midtown Manhattan - Wisevoter",
+        "event_key": "named-person-death:midtown-manhattan",
+        "relationship": "new_story",
+        "confidence": 0.0,
+        "matched_existing": false,
+        "reason": "Created new story: conservative merge requirements were not met",
+        "decision_trace": [
+          "No sufficiently supported match",
+          "Threshold: 0.78"
+        ]
+      },
+      {
+        "story_id": "story_032977",
+        "title": "Power outage restored after some FPL customers left in the dark in south Lee County - Gulf Coast News and Weather",
+        "event_key": "unknown-event-4d2fb6b3f9",
+        "relationship": "new_story",
+        "confidence": 0.0,
+        "matched_existing": false,
+        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "decision_trace": [
+          "Sparse event-key resolver guard: true",
+          "Resolver same-event merge bypassed: true"
+        ]
+      },
+      {
+        "story_id": "story_032978",
+        "title": "6 arrested in 3 Martin County investigations involving burglary, child sex crimes and prison contraband - WFLX",
+        "event_key": "fire-stuart-f46ef70e21",
+        "relationship": "new_story",
+        "confidence": 0.0,
+        "matched_existing": false,
+        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "decision_trace": [
+          "Sparse event-key resolver guard: true",
+          "Resolver same-event merge bypassed: true"
+        ]
+      },
+      {
+        "story_id": "story_032978",
+        "title": "6 arrested in 3 Martin County investigations involving burglary, child sex crimes and prison contraband",
+        "event_key": "fire-stuart-05d53d35df",
         "relationship": "same_event",
         "confidence": 1.0,
         "matched_existing": true,
@@ -379,22 +438,67 @@
         ]
       },
       {
+        "story_id": "story_032863",
+        "title": "St. Lucie County high school senior detained by ICE, family fighting for his return - WPEC",
+        "event_key": "unknown-event-d6cae94b71",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "matched_existing": true,
+        "reason": "Exact event key already belongs to this story",
+        "decision_trace": [
+          "Relationship: same_event",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
+          "Confidence: 1.00"
+        ]
+      },
+      {
         "story_id": "story_032945",
         "title": "Jupiter Army veteran surprised with thousands of Christmas lights in tribute to his service",
         "event_key": "named-person-death:jupiter-army",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "matched_existing": true,
+        "reason": "Exact event key already belongs to this story",
+        "decision_trace": [
+          "Relationship: same_event",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
+          "Confidence: 1.00"
+        ]
+      },
+      {
+        "story_id": "story_032979",
+        "title": "What’s on Rob’s Radar? El Niño raises Florida’s winter severe weather risk: Know watch vs. warning - Gulf Coast News and Weather",
+        "event_key": "unknown-event-d69d9bd84c",
         "relationship": "new_story",
         "confidence": 0.0,
         "matched_existing": false,
-        "reason": "Created new story: conservative merge requirements were not met",
+        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
         "decision_trace": [
-          "No sufficiently supported match",
-          "Threshold: 0.78"
+          "Sparse event-key resolver guard: true",
+          "Resolver same-event merge bypassed: true"
         ]
       },
       {
         "story_id": "story_032946",
         "title": "Palm Beach County breaks ground on $145 million Two Waters Mental Health Center",
         "event_key": "unknown-event-f015da1cea",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "matched_existing": true,
+        "reason": "Exact event key already belongs to this story",
+        "decision_trace": [
+          "Relationship: same_event",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
+          "Confidence: 1.00"
+        ]
+      },
+      {
+        "story_id": "story_032980",
+        "title": "New federal hemp rules forced Bonita Springs CBD shop to close, owner says - Gulf Coast News and Weather",
+        "event_key": "unknown-event-cba0510b66",
         "relationship": "new_story",
         "confidence": 0.0,
         "matched_existing": false,
@@ -408,6 +512,34 @@
         "story_id": "story_032947",
         "title": "Lee County state lawmakers back bill to merge 17 fire districts despite chiefs’ objections - Gulf Coast News and Weather",
         "event_key": "fire-380f3d3eb2-380f3d3eb2",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "matched_existing": true,
+        "reason": "Exact event key already belongs to this story",
+        "decision_trace": [
+          "Relationship: same_event",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
+          "Confidence: 1.00"
+        ]
+      },
+      {
+        "story_id": "story_032981",
+        "title": "Florida city axes NYE fireworks weeks before Amendment 3 takes effect - Yahoo",
+        "event_key": "unknown-event-3da15fd212",
+        "relationship": "new_story",
+        "confidence": 0.0,
+        "matched_existing": false,
+        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "decision_trace": [
+          "Sparse event-key resolver guard: true",
+          "Resolver same-event merge bypassed: true"
+        ]
+      },
+      {
+        "story_id": "story_032982",
+        "title": "SW Florida lawmakers back airport board overhaul ahead of session - The News-Press",
+        "event_key": "unknown-event-4d4de6942b",
         "relationship": "new_story",
         "confidence": 0.0,
         "matched_existing": false,
@@ -448,19 +580,6 @@
         ]
       },
       {
-        "story_id": "story_032948",
-        "title": "FWC says Florida bear hunt’s 2026 opening weekend went ‘smoothly’ with 7 bears killed - Gulf Coast News and Weather",
-        "event_key": "unknown-event-8be462317c",
-        "relationship": "new_story",
-        "confidence": 0.0,
-        "matched_existing": false,
-        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
-        "decision_trace": [
-          "Sparse event-key resolver guard: true",
-          "Resolver same-event merge bypassed: true"
-        ]
-      },
-      {
         "story_id": "story_032928",
         "title": "Owning a home in Florida costs more than $27,000 a year, 26% above national average, report finds",
         "event_key": "unknown-event-d1e2b64bcb",
@@ -476,172 +595,24 @@
         ]
       },
       {
+        "story_id": "story_032948",
+        "title": "FWC says Florida bear hunt’s 2026 opening weekend went ‘smoothly’ with 7 bears killed - Gulf Coast News and Weather",
+        "event_key": "unknown-event-8be462317c",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "matched_existing": true,
+        "reason": "Exact event key already belongs to this story",
+        "decision_trace": [
+          "Relationship: same_event",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
+          "Confidence: 1.00"
+        ]
+      },
+      {
         "story_id": "story_032929",
         "title": "Florida woman arrested after confronting students accused of bullying her child - WPEC",
         "event_key": "unknown-event-c138497b9a",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "matched_existing": true,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_032930",
-        "title": "An overlooked source of flood relief: Could an SBA disaster loan help you recover?",
-        "event_key": "unknown-event-890223d698",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "matched_existing": true,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_032949",
-        "title": "Teen fleeing ICE traffic stop runs red light, kills Jacksonville driver in T-bone crash - cw34.com",
-        "event_key": "traffic-crash-38a1a888c5-38a1a888c5",
-        "relationship": "new_story",
-        "confidence": 0.0,
-        "matched_existing": false,
-        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
-        "decision_trace": [
-          "Sparse event-key resolver guard: true",
-          "Resolver same-event merge bypassed: true"
-        ]
-      },
-      {
-        "story_id": "story_032931",
-        "title": "Rooney's Golf Foundation luncheon raises $15,000 for local veteran charities",
-        "event_key": "unknown-event-4479788024",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "matched_existing": true,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_032893",
-        "title": "Delray Beach Holiday Parade returns with 'Neon North Pole' theme",
-        "event_key": "unknown-event-99d1dd1dd9",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "matched_existing": true,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_032895",
-        "title": "Jacksonville Bold for 12.9.26: Lice-nse to ill - Florida Politics",
-        "event_key": "unknown-event-c637b40fc3",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "matched_existing": true,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_032896",
-        "title": "Montana Women's Soccer Coach Stuart Gore Resigns After One Season to Return to England - Wisevoter",
-        "event_key": "unknown-event-111c22b5b8",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "matched_existing": true,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_032897",
-        "title": "'I only want my doggy back': Woman takes Florida animal rescue to court over adopted dog",
-        "event_key": "animal-rescue-2a8eb8473b-cats",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "matched_existing": true,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_032898",
-        "title": "Kelowna Mayor Lights First Candle at 17th Annual Chabad Okanagan Menorah Lighting - Wisevoter",
-        "event_key": "unknown-event-21532de647",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "matched_existing": true,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_032899",
-        "title": "From classroom to clouds: West Palm Beach students build real airplane they could one day fly",
-        "event_key": "unknown-event-94ea7e70e0",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "matched_existing": true,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_032932",
-        "title": "Lake Okeechobee rose 2.5 feet from November rains, hits 15 feet for first time since 2024 - WPEC",
-        "event_key": "unknown-event-12e99e7e6d",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "matched_existing": true,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_032853",
-        "title": "Florida Virtual School board praises, increases pay for attorney who was key player in ‘abusive’ suit - Sun Sentinel",
-        "event_key": "unknown-event-6d864a2c8c",
         "relationship": "same_event",
         "confidence": 1.0,
         "matched_existing": true,
@@ -658,22 +629,66 @@
   "follow_up_detection": {
     "mode": "observe_only",
     "publication_behavior_changed": false,
-    "candidate_count": 0,
+    "candidate_count": 1,
     "high_confidence_candidate_count": 0,
     "unanchored_candidate_suppressed_count": 0,
-    "current_relationships": {},
-    "milestones": {},
-    "reason_codes": {},
-    "examples": [],
+    "current_relationships": {
+      "new_story": 1
+    },
+    "milestones": {
+      "arrest": 1
+    },
+    "reason_codes": {
+      "agency_match": 1,
+      "entity_match": 1,
+      "identity_anchor_qualified": 1,
+      "location_match": 1,
+      "novel_milestone": 1
+    },
+    "examples": [
+      {
+        "headline": "6 arrested in 3 Martin County investigations involving burglary, child sex crimes and prison contraband - WFLX",
+        "event_key": "fire-stuart-f46ef70e21",
+        "current_story_id": "story_032978",
+        "current_relationship": "new_story",
+        "candidate_story_id": "story_031274",
+        "candidate_confidence": 0.718182,
+        "candidate_milestones": [
+          "arrest"
+        ],
+        "candidate_reason_codes": [
+          "novel_milestone",
+          "location_match",
+          "agency_match",
+          "entity_match",
+          "identity_anchor_qualified"
+        ],
+        "candidate_trace": [
+          "Follow-up candidate mode: observe_only",
+          "Candidate story: story_031274",
+          "Novel milestones: arrest",
+          "Exact event-key anchor: False",
+          "Facts overlap: 0.00",
+          "Title overlap: 0.18",
+          "Location match: True",
+          "Agency match: True",
+          "Event type match: False",
+          "Entity match: True",
+          "Agency conflict: False",
+          "Event type conflict: False",
+          "Candidate confidence: 0.72"
+        ]
+      }
+    ],
     "retrospective_candidate_count": 10,
     "retrospective_high_confidence_candidate_count": 3,
     "retrospective_activation_eligible_candidate_count": 3,
     "retrospective": {
       "mode": "retrospective_observe_only",
       "publication_behavior_changed": false,
-      "stories_with_timelines": 373,
-      "timeline_entries_examined": 1093,
-      "transitions_examined": 690,
+      "stories_with_timelines": 378,
+      "timeline_entries_examined": 1108,
+      "transitions_examined": 698,
       "candidate_scope": "distinct_article_transitions",
       "candidate_count": 10,
       "high_confidence_candidate_count": 3,
@@ -1137,10 +1152,10 @@
         "timeline_identity_unanchored": 7,
         "weak_title_continuity": 3
       },
-      "excluded_entry_count": 33,
+      "excluded_entry_count": 36,
       "exclusion_reasons": {
-        "insufficient_title_detail": 10,
-        "social_source": 23
+        "insufficient_title_detail": 12,
+        "social_source": 24
       },
       "examples": [
         {
@@ -1850,35 +1865,35 @@
   },
   "local_relevance": {
     "scopes": {
-      "florida": 712,
-      "treasure_coast_local": 556,
-      "treasure_coast_region": 122,
-      "unknown": 1690
+      "florida": 725,
+      "treasure_coast_local": 567,
+      "treasure_coast_region": 124,
+      "unknown": 1711
     },
-    "average_score": 56.05
+    "average_score": 56.12
   },
   "editorial_proximity": {
     "scopes": {
-      "florida": 712,
-      "treasure_coast_local": 556,
-      "treasure_coast_region": 122,
-      "unknown": 1690
+      "florida": 725,
+      "treasure_coast_local": 567,
+      "treasure_coast_region": 124,
+      "unknown": 1711
     },
     "average_priority": 2.28
   },
   "story_lifecycle": {
     "counts": {
-      "active": 1915,
-      "developing": 103,
-      "ongoing": 1062
+      "active": 1944,
+      "developing": 108,
+      "ongoing": 1075
     }
   },
   "registry_health": {
     "repair_version": 16,
     "changed": false,
     "status": "clean",
-    "active_stories_before": 3077,
-    "active_stories_after": 3077,
+    "active_stories_before": 3080,
+    "active_stories_after": 3080,
     "quarantined_story_count": 0,
     "quarantined_story_ids": [],
     "quarantine_reasons": {},
@@ -1903,39 +1918,39 @@
     "timeline_coherence_new_story_ids": [],
     "remaining_timeline_coherence_violations": 0,
     "timeline_coherence_violation_story_ids": [],
-    "incident_anchor_to_story_count": 45,
+    "incident_anchor_to_story_count": 46,
     "unified_incident_groups_resolved": 0,
     "unified_incident_story_records_removed": 0,
     "remaining_unified_incident_groups": 0,
-    "generated_at": "2026-12-10T02:01:50Z",
-    "quarantined_story_records_retained": 5269,
-    "active_story_count": 3080
+    "generated_at": "2026-12-10T11:41:29Z",
+    "quarantined_story_records_retained": 5270,
+    "active_story_count": 3127
   },
   "stories": {
-    "total": 3080,
+    "total": 3127,
     "importance_levels": {
       "breaking": 4,
       "high": 40,
-      "normal": 322,
-      "low": 2714,
+      "normal": 328,
+      "low": 2755,
       "archived": 0
     },
-    "average_importance": 5.57,
+    "average_importance": 5.55,
     "top": [
       {
         "story_id": "story_032819",
         "title": "ROAD CLOSURE: Portion of Rangeline Road closed in St. Lucie County after 3 die in crash, FHP says",
         "score": 75,
-        "editorial_priority": 85,
-        "editorial_score": 85,
+        "editorial_priority": 81,
+        "editorial_score": 81,
         "score_breakdown": {
-          "score": 85,
+          "score": 81,
           "importance": 75,
           "proximity_multiplier": 1.0,
-          "freshness_multiplier": 1.0,
+          "freshness_multiplier": 0.95,
           "source_multiplier": 1.135,
           "source_trust": 95,
-          "age_hours": 3.72
+          "age_hours": 12.12
         },
         "level": "high",
         "importance_reasons": [
@@ -1976,7 +1991,7 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-09T23:43:12.364705+00:00",
-          "hours_since_update": 3.72,
+          "hours_since_update": 12.12,
           "event_count": 2,
           "timeline_entries": 2
         }
@@ -1985,16 +2000,16 @@
         "story_id": "story_032795",
         "title": "Multi-vehicle crash kills 3, closes stretch of road in St. Lucie County - WPEC",
         "score": 75,
-        "editorial_priority": 84,
-        "editorial_score": 84,
+        "editorial_priority": 80,
+        "editorial_score": 80,
         "score_breakdown": {
-          "score": 84,
+          "score": 80,
           "importance": 75,
           "proximity_multiplier": 1.0,
-          "freshness_multiplier": 1.0,
+          "freshness_multiplier": 0.95,
           "source_multiplier": 1.12,
           "source_trust": 90,
-          "age_hours": 0.07
+          "age_hours": 8.42
         },
         "level": "high",
         "importance_reasons": [
@@ -2030,12 +2045,12 @@
         "event_count": 4,
         "timeline_entries": 4,
         "relationship_decisions": 0,
-        "canonical_source_candidates": 4,
+        "canonical_source_candidates": 5,
         "lifecycle": {
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-10T03:25:06.458290+00:00",
-          "hours_since_update": 0.07,
+          "hours_since_update": 8.42,
           "event_count": 4,
           "timeline_entries": 4
         }
@@ -2053,7 +2068,7 @@
           "freshness_multiplier": 0.95,
           "source_multiplier": 1.126,
           "source_trust": 92,
-          "age_hours": 10.71
+          "age_hours": 19.02
         },
         "level": "high",
         "importance_reasons": [
@@ -2094,7 +2109,7 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-09T16:43:09.856448+00:00",
-          "hours_since_update": 10.71,
+          "hours_since_update": 19.02,
           "event_count": 2,
           "timeline_entries": 2
         }
@@ -2112,7 +2127,7 @@
           "freshness_multiplier": 0.85,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 34.7
+          "age_hours": 43.0
         },
         "level": "high",
         "importance_reasons": [
@@ -2157,7 +2172,7 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-08T16:43:03.195963+00:00",
-          "hours_since_update": 34.7,
+          "hours_since_update": 43.0,
           "event_count": 38,
           "timeline_entries": 38
         }
@@ -2175,7 +2190,7 @@
           "freshness_multiplier": 0.95,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 13.77
+          "age_hours": 22.12
         },
         "level": "high",
         "importance_reasons": [
@@ -2209,7 +2224,7 @@
           "state": "active",
           "reason": "Single-event story is current",
           "last_updated": "2026-12-09T13:42:56.617628+00:00",
-          "hours_since_update": 13.77,
+          "hours_since_update": 22.12,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -2227,7 +2242,7 @@
           "freshness_multiplier": 0.55,
           "source_multiplier": 1.135,
           "source_trust": 95,
-          "age_hours": 176.18
+          "age_hours": 184.48
         },
         "level": "breaking",
         "importance_reasons": [
@@ -2275,7 +2290,7 @@
           "state": "active",
           "reason": "Multi-event story remains open but is no longer rapidly developing",
           "last_updated": "2026-12-02T19:14:08.236014+00:00",
-          "hours_since_update": 176.18,
+          "hours_since_update": 184.48,
           "event_count": 6,
           "timeline_entries": 6
         }
@@ -2293,7 +2308,7 @@
           "freshness_multiplier": 0.85,
           "source_multiplier": 1.135,
           "source_trust": 95,
-          "age_hours": 27.76
+          "age_hours": 36.11
         },
         "level": "high",
         "importance_reasons": [
@@ -2342,7 +2357,7 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-08T23:43:40.689236+00:00",
-          "hours_since_update": 27.76,
+          "hours_since_update": 36.11,
           "event_count": 9,
           "timeline_entries": 9
         }
@@ -2360,7 +2375,7 @@
           "freshness_multiplier": 0.7,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 135.7
+          "age_hours": 144.0
         },
         "level": "high",
         "importance_reasons": [
@@ -2401,7 +2416,7 @@
           "state": "ongoing",
           "reason": "Established multi-event story has not updated in the past 72 hours",
           "last_updated": "2026-12-04T11:43:07.350353+00:00",
-          "hours_since_update": 135.7,
+          "hours_since_update": 144.0,
           "event_count": 2,
           "timeline_entries": 2
         }
@@ -2419,7 +2434,7 @@
           "freshness_multiplier": 0.7,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 104.62
+          "age_hours": 112.92
         },
         "level": "high",
         "importance_reasons": [
@@ -2462,7 +2477,7 @@
           "state": "ongoing",
           "reason": "Established multi-event story has not updated in the past 72 hours",
           "last_updated": "2026-12-05T18:47:49.042322+00:00",
-          "hours_since_update": 104.62,
+          "hours_since_update": 112.92,
           "event_count": 3,
           "timeline_entries": 3
         }
@@ -2480,7 +2495,7 @@
           "freshness_multiplier": 0.7,
           "source_multiplier": 1.12,
           "source_trust": 90,
-          "age_hours": 109.7
+          "age_hours": 118.0
         },
         "level": "high",
         "importance_reasons": [
@@ -2520,7 +2535,7 @@
           "state": "ongoing",
           "reason": "Story is older than 48 hours but remains within the active news window",
           "last_updated": "2026-12-05T13:43:14.476409+00:00",
-          "hours_since_update": 109.7,
+          "hours_since_update": 118.0,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -2529,16 +2544,16 @@
         "story_id": "story_032891",
         "title": "Body believed to be missing 14-year-old boy found near St. Lucie County spillway, sheriff says - WPTV",
         "score": 45,
-        "editorial_priority": 51,
-        "editorial_score": 51,
+        "editorial_priority": 49,
+        "editorial_score": 49,
         "score_breakdown": {
-          "score": 51,
+          "score": 49,
           "importance": 45,
           "proximity_multiplier": 1.0,
-          "freshness_multiplier": 1.0,
+          "freshness_multiplier": 0.95,
           "source_multiplier": 1.135,
           "source_trust": 95,
-          "age_hours": 5.77
+          "age_hours": 14.12
         },
         "level": "normal",
         "importance_reasons": [
@@ -2562,8 +2577,8 @@
           "scope": "treasure_coast_local",
           "score": 100,
           "counties": [
-            "Indian River County",
-            "St. Lucie County"
+            "St. Lucie County",
+            "Indian River County"
           ],
           "places": []
         },
@@ -2580,7 +2595,7 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-09T21:42:54.535703+00:00",
-          "hours_since_update": 5.77,
+          "hours_since_update": 14.12,
           "event_count": 4,
           "timeline_entries": 4
         }
@@ -2589,16 +2604,16 @@
         "story_id": "story_032881",
         "title": "20 cats available to adopt; dozens dead after Florida hoarding case - Treasure Coast News",
         "score": 50,
-        "editorial_priority": 49,
-        "editorial_score": 49,
+        "editorial_priority": 47,
+        "editorial_score": 47,
         "score_breakdown": {
-          "score": 49,
+          "score": 47,
           "importance": 50,
           "proximity_multiplier": 1.0,
-          "freshness_multiplier": 1.0,
+          "freshness_multiplier": 0.95,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 3.7
+          "age_hours": 12.0
         },
         "level": "normal",
         "importance_reasons": [
@@ -2636,7 +2651,7 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-09T23:43:12.364705+00:00",
-          "hours_since_update": 3.7,
+          "hours_since_update": 12.0,
           "event_count": 2,
           "timeline_entries": 2
         }
@@ -2654,7 +2669,7 @@
           "freshness_multiplier": 0.7,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 157.7
+          "age_hours": 166.0
         },
         "level": "high",
         "importance_reasons": [
@@ -2692,7 +2707,7 @@
           "state": "ongoing",
           "reason": "Story is older than 48 hours but remains within the active news window",
           "last_updated": "2026-12-03T13:42:54.458709+00:00",
-          "hours_since_update": 157.7,
+          "hours_since_update": 166.0,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -2710,7 +2725,7 @@
           "freshness_multiplier": 0.85,
           "source_multiplier": 1.12,
           "source_trust": 90,
-          "age_hours": 53.71
+          "age_hours": 62.01
         },
         "level": "normal",
         "importance_reasons": [
@@ -2753,7 +2768,7 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-07T21:42:46.285785+00:00",
-          "hours_since_update": 53.71,
+          "hours_since_update": 62.01,
           "event_count": 4,
           "timeline_entries": 2
         }
@@ -2771,7 +2786,7 @@
           "freshness_multiplier": 0.85,
           "source_multiplier": 1.126,
           "source_trust": 92,
-          "age_hours": 29.7
+          "age_hours": 38.0
         },
         "level": "normal",
         "importance_reasons": [
@@ -2813,7 +2828,7 @@
           "state": "active",
           "reason": "Single-event story is current",
           "last_updated": "2026-12-08T21:43:02.756498+00:00",
-          "hours_since_update": 29.7,
+          "hours_since_update": 38.0,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -2831,7 +2846,7 @@
           "freshness_multiplier": 0.55,
           "source_multiplier": 1.0,
           "source_trust": 50,
-          "age_hours": 295.65
+          "age_hours": 303.95
         },
         "level": "high",
         "importance_reasons": [
@@ -2874,7 +2889,7 @@
           "state": "active",
           "reason": "Story remains open pending a resolution or archival threshold",
           "last_updated": "2026-11-27T19:46:02.890898+00:00",
-          "hours_since_update": 295.65,
+          "hours_since_update": 303.95,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -2892,7 +2907,7 @@
           "freshness_multiplier": 0.55,
           "source_multiplier": 1.126,
           "source_trust": 92,
-          "age_hours": 295.65
+          "age_hours": 303.95
         },
         "level": "high",
         "importance_reasons": [
@@ -2930,7 +2945,7 @@
           "state": "active",
           "reason": "Story remains open pending a resolution or archival threshold",
           "last_updated": "2026-11-27T19:46:02.890898+00:00",
-          "hours_since_update": 295.65,
+          "hours_since_update": 303.95,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -2948,7 +2963,7 @@
           "freshness_multiplier": 0.7,
           "source_multiplier": 1.135,
           "source_trust": 95,
-          "age_hours": 151.32
+          "age_hours": 159.62
         },
         "level": "normal",
         "importance_reasons": [
@@ -2986,25 +3001,25 @@
           "state": "ongoing",
           "reason": "Established multi-event story has not updated in the past 72 hours",
           "last_updated": "2026-12-03T20:05:50.527696+00:00",
-          "hours_since_update": 151.32,
+          "hours_since_update": 159.62,
           "event_count": 3,
           "timeline_entries": 3
         }
       },
       {
-        "story_id": "story_032856",
-        "title": "Fort Pierce cancels annual New Year's Eve fireworks display",
+        "story_id": "story_032978",
+        "title": "6 arrested in 3 Martin County investigations involving burglary, child sex crimes and prison contraband",
         "score": 35,
-        "editorial_priority": 38,
-        "editorial_score": 38,
+        "editorial_priority": 40,
+        "editorial_score": 40,
         "score_breakdown": {
-          "score": 38,
+          "score": 40,
           "importance": 35,
           "proximity_multiplier": 1.0,
-          "freshness_multiplier": 0.95,
+          "freshness_multiplier": 1.0,
           "source_multiplier": 1.135,
           "source_trust": 95,
-          "age_hours": 7.71
+          "age_hours": 0.01
         },
         "level": "normal",
         "importance_reasons": [
@@ -3023,10 +3038,11 @@
           "scope": "treasure_coast_local",
           "score": 100,
           "counties": [
-            "St. Lucie County"
+            "Martin County"
           ],
           "places": [
-            "Fort Pierce"
+            "Stuart",
+            "Hobe Sound"
           ]
         },
         "editorial_proximity": {
@@ -3036,31 +3052,31 @@
         },
         "event_count": 2,
         "timeline_entries": 2,
-        "relationship_decisions": 0,
+        "relationship_decisions": 1,
         "canonical_source_candidates": 2,
         "lifecycle": {
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
-          "last_updated": "2026-12-09T19:43:23.391745+00:00",
-          "hours_since_update": 7.71,
+          "last_updated": "2026-12-10T11:42:57.551274+00:00",
+          "hours_since_update": 0.01,
           "event_count": 2,
           "timeline_entries": 2
         }
       },
       {
-        "story_id": "story_031633",
-        "title": "Two right lanes blocked after I-95 North crash in St. Lucie County, Florida 511 says - WPEC",
+        "story_id": "story_032618",
+        "title": "Four Georgia men accused of plotting armed burglary at Palm City home as family vacationed - WPEC",
         "score": 35,
-        "editorial_priority": 37,
-        "editorial_score": 37,
+        "editorial_priority": 39,
+        "editorial_score": 39,
         "score_breakdown": {
-          "score": 37,
+          "score": 39,
           "importance": 35,
           "proximity_multiplier": 1.0,
-          "freshness_multiplier": 0.95,
+          "freshness_multiplier": 1.0,
           "source_multiplier": 1.12,
           "source_trust": 90,
-          "age_hours": 10.77
+          "age_hours": 0.1
         },
         "level": "normal",
         "importance_reasons": [
@@ -3079,26 +3095,29 @@
           "scope": "treasure_coast_local",
           "score": 100,
           "counties": [
-            "St. Lucie County"
+            "Martin County"
           ],
-          "places": []
+          "places": [
+            "Stuart",
+            "Palm City"
+          ]
         },
         "editorial_proximity": {
           "score": 100,
           "scope": "treasure_coast_local",
           "reason": "Directly affects a Treasure Coast county or municipality"
         },
-        "event_count": 6,
-        "timeline_entries": 6,
+        "event_count": 3,
+        "timeline_entries": 3,
         "relationship_decisions": 0,
-        "canonical_source_candidates": 6,
+        "canonical_source_candidates": 3,
         "lifecycle": {
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
-          "last_updated": "2026-12-09T16:43:09.856448+00:00",
-          "hours_since_update": 10.77,
-          "event_count": 6,
-          "timeline_entries": 6
+          "last_updated": "2026-12-10T11:42:57.551274+00:00",
+          "hours_since_update": 0.1,
+          "event_count": 3,
+          "timeline_entries": 3
         }
       }
     ]
@@ -3106,7 +3125,7 @@
   "status": "healthy",
   "category_generation": {
     "schema_version": 7,
-    "generated_at": "2026-12-10T03:30:35Z",
+    "generated_at": "2026-12-10T11:51:59Z",
     "policy": {
       "mode": "fail_closed_archive_recovery",
       "model_call_timeout_seconds": 120.0,
@@ -3120,29 +3139,27 @@
     },
     "summary": {
       "category_count": 9,
-      "final_publication_quality_rejection_count": 1,
+      "final_publication_quality_rejection_count": 2,
       "statuses": {
-        "category_eligibility_archive_recovery": 7,
-        "generated_live": 1,
-        "quality_gate_archive_recovery": 1
+        "category_eligibility_archive_recovery": 6,
+        "generated_live": 3
       },
       "failures": {
-        "no_category_eligible_sources": 7,
-        "publication_quality_rejected": 1
+        "no_category_eligible_sources": 6
       },
-      "model_attempt_count": 2,
-      "model_elapsed_seconds": 30.486,
-      "archive_recovery_requested_count": 8,
+      "model_attempt_count": 3,
+      "model_elapsed_seconds": 97.388,
+      "archive_recovery_requested_count": 6,
       "sports_expired_event_preview_count": 0,
       "contextual_update_lead_rejection_count": 0,
       "article_framing_rejection_count": 0,
-      "category_eligibility_rejection_count": 3,
-      "published_story_duplicate_suppression_count": 39,
-      "story_aware_update_context_count": 1,
-      "material_update_promotion_evaluation_count": 3,
+      "category_eligibility_rejection_count": 9,
+      "published_story_duplicate_suppression_count": 30,
+      "story_aware_update_context_count": 5,
+      "material_update_promotion_evaluation_count": 5,
       "material_update_promotion_count": 0,
-      "material_update_promotion_cache_hit_count": 0,
-      "material_update_promotion_model_call_count": 3
+      "material_update_promotion_cache_hit_count": 3,
+      "material_update_promotion_model_call_count": 2
     },
     "categories": [
       {
@@ -3150,8 +3167,8 @@
         "category_label": "Local Government",
         "status": "category_eligibility_archive_recovery",
         "fetched_candidate_count": 27,
-        "fresh_candidate_count": 23,
-        "publishable_source_count": 10,
+        "fresh_candidate_count": 25,
+        "publishable_source_count": 12,
         "selected_source_count": 0,
         "cache_hit": false,
         "archive_recovery_requested": true,
@@ -3168,9 +3185,39 @@
         "article_framing_rejections": [],
         "category_eligibility_mode": "enforce",
         "category_eligibility_policy": "central_government_action_required",
-        "category_eligibility_assessed_count": 2,
-        "category_eligibility_rejection_count": 2,
+        "category_eligibility_assessed_count": 6,
+        "category_eligibility_rejection_count": 5,
         "category_eligibility_rejections": [
+          {
+            "contract_version": "1.0-local-government-central-action",
+            "category_key": "local_gov",
+            "mode": "enforce",
+            "policy": "central_government_action_required",
+            "eligible": false,
+            "would_reject": true,
+            "reason": "missing_central_government_action",
+            "positive_signals": [],
+            "competing_signals": [],
+            "local_nexus_signals": [],
+            "headline": "Tractor-trailer overturns on SW Conners Highway, killing cattle",
+            "source_url": "https://www.wptv.com/news/treasure-coast/region-martin-county/tractor-trailer-overturns-on-sw-conners-highway-killing-cattle"
+          },
+          {
+            "contract_version": "1.0-local-government-central-action",
+            "category_key": "local_gov",
+            "mode": "enforce",
+            "policy": "central_government_action_required",
+            "eligible": false,
+            "would_reject": true,
+            "reason": "competing_story_form_without_government_action",
+            "positive_signals": [],
+            "competing_signals": [
+              "crime_incident:arrested"
+            ],
+            "local_nexus_signals": [],
+            "headline": "6 arrested in 3 Martin County investigations involving burglary, child sex crimes and prison contraband - WFLX",
+            "source_url": "https://www.wflx.com/2026/12/10/6-arrested-3-martin-county-investigations-involving-burglary-child-sex-crimes-prison-contraband/"
+          },
           {
             "contract_version": "1.0-local-government-central-action",
             "category_key": "local_gov",
@@ -3200,9 +3247,23 @@
             "local_nexus_signals": [],
             "headline": "An overlooked source of flood relief: Could an SBA disaster loan help you recover?",
             "source_url": "https://www.wptv.com/wptv-investigates/an-overlooked-source-of-flood-relief-could-an-sba-disaster-loan-help-you-recover"
+          },
+          {
+            "contract_version": "1.0-local-government-central-action",
+            "category_key": "local_gov",
+            "mode": "enforce",
+            "policy": "central_government_action_required",
+            "eligible": false,
+            "would_reject": true,
+            "reason": "missing_central_government_action",
+            "positive_signals": [],
+            "competing_signals": [],
+            "local_nexus_signals": [],
+            "headline": "Teacher Feature: Treasure Coast High teacher challenges students to think for themselves - WPEC",
+            "source_url": "https://cbs12.com/news/local/teacher-feature-treasure-coast-high-teacher-challenges-students-to-think-for-themselves-december-9-2026-florida-news-local-news-teacher-feature"
           }
         ],
-        "published_story_duplicate_suppression_count": 4,
+        "published_story_duplicate_suppression_count": 2,
         "published_story_duplicate_suppressions": [
           {
             "category_key": "local_gov",
@@ -3211,26 +3272,6 @@
             "editorial_story_id": "story_032928",
             "canonical_slug": "2026-12-09-florida-homeownership-costs-reach-27052-a-year-26-above-national-average",
             "canonical_headline": "Florida homeownership costs reach $27,052 a year, 26% above national average",
-            "basis": "exact_source_and_persistent_story_skip",
-            "reason": "registry_skip_story_already_published"
-          },
-          {
-            "category_key": "local_gov",
-            "source_headline": "Port St. Lucie police arrest 25-year-old man on 22 felony counts involving child sexual abuse material",
-            "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/port-st-lucie-police-arrest-25-year-old-man-on-22-felony-counts-involving-child-sexual-abuse-material",
-            "editorial_story_id": "story_032855",
-            "canonical_slug": "2026-12-09-port-st-lucie-police-announce-22-felony-charges-in-child-sexual-abuse-material-c",
-            "canonical_headline": "Port St. Lucie police announce 22 felony charges in child sexual abuse material case",
-            "basis": "exact_source_and_persistent_story_skip",
-            "reason": "registry_skip_story_already_published"
-          },
-          {
-            "category_key": "local_gov",
-            "source_headline": "3 killed, 1 hospitalized after multi-vehicle crash in St. Lucie County - WPEC",
-            "source_url": "https://cbs12.com/news/local/multi-vehicle-crash-kills-3-closes-stretch-of-road-in-st-lucie-county",
-            "editorial_story_id": "story_032795",
-            "canonical_slug": "2026-12-09-three-killed-in-multi-vehicle-crash-rangeline-road-closed-in-st-lucie-county",
-            "canonical_headline": "Passenger killed in Rangeline Road crash was 19 and heading to work, family says",
             "basis": "exact_source_and_persistent_story_skip",
             "reason": "registry_skip_story_already_published"
           },
@@ -3269,36 +3310,6 @@
           },
           {
             "category_key": "local_gov",
-            "source_headline": "Port St. Lucie police arrest 25-year-old man on 22 felony counts involving child sexual abuse material",
-            "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/port-st-lucie-police-arrest-25-year-old-man-on-22-felony-counts-involving-child-sexual-abuse-material",
-            "canonical_slug": "2026-12-09-port-st-lucie-police-announce-22-felony-charges-in-child-sexual-abuse-material-c",
-            "canonical_headline": "Port St. Lucie police announce 22 felony charges in child sexual abuse material case",
-            "canonical_is_custom": false,
-            "identity_basis": "exact_source_and_persistent_story_skip",
-            "eligibility_reason": "incoming_not_newer_than_canonical",
-            "evaluated": false,
-            "promoted": false,
-            "cache_hit": false,
-            "model_call": false,
-            "action": "preserve_existing_canonical"
-          },
-          {
-            "category_key": "local_gov",
-            "source_headline": "3 killed, 1 hospitalized after multi-vehicle crash in St. Lucie County - WPEC",
-            "source_url": "https://cbs12.com/news/local/multi-vehicle-crash-kills-3-closes-stretch-of-road-in-st-lucie-county",
-            "canonical_slug": "2026-12-09-three-killed-in-multi-vehicle-crash-rangeline-road-closed-in-st-lucie-county",
-            "canonical_headline": "Passenger killed in Rangeline Road crash was 19 and heading to work, family says",
-            "canonical_is_custom": false,
-            "identity_basis": "exact_source_and_persistent_story_skip",
-            "eligibility_reason": "incoming_not_newer_than_canonical",
-            "evaluated": false,
-            "promoted": false,
-            "cache_hit": false,
-            "model_call": false,
-            "action": "preserve_existing_canonical"
-          },
-          {
-            "category_key": "local_gov",
             "source_headline": "Vero Beach ends negotiations with Three Corners developer, leaving major waterfront project in limbo - WFLX",
             "source_url": "https://www.wflx.com/2026/12/08/vero-beach-ends-negotiations-with-three-corners-developer-leaving-major-waterfront-project-limbo",
             "canonical_slug": "2026-12-08-vero-beach-council-votes-4-1-to-end-three-corners-developer-negotiations",
@@ -3314,23 +3325,30 @@
           }
         ],
         "new_publication_stale_rejected_count": 0,
-        "elapsed_seconds": 42.372
+        "elapsed_seconds": 55.094
       },
       {
         "category_key": "crime",
         "category_label": "Crime & Safety",
-        "status": "category_eligibility_archive_recovery",
-        "fetched_candidate_count": 25,
-        "fresh_candidate_count": 17,
-        "publishable_source_count": 12,
-        "selected_source_count": 0,
+        "status": "generated_live",
+        "fetched_candidate_count": 27,
+        "fresh_candidate_count": 22,
+        "publishable_source_count": 14,
+        "selected_source_count": 4,
         "cache_hit": false,
-        "archive_recovery_requested": true,
-        "attempt_count": 0,
-        "attempts": [],
-        "model_elapsed_seconds": 0.0,
-        "failure_code": "no_category_eligible_sources",
-        "failure_summary": "No source passed Crime & Safety category eligibility contract",
+        "archive_recovery_requested": false,
+        "attempt_count": 1,
+        "attempts": [
+          {
+            "attempt": 1,
+            "timeout_seconds": 120.0,
+            "elapsed_seconds": 29.56,
+            "result": "success"
+          }
+        ],
+        "model_elapsed_seconds": 29.56,
+        "failure_code": "",
+        "failure_summary": "",
         "sports_expired_event_preview_count": 0,
         "sports_expired_event_previews": [],
         "contextual_update_lead_rejection_count": 0,
@@ -3339,10 +3357,10 @@
         "article_framing_rejections": [],
         "category_eligibility_mode": "enforce",
         "category_eligibility_policy": "primary_crime_safety_focus_required",
-        "category_eligibility_assessed_count": 1,
+        "category_eligibility_assessed_count": 5,
         "category_eligibility_rejection_count": 0,
         "category_eligibility_rejections": [],
-        "published_story_duplicate_suppression_count": 8,
+        "published_story_duplicate_suppression_count": 5,
         "published_story_duplicate_suppressions": [
           {
             "category_key": "crime",
@@ -3386,36 +3404,6 @@
           },
           {
             "category_key": "crime",
-            "source_headline": "Port St. Lucie police arrest 25-year-old man on 22 felony counts involving child sexual abuse material",
-            "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/port-st-lucie-police-arrest-25-year-old-man-on-22-felony-counts-involving-child-sexual-abuse-material",
-            "editorial_story_id": "story_032855",
-            "canonical_slug": "2026-12-09-port-st-lucie-police-announce-22-felony-charges-in-child-sexual-abuse-material-c",
-            "canonical_headline": "Port St. Lucie police announce 22 felony charges in child sexual abuse material case",
-            "basis": "exact_source_and_persistent_story_skip",
-            "reason": "registry_skip_story_already_published"
-          },
-          {
-            "category_key": "crime",
-            "source_headline": "Port St. Lucie police arrest 25-year-old man on 22 felony counts involving child sexual abuse material - WPTV",
-            "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/port-st-lucie-police-arrest-25-year-old-man-on-22-felony-counts-involving-child-sexual-abuse-material",
-            "editorial_story_id": "story_032855",
-            "canonical_slug": "2026-12-09-port-st-lucie-police-announce-22-felony-charges-in-child-sexual-abuse-material-c",
-            "canonical_headline": "Port St. Lucie police announce 22 felony charges in child sexual abuse material case",
-            "basis": "exact_source_and_persistent_story_skip",
-            "reason": "registry_skip_story_already_published"
-          },
-          {
-            "category_key": "crime",
-            "source_headline": "Fort Pierce cancels annual New Year's Eve fireworks display",
-            "source_url": "https://www.wptv.com/news/local-news/our-community/fort-pierce/fort-pierce-cancels-annual-new-years-eve-fireworks-display",
-            "editorial_story_id": "story_032856",
-            "canonical_slug": "2026-12-09-fort-pierce-cancels-new-years-eve-fireworks-at-downtown-marina-square",
-            "canonical_headline": "Fort Pierce cancels New Year's Eve fireworks, citing Amendment 3 budget concerns",
-            "basis": "exact_source_and_persistent_story_skip",
-            "reason": "registry_skip_story_already_published"
-          },
-          {
-            "category_key": "crime",
             "source_headline": "Four Georgia men arrested in Palm City after sheriff says social media post targeted home - WPBF",
             "source_url": "https://www.wpbf.com/article/florida-influencer-burglary-social-media/74643804",
             "editorial_story_id": "story_032654",
@@ -3425,12 +3413,36 @@
             "reason": "registry_skip_story_already_published"
           }
         ],
-        "story_aware_update_context_count": 0,
-        "story_aware_update_context_bindings": [],
+        "story_aware_update_context_count": 1,
+        "story_aware_update_context_bindings": [
+          {
+            "source_headline": "Port St. Lucie police arrest 25-year-old man on 22 felony counts involving child sexual abuse material - WPTV",
+            "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/port-st-lucie-police-arrest-25-year-old-man-on-22-felony-counts-involving-child-sexual-abuse-material",
+            "publisher": "www.wptv.com",
+            "canonical_slug": "2026-12-09-port-st-lucie-police-announce-22-felony-charges-in-child-sexual-abuse-material-c",
+            "canonical_headline": "Port St. Lucie police announce 22 felony charges in child sexual abuse material case",
+            "basis": "exact_source_url",
+            "identity_keys": [
+              "story:story_032855",
+              "source:https://www.wptv.com/news/local-news/our-community/port-st-lucie/port-st-lucie-police-arrest-25-year-old-man-on-22-felony-counts-involving-child-sexual-abuse-material"
+            ],
+            "match_confidence": 0.99,
+            "evidence_dimensions": [
+              "story",
+              "source"
+            ],
+            "decision_trace": [
+              "deterministic_identity_keys=story:story_032855,source:https://www.wptv.com/news/local-news/our-community/port-st-lucie/port-st-lucie-police-arrest-25-year-old-man-on-22-felony-counts-involving-child-sexual-abuse-material",
+              "write_authorized=True"
+            ],
+            "relationship": "same_event_verified",
+            "final_publication_action": "canonical_bound_before_generation"
+          }
+        ],
         "material_update_promotion_evaluation_count": 1,
         "material_update_promotion_count": 0,
-        "material_update_promotion_cache_hit_count": 0,
-        "material_update_promotion_model_call_count": 1,
+        "material_update_promotion_cache_hit_count": 1,
+        "material_update_promotion_model_call_count": 0,
         "material_update_promotion_decisions": [
           {
             "category_key": "crime",
@@ -3443,8 +3455,8 @@
             "eligibility_reason": "newer_source_requires_materiality_decision",
             "evaluated": true,
             "promoted": false,
-            "cache_hit": false,
-            "model_call": true,
+            "cache_hit": true,
+            "model_call": false,
             "action": "preserve_existing_canonical",
             "semantic_status": "validated",
             "semantic_action": "duplicate_use_existing_canonical",
@@ -3510,51 +3522,6 @@
           },
           {
             "category_key": "crime",
-            "source_headline": "Port St. Lucie police arrest 25-year-old man on 22 felony counts involving child sexual abuse material",
-            "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/port-st-lucie-police-arrest-25-year-old-man-on-22-felony-counts-involving-child-sexual-abuse-material",
-            "canonical_slug": "2026-12-09-port-st-lucie-police-announce-22-felony-charges-in-child-sexual-abuse-material-c",
-            "canonical_headline": "Port St. Lucie police announce 22 felony charges in child sexual abuse material case",
-            "canonical_is_custom": false,
-            "identity_basis": "exact_source_and_persistent_story_skip",
-            "eligibility_reason": "incoming_not_newer_than_canonical",
-            "evaluated": false,
-            "promoted": false,
-            "cache_hit": false,
-            "model_call": false,
-            "action": "preserve_existing_canonical"
-          },
-          {
-            "category_key": "crime",
-            "source_headline": "Port St. Lucie police arrest 25-year-old man on 22 felony counts involving child sexual abuse material - WPTV",
-            "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/port-st-lucie-police-arrest-25-year-old-man-on-22-felony-counts-involving-child-sexual-abuse-material",
-            "canonical_slug": "2026-12-09-port-st-lucie-police-announce-22-felony-charges-in-child-sexual-abuse-material-c",
-            "canonical_headline": "Port St. Lucie police announce 22 felony charges in child sexual abuse material case",
-            "canonical_is_custom": false,
-            "identity_basis": "exact_source_and_persistent_story_skip",
-            "eligibility_reason": "incoming_not_newer_than_canonical",
-            "evaluated": false,
-            "promoted": false,
-            "cache_hit": false,
-            "model_call": false,
-            "action": "preserve_existing_canonical"
-          },
-          {
-            "category_key": "crime",
-            "source_headline": "Fort Pierce cancels annual New Year's Eve fireworks display",
-            "source_url": "https://www.wptv.com/news/local-news/our-community/fort-pierce/fort-pierce-cancels-annual-new-years-eve-fireworks-display",
-            "canonical_slug": "2026-12-09-fort-pierce-cancels-new-years-eve-fireworks-at-downtown-marina-square",
-            "canonical_headline": "Fort Pierce cancels New Year's Eve fireworks, citing Amendment 3 budget concerns",
-            "canonical_is_custom": false,
-            "identity_basis": "exact_source_and_persistent_story_skip",
-            "eligibility_reason": "incoming_not_newer_than_canonical",
-            "evaluated": false,
-            "promoted": false,
-            "cache_hit": false,
-            "model_call": false,
-            "action": "preserve_existing_canonical"
-          },
-          {
-            "category_key": "crime",
             "source_headline": "Four Georgia men arrested in Palm City after sheriff says social media post targeted home - WPBF",
             "source_url": "https://www.wpbf.com/article/florida-influencer-burglary-social-media/74643804",
             "canonical_slug": "2026-12-08-4-atlanta-men-arrested-in-alleged-palm-city-armed-burglary-plot",
@@ -3570,15 +3537,30 @@
           }
         ],
         "new_publication_stale_rejected_count": 0,
-        "elapsed_seconds": 37.163
+        "generation_status": "success",
+        "budget_seconds": 180.0,
+        "final_publication_quality_rejections": [
+          {
+            "surface": "card",
+            "headline": "Tractor-trailer overturns on SW Conners Highway in Martin County, killing cattle",
+            "source_url": "https://www.wptv.com/news/treasure-coast/region-martin-county/tractor-trailer-overturns-on-sw-conners-highway-killing-cattle",
+            "canonical_slug": "",
+            "material_update_authorized": false,
+            "reason": "independent_prose_review_hold",
+            "review_unavailable": false
+          }
+        ],
+        "live_hero_headline": "Six arrested in Martin County investigations, including alleged armed burglary plot",
+        "generated_card_count": 0,
+        "elapsed_seconds": 88.043
       },
       {
         "category_key": "business",
         "category_label": "Business & Development",
         "status": "category_eligibility_archive_recovery",
         "fetched_candidate_count": 24,
-        "fresh_candidate_count": 20,
-        "publishable_source_count": 12,
+        "fresh_candidate_count": 22,
+        "publishable_source_count": 13,
         "selected_source_count": 0,
         "cache_hit": false,
         "archive_recovery_requested": true,
@@ -3595,9 +3577,47 @@
         "article_framing_rejections": [],
         "category_eligibility_mode": "enforce",
         "category_eligibility_policy": "primary_business_development_focus_required",
-        "category_eligibility_assessed_count": 1,
-        "category_eligibility_rejection_count": 1,
+        "category_eligibility_assessed_count": 4,
+        "category_eligibility_rejection_count": 4,
         "category_eligibility_rejections": [
+          {
+            "contract_version": "1.0-business-development-primary-focus",
+            "category_key": "business",
+            "mode": "enforce",
+            "policy": "primary_business_development_focus_required",
+            "eligible": false,
+            "would_reject": true,
+            "reason": "missing_primary_business_development_focus",
+            "positive_signals": [],
+            "competing_signals": [],
+            "local_nexus_signals": [
+              "source_locality:treasure coast",
+              "source_locality:martin county"
+            ],
+            "headline": "Tractor-trailer overturns on SW Conners Highway, killing cattle",
+            "source_url": "https://www.wptv.com/news/treasure-coast/region-martin-county/tractor-trailer-overturns-on-sw-conners-highway-killing-cattle"
+          },
+          {
+            "contract_version": "1.0-business-development-primary-focus",
+            "category_key": "business",
+            "mode": "enforce",
+            "policy": "primary_business_development_focus_required",
+            "eligible": false,
+            "would_reject": true,
+            "reason": "competing_story_form_without_business_development_focus",
+            "positive_signals": [],
+            "competing_signals": [
+              "crime_public_safety:arrested"
+            ],
+            "local_nexus_signals": [
+              "source_locality:treasure coast",
+              "source_locality:martin county",
+              "source_locality:stuart",
+              "source_locality:hobe sound"
+            ],
+            "headline": "6 arrested in 3 Martin County investigations involving burglary, child sex crimes and prison contraband",
+            "source_url": "https://www.wptv.com/news/treasure-coast/region-martin-county/6-arrested-in-3-martin-county-investigations-involving-burglary-child-sex-crimes-and-smuggling-contraband-into-prison"
+          },
           {
             "contract_version": "1.0-business-development-primary-focus",
             "category_key": "business",
@@ -3615,9 +3635,28 @@
             ],
             "headline": "An overlooked source of flood relief: Could an SBA disaster loan help you recover?",
             "source_url": "https://www.wptv.com/wptv-investigates/an-overlooked-source-of-flood-relief-could-an-sba-disaster-loan-help-you-recover"
+          },
+          {
+            "contract_version": "1.0-business-development-primary-focus",
+            "category_key": "business",
+            "mode": "enforce",
+            "policy": "primary_business_development_focus_required",
+            "eligible": false,
+            "would_reject": true,
+            "reason": "competing_story_form_without_business_development_focus",
+            "positive_signals": [],
+            "competing_signals": [
+              "crime_public_safety:arrested"
+            ],
+            "local_nexus_signals": [
+              "source_locality:st lucie county",
+              "source_locality:port st lucie"
+            ],
+            "headline": "Port St. Lucie police arrest 25-year-old man on 22 felony counts involving child sexual abuse material",
+            "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/port-st-lucie-police-arrest-25-year-old-man-on-22-felony-counts-involving-child-sexual-abuse-material"
           }
         ],
-        "published_story_duplicate_suppression_count": 4,
+        "published_story_duplicate_suppression_count": 2,
         "published_story_duplicate_suppressions": [
           {
             "category_key": "business",
@@ -3631,16 +3670,6 @@
           },
           {
             "category_key": "business",
-            "source_headline": "Port St. Lucie police arrest 25-year-old man on 22 felony counts involving child sexual abuse material",
-            "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/port-st-lucie-police-arrest-25-year-old-man-on-22-felony-counts-involving-child-sexual-abuse-material",
-            "editorial_story_id": "story_032855",
-            "canonical_slug": "2026-12-09-port-st-lucie-police-announce-22-felony-charges-in-child-sexual-abuse-material-c",
-            "canonical_headline": "Port St. Lucie police announce 22 felony charges in child sexual abuse material case",
-            "basis": "exact_source_and_persistent_story_skip",
-            "reason": "registry_skip_story_already_published"
-          },
-          {
-            "category_key": "business",
             "source_headline": "Fort Pierce cancels annual New Year's Eve fireworks display",
             "source_url": "https://www.wptv.com/news/local-news/our-community/fort-pierce/fort-pierce-cancels-annual-new-years-eve-fireworks-display",
             "editorial_story_id": "story_032856",
@@ -3648,20 +3677,34 @@
             "canonical_headline": "Fort Pierce cancels New Year's Eve fireworks, citing Amendment 3 budget concerns",
             "basis": "exact_source_and_persistent_story_skip",
             "reason": "registry_skip_story_already_published"
-          },
-          {
-            "category_key": "business",
-            "source_headline": "3 killed in crash on Rangeline Road in St. Lucie County, FHP says",
-            "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/road-closure-portion-of-rangeline-road-closed-after-3-die-in-crash-fhp-says",
-            "editorial_story_id": "story_032795",
-            "canonical_slug": "2026-12-09-three-killed-in-multi-vehicle-crash-rangeline-road-closed-in-st-lucie-county",
-            "canonical_headline": "Passenger killed in Rangeline Road crash was 19 and heading to work, family says",
-            "basis": "same_event_and_persistent_story_skip",
-            "reason": "registry_skip_story_already_published"
           }
         ],
-        "story_aware_update_context_count": 0,
-        "story_aware_update_context_bindings": [],
+        "story_aware_update_context_count": 1,
+        "story_aware_update_context_bindings": [
+          {
+            "source_headline": "Port St. Lucie police arrest 25-year-old man on 22 felony counts involving child sexual abuse material",
+            "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/port-st-lucie-police-arrest-25-year-old-man-on-22-felony-counts-involving-child-sexual-abuse-material",
+            "publisher": "www.wptv.com",
+            "canonical_slug": "2026-12-09-port-st-lucie-police-announce-22-felony-charges-in-child-sexual-abuse-material-c",
+            "canonical_headline": "Port St. Lucie police announce 22 felony charges in child sexual abuse material case",
+            "basis": "exact_source_url",
+            "identity_keys": [
+              "story:story_032855",
+              "source:https://www.wptv.com/news/local-news/our-community/port-st-lucie/port-st-lucie-police-arrest-25-year-old-man-on-22-felony-counts-involving-child-sexual-abuse-material"
+            ],
+            "match_confidence": 0.99,
+            "evidence_dimensions": [
+              "story",
+              "source"
+            ],
+            "decision_trace": [
+              "deterministic_identity_keys=story:story_032855,source:https://www.wptv.com/news/local-news/our-community/port-st-lucie/port-st-lucie-police-arrest-25-year-old-man-on-22-felony-counts-involving-child-sexual-abuse-material",
+              "write_authorized=True"
+            ],
+            "relationship": "same_event_verified",
+            "final_publication_action": "canonical_bound_before_generation"
+          }
+        ],
         "material_update_promotion_evaluation_count": 0,
         "material_update_promotion_count": 0,
         "material_update_promotion_cache_hit_count": 0,
@@ -3684,21 +3727,6 @@
           },
           {
             "category_key": "business",
-            "source_headline": "Port St. Lucie police arrest 25-year-old man on 22 felony counts involving child sexual abuse material",
-            "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/port-st-lucie-police-arrest-25-year-old-man-on-22-felony-counts-involving-child-sexual-abuse-material",
-            "canonical_slug": "2026-12-09-port-st-lucie-police-announce-22-felony-charges-in-child-sexual-abuse-material-c",
-            "canonical_headline": "Port St. Lucie police announce 22 felony charges in child sexual abuse material case",
-            "canonical_is_custom": false,
-            "identity_basis": "exact_source_and_persistent_story_skip",
-            "eligibility_reason": "incoming_not_newer_than_canonical",
-            "evaluated": false,
-            "promoted": false,
-            "cache_hit": false,
-            "model_call": false,
-            "action": "preserve_existing_canonical"
-          },
-          {
-            "category_key": "business",
             "source_headline": "Fort Pierce cancels annual New Year's Eve fireworks display",
             "source_url": "https://www.wptv.com/news/local-news/our-community/fort-pierce/fort-pierce-cancels-annual-new-years-eve-fireworks-display",
             "canonical_slug": "2026-12-09-fort-pierce-cancels-new-years-eve-fireworks-at-downtown-marina-square",
@@ -3711,25 +3739,10 @@
             "cache_hit": false,
             "model_call": false,
             "action": "preserve_existing_canonical"
-          },
-          {
-            "category_key": "business",
-            "source_headline": "3 killed in crash on Rangeline Road in St. Lucie County, FHP says",
-            "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/road-closure-portion-of-rangeline-road-closed-after-3-die-in-crash-fhp-says",
-            "canonical_slug": "2026-12-09-three-killed-in-multi-vehicle-crash-rangeline-road-closed-in-st-lucie-county",
-            "canonical_headline": "Passenger killed in Rangeline Road crash was 19 and heading to work, family says",
-            "canonical_is_custom": false,
-            "identity_basis": "pre_generation_ledger:event-identity-authority:precise_location_plus_distinctive_facts",
-            "eligibility_reason": "incoming_not_newer_than_canonical",
-            "evaluated": false,
-            "promoted": false,
-            "cache_hit": false,
-            "model_call": false,
-            "action": "preserve_existing_canonical"
           }
         ],
         "new_publication_stale_rejected_count": 0,
-        "elapsed_seconds": 27.764
+        "elapsed_seconds": 41.42
       },
       {
         "category_key": "sports",
@@ -3737,7 +3750,7 @@
         "status": "category_eligibility_archive_recovery",
         "fetched_candidate_count": 26,
         "fresh_candidate_count": 25,
-        "publishable_source_count": 4,
+        "publishable_source_count": 2,
         "selected_source_count": 0,
         "cache_hit": false,
         "archive_recovery_requested": true,
@@ -3754,43 +3767,57 @@
         "article_framing_rejections": [],
         "category_eligibility_mode": "observe_only",
         "category_eligibility_policy": "existing_athletic_guard_retained",
-        "category_eligibility_assessed_count": 3,
+        "category_eligibility_assessed_count": 2,
         "category_eligibility_rejection_count": 0,
         "category_eligibility_rejections": [],
         "published_story_duplicate_suppression_count": 1,
         "published_story_duplicate_suppressions": [
           {
             "category_key": "sports",
-            "source_headline": "Port St. Lucie stadium plan draws questions as soccer league faces uncertainty - cw34.com",
-            "source_url": "https://cw34.com/sports/content/port-st-lucie-stadium-plan-draws-questions-soccer-league-faces-uncertainty-financial-risk-assessment-walton-and-one-developement-port-st-lucie-city-council-cra-funding-sarasota-soccer-team-usl-league-oone-275-million-stadium-sports-florida-news",
-            "editorial_story_id": "story_032805",
-            "canonical_slug": "2026-12-09-port-st-lucie-faces-stadium-risk-questions-ahead-of-saturday-groundbreaking",
-            "canonical_headline": "Port St. Lucie faces stadium risk questions ahead of Saturday groundbreaking",
-            "basis": "registry_same_event_and_persistent_story_skip",
+            "source_headline": "Multi-vehicle kills 3, closes stretch of road in St. Lucie County - cw34.com",
+            "source_url": "https://cw34.com/newsletter-daily/multi-vehicle-crash-kills-3-closes-stretch-of-road-in-st-lucie-county",
+            "editorial_story_id": "story_032795",
+            "canonical_slug": "2026-12-09-three-killed-in-multi-vehicle-crash-rangeline-road-closed-in-st-lucie-county",
+            "canonical_headline": "Passenger killed in Rangeline Road crash was 19 and heading to work, family says",
+            "basis": "same_event_and_persistent_story_skip",
             "reason": "registry_skip_story_already_published"
           }
         ],
         "story_aware_update_context_count": 0,
         "story_aware_update_context_bindings": [],
-        "material_update_promotion_evaluation_count": 0,
+        "material_update_promotion_evaluation_count": 1,
         "material_update_promotion_count": 0,
         "material_update_promotion_cache_hit_count": 0,
-        "material_update_promotion_model_call_count": 0,
+        "material_update_promotion_model_call_count": 1,
         "material_update_promotion_decisions": [
           {
             "category_key": "sports",
-            "source_headline": "Port St. Lucie stadium plan draws questions as soccer league faces uncertainty - cw34.com",
-            "source_url": "https://cw34.com/sports/content/port-st-lucie-stadium-plan-draws-questions-soccer-league-faces-uncertainty-financial-risk-assessment-walton-and-one-developement-port-st-lucie-city-council-cra-funding-sarasota-soccer-team-usl-league-oone-275-million-stadium-sports-florida-news",
-            "canonical_slug": "2026-12-09-port-st-lucie-faces-stadium-risk-questions-ahead-of-saturday-groundbreaking",
-            "canonical_headline": "Port St. Lucie faces stadium risk questions ahead of Saturday groundbreaking",
+            "source_headline": "Multi-vehicle kills 3, closes stretch of road in St. Lucie County - cw34.com",
+            "source_url": "https://cw34.com/newsletter-daily/multi-vehicle-crash-kills-3-closes-stretch-of-road-in-st-lucie-county",
+            "canonical_slug": "2026-12-09-three-killed-in-multi-vehicle-crash-rangeline-road-closed-in-st-lucie-county",
+            "canonical_headline": "Passenger killed in Rangeline Road crash was 19 and heading to work, family says",
             "canonical_is_custom": false,
-            "identity_basis": "registry_same_event_and_persistent_story_skip",
-            "eligibility_reason": "incoming_not_newer_than_canonical",
-            "evaluated": false,
+            "identity_basis": "same_event_and_persistent_story_skip",
+            "eligibility_reason": "newer_source_requires_materiality_decision",
+            "evaluated": true,
             "promoted": false,
             "cache_hit": false,
-            "model_call": false,
-            "action": "preserve_existing_canonical"
+            "model_call": true,
+            "action": "preserve_existing_canonical",
+            "semantic_status": "validated",
+            "semantic_action": "duplicate_use_existing_canonical",
+            "confidence": 1.0,
+            "shared_anchors": [
+              "Wednesday crash at about 5:45 a.m. on Rangeline Road in St. Lucie County",
+              "Southbound BMW X3 struck a northbound Hyundai Elantra head-on, followed by a northbound Toyota Tacoma striking both vehicles",
+              "BMW driver and Hyundai driver and passenger died at the scene",
+              "Toyota driver was a 49-year-old Indiantown man hospitalized with non-incapacitating injuries",
+              "Family confirmed the Hyundai passenger was 19 and heading to work",
+              "Road closure between Crosstown Parkway and Southwest Becker Road"
+            ],
+            "novel_facts": [],
+            "reason": "The canonical already contains all substantive crash, casualty, family, fire, road-closure and investigation details in the incoming article. The additional sheriff’s condolence statement is not a material update.",
+            "validation_errors": []
           }
         ],
         "sports_weekly_budget": {
@@ -3803,7 +3830,7 @@
         },
         "new_publication_stale_rejected_count": 0,
         "sports_editorial_source_rejections": [],
-        "elapsed_seconds": 28.76
+        "elapsed_seconds": 48.314
       },
       {
         "category_key": "things_to_do",
@@ -3811,7 +3838,7 @@
         "status": "category_eligibility_archive_recovery",
         "fetched_candidate_count": 24,
         "fresh_candidate_count": 24,
-        "publishable_source_count": 6,
+        "publishable_source_count": 7,
         "selected_source_count": 0,
         "cache_hit": false,
         "archive_recovery_requested": true,
@@ -3841,7 +3868,7 @@
         "material_update_promotion_model_call_count": 0,
         "material_update_promotion_decisions": [],
         "new_publication_stale_rejected_count": 0,
-        "elapsed_seconds": 21.769
+        "elapsed_seconds": 32.213
       },
       {
         "category_key": "florida",
@@ -3931,30 +3958,30 @@
           }
         ],
         "new_publication_stale_rejected_count": 0,
-        "elapsed_seconds": 21.363
+        "elapsed_seconds": 33.248
       },
       {
         "category_key": "martin",
         "category_label": "Martin County",
-        "status": "quality_gate_archive_recovery",
-        "fetched_candidate_count": 29,
+        "status": "generated_live",
+        "fetched_candidate_count": 30,
         "fresh_candidate_count": 25,
-        "publishable_source_count": 2,
-        "selected_source_count": 1,
+        "publishable_source_count": 5,
+        "selected_source_count": 4,
         "cache_hit": false,
-        "archive_recovery_requested": true,
+        "archive_recovery_requested": false,
         "attempt_count": 1,
         "attempts": [
           {
             "attempt": 1,
             "timeout_seconds": 120.0,
-            "elapsed_seconds": 13.651,
+            "elapsed_seconds": 43.613,
             "result": "success"
           }
         ],
-        "model_elapsed_seconds": 13.651,
-        "failure_code": "publication_quality_rejected",
-        "failure_summary": "Generated content did not pass final publication quality gates",
+        "model_elapsed_seconds": 43.613,
+        "failure_code": "",
+        "failure_summary": "",
         "sports_expired_event_preview_count": 0,
         "sports_expired_event_previews": [],
         "contextual_update_lead_rejection_count": 0,
@@ -3963,10 +3990,10 @@
         "article_framing_rejections": [],
         "category_eligibility_mode": "existing_geographic_enforce",
         "category_eligibility_policy": "county_locality",
-        "category_eligibility_assessed_count": 2,
+        "category_eligibility_assessed_count": 5,
         "category_eligibility_rejection_count": 0,
         "category_eligibility_rejections": [],
-        "published_story_duplicate_suppression_count": 4,
+        "published_story_duplicate_suppression_count": 5,
         "published_story_duplicate_suppressions": [
           {
             "category_key": "martin",
@@ -3985,6 +4012,16 @@
             "editorial_story_id": "story_032617",
             "canonical_slug": "2026-12-08-hobe-sound-man-arrested-on-three-felonies-in-undercover-child-solicitation-case",
             "canonical_headline": "Hobe Sound man arrested on three felonies in undercover child-solicitation case",
+            "basis": "registry_same_event_and_persistent_story_skip",
+            "reason": "registry_skip_story_already_published"
+          },
+          {
+            "category_key": "martin",
+            "source_headline": "Four Georgia men arrested in Palm City after sheriff says social media post targeted home - WPBF",
+            "source_url": "https://www.wpbf.com/article/florida-influencer-burglary-social-media/74643804",
+            "editorial_story_id": "story_032654",
+            "canonical_slug": "2026-12-08-4-atlanta-men-arrested-in-alleged-palm-city-armed-burglary-plot",
+            "canonical_headline": "Sheriff links Palm City armed burglary plot to vacation post; four face charges",
             "basis": "registry_same_event_and_persistent_story_skip",
             "reason": "registry_skip_story_already_published"
           },
@@ -4048,6 +4085,21 @@
           },
           {
             "category_key": "martin",
+            "source_headline": "Four Georgia men arrested in Palm City after sheriff says social media post targeted home - WPBF",
+            "source_url": "https://www.wpbf.com/article/florida-influencer-burglary-social-media/74643804",
+            "canonical_slug": "2026-12-08-4-atlanta-men-arrested-in-alleged-palm-city-armed-burglary-plot",
+            "canonical_headline": "Sheriff links Palm City armed burglary plot to vacation post; four face charges",
+            "canonical_is_custom": false,
+            "identity_basis": "registry_same_event_and_persistent_story_skip",
+            "eligibility_reason": "material_update_source_already_absorbed",
+            "evaluated": false,
+            "promoted": false,
+            "cache_hit": false,
+            "model_call": false,
+            "action": "preserve_existing_canonical"
+          },
+          {
+            "category_key": "martin",
             "source_headline": "4 Atlanta men accused of traveling more than 500 miles to burglarize Palm City home - WPTV",
             "source_url": "https://www.wptv.com/news/region-martin-county/palm-city/4-atlanta-men-accused-of-traveling-more-than-500-miles-to-burglarize-palm-city-home",
             "canonical_slug": "2026-12-08-4-atlanta-men-arrested-in-alleged-palm-city-armed-burglary-plot",
@@ -4082,25 +4134,27 @@
         "budget_seconds": 180.0,
         "final_publication_quality_rejections": [
           {
-            "surface": "hero",
-            "headline": "Sheriff links Palm City armed burglary plot to vacation post; four face charges",
-            "source_url": "https://treasurecoast.today/articles/2026-12-08-4-atlanta-men-arrested-in-alleged-palm-city-armed-burglary-plot.html",
+            "surface": "card",
+            "headline": "Tractor-trailer overturns on SW Conners Highway, killing cattle and injuring driver",
+            "source_url": "https://www.wptv.com/news/treasure-coast/region-martin-county/tractor-trailer-overturns-on-sw-conners-highway-killing-cattle",
             "canonical_slug": "",
             "material_update_authorized": false,
             "reason": "independent_prose_review_hold",
             "review_unavailable": false
           }
         ],
-        "elapsed_seconds": 46.829
+        "live_hero_headline": "Six arrested in Martin County burglary, child sex crime and prison contraband investigations",
+        "generated_card_count": 0,
+        "elapsed_seconds": 95.549
       },
       {
         "category_key": "st_lucie",
         "category_label": "St. Lucie County",
         "status": "generated_live",
         "fetched_candidate_count": 30,
-        "fresh_candidate_count": 16,
-        "publishable_source_count": 4,
-        "selected_source_count": 4,
+        "fresh_candidate_count": 18,
+        "publishable_source_count": 6,
+        "selected_source_count": 6,
         "cache_hit": false,
         "archive_recovery_requested": false,
         "attempt_count": 1,
@@ -4108,11 +4162,11 @@
           {
             "attempt": 1,
             "timeout_seconds": 120.0,
-            "elapsed_seconds": 16.835,
+            "elapsed_seconds": 24.215,
             "result": "success"
           }
         ],
-        "model_elapsed_seconds": 16.835,
+        "model_elapsed_seconds": 24.215,
         "failure_code": "",
         "failure_summary": "",
         "sports_expired_event_preview_count": 0,
@@ -4123,11 +4177,21 @@
         "article_framing_rejections": [],
         "category_eligibility_mode": "existing_geographic_enforce",
         "category_eligibility_policy": "county_locality",
-        "category_eligibility_assessed_count": 4,
+        "category_eligibility_assessed_count": 6,
         "category_eligibility_rejection_count": 0,
         "category_eligibility_rejections": [],
-        "published_story_duplicate_suppression_count": 14,
+        "published_story_duplicate_suppression_count": 12,
         "published_story_duplicate_suppressions": [
+          {
+            "category_key": "st_lucie",
+            "source_headline": "3 killed, 1 hospitalized after multi-vehicle crash in St. Lucie County - cw34.com",
+            "source_url": "https://cw34.com/news/local/multi-vehicle-crash-kills-3-closes-stretch-of-road-in-st-lucie-county",
+            "editorial_story_id": "story_032795",
+            "canonical_slug": "2026-12-09-three-killed-in-multi-vehicle-crash-rangeline-road-closed-in-st-lucie-county",
+            "canonical_headline": "Passenger killed in Rangeline Road crash was 19 and heading to work, family says",
+            "basis": "same_event_and_persistent_story_skip",
+            "reason": "registry_skip_story_already_published"
+          },
           {
             "category_key": "st_lucie",
             "source_headline": "3 killed, 1 hospitalized after multi-vehicle crash in St. Lucie County - WPEC",
@@ -4160,26 +4224,6 @@
           },
           {
             "category_key": "st_lucie",
-            "source_headline": "Port St. Lucie police arrest 25-year-old man on 22 felony counts involving child sexual abuse material",
-            "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/port-st-lucie-police-arrest-25-year-old-man-on-22-felony-counts-involving-child-sexual-abuse-material",
-            "editorial_story_id": "story_032855",
-            "canonical_slug": "2026-12-09-port-st-lucie-police-announce-22-felony-charges-in-child-sexual-abuse-material-c",
-            "canonical_headline": "Port St. Lucie police announce 22 felony charges in child sexual abuse material case",
-            "basis": "exact_source_and_persistent_story_skip",
-            "reason": "registry_skip_story_already_published"
-          },
-          {
-            "category_key": "st_lucie",
-            "source_headline": "Port St. Lucie police arrest 25-year-old man on 22 felony counts involving child sexual abuse material - WPTV",
-            "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/port-st-lucie-police-arrest-25-year-old-man-on-22-felony-counts-involving-child-sexual-abuse-material",
-            "editorial_story_id": "story_032855",
-            "canonical_slug": "2026-12-09-port-st-lucie-police-announce-22-felony-charges-in-child-sexual-abuse-material-c",
-            "canonical_headline": "Port St. Lucie police announce 22 felony charges in child sexual abuse material case",
-            "basis": "exact_source_and_persistent_story_skip",
-            "reason": "registry_skip_story_already_published"
-          },
-          {
-            "category_key": "st_lucie",
             "source_headline": "Fort Pierce cancels annual New Year's Eve fireworks display",
             "source_url": "https://www.wptv.com/news/local-news/our-community/fort-pierce/fort-pierce-cancels-annual-new-years-eve-fireworks-display",
             "editorial_story_id": "story_032856",
@@ -4201,16 +4245,6 @@
           {
             "category_key": "st_lucie",
             "source_headline": "3 killed in crash on Rangeline Road in St. Lucie County, FHP says",
-            "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/road-closure-portion-of-rangeline-road-closed-after-3-die-in-crash-fhp-says",
-            "editorial_story_id": "story_032795",
-            "canonical_slug": "2026-12-09-three-killed-in-multi-vehicle-crash-rangeline-road-closed-in-st-lucie-county",
-            "canonical_headline": "Passenger killed in Rangeline Road crash was 19 and heading to work, family says",
-            "basis": "same_event_and_persistent_story_skip",
-            "reason": "registry_skip_story_already_published"
-          },
-          {
-            "category_key": "st_lucie",
-            "source_headline": "3 killed in crash on Rangeline Road in St. Lucie County, FHP says - WPTV",
             "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/road-closure-portion-of-rangeline-road-closed-after-3-die-in-crash-fhp-says",
             "editorial_story_id": "story_032795",
             "canonical_slug": "2026-12-09-three-killed-in-multi-vehicle-crash-rangeline-road-closed-in-st-lucie-county",
@@ -4269,26 +4303,26 @@
             "reason": "registry_skip_story_already_published"
           }
         ],
-        "story_aware_update_context_count": 1,
+        "story_aware_update_context_count": 3,
         "story_aware_update_context_bindings": [
           {
-            "source_headline": "Multi-vehicle kills 3, closes stretch of road in St. Lucie County - cw34.com",
-            "source_url": "https://cw34.com/newsletter-daily/multi-vehicle-crash-kills-3-closes-stretch-of-road-in-st-lucie-county",
+            "source_headline": "Port St. Lucie man arrested after yearlong child sexual abuse material investigation - cw34.com",
+            "source_url": "https://cw34.com/newsletter-daily/port-st-lucie-man-arrested-after-yearlong-child-sexual-abuse-material-investigation-1-million-bond-electronic-devices-subpoenas-search-warrants-cyber-tip-csam-tips-florida-crime-news",
             "publisher": "cw34.com",
-            "canonical_slug": "2026-12-09-three-killed-in-multi-vehicle-crash-rangeline-road-closed-in-st-lucie-county",
-            "canonical_headline": "Passenger killed in Rangeline Road crash was 19 and heading to work, family says",
-            "basis": "event-identity-authority:precise_location_plus_distinctive_facts",
+            "canonical_slug": "2026-12-09-port-st-lucie-police-announce-22-felony-charges-in-child-sexual-abuse-material-c",
+            "canonical_headline": "Port St. Lucie police announce 22 felony charges in child sexual abuse material case",
+            "basis": "event-identity-authority:participant_plus_distinctive_incident_facts",
             "identity_keys": [
-              "incident:named-person-death:hyundai-elantra",
-              "story:story_032795",
-              "source:https://cw34.com/newsletter-daily/multi-vehicle-crash-kills-3-closes-stretch-of-road-in-st-lucie-county"
+              "story:story_032859",
+              "source:https://cw34.com/newsletter-daily/port-st-lucie-man-arrested-after-yearlong-child-sexual-abuse-material-investigation-1-million-bond-electronic-devices-subpoenas-search-warrants-cyber-tip-csam-tips-florida-crime-news"
             ],
             "match_confidence": 0.95,
             "evidence_dimensions": [
               "bounded_time_window",
               "shared_locality",
               "shared_event_family",
-              "shared_precise_location",
+              "shared_named_people",
+              "shared_agency",
               "shared_subject_phrase",
               "shared_headline_topic",
               "distinctive_fact_overlap"
@@ -4297,27 +4331,102 @@
               "left_identity_origin=source_derived",
               "right_identity_origin=source_derived",
               "publication_gap_days=1",
-              "shared_locality=['boca-raton', 'st-lucie', 'st-lucie-county']",
-              "shared_event_families=['crash']",
-              "shared_named_people=[]",
-              "shared_precise_locations=['crosstown-parkway', 'rangeline-road']",
-              "shared_agencies=[]",
-              "shared_subject_phrases=['clos-stretch-road', 'kill-clos-stretch', 'kill-clos-stretch-road']",
-              "shared_headline_topic_core=['clos', 'kill', 'multi', 'road', 'stretch', 'vehicle']",
-              "shared_distinctive_token_count=50",
+              "shared_locality=['palm-beach-county', 'port-st-lucie', 'st-lucie', 'st-lucie-county']",
+              "shared_event_families=['child-death']",
+              "shared_named_people=['elias berrios']",
+              "shared_precise_locations=[]",
+              "shared_agencies=['port-st-lucie-police']",
+              "shared_subject_phrases=['child-sexual-abuse', 'child-sexual-abuse-material', 'sexual-abuse-material']",
+              "shared_headline_topic_core=['abuse', 'child', 'material', 'sexual']",
+              "shared_distinctive_token_count=69",
               "identity_outcome=same_event_verified",
               "evidence_tier=hard_composite_identity",
               "write_authorized=True"
             ],
             "relationship": "same_event_verified",
             "final_publication_action": "canonical_bound_before_generation"
+          },
+          {
+            "source_headline": "Port St. Lucie police arrest 25-year-old man on 22 felony counts involving child sexual abuse material",
+            "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/port-st-lucie-police-arrest-25-year-old-man-on-22-felony-counts-involving-child-sexual-abuse-material",
+            "publisher": "www.wptv.com",
+            "canonical_slug": "2026-12-09-port-st-lucie-police-announce-22-felony-charges-in-child-sexual-abuse-material-c",
+            "canonical_headline": "Port St. Lucie police announce 22 felony charges in child sexual abuse material case",
+            "basis": "exact_source_url",
+            "identity_keys": [
+              "story:story_032855",
+              "source:https://www.wptv.com/news/local-news/our-community/port-st-lucie/port-st-lucie-police-arrest-25-year-old-man-on-22-felony-counts-involving-child-sexual-abuse-material"
+            ],
+            "match_confidence": 0.99,
+            "evidence_dimensions": [
+              "story",
+              "source"
+            ],
+            "decision_trace": [
+              "deterministic_identity_keys=story:story_032855,source:https://www.wptv.com/news/local-news/our-community/port-st-lucie/port-st-lucie-police-arrest-25-year-old-man-on-22-felony-counts-involving-child-sexual-abuse-material",
+              "write_authorized=True"
+            ],
+            "relationship": "same_event_verified",
+            "final_publication_action": "canonical_bound_before_generation"
+          },
+          {
+            "source_headline": "Port St. Lucie police arrest 25-year-old man on 22 felony counts involving child sexual abuse material - WPTV",
+            "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/port-st-lucie-police-arrest-25-year-old-man-on-22-felony-counts-involving-child-sexual-abuse-material",
+            "publisher": "www.wptv.com",
+            "canonical_slug": "2026-12-09-port-st-lucie-police-announce-22-felony-charges-in-child-sexual-abuse-material-c",
+            "canonical_headline": "Port St. Lucie police announce 22 felony charges in child sexual abuse material case",
+            "basis": "exact_source_url",
+            "identity_keys": [
+              "story:story_032855",
+              "source:https://www.wptv.com/news/local-news/our-community/port-st-lucie/port-st-lucie-police-arrest-25-year-old-man-on-22-felony-counts-involving-child-sexual-abuse-material"
+            ],
+            "match_confidence": 0.99,
+            "evidence_dimensions": [
+              "story",
+              "source"
+            ],
+            "decision_trace": [
+              "deterministic_identity_keys=story:story_032855,source:https://www.wptv.com/news/local-news/our-community/port-st-lucie/port-st-lucie-police-arrest-25-year-old-man-on-22-felony-counts-involving-child-sexual-abuse-material",
+              "write_authorized=True"
+            ],
+            "relationship": "same_event_verified",
+            "final_publication_action": "canonical_bound_before_generation"
           }
         ],
-        "material_update_promotion_evaluation_count": 2,
+        "material_update_promotion_evaluation_count": 3,
         "material_update_promotion_count": 0,
-        "material_update_promotion_cache_hit_count": 0,
-        "material_update_promotion_model_call_count": 2,
+        "material_update_promotion_cache_hit_count": 2,
+        "material_update_promotion_model_call_count": 1,
         "material_update_promotion_decisions": [
+          {
+            "category_key": "st_lucie",
+            "source_headline": "3 killed, 1 hospitalized after multi-vehicle crash in St. Lucie County - cw34.com",
+            "source_url": "https://cw34.com/news/local/multi-vehicle-crash-kills-3-closes-stretch-of-road-in-st-lucie-county",
+            "canonical_slug": "2026-12-09-three-killed-in-multi-vehicle-crash-rangeline-road-closed-in-st-lucie-county",
+            "canonical_headline": "Passenger killed in Rangeline Road crash was 19 and heading to work, family says",
+            "canonical_is_custom": false,
+            "identity_basis": "same_event_and_persistent_story_skip",
+            "eligibility_reason": "newer_source_requires_materiality_decision",
+            "evaluated": true,
+            "promoted": false,
+            "cache_hit": false,
+            "model_call": true,
+            "action": "preserve_existing_canonical",
+            "semantic_status": "validated",
+            "semantic_action": "duplicate_use_existing_canonical",
+            "confidence": 1.0,
+            "shared_anchors": [
+              "Wednesday crash at about 5:45 a.m. on Rangeline Road in St. Lucie County",
+              "Southbound BMW X3 struck a northbound Hyundai Elantra head-on; a northbound Toyota Tacoma then struck both vehicles",
+              "BMW driver and Hyundai driver and passenger died at the scene",
+              "Toyota driver was a 49-year-old Indiantown man hospitalized with non-incapacitating injuries",
+              "Family confirmed the Hyundai passenger was 19 and traveling to work",
+              "Road closure between Crosstown Parkway and Southwest Becker Road"
+            ],
+            "novel_facts": [],
+            "reason": "The canonical already contains the incoming article’s crash sequence, casualties, passenger details, fire response, road closure and ongoing investigation status. The sheriff’s condolence statement adds no material development.",
+            "validation_errors": []
+          },
           {
             "category_key": "st_lucie",
             "source_headline": "3 killed, 1 hospitalized after multi-vehicle crash in St. Lucie County - WPEC",
@@ -4329,8 +4438,8 @@
             "eligibility_reason": "newer_source_requires_materiality_decision",
             "evaluated": true,
             "promoted": false,
-            "cache_hit": false,
-            "model_call": true,
+            "cache_hit": true,
+            "model_call": false,
             "action": "preserve_existing_canonical",
             "semantic_status": "validated",
             "semantic_action": "duplicate_use_existing_canonical",
@@ -4357,8 +4466,8 @@
             "eligibility_reason": "newer_source_requires_materiality_decision",
             "evaluated": true,
             "promoted": false,
-            "cache_hit": false,
-            "model_call": true,
+            "cache_hit": true,
+            "model_call": false,
             "action": "preserve_existing_canonical",
             "semantic_status": "validated",
             "semantic_action": "duplicate_use_existing_canonical",
@@ -4385,36 +4494,6 @@
             "canonical_is_custom": false,
             "identity_basis": "same_event_and_persistent_story_skip",
             "eligibility_reason": "material_update_source_already_absorbed",
-            "evaluated": false,
-            "promoted": false,
-            "cache_hit": false,
-            "model_call": false,
-            "action": "preserve_existing_canonical"
-          },
-          {
-            "category_key": "st_lucie",
-            "source_headline": "Port St. Lucie police arrest 25-year-old man on 22 felony counts involving child sexual abuse material",
-            "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/port-st-lucie-police-arrest-25-year-old-man-on-22-felony-counts-involving-child-sexual-abuse-material",
-            "canonical_slug": "2026-12-09-port-st-lucie-police-announce-22-felony-charges-in-child-sexual-abuse-material-c",
-            "canonical_headline": "Port St. Lucie police announce 22 felony charges in child sexual abuse material case",
-            "canonical_is_custom": false,
-            "identity_basis": "exact_source_and_persistent_story_skip",
-            "eligibility_reason": "incoming_not_newer_than_canonical",
-            "evaluated": false,
-            "promoted": false,
-            "cache_hit": false,
-            "model_call": false,
-            "action": "preserve_existing_canonical"
-          },
-          {
-            "category_key": "st_lucie",
-            "source_headline": "Port St. Lucie police arrest 25-year-old man on 22 felony counts involving child sexual abuse material - WPTV",
-            "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/port-st-lucie-police-arrest-25-year-old-man-on-22-felony-counts-involving-child-sexual-abuse-material",
-            "canonical_slug": "2026-12-09-port-st-lucie-police-announce-22-felony-charges-in-child-sexual-abuse-material-c",
-            "canonical_headline": "Port St. Lucie police announce 22 felony charges in child sexual abuse material case",
-            "canonical_is_custom": false,
-            "identity_basis": "exact_source_and_persistent_story_skip",
-            "eligibility_reason": "incoming_not_newer_than_canonical",
             "evaluated": false,
             "promoted": false,
             "cache_hit": false,
@@ -4458,22 +4537,7 @@
             "canonical_slug": "2026-12-09-three-killed-in-multi-vehicle-crash-rangeline-road-closed-in-st-lucie-county",
             "canonical_headline": "Passenger killed in Rangeline Road crash was 19 and heading to work, family says",
             "canonical_is_custom": false,
-            "identity_basis": "same_event_and_persistent_story_skip",
-            "eligibility_reason": "incoming_not_newer_than_canonical",
-            "evaluated": false,
-            "promoted": false,
-            "cache_hit": false,
-            "model_call": false,
-            "action": "preserve_existing_canonical"
-          },
-          {
-            "category_key": "st_lucie",
-            "source_headline": "3 killed in crash on Rangeline Road in St. Lucie County, FHP says - WPTV",
-            "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/road-closure-portion-of-rangeline-road-closed-after-3-die-in-crash-fhp-says",
-            "canonical_slug": "2026-12-09-three-killed-in-multi-vehicle-crash-rangeline-road-closed-in-st-lucie-county",
-            "canonical_headline": "Passenger killed in Rangeline Road crash was 19 and heading to work, family says",
-            "canonical_is_custom": false,
-            "identity_basis": "same_event_and_persistent_story_skip",
+            "identity_basis": "pre_generation_ledger:event-identity-authority:precise_location_plus_distinctive_facts",
             "eligibility_reason": "incoming_not_newer_than_canonical",
             "evaluated": false,
             "promoted": false,
@@ -4557,20 +4621,20 @@
             "action": "preserve_existing_canonical"
           }
         ],
-        "new_publication_stale_rejected_count": 2,
+        "new_publication_stale_rejected_count": 1,
         "generation_status": "success",
         "budget_seconds": 180.0,
-        "live_hero_headline": "Students rally at Port St. Lucie City Hall for detained Tradition Preparatory senior",
+        "live_hero_headline": "Students rally at Port St. Lucie City Hall for release of senior held by ICE",
         "generated_card_count": 0,
-        "elapsed_seconds": 62.798
+        "elapsed_seconds": 73.202
       },
       {
         "category_key": "indian_river",
         "category_label": "Indian River County",
         "status": "category_eligibility_archive_recovery",
-        "fetched_candidate_count": 26,
+        "fetched_candidate_count": 25,
         "fresh_candidate_count": 24,
-        "publishable_source_count": 9,
+        "publishable_source_count": 8,
         "selected_source_count": 0,
         "cache_hit": false,
         "archive_recovery_requested": true,
@@ -4587,10 +4651,10 @@
         "article_framing_rejections": [],
         "category_eligibility_mode": "existing_geographic_enforce",
         "category_eligibility_policy": "county_locality",
-        "category_eligibility_assessed_count": 9,
+        "category_eligibility_assessed_count": 8,
         "category_eligibility_rejection_count": 0,
         "category_eligibility_rejections": [],
-        "published_story_duplicate_suppression_count": 2,
+        "published_story_duplicate_suppression_count": 1,
         "published_story_duplicate_suppressions": [
           {
             "category_key": "indian_river",
@@ -4599,16 +4663,6 @@
             "editorial_story_id": "story_032928",
             "canonical_slug": "2026-12-09-florida-homeownership-costs-reach-27052-a-year-26-above-national-average",
             "canonical_headline": "Florida homeownership costs reach $27,052 a year, 26% above national average",
-            "basis": "exact_source_and_persistent_story_skip",
-            "reason": "registry_skip_story_already_published"
-          },
-          {
-            "category_key": "indian_river",
-            "source_headline": "Port St. Lucie police arrest 25-year-old man on 22 felony counts involving child sexual abuse material",
-            "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/port-st-lucie-police-arrest-25-year-old-man-on-22-felony-counts-involving-child-sexual-abuse-material",
-            "editorial_story_id": "story_032855",
-            "canonical_slug": "2026-12-09-port-st-lucie-police-announce-22-felony-charges-in-child-sexual-abuse-material-c",
-            "canonical_headline": "Port St. Lucie police announce 22 felony charges in child sexual abuse material case",
             "basis": "exact_source_and_persistent_story_skip",
             "reason": "registry_skip_story_already_published"
           }
@@ -4634,25 +4688,10 @@
             "cache_hit": false,
             "model_call": false,
             "action": "preserve_existing_canonical"
-          },
-          {
-            "category_key": "indian_river",
-            "source_headline": "Port St. Lucie police arrest 25-year-old man on 22 felony counts involving child sexual abuse material",
-            "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/port-st-lucie-police-arrest-25-year-old-man-on-22-felony-counts-involving-child-sexual-abuse-material",
-            "canonical_slug": "2026-12-09-port-st-lucie-police-announce-22-felony-charges-in-child-sexual-abuse-material-c",
-            "canonical_headline": "Port St. Lucie police announce 22 felony charges in child sexual abuse material case",
-            "canonical_is_custom": false,
-            "identity_basis": "exact_source_and_persistent_story_skip",
-            "eligibility_reason": "incoming_not_newer_than_canonical",
-            "evaluated": false,
-            "promoted": false,
-            "cache_hit": false,
-            "model_call": false,
-            "action": "preserve_existing_canonical"
           }
         ],
         "new_publication_stale_rejected_count": 0,
-        "elapsed_seconds": 29.719
+        "elapsed_seconds": 34.969
       }
     ]
   }

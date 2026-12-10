@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-10T03:30:35Z",
+  "generated_at": "2026-12-10T11:51:59Z",
   "contract_version": "1.0-local-government-central-action",
   "category_contract_versions": {
     "local_gov": "1.0-local-government-central-action",
@@ -10,8 +10,8 @@
   },
   "rollout_policy": "shared_contract_interface; Local Government, Business & Development, Crime & Safety, and Things To Do enforced; remaining topic contracts observe-only until regression fixtures are production-validated",
   "summary": {
-    "assessed_count": 25,
-    "rejected_count": 3,
+    "assessed_count": 39,
+    "rejected_count": 9,
     "enforced_categories": [
       "business",
       "crime",
@@ -34,9 +34,39 @@
       "category_label": "Local Government",
       "mode": "enforce",
       "policy": "central_government_action_required",
-      "assessed_count": 2,
-      "rejected_count": 2,
+      "assessed_count": 6,
+      "rejected_count": 5,
       "rejections": [
+        {
+          "contract_version": "1.0-local-government-central-action",
+          "category_key": "local_gov",
+          "mode": "enforce",
+          "policy": "central_government_action_required",
+          "eligible": false,
+          "would_reject": true,
+          "reason": "missing_central_government_action",
+          "positive_signals": [],
+          "competing_signals": [],
+          "local_nexus_signals": [],
+          "headline": "Tractor-trailer overturns on SW Conners Highway, killing cattle",
+          "source_url": "https://www.wptv.com/news/treasure-coast/region-martin-county/tractor-trailer-overturns-on-sw-conners-highway-killing-cattle"
+        },
+        {
+          "contract_version": "1.0-local-government-central-action",
+          "category_key": "local_gov",
+          "mode": "enforce",
+          "policy": "central_government_action_required",
+          "eligible": false,
+          "would_reject": true,
+          "reason": "competing_story_form_without_government_action",
+          "positive_signals": [],
+          "competing_signals": [
+            "crime_incident:arrested"
+          ],
+          "local_nexus_signals": [],
+          "headline": "6 arrested in 3 Martin County investigations involving burglary, child sex crimes and prison contraband - WFLX",
+          "source_url": "https://www.wflx.com/2026/12/10/6-arrested-3-martin-county-investigations-involving-burglary-child-sex-crimes-prison-contraband/"
+        },
         {
           "contract_version": "1.0-local-government-central-action",
           "category_key": "local_gov",
@@ -66,6 +96,20 @@
           "local_nexus_signals": [],
           "headline": "An overlooked source of flood relief: Could an SBA disaster loan help you recover?",
           "source_url": "https://www.wptv.com/wptv-investigates/an-overlooked-source-of-flood-relief-could-an-sba-disaster-loan-help-you-recover"
+        },
+        {
+          "contract_version": "1.0-local-government-central-action",
+          "category_key": "local_gov",
+          "mode": "enforce",
+          "policy": "central_government_action_required",
+          "eligible": false,
+          "would_reject": true,
+          "reason": "missing_central_government_action",
+          "positive_signals": [],
+          "competing_signals": [],
+          "local_nexus_signals": [],
+          "headline": "Teacher Feature: Treasure Coast High teacher challenges students to think for themselves - WPEC",
+          "source_url": "https://cbs12.com/news/local/teacher-feature-treasure-coast-high-teacher-challenges-students-to-think-for-themselves-december-9-2026-florida-news-local-news-teacher-feature"
         }
       ]
     },
@@ -74,7 +118,7 @@
       "category_label": "Crime & Safety",
       "mode": "enforce",
       "policy": "primary_crime_safety_focus_required",
-      "assessed_count": 1,
+      "assessed_count": 5,
       "rejected_count": 0,
       "rejections": []
     },
@@ -83,9 +127,47 @@
       "category_label": "Business & Development",
       "mode": "enforce",
       "policy": "primary_business_development_focus_required",
-      "assessed_count": 1,
-      "rejected_count": 1,
+      "assessed_count": 4,
+      "rejected_count": 4,
       "rejections": [
+        {
+          "contract_version": "1.0-business-development-primary-focus",
+          "category_key": "business",
+          "mode": "enforce",
+          "policy": "primary_business_development_focus_required",
+          "eligible": false,
+          "would_reject": true,
+          "reason": "missing_primary_business_development_focus",
+          "positive_signals": [],
+          "competing_signals": [],
+          "local_nexus_signals": [
+            "source_locality:treasure coast",
+            "source_locality:martin county"
+          ],
+          "headline": "Tractor-trailer overturns on SW Conners Highway, killing cattle",
+          "source_url": "https://www.wptv.com/news/treasure-coast/region-martin-county/tractor-trailer-overturns-on-sw-conners-highway-killing-cattle"
+        },
+        {
+          "contract_version": "1.0-business-development-primary-focus",
+          "category_key": "business",
+          "mode": "enforce",
+          "policy": "primary_business_development_focus_required",
+          "eligible": false,
+          "would_reject": true,
+          "reason": "competing_story_form_without_business_development_focus",
+          "positive_signals": [],
+          "competing_signals": [
+            "crime_public_safety:arrested"
+          ],
+          "local_nexus_signals": [
+            "source_locality:treasure coast",
+            "source_locality:martin county",
+            "source_locality:stuart",
+            "source_locality:hobe sound"
+          ],
+          "headline": "6 arrested in 3 Martin County investigations involving burglary, child sex crimes and prison contraband",
+          "source_url": "https://www.wptv.com/news/treasure-coast/region-martin-county/6-arrested-in-3-martin-county-investigations-involving-burglary-child-sex-crimes-and-smuggling-contraband-into-prison"
+        },
         {
           "contract_version": "1.0-business-development-primary-focus",
           "category_key": "business",
@@ -103,6 +185,25 @@
           ],
           "headline": "An overlooked source of flood relief: Could an SBA disaster loan help you recover?",
           "source_url": "https://www.wptv.com/wptv-investigates/an-overlooked-source-of-flood-relief-could-an-sba-disaster-loan-help-you-recover"
+        },
+        {
+          "contract_version": "1.0-business-development-primary-focus",
+          "category_key": "business",
+          "mode": "enforce",
+          "policy": "primary_business_development_focus_required",
+          "eligible": false,
+          "would_reject": true,
+          "reason": "competing_story_form_without_business_development_focus",
+          "positive_signals": [],
+          "competing_signals": [
+            "crime_public_safety:arrested"
+          ],
+          "local_nexus_signals": [
+            "source_locality:st lucie county",
+            "source_locality:port st lucie"
+          ],
+          "headline": "Port St. Lucie police arrest 25-year-old man on 22 felony counts involving child sexual abuse material",
+          "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/port-st-lucie-police-arrest-25-year-old-man-on-22-felony-counts-involving-child-sexual-abuse-material"
         }
       ]
     },
@@ -111,7 +212,7 @@
       "category_label": "Sports",
       "mode": "observe_only",
       "policy": "existing_athletic_guard_retained",
-      "assessed_count": 3,
+      "assessed_count": 2,
       "rejected_count": 0,
       "rejections": []
     },
@@ -138,7 +239,7 @@
       "category_label": "Martin County",
       "mode": "existing_geographic_enforce",
       "policy": "county_locality",
-      "assessed_count": 2,
+      "assessed_count": 5,
       "rejected_count": 0,
       "rejections": []
     },
@@ -147,7 +248,7 @@
       "category_label": "St. Lucie County",
       "mode": "existing_geographic_enforce",
       "policy": "county_locality",
-      "assessed_count": 4,
+      "assessed_count": 6,
       "rejected_count": 0,
       "rejections": []
     },
@@ -156,7 +257,7 @@
       "category_label": "Indian River County",
       "mode": "existing_geographic_enforce",
       "policy": "county_locality",
-      "assessed_count": 9,
+      "assessed_count": 8,
       "rejected_count": 0,
       "rejections": []
     }
