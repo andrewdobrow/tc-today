@@ -1,0 +1,58 @@
+name: Benchmark canonical archive cleanup
+
+on:
+  workflow_dispatch:
+    inputs:
+      base_sha:
+        description: "Full SHA of the earlier implementation to compare (same archive inputs)"
+        required: true
+        type: string
+  push:
+    branches:
+      - "performance/archive-exact-reuse-dec10"
+    paths:
+      - ".github/workflows/benchmark-canonical-cleanup.yml"
+      - "scripts/benchmark_canonical_cleanup.py"
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      PYTHONHASHSEED: "0"
+      PYTHONDONTWRITEBYTECODE: "1"
+      BASE_SHA: ${{ inputs.base_sha || '0c4e847fb800cb18c6d86804623bcfaeb9773574' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install generator dependencies
+        run: python -m pip install feedparser anthropic 'openai>=2,<3' requests beautifulsoup4 json-repair pytest pypdf pymupdf pillow
+      - name: Benchmark original and optimized code using identical archive and HTML
+        run: |
+          set -euo pipefail
+          [[ "$BASE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          git fetch --no-tags --depth=1 origin "$BASE_SHA"
+          git show "$BASE_SHA:scripts/generate.py" > scripts/generate.py
+          git show "$BASE_SHA:tct_engine/custom_named_death_identity.py" > tct_engine/custom_named_death_identity.py
+          python -B scripts/benchmark_canonical_cleanup.py --output "$RUNNER_TEMP/baseline.json"
+          git restore --source="$GITHUB_SHA" -- scripts/generate.py tct_engine/custom_named_death_identity.py
+          python -B scripts/benchmark_canonical_cleanup.py --output "$RUNNER_TEMP/optimized.json"
+          python -B scripts/benchmark_canonical_cleanup.py --compare "$RUNNER_TEMP/baseline.json" "$RUNNER_TEMP/optimized.json"
+      - name: Upload timing and equivalence digests
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: archive-cleanup-benchmark
+          path: |
+            ${{ runner.temp }}/baseline.json
+            ${{ runner.temp }}/optimized.json
+          if-no-files-found: warn
+          retention-days: 14
