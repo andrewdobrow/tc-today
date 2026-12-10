@@ -1066,7 +1066,8 @@ ASSIGNMENT_EDITOR_PENDING = {}
 GENERATION_CACHE_PATH = OUTPUT_DIR / "data" / "generation-cache.json"
 GENERATION_CACHE_SCHEMA_VERSION = 1
 GENERATION_PROMPT_VERSION = "v1.9.4-incremental-generation-1"
-CATEGORY_GENERATION_PROMPT_VERSION = "v1.13.9.87-coverage-loss-recovery"
+CATEGORY_GENERATION_PROMPT_VERSION = "v1.13.9.86-narrative-cohesion-fact-preservation-structure-judgment"
+COVERAGE_RECOVERY_CONTRACT_VERSION = "1.0-dec10-coverage-loss-recovery"
 _PRODUCTION_PROSE_REVIEW = False
 
 # Shared by the live mixed selector/writer and the publication-isolated assignment
@@ -1602,6 +1603,7 @@ def _category_generation_cache_key(category_key, headlines):
         })
     return _cache_hash({
         "version": CATEGORY_GENERATION_PROMPT_VERSION,
+        "coverage_recovery_contract": COVERAGE_RECOVERY_CONTRACT_VERSION,
         "model_articles": MODEL_ARTICLES,
         "model_selection": MODEL_SELECTION,
         "assignment_editor_live": bool(ASSIGNMENT_EDITOR_LIVE_ENABLED),
@@ -4728,6 +4730,12 @@ def fetch_headlines(feeds, limit=HEADLINES_PER_CATEGORY, feed_cache=None):
                 h["article_text"] = full
                 h["source_quality"] = "full"
                 return h
+            if full and len(full.split()) >= 40 and _verified_public_service_bulletin(dict(h, article_text=full, source_quality="full")):
+                age = _source_publication_age_hours(h)
+                if age is not None and age <= BREAKING_BRIEF_MAX_AGE_HOURS:
+                    h["article_text"] = full
+                    h["source_quality"] = "full"
+                    return h
             if full and len(full.split()) >= BREAKING_BRIEF_MIN_SOURCE_WORDS:
                 age = _source_publication_age_hours(h)
                 if age is not None and age <= BREAKING_BRIEF_MAX_AGE_HOURS:
@@ -5703,6 +5711,17 @@ def _source_publication_age_hours(item, now=None):
     return max(0.0, (now.astimezone(timezone.utc) - dt).total_seconds() / 3600.0)
 
 
+def _verified_public_service_bulletin(item):
+    title = str(item.get("source_title") or item.get("title") or item.get("headline") or "")
+    return bool(
+        item.get("source_type") == "full_source"
+        and item.get("source_quality") == "full"
+        and item.get("article_text")
+        and _has_treasure_coast_locality(item)
+        and re.search(r"\b(?:outage|out of service|restored|road closure)\b", title, re.I)
+    )
+
+
 def _fresh_short_verified_source_candidate(item, now=None):
     """Allow a fresh verified short report to reach editorial selection.
 
@@ -5718,7 +5737,10 @@ def _fresh_short_verified_source_candidate(item, now=None):
     if str(item.get("source_type") or "").lower() == "discovery_only":
         return False
     source_words = _source_word_count(item)
-    if source_words < BREAKING_BRIEF_MIN_SOURCE_WORDS or source_words > BREAKING_BRIEF_MAX_SOURCE_WORDS:
+    # A complete, directly sourced public-service bulletin can be shorter than
+    # a conventional incident report. Never extend this to RSS discovery blurbs.
+    minimum = 40 if _verified_public_service_bulletin(item) else BREAKING_BRIEF_MIN_SOURCE_WORDS
+    if source_words < minimum or source_words > BREAKING_BRIEF_MAX_SOURCE_WORDS:
         return False
     age_hours = _source_publication_age_hours(item, now=now)
     return age_hours is not None and age_hours <= BREAKING_BRIEF_MAX_AGE_HOURS
@@ -7821,7 +7843,7 @@ _UPDATE_SOURCE_PATTERNS = (
 )
 
 _UPDATE_BASELINE_ANCHORS = (
-    ("fatality", re.compile(r"\b(?:death|died|dead|kill(?:ed|ing|s)?|fatal(?:ity)?|homicide|murder(?:ed|ing|s)?)\b", re.IGNORECASE)),
+    ("fatality", re.compile(r"\b(?:death|died|dead|deadly|kill(?:ed|ing|s)?|fatal(?:ity|ities)?|homicide|murder(?:ed|ing|s)?)\b", re.IGNORECASE)),
     ("shooting", re.compile(r"\b(?:shooting|shot|gunfire)\b", re.IGNORECASE)),
     ("crash", re.compile(r"\b(?:crash|collision|wreck)\b", re.IGNORECASE)),
     ("fire", re.compile(r"\b(?:fire|blaze|burned|burning)\b", re.IGNORECASE)),
@@ -10613,7 +10635,7 @@ def fetch_article_text(url, max_words=2500, content_hint="", source=None):
                 favor_precision=True,
             )
             cleaned = _focus_extracted_source_text(clean_article_text(extracted or ""), source)
-            if len(cleaned.split()) >= 50:
+            if len(cleaned.split()) >= 40:
                 primary = cleaned
         except Exception:
             pass
@@ -10663,7 +10685,7 @@ def fetch_article_text(url, max_words=2500, content_hint="", source=None):
                         # be a recommended news item rather than this article.
                         continue
                     cleaned = clean_article_text(c.get("articleBody", ""))
-                    if len(cleaned.split()) >= 50:
+                    if len(cleaned.split()) >= 40:
                         cleaned = _focus_extracted_source_text(cleaned, source)
                         primary = reconcile_same_article_extraction(primary, cleaned, source_title=source_headline)
 
@@ -10676,9 +10698,9 @@ def fetch_article_text(url, max_words=2500, content_hint="", source=None):
         if article_match:
             paras = re.findall(r"<p[^>]*>(.*?)</p>", article_match.group(1), re.DOTALL | re.IGNORECASE)
             paragraph_text = _focus_extracted_source_text(clean_article_text(" ".join(paras)), source)
-            if len(paragraph_text.split()) >= 50 and not primary:
+            if len(paragraph_text.split()) >= 40 and not primary:
                 primary = paragraph_text
-        return _finish(primary if len(primary.split()) >= 50 else "")
+        return _finish(primary if len(primary.split()) >= 40 else "")
 
     except Exception:
         return _finish("")
