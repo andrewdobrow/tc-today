@@ -1,0 +1,37 @@
+import json
+from pathlib import Path
+
+from scripts.sync_approved_copy_rewrites import render_body, _patch_page, _patch_json
+from tct_engine.prose_quality import REVIEW_PROMPT, REPAIR_PROMPT, REVIEW_VERSION
+
+ROOT = Path(__file__).resolve().parents[1]
+SLUG = "2026-12-10-six-arrested-in-martin-county-burglary-child-sex-crime-and-prison-contraband-inv"
+
+
+def test_editor_approved_rewrite_is_coherent_and_preserves_canonical_dates():
+    ov = json.loads((ROOT / "data/article-content-overrides.json").read_text())["overrides"][SLUG]
+    assert ov["mark_meaningful_update"] is False
+    assert ov["approved_copy_rewrite"] is True
+    assert ov["body"].index("## Attempted prison smuggling") < ov["body"].index("## Palm City burglary investigation") < ov["body"].index("## Undercover child solicitation investigation")
+    assert render_body(ov["body"]).count('<h2 class="article-section">') == 3
+    page = (ROOT / "articles" / (SLUG + ".html")).read_text()
+    assert ov["headline"] in page
+    assert "2026-12-10T06:58:41-05:00" in page
+    assert 'class="article-updated"' not in page
+    assert render_body(ov["body"]) in page
+    assert _patch_page(page, SLUG, ov) == _patch_page(_patch_page(page, SLUG, ov), SLUG, ov)
+    row = {"slug": SLUG, "headline": ov["original_headline"], "first_published": "original", "lastmod": "original"}
+    other = {"slug": "unrelated", "headline": ov["original_headline"]}
+    assert _patch_json([row, other], SLUG, ov, archive=True) == 1
+    assert row["headline"] == ov["headline"]
+    assert row["first_published"] == row["lastmod"] == "original"
+    assert other["headline"] == ov["original_headline"]
+
+
+def test_narrative_rule_is_in_writer_reviewer_and_repair_and_cache_versions():
+    gen = (ROOT / "scripts/generate.py").read_text()
+    assert "source structure is never article structure" in gen
+    assert "narrative-cohesion" in gen
+    assert "Hold fact-dump prose" in REVIEW_PROMPT
+    assert "source structure is never article structure" in REPAIR_PROMPT
+    assert "narrative-cohesion" in REVIEW_VERSION

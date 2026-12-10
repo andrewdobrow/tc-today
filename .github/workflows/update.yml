@@ -669,6 +669,10 @@ jobs:
           python scripts/sync_article_update_timestamps.py
           python scripts/sync_article_update_timestamps.py --check
 
+
+      - name: Apply approved editorial copy rewrites to publication surfaces
+        run: python scripts/sync_approved_copy_rewrites.py
+
       - name: Commit and push
         id: push
         run: |
@@ -732,6 +736,10 @@ jobs:
 
       - name: Validate shared JavaScript syntax
         run: node --check main.js
+
+
+      - name: Apply approved editorial copy rewrites to publication surfaces
+        run: python scripts/sync_approved_copy_rewrites.py
 
       - name: Refresh article recommendations from the current archive
         run: python scripts/build_audience_features.py --article-recirculation-only

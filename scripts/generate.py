@@ -1065,7 +1065,7 @@ ASSIGNMENT_EDITOR_PENDING = {}
 GENERATION_CACHE_PATH = OUTPUT_DIR / "data" / "generation-cache.json"
 GENERATION_CACHE_SCHEMA_VERSION = 1
 GENERATION_PROMPT_VERSION = "v1.9.4-incremental-generation-1"
-CATEGORY_GENERATION_PROMPT_VERSION = "v1.13.9.83-source-led-final-copydesk"
+CATEGORY_GENERATION_PROMPT_VERSION = "v1.13.9.84-narrative-cohesion"
 _PRODUCTION_PROSE_REVIEW = False
 
 # Shared by the live mixed selector/writer and the publication-isolated assignment
@@ -1082,6 +1082,7 @@ NEWSROOM_COPY_DESK_STANDARD = """NEWSROOM COPY DESK STANDARD:
 - Avoid repetitive sentence openings, redundant phrases, choppy fragments, run-ons, and overloaded sentences. Split or recast a sentence when clarity improves.
 - Reporting determines length. No word or paragraph quota. A short arrest, closure or announcement may need only a few concise paragraphs; complex investigations may need much more. Never expand a sparse source to satisfy a length target.
 - Build a clear narrative: lead with the new development, then arrange the distinct facts in a logical or chronological sequence. Explain who did what to whom, why it matters if known, and the outcome. Use short, direct sentences and natural attribution.
+- Reconstruct the story from the evidence; source structure is never article structure. For fragmented TV transcripts, press releases, news conference recaps or disconnected source notes, silently organize the verified facts by event, actor and chronology before writing. Lead with the most important new development, group related facts into purposeful paragraphs, and use natural transitions. Do not reproduce a source's sequence of isolated facts or treat every sentence as its own paragraph. For roundups, explicitly establish that cases or developments are separate, give each a coherent section when useful, and prioritize new information over already covered background. Never invent chronology, motives, causation or links between separate events. Preserve material facts, attribution, qualifications and allegation status. Subheadings must identify real topics, never replace complete sentences or add padding.
 - Every sentence must add a material fact, necessary explanation, attribution, or useful context. Do not restate facts with synonyms, repeat the lead as a concluding summary, narrate obvious implications, or repeatedly reintroduce the same person or event. Combine related facts once. A brief lead summary may be developed with NEW detail later, but not simply repeated.
 - Read the result as a whole: can a reader unfamiliar with the story understand the sequence on one reading? If not, rewrite for clarity and stop when the evidence runs out.
 Editorial relevance and completeness: material means useful to the specific story promised by the headline, not every fact in the source. Preserve relevant local facts; statewide articles retain their statewide focus. Exclude unrelated teams, unrelated policy/budget digressions, generic statistics and background that does not explain this event. Check paraphrases of speakers' positions, votes, allegations, qualifications and chronology against their actual meaning. A true quote does not excuse a misleading introduction.
@@ -2728,7 +2729,11 @@ def _apply_article_content_overrides_to_outputs(output_root=None):
             text = re.sub(r'(<meta name="twitter:image" content=")[^"]+', r'\1'+image_url, text, count=1)
         if rewrite_body:
             update_html = f'<div class="article-update"><p><strong>{html_lib.escape(update_label)}</strong> {html_lib.escape(update_text)}</p></div>'
-            original_html = ''.join(f'<p>{html_lib.escape(x.strip())}</p>' for x in body.split('\n\n') if x.strip())
+            if ov.get("approved_copy_rewrite"):
+                from scripts.sync_approved_copy_rewrites import render_body
+                original_html = render_body(body)
+            else:
+                original_html = ''.join(f'<p>{html_lib.escape(x.strip())}</p>' for x in body.split('\n\n') if x.strip())
             if ov.get("replace_body_without_update_banner") is True or not update_text.strip():
                 replacement = f'<div class="article-body">{original_html}</div>'
             else:
@@ -44862,6 +44867,8 @@ def main():
     # Top Stories ranking, homepage rendering, data.json, and RSS. Previously this
     # happened only after index.html had already been written, leaving same-run
     # headline corrections stale on cards even when the article H1 was correct.
+    from scripts.sync_approved_copy_rewrites import run as sync_approved_copy_rewrites
+    sync_approved_copy_rewrites(OUTPUT_DIR)
     _early_content_override_count = _apply_article_content_overrides_to_outputs(OUTPUT_DIR)
     _early_live_content_override_count = _apply_article_content_overrides_to_categories(
         all_categories, top_cat
