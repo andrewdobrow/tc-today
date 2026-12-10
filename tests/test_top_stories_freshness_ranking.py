@@ -290,3 +290,24 @@ def test_render_index_projects_category_heroes_and_renders_selected_copy_top_new
     assert 'card.get("_top_stories_category_hero_candidate")' in render_source
     assert '_render_data_cat = "all" if _is_category_hero_equivalent else ck' in render_source
     assert 'if _is_category_hero_equivalent:\n            data_cats = "all"' in render_source
+
+def test_source_provenance_never_boosts_top_stories_priority():
+    g = _load_generate()
+    now = datetime(2026, 12, 9, 23, 0, tzinfo=timezone.utc)
+    routine = _card("96-home development proposed for planning review", now, 1, 5, cat="indian_river")
+    primary = dict(routine, is_custom=True, authoritative_custom=True, source_quality="full", primary_source=True)
+    assert g._top_story_priority(routine, 1) == g._top_story_priority(primary, 1)
+    assert g._section_editorial_priority(routine, 1) == g._section_editorial_priority(primary, 1)
+    safety = _card("Police issue urgent public safety warning", now, 4, 9, cat="crime")
+    selected, report = g._select_top_story_cards([primary, safety], now=now, limit=2)
+    assert selected == [safety, primary]
+    assert report["selected"][0]["priority_score"] > report["selected"][1]["priority_score"]
+
+
+def test_explicit_editor_pin_remains_available_for_primary_source_story():
+    g = _load_generate()
+    now = datetime(2026, 12, 9, 23, 0, tzinfo=timezone.utc)
+    routine = _card("Development proposal", now, 1, 5, cat="indian_river", is_custom=True, pin_position=1)
+    safety = _card("Urgent police warning", now, 2, 9, cat="crime")
+    selected, _ = g._select_top_story_cards([safety, routine], now=now, limit=2)
+    assert selected == [routine, safety]
