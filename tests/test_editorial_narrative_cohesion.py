@@ -35,3 +35,16 @@ def test_narrative_rule_is_in_writer_reviewer_and_repair_and_cache_versions():
     assert "Hold fact-dump prose" in REVIEW_PROMPT
     assert "source structure is never article structure" in REPAIR_PROMPT
     assert "narrative-cohesion" in REVIEW_VERSION
+
+
+def test_cohesion_never_justifies_dropping_relevant_facts():
+    gen = (ROOT / "scripts/generate.py").read_text()
+    for prompt in (gen, REPAIR_PROMPT):
+        assert "Preserve every distinct, relevant, source-supported fact" in prompt
+        assert "do not use cohesion or concision as a reason to drop relevant facts" in prompt
+        assert "including secondary details useful to readers" in prompt
+    assert "Hold the draft for its composition, never reject a relevant source-supported fact" in REVIEW_PROMPT
+    assert "identify the missing fact and require its integration during repair" in REVIEW_PROMPT
+    assert "restore relevant facts omitted by the draft" in REPAIR_PROMPT
+    assert "narrative-cohesion-fact-preservation" in gen
+    assert "narrative-cohesion-fact-preservation" in REVIEW_VERSION
