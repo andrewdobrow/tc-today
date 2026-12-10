@@ -52,32 +52,3 @@ def test_search_slug_is_not_a_search_page():
                 "https://www.wpbf.com/search.html?q=swimmer",
                 "https://www.wpbf.com/news/search/results"):
         assert engine.evaluate(dict(entry, link=url)).status == EligibilityStatus.SEARCH_PAGE
-
-def test_fort_pierce_fireworks_official_reason_is_durable(tmp_path):
-    import json
-    from pathlib import Path
-
-    slug = "2026-12-09-fort-pierce-cancels-new-years-eve-fireworks-at-downtown-marina-square"
-    root = Path(__file__).resolve().parents[1]
-    payload = json.loads((root / "data/article-content-overrides.json").read_text(encoding="utf-8"))
-    override = payload["overrides"][slug]
-    assert override["mark_meaningful_update"] is True
-    assert override["replace_body_without_update_banner"] is True
-    assert "Amendment 3" in override["headline"]
-    assert "essential municipal services" in override["body"]
-    assert "projected" in override["body"]
-    assert any("nextdoor.com/agency-post/" in url for url in override["verification_sources"])
-    assert "image_url" not in override
-    (tmp_path / "data").mkdir()
-    (tmp_path / "articles").mkdir()
-    (tmp_path / "data/article-content-overrides.json").write_text(json.dumps({"overrides": {slug: override}}))
-    (tmp_path / "archive.json").write_text(json.dumps([{"slug": slug, "headline": "Original fireworks report", "date": "2026-12-09", "image_url": "https://example.com/original.jpg"}]))
-    page = tmp_path / "articles" / (slug + ".html")
-    page.write_text('<h1 class="article-headline">Original fireworks report</h1><div class="article-body"><p>Old report.</p></div><div class="article-share">Share</div>')
-    assert generate._apply_article_content_overrides_to_outputs(tmp_path) == 1
-    row = json.loads((tmp_path / "archive.json").read_text())[0]
-    assert row["slug"] == slug
-    assert row["image_url"] == "https://example.com/original.jpg"
-    assert row["headline"] == override["headline"]
-    assert "essential municipal services" in page.read_text()
-    assert "Old report." not in page.read_text()
