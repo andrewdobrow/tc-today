@@ -2522,6 +2522,18 @@ def _load_article_content_overrides(path=None, now=None):
         if not slug or not isinstance(value, dict):
             continue
         row = dict(value)
+        if row.get("approved_copy_rewrite") is True:
+            # Approved copy edits are not perpetual overrides of future reporting.
+            # Their dedicated sync handles initial projection; once a newer
+            # material receipt exists or the story evolves, retire the rewrite.
+            try:
+                canonical_rows = json.loads((override_path.parent.parent / "archive.json").read_text(encoding="utf-8"))
+                owners = [entry for entry in canonical_rows if entry.get("slug") == slug]
+                if (len(owners) != 1 or owners[0].get("meaningful_update_validated")
+                        or owners[0].get("headline") not in (row.get("original_headline"), row.get("headline"))):
+                    continue
+            except (OSError, ValueError, TypeError, AttributeError):
+                continue
         active_until = str(row.get("active_until") or "").strip()
         if active_until:
             try:
