@@ -91,6 +91,12 @@ def same_named_death_as_custom(candidate, authority):
         return False, ""
     if not (authority.get("is_custom") or authority.get("authoritative_custom")):
         return False, ""
+    # Identical mandatory date gate, evaluated before scanning long article text.
+    # Old archive rows outside this window can never be the same named death.
+    left_date = _calendar_date(candidate)
+    right_date = _calendar_date(authority)
+    if left_date is None or right_date is None or abs((left_date - right_date).days) > 2:
+        return False, ""
     subject = _source_subject(authority)
     if not subject:
         return False, ""
@@ -115,10 +121,6 @@ def same_named_death_as_custom(candidate, authority):
             return False, ""
         if lead_name == subject:
             break
-    left_date = _calendar_date(candidate)
-    right_date = _calendar_date(authority)
-    if left_date is None or right_date is None or abs((left_date - right_date).days) > 2:
-        return False, ""
     # An exact person + same event-date + same named agency + death context is
     # stronger than multiword headline overlap, without broadening fuzzy matching.
     key = f"named-death-custom|{subject.replace(' ', '-')}|{right_date.isoformat()}|{locality}|{agency_family}"
