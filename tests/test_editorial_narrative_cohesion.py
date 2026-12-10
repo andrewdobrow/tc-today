@@ -30,8 +30,34 @@ def test_editor_approved_rewrite_is_coherent_and_preserves_canonical_dates():
 
 def test_narrative_rule_is_in_writer_reviewer_and_repair_and_cache_versions():
     gen = (ROOT / "scripts/generate.py").read_text()
-    assert "source structure is never article structure" in gen
+    assert "Choose the article structure on editorial merit" in gen
     assert "narrative-cohesion" in gen
     assert "Hold fact-dump prose" in REVIEW_PROMPT
-    assert "source structure is never article structure" in REPAIR_PROMPT
+    assert "Choose the article structure on editorial merit" in REPAIR_PROMPT
     assert "narrative-cohesion" in REVIEW_VERSION
+
+
+def test_cohesion_never_justifies_dropping_relevant_facts():
+    gen = (ROOT / "scripts/generate.py").read_text()
+    for prompt in (gen, REPAIR_PROMPT):
+        assert "Preserve every distinct, relevant, source-supported fact" in prompt
+        assert "do not use cohesion or concision as a reason to drop relevant facts" in prompt
+        assert "including secondary details useful to readers" in prompt
+    assert "Hold the draft for its composition, never reject a relevant source-supported fact" in REVIEW_PROMPT
+    assert "identify the missing fact and require its integration during repair" in REVIEW_PROMPT
+    assert "restore relevant facts omitted by the draft" in REPAIR_PROMPT
+    assert "narrative-cohesion-fact-preservation" in gen
+    assert "narrative-cohesion-fact-preservation" in REVIEW_VERSION
+
+
+def test_effective_source_structure_is_retained_and_restructuring_requires_editorial_benefit():
+    gen = (ROOT / "scripts/generate.py").read_text()
+    for prompt in (gen, REVIEW_PROMPT, REPAIR_PROMPT):
+        assert "Retain a source\'s effective structure" in prompt
+        assert "reorganize only where doing so improves clarity, chronology, emphasis or reader understanding" in prompt
+        assert "Never change structure merely to differ from the source" in prompt
+        assert "Write independently rather than copying source wording" in prompt
+        assert "source structure is never article structure" not in prompt
+    assert "Do not hold a draft merely because it follows the source\'s effective organization" in REVIEW_PROMPT
+    assert "structure-judgment" in gen
+    assert "structure-judgment" in REVIEW_VERSION
