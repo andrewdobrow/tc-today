@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = "data/headline-copyedits.json"
@@ -33,6 +34,9 @@ def repair(root: Path = ROOT) -> dict[str, int]:
         if not slug or "/" in slug or "\\" in slug or ".." in slug:
             raise ValueError("Invalid article slug in headline copyedit")
         paths.add(root / "articles" / (slug + ".html"))
+    primary_paths = set(paths)
+    if any(entry.get("all_html") for entry in corrections):
+        paths.update(root.rglob("*.html"))
     scanned = updated = 0
     for path in sorted(paths):
         if not path.is_file():
@@ -41,11 +45,15 @@ def repair(root: Path = ROOT) -> dict[str, int]:
         before = path.read_text(encoding="utf-8")
         after = before
         for entry in corrections:
+            if path not in primary_paths and not entry.get("all_html"):
+                continue
             old = str(entry["from"])
             new = str(entry["to"])
             if not old or not new or old == new:
                 raise ValueError("Invalid headline copyedit mapping")
             after = after.replace(old, new)
+            if entry.get("all_html") and path.suffix == ".html":
+                after = after.replace(quote(old, safe=""), quote(new, safe=""))
         if after != before:
             path.write_text(after, encoding="utf-8")
             updated += 1
