@@ -2614,6 +2614,8 @@ def _apply_publisher_override_update_receipt(row, ov):
     stamp = _parse_publication_timestamp(ov.get("meaningful_update_at"))
     first = _parse_publication_timestamp(row.get("canonical_first_published_at") or row.get("first_published") or row.get("date"))
     old = _parse_publication_timestamp(row.get("canonical_last_material_update_at"))
+    if stamp is not None:
+        stamp = stamp.replace(microsecond=0)
     if stamp is None or (first is not None and stamp <= first) or stamp > datetime.now(timezone.utc) + timedelta(minutes=5):
         return False
     if old is not None and old >= stamp:
@@ -11961,11 +11963,9 @@ def select_front_page_hero(all_categories, deterministic_only=False, editorial_o
                 continue
             # A 25-hour-old story should beat a 44-hour-old one before
             # urgency and other editorial weighting break ties.
-            youngest_band = min(int(_stale_assessment(c)["age_hours"] // 12) for c in recent)
-            recent = [
-                c for c in recent
-                if int(_stale_assessment(c)["age_hours"] // 12) == youngest_band
-            ]
+            if not editorial_order:
+                youngest_band = min(int(_stale_assessment(c)["age_hours"] // 12) for c in recent)
+                recent = [c for c in recent if int(_stale_assessment(c)["age_hours"] // 12) == youngest_band]
             non_sports = [c for c in recent if c.get("category_key") != "sports"]
             if non_sports:
                 recent = non_sports
@@ -17427,10 +17427,9 @@ def _final_homepage_editorial_desk(all_categories, top_cat, output_root):
     extra = []
     _recent_canonical_archive_homepage_hero(archive, root, now=now,
         max_age_hours=CANONICAL_HERO_FALLBACK_MAX_AGE_HOURS, candidate_sink=extra)
-    live_slugs = {_top_story_archive_slug(item) for cat in all_categories
-                  for item in [cat.get("hero")] + list(cat.get("cards") or []) if isinstance(item, dict)}
-    pool = [dict(cat, cards=list(cat.get("cards") or [])) for cat in all_categories]
-    pool += [cat for cat in extra if _top_story_archive_slug(cat["hero"]) not in live_slugs]
+    # Do not let an ineligible live placement hide a verified archive candidate.
+    # The selector deduplicates after eligibility and honors live publisher pins.
+    pool = [dict(cat, cards=list(cat.get("cards") or [])) for cat in all_categories] + extra
     selected = select_front_page_hero(pool, deterministic_only=True, editorial_order=HOMEPAGE_DESK_ORDER)
     return selected or top_cat, report
 
@@ -45057,7 +45056,7 @@ def main():
             path = OUTPUT_DIR / "data" / name
             if path.is_file():
                 _desk_report[key] = json.loads(path.read_text(encoding="utf-8"))
-        (OUTPUT_DIR / "data" / "homepage-editorial-desk.json").write_text(
+        (OUTPUT_DIR / "data" / "homepage-editorial-desk-report.json").write_text(
             json.dumps(_desk_report, ensure_ascii=False, indent=2), encoding="utf-8")
     index_html, _final_surface_projection_repair = repair_final_canonical_surface_projection(
         index_html, OUTPUT_DIR
