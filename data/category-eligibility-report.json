@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-11T19:54:29Z",
+  "generated_at": "2026-12-11T21:52:03Z",
   "contract_version": "1.0-local-government-central-action",
   "category_contract_versions": {
     "local_gov": "1.0-local-government-central-action",
@@ -10,8 +10,8 @@
   },
   "rollout_policy": "shared_contract_interface; Local Government, Business & Development, Crime & Safety, and Things To Do enforced; remaining topic contracts observe-only until regression fixtures are production-validated",
   "summary": {
-    "assessed_count": 29,
-    "rejected_count": 2,
+    "assessed_count": 25,
+    "rejected_count": 3,
     "enforced_categories": [
       "business",
       "crime",
@@ -34,16 +34,33 @@
       "category_label": "Local Government",
       "mode": "enforce",
       "policy": "central_government_action_required",
-      "assessed_count": 3,
-      "rejected_count": 0,
-      "rejections": []
+      "assessed_count": 2,
+      "rejected_count": 1,
+      "rejections": [
+        {
+          "contract_version": "1.0-local-government-central-action",
+          "category_key": "local_gov",
+          "mode": "enforce",
+          "policy": "central_government_action_required",
+          "eligible": false,
+          "would_reject": true,
+          "reason": "competing_story_form_without_government_action",
+          "positive_signals": [],
+          "competing_signals": [
+            "crime_incident:shooting"
+          ],
+          "local_nexus_signals": [],
+          "headline": "St. Lucie County honors first responders, including officer who survived shooting and firefighter who died",
+          "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/st-lucie-county-honors-first-responders-including-officer-who-survived-shooting-and-firefighter-who-died"
+        }
+      ]
     },
     {
       "category_key": "crime",
       "category_label": "Crime & Safety",
       "mode": "enforce",
       "policy": "primary_crime_safety_focus_required",
-      "assessed_count": 6,
+      "assessed_count": 4,
       "rejected_count": 0,
       "rejections": []
     },
@@ -63,18 +80,18 @@
           "eligible": false,
           "would_reject": true,
           "reason": "competing_story_form_without_business_development_focus",
-          "positive_signals": [
-            "development_project:construction"
-          ],
+          "positive_signals": [],
           "competing_signals": [
-            "crime_public_safety:arrested"
+            "crime_public_safety:shooting"
           ],
           "local_nexus_signals": [
+            "source_locality:treasure coast",
             "source_locality:st lucie county",
+            "source_locality:port st lucie",
             "source_locality:fort pierce"
           ],
-          "headline": "Former Fort Pierce City Manager Nick Mimms avoids prison, sentenced to community control and probation",
-          "source_url": "https://www.wptv.com/news/local-news/our-community/fort-pierce/former-fort-pierce-city-manager-nick-mimms-faces-sentencing-friday-after-official-misconduct-conviction"
+          "headline": "St. Lucie County honors first responders, including officer who survived shooting and firefighter who died",
+          "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/st-lucie-county-honors-first-responders-including-officer-who-survived-shooting-and-firefighter-who-died"
         },
         {
           "contract_version": "1.0-business-development-primary-focus",
@@ -139,7 +156,7 @@
       "category_label": "St. Lucie County",
       "mode": "existing_geographic_enforce",
       "policy": "county_locality",
-      "assessed_count": 7,
+      "assessed_count": 5,
       "rejected_count": 0,
       "rejections": []
     },
@@ -148,7 +165,7 @@
       "category_label": "Indian River County",
       "mode": "existing_geographic_enforce",
       "policy": "county_locality",
-      "assessed_count": 8,
+      "assessed_count": 9,
       "rejected_count": 0,
       "rejections": []
     }
