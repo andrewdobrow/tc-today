@@ -90,3 +90,23 @@ def test_current_article_and_news_surfaces_are_consistently_corrected():
     for path in ["index.html", "data.json", "feed.xml", "news-sitemap.xml", article_path]:
         content = (root / path).read_text(encoding="utf-8")
         assert AMBIGUOUS not in content, path
+
+
+def test_sentencing_update_retains_sentence_and_adjudication_together():
+    from tct_engine.semantic_material_update import _sentencing_outcome_coverage_errors
+    canonical = {
+        "headline": "Former Fort Pierce city manager Mimms avoids prison in official misconduct sentencing",
+        "body": "Mimms was sentenced to one year of community control and four years of probation.",
+    }
+    incoming = {"source_headline": "House arrest, not prison: Former Fort Pierce city manager Nicholas Mimms sentenced"}
+    decision = {"novel_facts": ["The judge withheld adjudication, meaning Mimms will not have a formal felony conviction."]}
+    weak = "Judge withholds adjudication in former Fort Pierce city manager’s misconduct case"
+    assert _sentencing_outcome_coverage_errors(weak, weak, canonical, incoming, decision) == [
+        "headline_missing_complete_sentencing_outcome", "lead_missing_complete_sentencing_outcome"]
+    headline = "Former Fort Pierce city manager sentenced to house arrest; adjudication withheld"
+    lead = ("Former Fort Pierce City Manager Nicholas Mimms was sentenced to house arrest "
+            "and probation for official misconduct. The judge withheld adjudication.")
+    assert not _sentencing_outcome_coverage_errors(headline, lead, canonical, incoming, decision)
+    assert not _sentencing_outcome_coverage_errors(weak, weak, canonical, incoming, {"novel_facts": ["His lawyer plans to appeal."]})
+    assert not _sentencing_outcome_coverage_errors(weak, weak, canonical, {"headline": "Appeal filed"}, decision)
+    assert "whole current news development" in _prompt(canonical, incoming, decision)

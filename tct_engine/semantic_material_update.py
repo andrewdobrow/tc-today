@@ -236,6 +236,31 @@ def source_constrained_update(canonical, incoming, decision):
     )
 
 
+def _sentencing_outcome_coverage_errors(headline, lead, canonical, incoming, decision):
+    """Keep the sentence and consequential adjudication status together.
+
+    Trigger only on explicit new withheld-adjudication evidence in a report
+    whose headline concerns sentencing, with an actual sentence in the supplied
+    reporting. This is a framing check, not a requirement for unavailable facts.
+    """
+    novel = " ".join(str(value) for value in decision.get("novel_facts") or [])
+    incoming_title = _plain(incoming.get("source_headline") or incoming.get("headline"))
+    context = " ".join(_plain(row.get(key)) for row in (canonical, incoming)
+                       for key in ("headline", "teaser", "body", "article_text"))
+    status = r"\b(?:withhold(?:s|ing)? adjudication|withheld adjudication|adjudication (?:was |is )?withheld|no formal (?:felony )?conviction|(?:avoid(?:s|ed)?|without) (?:a )?(?:formal )?(?:felony )?conviction|(?:will|does) not have a (?:formal )?(?:felony )?conviction)\b"
+    penalty = r"\b(?:sentenc(?:e|ed|ing)|house arrest|community control|probation|avoids? prison|no prison)\b"
+    imposed_penalty = r"\b(?:house arrest|community control|probation|(?:days?|months?|years?) (?:in|of) prison)\b"
+    if not (re.search(status, novel, re.I)
+            and re.search(r"\bsentenc(?:e|ed|ing)\b", incoming_title, re.I)
+            and re.search(imposed_penalty, context, re.I)):
+        return []
+    errors = []
+    for field, value in (("headline", headline), ("lead", lead)):
+        if not (re.search(status, value, re.I) and re.search(penalty, value, re.I)):
+            errors.append(field + "_missing_complete_sentencing_outcome")
+    return errors
+
+
 def validate_material_update(
     payload: Mapping[str, Any],
     *,
@@ -250,6 +275,7 @@ def validate_material_update(
     paragraphs = _paragraphs(body)
     lead = paragraphs[0] if paragraphs else ""
     errors: list[str] = []
+    errors.extend(_sentencing_outcome_coverage_errors(headline, lead, canonical, incoming, decision))
     # Composition is a second independent authority boundary: even if an
     # earlier gate or cached decision allowed an overbroad merge, never write
     # a school-closure/polling-place permalink as a residential flood report.
@@ -394,6 +420,7 @@ Editorial relevance and completeness: material means useful to the specific stor
 Consider, when relevant and supported: breaking news (location, timing, consequences); crime (allegation status, charges, chronology); public assistance (eligibility, address, hours, documents, deadlines, contact and application instructions); government (exact action, vote, status, consequences); sports (local result, significance, next contest); community features (central human story); consumer news (affected people, conditions, practical next steps). These are optional evidence checks, NEVER required fields, length targets, or reasons to hold an otherwise valid article. Include material details that actually exist in the evidence. Silently omit unavailable or inapplicable details; never write a sentence about missing eligibility, instructions, dates, contacts, or other absent information. Preserve verified uncertainty, actual denials and substantive procedural status when material; do not turn source silence into news.
 Media attribution is exceptional: only attach a concise outlet credit directly to a retained direct quotation explicitly identified by the source as given in its own interview or exclusively to that outlet. Do not infer exclusivity from quotation marks, publication byline or the presence of a quote. Do not call an interview exclusive unless the source says it was. No outlet credits on routine facts, public statements, hearings, press conferences, releases or ordinary quotes; no blanket source notes, repeated credits or outreach boilerplate. Never imply TCT conducted another outlet's interview. Prefer a supported paraphrase or omit a nonessential quote rather than create unsupported attribution.
 For updates, reconcile the prior canonical article with incoming evidence: retain every still-relevant material fact, add verified new facts, correct or supersede obsolete facts and remove only genuinely irrelevant or duplicative context. Pay particular attention to practical instructions, addresses, hours, deadlines, contact details, numbers and legal status. Preserve the prior article if reconciliation fails. A new detail may belong in the body without changing the central event; never manufacture a headline-worthy change.
+- Frame the whole current news development, not merely the newest isolated fact. When a later source adds a consequential detail to the same decision, outcome or event, retain the central outcome and integrate the new detail in the headline and first paragraph when both are essential to understanding the news. For example, if sentencing imposes house arrest and probation and the judge also withholds adjudication, communicate the sentencing and adjudication together; neither alone conveys the complete outcome. Do not require details absent from the evidence or elevate minor details into the headline.
 - Lead with the newest verified action and what readers need to know now. Preserve necessary prior context, but put yesterday\'s chronology in a later sentence or paragraph unless it is essential to understand the news.
 - The FIRST paragraph must identify the new development and supply enough original incident context for someone who missed the earlier article. Do NOT open by recapping yesterday and then tacking today\'s action onto the end of the sentence.
 - {length_contract}
