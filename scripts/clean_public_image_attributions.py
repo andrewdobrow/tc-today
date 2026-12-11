@@ -57,7 +57,9 @@ def public_pages(root: Path):
         yield from folder.rglob("*.html")
 
 
-def clean(root: Path = ROOT, *, check: bool = False) -> tuple[int, int]:
+def clean(root: Path = ROOT, *, check: bool = False, verify: bool = False) -> tuple[int, int]:
+    if check and verify:
+        raise ValueError("check and verify are mutually exclusive")
     examined = 0
     changed = 0
     for path in public_pages(root):
@@ -69,6 +71,12 @@ def clean(root: Path = ROOT, *, check: bool = False) -> tuple[int, int]:
         changed += 1
         if not check:
             path.write_text(cleaned, encoding="utf-8")
+            if verify:
+                # Unchanged pages already passed the exact same check. Re-read
+                # only rewritten pages to verify the actual published bytes.
+                written = path.read_text(encoding="utf-8")
+                if remove_photo_credits(written) != written:
+                    raise SystemExit(f"Public photo credits still present on {path}")
     if check and changed:
         raise SystemExit(f"Public photo credits still present on {changed} HTML page(s)")
     print(f"Public photo-credit cleanup: checked {examined} page(s), updated {changed}")
@@ -77,6 +85,8 @@ def clean(root: Path = ROOT, *, check: bool = False) -> tuple[int, int]:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--check", action="store_true", help="Fail if credits remain")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--check", action="store_true", help="Fail if credits remain")
+    mode.add_argument("--clean-and-check", action="store_true", help="Clean all pages and verify changed pages in one pass")
     options = parser.parse_args()
-    clean(check=options.check)
+    clean(check=options.check, verify=options.clean_and_check)

@@ -545,6 +545,8 @@ def _token_set(entry: dict) -> set[str]:
 
 
 def _recirculation_subject_tokens(entry: dict) -> set[str]:
+    if "_tct_subject_tokens" in entry:
+        return entry["_tct_subject_tokens"]
     # Headlines, not boilerplate teasers, drive relatedness. Normalize before
     # filtering so "families" is also recognized as generic "family".
     tokens = _token_set({"headline": entry.get("headline"), "teaser": ""})
@@ -557,6 +559,8 @@ def _recirculation_subject_tokens(entry: dict) -> set[str]:
 
 
 def _recirculation_topics(entry: dict) -> set[str]:
+    if "_tct_topics" in entry:
+        return entry["_tct_topics"]
     tokens = _recirculation_subject_tokens(entry)
     return {topic for topic, keywords in RECIRCULATION_TOPICS.items() if tokens & keywords}
 
@@ -610,8 +614,14 @@ def _related_entries(entry: dict, candidates: list[dict], limit: int = 5) -> tup
     arbitrary same-category stories from other parts of Florida.
     """
     current_slug = str(entry.get("canonical_slug") or entry.get("slug") or "")
-    current_cities = entry.get("_tct_cities") or {c["slug"] for c in _entry_cities(entry)}
-    current_counties = entry.get("_tct_counties") or _entry_county_keys(entry)
+    current_cities = entry["_tct_cities"] if "_tct_cities" in entry else {c["slug"] for c in _entry_cities(entry)}
+    current_counties = entry["_tct_counties"] if "_tct_counties" in entry else _entry_county_keys(entry)
+    current_dt = entry.get("_tct_date_dt")
+    if "_tct_date_dt" not in entry:
+        try:
+            current_dt = datetime.strptime(_entry_date(entry), "%Y-%m-%d")
+        except (ValueError, TypeError):
+            current_dt = None
     current_category = str(entry.get("category_key") or "")
     strongly_related = []
     geographic_fallback = []
@@ -625,8 +635,8 @@ def _related_entries(entry: dict, candidates: list[dict], limit: int = 5) -> tup
             continue
         if not str(candidate.get("headline") or "").strip() or not _entry_date(candidate):
             continue
-        candidate_cities = candidate.get("_tct_cities") or {c["slug"] for c in _entry_cities(candidate)}
-        candidate_counties = candidate.get("_tct_counties") or _entry_county_keys(candidate)
+        candidate_cities = candidate["_tct_cities"] if "_tct_cities" in candidate else {c["slug"] for c in _entry_cities(candidate)}
+        candidate_counties = candidate["_tct_counties"] if "_tct_counties" in candidate else _entry_county_keys(candidate)
         same_city = bool(current_cities & candidate_cities)
         same_county = bool(current_counties & candidate_counties)
         same_category = bool(current_category and current_category == candidate.get("category_key"))
@@ -638,7 +648,7 @@ def _related_entries(entry: dict, candidates: list[dict], limit: int = 5) -> tup
         ):
             continue
         dt = candidate.get("_tct_date_dt")
-        if dt is None:
+        if "_tct_date_dt" not in candidate:
             try:
                 dt = datetime.strptime(_entry_date(candidate), "%Y-%m-%d")
             except (ValueError, TypeError):
@@ -650,10 +660,7 @@ def _related_entries(entry: dict, candidates: list[dict], limit: int = 5) -> tup
             strength += min(overlap, 6) * 80 + (20 if topic else 0)
             strength += 300 if specific_match else 0
             # Prefer recent coverage when relevance is otherwise comparable.
-            try:
-                age = abs((datetime.strptime(_entry_date(entry), "%Y-%m-%d") - dt).days) if dt else 0
-            except (ValueError, TypeError):
-                age = 0
+            age = abs((current_dt - dt).days) if current_dt and dt else 0
             if not (same_story or same_series):
                 strength -= min(age, 180) * (1 if specific_match else 3)
             strength += (12 if same_city else 0) + (6 if same_county else 0)
@@ -1002,12 +1009,18 @@ def _ensure_newsarticle_schema(text: str, entry: dict) -> str:
     close = re.search(r'</head\s*>', text, re.I)
     return text[:close.start()] + tag + '\n' + text[close.start():] if close else text
 
-def enhance_articles(archive: list[dict]) -> dict:
-    # Related-story scoring is intentionally presentation-only. Precompute the
-    # expensive text/geography features once, then score against a bounded recent
-    # pool so this postprocessor stays fast even as the archive grows.
+def _prepare_recirculation_features(archive: list[dict]) -> None:
+    """Cache the exact existing scoring inputs, including legitimately empty sets.
+
+    Refresh per invocation, never persist cached values to the archive. This
+    avoids repeated regex/geographic/date work for every candidate pair.
+    """
     for e in archive:
+        for key in ("_tct_subject_tokens", "_tct_topics", "_tct_specific_topics"):
+            e.pop(key, None)
         e["_tct_tokens"] = _token_set(e)
+        e["_tct_subject_tokens"] = _recirculation_subject_tokens(e)
+        e["_tct_topics"] = _recirculation_topics(e)
         e["_tct_specific_topics"] = _specific_recirculation_topics(e)
         e["_tct_cities"] = {c["slug"] for c in _entry_cities(e)}
         e["_tct_counties"] = _entry_county_keys(e)
@@ -1015,6 +1028,10 @@ def enhance_articles(archive: list[dict]) -> dict:
             e["_tct_date_dt"] = datetime.strptime(_entry_date(e), "%Y-%m-%d")
         except Exception:
             e["_tct_date_dt"] = None
+
+
+def enhance_articles(archive: list[dict]) -> dict:
+    _prepare_recirculation_features(archive)
     ranked_archive = sorted(archive, key=lambda e: _entry_date(e), reverse=True)
     candidates = ranked_archive[:300]
     # Do not lose directly related older coverage merely because it falls
