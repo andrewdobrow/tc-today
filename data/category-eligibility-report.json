@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-11T13:51:07Z",
+  "generated_at": "2026-12-11T16:52:08Z",
   "contract_version": "1.0-local-government-central-action",
   "category_contract_versions": {
     "local_gov": "1.0-local-government-central-action",
@@ -10,8 +10,8 @@
   },
   "rollout_policy": "shared_contract_interface; Local Government, Business & Development, Crime & Safety, and Things To Do enforced; remaining topic contracts observe-only until regression fixtures are production-validated",
   "summary": {
-    "assessed_count": 21,
-    "rejected_count": 3,
+    "assessed_count": 31,
+    "rejected_count": 4,
     "enforced_categories": [
       "business",
       "crime",
@@ -34,8 +34,8 @@
       "category_label": "Local Government",
       "mode": "enforce",
       "policy": "central_government_action_required",
-      "assessed_count": 3,
-      "rejected_count": 1,
+      "assessed_count": 4,
+      "rejected_count": 2,
       "rejections": [
         {
           "contract_version": "1.0-local-government-central-action",
@@ -50,8 +50,24 @@
             "crime_incident:arrested"
           ],
           "local_nexus_signals": [],
-          "headline": "Westwood High School aide arrested on sexual battery charges involving student in St. Lucie County",
-          "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/westwood-high-school-aide-arrested-on-sexual-battery-charges-involving-student-in-st-lucie-county"
+          "headline": "Former Fort Pierce City Manager Nick Mimms faces sentencing Friday after official misconduct conviction",
+          "source_url": "https://www.wptv.com/news/local-news/our-community/fort-pierce/former-fort-pierce-city-manager-nick-mimms-faces-sentencing-friday-after-official-misconduct-conviction"
+        },
+        {
+          "contract_version": "1.0-local-government-central-action",
+          "category_key": "local_gov",
+          "mode": "enforce",
+          "policy": "central_government_action_required",
+          "eligible": false,
+          "would_reject": true,
+          "reason": "competing_story_form_without_government_action",
+          "positive_signals": [],
+          "competing_signals": [
+            "crime_incident:arrested"
+          ],
+          "local_nexus_signals": [],
+          "headline": "Blossom House owner arrested after child neglect investigation in St. Lucie County - WPEC",
+          "source_url": "https://cbs12.com/news/crime/blossom-house-owner-arrested-allegations-child-neglect-child-abuse-human-trafficking-foster-youth-safety-group-home-for-girls-investigation-swat-st-lucie-county-sheriffs-office-crime-florida-news"
         }
       ]
     },
@@ -60,33 +76,39 @@
       "category_label": "Crime & Safety",
       "mode": "enforce",
       "policy": "primary_crime_safety_focus_required",
-      "assessed_count": 3,
-      "rejected_count": 1,
-      "rejections": [
-        {
-          "contract_version": "1.0-primary-crime-safety-focus",
-          "category_key": "crime",
-          "mode": "enforce",
-          "policy": "primary_crime_safety_focus_required",
-          "eligible": false,
-          "would_reject": true,
-          "reason": "missing_primary_crime_safety_focus",
-          "positive_signals": [],
-          "competing_signals": [],
-          "local_nexus_signals": [],
-          "headline": "Helicopter crashes in field near Treasure Coast Elementary School; pilot, 75, injured - cw34.com",
-          "source_url": "https://cw34.com/newsletter-daily/helicopter-crashes-in-field-near-treasure-coast-elementary-school-pilot-injured-75-year-old-sebastian-man-indian-river-county-fire-rescue"
-        }
-      ]
+      "assessed_count": 4,
+      "rejected_count": 0,
+      "rejections": []
     },
     {
       "category_key": "business",
       "category_label": "Business & Development",
       "mode": "enforce",
       "policy": "primary_business_development_focus_required",
-      "assessed_count": 1,
-      "rejected_count": 1,
+      "assessed_count": 2,
+      "rejected_count": 2,
       "rejections": [
+        {
+          "contract_version": "1.0-business-development-primary-focus",
+          "category_key": "business",
+          "mode": "enforce",
+          "policy": "primary_business_development_focus_required",
+          "eligible": false,
+          "would_reject": true,
+          "reason": "competing_story_form_without_business_development_focus",
+          "positive_signals": [
+            "development_project:construction"
+          ],
+          "competing_signals": [
+            "crime_public_safety:arrested"
+          ],
+          "local_nexus_signals": [
+            "source_locality:st lucie county",
+            "source_locality:fort pierce"
+          ],
+          "headline": "Former Fort Pierce City Manager Nick Mimms faces sentencing Friday after official misconduct conviction",
+          "source_url": "https://www.wptv.com/news/local-news/our-community/fort-pierce/former-fort-pierce-city-manager-nick-mimms-faces-sentencing-friday-after-official-misconduct-conviction"
+        },
         {
           "contract_version": "1.0-business-development-primary-focus",
           "category_key": "business",
@@ -141,7 +163,7 @@
       "category_label": "Martin County",
       "mode": "existing_geographic_enforce",
       "policy": "county_locality",
-      "assessed_count": 1,
+      "assessed_count": 0,
       "rejected_count": 0,
       "rejections": []
     },
@@ -150,7 +172,7 @@
       "category_label": "St. Lucie County",
       "mode": "existing_geographic_enforce",
       "policy": "county_locality",
-      "assessed_count": 3,
+      "assessed_count": 9,
       "rejected_count": 0,
       "rejections": []
     },
@@ -159,7 +181,7 @@
       "category_label": "Indian River County",
       "mode": "existing_geographic_enforce",
       "policy": "county_locality",
-      "assessed_count": 9,
+      "assessed_count": 11,
       "rejected_count": 0,
       "rejections": []
     }
