@@ -610,9 +610,15 @@ jobs:
         run: python scripts/reconcile_editorial_image_surfaces.py
 
       - name: Remove photo credits from all published pages
+        env:
+          TCT_CUSTOM_ONLY: ${{ inputs.custom_only || false }}
         run: |
-          python scripts/clean_public_image_attributions.py
-          python scripts/clean_public_image_attributions.py --check
+          if [ "$TCT_CUSTOM_ONLY" = "true" ]; then
+            python scripts/clean_public_image_attributions.py --clean-and-check
+          else
+            python scripts/clean_public_image_attributions.py
+            python scripts/clean_public_image_attributions.py --check
+          fi
 
       - name: Upload generation diagnostics
         if: ${{ always() && !inputs.custom_only }}

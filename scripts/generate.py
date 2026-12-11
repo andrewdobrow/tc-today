@@ -42771,6 +42771,28 @@ def _apply_editorial_activation(
         return activation_run, []
 
 
+def _run_publication_activation(
+    engine, audit_rows, all_categories, *, published_archive, current_customs,
+    custom_only,
+):
+    """Do not replay the automated reporting desk on manually approved batches.
+
+    Custom authority, persistent registry updates, canonical deduplication and
+    all final publication contracts run independently in main(). Preserve the
+    last actual activation report rather than recording a fictitious run.
+    """
+    if custom_only:
+        print("  CUSTOM ONLY: skip automated editorial activation; retain canonical gates and final desk")
+        return None, []
+    activation_run = _prepare_editorial_activation(engine, audit_rows)
+    activation_run, suppressions = _apply_editorial_activation(
+        all_categories, activation_run,
+        published_archive=published_archive, current_customs=current_customs,
+    )
+    _write_editorial_activation_report(activation_run)
+    return activation_run, suppressions
+
+
 def _write_editorial_activation_report(activation_run, *, current_gate_passed=None):
     if activation_run is None:
         return {}
@@ -44841,16 +44863,12 @@ def main():
         archived_customs=_archived_custom_authorities,
         current_customs=custom_articles,
     )
-    editorial_activation_run = _prepare_editorial_activation(
-        editorial_engine, editorial_audit_rows
-    )
-    editorial_activation_run, _live_suppressions = _apply_editorial_activation(
-        all_categories,
-        editorial_activation_run,
+    editorial_activation_run, _live_suppressions = _run_publication_activation(
+        editorial_engine, editorial_audit_rows, all_categories,
         published_archive=_published_archive,
         current_customs=custom_articles,
+        custom_only=_custom_only,
     )
-    _write_editorial_activation_report(editorial_activation_run)
 
     _shadow_started = time.perf_counter()
     _shadow = build_story_shadow(
