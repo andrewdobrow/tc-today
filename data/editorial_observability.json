@@ -7,7 +7,7 @@
     "resolver_version": "3.0",
     "relationship_engine_version": "1.5"
   },
-  "generated_at": "2026-12-11T02:57:31Z",
+  "generated_at": "2026-12-11T11:56:58Z",
   "mode": "enforce",
   "publication_behavior_changed": false,
   "activation": {
@@ -23,8 +23,8 @@
     "enforceable_recommendation_count": 0,
     "applied_action_count": 0,
     "circuit_breaker_tripped": false,
-    "placements_before": 1,
-    "placements_after": 1,
+    "placements_before": 5,
+    "placements_after": 5,
     "publication_behavior_changed": false,
     "current_regression_gate_passed": true,
     "recommendations": [],
@@ -49,46 +49,95 @@
   },
   "registry_path": "data/editorial_story_registry.json",
   "audit": {
-    "candidates_processed": 182,
+    "candidates_processed": 185,
     "routes": {
-      "generate_new": 29,
-      "skip": 151,
-      "update_existing": 2
+      "generate_new": 51,
+      "skip": 134
     },
     "eligibility": {
-      "listing": 1,
-      "low_value": 131,
-      "publishable": 50
+      "low_value": 126,
+      "publishable": 59
     },
     "source_classes": {
-      "aggregator": 132,
-      "local_news": 25,
-      "regional_news": 19,
-      "unknown": 6
+      "aggregator": 126,
+      "local_news": 29,
+      "regional_news": 20,
+      "unknown": 10
     },
-    "rejected_count": 1,
-    "rejected_examples": [
-      {
-        "headline": "2707 S 15th St, Fort Pierce, FL 34982 - Realtor.com",
-        "source_url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxPV2s1SDh0WmVjbVJNOXNxQVpXdWhHelJaSElJc0J3bktKWGN4dzJHUXJEWW5OcTNMbUprR0tfNDRXakF5bUNWa29fTE9JX3NYQWhTWWNnUnRlLVZySVo5ZWp2cHFpWHVJQUZuQmY1UlBrVUFUZ0hCVW1UNzdwSWV0QXRZWjFTam9PX2cyYjk4aEdvdw?oc=5",
-        "status": "listing",
-        "reasons": [
-          "Headline matches listing pattern 'realtor.com'"
-        ],
-        "source_class": "aggregator"
-      }
-    ]
+    "rejected_count": 0,
+    "rejected_examples": []
   },
   "relationships": {
     "counts": {
-      "new_story": 26,
-      "same_event": 156
+      "new_story": 39,
+      "same_event": 146
     },
     "examples": [
       {
+        "story_id": "story_033200",
+        "title": "Fort Worth builds the F-35. Congress should give it a decade of certainty. - Dallas News",
+        "event_key": "unknown-event-51ceb9e8a2",
+        "relationship": "new_story",
+        "confidence": 0.0,
+        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "decision_trace": [
+          "Sparse event-key resolver guard: true",
+          "Resolver same-event merge bypassed: true"
+        ]
+      },
+      {
+        "story_id": "story_033201",
+        "title": "Which Florida counties start Christmas break next week. Who has to wait - Treasure Coast News",
+        "event_key": "unknown-event-905ab726de",
+        "relationship": "new_story",
+        "confidence": 0.0,
+        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "decision_trace": [
+          "Sparse event-key resolver guard: true",
+          "Resolver same-event merge bypassed: true"
+        ]
+      },
+      {
+        "story_id": "story_033201",
+        "title": "Which Florida counties start Christmas break next week. Who has to wait - The Palm Beach Post",
+        "event_key": "unknown-event-5f23945ae5",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "reason": "Exact normalized title already belongs to this story",
+        "decision_trace": [
+          "Relationship: same_event",
+          "Exact normalized title match: true",
+          "Confidence: 1.00"
+        ]
+      },
+      {
+        "story_id": "story_033202",
+        "title": "Vero Beach eyes changes to sign rules for new Citrus Bowl scoreboard - Treasure Coast News",
+        "event_key": "unknown-event-4c95f4bbdc",
+        "relationship": "new_story",
+        "confidence": 0.0,
+        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "decision_trace": [
+          "Sparse event-key resolver guard: true",
+          "Resolver same-event merge bypassed: true"
+        ]
+      },
+      {
+        "story_id": "story_033203",
+        "title": "Coldest air of the season Friday night; Weather Impact Day Monday - Gulf Coast News and Weather",
+        "event_key": "unknown-event-e41abba047",
+        "relationship": "new_story",
+        "confidence": 0.0,
+        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "decision_trace": [
+          "Sparse event-key resolver guard: true",
+          "Resolver same-event merge bypassed: true"
+        ]
+      },
+      {
         "story_id": "story_033152",
-        "title": "Westwood Academy high school aide arrested on sexual battery charges with disabled student - WPEC",
-        "event_key": "unknown-event-49edd02d64",
+        "title": "Westwood Academy classroom aide arrested on sexual battery charges with disabled student - WPEC",
+        "event_key": "unknown-event-9d25fdb5e3",
         "relationship": "same_event",
         "confidence": 1.0,
         "reason": "Exact source article URL already belongs to this story",
@@ -99,9 +148,9 @@
         ]
       },
       {
-        "story_id": "story_033175",
-        "title": "‘Big Blue’ and gold? Treasure trove may be hidden in plant. - Vero News",
-        "event_key": "unknown-event-351f7e824e",
+        "story_id": "story_033204",
+        "title": "Riviera Beach board rejects 3 requests for controversial 52-unit Singer Island condo",
+        "event_key": "unknown-event-e9b76f0952",
         "relationship": "new_story",
         "confidence": 0.0,
         "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
@@ -111,9 +160,9 @@
         ]
       },
       {
-        "story_id": "story_033176",
-        "title": "VA pauses $74M for Collier County veterans nursing home over arsenic deadline dispute - Gulf Coast News and Weather",
-        "event_key": "unknown-event-854aa3897b",
+        "story_id": "story_033205",
+        "title": "Palm Beach County prepares for G20 summit as former FBI agent explains security measures",
+        "event_key": "unknown-event-f0b946fa6f",
         "relationship": "new_story",
         "confidence": 0.0,
         "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
@@ -123,9 +172,22 @@
         ]
       },
       {
-        "story_id": "story_033073",
-        "title": "17-year-old faces charge after threat written in makeup at Naples High School - Gulf Coast News and Weather",
-        "event_key": "unknown-event-9ec2d3ed0b",
+        "story_id": "story_033092",
+        "title": "Helicopter crashes in field near Treasure Coast Elementary School; pilot, 75, injured - cw34.com",
+        "event_key": "traffic-crash-6a5680b95e-6a5680b95e",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "reason": "Exact normalized title already belongs to this story",
+        "decision_trace": [
+          "Relationship: same_event",
+          "Exact normalized title match: true",
+          "Confidence: 1.00"
+        ]
+      },
+      {
+        "story_id": "story_033111",
+        "title": "Fort Pierce Westwood Academy aide faces sexual battery charges involving student - WPBF",
+        "event_key": "unknown-event-4f5c552cd7",
         "relationship": "same_event",
         "confidence": 1.0,
         "reason": "Exact event key already belongs to this story",
@@ -137,9 +199,63 @@
         ]
       },
       {
-        "story_id": "story_033111",
-        "title": "Fort Pierce Westwood Academy aide faces sexual battery charges involving student - WPBF",
-        "event_key": "unknown-event-4f5c552cd7",
+        "story_id": "story_033175",
+        "title": "‘Big Blue’ and gold? Treasure trove may be hidden in plant. - Vero News",
+        "event_key": "unknown-event-351f7e824e",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "reason": "Exact event key already belongs to this story",
+        "decision_trace": [
+          "Relationship: same_event",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
+          "Confidence: 1.00"
+        ]
+      },
+      {
+        "story_id": "story_033110",
+        "title": "District 32 breaks ground for new home for PHS - Standard Democrat",
+        "event_key": "unknown-event-2d51802778",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "reason": "Exact event key already belongs to this story",
+        "decision_trace": [
+          "Relationship: same_event",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
+          "Confidence: 1.00"
+        ]
+      },
+      {
+        "story_id": "story_033206",
+        "title": "Sheriff’s office names man killed by deputies in Golden Gate Estates, says he pointed gun at them - Gulf Coast News and Weather",
+        "event_key": "unknown-event-b27f7db386",
+        "relationship": "new_story",
+        "confidence": 0.0,
+        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "decision_trace": [
+          "Sparse event-key resolver guard: true",
+          "Resolver same-event merge bypassed: true"
+        ]
+      },
+      {
+        "story_id": "story_033148",
+        "title": "G20 Summit: What South Florida residents need to know before Monday - WPEC",
+        "event_key": "unknown-event-833cdd0377",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "reason": "Exact event key already belongs to this story",
+        "decision_trace": [
+          "Relationship: same_event",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
+          "Confidence: 1.00"
+        ]
+      },
+      {
+        "story_id": "story_033073",
+        "title": "17-year-old faces charge after threat written in makeup at Naples High School - Gulf Coast News and Weather",
+        "event_key": "unknown-event-9ec2d3ed0b",
         "relationship": "same_event",
         "confidence": 1.0,
         "reason": "Exact event key already belongs to this story",
@@ -210,146 +326,6 @@
         "story_id": "story_033109",
         "title": "Westwood High School aide arrested on sexual battery charges involving student in St. Lucie County",
         "event_key": "unknown-event-b8d5111012",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_033110",
-        "title": "District 32 breaks ground for new home for PHS - Standard Democrat",
-        "event_key": "unknown-event-2d51802778",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_033112",
-        "title": "West Palm Beach City Hall, Mandel Public Library to close early Monday for G20 Summit",
-        "event_key": "unknown-event-84839a06ce",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_033092",
-        "title": "Helicopter crashes in field near Treasure Coast Elementary School; pilot, 75, injured - WPEC",
-        "event_key": "traffic-crash-sebastian-862f84016b",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_033114",
-        "title": "Westlake's new elementary school gets official name, colors and mascot ahead of 2027 opening",
-        "event_key": "unknown-event-d10aa1b64e",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_033118",
-        "title": "Top Google trends of 2026: See what Florida searched for, by city - Daytona Beach News-Journal",
-        "event_key": "unknown-event-9e7f0f753c",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_033085",
-        "title": "Helicopter crashes north of Treasure Coast Elementary School in Indian River County; pilot hospitalized",
-        "event_key": "traffic-crash-97c47070ca-97c47070ca",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_033087",
-        "title": "Secret Service outlines massive security operation, hundreds of vehicles for G20 Summit",
-        "event_key": "unknown-event-ce64e35a73",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_033088",
-        "title": "Amendment 3 cited as Fort Pierce cancels New Year's Eve fireworks - Yahoo",
-        "event_key": "unknown-event-eb71b02e36",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_033088",
-        "title": "Amendment 3 cited as Fort Pierce cancels New Year's Eve fireworks - Treasure Coast News",
-        "event_key": "unknown-event-1c22b31928",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_033031",
-        "title": "Gila monster, snakes net 57 charges in Florida undercover reptile trafficking probe - WPEC",
-        "event_key": "unknown-event-9b955712b4",
         "relationship": "same_event",
         "confidence": 1.0,
         "reason": "Exact event key already belongs to this story",
@@ -363,9 +339,75 @@
     ],
     "decision_trace_examples": [
       {
+        "story_id": "story_033200",
+        "title": "Fort Worth builds the F-35. Congress should give it a decade of certainty. - Dallas News",
+        "event_key": "unknown-event-51ceb9e8a2",
+        "relationship": "new_story",
+        "confidence": 0.0,
+        "matched_existing": false,
+        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "decision_trace": [
+          "Sparse event-key resolver guard: true",
+          "Resolver same-event merge bypassed: true"
+        ]
+      },
+      {
+        "story_id": "story_033201",
+        "title": "Which Florida counties start Christmas break next week. Who has to wait - Treasure Coast News",
+        "event_key": "unknown-event-905ab726de",
+        "relationship": "new_story",
+        "confidence": 0.0,
+        "matched_existing": false,
+        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "decision_trace": [
+          "Sparse event-key resolver guard: true",
+          "Resolver same-event merge bypassed: true"
+        ]
+      },
+      {
+        "story_id": "story_033201",
+        "title": "Which Florida counties start Christmas break next week. Who has to wait - The Palm Beach Post",
+        "event_key": "unknown-event-5f23945ae5",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "matched_existing": true,
+        "reason": "Exact normalized title already belongs to this story",
+        "decision_trace": [
+          "Relationship: same_event",
+          "Exact normalized title match: true",
+          "Confidence: 1.00"
+        ]
+      },
+      {
+        "story_id": "story_033202",
+        "title": "Vero Beach eyes changes to sign rules for new Citrus Bowl scoreboard - Treasure Coast News",
+        "event_key": "unknown-event-4c95f4bbdc",
+        "relationship": "new_story",
+        "confidence": 0.0,
+        "matched_existing": false,
+        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "decision_trace": [
+          "Sparse event-key resolver guard: true",
+          "Resolver same-event merge bypassed: true"
+        ]
+      },
+      {
+        "story_id": "story_033203",
+        "title": "Coldest air of the season Friday night; Weather Impact Day Monday - Gulf Coast News and Weather",
+        "event_key": "unknown-event-e41abba047",
+        "relationship": "new_story",
+        "confidence": 0.0,
+        "matched_existing": false,
+        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "decision_trace": [
+          "Sparse event-key resolver guard: true",
+          "Resolver same-event merge bypassed: true"
+        ]
+      },
+      {
         "story_id": "story_033152",
-        "title": "Westwood Academy high school aide arrested on sexual battery charges with disabled student - WPEC",
-        "event_key": "unknown-event-49edd02d64",
+        "title": "Westwood Academy classroom aide arrested on sexual battery charges with disabled student - WPEC",
+        "event_key": "unknown-event-9d25fdb5e3",
         "relationship": "same_event",
         "confidence": 1.0,
         "matched_existing": true,
@@ -377,9 +419,9 @@
         ]
       },
       {
-        "story_id": "story_033175",
-        "title": "‘Big Blue’ and gold? Treasure trove may be hidden in plant. - Vero News",
-        "event_key": "unknown-event-351f7e824e",
+        "story_id": "story_033204",
+        "title": "Riviera Beach board rejects 3 requests for controversial 52-unit Singer Island condo",
+        "event_key": "unknown-event-e9b76f0952",
         "relationship": "new_story",
         "confidence": 0.0,
         "matched_existing": false,
@@ -390,9 +432,9 @@
         ]
       },
       {
-        "story_id": "story_033176",
-        "title": "VA pauses $74M for Collier County veterans nursing home over arsenic deadline dispute - Gulf Coast News and Weather",
-        "event_key": "unknown-event-854aa3897b",
+        "story_id": "story_033205",
+        "title": "Palm Beach County prepares for G20 summit as former FBI agent explains security measures",
+        "event_key": "unknown-event-f0b946fa6f",
         "relationship": "new_story",
         "confidence": 0.0,
         "matched_existing": false,
@@ -403,9 +445,23 @@
         ]
       },
       {
-        "story_id": "story_033073",
-        "title": "17-year-old faces charge after threat written in makeup at Naples High School - Gulf Coast News and Weather",
-        "event_key": "unknown-event-9ec2d3ed0b",
+        "story_id": "story_033092",
+        "title": "Helicopter crashes in field near Treasure Coast Elementary School; pilot, 75, injured - cw34.com",
+        "event_key": "traffic-crash-6a5680b95e-6a5680b95e",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "matched_existing": true,
+        "reason": "Exact normalized title already belongs to this story",
+        "decision_trace": [
+          "Relationship: same_event",
+          "Exact normalized title match: true",
+          "Confidence: 1.00"
+        ]
+      },
+      {
+        "story_id": "story_033111",
+        "title": "Fort Pierce Westwood Academy aide faces sexual battery charges involving student - WPBF",
+        "event_key": "unknown-event-4f5c552cd7",
         "relationship": "same_event",
         "confidence": 1.0,
         "matched_existing": true,
@@ -418,9 +474,67 @@
         ]
       },
       {
-        "story_id": "story_033111",
-        "title": "Fort Pierce Westwood Academy aide faces sexual battery charges involving student - WPBF",
-        "event_key": "unknown-event-4f5c552cd7",
+        "story_id": "story_033175",
+        "title": "‘Big Blue’ and gold? Treasure trove may be hidden in plant. - Vero News",
+        "event_key": "unknown-event-351f7e824e",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "matched_existing": true,
+        "reason": "Exact event key already belongs to this story",
+        "decision_trace": [
+          "Relationship: same_event",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
+          "Confidence: 1.00"
+        ]
+      },
+      {
+        "story_id": "story_033110",
+        "title": "District 32 breaks ground for new home for PHS - Standard Democrat",
+        "event_key": "unknown-event-2d51802778",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "matched_existing": true,
+        "reason": "Exact event key already belongs to this story",
+        "decision_trace": [
+          "Relationship: same_event",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
+          "Confidence: 1.00"
+        ]
+      },
+      {
+        "story_id": "story_033206",
+        "title": "Sheriff’s office names man killed by deputies in Golden Gate Estates, says he pointed gun at them - Gulf Coast News and Weather",
+        "event_key": "unknown-event-b27f7db386",
+        "relationship": "new_story",
+        "confidence": 0.0,
+        "matched_existing": false,
+        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "decision_trace": [
+          "Sparse event-key resolver guard: true",
+          "Resolver same-event merge bypassed: true"
+        ]
+      },
+      {
+        "story_id": "story_033148",
+        "title": "G20 Summit: What South Florida residents need to know before Monday - WPEC",
+        "event_key": "unknown-event-833cdd0377",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "matched_existing": true,
+        "reason": "Exact event key already belongs to this story",
+        "decision_trace": [
+          "Relationship: same_event",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
+          "Confidence: 1.00"
+        ]
+      },
+      {
+        "story_id": "story_033073",
+        "title": "17-year-old faces charge after threat written in makeup at Naples High School - Gulf Coast News and Weather",
+        "event_key": "unknown-event-9ec2d3ed0b",
         "relationship": "same_event",
         "confidence": 1.0,
         "matched_existing": true,
@@ -496,156 +610,6 @@
         "story_id": "story_033109",
         "title": "Westwood High School aide arrested on sexual battery charges involving student in St. Lucie County",
         "event_key": "unknown-event-b8d5111012",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "matched_existing": true,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_033110",
-        "title": "District 32 breaks ground for new home for PHS - Standard Democrat",
-        "event_key": "unknown-event-2d51802778",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "matched_existing": true,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_033112",
-        "title": "West Palm Beach City Hall, Mandel Public Library to close early Monday for G20 Summit",
-        "event_key": "unknown-event-84839a06ce",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "matched_existing": true,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_033092",
-        "title": "Helicopter crashes in field near Treasure Coast Elementary School; pilot, 75, injured - WPEC",
-        "event_key": "traffic-crash-sebastian-862f84016b",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "matched_existing": true,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_033114",
-        "title": "Westlake's new elementary school gets official name, colors and mascot ahead of 2027 opening",
-        "event_key": "unknown-event-d10aa1b64e",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "matched_existing": true,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_033118",
-        "title": "Top Google trends of 2026: See what Florida searched for, by city - Daytona Beach News-Journal",
-        "event_key": "unknown-event-9e7f0f753c",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "matched_existing": true,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_033085",
-        "title": "Helicopter crashes north of Treasure Coast Elementary School in Indian River County; pilot hospitalized",
-        "event_key": "traffic-crash-97c47070ca-97c47070ca",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "matched_existing": true,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_033087",
-        "title": "Secret Service outlines massive security operation, hundreds of vehicles for G20 Summit",
-        "event_key": "unknown-event-ce64e35a73",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "matched_existing": true,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_033088",
-        "title": "Amendment 3 cited as Fort Pierce cancels New Year's Eve fireworks - Yahoo",
-        "event_key": "unknown-event-eb71b02e36",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "matched_existing": true,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_033088",
-        "title": "Amendment 3 cited as Fort Pierce cancels New Year's Eve fireworks - Treasure Coast News",
-        "event_key": "unknown-event-1c22b31928",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "matched_existing": true,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_033031",
-        "title": "Gila monster, snakes net 57 charges in Florida undercover reptile trafficking probe - WPEC",
-        "event_key": "unknown-event-9b955712b4",
         "relationship": "same_event",
         "confidence": 1.0,
         "matched_existing": true,
@@ -662,22 +626,64 @@
   "follow_up_detection": {
     "mode": "observe_only",
     "publication_behavior_changed": false,
-    "candidate_count": 0,
+    "candidate_count": 1,
     "high_confidence_candidate_count": 0,
     "unanchored_candidate_suppressed_count": 0,
-    "current_relationships": {},
-    "milestones": {},
-    "reason_codes": {},
-    "examples": [],
+    "current_relationships": {
+      "new_story": 1
+    },
+    "milestones": {
+      "approval": 1
+    },
+    "reason_codes": {
+      "entity_match": 1,
+      "identity_anchor_qualified": 1,
+      "location_match": 1,
+      "novel_milestone": 1
+    },
+    "examples": [
+      {
+        "headline": "What's next for King's Landing? Fort Pierce approves another project extension - WQCS",
+        "event_key": "unknown-event-820cdcf852",
+        "current_story_id": "story_033207",
+        "current_relationship": "new_story",
+        "candidate_story_id": "story_031520",
+        "candidate_confidence": 0.628571,
+        "candidate_milestones": [
+          "approval"
+        ],
+        "candidate_reason_codes": [
+          "novel_milestone",
+          "location_match",
+          "entity_match",
+          "identity_anchor_qualified"
+        ],
+        "candidate_trace": [
+          "Follow-up candidate mode: observe_only",
+          "Candidate story: story_031520",
+          "Novel milestones: approval",
+          "Exact event-key anchor: False",
+          "Facts overlap: 0.00",
+          "Title overlap: 0.29",
+          "Location match: True",
+          "Agency match: False",
+          "Event type match: False",
+          "Entity match: True",
+          "Agency conflict: False",
+          "Event type conflict: False",
+          "Candidate confidence: 0.63"
+        ]
+      }
+    ],
     "retrospective_candidate_count": 10,
     "retrospective_high_confidence_candidate_count": 3,
     "retrospective_activation_eligible_candidate_count": 3,
     "retrospective": {
       "mode": "retrospective_observe_only",
       "publication_behavior_changed": false,
-      "stories_with_timelines": 396,
-      "timeline_entries_examined": 1148,
-      "transitions_examined": 721,
+      "stories_with_timelines": 395,
+      "timeline_entries_examined": 1155,
+      "transitions_examined": 728,
       "candidate_scope": "distinct_article_transitions",
       "candidate_count": 10,
       "high_confidence_candidate_count": 3,
@@ -1104,10 +1110,10 @@
         "timeline_identity_unanchored": 7,
         "weak_title_continuity": 3
       },
-      "excluded_entry_count": 36,
+      "excluded_entry_count": 37,
       "exclusion_reasons": {
         "insufficient_title_detail": 14,
-        "low_value_title": 1,
+        "low_value_title": 2,
         "social_source": 21
       },
       "examples": [
@@ -1818,27 +1824,27 @@
   },
   "local_relevance": {
     "scopes": {
-      "florida": 748,
-      "treasure_coast_local": 583,
-      "treasure_coast_region": 125,
-      "unknown": 1709
+      "florida": 757,
+      "treasure_coast_local": 594,
+      "treasure_coast_region": 127,
+      "unknown": 1706
     },
-    "average_score": 56.43
+    "average_score": 56.65
   },
   "editorial_proximity": {
     "scopes": {
-      "florida": 748,
-      "treasure_coast_local": 583,
-      "treasure_coast_region": 125,
-      "unknown": 1709
+      "florida": 757,
+      "treasure_coast_local": 594,
+      "treasure_coast_region": 127,
+      "unknown": 1706
     },
-    "average_priority": 2.32
+    "average_priority": 2.29
   },
   "story_lifecycle": {
     "counts": {
-      "active": 2004,
-      "developing": 114,
-      "ongoing": 1047
+      "active": 2035,
+      "developing": 111,
+      "ongoing": 1038
     }
   },
   "registry_health": {
@@ -1877,33 +1883,33 @@
     "remaining_unified_incident_groups": 0,
     "generated_at": "2026-12-10T21:31:57Z",
     "quarantined_story_records_retained": 5273,
-    "active_story_count": 3165
+    "active_story_count": 3184
   },
   "stories": {
-    "total": 3165,
+    "total": 3184,
     "importance_levels": {
       "breaking": 4,
       "high": 41,
-      "normal": 333,
-      "low": 2787,
+      "normal": 335,
+      "low": 2804,
       "archived": 0
     },
-    "average_importance": 5.6,
+    "average_importance": 5.57,
     "top": [
       {
         "story_id": "story_032819",
         "title": "ROAD CLOSURE: Portion of Rangeline Road closed in St. Lucie County after 3 die in crash, FHP says",
         "score": 75,
-        "editorial_priority": 85,
-        "editorial_score": 85,
+        "editorial_priority": 81,
+        "editorial_score": 81,
         "score_breakdown": {
-          "score": 85,
+          "score": 81,
           "importance": 75,
           "proximity_multiplier": 1.0,
-          "freshness_multiplier": 1.0,
+          "freshness_multiplier": 0.95,
           "source_multiplier": 1.135,
           "source_trust": 95,
-          "age_hours": 5.3
+          "age_hours": 14.16
         },
         "level": "high",
         "importance_reasons": [
@@ -1944,7 +1950,7 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-10T21:33:37.100110+00:00",
-          "hours_since_update": 5.3,
+          "hours_since_update": 14.16,
           "event_count": 4,
           "timeline_entries": 4
         }
@@ -1962,7 +1968,7 @@
           "freshness_multiplier": 0.95,
           "source_multiplier": 1.12,
           "source_trust": 90,
-          "age_hours": 8.75
+          "age_hours": 17.74
         },
         "level": "high",
         "importance_reasons": [
@@ -2003,63 +2009,9 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-10T18:06:24.381498+00:00",
-          "hours_since_update": 8.75,
+          "hours_since_update": 17.74,
           "event_count": 5,
           "timeline_entries": 5
-        }
-      },
-      {
-        "story_id": "story_033168",
-        "title": "Several cattle killed in tractor-trailer crash in Martin County - WPBF",
-        "score": 65,
-        "editorial_priority": 73,
-        "editorial_score": 73,
-        "score_breakdown": {
-          "score": 73,
-          "importance": 65,
-          "proximity_multiplier": 1.0,
-          "freshness_multiplier": 1.0,
-          "source_multiplier": 1.126,
-          "source_trust": 92,
-          "age_hours": 3.14
-        },
-        "level": "high",
-        "importance_reasons": [
-          {
-            "code": "fatality",
-            "label": "Fatality reported",
-            "points": 40
-          },
-          {
-            "code": "public_safety",
-            "label": "Public-safety event",
-            "points": 25
-          }
-        ],
-        "local_relevance": {
-          "scope": "treasure_coast_local",
-          "score": 100,
-          "counties": [
-            "Martin County"
-          ],
-          "places": []
-        },
-        "editorial_proximity": {
-          "score": 100,
-          "scope": "treasure_coast_local",
-          "reason": "Directly affects a Treasure Coast county or municipality"
-        },
-        "event_count": 1,
-        "timeline_entries": 1,
-        "relationship_decisions": 0,
-        "canonical_source_candidates": 1,
-        "lifecycle": {
-          "state": "active",
-          "reason": "Single-event story is current",
-          "last_updated": "2026-12-10T23:42:50.330057+00:00",
-          "hours_since_update": 3.14,
-          "event_count": 1,
-          "timeline_entries": 1
         }
       },
       {
@@ -2075,7 +2027,7 @@
           "freshness_multiplier": 0.85,
           "source_multiplier": 1.126,
           "source_trust": 92,
-          "age_hours": 34.13
+          "age_hours": 43.11
         },
         "level": "high",
         "importance_reasons": [
@@ -2116,7 +2068,7 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-09T16:43:09.856448+00:00",
-          "hours_since_update": 34.13,
+          "hours_since_update": 43.11,
           "event_count": 2,
           "timeline_entries": 2
         }
@@ -2134,7 +2086,7 @@
           "freshness_multiplier": 0.95,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 10.0
+          "age_hours": 19.0
         },
         "level": "high",
         "importance_reasons": [
@@ -2179,7 +2131,7 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-10T16:43:02.805618+00:00",
-          "hours_since_update": 10.0,
+          "hours_since_update": 19.0,
           "event_count": 39,
           "timeline_entries": 39
         }
@@ -2197,7 +2149,7 @@
           "freshness_multiplier": 0.95,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 7.14
+          "age_hours": 16.12
         },
         "level": "high",
         "importance_reasons": [
@@ -2238,9 +2190,63 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-10T19:43:13.256176+00:00",
-          "hours_since_update": 7.14,
+          "hours_since_update": 16.12,
           "event_count": 2,
           "timeline_entries": 2
+        }
+      },
+      {
+        "story_id": "story_033168",
+        "title": "Several cattle killed in tractor-trailer crash in Martin County - WPBF",
+        "score": 65,
+        "editorial_priority": 70,
+        "editorial_score": 70,
+        "score_breakdown": {
+          "score": 70,
+          "importance": 65,
+          "proximity_multiplier": 1.0,
+          "freshness_multiplier": 0.95,
+          "source_multiplier": 1.126,
+          "source_trust": 92,
+          "age_hours": 12.12
+        },
+        "level": "high",
+        "importance_reasons": [
+          {
+            "code": "fatality",
+            "label": "Fatality reported",
+            "points": 40
+          },
+          {
+            "code": "public_safety",
+            "label": "Public-safety event",
+            "points": 25
+          }
+        ],
+        "local_relevance": {
+          "scope": "treasure_coast_local",
+          "score": 100,
+          "counties": [
+            "Martin County"
+          ],
+          "places": []
+        },
+        "editorial_proximity": {
+          "score": 100,
+          "scope": "treasure_coast_local",
+          "reason": "Directly affects a Treasure Coast county or municipality"
+        },
+        "event_count": 1,
+        "timeline_entries": 1,
+        "relationship_decisions": 0,
+        "canonical_source_candidates": 1,
+        "lifecycle": {
+          "state": "active",
+          "reason": "Single-event story is current",
+          "last_updated": "2026-12-10T23:42:50.330057+00:00",
+          "hours_since_update": 12.12,
+          "event_count": 1,
+          "timeline_entries": 1
         }
       },
       {
@@ -2256,7 +2262,7 @@
           "freshness_multiplier": 0.55,
           "source_multiplier": 1.135,
           "source_trust": 95,
-          "age_hours": 199.48
+          "age_hours": 208.48
         },
         "level": "breaking",
         "importance_reasons": [
@@ -2304,7 +2310,7 @@
           "state": "active",
           "reason": "Multi-event story remains open but is no longer rapidly developing",
           "last_updated": "2026-12-02T19:14:08.236014+00:00",
-          "hours_since_update": 199.48,
+          "hours_since_update": 208.48,
           "event_count": 6,
           "timeline_entries": 6
         }
@@ -2322,7 +2328,7 @@
           "freshness_multiplier": 0.85,
           "source_multiplier": 1.135,
           "source_trust": 95,
-          "age_hours": 51.13
+          "age_hours": 60.11
         },
         "level": "high",
         "importance_reasons": [
@@ -2371,7 +2377,7 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-08T23:43:40.689236+00:00",
-          "hours_since_update": 51.13,
+          "hours_since_update": 60.11,
           "event_count": 9,
           "timeline_entries": 9
         }
@@ -2389,7 +2395,7 @@
           "freshness_multiplier": 0.95,
           "source_multiplier": 1.12,
           "source_trust": 90,
-          "age_hours": 7.01
+          "age_hours": 16.12
         },
         "level": "normal",
         "importance_reasons": [
@@ -2432,7 +2438,7 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-10T19:43:13.256176+00:00",
-          "hours_since_update": 7.01,
+          "hours_since_update": 16.12,
           "event_count": 3,
           "timeline_entries": 3
         }
@@ -2450,7 +2456,7 @@
           "freshness_multiplier": 0.7,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 159.0
+          "age_hours": 168.0
         },
         "level": "high",
         "importance_reasons": [
@@ -2491,7 +2497,7 @@
           "state": "ongoing",
           "reason": "Established multi-event story has not updated in the past 72 hours",
           "last_updated": "2026-12-04T11:43:07.350353+00:00",
-          "hours_since_update": 159.0,
+          "hours_since_update": 168.0,
           "event_count": 2,
           "timeline_entries": 2
         }
@@ -2509,7 +2515,7 @@
           "freshness_multiplier": 0.7,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 127.92
+          "age_hours": 136.92
         },
         "level": "high",
         "importance_reasons": [
@@ -2552,7 +2558,7 @@
           "state": "ongoing",
           "reason": "Established multi-event story has not updated in the past 72 hours",
           "last_updated": "2026-12-05T18:47:49.042322+00:00",
-          "hours_since_update": 127.92,
+          "hours_since_update": 136.92,
           "event_count": 3,
           "timeline_entries": 3
         }
@@ -2570,7 +2576,7 @@
           "freshness_multiplier": 0.85,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 37.0
+          "age_hours": 46.0
         },
         "level": "high",
         "importance_reasons": [
@@ -2604,7 +2610,7 @@
           "state": "active",
           "reason": "Single-event story is current",
           "last_updated": "2026-12-09T13:42:56.617628+00:00",
-          "hours_since_update": 37.0,
+          "hours_since_update": 46.0,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -2622,7 +2628,7 @@
           "freshness_multiplier": 0.7,
           "source_multiplier": 1.12,
           "source_trust": 90,
-          "age_hours": 133.0
+          "age_hours": 142.0
         },
         "level": "high",
         "importance_reasons": [
@@ -2662,7 +2668,7 @@
           "state": "ongoing",
           "reason": "Story is older than 48 hours but remains within the active news window",
           "last_updated": "2026-12-05T13:43:14.476409+00:00",
-          "hours_since_update": 133.0,
+          "hours_since_update": 142.0,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -2680,7 +2686,7 @@
           "freshness_multiplier": 0.85,
           "source_multiplier": 1.126,
           "source_trust": 92,
-          "age_hours": 53.0
+          "age_hours": 62.0
         },
         "level": "normal",
         "importance_reasons": [
@@ -2722,7 +2728,7 @@
           "state": "ongoing",
           "reason": "Story is older than 48 hours but remains within the active news window",
           "last_updated": "2026-12-08T21:43:02.756498+00:00",
-          "hours_since_update": 53.0,
+          "hours_since_update": 62.0,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -2740,7 +2746,7 @@
           "freshness_multiplier": 0.85,
           "source_multiplier": 1.135,
           "source_trust": 95,
-          "age_hours": 29.0
+          "age_hours": 38.0
         },
         "level": "normal",
         "importance_reasons": [
@@ -2782,7 +2788,7 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-09T21:42:54.535703+00:00",
-          "hours_since_update": 29.0,
+          "hours_since_update": 38.0,
           "event_count": 4,
           "timeline_entries": 4
         }
@@ -2800,7 +2806,7 @@
           "freshness_multiplier": 0.85,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 27.0
+          "age_hours": 36.0
         },
         "level": "normal",
         "importance_reasons": [
@@ -2838,7 +2844,7 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-09T23:43:12.364705+00:00",
-          "hours_since_update": 27.0,
+          "hours_since_update": 36.0,
           "event_count": 2,
           "timeline_entries": 2
         }
@@ -2856,7 +2862,7 @@
           "freshness_multiplier": 0.55,
           "source_multiplier": 1.0,
           "source_trust": 50,
-          "age_hours": 318.95
+          "age_hours": 327.95
         },
         "level": "high",
         "importance_reasons": [
@@ -2899,7 +2905,7 @@
           "state": "active",
           "reason": "Story remains open pending a resolution or archival threshold",
           "last_updated": "2026-11-27T19:46:02.890898+00:00",
-          "hours_since_update": 318.95,
+          "hours_since_update": 327.95,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -2917,7 +2923,7 @@
           "freshness_multiplier": 0.55,
           "source_multiplier": 1.126,
           "source_trust": 92,
-          "age_hours": 318.95
+          "age_hours": 327.95
         },
         "level": "high",
         "importance_reasons": [
@@ -2955,66 +2961,9 @@
           "state": "active",
           "reason": "Story remains open pending a resolution or archival threshold",
           "last_updated": "2026-11-27T19:46:02.890898+00:00",
-          "hours_since_update": 318.95,
+          "hours_since_update": 327.95,
           "event_count": 1,
           "timeline_entries": 1
-        }
-      },
-      {
-        "story_id": "story_032978",
-        "title": "6 arrested in 3 Martin County investigations involving burglary, child sex crimes and prison contraband - WPTV",
-        "score": 35,
-        "editorial_priority": 40,
-        "editorial_score": 40,
-        "score_breakdown": {
-          "score": 40,
-          "importance": 35,
-          "proximity_multiplier": 1.0,
-          "freshness_multiplier": 1.0,
-          "source_multiplier": 1.135,
-          "source_trust": 95,
-          "age_hours": 5.19
-        },
-        "level": "normal",
-        "importance_reasons": [
-          {
-            "code": "public_safety",
-            "label": "Public-safety event",
-            "points": 25
-          },
-          {
-            "code": "follow_up",
-            "label": "Story has follow-up coverage",
-            "points": 10
-          }
-        ],
-        "local_relevance": {
-          "scope": "treasure_coast_local",
-          "score": 100,
-          "counties": [
-            "Martin County"
-          ],
-          "places": [
-            "Stuart",
-            "Hobe Sound"
-          ]
-        },
-        "editorial_proximity": {
-          "score": 100,
-          "scope": "treasure_coast_local",
-          "reason": "Directly affects a Treasure Coast county or municipality"
-        },
-        "event_count": 3,
-        "timeline_entries": 3,
-        "relationship_decisions": 0,
-        "canonical_source_candidates": 3,
-        "lifecycle": {
-          "state": "developing",
-          "reason": "Multiple events or follow-up decisions show the story is evolving",
-          "last_updated": "2026-12-10T21:33:37.100110+00:00",
-          "hours_since_update": 5.19,
-          "event_count": 3,
-          "timeline_entries": 3
         }
       },
       {
@@ -3030,7 +2979,7 @@
           "freshness_multiplier": 1.0,
           "source_multiplier": 1.135,
           "source_trust": 95,
-          "age_hours": 5.32
+          "age_hours": 0.03
         },
         "level": "normal",
         "importance_reasons": [
@@ -3061,17 +3010,74 @@
           "scope": "treasure_coast_local",
           "reason": "Directly affects a Treasure Coast county or municipality"
         },
-        "event_count": 3,
-        "timeline_entries": 3,
+        "event_count": 4,
+        "timeline_entries": 4,
         "relationship_decisions": 0,
-        "canonical_source_candidates": 3,
+        "canonical_source_candidates": 4,
         "lifecycle": {
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
-          "last_updated": "2026-12-10T21:33:37.100110+00:00",
-          "hours_since_update": 5.32,
-          "event_count": 3,
-          "timeline_entries": 3
+          "last_updated": "2026-12-11T11:43:05.829298+00:00",
+          "hours_since_update": 0.03,
+          "event_count": 4,
+          "timeline_entries": 4
+        }
+      },
+      {
+        "story_id": "story_033092",
+        "title": "VIDEO: Helicopter crashes in field near Treasure Coast Elementary School; pilot injured - WPEC",
+        "score": 35,
+        "editorial_priority": 39,
+        "editorial_score": 39,
+        "score_breakdown": {
+          "score": 39,
+          "importance": 35,
+          "proximity_multiplier": 1.0,
+          "freshness_multiplier": 1.0,
+          "source_multiplier": 1.12,
+          "source_trust": 90,
+          "age_hours": 0.03
+        },
+        "level": "normal",
+        "importance_reasons": [
+          {
+            "code": "public_safety",
+            "label": "Public-safety event",
+            "points": 25
+          },
+          {
+            "code": "follow_up",
+            "label": "Story has follow-up coverage",
+            "points": 10
+          }
+        ],
+        "local_relevance": {
+          "scope": "treasure_coast_local",
+          "score": 100,
+          "counties": [
+            "Indian River County"
+          ],
+          "places": [
+            "Vero Beach",
+            "Sebastian"
+          ]
+        },
+        "editorial_proximity": {
+          "score": 100,
+          "scope": "treasure_coast_local",
+          "reason": "Directly affects a Treasure Coast county or municipality"
+        },
+        "event_count": 6,
+        "timeline_entries": 6,
+        "relationship_decisions": 0,
+        "canonical_source_candidates": 6,
+        "lifecycle": {
+          "state": "developing",
+          "reason": "Multiple events or follow-up decisions show the story is evolving",
+          "last_updated": "2026-12-11T11:43:05.829298+00:00",
+          "hours_since_update": 0.03,
+          "event_count": 6,
+          "timeline_entries": 6
         }
       }
     ]
@@ -3079,7 +3085,7 @@
   "status": "healthy",
   "category_generation": {
     "schema_version": 7,
-    "generated_at": "2026-12-11T02:54:03Z",
+    "generated_at": "2026-12-11T11:53:03Z",
     "policy": {
       "mode": "fail_closed_archive_recovery",
       "model_call_timeout_seconds": 120.0,
@@ -3096,39 +3102,39 @@
       "final_publication_quality_rejection_count": 2,
       "statuses": {
         "category_eligibility_archive_recovery": 3,
-        "generation_failed_archive_recovery": 3,
+        "generated_live": 3,
+        "generation_failed_archive_recovery": 1,
         "no_publishable_sources": 1,
-        "quality_gate_archive_recovery": 2
+        "quality_gate_archive_recovery": 1
       },
       "failures": {
         "article_framing_integrity": 1,
-        "contextless_update_lead": 2,
         "no_category_eligible_sources": 3,
-        "publication_quality_rejected": 2
+        "publication_quality_rejected": 1
       },
-      "model_attempt_count": 8,
-      "model_elapsed_seconds": 196.724,
-      "archive_recovery_requested_count": 9,
+      "model_attempt_count": 6,
+      "model_elapsed_seconds": 142.955,
+      "archive_recovery_requested_count": 6,
       "sports_expired_event_preview_count": 0,
-      "contextual_update_lead_rejection_count": 4,
-      "article_framing_rejection_count": 3,
-      "category_eligibility_rejection_count": 5,
-      "published_story_duplicate_suppression_count": 46,
-      "story_aware_update_context_count": 1,
-      "material_update_promotion_evaluation_count": 13,
+      "contextual_update_lead_rejection_count": 0,
+      "article_framing_rejection_count": 4,
+      "category_eligibility_rejection_count": 7,
+      "published_story_duplicate_suppression_count": 37,
+      "story_aware_update_context_count": 2,
+      "material_update_promotion_evaluation_count": 18,
       "material_update_promotion_count": 0,
-      "material_update_promotion_cache_hit_count": 7,
-      "material_update_promotion_model_call_count": 6
+      "material_update_promotion_cache_hit_count": 11,
+      "material_update_promotion_model_call_count": 7
     },
     "categories": [
       {
         "category_key": "local_gov",
         "category_label": "Local Government",
         "status": "generation_failed_archive_recovery",
-        "fetched_candidate_count": 27,
-        "fresh_candidate_count": 21,
+        "fetched_candidate_count": 28,
+        "fresh_candidate_count": 24,
         "publishable_source_count": 10,
-        "selected_source_count": 1,
+        "selected_source_count": 2,
         "cache_hit": false,
         "archive_recovery_requested": true,
         "attempt_count": 2,
@@ -3136,23 +3142,23 @@
           {
             "attempt": 1,
             "timeout_seconds": 120.0,
-            "elapsed_seconds": 12.135,
+            "elapsed_seconds": 11.291,
             "result": "article_framing_integrity",
             "error_type": "ArticleFramingIntegrityError",
-            "error_summary": "Article framing integrity failed for hero: named_measure_undefined_in_lead — Fort Pierce cancels New Year's Eve fireworks, citing budget constraints"
+            "error_summary": "Article framing integrity failed for hero: named_measure_undefined_in_lead — Fort Pierce cancels New Year's Eve fireworks, citing Amendment 3 budget concerns"
           },
           {
             "attempt": 2,
             "timeout_seconds": 120.0,
-            "elapsed_seconds": 13.057,
+            "elapsed_seconds": 12.682,
             "result": "article_framing_integrity",
             "error_type": "ArticleFramingIntegrityError",
-            "error_summary": "Article framing integrity failed for hero: named_measure_undefined_in_lead — Fort Pierce cancels New Year’s Eve fireworks, citing Amendment 3 budget concerns"
+            "error_summary": "Article framing integrity failed for hero: named_measure_undefined_in_lead — Fort Pierce cancels New Year’s Eve fireworks, citing budget concerns"
           }
         ],
-        "model_elapsed_seconds": 25.192,
+        "model_elapsed_seconds": 23.973,
         "failure_code": "article_framing_integrity",
-        "failure_summary": "Article framing integrity failed for hero: named_measure_undefined_in_lead — Fort Pierce cancels New Year’s Eve fireworks, citing Amendment 3 budget concerns",
+        "failure_summary": "Article framing integrity failed for hero: named_measure_undefined_in_lead — Fort Pierce cancels New Year’s Eve fireworks, citing budget concerns",
         "sports_expired_event_preview_count": 0,
         "sports_expired_event_previews": [],
         "contextual_update_lead_rejection_count": 0,
@@ -3161,7 +3167,7 @@
         "article_framing_rejections": [],
         "category_eligibility_mode": "enforce",
         "category_eligibility_policy": "central_government_action_required",
-        "category_eligibility_assessed_count": 4,
+        "category_eligibility_assessed_count": 5,
         "category_eligibility_rejection_count": 3,
         "category_eligibility_rejections": [
           {
@@ -3209,7 +3215,7 @@
             "source_url": "https://cbs12.com/newsletter-daily/helicopter-crashes-in-field-near-treasure-coast-elementary-school-pilot-injured-75-year-old-sebastian-man-indian-river-county-fire-rescue"
           }
         ],
-        "published_story_duplicate_suppression_count": 6,
+        "published_story_duplicate_suppression_count": 4,
         "published_story_duplicate_suppressions": [
           {
             "category_key": "local_gov",
@@ -3229,26 +3235,6 @@
             "canonical_slug": "2026-12-07-property-insurance-rates-fall-up-to-116-for-more-than-177100-florida-policyholde",
             "canonical_headline": "More than 177,100 Florida policyholders eligible for property insurance rate cuts of up to 11.6%",
             "basis": "registry_same_event_and_persistent_story_skip",
-            "reason": "registry_skip_story_already_published"
-          },
-          {
-            "category_key": "local_gov",
-            "source_headline": "Helicopter crashes north of Treasure Coast Elementary School in Indian River County; pilot hospitalized",
-            "source_url": "https://www.wptv.com/news/treasure-coast/region-indian-river-county/helicopter-crashes-north-of-treasure-coast-elementary-school-pilot-hospitalized",
-            "editorial_story_id": "story_033085",
-            "canonical_slug": "2026-12-10-pilot-hospitalized-after-helicopter-crash-north-of-treasure-coast-elementary-sch",
-            "canonical_headline": "Pilot hospitalized after helicopter crash north of Treasure Coast Elementary School",
-            "basis": "exact_source_and_persistent_story_skip",
-            "reason": "registry_skip_story_already_published"
-          },
-          {
-            "category_key": "local_gov",
-            "source_headline": "3 killed, 1 hospitalized after multi-vehicle crash in St. Lucie County - cw34.com",
-            "source_url": "https://cw34.com/news/local/multi-vehicle-crash-kills-3-closes-stretch-of-road-in-st-lucie-county?teaserSource=trending",
-            "editorial_story_id": "story_032795",
-            "canonical_slug": "2026-12-09-three-killed-in-multi-vehicle-crash-rangeline-road-closed-in-st-lucie-county",
-            "canonical_headline": "Passenger killed in Rangeline Road crash was 19 and heading to work, family says",
-            "basis": "same_event_and_persistent_story_skip",
             "reason": "registry_skip_story_already_published"
           },
           {
@@ -3276,8 +3262,8 @@
         "story_aware_update_context_bindings": [],
         "material_update_promotion_evaluation_count": 2,
         "material_update_promotion_count": 0,
-        "material_update_promotion_cache_hit_count": 1,
-        "material_update_promotion_model_call_count": 1,
+        "material_update_promotion_cache_hit_count": 0,
+        "material_update_promotion_model_call_count": 2,
         "material_update_promotion_decisions": [
           {
             "category_key": "local_gov",
@@ -3287,12 +3273,26 @@
             "canonical_headline": "Fort Pierce Westwood Academy aide arrested on sexual battery charges",
             "canonical_is_custom": false,
             "identity_basis": "exact_source_and_persistent_story_skip",
-            "eligibility_reason": "incoming_not_newer_than_canonical",
-            "evaluated": false,
+            "eligibility_reason": "newer_source_requires_materiality_decision",
+            "evaluated": true,
             "promoted": false,
             "cache_hit": false,
-            "model_call": false,
-            "action": "preserve_existing_canonical"
+            "model_call": true,
+            "action": "preserve_existing_canonical",
+            "semantic_status": "validated",
+            "semantic_action": "duplicate_use_existing_canonical",
+            "confidence": 1.0,
+            "shared_anchors": [
+              "Same source URL and arrest of Haseun Luis Battistini, 25, an ESE aide at Fort Pierce Westwood Academy.",
+              "Same discovery of explicit messages on a student's phone and notification of the school resource deputy at approximately 8:30 a.m.",
+              "Same six felony counts, pending jail booking, and anticipated Friday court appearance.",
+              "Same district termination process, employment start date, and background screening findings."
+            ],
+            "novel_facts": [
+              "The incoming article adds that a new Westwood Academy campus opened in January, cost $100 million, and was designed for up to 2,800 students."
+            ],
+            "reason": "The incoming article repeats the same arrest, allegations, charges, investigation status, and district response already in the canonical. The added campus construction background does not materially deepen understanding of the case or constitute a new development.",
+            "validation_errors": []
           },
           {
             "category_key": "local_gov",
@@ -3308,67 +3308,23 @@
             "cache_hit": false,
             "model_call": true,
             "action": "preserve_existing_canonical",
-            "semantic_status": "known_canonical_identity_conflict",
+            "semantic_status": "invalid_model_response",
             "semantic_action": "hold",
-            "confidence": 0.9,
+            "confidence": 0.8,
             "shared_anchors": [
-              "Florida CFO Blaise Ingoglia discusses property insurance affordability and legislative reforms.",
-              "Both articles reference recently announced rate reductions affecting approximately 177,000 policyholders."
+              "The recently announced Florida property insurance rate reductions affecting approximately 177,000 policyholders.",
+              "CFO Blaise Ingoglia's explanation linking lower premiums to Florida's insurance litigation reforms.",
+              "The prospect of additional insurance rate reductions in the coming year."
             ],
             "novel_facts": [
-              "Executives meeting at the Florida Chamber of Commerce's Annual Insurance Summit in Orlando forecast continued rate reductions into 2027.",
-              "Security First's president reports an average 11% year-over-year premium decrease for its customers.",
-              "Patriot Select's CEO says lower reinsurance costs support writing business in Palm Beach, Broward and potentially Miami."
+              "Security First President Melissa Burt DeVriese says customers are seeing an average 11% year-over-year premium decrease.",
+              "Patriot Select CEO John Rollins says lower reinsurance costs are making the company interested in writing business in Palm Beach, Broward and, to some extent, Miami.",
+              "Florida State University's Charles Nyce says rising construction costs are offsetting some premium relief."
             ],
-            "reason": "Model contradicted the already-proven canonical identity; preserve existing canonical and retry on a later run.",
+            "reason": "The incoming report revisits the same rate-reduction announcement through summit interviews rather than reporting a distinct approved reduction. Its company-specific premium experience and explanation of how reinsurance and construction costs affect consumer savings meaningfully deepen the canonical's account. These attributed developments warrant an in-place update, but the broader outlook does not establish a separate independently newsworthy follow-up.",
             "validation_errors": [
-              "known_canonical_identity_conflict"
+              "same_event_confidence_below_threshold"
             ]
-          },
-          {
-            "category_key": "local_gov",
-            "source_headline": "Helicopter crashes north of Treasure Coast Elementary School in Indian River County; pilot hospitalized",
-            "source_url": "https://www.wptv.com/news/treasure-coast/region-indian-river-county/helicopter-crashes-north-of-treasure-coast-elementary-school-pilot-hospitalized",
-            "canonical_slug": "2026-12-10-pilot-hospitalized-after-helicopter-crash-north-of-treasure-coast-elementary-sch",
-            "canonical_headline": "Pilot hospitalized after helicopter crash north of Treasure Coast Elementary School",
-            "canonical_is_custom": false,
-            "identity_basis": "exact_source_and_persistent_story_skip",
-            "eligibility_reason": "incoming_not_newer_than_canonical",
-            "evaluated": false,
-            "promoted": false,
-            "cache_hit": false,
-            "model_call": false,
-            "action": "preserve_existing_canonical"
-          },
-          {
-            "category_key": "local_gov",
-            "source_headline": "3 killed, 1 hospitalized after multi-vehicle crash in St. Lucie County - cw34.com",
-            "source_url": "https://cw34.com/news/local/multi-vehicle-crash-kills-3-closes-stretch-of-road-in-st-lucie-county?teaserSource=trending",
-            "canonical_slug": "2026-12-09-three-killed-in-multi-vehicle-crash-rangeline-road-closed-in-st-lucie-county",
-            "canonical_headline": "Passenger killed in Rangeline Road crash was 19 and heading to work, family says",
-            "canonical_is_custom": false,
-            "identity_basis": "same_event_and_persistent_story_skip",
-            "eligibility_reason": "newer_source_requires_materiality_decision",
-            "evaluated": true,
-            "promoted": false,
-            "cache_hit": true,
-            "model_call": false,
-            "action": "preserve_existing_canonical",
-            "semantic_status": "validated",
-            "semantic_action": "duplicate_use_existing_canonical",
-            "confidence": 1.0,
-            "shared_anchors": [
-              "Wednesday crash at about 5:45 a.m. on Rangeline Road in St. Lucie County",
-              "Southbound BMW X3 struck a northbound Hyundai Elantra head-on, followed by a northbound Toyota Tacoma striking both vehicles",
-              "BMW driver and Hyundai driver and passenger died at the scene",
-              "Toyota driver, a 49-year-old Indiantown man, was hospitalized with non-incapacitating injuries",
-              "Family confirmed the Hyundai passenger was 19 and traveling to work",
-              "BMW and Hyundai caught fire; fire was controlled around 6:15 a.m.",
-              "Road closure between Crosstown Parkway and Southwest Becker Road"
-            ],
-            "novel_facts": [],
-            "reason": "The canonical already contains all substantive crash details, the family’s disclosure about the passenger, notification status and ongoing investigation. The incoming article adds only a condolence statement, not a material development.",
-            "validation_errors": []
           },
           {
             "category_key": "local_gov",
@@ -3404,30 +3360,30 @@
         "new_publication_stale_rejected_count": 0,
         "generation_status": "failed",
         "budget_seconds": 180.0,
-        "elapsed_seconds": 89.72
+        "elapsed_seconds": 95.529
       },
       {
         "category_key": "crime",
         "category_label": "Crime & Safety",
-        "status": "quality_gate_archive_recovery",
+        "status": "generated_live",
         "fetched_candidate_count": 30,
-        "fresh_candidate_count": 20,
-        "publishable_source_count": 9,
-        "selected_source_count": 2,
+        "fresh_candidate_count": 22,
+        "publishable_source_count": 12,
+        "selected_source_count": 4,
         "cache_hit": false,
-        "archive_recovery_requested": true,
+        "archive_recovery_requested": false,
         "attempt_count": 1,
         "attempts": [
           {
             "attempt": 1,
             "timeout_seconds": 120.0,
-            "elapsed_seconds": 15.396,
+            "elapsed_seconds": 46.554,
             "result": "success"
           }
         ],
-        "model_elapsed_seconds": 15.396,
-        "failure_code": "publication_quality_rejected",
-        "failure_summary": "Generated content did not pass final publication quality gates",
+        "model_elapsed_seconds": 46.554,
+        "failure_code": "",
+        "failure_summary": "",
         "sports_expired_event_preview_count": 0,
         "sports_expired_event_previews": [],
         "contextual_update_lead_rejection_count": 0,
@@ -3436,9 +3392,23 @@
         "article_framing_rejections": [],
         "category_eligibility_mode": "enforce",
         "category_eligibility_policy": "primary_crime_safety_focus_required",
-        "category_eligibility_assessed_count": 3,
-        "category_eligibility_rejection_count": 1,
+        "category_eligibility_assessed_count": 6,
+        "category_eligibility_rejection_count": 2,
         "category_eligibility_rejections": [
+          {
+            "contract_version": "1.0-primary-crime-safety-focus",
+            "category_key": "crime",
+            "mode": "enforce",
+            "policy": "primary_crime_safety_focus_required",
+            "eligible": false,
+            "would_reject": true,
+            "reason": "missing_primary_crime_safety_focus",
+            "positive_signals": [],
+            "competing_signals": [],
+            "local_nexus_signals": [],
+            "headline": "VIDEO: Helicopter crashes in field near Treasure Coast Elementary School; pilot injured - cw34.com",
+            "source_url": "https://cw34.com/news/local/helicopter-crashes-in-field-near-treasure-coast-elementary-school-pilot-injured-75-year-old-sebastian-man-indian-river-county-fire-rescue"
+          },
           {
             "contract_version": "1.0-primary-crime-safety-focus",
             "category_key": "crime",
@@ -3454,7 +3424,7 @@
             "source_url": "https://cbs12.com/news/local/helicopter-crashes-in-field-near-treasure-coast-elementary-school-pilot-injured-75-year-old-sebastian-man-indian-river-county-fire-rescue?teaserSource=trending"
           }
         ],
-        "published_story_duplicate_suppression_count": 10,
+        "published_story_duplicate_suppression_count": 8,
         "published_story_duplicate_suppressions": [
           {
             "category_key": "crime",
@@ -3483,36 +3453,6 @@
             "editorial_story_id": "story_033147",
             "canonical_slug": "2026-12-10-bloodhound-finds-83-year-old-man-trapped-in-indian-river-county-palms",
             "canonical_headline": "Bloodhound finds 83-year-old man trapped in Indian River County palms",
-            "basis": "exact_source_and_persistent_story_skip",
-            "reason": "registry_skip_story_already_published"
-          },
-          {
-            "category_key": "crime",
-            "source_headline": "Helicopter crashes north of Treasure Coast Elementary School in Indian River County; pilot hospitalized",
-            "source_url": "https://www.wptv.com/news/treasure-coast/region-indian-river-county/helicopter-crashes-north-of-treasure-coast-elementary-school-pilot-hospitalized",
-            "editorial_story_id": "story_033085",
-            "canonical_slug": "2026-12-10-pilot-hospitalized-after-helicopter-crash-north-of-treasure-coast-elementary-sch",
-            "canonical_headline": "Pilot hospitalized after helicopter crash north of Treasure Coast Elementary School",
-            "basis": "exact_source_and_persistent_story_skip",
-            "reason": "registry_skip_story_already_published"
-          },
-          {
-            "category_key": "crime",
-            "source_headline": "Martin County Sheriff’s Office non-emergency line temporarily out of service - cw34.com",
-            "source_url": "https://cw34.com/news/local/martin-county-sheriffs-office-non-emergency-line-temporary-out-of-service-call-temporary-number-att-outage-communications-center-phone-connectivity-issues-911-operational-florida-news",
-            "editorial_story_id": "story_033027",
-            "canonical_slug": "2026-12-10-martin-county-sheriffs-office-non-emergency-lines-restored-after-att-outage",
-            "canonical_headline": "Martin County Sheriff's Office non-emergency lines restored after AT&T outage",
-            "basis": "registry_same_event_and_persistent_story_skip",
-            "reason": "registry_skip_story_already_published"
-          },
-          {
-            "category_key": "crime",
-            "source_headline": "3 killed, 1 hospitalized after multi-vehicle crash in St. Lucie County - WPEC",
-            "source_url": "https://cbs12.com/news/local/multi-vehicle-crash-kills-3-closes-stretch-of-road-in-st-lucie-county",
-            "editorial_story_id": "story_032795",
-            "canonical_slug": "2026-12-09-three-killed-in-multi-vehicle-crash-rangeline-road-closed-in-st-lucie-county",
-            "canonical_headline": "Passenger killed in Rangeline Road crash was 19 and heading to work, family says",
             "basis": "exact_source_and_persistent_story_skip",
             "reason": "registry_skip_story_already_published"
           },
@@ -3555,14 +3495,48 @@
             "canonical_headline": "Port St. Lucie police announce 22 felony charges in child sexual abuse material case",
             "basis": "same_event_and_persistent_story_skip",
             "reason": "registry_skip_story_already_published"
+          },
+          {
+            "category_key": "crime",
+            "source_headline": "Port St. Lucie police arrest 25-year-old man on 22 felony counts involving child sexual abuse material - WFLX",
+            "source_url": "https://www.wflx.com/2026/12/09/port-st-lucie-police-arrest-25-year-old-man-22-felony-counts-involving-child-sexual-abuse-material?outputType=amp",
+            "editorial_story_id": "story_032855",
+            "canonical_slug": "2026-12-09-port-st-lucie-police-announce-22-felony-charges-in-child-sexual-abuse-material-c",
+            "canonical_headline": "Port St. Lucie police announce 22 felony charges in child sexual abuse material case",
+            "basis": "same_event_and_persistent_story_skip",
+            "reason": "registry_skip_story_already_published"
           }
         ],
-        "story_aware_update_context_count": 0,
-        "story_aware_update_context_bindings": [],
-        "material_update_promotion_evaluation_count": 3,
+        "story_aware_update_context_count": 1,
+        "story_aware_update_context_bindings": [
+          {
+            "source_headline": "Gyrocopter crashes north of Treasure Coast Elementary School in Indian River County; pilot hospitalized",
+            "source_url": "https://www.wptv.com/news/treasure-coast/region-indian-river-county/helicopter-crashes-north-of-treasure-coast-elementary-school-pilot-hospitalized",
+            "publisher": "www.wptv.com",
+            "canonical_slug": "2026-12-10-pilot-hospitalized-after-helicopter-crash-north-of-treasure-coast-elementary-sch",
+            "canonical_headline": "Pilot hospitalized after helicopter crash north of Treasure Coast Elementary School",
+            "basis": "exact_source_url",
+            "identity_keys": [
+              "story:story_033085",
+              "source:https://www.wptv.com/news/treasure-coast/region-indian-river-county/helicopter-crashes-north-of-treasure-coast-elementary-school-pilot-hospitalized"
+            ],
+            "match_confidence": 0.99,
+            "evidence_dimensions": [
+              "story",
+              "source"
+            ],
+            "decision_trace": [
+              "deterministic_identity_keys=story:story_033085,source:https://www.wptv.com/news/treasure-coast/region-indian-river-county/helicopter-crashes-north-of-treasure-coast-elementary-school-pilot-hospitalized",
+              "write_authorized=True"
+            ],
+            "relationship": "same_event_verified",
+            "final_publication_action": "canonical_bound_before_generation"
+          }
+        ],
+        "material_update_promotion_evaluation_count": 4,
         "material_update_promotion_count": 0,
         "material_update_promotion_cache_hit_count": 2,
-        "material_update_promotion_model_call_count": 1,
+        "material_update_promotion_model_call_count": 2,
         "material_update_promotion_decisions": [
           {
             "category_key": "crime",
@@ -3572,12 +3546,26 @@
             "canonical_headline": "Fort Pierce Westwood Academy aide arrested on sexual battery charges",
             "canonical_is_custom": false,
             "identity_basis": "exact_source_and_persistent_story_skip",
-            "eligibility_reason": "incoming_not_newer_than_canonical",
-            "evaluated": false,
+            "eligibility_reason": "newer_source_requires_materiality_decision",
+            "evaluated": true,
             "promoted": false,
-            "cache_hit": false,
+            "cache_hit": true,
             "model_call": false,
-            "action": "preserve_existing_canonical"
+            "action": "preserve_existing_canonical",
+            "semantic_status": "validated",
+            "semantic_action": "duplicate_use_existing_canonical",
+            "confidence": 1.0,
+            "shared_anchors": [
+              "Same source URL and arrest of Haseun Luis Battistini, 25, an ESE aide at Fort Pierce Westwood Academy.",
+              "Same discovery of explicit messages on a student's phone and notification of the school resource deputy at approximately 8:30 a.m.",
+              "Same six felony counts, pending jail booking, and anticipated Friday court appearance.",
+              "Same district termination process, employment start date, and background screening findings."
+            ],
+            "novel_facts": [
+              "The incoming article adds that a new Westwood Academy campus opened in January, cost $100 million, and was designed for up to 2,800 students."
+            ],
+            "reason": "The incoming article repeats the same arrest, allegations, charges, investigation status, and district response already in the canonical. The added campus construction background does not materially deepen understanding of the case or constitute a new development.",
+            "validation_errors": []
           },
           {
             "category_key": "crime",
@@ -3595,15 +3583,15 @@
             "action": "preserve_existing_canonical",
             "semantic_status": "known_canonical_identity_conflict",
             "semantic_action": "hold",
-            "confidence": 0.92,
+            "confidence": 0.86,
             "shared_anchors": [
-              "Florida CFO Blaise Ingoglia discusses improving property insurance affordability.",
-              "Both articles reference recently announced rate reductions affecting roughly 177,000 policyholders."
+              "Florida Chief Financial Officer Blaise Ingoglia discusses property insurance affordability and legislative reforms.",
+              "Both articles reference recently announced rate reductions affecting approximately 177,000 policyholders."
             ],
             "novel_facts": [
-              "Insurance executives at the Florida Chamber of Commerce's Annual Insurance Summit in Orlando forecast continued rate reductions in 2027.",
+              "The incoming reports from the Florida Chamber of Commerce's Annual Insurance Summit in Orlando, where executives forecast continued rate reductions in 2027.",
               "Security First President Melissa Burt DeVriese says customers are seeing an average 11% year-over-year premium decrease.",
-              "Patriot Select CEO John Rollins says lower reinsurance costs support writing business in Palm Beach, Broward and, to some extent, Miami."
+              "Patriot Select CEO John Rollins says lower reinsurance costs support plans to write business in Palm Beach, Broward and, to some extent, Miami."
             ],
             "reason": "Model contradicted the already-proven canonical identity; preserve existing canonical and retry on a later run.",
             "validation_errors": [
@@ -3627,76 +3615,35 @@
           },
           {
             "category_key": "crime",
-            "source_headline": "Helicopter crashes north of Treasure Coast Elementary School in Indian River County; pilot hospitalized",
-            "source_url": "https://www.wptv.com/news/treasure-coast/region-indian-river-county/helicopter-crashes-north-of-treasure-coast-elementary-school-pilot-hospitalized",
-            "canonical_slug": "2026-12-10-pilot-hospitalized-after-helicopter-crash-north-of-treasure-coast-elementary-sch",
-            "canonical_headline": "Pilot hospitalized after helicopter crash north of Treasure Coast Elementary School",
-            "canonical_is_custom": false,
-            "identity_basis": "exact_source_and_persistent_story_skip",
-            "eligibility_reason": "incoming_not_newer_than_canonical",
-            "evaluated": false,
-            "promoted": false,
-            "cache_hit": false,
-            "model_call": false,
-            "action": "preserve_existing_canonical"
-          },
-          {
-            "category_key": "crime",
-            "source_headline": "Martin County Sheriff’s Office non-emergency line temporarily out of service - cw34.com",
-            "source_url": "https://cw34.com/news/local/martin-county-sheriffs-office-non-emergency-line-temporary-out-of-service-call-temporary-number-att-outage-communications-center-phone-connectivity-issues-911-operational-florida-news",
-            "canonical_slug": "2026-12-10-martin-county-sheriffs-office-non-emergency-lines-restored-after-att-outage",
-            "canonical_headline": "Martin County Sheriff's Office non-emergency lines restored after AT&T outage",
-            "canonical_is_custom": false,
-            "identity_basis": "registry_same_event_and_persistent_story_skip",
-            "eligibility_reason": "incoming_not_newer_than_canonical",
-            "evaluated": false,
-            "promoted": false,
-            "cache_hit": false,
-            "model_call": false,
-            "action": "preserve_existing_canonical"
-          },
-          {
-            "category_key": "crime",
-            "source_headline": "3 killed, 1 hospitalized after multi-vehicle crash in St. Lucie County - WPEC",
-            "source_url": "https://cbs12.com/news/local/multi-vehicle-crash-kills-3-closes-stretch-of-road-in-st-lucie-county",
-            "canonical_slug": "2026-12-09-three-killed-in-multi-vehicle-crash-rangeline-road-closed-in-st-lucie-county",
-            "canonical_headline": "Passenger killed in Rangeline Road crash was 19 and heading to work, family says",
-            "canonical_is_custom": false,
-            "identity_basis": "exact_source_and_persistent_story_skip",
-            "eligibility_reason": "newer_source_requires_materiality_decision",
-            "evaluated": true,
-            "promoted": false,
-            "cache_hit": true,
-            "model_call": false,
-            "action": "preserve_existing_canonical",
-            "semantic_status": "validated",
-            "semantic_action": "duplicate_use_existing_canonical",
-            "confidence": 1.0,
-            "shared_anchors": [
-              "Wednesday crash about 5:45 a.m. on Rangeline Road involving a southbound BMW X3, northbound Hyundai Elantra and northbound Toyota Tacoma",
-              "BMW driver and Hyundai driver and passenger killed; 49-year-old Indiantown Toyota driver hospitalized",
-              "Passenger was 19 and heading to work, according to his family",
-              "Road closure between Crosstown Parkway and Southwest Becker Road",
-              "Same WPEC source URL"
-            ],
-            "novel_facts": [],
-            "reason": "The canonical already contains the incoming article’s crash findings, casualty information, passenger details, fire response, road closure and ongoing investigation status. The additional condolence statement is not a material development.",
-            "validation_errors": []
-          },
-          {
-            "category_key": "crime",
             "source_headline": "6 arrested in 3 Martin County investigations involving burglary, child sex crimes and prison contraband - WPTV",
             "source_url": "https://www.wptv.com/news/treasure-coast/region-martin-county/6-arrested-in-3-martin-county-investigations-involving-burglary-child-sex-crimes-and-smuggling-contraband-into-prison",
             "canonical_slug": "2026-12-10-six-arrested-in-martin-county-burglary-child-sex-crime-and-prison-contraband-inv",
             "canonical_headline": "Martin County sheriff details six arrests in three separate investigations",
             "canonical_is_custom": false,
             "identity_basis": "exact_source_and_persistent_story_skip",
-            "eligibility_reason": "incoming_not_newer_than_canonical",
-            "evaluated": false,
+            "eligibility_reason": "newer_source_requires_materiality_decision",
+            "evaluated": true,
             "promoted": false,
             "cache_hit": false,
-            "model_call": false,
-            "action": "preserve_existing_canonical"
+            "model_call": true,
+            "action": "preserve_existing_canonical",
+            "semantic_status": "validated",
+            "semantic_action": "duplicate_use_existing_canonical",
+            "confidence": 0.99,
+            "shared_anchors": [
+              "Same WPTV source URL and December 10, 2026 publication date",
+              "Sheriff John Budensiek's briefing on six arrests across the same three investigations",
+              "Four Stone Mountain men accused of targeting a vacationing household in Stuart West-Cobblestone through social media",
+              "Ethan Smith, 29, of Hobe Sound arrested following the same undercover solicitation operation",
+              "Benoit Eugene Alphonse linked to the Martin Correctional Institution contraband attempt, shotgun discharge and rancher's outdoor-shower report"
+            ],
+            "novel_facts": [
+              "Security personnel initially turned the burglary suspects away, and an armed homeowner later challenged them",
+              "The sheriff said two burglary suspects were armed, including one allegedly carrying a handgun that appeared capable of automatic fire",
+              "The undercover detective posed as the mother of daughters ages 13 and 7"
+            ],
+            "reason": "The incoming article repeats the same source report and three cases already covered by the canonical. Its additional encounter details and undercover particulars elaborate existing allegations but do not establish a new arrest, charge, finding, investigation development or consequential response. No material update or independently newsworthy follow-up is established.",
+            "validation_errors": []
           },
           {
             "category_key": "crime",
@@ -3758,6 +3705,21 @@
             "cache_hit": false,
             "model_call": false,
             "action": "preserve_existing_canonical"
+          },
+          {
+            "category_key": "crime",
+            "source_headline": "Port St. Lucie police arrest 25-year-old man on 22 felony counts involving child sexual abuse material - WFLX",
+            "source_url": "https://www.wflx.com/2026/12/09/port-st-lucie-police-arrest-25-year-old-man-22-felony-counts-involving-child-sexual-abuse-material?outputType=amp",
+            "canonical_slug": "2026-12-09-port-st-lucie-police-announce-22-felony-charges-in-child-sexual-abuse-material-c",
+            "canonical_headline": "Port St. Lucie police announce 22 felony charges in child sexual abuse material case",
+            "canonical_is_custom": false,
+            "identity_basis": "same_event_and_persistent_story_skip",
+            "eligibility_reason": "incoming_not_newer_than_canonical",
+            "evaluated": false,
+            "promoted": false,
+            "cache_hit": false,
+            "model_call": false,
+            "action": "preserve_existing_canonical"
           }
         ],
         "new_publication_stale_rejected_count": 0,
@@ -3766,7 +3728,7 @@
         "final_publication_quality_rejections": [
           {
             "surface": "hero",
-            "headline": "Westwood High School aide arrested on sexual battery charges involving student",
+            "headline": "Westwood High School aide arrested on sexual battery charges involving juvenile student",
             "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/westwood-high-school-aide-arrested-on-sexual-battery-charges-involving-student-in-st-lucie-county",
             "canonical_slug": "",
             "material_update_authorized": false,
@@ -3774,15 +3736,17 @@
             "review_unavailable": false
           }
         ],
-        "elapsed_seconds": 89.489
+        "live_hero_headline": "Martin County Sheriff's Office non-emergency phone service restored",
+        "generated_card_count": 1,
+        "elapsed_seconds": 126.979
       },
       {
         "category_key": "business",
         "category_label": "Business & Development",
         "status": "category_eligibility_archive_recovery",
         "fetched_candidate_count": 24,
-        "fresh_candidate_count": 21,
-        "publishable_source_count": 9,
+        "fresh_candidate_count": 22,
+        "publishable_source_count": 12,
         "selected_source_count": 0,
         "cache_hit": false,
         "archive_recovery_requested": true,
@@ -3799,8 +3763,8 @@
         "article_framing_rejections": [],
         "category_eligibility_mode": "enforce",
         "category_eligibility_policy": "primary_business_development_focus_required",
-        "category_eligibility_assessed_count": 1,
-        "category_eligibility_rejection_count": 1,
+        "category_eligibility_assessed_count": 2,
+        "category_eligibility_rejection_count": 2,
         "category_eligibility_rejections": [
           {
             "contract_version": "1.0-business-development-primary-focus",
@@ -3821,9 +3785,26 @@
             ],
             "headline": "Westwood High School aide arrested on sexual battery charges involving student in St. Lucie County",
             "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/westwood-high-school-aide-arrested-on-sexual-battery-charges-involving-student-in-st-lucie-county"
+          },
+          {
+            "contract_version": "1.0-business-development-primary-focus",
+            "category_key": "business",
+            "mode": "enforce",
+            "policy": "primary_business_development_focus_required",
+            "eligible": false,
+            "would_reject": true,
+            "reason": "missing_primary_business_development_focus",
+            "positive_signals": [],
+            "competing_signals": [],
+            "local_nexus_signals": [
+              "source_locality:treasure coast",
+              "source_locality:indian river county"
+            ],
+            "headline": "Gyrocopter crashes north of Treasure Coast Elementary School in Indian River County; pilot hospitalized",
+            "source_url": "https://www.wptv.com/news/treasure-coast/region-indian-river-county/helicopter-crashes-north-of-treasure-coast-elementary-school-pilot-hospitalized"
           }
         ],
-        "published_story_duplicate_suppression_count": 3,
+        "published_story_duplicate_suppression_count": 2,
         "published_story_duplicate_suppressions": [
           {
             "category_key": "business",
@@ -3837,16 +3818,6 @@
           },
           {
             "category_key": "business",
-            "source_headline": "Helicopter crashes north of Treasure Coast Elementary School in Indian River County; pilot hospitalized",
-            "source_url": "https://www.wptv.com/news/treasure-coast/region-indian-river-county/helicopter-crashes-north-of-treasure-coast-elementary-school-pilot-hospitalized",
-            "editorial_story_id": "story_033085",
-            "canonical_slug": "2026-12-10-pilot-hospitalized-after-helicopter-crash-north-of-treasure-coast-elementary-sch",
-            "canonical_headline": "Pilot hospitalized after helicopter crash north of Treasure Coast Elementary School",
-            "basis": "exact_source_and_persistent_story_skip",
-            "reason": "registry_skip_story_already_published"
-          },
-          {
-            "category_key": "business",
             "source_headline": "Tractor-trailer overturns on SW Conners Highway in Martin County, killing cattle",
             "source_url": "https://www.wptv.com/news/treasure-coast/region-martin-county/tractor-trailer-overturns-on-sw-conners-highway-killing-cattle",
             "editorial_story_id": "story_032974",
@@ -3856,8 +3827,32 @@
             "reason": "registry_skip_story_already_published"
           }
         ],
-        "story_aware_update_context_count": 0,
-        "story_aware_update_context_bindings": [],
+        "story_aware_update_context_count": 1,
+        "story_aware_update_context_bindings": [
+          {
+            "source_headline": "Gyrocopter crashes north of Treasure Coast Elementary School in Indian River County; pilot hospitalized",
+            "source_url": "https://www.wptv.com/news/treasure-coast/region-indian-river-county/helicopter-crashes-north-of-treasure-coast-elementary-school-pilot-hospitalized",
+            "publisher": "www.wptv.com",
+            "canonical_slug": "2026-12-10-pilot-hospitalized-after-helicopter-crash-north-of-treasure-coast-elementary-sch",
+            "canonical_headline": "Pilot hospitalized after helicopter crash north of Treasure Coast Elementary School",
+            "basis": "exact_source_url",
+            "identity_keys": [
+              "story:story_033085",
+              "source:https://www.wptv.com/news/treasure-coast/region-indian-river-county/helicopter-crashes-north-of-treasure-coast-elementary-school-pilot-hospitalized"
+            ],
+            "match_confidence": 0.99,
+            "evidence_dimensions": [
+              "story",
+              "source"
+            ],
+            "decision_trace": [
+              "deterministic_identity_keys=story:story_033085,source:https://www.wptv.com/news/treasure-coast/region-indian-river-county/helicopter-crashes-north-of-treasure-coast-elementary-school-pilot-hospitalized",
+              "write_authorized=True"
+            ],
+            "relationship": "same_event_verified",
+            "final_publication_action": "canonical_bound_before_generation"
+          }
+        ],
         "material_update_promotion_evaluation_count": 1,
         "material_update_promotion_count": 0,
         "material_update_promotion_cache_hit_count": 0,
@@ -3877,37 +3872,21 @@
             "cache_hit": false,
             "model_call": true,
             "action": "preserve_existing_canonical",
-            "semantic_status": "known_canonical_identity_conflict",
-            "semantic_action": "hold",
-            "confidence": 0.87,
+            "semantic_status": "validated",
+            "semantic_action": "duplicate_use_existing_canonical",
+            "confidence": 0.83,
             "shared_anchors": [
-              "Florida CFO Blaise Ingoglia discusses improving property insurance affordability.",
-              "Both articles reference recently announced rate reductions affecting approximately 177,000 policyholders."
+              "The recently announced Florida property-insurance rate reductions affecting approximately 177,000 policyholders",
+              "CFO Blaise Ingoglia's attribution of falling premiums to Florida's insurance litigation reforms",
+              "Expectations that additional rate reductions will extend into the new year"
             ],
             "novel_facts": [
-              "At the Florida Chamber of Commerce's Annual Insurance Summit in Orlando, insurance executives forecast continued rate reductions into 2027.",
-              "Security First Insurance President Melissa Burt DeVriese reports an average 11% year-over-year premium decrease for customers.",
-              "Patriot Select Insurance CEO John Rollins says lower reinsurance costs support plans to write business in Palm Beach, Broward and, to some extent, Miami."
+              "At the Florida Chamber's insurance summit in Orlando, Security First's president said customers are seeing an average 11% year-over-year premium decrease.",
+              "Patriot Select's CEO said lower reinsurance costs make the company interested in writing business in Palm Beach, Broward and parts of Miami.",
+              "An FSU expert said rising construction costs can offset rate reductions."
             ],
-            "reason": "Model contradicted the already-proven canonical identity; preserve existing canonical and retry on a later run.",
-            "validation_errors": [
-              "known_canonical_identity_conflict"
-            ]
-          },
-          {
-            "category_key": "business",
-            "source_headline": "Helicopter crashes north of Treasure Coast Elementary School in Indian River County; pilot hospitalized",
-            "source_url": "https://www.wptv.com/news/treasure-coast/region-indian-river-county/helicopter-crashes-north-of-treasure-coast-elementary-school-pilot-hospitalized",
-            "canonical_slug": "2026-12-10-pilot-hospitalized-after-helicopter-crash-north-of-treasure-coast-elementary-sch",
-            "canonical_headline": "Pilot hospitalized after helicopter crash north of Treasure Coast Elementary School",
-            "canonical_is_custom": false,
-            "identity_basis": "exact_source_and_persistent_story_skip",
-            "eligibility_reason": "incoming_not_newer_than_canonical",
-            "evaluated": false,
-            "promoted": false,
-            "cache_hit": false,
-            "model_call": false,
-            "action": "preserve_existing_canonical"
+            "reason": "The incoming article revisits the same rate-reduction rollout through summit commentary and market explanations. The canonical already reports the affected policyholders, reform rationale and prospect of January reductions. The incoming adds insurer examples and prospective business interest, but no newly approved cuts, definite expansion, changed eligibility or other consequential development. The summit framing does not establish a distinct substantive action warranting another permalink.",
+            "validation_errors": []
           },
           {
             "category_key": "business",
@@ -3926,15 +3905,15 @@
           }
         ],
         "new_publication_stale_rejected_count": 0,
-        "elapsed_seconds": 48.621
+        "elapsed_seconds": 49.195
       },
       {
         "category_key": "sports",
         "category_label": "Sports",
         "status": "category_eligibility_archive_recovery",
-        "fetched_candidate_count": 26,
-        "fresh_candidate_count": 24,
-        "publishable_source_count": 2,
+        "fetched_candidate_count": 27,
+        "fresh_candidate_count": 25,
+        "publishable_source_count": 4,
         "selected_source_count": 0,
         "cache_hit": false,
         "archive_recovery_requested": true,
@@ -3951,7 +3930,7 @@
         "article_framing_rejections": [],
         "category_eligibility_mode": "observe_only",
         "category_eligibility_policy": "existing_athletic_guard_retained",
-        "category_eligibility_assessed_count": 0,
+        "category_eligibility_assessed_count": 1,
         "category_eligibility_rejection_count": 0,
         "category_eligibility_rejections": [],
         "published_story_duplicate_suppression_count": 2,
@@ -4039,7 +4018,7 @@
         },
         "new_publication_stale_rejected_count": 0,
         "sports_editorial_source_rejections": [],
-        "elapsed_seconds": 37.959
+        "elapsed_seconds": 40.041
       },
       {
         "category_key": "things_to_do",
@@ -4047,7 +4026,7 @@
         "status": "category_eligibility_archive_recovery",
         "fetched_candidate_count": 24,
         "fresh_candidate_count": 23,
-        "publishable_source_count": 6,
+        "publishable_source_count": 7,
         "selected_source_count": 0,
         "cache_hit": false,
         "archive_recovery_requested": true,
@@ -4104,138 +4083,14 @@
           }
         ],
         "new_publication_stale_rejected_count": 0,
-        "elapsed_seconds": 32.195
+        "elapsed_seconds": 29.418
       },
       {
         "category_key": "florida",
         "category_label": "Florida",
-        "status": "generation_failed_archive_recovery",
-        "fetched_candidate_count": 24,
-        "fresh_candidate_count": 23,
-        "publishable_source_count": 2,
-        "selected_source_count": 1,
-        "cache_hit": false,
-        "archive_recovery_requested": true,
-        "attempt_count": 2,
-        "attempts": [
-          {
-            "attempt": 1,
-            "timeout_seconds": 120.0,
-            "elapsed_seconds": 50.981,
-            "result": "contextless_update_lead",
-            "error_type": "ContextualUpdateLeadError",
-            "error_summary": "Contextless update lead for hero: original_event_details_missing — Florida executed man convicted of killing 7-year-old Hillsborough County girl"
-          },
-          {
-            "attempt": 2,
-            "timeout_seconds": 120.0,
-            "elapsed_seconds": 51.456,
-            "result": "contextless_update_lead",
-            "error_type": "ContextualUpdateLeadError",
-            "error_summary": "Contextless update lead for hero: original_event_details_missing — Florida executed man convicted of killing 7-year-old Hillsborough County girl"
-          }
-        ],
-        "model_elapsed_seconds": 102.437,
-        "failure_code": "contextless_update_lead",
-        "failure_summary": "Contextless update lead for hero: original_event_details_missing — Florida executed man convicted of killing 7-year-old Hillsborough County girl",
-        "sports_expired_event_preview_count": 0,
-        "sports_expired_event_previews": [],
-        "contextual_update_lead_rejection_count": 0,
-        "contextual_update_lead_rejections": [],
-        "article_framing_rejection_count": 0,
-        "article_framing_rejections": [],
-        "category_eligibility_mode": "observe_only",
-        "category_eligibility_policy": "future_explicit_contract",
-        "category_eligibility_assessed_count": 2,
-        "category_eligibility_rejection_count": 0,
-        "category_eligibility_rejections": [],
-        "published_story_duplicate_suppression_count": 1,
-        "published_story_duplicate_suppressions": [
-          {
-            "category_key": "florida",
-            "source_headline": "Florida homeowners could see more insurance rate cuts in 2027 as insurers report improving market",
-            "source_url": "https://www.wptv.com/money/real-estate-news/florida-homeowners-could-see-more-insurance-rate-cuts-in-2027-as-insurers-report-improving-market",
-            "editorial_story_id": "story_032323",
-            "canonical_slug": "2026-12-07-property-insurance-rates-fall-up-to-116-for-more-than-177100-florida-policyholde",
-            "canonical_headline": "More than 177,100 Florida policyholders eligible for property insurance rate cuts of up to 11.6%",
-            "basis": "registry_same_event_and_persistent_story_skip",
-            "reason": "registry_skip_story_already_published"
-          }
-        ],
-        "story_aware_update_context_count": 1,
-        "story_aware_update_context_bindings": [
-          {
-            "source_headline": "Florida executed man convicted of killing 7-year-old Hillsborough County girl",
-            "source_url": "https://www.wptv.com/news/state/florida-executed-man-convicted-of-killing-7-year-old-hillsborough-county-girl",
-            "publisher": "www.wptv.com",
-            "canonical_slug": "2026-09-18-desantis-sets-oct-20-execution-for-william-reaves-jr-in-1986-indian-river-county",
-            "canonical_headline": "Brother of slain Indian River deputy reacts to Oct. 27 execution date for killer",
-            "basis": "exact_structured_incident_key",
-            "identity_keys": [
-              "incident:named-person-death:supreme-court",
-              "story:story_033189",
-              "source:https://www.wptv.com/news/state/florida-executed-man-convicted-of-killing-7-year-old-hillsborough-county-girl"
-            ],
-            "match_confidence": 0.99,
-            "evidence_dimensions": [
-              "incident"
-            ],
-            "decision_trace": [
-              "deterministic_identity_keys=incident:named-person-death:supreme-court",
-              "write_authorized=True"
-            ],
-            "relationship": "same_event_verified",
-            "final_publication_action": "canonical_bound_before_generation"
-          }
-        ],
-        "material_update_promotion_evaluation_count": 1,
-        "material_update_promotion_count": 0,
-        "material_update_promotion_cache_hit_count": 0,
-        "material_update_promotion_model_call_count": 1,
-        "material_update_promotion_decisions": [
-          {
-            "category_key": "florida",
-            "source_headline": "Florida homeowners could see more insurance rate cuts in 2027 as insurers report improving market",
-            "source_url": "https://www.wptv.com/money/real-estate-news/florida-homeowners-could-see-more-insurance-rate-cuts-in-2027-as-insurers-report-improving-market",
-            "canonical_slug": "2026-12-07-property-insurance-rates-fall-up-to-116-for-more-than-177100-florida-policyholde",
-            "canonical_headline": "More than 177,100 Florida policyholders eligible for property insurance rate cuts of up to 11.6%",
-            "canonical_is_custom": false,
-            "identity_basis": "registry_same_event_and_persistent_story_skip",
-            "eligibility_reason": "newer_source_requires_materiality_decision",
-            "evaluated": true,
-            "promoted": false,
-            "cache_hit": false,
-            "model_call": true,
-            "action": "preserve_existing_canonical",
-            "semantic_status": "known_canonical_identity_conflict",
-            "semantic_action": "hold",
-            "confidence": 0.89,
-            "shared_anchors": [
-              "Florida CFO Blaise Ingoglia discusses improving property insurance affordability.",
-              "Both articles reference recently announced rate reductions affecting approximately 177,000 policyholders."
-            ],
-            "novel_facts": [
-              "The incoming article reports from the Florida Chamber of Commerce's Annual Insurance Summit in Orlando, where executives discuss the outlook for 2027.",
-              "Security First Insurance President Melissa Burt DeVriese reports an average year-over-year premium decrease of 11% for the company's customers.",
-              "Patriot Select Insurance CEO John Rollins says lower reinsurance costs support plans to write business in Palm Beach, Broward and, to some extent, Miami."
-            ],
-            "reason": "Model contradicted the already-proven canonical identity; preserve existing canonical and retry on a later run.",
-            "validation_errors": [
-              "known_canonical_identity_conflict"
-            ]
-          }
-        ],
-        "new_publication_stale_rejected_count": 0,
-        "generation_status": "failed",
-        "budget_seconds": 180.0,
-        "elapsed_seconds": 150.043
-      },
-      {
-        "category_key": "martin",
-        "category_label": "Martin County",
         "status": "no_publishable_sources",
-        "fetched_candidate_count": 26,
-        "fresh_candidate_count": 20,
+        "fetched_candidate_count": 24,
+        "fresh_candidate_count": 22,
         "publishable_source_count": 0,
         "selected_source_count": 0,
         "cache_hit": false,
@@ -4251,23 +4106,137 @@
         "contextual_update_lead_rejections": [],
         "article_framing_rejection_count": 0,
         "article_framing_rejections": [],
-        "category_eligibility_mode": "existing_geographic_enforce",
-        "category_eligibility_policy": "county_locality",
+        "category_eligibility_mode": "observe_only",
+        "category_eligibility_policy": "future_explicit_contract",
         "category_eligibility_assessed_count": 0,
         "category_eligibility_rejection_count": 0,
         "category_eligibility_rejections": [],
-        "published_story_duplicate_suppression_count": 6,
+        "published_story_duplicate_suppression_count": 2,
         "published_story_duplicate_suppressions": [
           {
-            "category_key": "martin",
-            "source_headline": "Martin County Sheriff’s Office non-emergency line service restored - WPEC",
-            "source_url": "https://cbs12.com/news/local/martin-county-sheriffs-office-non-emergency-line-temporary-out-of-service-call-temporary-number-att-outage-communications-center-phone-connectivity-issues-911-operational-florida-news",
-            "editorial_story_id": "story_033027",
-            "canonical_slug": "2026-12-10-martin-county-sheriffs-office-non-emergency-lines-restored-after-att-outage",
-            "canonical_headline": "Martin County Sheriff's Office non-emergency lines restored after AT&T outage",
-            "basis": "exact_source_and_persistent_story_skip",
+            "category_key": "florida",
+            "source_headline": "Florida executed man convicted of killing 7-year-old Hillsborough County girl",
+            "source_url": "https://www.wptv.com/news/state/florida-executed-man-convicted-of-killing-7-year-old-hillsborough-county-girl",
+            "editorial_story_id": "story_013268",
+            "canonical_slug": "2026-09-18-desantis-sets-oct-20-execution-for-william-reaves-jr-in-1986-indian-river-county",
+            "canonical_headline": "Brother of slain Indian River deputy reacts to Oct. 27 execution date for killer",
+            "basis": "authorized_canonical_identity_skip",
             "reason": "registry_skip_story_already_published"
           },
+          {
+            "category_key": "florida",
+            "source_headline": "Florida homeowners could see more insurance rate cuts in 2027 as insurers report improving market",
+            "source_url": "https://www.wptv.com/money/real-estate-news/florida-homeowners-could-see-more-insurance-rate-cuts-in-2027-as-insurers-report-improving-market",
+            "editorial_story_id": "story_032323",
+            "canonical_slug": "2026-12-07-property-insurance-rates-fall-up-to-116-for-more-than-177100-florida-policyholde",
+            "canonical_headline": "More than 177,100 Florida policyholders eligible for property insurance rate cuts of up to 11.6%",
+            "basis": "registry_same_event_and_persistent_story_skip",
+            "reason": "registry_skip_story_already_published"
+          }
+        ],
+        "story_aware_update_context_count": 0,
+        "story_aware_update_context_bindings": [],
+        "material_update_promotion_evaluation_count": 2,
+        "material_update_promotion_count": 0,
+        "material_update_promotion_cache_hit_count": 1,
+        "material_update_promotion_model_call_count": 1,
+        "material_update_promotion_decisions": [
+          {
+            "category_key": "florida",
+            "source_headline": "Florida executed man convicted of killing 7-year-old Hillsborough County girl",
+            "source_url": "https://www.wptv.com/news/state/florida-executed-man-convicted-of-killing-7-year-old-hillsborough-county-girl",
+            "canonical_slug": "2026-09-18-desantis-sets-oct-20-execution-for-william-reaves-jr-in-1986-indian-river-county",
+            "canonical_headline": "Brother of slain Indian River deputy reacts to Oct. 27 execution date for killer",
+            "canonical_is_custom": false,
+            "identity_basis": "pre_generation_ledger:exact_structured_incident_key",
+            "eligibility_reason": "newer_source_requires_materiality_decision",
+            "evaluated": true,
+            "promoted": false,
+            "cache_hit": false,
+            "model_call": true,
+            "action": "preserve_existing_canonical",
+            "semantic_status": "known_canonical_identity_conflict",
+            "semantic_action": "hold",
+            "confidence": 0.99,
+            "shared_anchors": [],
+            "novel_facts": [
+              "Willie Seth Crain Jr., 80, was executed at Florida State Prison and pronounced dead at 6:12 p.m.",
+              "Crain's case concerns the 1998 disappearance and killing of 7-year-old Amanda Victoria Brown."
+            ],
+            "reason": "Model contradicted the already-proven canonical identity; preserve existing canonical and retry on a later run.",
+            "validation_errors": [
+              "known_canonical_identity_conflict"
+            ]
+          },
+          {
+            "category_key": "florida",
+            "source_headline": "Florida homeowners could see more insurance rate cuts in 2027 as insurers report improving market",
+            "source_url": "https://www.wptv.com/money/real-estate-news/florida-homeowners-could-see-more-insurance-rate-cuts-in-2027-as-insurers-report-improving-market",
+            "canonical_slug": "2026-12-07-property-insurance-rates-fall-up-to-116-for-more-than-177100-florida-policyholde",
+            "canonical_headline": "More than 177,100 Florida policyholders eligible for property insurance rate cuts of up to 11.6%",
+            "canonical_is_custom": false,
+            "identity_basis": "registry_same_event_and_persistent_story_skip",
+            "eligibility_reason": "newer_source_requires_materiality_decision",
+            "evaluated": true,
+            "promoted": false,
+            "cache_hit": true,
+            "model_call": false,
+            "action": "preserve_existing_canonical",
+            "semantic_status": "validated",
+            "semantic_action": "duplicate_use_existing_canonical",
+            "confidence": 0.83,
+            "shared_anchors": [
+              "The recently announced Florida property-insurance rate reductions affecting approximately 177,000 policyholders",
+              "CFO Blaise Ingoglia's attribution of falling premiums to Florida's insurance litigation reforms",
+              "Expectations that additional rate reductions will extend into the new year"
+            ],
+            "novel_facts": [
+              "At the Florida Chamber's insurance summit in Orlando, Security First's president said customers are seeing an average 11% year-over-year premium decrease.",
+              "Patriot Select's CEO said lower reinsurance costs make the company interested in writing business in Palm Beach, Broward and parts of Miami.",
+              "An FSU expert said rising construction costs can offset rate reductions."
+            ],
+            "reason": "The incoming article revisits the same rate-reduction rollout through summit commentary and market explanations. The canonical already reports the affected policyholders, reform rationale and prospect of January reductions. The incoming adds insurer examples and prospective business interest, but no newly approved cuts, definite expansion, changed eligibility or other consequential development. The summit framing does not establish a distinct substantive action warranting another permalink.",
+            "validation_errors": []
+          }
+        ],
+        "new_publication_stale_rejected_count": 0,
+        "elapsed_seconds": 37.235
+      },
+      {
+        "category_key": "martin",
+        "category_label": "Martin County",
+        "status": "generated_live",
+        "fetched_candidate_count": 26,
+        "fresh_candidate_count": 22,
+        "publishable_source_count": 1,
+        "selected_source_count": 1,
+        "cache_hit": false,
+        "archive_recovery_requested": false,
+        "attempt_count": 1,
+        "attempts": [
+          {
+            "attempt": 1,
+            "timeout_seconds": 120.0,
+            "elapsed_seconds": 6.133,
+            "result": "success"
+          }
+        ],
+        "model_elapsed_seconds": 6.133,
+        "failure_code": "",
+        "failure_summary": "",
+        "sports_expired_event_preview_count": 0,
+        "sports_expired_event_previews": [],
+        "contextual_update_lead_rejection_count": 0,
+        "contextual_update_lead_rejections": [],
+        "article_framing_rejection_count": 0,
+        "article_framing_rejections": [],
+        "category_eligibility_mode": "existing_geographic_enforce",
+        "category_eligibility_policy": "county_locality",
+        "category_eligibility_assessed_count": 1,
+        "category_eligibility_rejection_count": 0,
+        "category_eligibility_rejections": [],
+        "published_story_duplicate_suppression_count": 4,
+        "published_story_duplicate_suppressions": [
           {
             "category_key": "martin",
             "source_headline": "Several cattle killed in tractor-trailer crash in Martin County - WPBF",
@@ -4280,22 +4249,12 @@
           },
           {
             "category_key": "martin",
-            "source_headline": "Martin County Sheriff’s Office non-emergency line temporarily out of service - cw34.com",
-            "source_url": "https://cw34.com/news/local/martin-county-sheriffs-office-non-emergency-line-temporary-out-of-service-call-temporary-number-att-outage-communications-center-phone-connectivity-issues-911-operational-florida-news",
+            "source_headline": "Martin County Sheriff’s Office non-emergency line service restored - WPEC",
+            "source_url": "https://cbs12.com/news/local/martin-county-sheriffs-office-non-emergency-line-temporary-out-of-service-call-temporary-number-att-outage-communications-center-phone-connectivity-issues-911-operational-florida-news",
             "editorial_story_id": "story_033027",
             "canonical_slug": "2026-12-10-martin-county-sheriffs-office-non-emergency-lines-restored-after-att-outage",
             "canonical_headline": "Martin County Sheriff's Office non-emergency lines restored after AT&T outage",
-            "basis": "registry_same_event_and_persistent_story_skip",
-            "reason": "registry_skip_story_already_published"
-          },
-          {
-            "category_key": "martin",
-            "source_headline": "Stuart dance studio puts modern twist on 'The Nutcracker' with hip-hop, jazz and acrobatics - WPTV",
-            "source_url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxQM2RqQWt3Y254dEFUekV5WHZNdDdtUTU1VXFzMUNDWnM1UDJXQlFCb1hZd0JseGMwYWRVVWZsZVY0QWtoUzRuS3dGX1Ywb01vNFBDWUNZRkpTWmtfR2FIb240eEhrbFBmdXRTWkFqaU9haHpPRzRXNjVYSC1tWjV4eE1UZkhKMWNfd2VlelRyMEtkZS1QNnJqRFlMNEUtSWxSRWxZZmI4eVgwQWJnQ253ZHhtSEg2ZjVEUTRndzY2UXpNVms",
-            "editorial_story_id": "story_033056",
-            "canonical_slug": "2026-12-10-stuarts-level-up-dance-center-brings-the-cracked-nutcracker-to-fort-pierce",
-            "canonical_headline": "Stuart's Level Up Dance Center brings 'The Cracked Nutcracker' to Fort Pierce",
-            "basis": "registry_same_event_and_persistent_story_skip",
+            "basis": "exact_source_and_persistent_story_skip",
             "reason": "registry_skip_story_already_published"
           },
           {
@@ -4321,11 +4280,41 @@
         ],
         "story_aware_update_context_count": 0,
         "story_aware_update_context_bindings": [],
-        "material_update_promotion_evaluation_count": 1,
+        "material_update_promotion_evaluation_count": 2,
         "material_update_promotion_count": 0,
-        "material_update_promotion_cache_hit_count": 0,
+        "material_update_promotion_cache_hit_count": 1,
         "material_update_promotion_model_call_count": 1,
         "material_update_promotion_decisions": [
+          {
+            "category_key": "martin",
+            "source_headline": "Several cattle killed in tractor-trailer crash in Martin County - WPBF",
+            "source_url": "https://www.wpbf.com/article/cattle-killed-tractor-trailer-crash-martin-county/74665606",
+            "canonical_slug": "2026-12-10-cattle-killed-as-tractor-trailer-overturns-on-sw-conners-highway-in-martin-count",
+            "canonical_headline": "Cattle killed as tractor-trailer overturns on SW Conners Highway in Martin County",
+            "canonical_is_custom": false,
+            "identity_basis": "pre_generation_ledger:event-identity-authority:participant_plus_precise_location",
+            "eligibility_reason": "newer_source_requires_materiality_decision",
+            "evaluated": true,
+            "promoted": false,
+            "cache_hit": false,
+            "model_call": true,
+            "action": "preserve_existing_canonical",
+            "semantic_status": "validated",
+            "semantic_action": "duplicate_use_existing_canonical",
+            "confidence": 0.98,
+            "shared_anchors": [
+              "Tractor-trailer hauling dried concrete crashed in the 9500 block of SW Conners Highway in Martin County.",
+              "The truck went through a fence and overturned in a field, killing several cattle.",
+              "The driver suffered non-life-threatening injuries.",
+              "Both reports attribute the incident information to the Martin County Sheriff's Office."
+            ],
+            "novel_facts": [
+              "The incoming article reports that the highway was closed for several hours and motorists used an alternate route.",
+              "The incoming article identifies Martin County Fire Rescue as a responding agency."
+            ],
+            "reason": "The distinctive cargo, exact block, crash sequence, cattle deaths and driver injuries establish the same incident. The added response and past road-closure details are routine and do not materially change the report. The incoming article says Thursday shortly before midnight while the canonical says Wednesday night; this discrepancy warrants verification, but does not establish a separate crash or a source-supported correction.",
+            "validation_errors": []
+          },
           {
             "category_key": "martin",
             "source_headline": "Martin County Sheriff’s Office non-emergency line service restored - WPEC",
@@ -4337,8 +4326,8 @@
             "eligibility_reason": "newer_source_requires_materiality_decision",
             "evaluated": true,
             "promoted": false,
-            "cache_hit": false,
-            "model_call": true,
+            "cache_hit": true,
+            "model_call": false,
             "action": "preserve_existing_canonical",
             "semantic_status": "validated",
             "semantic_action": "duplicate_use_existing_canonical",
@@ -4353,51 +4342,6 @@
             "novel_facts": [],
             "reason": "The canonical already contains all substantive facts in the incoming article, including service restoration and the current contact number. There is no material update or independently newsworthy follow-up.",
             "validation_errors": []
-          },
-          {
-            "category_key": "martin",
-            "source_headline": "Several cattle killed in tractor-trailer crash in Martin County - WPBF",
-            "source_url": "https://www.wpbf.com/article/cattle-killed-tractor-trailer-crash-martin-county/74665606",
-            "canonical_slug": "2026-12-10-cattle-killed-as-tractor-trailer-overturns-on-sw-conners-highway-in-martin-count",
-            "canonical_headline": "Cattle killed as tractor-trailer overturns on SW Conners Highway in Martin County",
-            "canonical_is_custom": false,
-            "identity_basis": "pre_generation_ledger:event-identity-authority:participant_plus_precise_location",
-            "eligibility_reason": "incoming_not_newer_than_canonical",
-            "evaluated": false,
-            "promoted": false,
-            "cache_hit": false,
-            "model_call": false,
-            "action": "preserve_existing_canonical"
-          },
-          {
-            "category_key": "martin",
-            "source_headline": "Martin County Sheriff’s Office non-emergency line temporarily out of service - cw34.com",
-            "source_url": "https://cw34.com/news/local/martin-county-sheriffs-office-non-emergency-line-temporary-out-of-service-call-temporary-number-att-outage-communications-center-phone-connectivity-issues-911-operational-florida-news",
-            "canonical_slug": "2026-12-10-martin-county-sheriffs-office-non-emergency-lines-restored-after-att-outage",
-            "canonical_headline": "Martin County Sheriff's Office non-emergency lines restored after AT&T outage",
-            "canonical_is_custom": false,
-            "identity_basis": "registry_same_event_and_persistent_story_skip",
-            "eligibility_reason": "incoming_not_newer_than_canonical",
-            "evaluated": false,
-            "promoted": false,
-            "cache_hit": false,
-            "model_call": false,
-            "action": "preserve_existing_canonical"
-          },
-          {
-            "category_key": "martin",
-            "source_headline": "Stuart dance studio puts modern twist on 'The Nutcracker' with hip-hop, jazz and acrobatics - WPTV",
-            "source_url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxQM2RqQWt3Y254dEFUekV5WHZNdDdtUTU1VXFzMUNDWnM1UDJXQlFCb1hZd0JseGMwYWRVVWZsZVY0QWtoUzRuS3dGX1Ywb01vNFBDWUNZRkpTWmtfR2FIb240eEhrbFBmdXRTWkFqaU9haHpPRzRXNjVYSC1tWjV4eE1UZkhKMWNfd2VlelRyMEtkZS1QNnJqRFlMNEUtSWxSRWxZZmI4eVgwQWJnQ253ZHhtSEg2ZjVEUTRndzY2UXpNVms",
-            "canonical_slug": "2026-12-10-stuarts-level-up-dance-center-brings-the-cracked-nutcracker-to-fort-pierce",
-            "canonical_headline": "Stuart's Level Up Dance Center brings 'The Cracked Nutcracker' to Fort Pierce",
-            "canonical_is_custom": false,
-            "identity_basis": "registry_same_event_and_persistent_story_skip",
-            "eligibility_reason": "insufficient_source_depth",
-            "evaluated": false,
-            "promoted": false,
-            "cache_hit": false,
-            "model_call": false,
-            "action": "preserve_existing_canonical"
           },
           {
             "category_key": "martin",
@@ -4431,14 +4375,18 @@
           }
         ],
         "new_publication_stale_rejected_count": 0,
-        "elapsed_seconds": 37.491
+        "generation_status": "success",
+        "budget_seconds": 180.0,
+        "live_hero_headline": "Martin County Sheriff's Office non-emergency lines restored after AT&T outage",
+        "generated_card_count": 0,
+        "elapsed_seconds": 43.375
       },
       {
         "category_key": "st_lucie",
         "category_label": "St. Lucie County",
         "status": "quality_gate_archive_recovery",
         "fetched_candidate_count": 30,
-        "fresh_candidate_count": 17,
+        "fresh_candidate_count": 18,
         "publishable_source_count": 3,
         "selected_source_count": 3,
         "cache_hit": false,
@@ -4448,11 +4396,11 @@
           {
             "attempt": 1,
             "timeout_seconds": 120.0,
-            "elapsed_seconds": 26.15,
+            "elapsed_seconds": 32.264,
             "result": "success"
           }
         ],
-        "model_elapsed_seconds": 26.15,
+        "model_elapsed_seconds": 32.264,
         "failure_code": "publication_quality_rejected",
         "failure_summary": "Generated content did not pass final publication quality gates",
         "sports_expired_event_preview_count": 0,
@@ -4465,18 +4413,18 @@
             "surface": "card",
             "required": true,
             "passed": false,
-            "headline": "Fort Pierce cancels New Year's Eve fireworks, citing budget constraints",
+            "headline": "Fort Pierce cancels New Year’s Eve fireworks to prioritize essential services",
             "missing": [
               "named_measure_undefined_in_lead"
             ],
             "lead_independence": {
               "required": true,
               "passed": false,
-              "headline": "Fort Pierce cancels New Year's Eve fireworks, citing budget constraints",
-              "lead": "Fort Pierce has canceled its annual New Year's Eve fireworks display, citing budget constraints tied to Amendment 3 and the need to prioritize essential municipal services. The amendment expands Florida's homestead exemption, reducing the taxable value of qualifying homes for non-school property taxes.",
-              "lead_word_count": 46,
+              "headline": "Fort Pierce cancels New Year’s Eve fireworks to prioritize essential services",
+              "lead": "Fort Pierce has canceled its annual New Year’s Eve fireworks display, saying it needs to prioritize funding for essential municipal services amid budget constraints.",
+              "lead_word_count": 25,
               "headline_overlap_ratio": 0.9,
-              "new_context_token_count": 23,
+              "new_context_token_count": 10,
               "opaque_references": [
                 "Amendment 3"
               ],
@@ -4508,8 +4456,8 @@
             "claim_consistency": {
               "required": true,
               "passed": true,
-              "headline": "Fort Pierce cancels New Year's Eve fireworks, citing budget constraints",
-              "lead": "Fort Pierce has canceled its annual New Year's Eve fireworks display, citing budget constraints tied to Amendment 3 and the need to prioritize essential municipal services. The amendment expands Florida's homestead exemption, reducing the taxable value of qualifying homes for non-school property taxes.",
+              "headline": "Fort Pierce cancels New Year’s Eve fireworks to prioritize essential services",
+              "lead": "Fort Pierce has canceled its annual New Year’s Eve fireworks display, saying it needs to prioritize funding for essential municipal services amid budget constraints.",
               "headline_money_claims": [],
               "lead_money_claims": [],
               "missing_money_claims": [],
@@ -4524,28 +4472,26 @@
               "lead_judge_claims": [],
               "missing_judge_claims": [],
               "headline_policy_references": [],
-              "lead_policy_references": [
-                "amendment 3"
-              ],
+              "lead_policy_references": [],
               "missing_policy_references": [],
               "missing": []
             },
             "source_focus": {
               "required": true,
               "passed": true,
-              "generated_headline": "Fort Pierce cancels New Year's Eve fireworks, citing budget constraints",
-              "generated_lead": "Fort Pierce has canceled its annual New Year's Eve fireworks display, citing budget constraints tied to Amendment 3 and the need to prioritize essential municipal services. The amendment expands Florida's homestead exemption, reducing the taxable value of qualifying homes for non-school property taxes.",
+              "generated_headline": "Fort Pierce cancels New Year’s Eve fireworks to prioritize essential services",
+              "generated_lead": "Fort Pierce has canceled its annual New Year’s Eve fireworks display, saying it needs to prioritize funding for essential municipal services amid budget constraints.",
               "source_title": "Fort Pierce cancels New Year’s Eve fireworks, citing Amendment 3 budget concerns - WPEC",
               "source_lead": "Fort Pierce s annual New Year s Eve fireworks display has been canceled, with the city citing budget constraints tied to Amendment 3 . The city of Fort Pierce announced on Wednesday that its New Year's Eve fireworks display, which would typically be held at Marina Square, will not take place on on New Year's Eve.",
               "title_similarity": {
-                "score": 0.8109,
-                "overlap": 0.9,
-                "jaccard": 0.6429,
-                "sorted_sequence": 0.84,
-                "ordered_sequence": 0.8133,
-                "shared_token_count": 9.0
+                "score": 0.6171,
+                "overlap": 0.7,
+                "jaccard": 0.4375,
+                "sorted_sequence": 0.6364,
+                "ordered_sequence": 0.7013,
+                "shared_token_count": 7.0
               },
-              "lead_token_overlap": 0.538,
+              "lead_token_overlap": 0.579,
               "missing": []
             },
             "source_jurisdiction": {
@@ -4570,7 +4516,7 @@
         "category_eligibility_assessed_count": 3,
         "category_eligibility_rejection_count": 0,
         "category_eligibility_rejections": [],
-        "published_story_duplicate_suppression_count": 13,
+        "published_story_duplicate_suppression_count": 12,
         "published_story_duplicate_suppressions": [
           {
             "category_key": "st_lucie",
@@ -4624,6 +4570,16 @@
           },
           {
             "category_key": "st_lucie",
+            "source_headline": "Port St. Lucie man arrested after yearlong child sexual abuse material investigation - WPEC",
+            "source_url": "https://cbs12.com/news/local/port-st-lucie-man-arrested-after-yearlong-child-sexual-abuse-material-investigation-1-million-bond-electronic-devices-subpoenas-search-warrants-cyber-tip-csam-tips-florida-crime-news",
+            "editorial_story_id": "story_032855",
+            "canonical_slug": "2026-12-09-port-st-lucie-police-announce-22-felony-charges-in-child-sexual-abuse-material-c",
+            "canonical_headline": "Port St. Lucie police announce 22 felony charges in child sexual abuse material case",
+            "basis": "same_event_and_persistent_story_skip",
+            "reason": "registry_skip_story_already_published"
+          },
+          {
+            "category_key": "st_lucie",
             "source_headline": "Three killed in fiery three-vehicle crash on Rangeline Road in St. Lucie County - WPBF",
             "source_url": "https://www.wpbf.com/article/three-killed-rangeline-road-crash-st-lucie-county-florida/74650585",
             "editorial_story_id": "story_032795",
@@ -4650,26 +4606,6 @@
             "canonical_slug": "2026-12-09-port-st-lucie-police-announce-22-felony-charges-in-child-sexual-abuse-material-c",
             "canonical_headline": "Port St. Lucie police announce 22 felony charges in child sexual abuse material case",
             "basis": "exact_source_and_persistent_story_skip",
-            "reason": "registry_skip_story_already_published"
-          },
-          {
-            "category_key": "st_lucie",
-            "source_headline": "Multi-vehicle crash kills 3, closes stretch of road in St. Lucie County - WPEC",
-            "source_url": "https://cbs12.com/newsletter-daily/multi-vehicle-crash-kills-3-closes-stretch-of-road-in-st-lucie-county",
-            "editorial_story_id": "story_032795",
-            "canonical_slug": "2026-12-09-three-killed-in-multi-vehicle-crash-rangeline-road-closed-in-st-lucie-county",
-            "canonical_headline": "Passenger killed in Rangeline Road crash was 19 and heading to work, family says",
-            "basis": "same_event_and_persistent_story_skip",
-            "reason": "registry_skip_story_already_published"
-          },
-          {
-            "category_key": "st_lucie",
-            "source_headline": "3 killed in crash on Rangeline Road in St. Lucie County, FHP says - WPTV",
-            "source_url": "https://news.google.com/rss/articles/CBMi1gFBVV95cUxQQVJxcDVYVXR0d1FxVjhUbm1fVlBuTU9YeHRJVHpuSzFfV2IwVlQ0TXpyb3hBNkZwYktBRW1IRy1nZEtoa0phdlg5cVgxWEhJZkpvVmt6V2hQUkhPbHczMWdhOU5ERnBtS3ZqZFNNNk5zQW1kbTdXVS1fOTJ2Tm4zNnFqdzdGak1VWHIyMkhVb3Fua2daSUF3MkhMcVRvZTVVMHdFajZaUnF1RDVGSXpmYVVLMG5XLUU5WUVDRFJ6c2ZmVTRxaEtURWFPLXZSRlpfUHNyMk13",
-            "editorial_story_id": "story_032795",
-            "canonical_slug": "2026-12-09-three-killed-in-multi-vehicle-crash-rangeline-road-closed-in-st-lucie-county",
-            "canonical_headline": "Passenger killed in Rangeline Road crash was 19 and heading to work, family says",
-            "basis": "same_event_and_persistent_story_skip",
             "reason": "registry_skip_story_already_published"
           },
           {
@@ -4705,9 +4641,9 @@
         ],
         "story_aware_update_context_count": 0,
         "story_aware_update_context_bindings": [],
-        "material_update_promotion_evaluation_count": 3,
+        "material_update_promotion_evaluation_count": 5,
         "material_update_promotion_count": 0,
-        "material_update_promotion_cache_hit_count": 3,
+        "material_update_promotion_cache_hit_count": 5,
         "material_update_promotion_model_call_count": 0,
         "material_update_promotion_decisions": [
           {
@@ -4718,12 +4654,26 @@
             "canonical_headline": "Fort Pierce Westwood Academy aide arrested on sexual battery charges",
             "canonical_is_custom": false,
             "identity_basis": "exact_source_and_persistent_story_skip",
-            "eligibility_reason": "incoming_not_newer_than_canonical",
-            "evaluated": false,
+            "eligibility_reason": "newer_source_requires_materiality_decision",
+            "evaluated": true,
             "promoted": false,
-            "cache_hit": false,
+            "cache_hit": true,
             "model_call": false,
-            "action": "preserve_existing_canonical"
+            "action": "preserve_existing_canonical",
+            "semantic_status": "validated",
+            "semantic_action": "duplicate_use_existing_canonical",
+            "confidence": 1.0,
+            "shared_anchors": [
+              "Same source URL and arrest of Haseun Luis Battistini, 25, an ESE aide at Fort Pierce Westwood Academy.",
+              "Same discovery of explicit messages on a student's phone and notification of the school resource deputy at approximately 8:30 a.m.",
+              "Same six felony counts, pending jail booking, and anticipated Friday court appearance.",
+              "Same district termination process, employment start date, and background screening findings."
+            ],
+            "novel_facts": [
+              "The incoming article adds that a new Westwood Academy campus opened in January, cost $100 million, and was designed for up to 2,800 students."
+            ],
+            "reason": "The incoming article repeats the same arrest, allegations, charges, investigation status, and district response already in the canonical. The added campus construction background does not materially deepen understanding of the case or constitute a new development.",
+            "validation_errors": []
           },
           {
             "category_key": "st_lucie",
@@ -4830,6 +4780,36 @@
           },
           {
             "category_key": "st_lucie",
+            "source_headline": "Port St. Lucie man arrested after yearlong child sexual abuse material investigation - WPEC",
+            "source_url": "https://cbs12.com/news/local/port-st-lucie-man-arrested-after-yearlong-child-sexual-abuse-material-investigation-1-million-bond-electronic-devices-subpoenas-search-warrants-cyber-tip-csam-tips-florida-crime-news",
+            "canonical_slug": "2026-12-09-port-st-lucie-police-announce-22-felony-charges-in-child-sexual-abuse-material-c",
+            "canonical_headline": "Port St. Lucie police announce 22 felony charges in child sexual abuse material case",
+            "canonical_is_custom": false,
+            "identity_basis": "same_event_and_persistent_story_skip",
+            "eligibility_reason": "newer_source_requires_materiality_decision",
+            "evaluated": true,
+            "promoted": false,
+            "cache_hit": true,
+            "model_call": false,
+            "action": "preserve_existing_canonical",
+            "semantic_status": "validated",
+            "semantic_action": "duplicate_use_existing_canonical",
+            "confidence": 0.99,
+            "shared_anchors": [
+              "Elias Berrios, 25, faces 22 felony charges involving alleged electronic transmission of child sexual abuse material.",
+              "Florida Highway Patrol arrested Berrios on Nov. 25 in Palm Beach County.",
+              "Port St. Lucie police began investigating after a September 2025 National Center for Missing & Exploited Children cyber tip and identified more than 30 related tips.",
+              "The combined bond is $1.1 million, with transfer to St. Lucie County Jail expected.",
+              "Police continue investigating seized electronic devices and say additional charges are possible."
+            ],
+            "novel_facts": [
+              "The incoming article reports that police released body-camera footage of the nighttime traffic stop and arrest."
+            ],
+            "reason": "Both articles cover the same defendant, arrest and investigation. The canonical already contains the charges, investigative history, bond, anticipated transfer and potential additional charges, generally in greater detail. The body-camera release, general CyberTipline explanation and agency commitment statement do not disclose a consequential new finding or change in case status.",
+            "validation_errors": []
+          },
+          {
+            "category_key": "st_lucie",
             "source_headline": "Three killed in fiery three-vehicle crash on Rangeline Road in St. Lucie County - WPBF",
             "source_url": "https://www.wpbf.com/article/three-killed-rangeline-road-crash-st-lucie-county-florida/74650585",
             "canonical_slug": "2026-12-09-three-killed-in-multi-vehicle-crash-rangeline-road-closed-in-st-lucie-county",
@@ -4867,36 +4847,6 @@
             "canonical_is_custom": false,
             "identity_basis": "exact_source_and_persistent_story_skip",
             "eligibility_reason": "incoming_not_newer_than_canonical",
-            "evaluated": false,
-            "promoted": false,
-            "cache_hit": false,
-            "model_call": false,
-            "action": "preserve_existing_canonical"
-          },
-          {
-            "category_key": "st_lucie",
-            "source_headline": "Multi-vehicle crash kills 3, closes stretch of road in St. Lucie County - WPEC",
-            "source_url": "https://cbs12.com/newsletter-daily/multi-vehicle-crash-kills-3-closes-stretch-of-road-in-st-lucie-county",
-            "canonical_slug": "2026-12-09-three-killed-in-multi-vehicle-crash-rangeline-road-closed-in-st-lucie-county",
-            "canonical_headline": "Passenger killed in Rangeline Road crash was 19 and heading to work, family says",
-            "canonical_is_custom": false,
-            "identity_basis": "same_event_and_persistent_story_skip",
-            "eligibility_reason": "incoming_not_newer_than_canonical",
-            "evaluated": false,
-            "promoted": false,
-            "cache_hit": false,
-            "model_call": false,
-            "action": "preserve_existing_canonical"
-          },
-          {
-            "category_key": "st_lucie",
-            "source_headline": "3 killed in crash on Rangeline Road in St. Lucie County, FHP says - WPTV",
-            "source_url": "https://news.google.com/rss/articles/CBMi1gFBVV95cUxQQVJxcDVYVXR0d1FxVjhUbm1fVlBuTU9YeHRJVHpuSzFfV2IwVlQ0TXpyb3hBNkZwYktBRW1IRy1nZEtoa0phdlg5cVgxWEhJZkpvVmt6V2hQUkhPbHczMWdhOU5ERnBtS3ZqZFNNNk5zQW1kbTdXVS1fOTJ2Tm4zNnFqdzdGak1VWHIyMkhVb3Fua2daSUF3MkhMcVRvZTVVMHdFajZaUnF1RDVGSXpmYVVLMG5XLUU5WUVDRFJ6c2ZmVTRxaEtURWFPLXZSRlpfUHNyMk13",
-            "canonical_slug": "2026-12-09-three-killed-in-multi-vehicle-crash-rangeline-road-closed-in-st-lucie-county",
-            "canonical_headline": "Passenger killed in Rangeline Road crash was 19 and heading to work, family says",
-            "canonical_is_custom": false,
-            "identity_basis": "pre_generation_ledger:event-identity-authority:precise_location_plus_distinctive_facts",
-            "eligibility_reason": "insufficient_source_depth",
             "evaluated": false,
             "promoted": false,
             "cache_hit": false,
@@ -4955,7 +4905,7 @@
         "final_publication_quality_rejections": [
           {
             "surface": "hero",
-            "headline": "Westwood High School ESE aide arrested on sexual battery charges involving student",
+            "headline": "Westwood High School aide arrested on sexual battery charges involving student",
             "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/westwood-high-school-aide-arrested-on-sexual-battery-charges-involving-student-in-st-lucie-county",
             "canonical_slug": "",
             "material_update_authorized": false,
@@ -4963,52 +4913,132 @@
             "review_unavailable": false
           }
         ],
-        "elapsed_seconds": 75.873
+        "elapsed_seconds": 81.747
       },
       {
         "category_key": "indian_river",
         "category_label": "Indian River County",
-        "status": "generation_failed_archive_recovery",
-        "fetched_candidate_count": 25,
-        "fresh_candidate_count": 21,
-        "publishable_source_count": 8,
-        "selected_source_count": 3,
+        "status": "generated_live",
+        "fetched_candidate_count": 26,
+        "fresh_candidate_count": 24,
+        "publishable_source_count": 10,
+        "selected_source_count": 4,
         "cache_hit": false,
-        "archive_recovery_requested": true,
-        "attempt_count": 2,
+        "archive_recovery_requested": false,
+        "attempt_count": 1,
         "attempts": [
           {
             "attempt": 1,
             "timeout_seconds": 120.0,
-            "elapsed_seconds": 13.568,
-            "result": "contextless_update_lead",
-            "error_type": "ContextualUpdateLeadError",
-            "error_summary": "Contextless update lead for hero: original_event_context_missing — Helicopter pilot, 75, hospitalized after crash in field north of Treasure Coast Elementary - WPBF"
-          },
-          {
-            "attempt": 2,
-            "timeout_seconds": 120.0,
-            "elapsed_seconds": 13.982,
-            "result": "contextless_update_lead",
-            "error_type": "ContextualUpdateLeadError",
-            "error_summary": "Contextless update lead for hero: original_event_context_missing — Helicopter pilot, 75, hospitalized after crash in field north of Treasure Coast Elementary - WPBF"
+            "elapsed_seconds": 34.031,
+            "result": "success"
           }
         ],
-        "model_elapsed_seconds": 27.549,
-        "failure_code": "contextless_update_lead",
-        "failure_summary": "Contextless update lead for hero: original_event_context_missing — Helicopter pilot, 75, hospitalized after crash in field north of Treasure Coast Elementary - WPBF",
+        "model_elapsed_seconds": 34.031,
+        "failure_code": "",
+        "failure_summary": "",
         "sports_expired_event_preview_count": 0,
         "sports_expired_event_previews": [],
         "contextual_update_lead_rejection_count": 0,
         "contextual_update_lead_rejections": [],
-        "article_framing_rejection_count": 0,
-        "article_framing_rejections": [],
+        "article_framing_rejection_count": 1,
+        "article_framing_rejections": [
+          {
+            "surface": "card",
+            "required": true,
+            "passed": false,
+            "headline": "Indian River Citrus Museum plans expansion to document industry's changes",
+            "missing": [
+              "generated_copy_drifted_from_source_focus"
+            ],
+            "lead_independence": {
+              "required": true,
+              "passed": true,
+              "headline": "Indian River Citrus Museum plans expansion to document industry's changes",
+              "lead": "The Indian River Citrus Museum in Vero Beach is planning an expansion to document how the industry has changed over the past three decades, as disease, hurricane damage and development have reshaped the county's citrus landscape.",
+              "lead_word_count": 37,
+              "headline_overlap_ratio": 0.778,
+              "new_context_token_count": 16,
+              "opaque_references": [],
+              "undefined_references": [],
+              "story_form": "standard",
+              "surname_first_reference": {
+                "required": false,
+                "passed": true,
+                "missing": [],
+                "candidates": []
+              },
+              "update_diagnostics": {
+                "required": false,
+                "passed": true,
+                "story_form": "standard"
+              },
+              "missing": []
+            },
+            "claim_consistency": {
+              "required": true,
+              "passed": true,
+              "headline": "Indian River Citrus Museum plans expansion to document industry's changes",
+              "lead": "The Indian River Citrus Museum in Vero Beach is planning an expansion to document how the industry has changed over the past three decades, as disease, hurricane damage and development have reshaped the county's citrus landscape.",
+              "headline_money_claims": [],
+              "lead_money_claims": [],
+              "missing_money_claims": [],
+              "headline_jurisdictions": [],
+              "lead_jurisdictions": [
+                "vero_beach"
+              ],
+              "missing_jurisdictions": [],
+              "headline_judge_claims": [],
+              "lead_judge_claims": [],
+              "missing_judge_claims": [],
+              "headline_policy_references": [],
+              "lead_policy_references": [],
+              "missing_policy_references": [],
+              "missing": []
+            },
+            "source_focus": {
+              "required": true,
+              "passed": false,
+              "generated_headline": "Indian River Citrus Museum plans expansion to document industry's changes",
+              "generated_lead": "The Indian River Citrus Museum in Vero Beach is planning an expansion to document how the industry has changed over the past three decades, as disease, hurricane damage and development have reshaped the county's citrus landscape.",
+              "source_title": "Vero Beach then and now: The history hiding in plain sight - WPEC",
+              "source_lead": "A century ago, customers walked into a building along Vero Beach's 14th Avenue to deposit their savings. Today, they walk in to buy furniture.",
+              "title_similarity": {
+                "score": 0.2983,
+                "overlap": 0.0,
+                "jaccard": 0.0,
+                "sorted_sequence": 0.3898,
+                "ordered_sequence": 0.339,
+                "shared_token_count": 0.0
+              },
+              "lead_token_overlap": 0.118,
+              "missing": [
+                "generated_copy_drifted_from_source_focus"
+              ]
+            },
+            "source_jurisdiction": {
+              "required": false,
+              "passed": true,
+              "missing": []
+            },
+            "official_jurisdiction": {
+              "required": false,
+              "passed": true,
+              "missing": []
+            },
+            "temporal_integrity": {
+              "required": false,
+              "passed": true,
+              "missing": []
+            }
+          }
+        ],
         "category_eligibility_mode": "existing_geographic_enforce",
         "category_eligibility_policy": "county_locality",
-        "category_eligibility_assessed_count": 8,
+        "category_eligibility_assessed_count": 10,
         "category_eligibility_rejection_count": 0,
         "category_eligibility_rejections": [],
-        "published_story_duplicate_suppression_count": 4,
+        "published_story_duplicate_suppression_count": 2,
         "published_story_duplicate_suppressions": [
           {
             "category_key": "indian_river",
@@ -5029,34 +5059,14 @@
             "canonical_headline": "Bloodhound finds 83-year-old man trapped in Indian River County palms",
             "basis": "exact_source_and_persistent_story_skip",
             "reason": "registry_skip_story_already_published"
-          },
-          {
-            "category_key": "indian_river",
-            "source_headline": "Helicopter crashes north of Treasure Coast Elementary School in Indian River County; pilot hospitalized - WPTV",
-            "source_url": "https://www.wptv.com/news/treasure-coast/region-indian-river-county/helicopter-crashes-north-of-treasure-coast-elementary-school-pilot-hospitalized",
-            "editorial_story_id": "story_033085",
-            "canonical_slug": "2026-12-10-pilot-hospitalized-after-helicopter-crash-north-of-treasure-coast-elementary-sch",
-            "canonical_headline": "Pilot hospitalized after helicopter crash north of Treasure Coast Elementary School",
-            "basis": "exact_source_and_persistent_story_skip",
-            "reason": "registry_skip_story_already_published"
-          },
-          {
-            "category_key": "indian_river",
-            "source_headline": "Helicopter crashes north of Treasure Coast Elementary School in Indian River County; pilot hospitalized",
-            "source_url": "https://www.wptv.com/news/treasure-coast/region-indian-river-county/helicopter-crashes-north-of-treasure-coast-elementary-school-pilot-hospitalized",
-            "editorial_story_id": "story_033085",
-            "canonical_slug": "2026-12-10-pilot-hospitalized-after-helicopter-crash-north-of-treasure-coast-elementary-sch",
-            "canonical_headline": "Pilot hospitalized after helicopter crash north of Treasure Coast Elementary School",
-            "basis": "exact_source_and_persistent_story_skip",
-            "reason": "registry_skip_story_already_published"
           }
         ],
         "story_aware_update_context_count": 0,
         "story_aware_update_context_bindings": [],
         "material_update_promotion_evaluation_count": 1,
         "material_update_promotion_count": 0,
-        "material_update_promotion_cache_hit_count": 0,
-        "material_update_promotion_model_call_count": 1,
+        "material_update_promotion_cache_hit_count": 1,
+        "material_update_promotion_model_call_count": 0,
         "material_update_promotion_decisions": [
           {
             "category_key": "indian_river",
@@ -5069,25 +5079,24 @@
             "eligibility_reason": "newer_source_requires_materiality_decision",
             "evaluated": true,
             "promoted": false,
-            "cache_hit": false,
-            "model_call": true,
+            "cache_hit": true,
+            "model_call": false,
             "action": "preserve_existing_canonical",
-            "semantic_status": "known_canonical_identity_conflict",
-            "semantic_action": "hold",
-            "confidence": 0.88,
+            "semantic_status": "validated",
+            "semantic_action": "duplicate_use_existing_canonical",
+            "confidence": 0.83,
             "shared_anchors": [
-              "Both quote Florida CFO Blaise Ingoglia about improving property insurance affordability.",
-              "Both reference recently announced rate reductions affecting approximately 177,000 policyholders."
+              "The recently announced Florida property-insurance rate reductions affecting approximately 177,000 policyholders",
+              "CFO Blaise Ingoglia's attribution of falling premiums to Florida's insurance litigation reforms",
+              "Expectations that additional rate reductions will extend into the new year"
             ],
             "novel_facts": [
-              "The incoming reports from the Florida Chamber of Commerce's Annual Insurance Summit in Orlando, where executives forecast continued rate reductions in 2027.",
-              "Security First's president says customers are seeing an average 11% year-over-year premium decrease.",
-              "Patriot Select's CEO says lower reinsurance costs support plans to write business in Palm Beach, Broward and, to some extent, Miami."
+              "At the Florida Chamber's insurance summit in Orlando, Security First's president said customers are seeing an average 11% year-over-year premium decrease.",
+              "Patriot Select's CEO said lower reinsurance costs make the company interested in writing business in Palm Beach, Broward and parts of Miami.",
+              "An FSU expert said rising construction costs can offset rate reductions."
             ],
-            "reason": "Model contradicted the already-proven canonical identity; preserve existing canonical and retry on a later run.",
-            "validation_errors": [
-              "known_canonical_identity_conflict"
-            ]
+            "reason": "The incoming article revisits the same rate-reduction rollout through summit commentary and market explanations. The canonical already reports the affected policyholders, reform rationale and prospect of January reductions. The incoming adds insurer examples and prospective business interest, but no newly approved cuts, definite expansion, changed eligibility or other consequential development. The summit framing does not establish a distinct substantive action warranting another permalink.",
+            "validation_errors": []
           },
           {
             "category_key": "indian_river",
@@ -5103,42 +5112,14 @@
             "cache_hit": false,
             "model_call": false,
             "action": "preserve_existing_canonical"
-          },
-          {
-            "category_key": "indian_river",
-            "source_headline": "Helicopter crashes north of Treasure Coast Elementary School in Indian River County; pilot hospitalized - WPTV",
-            "source_url": "https://www.wptv.com/news/treasure-coast/region-indian-river-county/helicopter-crashes-north-of-treasure-coast-elementary-school-pilot-hospitalized",
-            "canonical_slug": "2026-12-10-pilot-hospitalized-after-helicopter-crash-north-of-treasure-coast-elementary-sch",
-            "canonical_headline": "Pilot hospitalized after helicopter crash north of Treasure Coast Elementary School",
-            "canonical_is_custom": false,
-            "identity_basis": "exact_source_and_persistent_story_skip",
-            "eligibility_reason": "incoming_not_newer_than_canonical",
-            "evaluated": false,
-            "promoted": false,
-            "cache_hit": false,
-            "model_call": false,
-            "action": "preserve_existing_canonical"
-          },
-          {
-            "category_key": "indian_river",
-            "source_headline": "Helicopter crashes north of Treasure Coast Elementary School in Indian River County; pilot hospitalized",
-            "source_url": "https://www.wptv.com/news/treasure-coast/region-indian-river-county/helicopter-crashes-north-of-treasure-coast-elementary-school-pilot-hospitalized",
-            "canonical_slug": "2026-12-10-pilot-hospitalized-after-helicopter-crash-north-of-treasure-coast-elementary-sch",
-            "canonical_headline": "Pilot hospitalized after helicopter crash north of Treasure Coast Elementary School",
-            "canonical_is_custom": false,
-            "identity_basis": "exact_source_and_persistent_story_skip",
-            "eligibility_reason": "incoming_not_newer_than_canonical",
-            "evaluated": false,
-            "promoted": false,
-            "cache_hit": false,
-            "model_call": false,
-            "action": "preserve_existing_canonical"
           }
         ],
         "new_publication_stale_rejected_count": 0,
-        "generation_status": "failed",
+        "generation_status": "success",
         "budget_seconds": 180.0,
-        "elapsed_seconds": 73.105
+        "live_hero_headline": "Gyrocopter crash near Treasure Coast Elementary School injures 75-year-old Sebastian pilot",
+        "generated_card_count": 0,
+        "elapsed_seconds": 74.016
       }
     ]
   }
