@@ -1067,7 +1067,7 @@ ASSIGNMENT_EDITOR_PENDING = {}
 GENERATION_CACHE_PATH = OUTPUT_DIR / "data" / "generation-cache.json"
 GENERATION_CACHE_SCHEMA_VERSION = 1
 GENERATION_PROMPT_VERSION = "v1.9.4-incremental-generation-1"
-CATEGORY_GENERATION_PROMPT_VERSION = "v1.13.9.87-headline-desk-editorial-judgment"
+CATEGORY_GENERATION_PROMPT_VERSION = "v1.13.9.87-narrative-cohesion-fact-preservation-structure-judgment-headline-desk-editorial-judgment"
 COVERAGE_RECOVERY_CONTRACT_VERSION = "1.0-dec10-coverage-loss-recovery"
 _PRODUCTION_PROSE_REVIEW = False
 
