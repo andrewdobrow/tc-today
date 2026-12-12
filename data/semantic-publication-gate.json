@@ -1,7 +1,7 @@
 {
   "schema_version": 5,
   "gate_version": "2.0",
-  "generated_at": "2026-12-12T20:07:51.832583+00:00",
+  "generated_at": "2026-12-12T21:52:34.365057+00:00",
   "policy": {
     "recent_window_days": 7,
     "max_candidates": 4,
@@ -36,7 +36,7 @@
     "angle_shifted_event_recall": "dense shared article facts may nominate a recent candidate even when headlines diverge; nomination never merges without model adjudication",
     "independent_followup_policy": "same-event angle changes default to canonical update; a second permalink requires model-confirmed independent public-interest value plus a distinct persistent story identity",
     "material_update_composer": {
-      "version": "1.7",
+      "version": "1.8",
       "model": "gpt-6.1-sol",
       "timeout_seconds": 60.0,
       "failure_behavior": "preserve_both_pages_and_retry",
@@ -62,42 +62,42 @@
     }
   },
   "summary": {
-    "evaluations": 49,
-    "candidate_pairs": 3,
+    "evaluations": 35,
+    "candidate_pairs": 2,
     "structured_conflict_overrides": 2,
-    "model_calls": 1,
+    "model_calls": 0,
     "cache_hits": 1,
-    "no_candidate_passes": 47,
+    "no_candidate_passes": 34,
     "duplicates_preserved": 0,
-    "canonical_updates_selected": 1,
-    "new_stories_allowed": 6,
-    "retroactive_rows_retained": 42,
+    "canonical_updates_selected": 0,
+    "new_stories_allowed": 0,
+    "retroactive_rows_retained": 35,
     "holds": 0,
     "retroactive_redirects": 0,
     "registry_story_records_merged": 0,
     "registry_aliases_written": 0,
-    "material_update_composer_calls": 2,
+    "material_update_composer_calls": 0,
     "material_updates_applied": 0,
     "material_update_redirects": 0,
-    "material_update_holds": 2,
+    "material_update_holds": 0,
     "material_update_replays_suppressed": 0,
-    "pre_generation_materiality_evaluations": 16,
+    "pre_generation_materiality_evaluations": 18,
     "pre_generation_materiality_promotions": 0,
-    "pre_generation_materiality_duplicates": 16,
+    "pre_generation_materiality_duplicates": 18,
     "pre_generation_materiality_holds": 0,
-    "pre_generation_materiality_model_calls": 3,
-    "pre_generation_materiality_cache_hits": 13,
-    "terminal_permalink_evaluations": 6,
-    "terminal_permalink_candidate_pairs": 72,
-    "terminal_permalink_model_calls": 6,
+    "pre_generation_materiality_model_calls": 2,
+    "pre_generation_materiality_cache_hits": 16,
+    "terminal_permalink_evaluations": 0,
+    "terminal_permalink_candidate_pairs": 0,
+    "terminal_permalink_model_calls": 0,
     "terminal_permalink_cache_hits": 0,
     "terminal_permalink_resolution_evaluations": 0,
     "terminal_permalink_resolution_model_calls": 0,
     "terminal_permalink_resolution_cache_hits": 0,
     "terminal_permalink_holds_resolved": 0,
-    "terminal_permalink_new_authorized": 4,
-    "terminal_permalink_duplicates_blocked": 1,
-    "terminal_permalink_updates_routed": 1,
+    "terminal_permalink_new_authorized": 0,
+    "terminal_permalink_duplicates_blocked": 0,
+    "terminal_permalink_updates_routed": 0,
     "terminal_permalink_holds": 0,
     "late_published_skip_materiality_evaluations": 0,
     "late_published_skip_materiality_promotions": 0
@@ -114,8 +114,8 @@
       "eligibility_reason": "newer_source_requires_materiality_decision",
       "evaluated": true,
       "promoted": false,
-      "cache_hit": false,
-      "model_call": true,
+      "cache_hit": true,
+      "model_call": false,
       "action": "preserve_existing_canonical",
       "semantic_status": "validated",
       "semantic_action": "duplicate_use_existing_canonical",
@@ -173,8 +173,8 @@
       "eligibility_reason": "newer_source_requires_materiality_decision",
       "evaluated": true,
       "promoted": false,
-      "cache_hit": false,
-      "model_call": true,
+      "cache_hit": true,
+      "model_call": false,
       "action": "preserve_existing_canonical",
       "semantic_status": "validated",
       "semantic_action": "duplicate_use_existing_canonical",
@@ -217,6 +217,38 @@
       ],
       "novel_facts": [],
       "reason": "The incoming article repeats the same arrest, allegations, search warrants, service-call totals and nonprofit leader's account of the children's relocation already included in the canonical. It adds no material investigative, court or child-placement development.",
+      "validation_errors": []
+    },
+    {
+      "category_key": "crime",
+      "source_headline": "Blossom House owner held on $500,000 bond after arrest in St. Lucie County child neglect investigation - WFLX",
+      "source_url": "https://www.wflx.com/2026/12/12/blossom-house-owner-held-500000-bond-after-arrest-st-lucie-county-child-neglect-investigation?outputType=amp",
+      "canonical_slug": "2026-12-11-blossom-house-owner-arrested-on-child-neglect-charges-in-st-lucie-county",
+      "canonical_headline": "Nonprofit leader says children moved out of county in Fort Pierce Blossom House case",
+      "canonical_is_custom": false,
+      "identity_basis": "registry_same_event_and_persistent_story_skip",
+      "eligibility_reason": "newer_source_requires_materiality_decision",
+      "evaluated": true,
+      "promoted": false,
+      "cache_hit": false,
+      "model_call": true,
+      "action": "preserve_existing_canonical",
+      "semantic_status": "validated",
+      "semantic_action": "duplicate_use_existing_canonical",
+      "confidence": 0.98,
+      "shared_anchors": [
+        "Christina Destin Rose, 28, of Port St. Lucie, arrested on two child neglect charges involving Blossom House in Fort Pierce",
+        "Thursday searches at three locations connected to the investigation",
+        "Friday court appearance involving a request to reduce $500,000 bond, with Rose remaining jailed on that bond",
+        "Investigation began in October 2026 during human trafficking investigations involving residents",
+        "Sheriff's office reported 154 calls for service since January 2025"
+      ],
+      "novel_facts": [
+        "Names Judge Daryl Isenhower and attorney Matt Goldberger",
+        "Specifies bond of $250,000 per charge and explicitly states that the reduction request was denied",
+        "Adds neighbors' observations about lighting and screams at one property"
+      ],
+      "reason": "The canonical already covers the arrest, investigative allegations, Friday bond-reduction request and continued detention on $500,000 bond. The incoming article's explicit denial wording clarifies that already-reported hearing outcome rather than introducing a new ruling or later proceeding. Names, per-count bond allocation and neighbor observations do not materially change the case or establish an independently newsworthy follow-up.",
       "validation_errors": []
     },
     {
@@ -404,8 +436,8 @@
       "eligibility_reason": "newer_source_requires_materiality_decision",
       "evaluated": true,
       "promoted": false,
-      "cache_hit": false,
-      "model_call": true,
+      "cache_hit": true,
+      "model_call": false,
       "action": "preserve_existing_canonical",
       "semantic_status": "validated",
       "semantic_action": "duplicate_use_existing_canonical",
@@ -569,49 +601,36 @@
       "novel_facts": [],
       "reason": "The canonical already contains the incoming article’s crash findings, casualty information, passenger details, fire response, road closure and ongoing investigation status. The additional condolence statement is not a material development.",
       "validation_errors": []
+    },
+    {
+      "category_key": "indian_river",
+      "source_headline": "Indian River County K9 finds elderly man stuck in palm trees - cw34.com",
+      "source_url": "https://cw34.com/newsletter-daily/indian-river-county-sheriffs-office-k9-penny-finds-elderly-man-stuck-areca-palm-trees-bloodhound-k9-man-covered-in-leaves-lost-afraid-daring-search-indian-river-county-sheriffs-office-florida-news",
+      "canonical_slug": "2026-12-10-bloodhound-finds-83-year-old-man-trapped-in-indian-river-county-palms",
+      "canonical_headline": "Bloodhound finds 83-year-old man trapped in Indian River County palms",
+      "canonical_is_custom": false,
+      "identity_basis": "registry_same_event_and_persistent_story_skip",
+      "eligibility_reason": "newer_source_requires_materiality_decision",
+      "evaluated": true,
+      "promoted": false,
+      "cache_hit": false,
+      "model_call": true,
+      "action": "preserve_existing_canonical",
+      "semantic_status": "validated",
+      "semantic_action": "duplicate_use_existing_canonical",
+      "confidence": 1.0,
+      "shared_anchors": [
+        "An 83-year-old man wandered from home in Indian River County on Monday, Dec. 7.",
+        "Sheriff’s Office bloodhound Penny picked up his scent within minutes and located him beneath thick leaves in wild areca palms.",
+        "The search involved drones and the Sheriff’s Office helicopter.",
+        "Body-camera footage shows deputies finding the man, praising Penny and pulling him from the palms with her handler’s help."
+      ],
+      "novel_facts": [],
+      "reason": "The incoming article repeats the same rescue and all substantive facts already present in the canonical body. The later publication and different outlet provide no material development; the unrelated helicopter-crash link is not part of this incident.",
+      "validation_errors": []
     }
   ],
   "decisions": [
-    {
-      "phase": "retroactive_recent_archive_repair",
-      "incoming_headline": "60-day rabies alert issued in Martin County after coyote, raccoon test positive",
-      "incoming_source_url": "https://cw34.com/news/local/coyote-attacks-man-in-hobe-sound-rabid-raccoon-attacks-woman-and-dog-in-stuart?teaserSource=trending",
-      "incoming_story_id": "story_031274",
-      "candidates": [],
-      "decision": {
-        "status": "no_candidates",
-        "action": "new_story",
-        "selected_candidate_slug": "",
-        "same_real_world_event": false,
-        "material_new_update": false,
-        "independently_newsworthy_followup": false,
-        "confidence": 1.0,
-        "shared_anchors": [],
-        "novel_facts": [],
-        "reason": "No recent fuzzy candidates crossed the retrieval threshold.",
-        "validation_errors": []
-      }
-    },
-    {
-      "phase": "retroactive_recent_archive_repair",
-      "incoming_headline": "Outside tip sparked probe of Vero Beach officer's alleged unauthorized plate searches",
-      "incoming_source_url": "https://www.wpbf.com/article/florida-vero-beach-officer-charged-flock-misuse/74592304",
-      "incoming_story_id": "story_031361",
-      "candidates": [],
-      "decision": {
-        "status": "no_candidates",
-        "action": "new_story",
-        "selected_candidate_slug": "",
-        "same_real_world_event": false,
-        "material_new_update": false,
-        "independently_newsworthy_followup": false,
-        "confidence": 1.0,
-        "shared_anchors": [],
-        "novel_facts": [],
-        "reason": "No recent fuzzy candidates crossed the retrieval threshold.",
-        "validation_errors": []
-      }
-    },
     {
       "phase": "retroactive_recent_archive_repair",
       "incoming_headline": "Free Stuart menorah lighting set for Dec. 9 as Hanukkah celebrations continue",
@@ -634,189 +653,9 @@
     },
     {
       "phase": "retroactive_recent_archive_repair",
-      "incoming_headline": "Fort Pierce flood-assistance center now open; SBA loan deadline is Jan. 23",
-      "incoming_source_url": "https://cbs12.com/news/local/st-lucie-county-opens-flood-assistance-center-in-fort-pierce",
-      "incoming_story_id": "story_031700",
-      "candidates": [],
-      "decision": {
-        "status": "no_candidates",
-        "action": "new_story",
-        "selected_candidate_slug": "",
-        "same_real_world_event": false,
-        "material_new_update": false,
-        "independently_newsworthy_followup": false,
-        "confidence": 1.0,
-        "shared_anchors": [],
-        "novel_facts": [],
-        "reason": "No recent fuzzy candidates crossed the retrieval threshold.",
-        "validation_errors": []
-      }
-    },
-    {
-      "phase": "retroactive_recent_archive_repair",
-      "incoming_headline": "The Children's Place at Vero Beach Outlets faces closure; gift-card deadline Dec. 12",
-      "incoming_source_url": "https://cw34.com/news/local/the-childrens-place-closing-all-stores-including-west-palm-beach-tanger-outlets-vero-beach-locations-gymboree-broward-mall-coral-square-mall-pembroke-lakes-mall-sawgrass-mills-sunrise-bankruptcy-filing",
-      "incoming_story_id": "story_031758",
-      "candidates": [],
-      "decision": {
-        "status": "no_candidates",
-        "action": "new_story",
-        "selected_candidate_slug": "",
-        "same_real_world_event": false,
-        "material_new_update": false,
-        "independently_newsworthy_followup": false,
-        "confidence": 1.0,
-        "shared_anchors": [],
-        "novel_facts": [],
-        "reason": "No recent fuzzy candidates crossed the retrieval threshold.",
-        "validation_errors": []
-      }
-    },
-    {
-      "phase": "retroactive_recent_archive_repair",
-      "incoming_headline": "Stuart man arrested in hit-and-run case involving teen bicyclist near Kanner Highway",
-      "incoming_source_url": "https://www.wptv.com/news/local-news/our-community-stuart-martin-county-okeechobee/stuart-man-accused-of-driving-away-after-hitting-15-year-old-bicyclist-police-say",
-      "incoming_story_id": "story_031768",
-      "candidates": [],
-      "decision": {
-        "status": "no_candidates",
-        "action": "new_story",
-        "selected_candidate_slug": "",
-        "same_real_world_event": false,
-        "material_new_update": false,
-        "independently_newsworthy_followup": false,
-        "confidence": 1.0,
-        "shared_anchors": [],
-        "novel_facts": [],
-        "reason": "No recent fuzzy candidates crossed the retrieval threshold.",
-        "validation_errors": []
-      }
-    },
-    {
-      "phase": "retroactive_recent_archive_repair",
-      "incoming_headline": "Citizens CEO Tim Cerio to step down in January as policy count falls to about 196,000",
-      "incoming_source_url": "https://www.wptv.com/money/real-estate-news/citizens-ceo-tim-cerio-to-step-down-as-insurers-policy-count-falls-from-1-4-million-to-196-000",
-      "incoming_story_id": "story_031730",
-      "candidates": [],
-      "decision": {
-        "status": "no_candidates",
-        "action": "new_story",
-        "selected_candidate_slug": "",
-        "same_real_world_event": false,
-        "material_new_update": false,
-        "independently_newsworthy_followup": false,
-        "confidence": 1.0,
-        "shared_anchors": [],
-        "novel_facts": [],
-        "reason": "No recent fuzzy candidates crossed the retrieval threshold.",
-        "validation_errors": []
-      }
-    },
-    {
-      "phase": "retroactive_recent_archive_repair",
-      "incoming_headline": "Port St. Lucie mothers find connection through child-welcoming run club",
-      "incoming_source_url": "https://cbs12.com/news/local/hot-mom-run-club-builds-community-for-port-st-lucie-mothers-gabby-karvoski-children-welcome-social-media-health-happy-connection-exercise-workout-running",
-      "incoming_story_id": "story_031799",
-      "candidates": [],
-      "decision": {
-        "status": "no_candidates",
-        "action": "new_story",
-        "selected_candidate_slug": "",
-        "same_real_world_event": false,
-        "material_new_update": false,
-        "independently_newsworthy_followup": false,
-        "confidence": 1.0,
-        "shared_anchors": [],
-        "novel_facts": [],
-        "reason": "No recent fuzzy candidates crossed the retrieval threshold.",
-        "validation_errors": []
-      }
-    },
-    {
-      "phase": "retroactive_recent_archive_repair",
       "incoming_headline": "$51,500 bond set after arrest in Fort Pierce motorcycle fleeing case",
       "incoming_source_url": "https://www.wptv.com/news/local-news/our-community/fort-pierce/port-st-lucie-man-arrested-after-motorcycle-tops-140-mph-while-fleeing-officers-police-say",
       "incoming_story_id": "story_031766",
-      "candidates": [],
-      "decision": {
-        "status": "no_candidates",
-        "action": "new_story",
-        "selected_candidate_slug": "",
-        "same_real_world_event": false,
-        "material_new_update": false,
-        "independently_newsworthy_followup": false,
-        "confidence": 1.0,
-        "shared_anchors": [],
-        "novel_facts": [],
-        "reason": "No recent fuzzy candidates crossed the retrieval threshold.",
-        "validation_errors": []
-      }
-    },
-    {
-      "phase": "retroactive_recent_archive_repair",
-      "incoming_headline": "Crews extinguish chlorine tanker fire at I-95 rest stop in Martin County",
-      "incoming_source_url": "https://cbs12.com/news/local/5000-gallon-chlorine-tanker-catches-fire-at-interstate-95-rest-stop-martin-county-fire-rescue-hazmat-chemical-leak-mile-marker-106-southbound-treasure-coast-florida-news-december-4-2026",
-      "incoming_story_id": "story_031808",
-      "candidates": [],
-      "decision": {
-        "status": "no_candidates",
-        "action": "new_story",
-        "selected_candidate_slug": "",
-        "same_real_world_event": false,
-        "material_new_update": false,
-        "independently_newsworthy_followup": false,
-        "confidence": 1.0,
-        "shared_anchors": [],
-        "novel_facts": [],
-        "reason": "No recent fuzzy candidates crossed the retrieval threshold.",
-        "validation_errors": []
-      }
-    },
-    {
-      "phase": "retroactive_recent_archive_repair",
-      "incoming_headline": "Animal-rescue nonprofit plans aircraft base at Vero Beach Regional Airport",
-      "incoming_source_url": "https://cbs12.com/news/local/plane-full-of-paws-animal-rescue-nonprofit-bringing-its-next-aircraft-to-vero-beach",
-      "incoming_story_id": "story_031355",
-      "candidates": [],
-      "decision": {
-        "status": "no_candidates",
-        "action": "new_story",
-        "selected_candidate_slug": "",
-        "same_real_world_event": false,
-        "material_new_update": false,
-        "independently_newsworthy_followup": false,
-        "confidence": 1.0,
-        "shared_anchors": [],
-        "novel_facts": [],
-        "reason": "No recent fuzzy candidates crossed the retrieval threshold.",
-        "validation_errors": []
-      }
-    },
-    {
-      "phase": "retroactive_recent_archive_repair",
-      "incoming_headline": "Martin County homestead applications jump 56% as residency deadline nears",
-      "incoming_source_url": "https://cbs12.com/news/local/martin-county-homestead-exemption-applications-jump-56-as-amendment-3-deadline-nears-december-4-2026",
-      "incoming_story_id": "story_031859",
-      "candidates": [],
-      "decision": {
-        "status": "no_candidates",
-        "action": "new_story",
-        "selected_candidate_slug": "",
-        "same_real_world_event": false,
-        "material_new_update": false,
-        "independently_newsworthy_followup": false,
-        "confidence": 1.0,
-        "shared_anchors": [],
-        "novel_facts": [],
-        "reason": "No recent fuzzy candidates crossed the retrieval threshold.",
-        "validation_errors": []
-      }
-    },
-    {
-      "phase": "retroactive_recent_archive_repair",
-      "incoming_headline": "Martin County man captured near Jupiter faces escape charge",
-      "incoming_source_url": "https://www.wpbf.com/article/florida-captured-escapee-work-camp-arrested/74616639",
-      "incoming_story_id": "story_031842",
       "candidates": [],
       "decision": {
         "status": "no_candidates",
@@ -1525,7 +1364,7 @@
       }
     },
     {
-      "phase": "forward_publication",
+      "phase": "retroactive_recent_archive_repair",
       "incoming_headline": "Man killed by Brightline train in Vero Beach; police investigate",
       "incoming_source_url": "https://www.wpbf.com/article/vero-beach-killed-brightline-train/74684493",
       "incoming_story_id": "story_033524",
@@ -1545,377 +1384,7 @@
       }
     },
     {
-      "phase": "terminal_permalink_authority",
-      "gate_version": "1.2",
-      "resolution_version": "1.0",
-      "model": "gpt-6.1-sol",
-      "incoming_headline": "Man killed by Brightline train in Vero Beach; police investigate",
-      "incoming_source_url": "https://www.wpbf.com/article/vero-beach-killed-brightline-train/74684493",
-      "incoming_story_id": "story_033524",
-      "candidates": [
-        {
-          "slug": "2026-12-03-25-year-old-stuart-man-dies-after-being-struck-by-brightline-train",
-          "headline": "25-year-old Stuart man dies after being struck by Brightline train",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.7013,
-          "retrieval_score": 0.6883,
-          "reasons": [
-            "moderate_fuzzy_headline",
-            "publication_gap_9_days"
-          ]
-        },
-        {
-          "slug": "2026-12-04-animal-rescue-nonprofit-plans-aircraft-base-at-vero-beach-regional-airport",
-          "headline": "Animal-rescue nonprofit plans aircraft base at Vero Beach Regional Airport",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.4779,
-          "retrieval_score": 0.4619,
-          "reasons": [
-            "publication_gap_8_days"
-          ]
-        },
-        {
-          "slug": "2026-11-30-five-more-victims-identified-as-vero-beach-ai-sexual-image-case-grows-to-88-char",
-          "headline": "Five more victims identified as Vero Beach AI sexual image case grows to 88 charges",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.4684,
-          "retrieval_score": 0.4644,
-          "reasons": [
-            "publication_gap_12_days"
-          ]
-        },
-        {
-          "slug": "2026-12-09-three-killed-in-multi-vehicle-crash-rangeline-road-closed-in-st-lucie-county",
-          "headline": "Passenger killed in Rangeline Road crash was 19 and heading to work, family says",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.4517,
-          "retrieval_score": 0.4207,
-          "reasons": [
-            "publication_gap_3_days"
-          ]
-        },
-        {
-          "slug": "2026-12-02-former-vero-beach-officer-arrested-on-felony-charge-over-flock-camera-searches",
-          "headline": "Outside tip sparked probe of Vero Beach officer's alleged unauthorized plate searches",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.4452,
-          "retrieval_score": 0.4292,
-          "reasons": [
-            "publication_gap_10_days"
-          ]
-        },
-        {
-          "slug": "2026-12-06-vero-beach-beats-riverview-sarasota-36-12-advances-to-class-6a-title-game",
-          "headline": "Vero Beach beats Riverview Sarasota 36-12, advances to Class 6A title game",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.4383,
-          "retrieval_score": 0.4163,
-          "reasons": [
-            "publication_gap_6_days"
-          ]
-        },
-        {
-          "slug": "2026-12-01-woman-arrested-after-100-mph-thanksgiving-day-pursuit-in-vero-beach",
-          "headline": "Woman held on $265,000 bond after Thanksgiving pursuit in Vero Beach",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.4347,
-          "retrieval_score": 0.4247,
-          "reasons": [
-            "publication_gap_11_days"
-          ]
-        },
-        {
-          "slug": "2026-12-10-cattle-killed-as-tractor-trailer-overturns-on-sw-conners-highway-in-martin-count",
-          "headline": "Cattle killed as tractor-trailer overturns on SW Conners Highway in Martin County",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.4148,
-          "retrieval_score": 0.3808,
-          "reasons": [
-            "publication_gap_2_days"
-          ]
-        },
-        {
-          "slug": "2026-12-04-free-public-menorah-lighting-set-for-sunday-at-tradition-square",
-          "headline": "Free Stuart menorah lighting set for Dec. 9 as Hanukkah celebrations continue",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.3976,
-          "retrieval_score": 0.3756,
-          "reasons": [
-            "publication_gap_8_days"
-          ]
-        },
-        {
-          "slug": "2026-12-04-the-childrens-place-at-vero-beach-outlets-faces-closure-gift-card-deadline-dec-1",
-          "headline": "The Children's Place at Vero Beach Outlets faces closure; gift-card deadline Dec. 12",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.3948,
-          "retrieval_score": 0.3788,
-          "reasons": [
-            "publication_gap_8_days"
-          ]
-        },
-        {
-          "slug": "2026-11-30-police-identify-husband-and-wife-in-apparent-port-st-lucie-murder-suicide",
-          "headline": "Two 911 calls detailed in apparent Port St. Lucie murder-suicide investigation",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.38,
-          "retrieval_score": 0.37,
-          "reasons": [
-            "publication_gap_12_days"
-          ]
-        },
-        {
-          "slug": "2026-12-07-port-st-lucie-runner-80-prepares-for-palm-beaches-marathon-relay",
-          "headline": "Port St. Lucie runner, 80, prepares for Palm Beaches Marathon relay",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.3771,
-          "retrieval_score": 0.3521,
-          "reasons": [
-            "publication_gap_5_days"
-          ]
-        }
-      ],
-      "initial_decision": {
-        "status": "validated",
-        "action": "new_story",
-        "recommended_action": "new_story",
-        "selected_candidate_slug": "",
-        "same_real_world_event": false,
-        "material_new_update": false,
-        "independently_newsworthy_followup": false,
-        "confidence": 0.99,
-        "shared_anchors": [],
-        "novel_facts": [
-          "A man was killed by a Brightline train shortly after 10 p.m. Friday in the 3500 block of U.S. Highway 1 in Vero Beach.",
-          "Vero Beach police believe the unidentified victim was white and in his mid-30s and are working with the Medical Examiner’s Office to establish his identity."
-        ],
-        "reason": "No candidate covers this incident. The closest candidate concerns a 25-year-old Stuart man struck Wednesday night near Southeast Railroad Avenue and Dixie Highway, reported Dec. 3. The incoming report describes a different city, location, night, time and victim age; sharing the Brightline operator and fatal collision type does not establish event continuity.",
-        "validation_errors": [],
-        "consistency_repairs": []
-      },
-      "resolution_decision": {},
-      "decision": {
-        "status": "validated",
-        "action": "new_story",
-        "recommended_action": "new_story",
-        "selected_candidate_slug": "",
-        "same_real_world_event": false,
-        "material_new_update": false,
-        "independently_newsworthy_followup": false,
-        "confidence": 0.99,
-        "shared_anchors": [],
-        "novel_facts": [
-          "A man was killed by a Brightline train shortly after 10 p.m. Friday in the 3500 block of U.S. Highway 1 in Vero Beach.",
-          "Vero Beach police believe the unidentified victim was white and in his mid-30s and are working with the Medical Examiner’s Office to establish his identity."
-        ],
-        "reason": "No candidate covers this incident. The closest candidate concerns a 25-year-old Stuart man struck Wednesday night near Southeast Railroad Avenue and Dixie Highway, reported Dec. 3. The incoming report describes a different city, location, night, time and victim age; sharing the Brightline operator and fatal collision type does not establish event continuity.",
-        "validation_errors": [],
-        "consistency_repairs": []
-      }
-    },
-    {
-      "phase": "forward_publication",
-      "incoming_headline": "Judge keeps $500,000 bond for owner of Blossom House in Fort Pierce",
-      "incoming_source_url": "https://www.wflx.com/2026/12/12/blossom-house-owner-held-500000-bond-after-arrest-st-lucie-county-child-neglect-investigation?outputType=amp",
-      "incoming_story_id": "story_033265",
-      "candidates": [],
-      "decision": {
-        "status": "no_candidates",
-        "action": "new_story",
-        "selected_candidate_slug": "",
-        "same_real_world_event": false,
-        "material_new_update": false,
-        "independently_newsworthy_followup": false,
-        "confidence": 1.0,
-        "shared_anchors": [],
-        "novel_facts": [],
-        "reason": "No recent fuzzy candidates crossed the retrieval threshold.",
-        "validation_errors": []
-      }
-    },
-    {
-      "phase": "terminal_permalink_authority",
-      "gate_version": "1.2",
-      "resolution_version": "1.0",
-      "model": "gpt-6.1-sol",
-      "incoming_headline": "Judge keeps $500,000 bond for owner of Blossom House in Fort Pierce",
-      "incoming_source_url": "https://www.wflx.com/2026/12/12/blossom-house-owner-held-500000-bond-after-arrest-st-lucie-county-child-neglect-investigation?outputType=amp",
-      "incoming_story_id": "story_033265",
-      "candidates": [
-        {
-          "slug": "2026-12-11-blossom-house-owner-arrested-on-child-neglect-charges-in-st-lucie-county",
-          "headline": "Nonprofit leader says children moved out of county in Fort Pierce Blossom House case",
-          "terminal_recall_tier": 5,
-          "terminal_recall_score": 1.227,
-          "retrieval_score": 1.0,
-          "reasons": [
-            "strong_fuzzy_headline",
-            "shared_incident_anchor",
-            "strong_content_event_continuity",
-            "publication_gap_1_days"
-          ]
-        },
-        {
-          "slug": "2026-12-07-search-continues-for-boy-pulled-into-drainage-system-near-rosarita-road-in-st-lu",
-          "headline": "Body believed to be missing 14-year-old boy recovered at St. Lucie County spillway",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.568,
-          "retrieval_score": 0.49,
-          "reasons": [
-            "publication_gap_5_days"
-          ]
-        },
-        {
-          "slug": "2026-12-10-fort-pierce-westwood-academy-aide-arrested-on-sexual-battery-charges",
-          "headline": "Fort Pierce Westwood Academy aide arrested on sexual battery charges",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.5206,
-          "retrieval_score": 0.4366,
-          "reasons": [
-            "publication_gap_2_days"
-          ]
-        },
-        {
-          "slug": "2026-12-09-three-killed-in-multi-vehicle-crash-rangeline-road-closed-in-st-lucie-county",
-          "headline": "Passenger killed in Rangeline Road crash was 19 and heading to work, family says",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.5132,
-          "retrieval_score": 0.4322,
-          "reasons": [
-            "publication_gap_3_days"
-          ]
-        },
-        {
-          "slug": "2026-12-04-port-st-lucie-man-arrested-after-alleged-high-speed-motorcycle-flight-in-fort-pi",
-          "headline": "$51,500 bond set after arrest in Fort Pierce motorcycle fleeing case",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.4916,
-          "retrieval_score": 0.4726,
-          "reasons": [
-            "publication_gap_8_days"
-          ]
-        },
-        {
-          "slug": "2026-12-10-stuarts-level-up-dance-center-brings-the-cracked-nutcracker-to-fort-pierce",
-          "headline": "Stuart's Level Up Dance Center brings 'The Cracked Nutcracker' to Fort Pierce",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.4829,
-          "retrieval_score": 0.4489,
-          "reasons": [
-            "publication_gap_2_days"
-          ]
-        },
-        {
-          "slug": "2026-12-11-st-lucie-county-first-responder-awards-honor-levasseur-hodge",
-          "headline": "St. Lucie County first-responder awards honor Levasseur, Hodge",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.4767,
-          "retrieval_score": 0.3897,
-          "reasons": [
-            "publication_gap_1_days"
-          ]
-        },
-        {
-          "slug": "2026-12-07-port-st-lucie-runner-80-prepares-for-palm-beaches-marathon-relay",
-          "headline": "Port St. Lucie runner, 80, prepares for Palm Beaches Marathon relay",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.461,
-          "retrieval_score": 0.436,
-          "reasons": [
-            "publication_gap_5_days"
-          ]
-        },
-        {
-          "slug": "2026-12-04-port-st-lucie-mothers-find-connection-through-child-welcoming-run-club",
-          "headline": "Port St. Lucie mothers find connection through child-welcoming run club",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.4589,
-          "retrieval_score": 0.4429,
-          "reasons": [
-            "publication_gap_8_days"
-          ]
-        },
-        {
-          "slug": "2026-12-09-port-st-lucie-police-announce-22-felony-charges-in-child-sexual-abuse-material-c",
-          "headline": "Port St. Lucie police announce 22 felony charges in child sexual abuse material case",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.4423,
-          "retrieval_score": 0.4113,
-          "reasons": [
-            "publication_gap_3_days"
-          ]
-        },
-        {
-          "slug": "2026-12-01-worker-rescued-after-arm-trapped-beneath-carnival-ride-trailer-in-fort-pierce",
-          "headline": "Suspension failure trapped worker's arm beneath carnival ride trailer in Fort Pierce",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.4269,
-          "retrieval_score": 0.4169,
-          "reasons": [
-            "publication_gap_11_days"
-          ]
-        },
-        {
-          "slug": "2026-12-07-judge-rejects-former-fort-pierce-city-managers-bid-to-overturn-misconduct-verdic",
-          "headline": "Former Fort Pierce city manager sentenced to house arrest; adjudication withheld",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.4254,
-          "retrieval_score": 0.3884,
-          "reasons": [
-            "publication_gap_5_days"
-          ]
-        }
-      ],
-      "initial_decision": {
-        "status": "validated",
-        "action": "update_existing_canonical",
-        "recommended_action": "update_existing_canonical",
-        "selected_candidate_slug": "2026-12-11-blossom-house-owner-arrested-on-child-neglect-charges-in-st-lucie-county",
-        "same_real_world_event": true,
-        "material_new_update": true,
-        "independently_newsworthy_followup": false,
-        "confidence": 0.96,
-        "shared_anchors": [
-          "Christina Destin Rose, 28, of Port St. Lucie, owner of Blossom House in Fort Pierce",
-          "Two child neglect charges following Thursday searches at three locations",
-          "Friday court appearance and $500,000 bond",
-          "Sheriff's investigation begun in October 2026 involving care of foster children and reported human trafficking"
-        ],
-        "novel_facts": [
-          "The incoming report explicitly confirms that Judge Daryl Isenhower denied the defense request to reduce Rose's bond.",
-          "Bond is allocated at $250,000 on each of the two counts."
-        ],
-        "reason": "The canonical reports the reduction request and continued detention on $500,000 bond, but does not explicitly report a ruling on that request. The incoming article confirms its denial, resolving the motion's status rather than merely repeating the bond amount. This court development belongs in the existing case article; the remaining additions do not establish an independently newsworthy follow-up.",
-        "validation_errors": [],
-        "consistency_repairs": []
-      },
-      "resolution_decision": {},
-      "decision": {
-        "status": "validated",
-        "action": "update_existing_canonical",
-        "recommended_action": "update_existing_canonical",
-        "selected_candidate_slug": "2026-12-11-blossom-house-owner-arrested-on-child-neglect-charges-in-st-lucie-county",
-        "same_real_world_event": true,
-        "material_new_update": true,
-        "independently_newsworthy_followup": false,
-        "confidence": 0.96,
-        "shared_anchors": [
-          "Christina Destin Rose, 28, of Port St. Lucie, owner of Blossom House in Fort Pierce",
-          "Two child neglect charges following Thursday searches at three locations",
-          "Friday court appearance and $500,000 bond",
-          "Sheriff's investigation begun in October 2026 involving care of foster children and reported human trafficking"
-        ],
-        "novel_facts": [
-          "The incoming report explicitly confirms that Judge Daryl Isenhower denied the defense request to reduce Rose's bond.",
-          "Bond is allocated at $250,000 on each of the two counts."
-        ],
-        "reason": "The canonical reports the reduction request and continued detention on $500,000 bond, but does not explicitly report a ruling on that request. The incoming article confirms its denial, resolving the motion's status rather than merely repeating the bond amount. This court development belongs in the existing case article; the remaining additions do not establish an independently newsworthy follow-up.",
-        "validation_errors": [],
-        "consistency_repairs": []
-      }
-    },
-    {
-      "phase": "forward_publication",
+      "phase": "retroactive_recent_archive_repair",
       "incoming_headline": "Vero Beach finishes state runner-up again as DeLand rallies for 6A title",
       "incoming_source_url": "https://www.wpbf.com/article/vero-beach-falls-to-deland-in-6a-football-title-game/74684022",
       "incoming_story_id": "story_033503",
@@ -1935,181 +1404,7 @@
       }
     },
     {
-      "phase": "terminal_permalink_authority",
-      "gate_version": "1.2",
-      "resolution_version": "1.0",
-      "model": "gpt-6.1-sol",
-      "incoming_headline": "Vero Beach finishes state runner-up again as DeLand rallies for 6A title",
-      "incoming_source_url": "https://www.wpbf.com/article/vero-beach-falls-to-deland-in-6a-football-title-game/74684022",
-      "incoming_story_id": "story_033503",
-      "candidates": [
-        {
-          "slug": "2026-12-06-vero-beach-beats-riverview-sarasota-36-12-advances-to-class-6a-title-game",
-          "headline": "Vero Beach beats Riverview Sarasota 36-12, advances to Class 6A title game",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.6406,
-          "retrieval_score": 0.6186,
-          "reasons": [
-            "publication_gap_6_days"
-          ]
-        },
-        {
-          "slug": "2026-12-12-man-killed-by-brightline-train-in-vero-beach-police-investigate",
-          "headline": "Man killed by Brightline train in Vero Beach; police investigate",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.4777,
-          "retrieval_score": 0.4377,
-          "reasons": [
-            "publication_gap_0_days"
-          ]
-        },
-        {
-          "slug": "2026-12-02-former-vero-beach-officer-arrested-on-felony-charge-over-flock-camera-searches",
-          "headline": "Outside tip sparked probe of Vero Beach officer's alleged unauthorized plate searches",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.4522,
-          "retrieval_score": 0.4362,
-          "reasons": [
-            "publication_gap_10_days"
-          ]
-        },
-        {
-          "slug": "2026-12-04-the-childrens-place-at-vero-beach-outlets-faces-closure-gift-card-deadline-dec-1",
-          "headline": "The Children's Place at Vero Beach Outlets faces closure; gift-card deadline Dec. 12",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.4516,
-          "retrieval_score": 0.4356,
-          "reasons": [
-            "publication_gap_8_days"
-          ]
-        },
-        {
-          "slug": "2026-12-08-vero-beach-council-votes-4-1-to-end-three-corners-developer-negotiations",
-          "headline": "Vero Beach ends Three Corners talks amid dispute over deposit extension",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.4296,
-          "retrieval_score": 0.3986,
-          "reasons": [
-            "publication_gap_4_days"
-          ]
-        },
-        {
-          "slug": "2026-12-01-worker-rescued-after-arm-trapped-beneath-carnival-ride-trailer-in-fort-pierce",
-          "headline": "Suspension failure trapped worker's arm beneath carnival ride trailer in Fort Pierce",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.4222,
-          "retrieval_score": 0.4122,
-          "reasons": [
-            "publication_gap_11_days"
-          ]
-        },
-        {
-          "slug": "2026-11-30-five-more-victims-identified-as-vero-beach-ai-sexual-image-case-grows-to-88-char",
-          "headline": "Five more victims identified as Vero Beach AI sexual image case grows to 88 charges",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.3783,
-          "retrieval_score": 0.3743,
-          "reasons": [
-            "publication_gap_12_days"
-          ]
-        },
-        {
-          "slug": "2026-12-04-free-public-menorah-lighting-set-for-sunday-at-tradition-square",
-          "headline": "Free Stuart menorah lighting set for Dec. 9 as Hanukkah celebrations continue",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.376,
-          "retrieval_score": 0.354,
-          "reasons": [
-            "publication_gap_8_days"
-          ]
-        },
-        {
-          "slug": "2026-12-04-flood-assistance-center-to-open-friday-in-fort-pierce-for-st-lucie-county",
-          "headline": "Fort Pierce flood-assistance center now open; SBA loan deadline is Jan. 23",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.3754,
-          "retrieval_score": 0.3594,
-          "reasons": [
-            "publication_gap_8_days"
-          ]
-        },
-        {
-          "slug": "2026-12-07-port-st-lucie-runner-80-prepares-for-palm-beaches-marathon-relay",
-          "headline": "Port St. Lucie runner, 80, prepares for Palm Beaches Marathon relay",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.37,
-          "retrieval_score": 0.345,
-          "reasons": [
-            "publication_gap_5_days"
-          ]
-        },
-        {
-          "slug": "2026-12-04-martin-county-man-captured-near-jupiter-faces-escape-charge",
-          "headline": "Martin County man captured near Jupiter faces escape charge",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.3538,
-          "retrieval_score": 0.3378,
-          "reasons": [
-            "publication_gap_8_days"
-          ]
-        },
-        {
-          "slug": "2026-11-30-police-identify-husband-and-wife-in-apparent-port-st-lucie-murder-suicide",
-          "headline": "Two 911 calls detailed in apparent Port St. Lucie murder-suicide investigation",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.3491,
-          "retrieval_score": 0.3391,
-          "reasons": [
-            "publication_gap_12_days"
-          ]
-        }
-      ],
-      "initial_decision": {
-        "status": "validated",
-        "action": "new_story",
-        "recommended_action": "new_story",
-        "selected_candidate_slug": "",
-        "same_real_world_event": false,
-        "material_new_update": true,
-        "independently_newsworthy_followup": false,
-        "confidence": 0.99,
-        "shared_anchors": [
-          "Vero Beach football's Class 6A championship matchup with DeLand at Pitbull Stadium, anticipated in the semifinal article"
-        ],
-        "novel_facts": [
-          "DeLand defeated Vero Beach 54-34 in Friday's Class 6A championship game.",
-          "Vero Beach led 21-20 at halftime before DeLand scored 27 unanswered second-half points.",
-          "DeLand won its first football state championship."
-        ],
-        "reason": "The closest candidate reports Vero Beach's 36-12 semifinal win over Riverview Sarasota; the incoming article reports the subsequent championship game against DeLand. These are distinct games with different opponents, dates, locations and results. Mentioning the scheduled final in the semifinal report does not make its eventual game coverage a duplicate.",
-        "validation_errors": [],
-        "consistency_repairs": []
-      },
-      "resolution_decision": {},
-      "decision": {
-        "status": "validated",
-        "action": "new_story",
-        "recommended_action": "new_story",
-        "selected_candidate_slug": "",
-        "same_real_world_event": false,
-        "material_new_update": true,
-        "independently_newsworthy_followup": false,
-        "confidence": 0.99,
-        "shared_anchors": [
-          "Vero Beach football's Class 6A championship matchup with DeLand at Pitbull Stadium, anticipated in the semifinal article"
-        ],
-        "novel_facts": [
-          "DeLand defeated Vero Beach 54-34 in Friday's Class 6A championship game.",
-          "Vero Beach led 21-20 at halftime before DeLand scored 27 unanswered second-half points.",
-          "DeLand won its first football state championship."
-        ],
-        "reason": "The closest candidate reports Vero Beach's 36-12 semifinal win over Riverview Sarasota; the incoming article reports the subsequent championship game against DeLand. These are distinct games with different opponents, dates, locations and results. Mentioning the scheduled final in the semifinal report does not make its eventual game coverage a duplicate.",
-        "validation_errors": [],
-        "consistency_repairs": []
-      }
-    },
-    {
-      "phase": "forward_publication",
+      "phase": "retroactive_recent_archive_repair",
       "incoming_headline": "St. Lucie County Sheriff's Office warns of possible disaster relief phone scam",
       "incoming_source_url": "https://www.wpbf.com/article/florida-disaster-relief-scam-warning-st-lucie/74683428",
       "incoming_story_id": "story_033522",
@@ -2129,264 +1424,7 @@
       }
     },
     {
-      "phase": "terminal_permalink_authority",
-      "gate_version": "1.2",
-      "resolution_version": "1.0",
-      "model": "gpt-6.1-sol",
-      "incoming_headline": "St. Lucie County Sheriff's Office warns of possible disaster relief phone scam",
-      "incoming_source_url": "https://www.wpbf.com/article/florida-disaster-relief-scam-warning-st-lucie/74683428",
-      "incoming_story_id": "story_033522",
-      "candidates": [
-        {
-          "slug": "2026-12-11-st-lucie-county-first-responder-awards-honor-levasseur-hodge",
-          "headline": "St. Lucie County first-responder awards honor Levasseur, Hodge",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.5899,
-          "retrieval_score": 0.5029,
-          "reasons": [
-            "publication_gap_1_days"
-          ]
-        },
-        {
-          "slug": "2026-12-11-port-st-lucie-marine-officers-rescue-dog-from-sandpiper-bay-canal",
-          "headline": "Port St. Lucie marine officers rescue dog from Sandpiper Bay canal",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.5647,
-          "retrieval_score": 0.5277,
-          "reasons": [
-            "publication_gap_1_days"
-          ]
-        },
-        {
-          "slug": "2026-12-10-martin-county-sheriffs-office-non-emergency-lines-restored-after-att-outage",
-          "headline": "Martin County Sheriff's Office non-emergency lines restored after AT&T outage",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.5515,
-          "retrieval_score": 0.5175,
-          "reasons": [
-            "publication_gap_2_days"
-          ]
-        },
-        {
-          "slug": "2026-11-23-st-lucie-county-to-consider-port-of-fort-pierce-master-plan-dec-1",
-          "headline": "St. Lucie County set to vote Dec. 1 on Port of Fort Pierce plan for marina, space hub",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.5408,
-          "retrieval_score": 0.5338,
-          "reasons": [
-            "publication_gap_19_days",
-            "outside_recent_window"
-          ]
-        },
-        {
-          "slug": "2026-12-08-st-lucie-county-senior-transferred-to-ice-custody-in-louisiana",
-          "headline": "St. Lucie County student detained by ICE describes two days without sunlight in Louisiana",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.5108,
-          "retrieval_score": 0.4768,
-          "reasons": [
-            "publication_gap_4_days"
-          ]
-        },
-        {
-          "slug": "2026-12-07-search-continues-for-boy-pulled-into-drainage-system-near-rosarita-road-in-st-lu",
-          "headline": "Body believed to be missing 14-year-old boy recovered at St. Lucie County spillway",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.5106,
-          "retrieval_score": 0.4326,
-          "reasons": [
-            "publication_gap_5_days"
-          ]
-        },
-        {
-          "slug": "2026-12-05-port-st-lucie-police-honor-officers-a-year-after-town-park-shooting",
-          "headline": "Port St. Lucie police honor officers a year after Town Park shooting",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.4821,
-          "retrieval_score": 0.4631,
-          "reasons": [
-            "publication_gap_7_days"
-          ]
-        },
-        {
-          "slug": "2026-12-10-six-arrested-in-martin-county-burglary-child-sex-crime-and-prison-contraband-inv",
-          "headline": "Martin County sheriff details six arrests in three separate investigations",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.4559,
-          "retrieval_score": 0.4219,
-          "reasons": [
-            "publication_gap_2_days"
-          ]
-        },
-        {
-          "slug": "2026-12-07-port-st-lucie-runner-80-prepares-for-palm-beaches-marathon-relay",
-          "headline": "Port St. Lucie runner, 80, prepares for Palm Beaches Marathon relay",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.4421,
-          "retrieval_score": 0.4171,
-          "reasons": [
-            "publication_gap_5_days"
-          ]
-        },
-        {
-          "slug": "2026-12-07-port-st-lucie-flock-camera-pause-raises-refund-removal-and-legal-cost-questions",
-          "headline": "Port St. Lucie Flock camera pause raises refund, removal and legal cost questions",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.4323,
-          "retrieval_score": 0.4073,
-          "reasons": [
-            "publication_gap_5_days"
-          ]
-        },
-        {
-          "slug": "2026-12-07-port-st-lucie-police-drones-find-two-elderly-women-with-dementia-in-under-10-min",
-          "headline": "Port St. Lucie police drones find two elderly women with dementia in under 10 minutes each",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.4284,
-          "retrieval_score": 0.4034,
-          "reasons": [
-            "publication_gap_5_days"
-          ]
-        },
-        {
-          "slug": "2026-12-09-three-killed-in-multi-vehicle-crash-rangeline-road-closed-in-st-lucie-county",
-          "headline": "Passenger killed in Rangeline Road crash was 19 and heading to work, family says",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.4246,
-          "retrieval_score": 0.3436,
-          "reasons": [
-            "publication_gap_3_days"
-          ]
-        }
-      ],
-      "initial_decision": {
-        "status": "validated",
-        "action": "new_story",
-        "recommended_action": "new_story",
-        "selected_candidate_slug": "",
-        "same_real_world_event": false,
-        "material_new_update": false,
-        "independently_newsworthy_followup": false,
-        "confidence": 0.99,
-        "shared_anchors": [],
-        "novel_facts": [
-          "The St. Lucie County Sheriff's Office warned about a suspicious caller claiming a connection to the State Emergency Response Team.",
-          "According to the sheriff's office, the caller failed to provide identification, and an attempted callback failed.",
-          "The warning advises disaster-assistance seekers to verify callers, protect personal and financial information, and avoid upfront fees for government relief."
-        ],
-        "reason": "No candidate covers this suspicious call or disaster-relief scam warning. Shared county names and sheriff's office references do not connect it to the candidates' awards, rescues, crash, investigations, or other unrelated events.",
-        "validation_errors": [],
-        "consistency_repairs": []
-      },
-      "resolution_decision": {},
-      "decision": {
-        "status": "validated",
-        "action": "new_story",
-        "recommended_action": "new_story",
-        "selected_candidate_slug": "",
-        "same_real_world_event": false,
-        "material_new_update": false,
-        "independently_newsworthy_followup": false,
-        "confidence": 0.99,
-        "shared_anchors": [],
-        "novel_facts": [
-          "The St. Lucie County Sheriff's Office warned about a suspicious caller claiming a connection to the State Emergency Response Team.",
-          "According to the sheriff's office, the caller failed to provide identification, and an attempted callback failed.",
-          "The warning advises disaster-assistance seekers to verify callers, protect personal and financial information, and avoid upfront fees for government relief."
-        ],
-        "reason": "No candidate covers this suspicious call or disaster-relief scam warning. Shared county names and sheriff's office references do not connect it to the candidates' awards, rescues, crash, investigations, or other unrelated events.",
-        "validation_errors": [],
-        "consistency_repairs": []
-      }
-    },
-    {
-      "phase": "forward_publication",
-      "incoming_headline": "Westwood High School aide's bond set at $2.35 million on sexual battery charges",
-      "incoming_source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/westwood-high-school-aide-arrested-on-sexual-battery-charges-involving-student-in-st-lucie-county",
-      "incoming_story_id": "story_033109",
-      "candidates": [
-        {
-          "slug": "2026-12-10-fort-pierce-westwood-academy-aide-arrested-on-sexual-battery-charges",
-          "headline": "Fort Pierce Westwood Academy aide arrested on sexual battery charges",
-          "retrieval_score": 0.853,
-          "headline_similarity": 0.6165,
-          "similarity_basis": "source_headline",
-          "shared_headline_tokens": [
-            "aide",
-            "battery",
-            "charge",
-            "involving",
-            "sexual",
-            "student",
-            "westwood"
-          ],
-          "shared_topic_tokens": [
-            "aide",
-            "battery",
-            "charge",
-            "involving",
-            "sexual",
-            "student",
-            "westwood"
-          ],
-          "content_similarity": {
-            "score": 0.4842,
-            "overlap": 0.6471,
-            "jaccard": 0.0655,
-            "shared_token_count": 11,
-            "shared_tokens": [
-              "aide",
-              "arrest",
-              "battery",
-              "charge",
-              "education",
-              "faces",
-              "felony",
-              "involving",
-              "sexual",
-              "student",
-              "westwood"
-            ]
-          },
-          "strong_content_event_continuity": true,
-          "day_gap": 0,
-          "structured_conflict_override": false,
-          "structured_conflict_override_tier": "",
-          "incident_anchor_conflict": false,
-          "known_event_key_conflict": false,
-          "reasons": [
-            "moderate_fuzzy_headline",
-            "shared_incident_anchor",
-            "strong_content_event_continuity",
-            "publication_gap_0_days"
-          ]
-        }
-      ],
-      "decision": {
-        "status": "validated",
-        "action": "update_existing_canonical",
-        "recommended_action": "update_existing_canonical",
-        "selected_candidate_slug": "2026-12-10-fort-pierce-westwood-academy-aide-arrested-on-sexual-battery-charges",
-        "same_real_world_event": true,
-        "material_new_update": true,
-        "independently_newsworthy_followup": false,
-        "confidence": 0.99,
-        "shared_anchors": [
-          "Haseun Luis Battistini, 25, a Westwood special education aide, accused of sexual misconduct involving a student.",
-          "School personnel discovered sexually explicit messages on the student's phone and alerted the resource deputy around 8:30 a.m. Thursday.",
-          "The same six felony counts and St. Lucie County Sheriff's Office investigation."
-        ],
-        "novel_facts": [
-          "A judge set Battistini's bond at $2.35 million Friday morning.",
-          "The judge prohibited contact with the student, the student's family or anyone under 18."
-        ],
-        "reason": "The incoming article covers the same criminal case but reports consequential court orders absent from the canonical, which only anticipated a Friday first appearance. The bond and no-contact conditions warrant an in-place update, not a separate permalink.",
-        "validation_errors": [],
-        "consistency_repairs": []
-      }
-    },
-    {
-      "phase": "forward_publication",
+      "phase": "retroactive_recent_archive_repair",
       "incoming_headline": "Fort Pierce traffic signals restored after two-hour Saturday morning outage",
       "incoming_source_url": "https://www.wpbf.com/article/fort-pierce-us-1-traffic-signal-outage/74683910",
       "incoming_story_id": "story_033523",
@@ -2403,555 +1441,18 @@
         "novel_facts": [],
         "reason": "No recent fuzzy candidates crossed the retrieval threshold.",
         "validation_errors": []
-      }
-    },
-    {
-      "phase": "terminal_permalink_authority",
-      "gate_version": "1.2",
-      "resolution_version": "1.0",
-      "model": "gpt-6.1-sol",
-      "incoming_headline": "Fort Pierce traffic signals restored after two-hour Saturday morning outage",
-      "incoming_source_url": "https://www.wpbf.com/article/fort-pierce-us-1-traffic-signal-outage/74683910",
-      "incoming_story_id": "story_033523",
-      "candidates": [
-        {
-          "slug": "2026-11-23-st-lucie-county-to-consider-port-of-fort-pierce-master-plan-dec-1",
-          "headline": "St. Lucie County set to vote Dec. 1 on Port of Fort Pierce plan for marina, space hub",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.5427,
-          "retrieval_score": 0.5357,
-          "reasons": [
-            "publication_gap_19_days",
-            "outside_recent_window"
-          ]
-        },
-        {
-          "slug": "2026-12-10-fort-pierce-westwood-academy-aide-arrested-on-sexual-battery-charges",
-          "headline": "Fort Pierce Westwood Academy aide arrested on sexual battery charges",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.5003,
-          "retrieval_score": 0.4663,
-          "reasons": [
-            "publication_gap_2_days"
-          ]
-        },
-        {
-          "slug": "2026-12-04-port-st-lucie-man-arrested-after-alleged-high-speed-motorcycle-flight-in-fort-pi",
-          "headline": "$51,500 bond set after arrest in Fort Pierce motorcycle fleeing case",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.4999,
-          "retrieval_score": 0.4309,
-          "reasons": [
-            "publication_gap_8_days"
-          ]
-        },
-        {
-          "slug": "2026-12-04-flood-assistance-center-to-open-friday-in-fort-pierce-for-st-lucie-county",
-          "headline": "Fort Pierce flood-assistance center now open; SBA loan deadline is Jan. 23",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.4936,
-          "retrieval_score": 0.4776,
-          "reasons": [
-            "publication_gap_8_days"
-          ]
-        },
-        {
-          "slug": "2026-12-09-fort-pierce-cancels-new-years-eve-fireworks-at-downtown-marina-square",
-          "headline": "Fort Pierce cancels New Year's Eve fireworks, citing Amendment 3 budget concerns",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.4854,
-          "retrieval_score": 0.4544,
-          "reasons": [
-            "publication_gap_3_days"
-          ]
-        },
-        {
-          "slug": "2026-12-01-worker-rescued-after-arm-trapped-beneath-carnival-ride-trailer-in-fort-pierce",
-          "headline": "Suspension failure trapped worker's arm beneath carnival ride trailer in Fort Pierce",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.4729,
-          "retrieval_score": 0.4629,
-          "reasons": [
-            "publication_gap_11_days"
-          ]
-        },
-        {
-          "slug": "2026-12-07-judge-rejects-former-fort-pierce-city-managers-bid-to-overturn-misconduct-verdic",
-          "headline": "Former Fort Pierce city manager sentenced to house arrest; adjudication withheld",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.4657,
-          "retrieval_score": 0.4287,
-          "reasons": [
-            "publication_gap_5_days"
-          ]
-        },
-        {
-          "slug": "2026-12-01-lightning-sparks-house-fire-on-carriage-pointe-circle-in-fort-pierce",
-          "headline": "Lightning sparks house fire on Carriage Pointe Circle in Fort Pierce",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.4611,
-          "retrieval_score": 0.4541,
-          "reasons": [
-            "publication_gap_11_days"
-          ]
-        },
-        {
-          "slug": "2026-12-11-st-lucie-county-first-responder-awards-honor-levasseur-hodge",
-          "headline": "St. Lucie County first-responder awards honor Levasseur, Hodge",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.4581,
-          "retrieval_score": 0.3711,
-          "reasons": [
-            "publication_gap_1_days"
-          ]
-        },
-        {
-          "slug": "2026-12-10-martin-county-sheriffs-office-non-emergency-lines-restored-after-att-outage",
-          "headline": "Martin County Sheriff's Office non-emergency lines restored after AT&T outage",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.4568,
-          "retrieval_score": 0.4228,
-          "reasons": [
-            "publication_gap_2_days"
-          ]
-        },
-        {
-          "slug": "2026-12-09-port-st-lucie-faces-stadium-risk-questions-ahead-of-saturday-groundbreaking",
-          "headline": "Port St. Lucie faces stadium risk questions ahead of Saturday groundbreaking",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.4554,
-          "retrieval_score": 0.4244,
-          "reasons": [
-            "publication_gap_3_days"
-          ]
-        },
-        {
-          "slug": "2026-12-07-search-continues-for-boy-pulled-into-drainage-system-near-rosarita-road-in-st-lu",
-          "headline": "Body believed to be missing 14-year-old boy recovered at St. Lucie County spillway",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.4529,
-          "retrieval_score": 0.4249,
-          "reasons": [
-            "publication_gap_5_days"
-          ]
-        }
-      ],
-      "initial_decision": {
-        "status": "validated",
-        "action": "new_story",
-        "recommended_action": "new_story",
-        "selected_candidate_slug": "",
-        "same_real_world_event": false,
-        "material_new_update": false,
-        "independently_newsworthy_followup": false,
-        "confidence": 0.99,
-        "shared_anchors": [],
-        "novel_facts": [
-          "Fort Pierce traffic signals were restored at 9:41 a.m. Saturday, Dec. 12, after a two-hour outage.",
-          "The utility reported approximately 3,000 customers affected, including portions of downtown Fort Pierce.",
-          "Affected signals included U.S. 1 from Avenue H to Ohio Avenue and intersections between Indian River Drive and 17th Street."
-        ],
-        "reason": "No candidate covers this Fort Pierce power and traffic-signal outage. Shared city or police references do not establish event continuity; the Martin County candidate concerns a separate Dec. 10 AT&T telephone outage affecting a different agency and service.",
-        "validation_errors": [],
-        "consistency_repairs": []
-      },
-      "resolution_decision": {},
-      "decision": {
-        "status": "validated",
-        "action": "new_story",
-        "recommended_action": "new_story",
-        "selected_candidate_slug": "",
-        "same_real_world_event": false,
-        "material_new_update": false,
-        "independently_newsworthy_followup": false,
-        "confidence": 0.99,
-        "shared_anchors": [],
-        "novel_facts": [
-          "Fort Pierce traffic signals were restored at 9:41 a.m. Saturday, Dec. 12, after a two-hour outage.",
-          "The utility reported approximately 3,000 customers affected, including portions of downtown Fort Pierce.",
-          "Affected signals included U.S. 1 from Avenue H to Ohio Avenue and intersections between Indian River Drive and 17th Street."
-        ],
-        "reason": "No candidate covers this Fort Pierce power and traffic-signal outage. Shared city or police references do not establish event continuity; the Martin County candidate concerns a separate Dec. 10 AT&T telephone outage affecting a different agency and service.",
-        "validation_errors": [],
-        "consistency_repairs": []
-      }
-    },
-    {
-      "phase": "forward_publication",
-      "incoming_headline": "Indian River County bloodhound finds 83-year-old man trapped in palms",
-      "incoming_source_url": "https://cw34.com/newsletter-daily/indian-river-county-sheriffs-office-k9-penny-finds-elderly-man-stuck-areca-palm-trees-bloodhound-k9-man-covered-in-leaves-lost-afraid-daring-search-indian-river-county-sheriffs-office-florida-news",
-      "incoming_story_id": "story_033147",
-      "candidates": [],
-      "decision": {
-        "status": "no_candidates",
-        "action": "new_story",
-        "selected_candidate_slug": "",
-        "same_real_world_event": false,
-        "material_new_update": false,
-        "independently_newsworthy_followup": false,
-        "confidence": 1.0,
-        "shared_anchors": [],
-        "novel_facts": [],
-        "reason": "No recent fuzzy candidates crossed the retrieval threshold.",
-        "validation_errors": []
-      }
-    },
-    {
-      "phase": "terminal_permalink_authority",
-      "gate_version": "1.2",
-      "resolution_version": "1.0",
-      "model": "gpt-6.1-sol",
-      "incoming_headline": "Indian River County bloodhound finds 83-year-old man trapped in palms",
-      "incoming_source_url": "https://cw34.com/newsletter-daily/indian-river-county-sheriffs-office-k9-penny-finds-elderly-man-stuck-areca-palm-trees-bloodhound-k9-man-covered-in-leaves-lost-afraid-daring-search-indian-river-county-sheriffs-office-florida-news",
-      "incoming_story_id": "story_033147",
-      "candidates": [
-        {
-          "slug": "2026-12-10-bloodhound-finds-83-year-old-man-trapped-in-indian-river-county-palms",
-          "headline": "Bloodhound finds 83-year-old man trapped in Indian River County palms",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 1.087,
-          "retrieval_score": 1.0,
-          "reasons": [
-            "strong_fuzzy_headline",
-            "strong_content_event_continuity",
-            "publication_gap_1_days"
-          ]
-        },
-        {
-          "slug": "2026-11-30-indian-river-county-deputies-seek-help-finding-jnaya-voltaire-missing-since-sept",
-          "headline": "J'Naya Voltaire found safe, Indian River County sheriff's office says",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.6007,
-          "retrieval_score": 0.5437,
-          "reasons": [
-            "publication_gap_11_days"
-          ]
-        },
-        {
-          "slug": "2026-12-07-indian-river-county-aerial-mosquito-spraying-rescheduled-for-monday-night",
-          "headline": "Indian River County aerial mosquito spraying rescheduled for Monday night",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.5527,
-          "retrieval_score": 0.5247,
-          "reasons": [
-            "publication_gap_4_days"
-          ]
-        },
-        {
-          "slug": "2026-12-10-martin-county-sheriffs-office-non-emergency-lines-restored-after-att-outage",
-          "headline": "Martin County Sheriff's Office non-emergency lines restored after AT&T outage",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.4411,
-          "retrieval_score": 0.4041,
-          "reasons": [
-            "publication_gap_1_days"
-          ]
-        },
-        {
-          "slug": "2026-12-10-pilot-hospitalized-after-helicopter-crash-north-of-treasure-coast-elementary-sch",
-          "headline": "FAA identifies aircraft in crash near Treasure Coast Elementary School as gyrocopter",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.4254,
-          "retrieval_score": 0.3354,
-          "reasons": [
-            "publication_gap_1_days"
-          ]
-        },
-        {
-          "slug": "2026-12-01-woman-arrested-after-100-mph-thanksgiving-day-pursuit-in-vero-beach",
-          "headline": "Woman held on $265,000 bond after Thanksgiving pursuit in Vero Beach",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.4103,
-          "retrieval_score": 0.3473,
-          "reasons": [
-            "publication_gap_10_days"
-          ]
-        },
-        {
-          "slug": "2026-12-07-search-continues-for-boy-pulled-into-drainage-system-near-rosarita-road-in-st-lu",
-          "headline": "Body believed to be missing 14-year-old boy recovered at St. Lucie County spillway",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.4078,
-          "retrieval_score": 0.3768,
-          "reasons": [
-            "publication_gap_4_days"
-          ]
-        },
-        {
-          "slug": "2026-12-07-port-st-lucie-police-drones-find-two-elderly-women-with-dementia-in-under-10-min",
-          "headline": "Port St. Lucie police drones find two elderly women with dementia in under 10 minutes each",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.387,
-          "retrieval_score": 0.359,
-          "reasons": [
-            "publication_gap_4_days"
-          ]
-        },
-        {
-          "slug": "2026-12-04-martin-county-man-captured-near-jupiter-faces-escape-charge",
-          "headline": "Martin County man captured near Jupiter faces escape charge",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.3785,
-          "retrieval_score": 0.3595,
-          "reasons": [
-            "publication_gap_7_days"
-          ]
-        },
-        {
-          "slug": "2026-12-03-divers-video-shows-shark-he-believes-is-a-great-white-off-fort-pierce",
-          "headline": "Diver's video shows shark he believes is a great white off Fort Pierce",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.3673,
-          "retrieval_score": 0.3513,
-          "reasons": [
-            "publication_gap_8_days"
-          ]
-        },
-        {
-          "slug": "2026-11-29-martin-county-approves-indiantown-fairgrounds-plan-as-stuart-prepares-for-final",
-          "headline": "Martin County approves Indiantown fairgrounds plan as Stuart prepares for final fair",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.3653,
-          "retrieval_score": 0.3613,
-          "reasons": [
-            "publication_gap_12_days"
-          ]
-        },
-        {
-          "slug": "2026-12-04-flood-assistance-center-to-open-friday-in-fort-pierce-for-st-lucie-county",
-          "headline": "Fort Pierce flood-assistance center now open; SBA loan deadline is Jan. 23",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.3628,
-          "retrieval_score": 0.3438,
-          "reasons": [
-            "publication_gap_7_days"
-          ]
-        }
-      ],
-      "initial_decision": {
-        "status": "validated",
-        "action": "duplicate_use_existing_canonical",
-        "recommended_action": "duplicate_use_existing_canonical",
-        "selected_candidate_slug": "2026-12-10-bloodhound-finds-83-year-old-man-trapped-in-indian-river-county-palms",
-        "same_real_world_event": true,
-        "material_new_update": false,
-        "independently_newsworthy_followup": false,
-        "confidence": 1.0,
-        "shared_anchors": [
-          "An 83-year-old man wandered from home in Indian River County on Monday, Dec. 7.",
-          "Sheriff’s bloodhound Penny picked up his scent within minutes and led deputies to wild areca palms.",
-          "The man was trapped beneath thick palm leaves, and deputies helped pull him out.",
-          "Both accounts describe drones, the sheriff’s helicopter and body-camera footage of the rescue."
-        ],
-        "novel_facts": [],
-        "reason": "The incoming article repeats the same rescue and all substantive facts already present in the canonical body. The different publisher and later publication date introduce no material development; preserve the existing page without rewriting it.",
-        "validation_errors": [],
-        "consistency_repairs": []
-      },
-      "resolution_decision": {},
-      "decision": {
-        "status": "validated",
-        "action": "duplicate_use_existing_canonical",
-        "recommended_action": "duplicate_use_existing_canonical",
-        "selected_candidate_slug": "2026-12-10-bloodhound-finds-83-year-old-man-trapped-in-indian-river-county-palms",
-        "same_real_world_event": true,
-        "material_new_update": false,
-        "independently_newsworthy_followup": false,
-        "confidence": 1.0,
-        "shared_anchors": [
-          "An 83-year-old man wandered from home in Indian River County on Monday, Dec. 7.",
-          "Sheriff’s bloodhound Penny picked up his scent within minutes and led deputies to wild areca palms.",
-          "The man was trapped beneath thick palm leaves, and deputies helped pull him out.",
-          "Both accounts describe drones, the sheriff’s helicopter and body-camera footage of the rescue."
-        ],
-        "novel_facts": [],
-        "reason": "The incoming article repeats the same rescue and all substantive facts already present in the canonical body. The different publisher and later publication date introduce no material development; preserve the existing page without rewriting it.",
-        "validation_errors": [],
-        "consistency_repairs": []
       }
     }
   ],
   "archive_repairs": [],
-  "material_update_compositions": [
-    {
-      "phase": "terminal_permalink_authority",
-      "canonical_slug": "2026-12-11-blossom-house-owner-arrested-on-child-neglect-charges-in-st-lucie-county",
-      "incoming_slug": "",
-      "status": "copydesk_quality_hold",
-      "validation_errors": [
-        "final_copydesk_rejected"
-      ],
-      "word_count": 444,
-      "paragraph_count": 10,
-      "source_constrained_brief": false,
-      "baseline_lead_hits": [
-        "blossom",
-        "children",
-        "fort",
-        "house",
-        "pierce"
-      ],
-      "novelty_lead_hits": [
-        "amid",
-        "denied",
-        "following",
-        "foster",
-        "judge",
-        "request"
-      ],
-      "headline_alignment": {
-        "aligned": true,
-        "reason": "validated_canonical_headline_evolution",
-        "token_similarity": 1.0,
-        "date_gap_days": 1,
-        "meaningful_update_basis": "semantic_material_update_gate",
-        "prospective": true,
-        "existing_headline": "Nonprofit leader says children moved out of county in Fort Pierce Blossom House case",
-        "incoming_headline": "Judge denies lower bond for Fort Pierce Blossom House owner in child neglect case",
-        "candidate_slug": "2026-12-11-blossom-house-owner-arrested-on-child-neglect-charges-in-st-lucie-county",
-        "prospective_lastmod": "2026-12-12",
-        "timestamp_evidence": "stored_archive_timestamp"
-      },
-      "context_diagnostics": {
-        "required": true,
-        "passed": true,
-        "story_form": "update",
-        "lead_word_count": 41,
-        "baseline_anchor": "",
-        "baseline_present": true,
-        "baseline_anchor_present": true,
-        "baseline_details_present": true,
-        "baseline_context_hits": [
-          "blossom",
-          "fort",
-          "house",
-          "pierce"
-        ],
-        "baseline_context_required": 2,
-        "canonical_context_available": true,
-        "canonical_context_headline": "Nonprofit leader says children moved out of county in Fort Pierce Blossom House case",
-        "novelty_anchor": "semantic_gate_novel_fact",
-        "novelty_present": true,
-        "novelty_token_hits": [
-          "500000",
-          "arrest",
-          "bond",
-          "investigation",
-          "neglect",
-          "owner"
-        ],
-        "semantic_novel_fact_hits": [
-          "denied",
-          "judge",
-          "request"
-        ],
-        "semantic_novel_fact_token_count": 14,
-        "missing": [],
-        "source_title": "Blossom House owner held on $500,000 bond after arrest in St. Lucie County child neglect investigation - WFLX",
-        "headline": "Judge denies lower bond for Fort Pierce Blossom House owner in child neglect case"
-      },
-      "review_unavailable": false
-    },
-    {
-      "phase": "forward_publication",
-      "canonical_slug": "2026-12-10-fort-pierce-westwood-academy-aide-arrested-on-sexual-battery-charges",
-      "incoming_slug": "",
-      "status": "copydesk_quality_hold",
-      "validation_errors": [
-        "final_copydesk_rejected"
-      ],
-      "word_count": 369,
-      "paragraph_count": 9,
-      "source_constrained_brief": false,
-      "baseline_lead_hits": [
-        "academy",
-        "aide",
-        "arrested",
-        "battery",
-        "charges",
-        "fort",
-        "pierce",
-        "sexual",
-        "westwood"
-      ],
-      "novelty_lead_hits": [
-        "also",
-        "bond",
-        "family",
-        "him",
-        "judge",
-        "juvenile",
-        "million",
-        "morning",
-        "ordered",
-        "set"
-      ],
-      "headline_alignment": {
-        "aligned": true,
-        "reason": "validated_canonical_headline_evolution",
-        "token_similarity": 1.0,
-        "date_gap_days": 2,
-        "meaningful_update_basis": "semantic_material_update_gate",
-        "prospective": true,
-        "existing_headline": "Fort Pierce Westwood Academy aide arrested on sexual battery charges",
-        "incoming_headline": "Fort Pierce Westwood aide's bond set at $2.35 million in student sexual battery case",
-        "candidate_slug": "2026-12-10-fort-pierce-westwood-academy-aide-arrested-on-sexual-battery-charges",
-        "prospective_lastmod": "2026-12-12",
-        "timestamp_evidence": "stored_archive_timestamp"
-      },
-      "context_diagnostics": {
-        "required": true,
-        "passed": true,
-        "story_form": "update",
-        "lead_word_count": 55,
-        "baseline_anchor": "criminal_case",
-        "baseline_present": true,
-        "baseline_anchor_present": true,
-        "baseline_details_present": true,
-        "baseline_context_hits": [
-          "academy",
-          "aide",
-          "arrested",
-          "battery",
-          "charges",
-          "fort",
-          "pierce",
-          "sexual",
-          "westwood"
-        ],
-        "baseline_context_required": 2,
-        "canonical_context_available": true,
-        "canonical_context_headline": "Fort Pierce Westwood Academy aide arrested on sexual battery charges",
-        "novelty_anchor": "semantic_gate_novel_fact",
-        "novelty_present": true,
-        "novelty_token_hits": [
-          "involving",
-          "student"
-        ],
-        "semantic_novel_fact_hits": [
-          "18",
-          "35",
-          "bond",
-          "family",
-          "judge",
-          "million",
-          "morning"
-        ],
-        "semantic_novel_fact_token_count": 8,
-        "missing": [],
-        "source_title": "Westwood High School aide arrested on sexual battery charges involving student in St. Lucie County - WPTV",
-        "headline": "Fort Pierce Westwood aide's bond set at $2.35 million in student sexual battery case"
-      },
-      "review_unavailable": false
-    }
-  ],
+  "material_update_compositions": [],
   "material_updates": [],
   "registry_consolidation": {
     "status": "no_changes",
-    "directives_considered": 10,
+    "directives_considered": 8,
     "story_records_merged": 0,
     "aliases_written": 0,
-    "already_consolidated": 2,
+    "already_consolidated": 0,
     "skipped": [
       {
         "source_story_id": "story_019789",
