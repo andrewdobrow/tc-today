@@ -22,7 +22,9 @@ from .semantic_publication_gate import (
     _is_distinct_school_day_decision,
 )
 
-SEMANTIC_MATERIAL_UPDATE_VERSION = "1.7"
+from .headline_desk import HEADLINE_EDITORIAL_STANDARD, polish_headline
+
+SEMANTIC_MATERIAL_UPDATE_VERSION = "1.8"
 
 _STOP_WORDS = {
     "a", "an", "and", "are", "as", "at", "be", "been", "being", "by",
@@ -269,7 +271,7 @@ def validate_material_update(
     decision: Mapping[str, Any],
 ) -> dict[str, Any]:
     """Validate a proposed merged update before the caller may publish it."""
-    headline = _plain(payload.get("headline"))
+    headline = polish_headline(_plain(payload.get("headline")))
     teaser = _plain(payload.get("teaser"))
     body = str(payload.get("body") or "").strip()
     paragraphs = _paragraphs(body)
@@ -416,6 +418,7 @@ def _prompt(
 Write one complete replacement article for the EXISTING CANONICAL PAGE. Use ONLY facts present in the supplied canonical article and incoming update. Do not infer, speculate, add generic context, or use outside knowledge.
 
 Editorial requirements:
+{HEADLINE_EDITORIAL_STANDARD}
 Editorial relevance and completeness: material means useful to the specific story promised by the headline, not every fact in the source. Preserve relevant local facts; statewide articles retain their statewide focus. Exclude unrelated teams, unrelated policy/budget digressions, generic statistics and background that does not explain this event. Check paraphrases of speakers' positions, votes, allegations, qualifications and chronology against their actual meaning. A true quote does not excuse a misleading introduction.
 Consider, when relevant and supported: breaking news (location, timing, consequences); crime (allegation status, charges, chronology); public assistance (eligibility, address, hours, documents, deadlines, contact and application instructions); government (exact action, vote, status, consequences); sports (local result, significance, next contest); community features (central human story); consumer news (affected people, conditions, practical next steps). These are optional evidence checks, NEVER required fields, length targets, or reasons to hold an otherwise valid article. Include material details that actually exist in the evidence. Silently omit unavailable or inapplicable details; never write a sentence about missing eligibility, instructions, dates, contacts, or other absent information. Preserve verified uncertainty, actual denials and substantive procedural status when material; do not turn source silence into news.
 Media attribution is exceptional: only attach a concise outlet credit directly to a retained direct quotation explicitly identified by the source as given in its own interview or exclusively to that outlet. Do not infer exclusivity from quotation marks, publication byline or the presence of a quote. Do not call an interview exclusive unless the source says it was. No outlet credits on routine facts, public statements, hearings, press conferences, releases or ordinary quotes; no blanket source notes, repeated credits or outreach boilerplate. Never imply TCT conducted another outlet's interview. Prefer a supported paraphrase or omit a nonessential quote rather than create unsupported attribution.
@@ -430,7 +433,7 @@ For updates, reconcile the prior canonical article with incoming evidence: retai
 - The headline MUST be refreshed to foreground the material development. Do not reuse or lightly paraphrase the old canonical headline when the story state has changed. It must remain accurate and locally specific.
 - Every refreshed headline must stand alone for readers who missed the original story. Identify the underlying incident and the new development. Never start with a generic label like "Suspect released" without explaining what the person is suspected of.
 - If the existing canonical headline names a meaningful place (for example Martin County, Fort Pierce, Port St. Lucie, I-95 or Florida's Turnpike), retain at least one of those original geographic anchors in the refreshed headline. A reader seeing only the new headline must still know what/where the underlying incident is.
-- Keep the refreshed headline concise and newspaper-style. Aim roughly for 65-95 characters when natural; a headline above about 110 characters should normally be rewritten more tightly instead of becoming a sentence-length summary. Preserve meaningful source-supported geographic proper names such as "Florida's Turnpike", "I-95", "Fort Pierce", or "Martin County", including meaningful possessives; do not normalize "Florida's Turnpike" to "Florida Turnpike". Keep the core development and meaningful named geography, then cut or compress secondary chronology, causal clauses, routine attribution, and granular locator details such as mile markers, exit numbers, block numbers, or street addresses unless those coordinates are themselves central to the news. Do not add formulaic labels such as "Deputies:" or "Police:" just to shorten it. Never mechanically truncate or sacrifice accuracy, clarity, or meaningful geographic specificity for length.
+- Keep the refreshed headline concise and newspaper-style. Use the shortest natural complete headline; a headline above about 110 characters should normally be rewritten more tightly instead of becoming a sentence-length summary. Preserve meaningful source-supported geographic proper names such as "Florida's Turnpike", "I-95", "Fort Pierce", or "Martin County", including meaningful possessives; do not normalize "Florida's Turnpike" to "Florida Turnpike". Keep the core development and meaningful named geography, then cut or compress secondary chronology, causal clauses, routine attribution, and granular locator details such as mile markers, exit numbers, block numbers, or street addresses unless those coordinates are themselves central to the news. Do not add formulaic labels such as "Deputies:" or "Police:" just to shorten it. Never mechanically truncate or sacrifice accuracy, clarity, or meaningful geographic specificity for length.
 - Every specific city, county, or monetary claim stated in the headline must also be explicitly stated in the FIRST paragraph.
 - The teaser must be one or two complete sentences and explain the new development in context.
 

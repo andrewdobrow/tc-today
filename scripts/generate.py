@@ -41,6 +41,7 @@ from tct_engine.model_bakeoff import write_bakeoff_artifacts
 from tct_engine.assignment_editor_shadow import normalize_assignment_plan, write_assignment_editor_artifacts
 from tct_engine.article_prose_policy import sanitize_article_text, sanitize_article_body_html
 from tct_engine.prose_quality import repeated_fact_issue, review_copy_batch
+from tct_engine.headline_desk import HEADLINE_EDITORIAL_STANDARD, polish_generated_item
 from tct_engine.critical_source_facts import named_suspect_facts, missing_named_suspects, facts_instruction, as_named_suspect_facts, reconcile_same_article_extraction, conflicting_named_crime_claim, unrelated_named_crime_facts
 from tct_engine.article_image_mirror import get_article_image_mirror, finalize_article_image_mirror
 from tct_engine.local_sports_editorial import (
@@ -1066,7 +1067,7 @@ ASSIGNMENT_EDITOR_PENDING = {}
 GENERATION_CACHE_PATH = OUTPUT_DIR / "data" / "generation-cache.json"
 GENERATION_CACHE_SCHEMA_VERSION = 1
 GENERATION_PROMPT_VERSION = "v1.9.4-incremental-generation-1"
-CATEGORY_GENERATION_PROMPT_VERSION = "v1.13.9.86-narrative-cohesion-fact-preservation-structure-judgment"
+CATEGORY_GENERATION_PROMPT_VERSION = "v1.13.9.87-narrative-cohesion-fact-preservation-structure-judgment-headline-desk-editorial-judgment"
 COVERAGE_RECOVERY_CONTRACT_VERSION = "1.0-dec10-coverage-loss-recovery"
 _PRODUCTION_PROSE_REVIEW = False
 
@@ -1096,8 +1097,8 @@ For updates, reconcile the prior canonical article with incoming evidence: retai
 
 """
 
-LEAD_AND_HEADLINE_INTEGRITY_STANDARD = """LEAD AND HEADLINE INTEGRITY STANDARD:
-- Write concise, newspaper-style headlines focused on the core new development. Aim roughly for 65-95 characters when natural. A headline above about 110 characters should normally be rewritten more tightly rather than allowed to become a sentence-length summary. This is an editorial rewrite trigger, NOT permission to mechanically truncate text or drop essential facts.
+LEAD_AND_HEADLINE_INTEGRITY_STANDARD = HEADLINE_EDITORIAL_STANDARD + "\n" + """LEAD AND HEADLINE INTEGRITY STANDARD:
+- Write concise, newspaper-style headlines focused on the core new development. Many will fit comfortably within 65-95 characters, but shorter is better when the news is complete. A headline above about 110 characters should normally be rewritten more tightly rather than allowed to become a sentence-length summary. This is an editorial rewrite trigger, NOT permission to mechanically truncate text or drop essential facts.
 - Preserve meaningful source-supported geographic proper names. NEVER shorten a headline by deleting or mangling the named place, roadway/corridor, city, county, neighborhood, facility, or landmark that materially tells readers where the story happened — for example "Florida's Turnpike", "I-95", "Fort Pierce", or "Martin County". Preserve source-supported official proper names exactly enough to retain their identity, including meaningful possessives; do not normalize "Florida's Turnpike" to "Florida Turnpike".
 - Concision hierarchy: keep the core event, the key outcome/development, and meaningful named geography; then cut or compress secondary chronology, causal clauses, routine attribution, and granular locator details. Mile markers, exit numbers, block numbers, street addresses, and similar coordinates normally belong in the teaser/body unless they are themselves central to the news. When several meaningful geographic names are useful and can fit cleanly (for example a named roadway plus the county), keep them rather than sacrificing location for an arbitrary number.
 - Do not add formulaic attribution labels such as "Deputies:" or "Police:" just to shorten a headline. Keep routine source attribution in the teaser/body. If attribution is genuinely necessary to keep a headline accurate or avoid presenting an allegation as established fact, phrase that distinction naturally and sparingly. Never mechanically truncate a headline or sacrifice accuracy, clarity, or meaningful geographic specificity for length.
@@ -9458,6 +9459,8 @@ Return ONLY valid JSON:
         )
         normalized_cards.append(card)
     data["cards"] = normalized_cards
+    for _headline_item in [data.get("hero", {})] + normalized_cards:
+        polish_generated_item(_headline_item)
 
     # Final generated-copy house-style gate. The assignment writer normally repairs
     # objective copy defects before returning. Keep this second boundary here so a
@@ -12880,7 +12883,7 @@ Rules:
 - Preserve direct quotations exactly if retained. If a direct quotation contains an em dash that conflicts with house style, paraphrase the supported statement rather than altering quoted wording.
 - Do not make the article longer merely for style. Do not remove a material fact.
 - If repetition is reported, eliminate entire sentences and paragraphs that merely paraphrase already reported facts. A concise breaking brief is better than recycled claims.
-- Keep the headline concise and preserve meaningful source-supported geographic proper names.
+- Apply the headline desk standard: lead with the strongest verified news, cut routine procedural filler, retain meaningful geography and legal/factual qualifications. Do not change a strong headline merely for style.
 - Read the complete result once more for grammar and house style before returning it.
 
 {contract}
@@ -12917,6 +12920,7 @@ Rules:
     if role != "hero" and not candidate.get("teaser"):
         raise CopyDeskIntegrityError("Copy-desk repair removed required card teaser")
 
+    polish_generated_item(candidate)
     remaining = _article_copydesk_diagnostics(candidate)
     if not remaining.get("passed"):
         codes = sorted({issue.get("code") for issue in remaining.get("issues", []) if issue.get("code")})
@@ -13059,6 +13063,8 @@ Writing rules:
     if not str(item.get("body") or "").strip():
         raise ValueError("Assignment writer returned no body")
 
+    polish_generated_item(item)
+
     # Headline concision is editorial, not truncation. The main prompt asks for a
     # compact headline, but models can still return sentence-length summaries when
     # several true details compete for space. Give only genuinely overlong headlines
@@ -13075,7 +13081,7 @@ SOURCE TITLE: {title}
 ARTICLE LEAD: {_lead}
 
 Rules:
-- Aim for roughly 65-95 characters and keep it at or below 110 characters when this can be done without losing accuracy.
+- Prefer the shortest natural, complete headline; keep it at or below 110 characters when this can be done without losing accuracy. Lead with the strongest verified development, not procedural filler.
 - Preserve every meaningful named geographic proper noun already present in the current headline, including official roadway names, cities, and counties. Do NOT change "Florida's Turnpike" to "Florida Turnpike".
 - Preserve other essential proper names and the core news development.
 - Cut or compress nonessential wording first: secondary chronology, causal clauses, routine attribution, and granular locators such as mile markers, exit numbers, block numbers, and street addresses unless the locator itself is central to the news.
@@ -13194,6 +13200,7 @@ Return ONLY JSON: {{"headline":"..."}}
             + ", ".join(f.name for f in cross_story_facts)
         )
 
+    polish_generated_item(item)
     # Editorial metadata comes from the validated assignment/source, never from the writer.
     item["source_index"] = source_index
     item["urgency_score"] = urgency
