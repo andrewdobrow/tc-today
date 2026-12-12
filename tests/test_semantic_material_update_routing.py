@@ -793,13 +793,13 @@ def test_material_update_prompt_keeps_headlines_concise_without_hard_truncation(
         {"novel_facts": ["material new development"], "shared_anchors": ["same event"]},
     )
 
-    assert "Aim roughly for 65-95 characters" in prompt
+    assert "shortest natural complete headline" in prompt
     assert "above about 110 characters should normally be rewritten" in prompt
     assert '"Florida\'s Turnpike", "I-95", "Fort Pierce", or "Martin County"' in prompt
     assert 'do not normalize "Florida\'s Turnpike" to "Florida Turnpike"' in prompt
     assert "mile markers, exit numbers, block numbers" in prompt
     assert "Never mechanically truncate" in prompt
-    assert material_update.SEMANTIC_MATERIAL_UPDATE_VERSION == "1.7"
+    assert material_update.SEMANTIC_MATERIAL_UPDATE_VERSION == "1.8"
 
 
 

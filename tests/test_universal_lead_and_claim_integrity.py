@@ -571,9 +571,9 @@ def test_release_versions_and_reports_are_bumped():
     import tct_engine.observability as observability
 
     assert g.CATEGORY_GENERATION_PROMPT_VERSION == (
-        "v1.13.9.86-narrative-cohesion-fact-preservation-structure-judgment"
+        "v1.13.9.87-headline-desk-editorial-judgment"
     )
-    assert "Aim roughly for 65-95 characters" in g.LEAD_AND_HEADLINE_INTEGRITY_STANDARD
+    assert "shorter is better when the news is complete" in g.LEAD_AND_HEADLINE_INTEGRITY_STANDARD
     assert "above about 110 characters should normally be rewritten" in g.LEAD_AND_HEADLINE_INTEGRITY_STANDARD
     assert "Mile markers, exit numbers, block numbers, street addresses" in g.LEAD_AND_HEADLINE_INTEGRITY_STANDARD
     assert '"Florida\'s Turnpike", "I-95", "Fort Pierce", or "Martin County"' in g.LEAD_AND_HEADLINE_INTEGRITY_STANDARD

@@ -22,12 +22,30 @@ def repair(root: Path = ROOT) -> dict[str, int]:
         return {"scanned": 0, "updated": 0}
     payload = json.loads(config.read_text(encoding="utf-8"))
     corrections = payload.get("corrections", [])
+    # New headline-only corrections are scoped to the current canonical owner.
+    # Once that headline evolves through substantive reporting, retire the old
+    # copyedit rather than rewriting a substring of the new headline.
+    if any(entry.get("require_current_headline") for entry in corrections):
+        archive_path = root / "archive.json"
+        rows = json.loads(archive_path.read_text(encoding="utf-8")) if archive_path.is_file() else []
+        owners = {}
+        for row in rows:
+            if isinstance(row, dict):
+                owners.setdefault(row.get("slug"), []).append(row.get("headline"))
+        corrections = [
+            entry for entry in corrections
+            if not entry.get("require_current_headline")
+            or (len(owners.get(entry["slug"], [])) == 1
+                and owners[entry["slug"]][0] in (entry["from"], entry["to"]))
+        ]
     paths = {
         root / "archive.json",
         root / "data.json",
         root / "index.html",
         root / "feed.xml",
         root / "news-sitemap.xml",
+        root / "data" / "story-index.json",
+        root / "data" / "top-news-app-feed.json",
     }
     for entry in corrections:
         slug = str(entry["slug"]).strip()
