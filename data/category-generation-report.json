@@ -1,6 +1,6 @@
 {
   "schema_version": 7,
-  "generated_at": "2026-12-12T02:49:58Z",
+  "generated_at": "2026-12-12T11:52:02Z",
   "policy": {
     "mode": "fail_closed_archive_recovery",
     "model_call_timeout_seconds": 120.0,
@@ -14,30 +14,32 @@
   },
   "summary": {
     "category_count": 9,
-    "final_publication_quality_rejection_count": 0,
+    "final_publication_quality_rejection_count": 1,
     "statuses": {
-      "category_eligibility_archive_recovery": 4,
-      "generated_live": 2,
+      "category_eligibility_archive_recovery": 3,
+      "generated_live": 1,
       "generation_failed_archive_recovery": 2,
-      "no_publishable_sources": 1
+      "no_publishable_sources": 2,
+      "quality_gate_archive_recovery": 1
     },
     "failures": {
       "article_framing_integrity": 2,
-      "no_category_eligible_sources": 4
+      "no_category_eligible_sources": 3,
+      "publication_quality_rejected": 1
     },
     "model_attempt_count": 6,
-    "model_elapsed_seconds": 143.295,
-    "archive_recovery_requested_count": 7,
+    "model_elapsed_seconds": 172.372,
+    "archive_recovery_requested_count": 8,
     "sports_expired_event_preview_count": 0,
     "contextual_update_lead_rejection_count": 0,
-    "article_framing_rejection_count": 4,
-    "category_eligibility_rejection_count": 0,
-    "published_story_duplicate_suppression_count": 51,
+    "article_framing_rejection_count": 5,
+    "category_eligibility_rejection_count": 1,
+    "published_story_duplicate_suppression_count": 36,
     "story_aware_update_context_count": 0,
     "material_update_promotion_evaluation_count": 13,
     "material_update_promotion_count": 0,
-    "material_update_promotion_cache_hit_count": 11,
-    "material_update_promotion_model_call_count": 2
+    "material_update_promotion_cache_hit_count": 12,
+    "material_update_promotion_model_call_count": 1
   },
   "categories": [
     {
@@ -46,7 +48,7 @@
       "status": "generation_failed_archive_recovery",
       "fetched_candidate_count": 28,
       "fresh_candidate_count": 21,
-      "publishable_source_count": 9,
+      "publishable_source_count": 10,
       "selected_source_count": 2,
       "cache_hit": false,
       "archive_recovery_requested": true,
@@ -55,7 +57,7 @@
         {
           "attempt": 1,
           "timeout_seconds": 120.0,
-          "elapsed_seconds": 20.143,
+          "elapsed_seconds": 21.357,
           "result": "article_framing_integrity",
           "error_type": "ArticleFramingIntegrityError",
           "error_summary": "Article framing integrity failed for hero: named_measure_undefined_in_lead — Fort Pierce cancels New Year's Eve fireworks, citing Amendment 3 budget concerns"
@@ -63,15 +65,15 @@
         {
           "attempt": 2,
           "timeout_seconds": 120.0,
-          "elapsed_seconds": 19.276,
+          "elapsed_seconds": 21.636,
           "result": "article_framing_integrity",
           "error_type": "ArticleFramingIntegrityError",
-          "error_summary": "Article framing integrity failed for hero: named_measure_undefined_in_lead — Fort Pierce cancels New Year's Eve fireworks, citing Amendment 3 budget concerns"
+          "error_summary": "Article framing integrity failed for hero: named_measure_undefined_in_lead — Fort Pierce cancels New Year's Eve fireworks, citing budget constraints"
         }
       ],
-      "model_elapsed_seconds": 39.419,
+      "model_elapsed_seconds": 42.993,
       "failure_code": "article_framing_integrity",
-      "failure_summary": "Article framing integrity failed for hero: named_measure_undefined_in_lead — Fort Pierce cancels New Year's Eve fireworks, citing Amendment 3 budget concerns",
+      "failure_summary": "Article framing integrity failed for hero: named_measure_undefined_in_lead — Fort Pierce cancels New Year's Eve fireworks, citing budget constraints",
       "sports_expired_event_preview_count": 0,
       "sports_expired_event_previews": [],
       "contextual_update_lead_rejection_count": 0,
@@ -286,30 +288,30 @@
       "new_publication_stale_rejected_count": 0,
       "generation_status": "failed",
       "budget_seconds": 180.0,
-      "elapsed_seconds": 71.127
+      "elapsed_seconds": 82.188
     },
     {
       "category_key": "crime",
       "category_label": "Crime & Safety",
-      "status": "generated_live",
+      "status": "quality_gate_archive_recovery",
       "fetched_candidate_count": 30,
-      "fresh_candidate_count": 17,
-      "publishable_source_count": 9,
-      "selected_source_count": 2,
+      "fresh_candidate_count": 22,
+      "publishable_source_count": 8,
+      "selected_source_count": 1,
       "cache_hit": false,
-      "archive_recovery_requested": false,
+      "archive_recovery_requested": true,
       "attempt_count": 1,
       "attempts": [
         {
           "attempt": 1,
           "timeout_seconds": 120.0,
-          "elapsed_seconds": 29.29,
+          "elapsed_seconds": 15.849,
           "result": "success"
         }
       ],
-      "model_elapsed_seconds": 29.29,
-      "failure_code": "",
-      "failure_summary": "",
+      "model_elapsed_seconds": 15.849,
+      "failure_code": "publication_quality_rejected",
+      "failure_summary": "Generated content did not pass final publication quality gates",
       "sports_expired_event_preview_count": 0,
       "sports_expired_event_previews": [],
       "contextual_update_lead_rejection_count": 0,
@@ -319,20 +321,25 @@
       "category_eligibility_mode": "enforce",
       "category_eligibility_policy": "primary_crime_safety_focus_required",
       "category_eligibility_assessed_count": 2,
-      "category_eligibility_rejection_count": 0,
-      "category_eligibility_rejections": [],
-      "published_story_duplicate_suppression_count": 13,
-      "published_story_duplicate_suppressions": [
+      "category_eligibility_rejection_count": 1,
+      "category_eligibility_rejections": [
         {
+          "contract_version": "1.0-primary-crime-safety-focus",
           "category_key": "crime",
-          "source_headline": "Blossom House owner arrested after child neglect investigation in St. Lucie County - WPEC",
-          "source_url": "https://cbs12.com/news/local/blossom-house-owner-arrested-allegations-child-neglect-child-abuse-human-trafficking-foster-youth-safety-group-home-for-girls-investigation-swat-st-lucie-county-sheriffs-office-crime-florida-news",
-          "editorial_story_id": "story_033265",
-          "canonical_slug": "2026-12-11-blossom-house-owner-arrested-on-child-neglect-charges-in-st-lucie-county",
-          "canonical_headline": "Nonprofit leader says children moved out of county in Fort Pierce Blossom House case",
-          "basis": "exact_source_and_persistent_story_skip",
-          "reason": "registry_skip_story_already_published"
-        },
+          "mode": "enforce",
+          "policy": "primary_crime_safety_focus_required",
+          "eligible": false,
+          "would_reject": true,
+          "reason": "missing_primary_crime_safety_focus",
+          "positive_signals": [],
+          "competing_signals": [],
+          "local_nexus_signals": [],
+          "headline": "VIDEO: Helicopter crashes in field near Treasure Coast Elementary School; pilot injured - WPEC",
+          "source_url": "https://cbs12.com/newsletter-daily/helicopter-crashes-in-field-near-treasure-coast-elementary-school-pilot-injured-75-year-old-sebastian-man-indian-river-county-fire-rescue"
+        }
+      ],
+      "published_story_duplicate_suppression_count": 8,
+      "published_story_duplicate_suppressions": [
         {
           "category_key": "crime",
           "source_headline": "Port St. Lucie woman who ran Blossom House arrested on child neglect charges in Fort Pierce - WPBF",
@@ -341,6 +348,16 @@
           "canonical_slug": "2026-12-11-blossom-house-owner-arrested-on-child-neglect-charges-in-st-lucie-county",
           "canonical_headline": "Nonprofit leader says children moved out of county in Fort Pierce Blossom House case",
           "basis": "registry_same_event_and_persistent_story_skip",
+          "reason": "registry_skip_story_already_published"
+        },
+        {
+          "category_key": "crime",
+          "source_headline": "Blossom House owner arrested after child neglect investigation in St. Lucie County - WPEC",
+          "source_url": "https://cbs12.com/news/local/blossom-house-owner-arrested-allegations-child-neglect-child-abuse-human-trafficking-foster-youth-safety-group-home-for-girls-investigation-swat-st-lucie-county-sheriffs-office-crime-florida-news",
+          "editorial_story_id": "story_033265",
+          "canonical_slug": "2026-12-11-blossom-house-owner-arrested-on-child-neglect-charges-in-st-lucie-county",
+          "canonical_headline": "Nonprofit leader says children moved out of county in Fort Pierce Blossom House case",
+          "basis": "exact_source_and_persistent_story_skip",
           "reason": "registry_skip_story_already_published"
         },
         {
@@ -355,26 +372,6 @@
         },
         {
           "category_key": "crime",
-          "source_headline": "Port St. Lucie marine officers rescue dog struggling in canal - WPEC",
-          "source_url": "https://cbs12.com/news/local/port-st-lucie-marine-officers-rescue-dog-struggling-in-canal-sandpiper-bay-tessa-port-st-lucie-police-elderly-couple-struggling-stay-afloat-florida-news",
-          "editorial_story_id": "story_033270",
-          "canonical_slug": "2026-12-11-port-st-lucie-marine-officers-rescue-dog-from-sandpiper-bay-canal",
-          "canonical_headline": "Port St. Lucie marine officers rescue dog from Sandpiper Bay canal",
-          "basis": "exact_source_and_persistent_story_skip",
-          "reason": "registry_skip_story_already_published"
-        },
-        {
-          "category_key": "crime",
-          "source_headline": "Blossom House owner held on $500,000 bond after arrest in St. Lucie County child neglect investigation - WFLX",
-          "source_url": "https://www.wflx.com/2026/12/11/blossom-house-owner-held-500000-bond-after-arrest-st-lucie-county-child-neglect-investigation",
-          "editorial_story_id": "story_033265",
-          "canonical_slug": "2026-12-11-blossom-house-owner-arrested-on-child-neglect-charges-in-st-lucie-county",
-          "canonical_headline": "Nonprofit leader says children moved out of county in Fort Pierce Blossom House case",
-          "basis": "registry_same_event_and_persistent_story_skip",
-          "reason": "registry_skip_story_already_published"
-        },
-        {
-          "category_key": "crime",
           "source_headline": "Blossom House owner held on $500,000 bond after arrest in St. Lucie County child neglect investigation",
           "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/blossom-house-owner-held-on-500-000-bond-after-arrest-in-st-lucie-county-child-neglect-investigation",
           "editorial_story_id": "story_033265",
@@ -385,11 +382,11 @@
         },
         {
           "category_key": "crime",
-          "source_headline": "Blossom House owner held on $500,000 bond after arrest in St. Lucie County child neglect investigation - WPTV",
-          "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/blossom-house-owner-held-on-500-000-bond-after-arrest-in-st-lucie-county-child-neglect-investigation",
-          "editorial_story_id": "story_033265",
-          "canonical_slug": "2026-12-11-blossom-house-owner-arrested-on-child-neglect-charges-in-st-lucie-county",
-          "canonical_headline": "Nonprofit leader says children moved out of county in Fort Pierce Blossom House case",
+          "source_headline": "Port St. Lucie marine officers rescue dog struggling in canal - cw34.com",
+          "source_url": "https://cw34.com/news/local/port-st-lucie-marine-officers-rescue-dog-struggling-in-canal-sandpiper-bay-tessa-port-st-lucie-police-elderly-couple-struggling-stay-afloat-florida-news",
+          "editorial_story_id": "story_033270",
+          "canonical_slug": "2026-12-11-port-st-lucie-marine-officers-rescue-dog-from-sandpiper-bay-canal",
+          "canonical_headline": "Port St. Lucie marine officers rescue dog from Sandpiper Bay canal",
           "basis": "registry_same_event_and_persistent_story_skip",
           "reason": "registry_skip_story_already_published"
         },
@@ -415,16 +412,6 @@
         },
         {
           "category_key": "crime",
-          "source_headline": "Helicopter crashes in field near Treasure Coast Elementary School; pilot, 75, injured - cw34.com",
-          "source_url": "https://cw34.com/newsletter-daily/helicopter-crashes-in-field-near-treasure-coast-elementary-school-pilot-injured-75-year-old-sebastian-man-indian-river-county-fire-rescue",
-          "editorial_story_id": "story_033085",
-          "canonical_slug": "2026-12-10-pilot-hospitalized-after-helicopter-crash-north-of-treasure-coast-elementary-sch",
-          "canonical_headline": "FAA identifies aircraft in crash near Treasure Coast Elementary School as gyrocopter",
-          "basis": "registry_same_event_and_persistent_story_skip",
-          "reason": "registry_skip_story_already_published"
-        },
-        {
-          "category_key": "crime",
           "source_headline": "Martin County Sheriff’s Office non-emergency line service restored - cw34.com",
           "source_url": "https://cw34.com/news/local/martin-county-sheriffs-office-non-emergency-line-temporary-out-of-service-call-temporary-number-att-outage-communications-center-phone-connectivity-issues-911-operational-florida-news",
           "editorial_story_id": "story_033027",
@@ -432,35 +419,44 @@
           "canonical_headline": "Martin County Sheriff's Office non-emergency lines restored after AT&T outage",
           "basis": "registry_same_event_and_persistent_story_skip",
           "reason": "registry_skip_story_already_published"
-        },
-        {
-          "category_key": "crime",
-          "source_headline": "VIDEO: Helicopter crashes in field near Treasure Coast Elementary School; pilot injured - cw34.com",
-          "source_url": "https://cw34.com/news/local/helicopter-crashes-in-field-near-treasure-coast-elementary-school-pilot-injured-75-year-old-sebastian-man-indian-river-county-fire-rescue",
-          "editorial_story_id": "story_033085",
-          "canonical_slug": "2026-12-10-pilot-hospitalized-after-helicopter-crash-north-of-treasure-coast-elementary-sch",
-          "canonical_headline": "FAA identifies aircraft in crash near Treasure Coast Elementary School as gyrocopter",
-          "basis": "registry_same_event_and_persistent_story_skip",
-          "reason": "registry_skip_story_already_published"
-        },
-        {
-          "category_key": "crime",
-          "source_headline": "Indian River County K9 finds elderly man stuck in palm trees - WPEC",
-          "source_url": "https://cbs12.com/news/local/indian-river-county-sheriffs-office-k9-penny-finds-elderly-man-stuck-areca-palm-trees-bloodhound-k9-man-covered-in-leaves-lost-afraid-daring-search-indian-river-county-sheriffs-office-florida-news",
-          "editorial_story_id": "story_033147",
-          "canonical_slug": "2026-12-10-bloodhound-finds-83-year-old-man-trapped-in-indian-river-county-palms",
-          "canonical_headline": "Bloodhound finds 83-year-old man trapped in Indian River County palms",
-          "basis": "exact_source_and_persistent_story_skip",
-          "reason": "registry_skip_story_already_published"
         }
       ],
       "story_aware_update_context_count": 0,
       "story_aware_update_context_bindings": [],
-      "material_update_promotion_evaluation_count": 3,
+      "material_update_promotion_evaluation_count": 4,
       "material_update_promotion_count": 0,
-      "material_update_promotion_cache_hit_count": 2,
+      "material_update_promotion_cache_hit_count": 3,
       "material_update_promotion_model_call_count": 1,
       "material_update_promotion_decisions": [
+        {
+          "category_key": "crime",
+          "source_headline": "Port St. Lucie woman who ran Blossom House arrested on child neglect charges in Fort Pierce - WPBF",
+          "source_url": "https://www.wpbf.com/article/port-st-lucie-woman-arrested-blossom-house-child-neglect/74675388",
+          "canonical_slug": "2026-12-11-blossom-house-owner-arrested-on-child-neglect-charges-in-st-lucie-county",
+          "canonical_headline": "Nonprofit leader says children moved out of county in Fort Pierce Blossom House case",
+          "canonical_is_custom": false,
+          "identity_basis": "registry_same_event_and_persistent_story_skip",
+          "eligibility_reason": "newer_source_requires_materiality_decision",
+          "evaluated": true,
+          "promoted": false,
+          "cache_hit": false,
+          "model_call": true,
+          "action": "preserve_existing_canonical",
+          "semantic_status": "validated",
+          "semantic_action": "duplicate_use_existing_canonical",
+          "confidence": 1.0,
+          "shared_anchors": [
+            "Christina Destin Rose, 28, owner of Blossom House in Fort Pierce, arrested on two child neglect counts",
+            "Investigation began in October 2026 during human trafficking investigations involving residents",
+            "Three search warrants executed December 10 at Blossom House and two Port St. Lucie locations",
+            "$500,000 bond",
+            "154 calls for service since January 2025, including 50 missing-person or runaway incidents, 45 behavioral incidents or fights, and 14 DCF-related calls",
+            "Sarah Marie Henry of Catch the Wave of Hope said the children were moved out of the county"
+          ],
+          "novel_facts": [],
+          "reason": "The incoming article repeats the same arrest, allegations, search warrants, service-call totals and nonprofit leader's account of the children's relocation already included in the canonical. It adds no material investigative, court or child-placement development.",
+          "validation_errors": []
+        },
         {
           "category_key": "crime",
           "source_headline": "Blossom House owner arrested after child neglect investigation in St. Lucie County - WPEC",
@@ -472,8 +468,8 @@
           "eligibility_reason": "newer_source_requires_materiality_decision",
           "evaluated": true,
           "promoted": false,
-          "cache_hit": false,
-          "model_call": true,
+          "cache_hit": true,
+          "model_call": false,
           "action": "preserve_existing_canonical",
           "semantic_status": "validated",
           "semantic_action": "duplicate_use_existing_canonical",
@@ -495,21 +491,6 @@
         },
         {
           "category_key": "crime",
-          "source_headline": "Port St. Lucie woman who ran Blossom House arrested on child neglect charges in Fort Pierce - WPBF",
-          "source_url": "https://www.wpbf.com/article/port-st-lucie-woman-arrested-blossom-house-child-neglect/74675388",
-          "canonical_slug": "2026-12-11-blossom-house-owner-arrested-on-child-neglect-charges-in-st-lucie-county",
-          "canonical_headline": "Nonprofit leader says children moved out of county in Fort Pierce Blossom House case",
-          "canonical_is_custom": false,
-          "identity_basis": "registry_same_event_and_persistent_story_skip",
-          "eligibility_reason": "material_update_source_already_absorbed",
-          "evaluated": false,
-          "promoted": false,
-          "cache_hit": false,
-          "model_call": false,
-          "action": "preserve_existing_canonical"
-        },
-        {
-          "category_key": "crime",
           "source_headline": "St. Lucie County honors first responders, including officer who survived shooting and firefighter who died",
           "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/st-lucie-county-honors-first-responders-including-officer-who-survived-shooting-and-firefighter-who-died",
           "canonical_slug": "2026-12-11-st-lucie-county-first-responder-awards-honor-levasseur-hodge",
@@ -517,36 +498,6 @@
           "canonical_is_custom": false,
           "identity_basis": "exact_source_and_persistent_story_skip",
           "eligibility_reason": "incoming_not_newer_than_canonical",
-          "evaluated": false,
-          "promoted": false,
-          "cache_hit": false,
-          "model_call": false,
-          "action": "preserve_existing_canonical"
-        },
-        {
-          "category_key": "crime",
-          "source_headline": "Port St. Lucie marine officers rescue dog struggling in canal - WPEC",
-          "source_url": "https://cbs12.com/news/local/port-st-lucie-marine-officers-rescue-dog-struggling-in-canal-sandpiper-bay-tessa-port-st-lucie-police-elderly-couple-struggling-stay-afloat-florida-news",
-          "canonical_slug": "2026-12-11-port-st-lucie-marine-officers-rescue-dog-from-sandpiper-bay-canal",
-          "canonical_headline": "Port St. Lucie marine officers rescue dog from Sandpiper Bay canal",
-          "canonical_is_custom": false,
-          "identity_basis": "exact_source_and_persistent_story_skip",
-          "eligibility_reason": "incoming_not_newer_than_canonical",
-          "evaluated": false,
-          "promoted": false,
-          "cache_hit": false,
-          "model_call": false,
-          "action": "preserve_existing_canonical"
-        },
-        {
-          "category_key": "crime",
-          "source_headline": "Blossom House owner held on $500,000 bond after arrest in St. Lucie County child neglect investigation - WFLX",
-          "source_url": "https://www.wflx.com/2026/12/11/blossom-house-owner-held-500000-bond-after-arrest-st-lucie-county-child-neglect-investigation",
-          "canonical_slug": "2026-12-11-blossom-house-owner-arrested-on-child-neglect-charges-in-st-lucie-county",
-          "canonical_headline": "Nonprofit leader says children moved out of county in Fort Pierce Blossom House case",
-          "canonical_is_custom": false,
-          "identity_basis": "registry_same_event_and_persistent_story_skip",
-          "eligibility_reason": "material_update_source_already_absorbed",
           "evaluated": false,
           "promoted": false,
           "cache_hit": false,
@@ -570,10 +521,10 @@
         },
         {
           "category_key": "crime",
-          "source_headline": "Blossom House owner held on $500,000 bond after arrest in St. Lucie County child neglect investigation - WPTV",
-          "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/blossom-house-owner-held-on-500-000-bond-after-arrest-in-st-lucie-county-child-neglect-investigation",
-          "canonical_slug": "2026-12-11-blossom-house-owner-arrested-on-child-neglect-charges-in-st-lucie-county",
-          "canonical_headline": "Nonprofit leader says children moved out of county in Fort Pierce Blossom House case",
+          "source_headline": "Port St. Lucie marine officers rescue dog struggling in canal - cw34.com",
+          "source_url": "https://cw34.com/news/local/port-st-lucie-marine-officers-rescue-dog-struggling-in-canal-sandpiper-bay-tessa-port-st-lucie-police-elderly-couple-struggling-stay-afloat-florida-news",
+          "canonical_slug": "2026-12-11-port-st-lucie-marine-officers-rescue-dog-from-sandpiper-bay-canal",
+          "canonical_headline": "Port St. Lucie marine officers rescue dog from Sandpiper Bay canal",
           "canonical_is_custom": false,
           "identity_basis": "registry_same_event_and_persistent_story_skip",
           "eligibility_reason": "incoming_not_newer_than_canonical",
@@ -629,21 +580,6 @@
         },
         {
           "category_key": "crime",
-          "source_headline": "Helicopter crashes in field near Treasure Coast Elementary School; pilot, 75, injured - cw34.com",
-          "source_url": "https://cw34.com/newsletter-daily/helicopter-crashes-in-field-near-treasure-coast-elementary-school-pilot-injured-75-year-old-sebastian-man-indian-river-county-fire-rescue",
-          "canonical_slug": "2026-12-10-pilot-hospitalized-after-helicopter-crash-north-of-treasure-coast-elementary-sch",
-          "canonical_headline": "FAA identifies aircraft in crash near Treasure Coast Elementary School as gyrocopter",
-          "canonical_is_custom": false,
-          "identity_basis": "registry_same_event_and_persistent_story_skip",
-          "eligibility_reason": "incoming_not_newer_than_canonical",
-          "evaluated": false,
-          "promoted": false,
-          "cache_hit": false,
-          "model_call": false,
-          "action": "preserve_existing_canonical"
-        },
-        {
-          "category_key": "crime",
           "source_headline": "Martin County Sheriff’s Office non-emergency line service restored - cw34.com",
           "source_url": "https://cw34.com/news/local/martin-county-sheriffs-office-non-emergency-line-temporary-out-of-service-call-temporary-number-att-outage-communications-center-phone-connectivity-issues-911-operational-florida-news",
           "canonical_slug": "2026-12-10-martin-county-sheriffs-office-non-emergency-lines-restored-after-att-outage",
@@ -668,51 +604,30 @@
           "novel_facts": [],
           "reason": "The incoming article repeats the same outage and restoration already documented in the canonical, including the affected communications center and restored phone number. Its later publication date does not establish a separate outage or any material development.",
           "validation_errors": []
-        },
-        {
-          "category_key": "crime",
-          "source_headline": "VIDEO: Helicopter crashes in field near Treasure Coast Elementary School; pilot injured - cw34.com",
-          "source_url": "https://cw34.com/news/local/helicopter-crashes-in-field-near-treasure-coast-elementary-school-pilot-injured-75-year-old-sebastian-man-indian-river-county-fire-rescue",
-          "canonical_slug": "2026-12-10-pilot-hospitalized-after-helicopter-crash-north-of-treasure-coast-elementary-sch",
-          "canonical_headline": "FAA identifies aircraft in crash near Treasure Coast Elementary School as gyrocopter",
-          "canonical_is_custom": false,
-          "identity_basis": "registry_same_event_and_persistent_story_skip",
-          "eligibility_reason": "incoming_not_newer_than_canonical",
-          "evaluated": false,
-          "promoted": false,
-          "cache_hit": false,
-          "model_call": false,
-          "action": "preserve_existing_canonical"
-        },
-        {
-          "category_key": "crime",
-          "source_headline": "Indian River County K9 finds elderly man stuck in palm trees - WPEC",
-          "source_url": "https://cbs12.com/news/local/indian-river-county-sheriffs-office-k9-penny-finds-elderly-man-stuck-areca-palm-trees-bloodhound-k9-man-covered-in-leaves-lost-afraid-daring-search-indian-river-county-sheriffs-office-florida-news",
-          "canonical_slug": "2026-12-10-bloodhound-finds-83-year-old-man-trapped-in-indian-river-county-palms",
-          "canonical_headline": "Bloodhound finds 83-year-old man trapped in Indian River County palms",
-          "canonical_is_custom": false,
-          "identity_basis": "exact_source_and_persistent_story_skip",
-          "eligibility_reason": "incoming_not_newer_than_canonical",
-          "evaluated": false,
-          "promoted": false,
-          "cache_hit": false,
-          "model_call": false,
-          "action": "preserve_existing_canonical"
         }
       ],
       "new_publication_stale_rejected_count": 0,
       "generation_status": "success",
       "budget_seconds": 180.0,
-      "live_hero_headline": "Former Fort Pierce City Manager Nicholas Mimms gets house arrest, probation for misconduct",
-      "generated_card_count": 1,
-      "elapsed_seconds": 87.113
+      "final_publication_quality_rejections": [
+        {
+          "surface": "hero",
+          "headline": "Westwood High School aide's bond set at $2.35 million in student sexual misconduct case",
+          "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/westwood-high-school-aide-arrested-on-sexual-battery-charges-involving-student-in-st-lucie-county",
+          "canonical_slug": "",
+          "material_update_authorized": false,
+          "reason": "independent_prose_review_hold",
+          "review_unavailable": false
+        }
+      ],
+      "elapsed_seconds": 71.256
     },
     {
       "category_key": "business",
       "category_label": "Business & Development",
       "status": "category_eligibility_archive_recovery",
       "fetched_candidate_count": 24,
-      "fresh_candidate_count": 20,
+      "fresh_candidate_count": 21,
       "publishable_source_count": 10,
       "selected_source_count": 0,
       "cache_hit": false,
@@ -733,7 +648,7 @@
       "category_eligibility_assessed_count": 0,
       "category_eligibility_rejection_count": 0,
       "category_eligibility_rejections": [],
-      "published_story_duplicate_suppression_count": 4,
+      "published_story_duplicate_suppression_count": 3,
       "published_story_duplicate_suppressions": [
         {
           "category_key": "business",
@@ -764,23 +679,13 @@
           "canonical_headline": "Former Fort Pierce city manager sentenced to house arrest; adjudication withheld",
           "basis": "registry_same_event_and_persistent_story_skip",
           "reason": "registry_skip_story_already_published"
-        },
-        {
-          "category_key": "business",
-          "source_headline": "Florida homeowners could see more insurance rate cuts in 2027 as insurers report improving market",
-          "source_url": "https://www.wptv.com/money/real-estate-news/florida-homeowners-could-see-more-insurance-rate-cuts-in-2027-as-insurers-report-improving-market",
-          "editorial_story_id": "story_032323",
-          "canonical_slug": "2026-12-07-property-insurance-rates-fall-up-to-116-for-more-than-177100-florida-policyholde",
-          "canonical_headline": "More than 177,100 Florida policyholders eligible for property insurance rate cuts of up to 11.6%",
-          "basis": "registry_same_event_and_persistent_story_skip",
-          "reason": "registry_skip_story_already_published"
         }
       ],
       "story_aware_update_context_count": 0,
       "story_aware_update_context_bindings": [],
-      "material_update_promotion_evaluation_count": 1,
+      "material_update_promotion_evaluation_count": 0,
       "material_update_promotion_count": 0,
-      "material_update_promotion_cache_hit_count": 1,
+      "material_update_promotion_cache_hit_count": 0,
       "material_update_promotion_model_call_count": 0,
       "material_update_promotion_decisions": [
         {
@@ -827,56 +732,26 @@
           "cache_hit": false,
           "model_call": false,
           "action": "preserve_existing_canonical"
-        },
-        {
-          "category_key": "business",
-          "source_headline": "Florida homeowners could see more insurance rate cuts in 2027 as insurers report improving market",
-          "source_url": "https://www.wptv.com/money/real-estate-news/florida-homeowners-could-see-more-insurance-rate-cuts-in-2027-as-insurers-report-improving-market",
-          "canonical_slug": "2026-12-07-property-insurance-rates-fall-up-to-116-for-more-than-177100-florida-policyholde",
-          "canonical_headline": "More than 177,100 Florida policyholders eligible for property insurance rate cuts of up to 11.6%",
-          "canonical_is_custom": false,
-          "identity_basis": "registry_same_event_and_persistent_story_skip",
-          "eligibility_reason": "newer_source_requires_materiality_decision",
-          "evaluated": true,
-          "promoted": false,
-          "cache_hit": true,
-          "model_call": false,
-          "action": "preserve_existing_canonical",
-          "semantic_status": "validated",
-          "semantic_action": "duplicate_use_existing_canonical",
-          "confidence": 0.83,
-          "shared_anchors": [
-            "The recently announced Florida property-insurance rate reductions affecting approximately 177,000 policyholders",
-            "CFO Blaise Ingoglia's attribution of falling premiums to Florida's insurance litigation reforms",
-            "Expectations that additional rate reductions will extend into the new year"
-          ],
-          "novel_facts": [
-            "At the Florida Chamber's insurance summit in Orlando, Security First's president said customers are seeing an average 11% year-over-year premium decrease.",
-            "Patriot Select's CEO said lower reinsurance costs make the company interested in writing business in Palm Beach, Broward and parts of Miami.",
-            "An FSU expert said rising construction costs can offset rate reductions."
-          ],
-          "reason": "The incoming article revisits the same rate-reduction rollout through summit commentary and market explanations. The canonical already reports the affected policyholders, reform rationale and prospect of January reductions. The incoming adds insurer examples and prospective business interest, but no newly approved cuts, definite expansion, changed eligibility or other consequential development. The summit framing does not establish a distinct substantive action warranting another permalink.",
-          "validation_errors": []
         }
       ],
       "new_publication_stale_rejected_count": 0,
-      "elapsed_seconds": 26.94
+      "elapsed_seconds": 34.132
     },
     {
       "category_key": "sports",
       "category_label": "Sports",
-      "status": "category_eligibility_archive_recovery",
+      "status": "no_publishable_sources",
       "fetched_candidate_count": 24,
       "fresh_candidate_count": 24,
-      "publishable_source_count": 1,
+      "publishable_source_count": 0,
       "selected_source_count": 0,
       "cache_hit": false,
       "archive_recovery_requested": true,
       "attempt_count": 0,
       "attempts": [],
       "model_elapsed_seconds": 0.0,
-      "failure_code": "no_category_eligible_sources",
-      "failure_summary": "No source passed Sports category eligibility contract",
+      "failure_code": "",
+      "failure_summary": "",
       "sports_expired_event_preview_count": 0,
       "sports_expired_event_previews": [],
       "contextual_update_lead_rejection_count": 0,
@@ -906,8 +781,7 @@
         "available_this_run": 2
       },
       "new_publication_stale_rejected_count": 0,
-      "sports_editorial_source_rejections": [],
-      "elapsed_seconds": 22.973
+      "elapsed_seconds": 38.203
     },
     {
       "category_key": "things_to_do",
@@ -915,7 +789,7 @@
       "status": "category_eligibility_archive_recovery",
       "fetched_candidate_count": 24,
       "fresh_candidate_count": 23,
-      "publishable_source_count": 6,
+      "publishable_source_count": 8,
       "selected_source_count": 0,
       "cache_hit": false,
       "archive_recovery_requested": true,
@@ -972,7 +846,7 @@
         }
       ],
       "new_publication_stale_rejected_count": 0,
-      "elapsed_seconds": 21.432
+      "elapsed_seconds": 28.891
     },
     {
       "category_key": "florida",
@@ -1010,14 +884,14 @@
       "material_update_promotion_model_call_count": 0,
       "material_update_promotion_decisions": [],
       "new_publication_stale_rejected_count": 0,
-      "elapsed_seconds": 18.981
+      "elapsed_seconds": 26.679
     },
     {
       "category_key": "martin",
       "category_label": "Martin County",
       "status": "no_publishable_sources",
-      "fetched_candidate_count": 27,
-      "fresh_candidate_count": 23,
+      "fetched_candidate_count": 30,
+      "fresh_candidate_count": 26,
       "publishable_source_count": 0,
       "selected_source_count": 0,
       "cache_hit": false,
@@ -1072,20 +946,20 @@
         },
         {
           "category_key": "martin",
-          "source_headline": "Tractor-trailer overturns on SW Conners Highway in Martin County, killing cattle - WPTV",
-          "source_url": "https://www.wptv.com/news/treasure-coast/region-martin-county/tractor-trailer-overturns-on-sw-conners-highway-killing-cattle",
-          "editorial_story_id": "story_032974",
-          "canonical_slug": "2026-12-10-cattle-killed-as-tractor-trailer-overturns-on-sw-conners-highway-in-martin-count",
-          "canonical_headline": "Cattle killed as tractor-trailer overturns on SW Conners Highway in Martin County",
+          "source_headline": "6 arrested in 3 Martin County investigations involving burglary, child sex crimes and prison contraband - WPTV",
+          "source_url": "https://www.wptv.com/news/treasure-coast/region-martin-county/6-arrested-in-3-martin-county-investigations-involving-burglary-child-sex-crimes-and-smuggling-contraband-into-prison",
+          "editorial_story_id": "story_032978",
+          "canonical_slug": "2026-12-10-six-arrested-in-martin-county-burglary-child-sex-crime-and-prison-contraband-inv",
+          "canonical_headline": "Martin County sheriff details six arrests in three separate investigations",
           "basis": "exact_source_and_persistent_story_skip",
           "reason": "registry_skip_story_already_published"
         }
       ],
       "story_aware_update_context_count": 0,
       "story_aware_update_context_bindings": [],
-      "material_update_promotion_evaluation_count": 3,
+      "material_update_promotion_evaluation_count": 4,
       "material_update_promotion_count": 0,
-      "material_update_promotion_cache_hit_count": 3,
+      "material_update_promotion_cache_hit_count": 4,
       "material_update_promotion_model_call_count": 0,
       "material_update_promotion_decisions": [
         {
@@ -1175,29 +1049,46 @@
         },
         {
           "category_key": "martin",
-          "source_headline": "Tractor-trailer overturns on SW Conners Highway in Martin County, killing cattle - WPTV",
-          "source_url": "https://www.wptv.com/news/treasure-coast/region-martin-county/tractor-trailer-overturns-on-sw-conners-highway-killing-cattle",
-          "canonical_slug": "2026-12-10-cattle-killed-as-tractor-trailer-overturns-on-sw-conners-highway-in-martin-count",
-          "canonical_headline": "Cattle killed as tractor-trailer overturns on SW Conners Highway in Martin County",
+          "source_headline": "6 arrested in 3 Martin County investigations involving burglary, child sex crimes and prison contraband - WPTV",
+          "source_url": "https://www.wptv.com/news/treasure-coast/region-martin-county/6-arrested-in-3-martin-county-investigations-involving-burglary-child-sex-crimes-and-smuggling-contraband-into-prison",
+          "canonical_slug": "2026-12-10-six-arrested-in-martin-county-burglary-child-sex-crime-and-prison-contraband-inv",
+          "canonical_headline": "Martin County sheriff details six arrests in three separate investigations",
           "canonical_is_custom": false,
           "identity_basis": "exact_source_and_persistent_story_skip",
-          "eligibility_reason": "incoming_not_newer_than_canonical",
-          "evaluated": false,
+          "eligibility_reason": "newer_source_requires_materiality_decision",
+          "evaluated": true,
           "promoted": false,
-          "cache_hit": false,
+          "cache_hit": true,
           "model_call": false,
-          "action": "preserve_existing_canonical"
+          "action": "preserve_existing_canonical",
+          "semantic_status": "validated",
+          "semantic_action": "duplicate_use_existing_canonical",
+          "confidence": 0.99,
+          "shared_anchors": [
+            "Same WPTV source URL and December 10, 2026 publication date",
+            "Sheriff John Budensiek's briefing on six arrests across the same three investigations",
+            "Four Stone Mountain men accused of targeting a vacationing household in Stuart West-Cobblestone through social media",
+            "Ethan Smith, 29, of Hobe Sound arrested following the same undercover solicitation operation",
+            "Benoit Eugene Alphonse linked to the Martin Correctional Institution contraband attempt, shotgun discharge and rancher's outdoor-shower report"
+          ],
+          "novel_facts": [
+            "Security personnel initially turned the burglary suspects away, and an armed homeowner later challenged them",
+            "The sheriff said two burglary suspects were armed, including one allegedly carrying a handgun that appeared capable of automatic fire",
+            "The undercover detective posed as the mother of daughters ages 13 and 7"
+          ],
+          "reason": "The incoming article repeats the same source report and three cases already covered by the canonical. Its additional encounter details and undercover particulars elaborate existing allegations but do not establish a new arrest, charge, finding, investigation development or consequential response. No material update or independently newsworthy follow-up is established.",
+          "validation_errors": []
         }
       ],
       "new_publication_stale_rejected_count": 0,
-      "elapsed_seconds": 18.887
+      "elapsed_seconds": 29.064
     },
     {
       "category_key": "st_lucie",
       "category_label": "St. Lucie County",
       "status": "generated_live",
       "fetched_candidate_count": 30,
-      "fresh_candidate_count": 14,
+      "fresh_candidate_count": 20,
       "publishable_source_count": 3,
       "selected_source_count": 3,
       "cache_hit": false,
@@ -1207,46 +1098,130 @@
         {
           "attempt": 1,
           "timeout_seconds": 120.0,
-          "elapsed_seconds": 24.429,
+          "elapsed_seconds": 21.018,
           "result": "success"
         }
       ],
-      "model_elapsed_seconds": 24.429,
+      "model_elapsed_seconds": 21.018,
       "failure_code": "",
       "failure_summary": "",
       "sports_expired_event_preview_count": 0,
       "sports_expired_event_previews": [],
       "contextual_update_lead_rejection_count": 0,
       "contextual_update_lead_rejections": [],
-      "article_framing_rejection_count": 0,
-      "article_framing_rejections": [],
+      "article_framing_rejection_count": 1,
+      "article_framing_rejections": [
+        {
+          "surface": "card",
+          "required": true,
+          "passed": false,
+          "headline": "Fort Pierce cancels New Year’s Eve fireworks to prioritize essential services",
+          "missing": [
+            "named_measure_undefined_in_lead"
+          ],
+          "lead_independence": {
+            "required": true,
+            "passed": false,
+            "headline": "Fort Pierce cancels New Year’s Eve fireworks to prioritize essential services",
+            "lead": "Fort Pierce has canceled its annual New Year’s Eve fireworks to prioritize essential municipal services, citing budget constraints tied to Amendment 3. The amendment expands Florida’s homestead exemption, reducing the taxable value of qualifying homes for non-school property taxes.",
+            "lead_word_count": 42,
+            "headline_overlap_ratio": 0.9,
+            "new_context_token_count": 21,
+            "opaque_references": [
+              "Amendment 3"
+            ],
+            "undefined_references": [
+              "Amendment 3"
+            ],
+            "story_form": "standard",
+            "surname_first_reference": {
+              "required": true,
+              "passed": true,
+              "missing": [],
+              "candidates": [
+                {
+                  "full": "New Year",
+                  "first": "New",
+                  "last": "Year"
+                }
+              ]
+            },
+            "update_diagnostics": {
+              "required": false,
+              "passed": true,
+              "story_form": "standard"
+            },
+            "missing": [
+              "named_measure_undefined_in_lead"
+            ]
+          },
+          "claim_consistency": {
+            "required": true,
+            "passed": true,
+            "headline": "Fort Pierce cancels New Year’s Eve fireworks to prioritize essential services",
+            "lead": "Fort Pierce has canceled its annual New Year’s Eve fireworks to prioritize essential municipal services, citing budget constraints tied to Amendment 3. The amendment expands Florida’s homestead exemption, reducing the taxable value of qualifying homes for non-school property taxes.",
+            "headline_money_claims": [],
+            "lead_money_claims": [],
+            "missing_money_claims": [],
+            "headline_jurisdictions": [
+              "fort_pierce"
+            ],
+            "lead_jurisdictions": [
+              "fort_pierce"
+            ],
+            "missing_jurisdictions": [],
+            "headline_judge_claims": [],
+            "lead_judge_claims": [],
+            "missing_judge_claims": [],
+            "headline_policy_references": [],
+            "lead_policy_references": [
+              "amendment 3"
+            ],
+            "missing_policy_references": [],
+            "missing": []
+          },
+          "source_focus": {
+            "required": true,
+            "passed": true,
+            "generated_headline": "Fort Pierce cancels New Year’s Eve fireworks to prioritize essential services",
+            "generated_lead": "Fort Pierce has canceled its annual New Year’s Eve fireworks to prioritize essential municipal services, citing budget constraints tied to Amendment 3. The amendment expands Florida’s homestead exemption, reducing the taxable value of qualifying homes for non-school property taxes.",
+            "source_title": "Fort Pierce cancels New Year’s Eve fireworks, citing Amendment 3 budget concerns - WPEC",
+            "source_lead": "Fort Pierce s annual New Year s Eve fireworks display has been canceled, with the city citing budget constraints tied to Amendment 3 . The city of Fort Pierce announced on Wednesday that its New Year's Eve fireworks display, which would typically be held at Marina Square, will not take place on on New Year's Eve.",
+            "title_similarity": {
+              "score": 0.6171,
+              "overlap": 0.7,
+              "jaccard": 0.4375,
+              "sorted_sequence": 0.6364,
+              "ordered_sequence": 0.7013,
+              "shared_token_count": 7.0
+            },
+            "lead_token_overlap": 0.5,
+            "missing": []
+          },
+          "source_jurisdiction": {
+            "required": false,
+            "passed": true,
+            "missing": []
+          },
+          "official_jurisdiction": {
+            "required": false,
+            "passed": true,
+            "missing": []
+          },
+          "temporal_integrity": {
+            "required": false,
+            "passed": true,
+            "missing": []
+          }
+        }
+      ],
       "category_eligibility_mode": "existing_geographic_enforce",
       "category_eligibility_policy": "county_locality",
       "category_eligibility_assessed_count": 3,
       "category_eligibility_rejection_count": 0,
       "category_eligibility_rejections": [],
-      "published_story_duplicate_suppression_count": 16,
+      "published_story_duplicate_suppression_count": 10,
       "published_story_duplicate_suppressions": [
-        {
-          "category_key": "st_lucie",
-          "source_headline": "Blossom House owner arrested after child neglect investigation in St. Lucie County - WPEC",
-          "source_url": "https://cbs12.com/news/local/blossom-house-owner-arrested-allegations-child-neglect-child-abuse-human-trafficking-foster-youth-safety-group-home-for-girls-investigation-swat-st-lucie-county-sheriffs-office-crime-florida-news",
-          "editorial_story_id": "story_033265",
-          "canonical_slug": "2026-12-11-blossom-house-owner-arrested-on-child-neglect-charges-in-st-lucie-county",
-          "canonical_headline": "Nonprofit leader says children moved out of county in Fort Pierce Blossom House case",
-          "basis": "exact_source_and_persistent_story_skip",
-          "reason": "registry_skip_story_already_published"
-        },
-        {
-          "category_key": "st_lucie",
-          "source_headline": "Former Fort Pierce City Manager Nick Mimms avoids prison, sentenced to community control and probation - WPTV",
-          "source_url": "https://www.wptv.com/news/local-news/our-community/fort-pierce/former-fort-pierce-city-manager-nick-mimms-faces-sentencing-friday-after-official-misconduct-conviction",
-          "editorial_story_id": "story_032440",
-          "canonical_slug": "2026-12-07-judge-rejects-former-fort-pierce-city-managers-bid-to-overturn-misconduct-verdic",
-          "canonical_headline": "Former Fort Pierce city manager sentenced to house arrest; adjudication withheld",
-          "basis": "registry_same_event_and_persistent_story_skip",
-          "reason": "registry_skip_story_already_published"
-        },
         {
           "category_key": "st_lucie",
           "source_headline": "Port St. Lucie woman who ran Blossom House arrested on child neglect charges in Fort Pierce - WPBF",
@@ -1259,11 +1234,11 @@
         },
         {
           "category_key": "st_lucie",
-          "source_headline": "St. Lucie County honors first responders, including officer who survived shooting and firefighter who died - WPTV",
-          "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/st-lucie-county-honors-first-responders-including-officer-who-survived-shooting-and-firefighter-who-died",
-          "editorial_story_id": "story_033349",
-          "canonical_slug": "2026-12-11-st-lucie-county-first-responder-awards-honor-levasseur-hodge",
-          "canonical_headline": "St. Lucie County first-responder awards honor Levasseur, Hodge",
+          "source_headline": "Blossom House owner arrested after child neglect investigation in St. Lucie County - WPEC",
+          "source_url": "https://cbs12.com/news/local/blossom-house-owner-arrested-allegations-child-neglect-child-abuse-human-trafficking-foster-youth-safety-group-home-for-girls-investigation-swat-st-lucie-county-sheriffs-office-crime-florida-news",
+          "editorial_story_id": "story_033265",
+          "canonical_slug": "2026-12-11-blossom-house-owner-arrested-on-child-neglect-charges-in-st-lucie-county",
+          "canonical_headline": "Nonprofit leader says children moved out of county in Fort Pierce Blossom House case",
           "basis": "exact_source_and_persistent_story_skip",
           "reason": "registry_skip_story_already_published"
         },
@@ -1279,22 +1254,12 @@
         },
         {
           "category_key": "st_lucie",
-          "source_headline": "Port St. Lucie marine officers rescue dog struggling in canal - WPEC",
-          "source_url": "https://cbs12.com/news/local/port-st-lucie-marine-officers-rescue-dog-struggling-in-canal-sandpiper-bay-tessa-port-st-lucie-police-elderly-couple-struggling-stay-afloat-florida-news",
-          "editorial_story_id": "story_033270",
-          "canonical_slug": "2026-12-11-port-st-lucie-marine-officers-rescue-dog-from-sandpiper-bay-canal",
-          "canonical_headline": "Port St. Lucie marine officers rescue dog from Sandpiper Bay canal",
+          "source_headline": "St. Lucie County honors first responders, including officer who survived shooting and firefighter who died - WPTV",
+          "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/st-lucie-county-honors-first-responders-including-officer-who-survived-shooting-and-firefighter-who-died",
+          "editorial_story_id": "story_033349",
+          "canonical_slug": "2026-12-11-st-lucie-county-first-responder-awards-honor-levasseur-hodge",
+          "canonical_headline": "St. Lucie County first-responder awards honor Levasseur, Hodge",
           "basis": "exact_source_and_persistent_story_skip",
-          "reason": "registry_skip_story_already_published"
-        },
-        {
-          "category_key": "st_lucie",
-          "source_headline": "Blossom House owner held on $500,000 bond after arrest in St. Lucie County child neglect investigation - WPTV",
-          "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/blossom-house-owner-held-on-500-000-bond-after-arrest-in-st-lucie-county-child-neglect-investigation",
-          "editorial_story_id": "story_033265",
-          "canonical_slug": "2026-12-11-blossom-house-owner-arrested-on-child-neglect-charges-in-st-lucie-county",
-          "canonical_headline": "Nonprofit leader says children moved out of county in Fort Pierce Blossom House case",
-          "basis": "registry_same_event_and_persistent_story_skip",
           "reason": "registry_skip_story_already_published"
         },
         {
@@ -1309,21 +1274,31 @@
         },
         {
           "category_key": "st_lucie",
-          "source_headline": "Port St. Lucie marine officers rescue dog struggling in canal - cw34.com",
-          "source_url": "https://news.google.com/rss/articles/CBMilwJBVV95cUxNdW1xQktlZmhvSVBDZktxYW5ENDFmbXNIZkpSWEdKd3oxcVFVQVdPcDNETi1fUTQ3YlpzV2NCMElNZEJONTFMejBUWjk2cDBVa0gybHRQdGkySnJnSWcxY1FPMnhDdWc5ODViVzhDTmlpbWFZZ19VVlo4emtRaUQ5cVpXc3pzbklnYmt0S2dRS3B1OVhqYzBxbnd6aUhpVWRRS0xWMTdhOS1JQWhQdEdqLWhkdXZTYm50UHo1RDhIVWdOT2dmV0xpWDJQWkkyVDFQTXlhX3dERW56YldqaVRFbm8ydjVWSWZKSk0wdjJSTEx1OXhXVm1VeUYtNTJMRnN5MHpWanlBTDdrSm4xVGtzbmlVRkZfa2M",
+          "source_headline": "Port St. Lucie marine officers rescue dog struggling in canal - WPEC",
+          "source_url": "https://cbs12.com/news/local/port-st-lucie-marine-officers-rescue-dog-struggling-in-canal-sandpiper-bay-tessa-port-st-lucie-police-elderly-couple-struggling-stay-afloat-florida-news",
           "editorial_story_id": "story_033270",
           "canonical_slug": "2026-12-11-port-st-lucie-marine-officers-rescue-dog-from-sandpiper-bay-canal",
           "canonical_headline": "Port St. Lucie marine officers rescue dog from Sandpiper Bay canal",
+          "basis": "exact_source_and_persistent_story_skip",
+          "reason": "registry_skip_story_already_published"
+        },
+        {
+          "category_key": "st_lucie",
+          "source_headline": "Former Fort Pierce City Manager Nick Mimms avoids prison, sentenced to community control and probation - WPTV",
+          "source_url": "https://www.wptv.com/news/local-news/our-community/fort-pierce/former-fort-pierce-city-manager-nick-mimms-faces-sentencing-friday-after-official-misconduct-conviction",
+          "editorial_story_id": "story_032440",
+          "canonical_slug": "2026-12-07-judge-rejects-former-fort-pierce-city-managers-bid-to-overturn-misconduct-verdic",
+          "canonical_headline": "Former Fort Pierce city manager sentenced to house arrest; adjudication withheld",
           "basis": "registry_same_event_and_persistent_story_skip",
           "reason": "registry_skip_story_already_published"
         },
         {
           "category_key": "st_lucie",
-          "source_headline": "Former Fort Pierce City Manager Nick Mimms avoids prison, sentenced to community control and probation",
-          "source_url": "https://www.wptv.com/news/local-news/our-community/fort-pierce/former-fort-pierce-city-manager-nick-mimms-faces-sentencing-friday-after-official-misconduct-conviction",
-          "editorial_story_id": "story_032440",
-          "canonical_slug": "2026-12-07-judge-rejects-former-fort-pierce-city-managers-bid-to-overturn-misconduct-verdic",
-          "canonical_headline": "Former Fort Pierce city manager sentenced to house arrest; adjudication withheld",
+          "source_headline": "Blossom House owner held on $500,000 bond after arrest in St. Lucie County child neglect investigation - WPTV",
+          "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/blossom-house-owner-held-on-500-000-bond-after-arrest-in-st-lucie-county-child-neglect-investigation",
+          "editorial_story_id": "story_033265",
+          "canonical_slug": "2026-12-11-blossom-house-owner-arrested-on-child-neglect-charges-in-st-lucie-county",
+          "canonical_headline": "Nonprofit leader says children moved out of county in Fort Pierce Blossom House case",
           "basis": "registry_same_event_and_persistent_story_skip",
           "reason": "registry_skip_story_already_published"
         },
@@ -1339,26 +1314,6 @@
         },
         {
           "category_key": "st_lucie",
-          "source_headline": "3 killed, 1 hospitalized after multi-vehicle crash in St. Lucie County - cw34.com",
-          "source_url": "https://cw34.com/news/local/multi-vehicle-crash-kills-3-closes-stretch-of-road-in-st-lucie-county?teaserSource=trending",
-          "editorial_story_id": "story_032795",
-          "canonical_slug": "2026-12-09-three-killed-in-multi-vehicle-crash-rangeline-road-closed-in-st-lucie-county",
-          "canonical_headline": "Passenger killed in Rangeline Road crash was 19 and heading to work, family says",
-          "basis": "same_event_and_persistent_story_skip",
-          "reason": "registry_skip_story_already_published"
-        },
-        {
-          "category_key": "st_lucie",
-          "source_headline": "St. Lucie County high school senior detained by ICE, family fighting for his return - WPEC",
-          "source_url": "https://cbs12.com/news/instagram/st-lucie-county-high-school-senior-detained-by-ice-family-fighting-for-his-return-port-st-lucie-transferred-facility-louisiana-father-detained-immigration-customs-enforcement-dhs-florida-immigration-news",
-          "editorial_story_id": "story_032499",
-          "canonical_slug": "2026-12-08-st-lucie-county-senior-transferred-to-ice-custody-in-louisiana",
-          "canonical_headline": "St. Lucie County student detained by ICE describes two days without sunlight in Louisiana",
-          "basis": "registry_same_event_and_persistent_story_skip",
-          "reason": "registry_skip_story_already_published"
-        },
-        {
-          "category_key": "st_lucie",
           "source_headline": "3 killed, 1 hospitalized after multi-vehicle crash in St. Lucie County - WPEC",
           "source_url": "https://cbs12.com/news/local/multi-vehicle-crash-kills-3-closes-stretch-of-road-in-st-lucie-county",
           "editorial_story_id": "story_032795",
@@ -1366,35 +1321,44 @@
           "canonical_headline": "Passenger killed in Rangeline Road crash was 19 and heading to work, family says",
           "basis": "exact_source_and_persistent_story_skip",
           "reason": "registry_skip_story_already_published"
-        },
-        {
-          "category_key": "st_lucie",
-          "source_headline": "Three killed in fiery three-vehicle crash on Rangeline Road in St. Lucie County - WPBF",
-          "source_url": "https://www.wpbf.com/article/three-killed-rangeline-road-crash-st-lucie-county-florida/74650585",
-          "editorial_story_id": "story_032795",
-          "canonical_slug": "2026-12-09-three-killed-in-multi-vehicle-crash-rangeline-road-closed-in-st-lucie-county",
-          "canonical_headline": "Passenger killed in Rangeline Road crash was 19 and heading to work, family says",
-          "basis": "same_event_and_persistent_story_skip",
-          "reason": "registry_skip_story_already_published"
-        },
-        {
-          "category_key": "st_lucie",
-          "source_headline": "St. Lucie County high school senior detained by ICE, transferred to Louisiana - WPTV",
-          "source_url": "https://www.wptv.com/news/treasure-coast/st-lucie-county-high-school-senior-detained-by-ice-transferred-to-louisiana",
-          "editorial_story_id": "story_032499",
-          "canonical_slug": "2026-12-08-st-lucie-county-senior-transferred-to-ice-custody-in-louisiana",
-          "canonical_headline": "St. Lucie County student detained by ICE describes two days without sunlight in Louisiana",
-          "basis": "exact_source_and_persistent_story_skip",
-          "reason": "registry_skip_story_already_published"
         }
       ],
       "story_aware_update_context_count": 0,
       "story_aware_update_context_bindings": [],
-      "material_update_promotion_evaluation_count": 5,
+      "material_update_promotion_evaluation_count": 4,
       "material_update_promotion_count": 0,
       "material_update_promotion_cache_hit_count": 4,
-      "material_update_promotion_model_call_count": 1,
+      "material_update_promotion_model_call_count": 0,
       "material_update_promotion_decisions": [
+        {
+          "category_key": "st_lucie",
+          "source_headline": "Port St. Lucie woman who ran Blossom House arrested on child neglect charges in Fort Pierce - WPBF",
+          "source_url": "https://www.wpbf.com/article/port-st-lucie-woman-arrested-blossom-house-child-neglect/74675388",
+          "canonical_slug": "2026-12-11-blossom-house-owner-arrested-on-child-neglect-charges-in-st-lucie-county",
+          "canonical_headline": "Nonprofit leader says children moved out of county in Fort Pierce Blossom House case",
+          "canonical_is_custom": false,
+          "identity_basis": "registry_same_event_and_persistent_story_skip",
+          "eligibility_reason": "newer_source_requires_materiality_decision",
+          "evaluated": true,
+          "promoted": false,
+          "cache_hit": true,
+          "model_call": false,
+          "action": "preserve_existing_canonical",
+          "semantic_status": "validated",
+          "semantic_action": "duplicate_use_existing_canonical",
+          "confidence": 1.0,
+          "shared_anchors": [
+            "Christina Destin Rose, 28, owner of Blossom House in Fort Pierce, arrested on two child neglect counts",
+            "Investigation began in October 2026 during human trafficking investigations involving residents",
+            "Three search warrants executed December 10 at Blossom House and two Port St. Lucie locations",
+            "$500,000 bond",
+            "154 calls for service since January 2025, including 50 missing-person or runaway incidents, 45 behavioral incidents or fights, and 14 DCF-related calls",
+            "Sarah Marie Henry of Catch the Wave of Hope said the children were moved out of the county"
+          ],
+          "novel_facts": [],
+          "reason": "The incoming article repeats the same arrest, allegations, search warrants, service-call totals and nonprofit leader's account of the children's relocation already included in the canonical. It adds no material investigative, court or child-placement development.",
+          "validation_errors": []
+        },
         {
           "category_key": "st_lucie",
           "source_headline": "Blossom House owner arrested after child neglect investigation in St. Lucie County - WPEC",
@@ -1429,65 +1393,6 @@
         },
         {
           "category_key": "st_lucie",
-          "source_headline": "Former Fort Pierce City Manager Nick Mimms avoids prison, sentenced to community control and probation - WPTV",
-          "source_url": "https://www.wptv.com/news/local-news/our-community/fort-pierce/former-fort-pierce-city-manager-nick-mimms-faces-sentencing-friday-after-official-misconduct-conviction",
-          "canonical_slug": "2026-12-07-judge-rejects-former-fort-pierce-city-managers-bid-to-overturn-misconduct-verdic",
-          "canonical_headline": "Former Fort Pierce city manager sentenced to house arrest; adjudication withheld",
-          "canonical_is_custom": false,
-          "identity_basis": "registry_same_event_and_persistent_story_skip",
-          "eligibility_reason": "newer_source_requires_materiality_decision",
-          "evaluated": true,
-          "promoted": false,
-          "cache_hit": false,
-          "model_call": true,
-          "action": "preserve_existing_canonical",
-          "semantic_status": "validated",
-          "semantic_action": "duplicate_use_existing_canonical",
-          "confidence": 0.99,
-          "shared_anchors": [
-            "Former Fort Pierce City Manager Nick/Nicholas Mimms sentenced at the St. Lucie County Courthouse for official misconduct.",
-            "Identical sentence of one year of community control, four years of probation, 250 hours of community service and a $5,000 fine.",
-            "Oct. 8 jury verdict finding Mimms guilty of official misconduct and acquitting him of bid tampering.",
-            "Case concerns the 2020 leasing process for two Avenue D lots next to the Lincoln Theater and the nonprofit Lincoln Park Young Professionals."
-          ],
-          "novel_facts": [
-            "Incoming includes October statements from prosecutor Brandon White and Attorney General James Uthmeier criticizing the misconduct and praising the verdict."
-          ],
-          "reason": "The canonical already reports the same sentencing outcome and underlying case, with additional information about withheld adjudication, restitution and an intended appeal. The incoming article's added quotations provide reaction to the earlier verdict, not a material development. Its later publication date does not establish a new proceeding or sentencing event.",
-          "validation_errors": []
-        },
-        {
-          "category_key": "st_lucie",
-          "source_headline": "Port St. Lucie woman who ran Blossom House arrested on child neglect charges in Fort Pierce - WPBF",
-          "source_url": "https://www.wpbf.com/article/port-st-lucie-woman-arrested-blossom-house-child-neglect/74675388",
-          "canonical_slug": "2026-12-11-blossom-house-owner-arrested-on-child-neglect-charges-in-st-lucie-county",
-          "canonical_headline": "Nonprofit leader says children moved out of county in Fort Pierce Blossom House case",
-          "canonical_is_custom": false,
-          "identity_basis": "registry_same_event_and_persistent_story_skip",
-          "eligibility_reason": "material_update_source_already_absorbed",
-          "evaluated": false,
-          "promoted": false,
-          "cache_hit": false,
-          "model_call": false,
-          "action": "preserve_existing_canonical"
-        },
-        {
-          "category_key": "st_lucie",
-          "source_headline": "St. Lucie County honors first responders, including officer who survived shooting and firefighter who died - WPTV",
-          "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/st-lucie-county-honors-first-responders-including-officer-who-survived-shooting-and-firefighter-who-died",
-          "canonical_slug": "2026-12-11-st-lucie-county-first-responder-awards-honor-levasseur-hodge",
-          "canonical_headline": "St. Lucie County first-responder awards honor Levasseur, Hodge",
-          "canonical_is_custom": false,
-          "identity_basis": "exact_source_and_persistent_story_skip",
-          "eligibility_reason": "incoming_not_newer_than_canonical",
-          "evaluated": false,
-          "promoted": false,
-          "cache_hit": false,
-          "model_call": false,
-          "action": "preserve_existing_canonical"
-        },
-        {
-          "category_key": "st_lucie",
           "source_headline": "St. Lucie County honors first responders, including officer who survived shooting and firefighter who died",
           "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/st-lucie-county-honors-first-responders-including-officer-who-survived-shooting-and-firefighter-who-died",
           "canonical_slug": "2026-12-11-st-lucie-county-first-responder-awards-honor-levasseur-hodge",
@@ -1503,27 +1408,12 @@
         },
         {
           "category_key": "st_lucie",
-          "source_headline": "Port St. Lucie marine officers rescue dog struggling in canal - WPEC",
-          "source_url": "https://cbs12.com/news/local/port-st-lucie-marine-officers-rescue-dog-struggling-in-canal-sandpiper-bay-tessa-port-st-lucie-police-elderly-couple-struggling-stay-afloat-florida-news",
-          "canonical_slug": "2026-12-11-port-st-lucie-marine-officers-rescue-dog-from-sandpiper-bay-canal",
-          "canonical_headline": "Port St. Lucie marine officers rescue dog from Sandpiper Bay canal",
+          "source_headline": "St. Lucie County honors first responders, including officer who survived shooting and firefighter who died - WPTV",
+          "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/st-lucie-county-honors-first-responders-including-officer-who-survived-shooting-and-firefighter-who-died",
+          "canonical_slug": "2026-12-11-st-lucie-county-first-responder-awards-honor-levasseur-hodge",
+          "canonical_headline": "St. Lucie County first-responder awards honor Levasseur, Hodge",
           "canonical_is_custom": false,
           "identity_basis": "exact_source_and_persistent_story_skip",
-          "eligibility_reason": "incoming_not_newer_than_canonical",
-          "evaluated": false,
-          "promoted": false,
-          "cache_hit": false,
-          "model_call": false,
-          "action": "preserve_existing_canonical"
-        },
-        {
-          "category_key": "st_lucie",
-          "source_headline": "Blossom House owner held on $500,000 bond after arrest in St. Lucie County child neglect investigation - WPTV",
-          "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/blossom-house-owner-held-on-500-000-bond-after-arrest-in-st-lucie-county-child-neglect-investigation",
-          "canonical_slug": "2026-12-11-blossom-house-owner-arrested-on-child-neglect-charges-in-st-lucie-county",
-          "canonical_headline": "Nonprofit leader says children moved out of county in Fort Pierce Blossom House case",
-          "canonical_is_custom": false,
-          "identity_basis": "registry_same_event_and_persistent_story_skip",
           "eligibility_reason": "incoming_not_newer_than_canonical",
           "evaluated": false,
           "promoted": false,
@@ -1548,13 +1438,13 @@
         },
         {
           "category_key": "st_lucie",
-          "source_headline": "Port St. Lucie marine officers rescue dog struggling in canal - cw34.com",
-          "source_url": "https://news.google.com/rss/articles/CBMilwJBVV95cUxNdW1xQktlZmhvSVBDZktxYW5ENDFmbXNIZkpSWEdKd3oxcVFVQVdPcDNETi1fUTQ3YlpzV2NCMElNZEJONTFMejBUWjk2cDBVa0gybHRQdGkySnJnSWcxY1FPMnhDdWc5ODViVzhDTmlpbWFZZ19VVlo4emtRaUQ5cVpXc3pzbklnYmt0S2dRS3B1OVhqYzBxbnd6aUhpVWRRS0xWMTdhOS1JQWhQdEdqLWhkdXZTYm50UHo1RDhIVWdOT2dmV0xpWDJQWkkyVDFQTXlhX3dERW56YldqaVRFbm8ydjVWSWZKSk0wdjJSTEx1OXhXVm1VeUYtNTJMRnN5MHpWanlBTDdrSm4xVGtzbmlVRkZfa2M",
+          "source_headline": "Port St. Lucie marine officers rescue dog struggling in canal - WPEC",
+          "source_url": "https://cbs12.com/news/local/port-st-lucie-marine-officers-rescue-dog-struggling-in-canal-sandpiper-bay-tessa-port-st-lucie-police-elderly-couple-struggling-stay-afloat-florida-news",
           "canonical_slug": "2026-12-11-port-st-lucie-marine-officers-rescue-dog-from-sandpiper-bay-canal",
           "canonical_headline": "Port St. Lucie marine officers rescue dog from Sandpiper Bay canal",
           "canonical_is_custom": false,
-          "identity_basis": "registry_same_event_and_persistent_story_skip",
-          "eligibility_reason": "insufficient_source_depth",
+          "identity_basis": "exact_source_and_persistent_story_skip",
+          "eligibility_reason": "incoming_not_newer_than_canonical",
           "evaluated": false,
           "promoted": false,
           "cache_hit": false,
@@ -1563,13 +1453,28 @@
         },
         {
           "category_key": "st_lucie",
-          "source_headline": "Former Fort Pierce City Manager Nick Mimms avoids prison, sentenced to community control and probation",
+          "source_headline": "Former Fort Pierce City Manager Nick Mimms avoids prison, sentenced to community control and probation - WPTV",
           "source_url": "https://www.wptv.com/news/local-news/our-community/fort-pierce/former-fort-pierce-city-manager-nick-mimms-faces-sentencing-friday-after-official-misconduct-conviction",
           "canonical_slug": "2026-12-07-judge-rejects-former-fort-pierce-city-managers-bid-to-overturn-misconduct-verdic",
           "canonical_headline": "Former Fort Pierce city manager sentenced to house arrest; adjudication withheld",
           "canonical_is_custom": false,
           "identity_basis": "registry_same_event_and_persistent_story_skip",
           "eligibility_reason": "material_update_source_already_absorbed",
+          "evaluated": false,
+          "promoted": false,
+          "cache_hit": false,
+          "model_call": false,
+          "action": "preserve_existing_canonical"
+        },
+        {
+          "category_key": "st_lucie",
+          "source_headline": "Blossom House owner held on $500,000 bond after arrest in St. Lucie County child neglect investigation - WPTV",
+          "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/blossom-house-owner-held-on-500-000-bond-after-arrest-in-st-lucie-county-child-neglect-investigation",
+          "canonical_slug": "2026-12-11-blossom-house-owner-arrested-on-child-neglect-charges-in-st-lucie-county",
+          "canonical_headline": "Nonprofit leader says children moved out of county in Fort Pierce Blossom House case",
+          "canonical_is_custom": false,
+          "identity_basis": "registry_same_event_and_persistent_story_skip",
+          "eligibility_reason": "incoming_not_newer_than_canonical",
           "evaluated": false,
           "promoted": false,
           "cache_hit": false,
@@ -1607,51 +1512,6 @@
         },
         {
           "category_key": "st_lucie",
-          "source_headline": "3 killed, 1 hospitalized after multi-vehicle crash in St. Lucie County - cw34.com",
-          "source_url": "https://cw34.com/news/local/multi-vehicle-crash-kills-3-closes-stretch-of-road-in-st-lucie-county?teaserSource=trending",
-          "canonical_slug": "2026-12-09-three-killed-in-multi-vehicle-crash-rangeline-road-closed-in-st-lucie-county",
-          "canonical_headline": "Passenger killed in Rangeline Road crash was 19 and heading to work, family says",
-          "canonical_is_custom": false,
-          "identity_basis": "same_event_and_persistent_story_skip",
-          "eligibility_reason": "newer_source_requires_materiality_decision",
-          "evaluated": true,
-          "promoted": false,
-          "cache_hit": true,
-          "model_call": false,
-          "action": "preserve_existing_canonical",
-          "semantic_status": "validated",
-          "semantic_action": "duplicate_use_existing_canonical",
-          "confidence": 1.0,
-          "shared_anchors": [
-            "Wednesday crash at about 5:45 a.m. on Rangeline Road in St. Lucie County",
-            "Southbound BMW X3 struck a northbound Hyundai Elantra head-on, followed by a northbound Toyota Tacoma striking both vehicles",
-            "BMW driver and Hyundai driver and passenger died at the scene",
-            "Toyota driver, a 49-year-old Indiantown man, was hospitalized with non-incapacitating injuries",
-            "Family confirmed the Hyundai passenger was 19 and traveling to work",
-            "BMW and Hyundai caught fire; fire was controlled around 6:15 a.m.",
-            "Road closure between Crosstown Parkway and Southwest Becker Road"
-          ],
-          "novel_facts": [],
-          "reason": "The canonical already contains all substantive crash details, the family’s disclosure about the passenger, notification status and ongoing investigation. The incoming article adds only a condolence statement, not a material development.",
-          "validation_errors": []
-        },
-        {
-          "category_key": "st_lucie",
-          "source_headline": "St. Lucie County high school senior detained by ICE, family fighting for his return - WPEC",
-          "source_url": "https://cbs12.com/news/instagram/st-lucie-county-high-school-senior-detained-by-ice-family-fighting-for-his-return-port-st-lucie-transferred-facility-louisiana-father-detained-immigration-customs-enforcement-dhs-florida-immigration-news",
-          "canonical_slug": "2026-12-08-st-lucie-county-senior-transferred-to-ice-custody-in-louisiana",
-          "canonical_headline": "St. Lucie County student detained by ICE describes two days without sunlight in Louisiana",
-          "canonical_is_custom": false,
-          "identity_basis": "registry_same_event_and_persistent_story_skip",
-          "eligibility_reason": "incoming_not_newer_than_canonical",
-          "evaluated": false,
-          "promoted": false,
-          "cache_hit": false,
-          "model_call": false,
-          "action": "preserve_existing_canonical"
-        },
-        {
-          "category_key": "st_lucie",
           "source_headline": "3 killed, 1 hospitalized after multi-vehicle crash in St. Lucie County - WPEC",
           "source_url": "https://cbs12.com/news/local/multi-vehicle-crash-kills-3-closes-stretch-of-road-in-st-lucie-county",
           "canonical_slug": "2026-12-09-three-killed-in-multi-vehicle-crash-rangeline-road-closed-in-st-lucie-county",
@@ -1677,53 +1537,23 @@
           "novel_facts": [],
           "reason": "The canonical already contains the incoming article’s crash findings, casualty information, passenger details, fire response, road closure and ongoing investigation status. The additional condolence statement is not a material development.",
           "validation_errors": []
-        },
-        {
-          "category_key": "st_lucie",
-          "source_headline": "Three killed in fiery three-vehicle crash on Rangeline Road in St. Lucie County - WPBF",
-          "source_url": "https://www.wpbf.com/article/three-killed-rangeline-road-crash-st-lucie-county-florida/74650585",
-          "canonical_slug": "2026-12-09-three-killed-in-multi-vehicle-crash-rangeline-road-closed-in-st-lucie-county",
-          "canonical_headline": "Passenger killed in Rangeline Road crash was 19 and heading to work, family says",
-          "canonical_is_custom": false,
-          "identity_basis": "pre_generation_ledger:event-identity-authority:precise_location_plus_distinctive_facts",
-          "eligibility_reason": "material_update_source_already_absorbed",
-          "evaluated": false,
-          "promoted": false,
-          "cache_hit": false,
-          "model_call": false,
-          "action": "preserve_existing_canonical"
-        },
-        {
-          "category_key": "st_lucie",
-          "source_headline": "St. Lucie County high school senior detained by ICE, transferred to Louisiana - WPTV",
-          "source_url": "https://www.wptv.com/news/treasure-coast/st-lucie-county-high-school-senior-detained-by-ice-transferred-to-louisiana",
-          "canonical_slug": "2026-12-08-st-lucie-county-senior-transferred-to-ice-custody-in-louisiana",
-          "canonical_headline": "St. Lucie County student detained by ICE describes two days without sunlight in Louisiana",
-          "canonical_is_custom": false,
-          "identity_basis": "exact_source_and_persistent_story_skip",
-          "eligibility_reason": "incoming_not_newer_than_canonical",
-          "evaluated": false,
-          "promoted": false,
-          "cache_hit": false,
-          "model_call": false,
-          "action": "preserve_existing_canonical"
         }
       ],
       "new_publication_stale_rejected_count": 0,
       "generation_status": "success",
       "budget_seconds": 180.0,
-      "live_hero_headline": "Former Fort Pierce City Manager Nicholas Mimms gets house arrest for official misconduct",
-      "generated_card_count": 1,
-      "elapsed_seconds": 63.819
+      "live_hero_headline": "Former Fort Pierce City Manager Nicholas Mimms sentenced to year of house arrest",
+      "generated_card_count": 0,
+      "elapsed_seconds": 56.788
     },
     {
       "category_key": "indian_river",
       "category_label": "Indian River County",
       "status": "generation_failed_archive_recovery",
-      "fetched_candidate_count": 30,
-      "fresh_candidate_count": 24,
-      "publishable_source_count": 9,
-      "selected_source_count": 3,
+      "fetched_candidate_count": 28,
+      "fresh_candidate_count": 25,
+      "publishable_source_count": 4,
+      "selected_source_count": 1,
       "cache_hit": false,
       "archive_recovery_requested": true,
       "attempt_count": 2,
@@ -1731,23 +1561,23 @@
         {
           "attempt": 1,
           "timeout_seconds": 120.0,
-          "elapsed_seconds": 23.878,
+          "elapsed_seconds": 44.269,
           "result": "article_framing_integrity",
           "error_type": "ArticleFramingIntegrityError",
-          "error_summary": "Article framing integrity failed for hero: generated_copy_drifted_from_source_focus — Indian River Citrus Museum plans expansion in Vero Beach to document industry changes"
+          "error_summary": "Article framing integrity failed for hero: generated_copy_drifted_from_source_focus — Vero Beach restaurants and hotels rely on busy tourism season, mayor says"
         },
         {
           "attempt": 2,
           "timeout_seconds": 120.0,
-          "elapsed_seconds": 26.279,
+          "elapsed_seconds": 48.242,
           "result": "article_framing_integrity",
           "error_type": "ArticleFramingIntegrityError",
-          "error_summary": "Article framing integrity failed for hero: generated_copy_drifted_from_source_focus — First Miracle on 14th set for Dec. 11-13 in historic downtown Vero Beach"
+          "error_summary": "Article framing integrity failed for hero: generated_copy_drifted_from_source_focus — Vero Beach hotels and restaurants rely on busy tourism season, mayor says"
         }
       ],
-      "model_elapsed_seconds": 50.157,
+      "model_elapsed_seconds": 92.512,
       "failure_code": "article_framing_integrity",
-      "failure_summary": "Article framing integrity failed for hero: generated_copy_drifted_from_source_focus — First Miracle on 14th set for Dec. 11-13 in historic downtown Vero Beach",
+      "failure_summary": "Article framing integrity failed for hero: generated_copy_drifted_from_source_focus — Vero Beach hotels and restaurants rely on busy tourism season, mayor says",
       "sports_expired_event_preview_count": 0,
       "sports_expired_event_previews": [],
       "contextual_update_lead_rejection_count": 0,
@@ -1756,41 +1586,11 @@
       "article_framing_rejections": [],
       "category_eligibility_mode": "existing_geographic_enforce",
       "category_eligibility_policy": "county_locality",
-      "category_eligibility_assessed_count": 9,
+      "category_eligibility_assessed_count": 4,
       "category_eligibility_rejection_count": 0,
       "category_eligibility_rejections": [],
-      "published_story_duplicate_suppression_count": 6,
+      "published_story_duplicate_suppression_count": 3,
       "published_story_duplicate_suppressions": [
-        {
-          "category_key": "indian_river",
-          "source_headline": "St. Lucie County honors first responders, including officer who survived shooting and firefighter who died",
-          "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/st-lucie-county-honors-first-responders-including-officer-who-survived-shooting-and-firefighter-who-died",
-          "editorial_story_id": "story_033349",
-          "canonical_slug": "2026-12-11-st-lucie-county-first-responder-awards-honor-levasseur-hodge",
-          "canonical_headline": "St. Lucie County first-responder awards honor Levasseur, Hodge",
-          "basis": "exact_source_and_persistent_story_skip",
-          "reason": "registry_skip_story_already_published"
-        },
-        {
-          "category_key": "indian_river",
-          "source_headline": "Blossom House owner held on $500,000 bond after arrest in St. Lucie County child neglect investigation",
-          "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/blossom-house-owner-held-on-500-000-bond-after-arrest-in-st-lucie-county-child-neglect-investigation",
-          "editorial_story_id": "story_033265",
-          "canonical_slug": "2026-12-11-blossom-house-owner-arrested-on-child-neglect-charges-in-st-lucie-county",
-          "canonical_headline": "Nonprofit leader says children moved out of county in Fort Pierce Blossom House case",
-          "basis": "registry_same_event_and_persistent_story_skip",
-          "reason": "registry_skip_story_already_published"
-        },
-        {
-          "category_key": "indian_river",
-          "source_headline": "Former Fort Pierce City Manager Nick Mimms avoids prison, sentenced to community control and probation",
-          "source_url": "https://www.wptv.com/news/local-news/our-community/fort-pierce/former-fort-pierce-city-manager-nick-mimms-faces-sentencing-friday-after-official-misconduct-conviction",
-          "editorial_story_id": "story_032440",
-          "canonical_slug": "2026-12-07-judge-rejects-former-fort-pierce-city-managers-bid-to-overturn-misconduct-verdic",
-          "canonical_headline": "Former Fort Pierce city manager sentenced to house arrest; adjudication withheld",
-          "basis": "registry_same_event_and_persistent_story_skip",
-          "reason": "registry_skip_story_already_published"
-        },
         {
           "category_key": "indian_river",
           "source_headline": "Helicopter pilot, 75, hospitalized after crash in field north of Treasure Coast Elementary - WPBF",
@@ -1814,11 +1614,11 @@
         {
           "category_key": "indian_river",
           "source_headline": "Indian River County K9 finds elderly man stuck in palm trees - WPEC",
-          "source_url": "https://cbs12.com/news/local/indian-river-county-sheriffs-office-k9-penny-finds-elderly-man-stuck-areca-palm-trees-bloodhound-k9-man-covered-in-leaves-lost-afraid-daring-search-indian-river-county-sheriffs-office-florida-news?teaserSource=trending",
+          "source_url": "https://cbs12.com/news/local/indian-river-county-sheriffs-office-k9-penny-finds-elderly-man-stuck-areca-palm-trees-bloodhound-k9-man-covered-in-leaves-lost-afraid-daring-search-indian-river-county-sheriffs-office-florida-news",
           "editorial_story_id": "story_033147",
           "canonical_slug": "2026-12-10-bloodhound-finds-83-year-old-man-trapped-in-indian-river-county-palms",
           "canonical_headline": "Bloodhound finds 83-year-old man trapped in Indian River County palms",
-          "basis": "same_event_and_persistent_story_skip",
+          "basis": "exact_source_and_persistent_story_skip",
           "reason": "registry_skip_story_already_published"
         }
       ],
@@ -1831,51 +1631,6 @@
       "material_update_promotion_decisions": [
         {
           "category_key": "indian_river",
-          "source_headline": "St. Lucie County honors first responders, including officer who survived shooting and firefighter who died",
-          "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/st-lucie-county-honors-first-responders-including-officer-who-survived-shooting-and-firefighter-who-died",
-          "canonical_slug": "2026-12-11-st-lucie-county-first-responder-awards-honor-levasseur-hodge",
-          "canonical_headline": "St. Lucie County first-responder awards honor Levasseur, Hodge",
-          "canonical_is_custom": false,
-          "identity_basis": "exact_source_and_persistent_story_skip",
-          "eligibility_reason": "incoming_not_newer_than_canonical",
-          "evaluated": false,
-          "promoted": false,
-          "cache_hit": false,
-          "model_call": false,
-          "action": "preserve_existing_canonical"
-        },
-        {
-          "category_key": "indian_river",
-          "source_headline": "Blossom House owner held on $500,000 bond after arrest in St. Lucie County child neglect investigation",
-          "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/blossom-house-owner-held-on-500-000-bond-after-arrest-in-st-lucie-county-child-neglect-investigation",
-          "canonical_slug": "2026-12-11-blossom-house-owner-arrested-on-child-neglect-charges-in-st-lucie-county",
-          "canonical_headline": "Nonprofit leader says children moved out of county in Fort Pierce Blossom House case",
-          "canonical_is_custom": false,
-          "identity_basis": "registry_same_event_and_persistent_story_skip",
-          "eligibility_reason": "incoming_not_newer_than_canonical",
-          "evaluated": false,
-          "promoted": false,
-          "cache_hit": false,
-          "model_call": false,
-          "action": "preserve_existing_canonical"
-        },
-        {
-          "category_key": "indian_river",
-          "source_headline": "Former Fort Pierce City Manager Nick Mimms avoids prison, sentenced to community control and probation",
-          "source_url": "https://www.wptv.com/news/local-news/our-community/fort-pierce/former-fort-pierce-city-manager-nick-mimms-faces-sentencing-friday-after-official-misconduct-conviction",
-          "canonical_slug": "2026-12-07-judge-rejects-former-fort-pierce-city-managers-bid-to-overturn-misconduct-verdic",
-          "canonical_headline": "Former Fort Pierce city manager sentenced to house arrest; adjudication withheld",
-          "canonical_is_custom": false,
-          "identity_basis": "registry_same_event_and_persistent_story_skip",
-          "eligibility_reason": "material_update_source_already_absorbed",
-          "evaluated": false,
-          "promoted": false,
-          "cache_hit": false,
-          "model_call": false,
-          "action": "preserve_existing_canonical"
-        },
-        {
-          "category_key": "indian_river",
           "source_headline": "Helicopter pilot, 75, hospitalized after crash in field north of Treasure Coast Elementary - WPBF",
           "source_url": "https://www.wpbf.com/article/helicopter-pilot-75-hospitalized-after-crash-in-field-north-treasure-coast-elementary/74666879",
           "canonical_slug": "2026-12-10-pilot-hospitalized-after-helicopter-crash-north-of-treasure-coast-elementary-sch",
@@ -1907,11 +1662,11 @@
         {
           "category_key": "indian_river",
           "source_headline": "Indian River County K9 finds elderly man stuck in palm trees - WPEC",
-          "source_url": "https://cbs12.com/news/local/indian-river-county-sheriffs-office-k9-penny-finds-elderly-man-stuck-areca-palm-trees-bloodhound-k9-man-covered-in-leaves-lost-afraid-daring-search-indian-river-county-sheriffs-office-florida-news?teaserSource=trending",
+          "source_url": "https://cbs12.com/news/local/indian-river-county-sheriffs-office-k9-penny-finds-elderly-man-stuck-areca-palm-trees-bloodhound-k9-man-covered-in-leaves-lost-afraid-daring-search-indian-river-county-sheriffs-office-florida-news",
           "canonical_slug": "2026-12-10-bloodhound-finds-83-year-old-man-trapped-in-indian-river-county-palms",
           "canonical_headline": "Bloodhound finds 83-year-old man trapped in Indian River County palms",
           "canonical_is_custom": false,
-          "identity_basis": "same_event_and_persistent_story_skip",
+          "identity_basis": "exact_source_and_persistent_story_skip",
           "eligibility_reason": "incoming_not_newer_than_canonical",
           "evaluated": false,
           "promoted": false,
@@ -1923,7 +1678,7 @@
       "new_publication_stale_rejected_count": 0,
       "generation_status": "failed",
       "budget_seconds": 180.0,
-      "elapsed_seconds": 78.783
+      "elapsed_seconds": 126.082
     }
   ]
 }
