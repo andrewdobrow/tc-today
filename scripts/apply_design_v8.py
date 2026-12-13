@@ -12,8 +12,9 @@ import re
 ROOT = Path(__file__).resolve().parents[1]
 MARK = 'data-tct-design="v8"'
 PHOTO = '<img class="tct-v8-author-photo" src="/images/andrew-dobrow.png" alt="" width="40" height="40" decoding="async">'
-CSS = '<link rel="stylesheet" href="/tct-v8.css?v=19" data-tct-v8-style>'
+CSS = '<link rel="stylesheet" href="/tct-v8.css?v=20" data-tct-v8-style>'
 JS = '<script src="/tct-v8.js?v=5" data-tct-v8-script></script>'
+HEADLINE_JS = '<script defer src="/tct-article-headline.js?v=1" data-tct-headline-fit></script>'
 ADVERTISE = '<a class="tct-v8-advertise" href="/advertise.html">ADVERTISE</a>'
 HEADER = re.compile(r'<header\b[^>]*class="[^"]*\bsite-masthead\b[^"]*"[^>]*>[\s\S]*?</header>', re.I)
 FOOTER = re.compile(r'<footer\b[^>]*>[\s\S]*?</footer>', re.I)
@@ -109,12 +110,18 @@ def header_update(match):
         h = h[:primary.start()] + nav + h[primary.end():]
     return h
 
+def _add_headline_fit_script(h):
+    # Load only for actual article headings, not redirect or archive pages.
+    if ARTICLE_HEADLINE.search(h) and 'data-tct-headline-fit' not in h:
+        return re.sub(r'</head>', HEADLINE_JS + '\n</head>', h, count=1, flags=re.I)
+    return h
+
 def transform(html, relative):
     if MARK in html:
         # Refresh cache keys even for previously transformed HTML.
-        h = re.sub(r'/tct-v8\.css\?v=\d+', '/tct-v8.css?v=19',
+        h = re.sub(r'/tct-v8\.css\?v=\d+', '/tct-v8.css?v=20',
                       re.sub(r'/tct-v8\.js\?v=\d+', '/tct-v8.js?v=5', html))
-        return _add_headline_ad(_compact_article_byline(_fit_article_headline(_remove_article_deck(h)))) if relative.startswith('articles/') else h
+        return _add_headline_fit_script(_add_headline_ad(_compact_article_byline(_fit_article_headline(_remove_article_deck(h))))) if relative.startswith('articles/') else h
     if not HEADER.search(html):
         return html
     h = HEADER.sub(header_update, html, count=1)
@@ -124,7 +131,7 @@ def transform(html, relative):
     if relative.startswith('articles/'):
         h = ARTICLE_HEADER.sub(lambda m: '<div class="tct-v8-article-category">' + m[1] + '</div>\n' + m[4] + '\n<div class="article-meta tct-v8-byline-row">' + m[2] + '</div>\n' + m[3], h, count=1)
         h = BYLINE.sub(lambda m: m[1] + PHOTO + '<span>' + m[2] + '</span>', h, count=1)
-        h = _add_headline_ad(_compact_article_byline(_fit_article_headline(_remove_article_deck(h))))
+        h = _add_headline_fit_script(_add_headline_ad(_compact_article_byline(_fit_article_headline(_remove_article_deck(h)))))
     if relative == 'newsroom.html':
         h = h.replace('<h2>Andrew Dobrow</h2>', '<img class="tct-v8-newsroom-photo" src="/images/andrew-dobrow.png" alt="Andrew Dobrow" width="144" height="144" loading="lazy"><h2>Andrew Dobrow</h2>', 1)
     if relative == 'author/andrew-dobrow.html':
@@ -151,7 +158,7 @@ def retire_directory(root):
 
 def run(root=ROOT):
     assert (root / 'images/andrew-dobrow.png').is_file(), 'Author portrait missing'
-    for name in ('tct-v8.css', 'tct-v8.js'):
+    for name in ('tct-v8.css', 'tct-v8.js', 'tct-article-headline.js'):
         assert (root / name).is_file(), name
     updated = 0
     for path in root.rglob('*.html'):
