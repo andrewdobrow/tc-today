@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-13T00:57:40Z",
+  "generated_at": "2026-12-13T02:47:59Z",
   "contract_version": "1.0-local-government-central-action",
   "category_contract_versions": {
     "local_gov": "1.0-local-government-central-action",
@@ -10,8 +10,8 @@
   },
   "rollout_policy": "shared_contract_interface; Local Government, Business & Development, Crime & Safety, and Things To Do enforced; remaining topic contracts observe-only until regression fixtures are production-validated",
   "summary": {
-    "assessed_count": 0,
-    "rejected_count": 0,
+    "assessed_count": 8,
+    "rejected_count": 2,
     "enforced_categories": [
       "business",
       "crime",
@@ -28,5 +28,116 @@
       "st_lucie"
     ]
   },
-  "categories": []
+  "categories": [
+    {
+      "category_key": "local_gov",
+      "category_label": "Local Government",
+      "mode": "enforce",
+      "policy": "central_government_action_required",
+      "assessed_count": 0,
+      "rejected_count": 0,
+      "rejections": []
+    },
+    {
+      "category_key": "crime",
+      "category_label": "Crime & Safety",
+      "mode": "enforce",
+      "policy": "primary_crime_safety_focus_required",
+      "assessed_count": 2,
+      "rejected_count": 2,
+      "rejections": [
+        {
+          "contract_version": "1.0-primary-crime-safety-focus",
+          "category_key": "crime",
+          "mode": "enforce",
+          "policy": "primary_crime_safety_focus_required",
+          "eligible": false,
+          "would_reject": true,
+          "reason": "missing_primary_crime_safety_focus",
+          "positive_signals": [],
+          "competing_signals": [],
+          "local_nexus_signals": [],
+          "headline": "Florida's record dengue outbreak slows: What it means for Palm Beach, Treasure Coast - cw34.com",
+          "source_url": "https://cw34.com/news/is-dengue-here-to-stay-florida-record-breaking-dengue-outbreak-707-locally-acquired-cases-mosquito-borne-illness-advisory-palm-beach-martin-st-lucie-county-florida-department-of-health-december-12-2026"
+        },
+        {
+          "contract_version": "1.0-primary-crime-safety-focus",
+          "category_key": "crime",
+          "mode": "enforce",
+          "policy": "primary_crime_safety_focus_required",
+          "eligible": false,
+          "would_reject": true,
+          "reason": "missing_primary_crime_safety_focus",
+          "positive_signals": [],
+          "competing_signals": [],
+          "local_nexus_signals": [],
+          "headline": "A getaway close to home: Where to eat, shop and stay in Vero Beach - WPEC",
+          "source_url": "https://cbs12.com/news/local/a-getaway-close-to-home-where-to-eat-shop-and-stay-in-vero-beach-december-11-2026"
+        }
+      ]
+    },
+    {
+      "category_key": "business",
+      "category_label": "Business & Development",
+      "mode": "enforce",
+      "policy": "primary_business_development_focus_required",
+      "assessed_count": 0,
+      "rejected_count": 0,
+      "rejections": []
+    },
+    {
+      "category_key": "sports",
+      "category_label": "Sports",
+      "mode": "observe_only",
+      "policy": "existing_athletic_guard_retained",
+      "assessed_count": 0,
+      "rejected_count": 0,
+      "rejections": []
+    },
+    {
+      "category_key": "things_to_do",
+      "category_label": "Things To Do",
+      "mode": "enforce",
+      "policy": "local_attendable_activity_required",
+      "assessed_count": 0,
+      "rejected_count": 0,
+      "rejections": []
+    },
+    {
+      "category_key": "florida",
+      "category_label": "Florida",
+      "mode": "observe_only",
+      "policy": "future_explicit_contract",
+      "assessed_count": 0,
+      "rejected_count": 0,
+      "rejections": []
+    },
+    {
+      "category_key": "martin",
+      "category_label": "Martin County",
+      "mode": "existing_geographic_enforce",
+      "policy": "county_locality",
+      "assessed_count": 2,
+      "rejected_count": 0,
+      "rejections": []
+    },
+    {
+      "category_key": "st_lucie",
+      "category_label": "St. Lucie County",
+      "mode": "existing_geographic_enforce",
+      "policy": "county_locality",
+      "assessed_count": 0,
+      "rejected_count": 0,
+      "rejections": []
+    },
+    {
+      "category_key": "indian_river",
+      "category_label": "Indian River County",
+      "mode": "existing_geographic_enforce",
+      "policy": "county_locality",
+      "assessed_count": 4,
+      "rejected_count": 0,
+      "rejections": []
+    }
+  ]
 }
