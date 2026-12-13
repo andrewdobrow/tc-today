@@ -4,6 +4,7 @@ def test_transform_preserves_integrations_and_named_author():
     source = '''<!doctype html><html><head><link rel="canonical" href="https://treasurecoast.today/articles/a.html"><script data-tct-mediavine-src="//example.test/ad"></script></head><body><header class="site-masthead"><div class="masthead-promo-slot"><a class="masthead-app-store" href="/app">App</a></div></header><div class="article-meta"><span class="article-category">Martin County</span><span class="article-byline">By <a href="/author/andrew-dobrow.html" rel="author">Andrew Dobrow</a></span></div><div class="article-times"><span>Published Dec 7</span></div><h1 class="article-headline">A headline</h1><div class="article-body"><p>Original text.</p></div><script data-uid="30e15672d3"></script><script data-uid="bdf645fbde"></script><footer></footer></body></html>'''
     result = transform(source, 'articles/a.html')
     assert MARK in result and PHOTO in result and CSS in result
+    assert result.count('data-tct-headline-fit') == 1
     assert result.index('A headline') < result.index(PHOTO)
     assert '<div class="article-body"><p>Original text.</p></div>' in result
     for marker in ('data-uid="30e15672d3"', 'data-uid="bdf645fbde"', 'data-tct-mediavine-src=', 'rel="canonical"'):
@@ -64,6 +65,8 @@ def test_mediavine_desktop_headline_slot_is_exact_and_idempotent():
     assert '/tct-v8.css?v=12' not in updated
     assert transform(updated, 'articles/a.html') == updated
     assert HEADLINE_AD not in transform(marked, 'index.html')
+    assert updated.count('data-tct-headline-fit') == 1
+    assert 'data-tct-headline-fit' not in transform(marked, 'index.html')
 
 
 def test_compact_author_block_preserves_both_timestamp_values_and_is_idempotent():

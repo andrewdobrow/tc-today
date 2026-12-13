@@ -108,7 +108,8 @@ with sync_playwright() as p:
         assert body_font['size'] == (19 if width > 900 else 18), (width, body_font)
         assert abs(body_font['line'] / body_font['size'] - 1.75) < .01, (width, body_font)
         assert 'DM Sans' in page.locator('.article-headline').evaluate('e => getComputedStyle(e).fontFamily')
-        assert page.locator('.article-headline').evaluate("e => getComputedStyle(e).textWrap") == 'balance'
+        wrap = page.locator('.article-headline').evaluate("e => getComputedStyle(e).textWrap")
+        assert wrap in (('pretty', 'wrap') if width > 900 else ('balance',)), (width, wrap)
         photo = page.locator('.tct-v8-compact-byline > .tct-v8-author-photo').bounding_box()
         author = page.locator('.tct-v8-compact-byline > .article-byline').bounding_box()
         date = page.locator('.tct-v8-compact-byline > .article-times').bounding_box()
@@ -119,7 +120,7 @@ with sync_playwright() as p:
         column = page.locator('.article-main-column').bounding_box()
         rect = page.locator('.article-headline').bounding_box()
         assert abs(rect['x'] - column['x']) < 2, (width, rect, column)
-        assert rect['x'] + rect['width'] <= column['x'] + column['width'] + 2, (width, rect, column)
+        assert abs(rect['width'] - column['width']) < 2, (width, rect, column)
         if width > 900:
             rail = page.locator('.article-side-rail').bounding_box()
             assert abs(rail['x'] - column['x'] - column['width'] - 32) < 2, (width, rail, column)
@@ -163,6 +164,33 @@ with sync_playwright() as p:
             assert timestamp.evaluate("e => ['none','normal'].includes(getComputedStyle(e,'::before').content)")
             assert timestamp.evaluate("e => parseFloat(getComputedStyle(e).paddingLeft) === 0 && parseFloat(getComputedStyle(e).textIndent) === 0")
         assert updated.bounding_box()['y'] >= published.bounding_box()['y'] + published.bounding_box()['height'] - 1
+    page.set_viewport_size({'width':1440,'height':900})
+    # Regression for the exact headline whose balanced lines left excessive
+    # whitespace beside the ad. Measure the rendered text, not just its H1 box.
+    page.goto(origin+'/articles/2026-12-12-martin-county-tropical-farms-water-treatment-expansion.html',wait_until='domcontentloaded')
+    assert page.locator('script[data-tct-headline-fit]').count() == 1
+    for width in (1920, 1440, 1365, 1024, 390):
+        page.set_viewport_size({'width':width,'height':900})
+        page.evaluate("() => document.fonts.ready.then(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))))")
+        metrics = page.locator('.article-headline').evaluate("""e => {
+            const style = getComputedStyle(e), box = e.getBoundingClientRect();
+            const range = document.createRange();
+            range.selectNodeContents(e);
+            const lines = [...range.getClientRects()].filter(r => r.width > 0);
+            return {width:box.width,font:parseFloat(style.fontSize),wrap:style.textWrap,
+                    fill:Math.max(...lines.map(r => r.right-box.left))/box.width,
+                    count:Math.round(box.height/parseFloat(style.lineHeight)),
+                    fit:e.style.getPropertyValue('--v8-headline-fit'),
+                    overflow:e.scrollWidth>e.clientWidth+1};
+        }""")
+        assert not metrics['overflow'], (width,metrics)
+        assert abs(metrics['width']-page.locator('.article-main-column').bounding_box()['width']) < 2, (width,metrics)
+        if width >= 1365:
+            assert metrics['fill'] >= .82, (width,metrics)
+            assert 36.9 <= metrics['font'] <= 42, (width,metrics)
+        if width == 390:
+            assert not metrics['fit'] and metrics['wrap'] == 'balance', (width,metrics)
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 2'), width
     page.set_viewport_size({'width':1440,'height':900})
     # Long headlines must use a compact, width-aware size without overflow.
     page.goto(origin+'/articles/2026-12-07-property-insurance-rates-fall-up-to-116-for-more-than-177100-florida-policyholde.html',wait_until='domcontentloaded')
