@@ -79,3 +79,13 @@ def test_compact_author_block_preserves_both_timestamp_values_and_is_idempotent(
     assert PHOTO + '<span class="article-byline">' + byline + '</span>' + dates in updated
     assert updated.count('Published Dec 8') == updated.count('Updated Dec 9') == 1
     assert _compact_article_byline(updated) == updated
+
+
+def test_headline_script_cache_key_refreshes_without_duplicate_script():
+    from scripts.apply_design_v8 import HEADLINE_JS, _add_headline_fit_script
+    old = '<html><head><script defer src="/tct-article-headline.js?v=1" data-tct-headline-fit></script></head><body><h1 class="article-headline">A headline</h1></body></html>'
+    updated = _add_headline_fit_script(old)
+    assert HEADLINE_JS in updated
+    assert updated.count('data-tct-headline-fit') == 1
+    assert '/tct-article-headline.js?v=1"' not in updated
+    assert _add_headline_fit_script(updated) == updated

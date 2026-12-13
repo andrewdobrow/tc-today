@@ -12,9 +12,9 @@ import re
 ROOT = Path(__file__).resolve().parents[1]
 MARK = 'data-tct-design="v8"'
 PHOTO = '<img class="tct-v8-author-photo" src="/images/andrew-dobrow.png" alt="" width="40" height="40" decoding="async">'
-CSS = '<link rel="stylesheet" href="/tct-v8.css?v=20" data-tct-v8-style>'
+CSS = '<link rel="stylesheet" href="/tct-v8.css?v=21" data-tct-v8-style>'
 JS = '<script src="/tct-v8.js?v=5" data-tct-v8-script></script>'
-HEADLINE_JS = '<script defer src="/tct-article-headline.js?v=1" data-tct-headline-fit></script>'
+HEADLINE_JS = '<script defer src="/tct-article-headline.js?v=2" data-tct-headline-fit></script>'
 ADVERTISE = '<a class="tct-v8-advertise" href="/advertise.html">ADVERTISE</a>'
 HEADER = re.compile(r'<header\b[^>]*class="[^"]*\bsite-masthead\b[^"]*"[^>]*>[\s\S]*?</header>', re.I)
 FOOTER = re.compile(r'<footer\b[^>]*>[\s\S]*?</footer>', re.I)
@@ -112,14 +112,16 @@ def header_update(match):
 
 def _add_headline_fit_script(h):
     # Load only for actual article headings, not redirect or archive pages.
-    if ARTICLE_HEADLINE.search(h) and 'data-tct-headline-fit' not in h:
-        return re.sub(r'</head>', HEADLINE_JS + '\n</head>', h, count=1, flags=re.I)
-    return h
+    if not ARTICLE_HEADLINE.search(h):
+        return h
+    if 'data-tct-headline-fit' in h:
+        return re.sub(r'/tct-article-headline\.js\?v=\d+', '/tct-article-headline.js?v=2', h)
+    return re.sub(r'</head>', HEADLINE_JS + '\n</head>', h, count=1, flags=re.I)
 
 def transform(html, relative):
     if MARK in html:
         # Refresh cache keys even for previously transformed HTML.
-        h = re.sub(r'/tct-v8\.css\?v=\d+', '/tct-v8.css?v=20',
+        h = re.sub(r'/tct-v8\.css\?v=\d+', '/tct-v8.css?v=21',
                       re.sub(r'/tct-v8\.js\?v=\d+', '/tct-v8.js?v=5', html))
         return _add_headline_fit_script(_add_headline_ad(_compact_article_byline(_fit_article_headline(_remove_article_deck(h))))) if relative.startswith('articles/') else h
     if not HEADER.search(html):
