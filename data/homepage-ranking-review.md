@@ -12,25 +12,25 @@
 
 | Rank | Current | Recommended | Score | Why |
 | ---: | --- | --- | ---: | --- |
-| 1 | Martin County to consider $34 million Tropical Farms water treatment plant expansion | Judge denies lower bond for Fort Pierce's Blossom House owner in child neglect case | 55 | importance 0; freshness 76.49; urgency 5/10; validated material update |
-| 2 | Man struck and killed by Brightline train in Vero Beach | Pilot injured in emergency landing at Sebastian Municipal Golf Course | 51 | importance 0; freshness 68.19; urgency 7/10 |
-| 3 | Judge denies lower bond for Fort Pierce's Blossom House owner in child neglect case | Vero Beach finishes state runner-up again as DeLand rallies for 6A title | 47 | importance 0; freshness 33.61; urgency 9/10 |
-| 4 | Palm City house fire leaves homeowner with minor burns, prompts evacuations | Man struck and killed by Brightline train in Vero Beach | 45 | importance 0; freshness 33.58; urgency 8/10 |
-| 5 | St. Lucie County Sheriff's Office warns of possible disaster relief phone scam | Palm City house fire leaves homeowner with minor burns, prompts evacuations | 50 | importance 0; freshness 63.2; urgency 7/10; -6 category saturation |
-| 6 | Pilot injured in emergency landing at Sebastian Municipal Golf Course | Martin County to consider $34 million Tropical Farms water treatment plant expansion | 37 | importance 0; freshness 41.74; urgency 5/10 |
-| 7 | Vero Beach finishes state runner-up again as DeLand rallies for 6A title | St. Lucie County Sheriff's Office warns of possible disaster relief phone scam | 43 | importance 0; freshness 33.61; urgency 7/10; -12 category saturation |
-| 8 | Fort Pierce traffic signals restored after two-hour Saturday morning outage | Fort Pierce traffic signals restored after two-hour Saturday morning outage | 38 | importance 0; freshness 33.63; urgency 5/10; -18 category saturation |
-| 9 | Groundbreaking marks start of Port St. Lucie’s 6,000-seat soccer stadium project | Groundbreaking marks start of Port St. Lucie’s 6,000-seat soccer stadium project | 65 | position locked: identity_conflict |
+| 1 | Martin County to consider $34 million Tropical Farms water treatment plant expansion | Judge denies lower bond for Fort Pierce's Blossom House owner in child neglect case | 54 | importance 0; freshness 73.26; urgency 5/10; validated material update |
+| 2 | Man struck and killed by Brightline train in Vero Beach | Pilot injured in emergency landing at Sebastian Municipal Golf Course | 51 | importance 0; freshness 64.96; urgency 7/10 |
+| 3 | Judge denies lower bond for Fort Pierce's Blossom House owner in child neglect case | Vero Beach finishes state runner-up again as DeLand rallies for 6A title | 46 | importance 0; freshness 30.38; urgency 9/10 |
+| 4 | Palm City house fire leaves homeowner with minor burns, prompts evacuations | Man struck and killed by Brightline train in Vero Beach | 44 | importance 0; freshness 30.35; urgency 8/10 |
+| 5 | Pilot injured in emergency landing at Sebastian Municipal Golf Course | Palm City house fire leaves homeowner with minor burns, prompts evacuations | 49 | importance 0; freshness 59.97; urgency 7/10; -6 category saturation |
+| 6 | St. Lucie County Sheriff's Office warns of possible disaster relief phone scam | Martin County to consider $34 million Tropical Farms water treatment plant expansion | 36 | importance 0; freshness 38.52; urgency 5/10 |
+| 7 | Vero Beach finishes state runner-up again as DeLand rallies for 6A title | St. Lucie County Sheriff's Office warns of possible disaster relief phone scam | 42 | importance 0; freshness 30.39; urgency 7/10; -12 category saturation |
+| 8 | Fort Pierce traffic signals restored after two-hour Saturday morning outage | Fort Pierce traffic signals restored after two-hour Saturday morning outage | 38 | importance 0; freshness 30.41; urgency 5/10; -18 category saturation |
+| 9 | Groundbreaking held for 6,000-seat soccer stadium in Port St. Lucie | Groundbreaking held for 6,000-seat soccer stadium in Port St. Lucie | 67 | position locked: identity_conflict |
 
 ## Recommended moves
 
-- **Martin County to consider $34 million Tropical Farms water treatment plant expansion**: 1 → 6 — importance 0; freshness 41.74; urgency 5/10
-- **Pilot injured in emergency landing at Sebastian Municipal Golf Course**: 6 → 2 — importance 0; freshness 68.19; urgency 7/10
-- **Vero Beach finishes state runner-up again as DeLand rallies for 6A title**: 7 → 3 — importance 0; freshness 33.61; urgency 9/10
-- **Judge denies lower bond for Fort Pierce's Blossom House owner in child neglect case**: 3 → 1 — importance 0; freshness 76.49; urgency 5/10; validated material update
-- **Man struck and killed by Brightline train in Vero Beach**: 2 → 4 — importance 0; freshness 33.58; urgency 8/10
-- **St. Lucie County Sheriff's Office warns of possible disaster relief phone scam**: 5 → 7 — importance 0; freshness 33.61; urgency 7/10; -12 category saturation
-- **Palm City house fire leaves homeowner with minor burns, prompts evacuations**: 4 → 5 — importance 0; freshness 63.2; urgency 7/10; -6 category saturation
+- **Martin County to consider $34 million Tropical Farms water treatment plant expansion**: 1 → 6 — importance 0; freshness 38.52; urgency 5/10
+- **Vero Beach finishes state runner-up again as DeLand rallies for 6A title**: 7 → 3 — importance 0; freshness 30.38; urgency 9/10
+- **Pilot injured in emergency landing at Sebastian Municipal Golf Course**: 5 → 2 — importance 0; freshness 64.96; urgency 7/10
+- **Judge denies lower bond for Fort Pierce's Blossom House owner in child neglect case**: 3 → 1 — importance 0; freshness 73.26; urgency 5/10; validated material update
+- **Man struck and killed by Brightline train in Vero Beach**: 2 → 4 — importance 0; freshness 30.35; urgency 8/10
+- **Palm City house fire leaves homeowner with minor burns, prompts evacuations**: 4 → 5 — importance 0; freshness 59.97; urgency 7/10; -6 category saturation
+- **St. Lucie County Sheriff's Office warns of possible disaster relief phone scam**: 6 → 7 — importance 0; freshness 30.39; urgency 7/10; -12 category saturation
 
 ## Guardrails
 
