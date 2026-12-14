@@ -124,3 +124,13 @@ def test_existing_sponsored_pages_and_advertising_offer():
         assert 'article-sponsored-byline' in updated
     for relative in ('content/advertise-page.html', 'advertise.html'):
         assert 'Ad-free reading experience.' in (root / relative).read_text(encoding='utf-8')
+
+
+def test_headline_script_cache_key_refreshes_without_duplicate_script():
+    from scripts.apply_design_v8 import HEADLINE_JS, _add_headline_fit_script
+    old = '<html><head><script defer src="/tct-article-headline.js?v=1" data-tct-headline-fit></script></head><body><h1 class="article-headline">A headline</h1></body></html>'
+    updated = _add_headline_fit_script(old)
+    assert HEADLINE_JS in updated
+    assert updated.count('data-tct-headline-fit') == 1
+    assert '/tct-article-headline.js?v=1"' not in updated
+    assert _add_headline_fit_script(updated) == updated

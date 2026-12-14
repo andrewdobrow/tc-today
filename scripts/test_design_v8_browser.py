@@ -109,7 +109,7 @@ with sync_playwright() as p:
         assert abs(body_font['line'] / body_font['size'] - 1.75) < .01, (width, body_font)
         assert 'DM Sans' in page.locator('.article-headline').evaluate('e => getComputedStyle(e).fontFamily')
         wrap = page.locator('.article-headline').evaluate("e => getComputedStyle(e).textWrap")
-        assert wrap in (('pretty', 'wrap') if width > 900 else ('balance',)), (width, wrap)
+        assert wrap in ('pretty', 'wrap'), (width, wrap)
         photo = page.locator('.tct-v8-compact-byline > .tct-v8-author-photo').bounding_box()
         author = page.locator('.tct-v8-compact-byline > .article-byline').bounding_box()
         date = page.locator('.tct-v8-compact-byline > .article-times').bounding_box()
@@ -193,7 +193,7 @@ with sync_playwright() as p:
     # whitespace beside the ad. Measure the rendered text, not just its H1 box.
     page.goto(origin+'/articles/2026-12-12-martin-county-tropical-farms-water-treatment-expansion.html',wait_until='domcontentloaded')
     assert page.locator('script[data-tct-headline-fit]').count() == 1
-    for width in (1920, 1440, 1365, 1024, 390):
+    for width in (1920, 1440, 1365, 1024, 768, 430, 390, 375, 320):
         page.set_viewport_size({'width':width,'height':900})
         page.evaluate("() => document.fonts.ready.then(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))))")
         metrics = page.locator('.article-headline').evaluate("""e => {
@@ -212,8 +212,25 @@ with sync_playwright() as p:
         if width >= 1365:
             assert metrics['fill'] >= .82, (width,metrics)
             assert 36.9 <= metrics['font'] <= 42, (width,metrics)
-        if width == 390:
-            assert not metrics['fit'] and metrics['wrap'] == 'balance', (width,metrics)
+        if width <= 900:
+            assert metrics['wrap'] in ('pretty', 'wrap'), (width,metrics)
+            assert metrics['font'] >= 24, (width,metrics)
+            # Temporarily restore the responsive CSS baseline. A reduction
+            # must save a whole line and stay within the approved 12% cap.
+            baseline = page.locator('.article-headline').evaluate("""e => {
+                const prop = '--v8-headline-fit';
+                const value = e.style.getPropertyValue(prop);
+                e.style.removeProperty(prop);
+                const s = getComputedStyle(e);
+                const result = {font:parseFloat(s.fontSize),
+                    lines:Math.round(e.getBoundingClientRect().height/parseFloat(s.lineHeight))};
+                if (value) e.style.setProperty(prop, value);
+                return result;
+            }""")
+            assert metrics['font'] >= baseline['font'] * .88 - .05, (width,metrics,baseline)
+            assert metrics['font'] <= baseline['font'] + .05, (width,metrics,baseline)
+            if metrics['fit']:
+                assert metrics['count'] < baseline['lines'], (width,metrics,baseline)
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 2'), width
     page.set_viewport_size({'width':1440,'height':900})
     # Long headlines must use a compact, width-aware size without overflow.

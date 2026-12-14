@@ -337,10 +337,11 @@ html[data-tct-design=v8] .homepage-v2 .hero-v3-foot {margin-top:14px!important}
    Short titles retain editorial impact; long titles use less vertical space. */
 html[data-tct-design=v8] :is(.article-wrap,.tct-v8-article-heading) > .article-headline {
   --v8-headline-max:46px;
-  font-size:clamp(29px,4.1vw,var(--v8-headline-max))!important;
+  font-size:min(var(--v8-headline-fit,999px),clamp(29px,4.1vw,var(--v8-headline-max)))!important;
   line-height:1.12!important;
   letter-spacing:-.038em!important;
-  text-wrap:balance!important;
+  text-wrap:wrap!important;
+  text-wrap:pretty!important;
   overflow-wrap:anywhere!important;
 }
 html[data-tct-design=v8] :is(.article-wrap,.tct-v8-article-heading) > .article-headline[data-v8-headline-size="short"] {--v8-headline-max:50px}
@@ -357,11 +358,11 @@ html[data-tct-design=v8] :is(.article-wrap,.tct-v8-article-heading) > .article-h
 }
 @media(max-width:620px) {
  html[data-tct-design=v8] :is(.article-wrap,.tct-v8-article-heading) > .article-headline {
-   font-size:clamp(26px,7.6vw,34px)!important;
+   font-size:min(var(--v8-headline-fit,999px),clamp(26px,7.6vw,34px))!important;
    line-height:1.12!important;
  }
  html[data-tct-design=v8] :is(.article-wrap,.tct-v8-article-heading) > .article-headline:is([data-v8-headline-size="long"],[data-v8-headline-size="extended"]) {
-   font-size:clamp(25px,7.1vw,31px)!important;
+   font-size:min(var(--v8-headline-fit,999px),clamp(25px,7.1vw,31px))!important;
  }
 }
 
