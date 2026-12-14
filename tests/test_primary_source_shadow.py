@@ -763,3 +763,53 @@ def test_calendar_out_of_window_first_row_cannot_leak_or_reuse_outcomes():
     assert len(rows[0]["outcome_links"]) == 1
     assert rows[0]["outcome_links"][0]["url"].endswith("ID=22")
     assert rows[1]["outcome_links"] == []
+
+
+
+def test_discovery_public_impact_includes_road_transfer_housing_and_rv_park():
+    from scripts import primary_source_shadow as s
+    from datetime import date
+    titles=["Consideration of an Amendment to the Roadway Jurisdiction Transfer Agreement",
+            "Approval of Revised Local Housing Assistance Plan (LHAP)",
+            "Country Cove RV Park Planned Non-Residential Development Rezoning"]
+    day=date(2026,12,14)
+    def item(title):
+        return {"title":title,"score":2,"jurisdiction":"Example","meeting":{"date":"2026-12-15"}}
+    routine=item("Renewal of routine contract renewal for accounting software")
+    assert all(s.public_impact_priority(item(title),day)>s.public_impact_priority(routine,day) for title in titles)
+    assert s.MAX_SHORTLIST>=74 and s.MAX_RESEARCH>=24
+
+
+def test_policy_pdf_focus_retrieves_later_limits():
+    from scripts.primary_source_shadow import focused_document_text
+    pages=["Generic program introduction "*500,
+           "SHIP applicants are limited to a lifetime benefit of $95,000.",
+           "Disaster Repair/Mitigation. Maximum award: $20,000. Grant funds."]
+    result=focused_document_text(pages,"lifetime disaster repair maximum award",limit=2800)
+    assert "$95,000" in result and "$20,000" in result
+
+
+def test_assignment_batches_report_unreviewed_candidates_without_rejection():
+    from scripts import primary_source_shadow as s
+    from datetime import date
+    class Budget:
+        def ask(self,stage,system,payload,limit):
+            if stage=="assignment-2":
+                raise RuntimeError("Budget preflight stopped assignment-2")
+            return {"assignments":[{"index":x["index"],"reason":"specific public interest"} for x in payload["candidates"]],"rejections":[]}
+    rows={}
+    for i in range(s.ASSIGNMENT_BATCH_SIZE+1):
+        item={"index":i,"title":"Road transfer","meeting":{"date":"2026-12-15"},"freshness":{"kind":"upcoming_or_today"},"jurisdiction":"Example","prior":[]}
+        rows[i]=(item,[{"id":"record","text":"Specific supporting record"}],{})
+    result=s.select_in_batches(Budget(),rows,date(2026,12,14))
+    assert len(result)==len(rows)
+    assert result[-1]["status"]=="assignment_pending"
+    assert all(x["status"]=="selected" for x in result[:-1])
+
+
+def test_housing_baseline_url_is_exactly_scoped():
+    from scripts.primary_source_shadow import allowed
+    url="https://www.martin.fl.us/resources/ship-local-housing-assistance-plan-lhap"
+    assert allowed(url,"martin")
+    assert not allowed(url+"?redirect=other","martin")
+    assert not allowed(url,"psl")
