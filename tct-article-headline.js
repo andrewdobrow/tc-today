@@ -1,8 +1,8 @@
-/* Fit desktop article headlines to their actual reading column, never the ad.
- * CSS remains the no-JS fallback. Do not change headline text or mobile sizing. */
+/* Fit article headlines to their actual reading column on phones and desktop.
+ * CSS remains the no-JS fallback. Never change or truncate headline text. */
 (() => {
   'use strict';
-  const h = document.querySelector('.tct-v8-article-heading > .article-headline');
+  const h = document.querySelector('.tct-v8-article-heading > .article-headline, .article-wrap > .article-headline');
   if (!h) return;
   const desktop = window.matchMedia('(min-width:901px)');
   const prop = '--v8-headline-fit';
@@ -18,14 +18,16 @@
     frame = 0;
     h.style.removeProperty(prop);
     lastWidth = h.clientWidth;
-    // Narrow desktop columns and mobile keep their existing responsive sizes.
-    if (!desktop.matches || lastWidth < 640) return;
+    // Preserve the existing narrow-desktop behavior; phones and tablets fit
+    // against their own full reading column, not a desktop width threshold.
+    if (lastWidth <= 0 || (desktop.matches && lastWidth < 640)) return;
     const base = parseFloat(getComputedStyle(h).fontSize);
     const original = lineCount();
     if (!Number.isFinite(base) || original < 3) return;
     // Only reduce the size if doing so saves a whole line. Cap the reduction
     // at 12%; never force a very long headline into a fixed number of lines.
-    const floor = Math.max(32, base * .88);
+    const floor = Math.max(desktop.matches ? 32 : 24, base * .88);
+    if (base <= floor) return;
     for (let size = base - .5; size >= floor; size -= .5) {
       h.style.setProperty(prop, size + 'px');
       if (lineCount() < original) return;
