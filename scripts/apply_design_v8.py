@@ -7,6 +7,7 @@ prototype or its review controls. This pass is repeatable and stdlib-only.
 """
 from pathlib import Path
 import html as html_lib
+import json
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -158,11 +159,55 @@ def retire_directory(root):
         if after != before:
             sitemap.write_text(after, encoding='utf-8')
 
+
+# Sponsored features are paid placements, not inventory for other advertisers.
+# This final deployment policy runs AFTER the normal ad-slot/layout adapter,
+# including on older articles; no network request to Mediavine is made.
+SPONSORED_BYLINE = re.compile(
+    r'<span\b[^>]*\bclass=["\'][^"\']*\barticle-sponsored-byline\b[^"\']*["\'][^>]*>', re.I
+)
+SPONSORED_AD_LOADER = re.compile(
+    r'<script\b(?=[^>]*(?:\bdata-tct-mediavine-member-gate\b|'
+    r'\bdata-tct-mediavine-src\s*=|'
+    r'\bsrc\s*=\s*["\'](?:https?:)?//scripts\.mediavine\.com/|'
+    r'\bsrc\s*=\s*["\']/member-ad-gate\.js(?:[?"\'])))[^>]*>[\s\S]*?</script>',
+    re.I
+)
+SPONSORED_AD_FREE_STYLE = (
+    '<style data-tct-sponsored-ad-free>'
+    '.mv-headline-ad,.mv-leader,.mv_slot_target_desktop,.mv_slot_target_mobile,'
+    '.article-ad-banner,.article-banner-slot,.article-house-banner,.mv-grid-ad'
+    '{display:none!important;min-height:0!important;margin:0!important}'
+    '</style>'
+)
+
+def sponsored_article_slugs(root):
+    rows = json.loads((root / 'archive.json').read_text(encoding='utf-8'))
+    return {row['slug'] for row in rows if isinstance(row, dict)
+            and row.get('slug') and (row.get('sponsored') is True or row.get('is_sponsored') is True)}
+
+def enforce_sponsored_ad_free(h, relative, sponsored_slugs=()):
+    # Match only actual article pages, not homepage cards, archive, ordinary
+    # reporting about sponsors, or the shared CSS class definitions.
+    if not relative.startswith('articles/') or not ARTICLE_HEADLINE.search(h):
+        return h
+    if Path(relative).stem not in sponsored_slugs and not SPONSORED_BYLINE.search(h):
+        return h
+    h = SPONSORED_AD_LOADER.sub('', h)
+    if 'data-tct-sponsored-ad-free' not in h:
+        h = re.sub(r'</head>', SPONSORED_AD_FREE_STYLE + '\n</head>', h, count=1, flags=re.I)
+    assert 'data-tct-sponsored-ad-free' in h, relative
+    assert not SPONSORED_AD_LOADER.search(h), relative
+    assert 'data-tct-mediavine-src=' not in h and 'scripts.mediavine.com/tags/' not in h, relative
+    return h
+
 def run(root=ROOT):
     assert (root / 'images/andrew-dobrow.png').is_file(), 'Author portrait missing'
     for name in ('tct-v8.css', 'tct-v8.js', 'tct-article-headline.js'):
         assert (root / name).is_file(), name
     updated = 0
+    sponsored_slugs = sponsored_article_slugs(root)
+    ad_free = 0
     for path in root.rglob('*.html'):
         relative = path.relative_to(root).as_posix()
         if any(x.startswith('.') or x in ('node_modules','venv','__pycache__') for x in path.relative_to(root).parts):
@@ -185,13 +230,25 @@ def run(root=ROOT):
             if relative.startswith('articles/') and '<div class="article-body">' in before:
                 assert before.split('<div class="article-body">',1)[1].split('</footer>',1)[0].split('<footer',1)[0].replace(HEADLINE_AD, '') == after.split('<div class="article-body">',1)[1].split('</footer>',1)[0].split('<footer',1)[0].replace(HEADLINE_AD, ''), ('Article body changed',relative)
             assert transform(after, relative) == after, ('Non-idempotent',relative)
+        # Keep normal presentation invariants intact, then apply the explicit
+        # paid-content exception before uploading the Pages artifact.
+        after = enforce_sponsored_ad_free(after, relative, sponsored_slugs)
+        if 'data-tct-sponsored-ad-free' in after:
+            ad_free += 1
+            assert enforce_sponsored_ad_free(after, relative, sponsored_slugs) == after
+        if after != before:
             path.write_text(after, encoding='utf-8')
             updated += 1
+    for slug in sponsored_slugs:
+        page = root / 'articles' / (slug + '.html')
+        assert page.is_file(), ('Missing sponsored article', slug)
+        assert 'data-tct-sponsored-ad-free' in page.read_text(encoding='utf-8'), slug
+    print(f'Ad-free sponsored article pages: {ad_free}')
     for name in ('index.html','events.html','advertise.html','podcast/index.html','archive.html','newsroom.html','author/andrew-dobrow.html'):
         h = (root / name).read_text(encoding='utf-8')
         assert MARK in h and CSS in h and ADVERTISE in h, ('Missing V8 presentation',name)
     retire_directory(root)
-    print(f'V8 presentation applied to {updated} pages; canonical, Kit, and Mediavine markers unchanged.')
+    print(f'V8 presentation applied to {updated} pages; canonical and Kit markers preserved; Mediavine excluded only on sponsored articles.')
 
 if __name__ == '__main__':
     run()
