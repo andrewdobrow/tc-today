@@ -150,7 +150,31 @@ with sync_playwright() as p:
     page.evaluate("document.body.classList.add('mv-no-ads')")
     assert not ad.is_visible()
     page.evaluate("document.body.classList.remove('mv-no-ads')")
-    page.set_viewport_size({'width': 1440, 'height': 900})
+    # Sponsored pages must never initialize Mediavine, even for anonymous
+    # readers. The normal article above retains its monetized desktop slot.
+    sponsored_slugs = (
+        '2026-10-04-three-generations-later-packard-roofing-remains-rooted-on-the-treasure-coast',
+        '2026-10-21-new-xfinity-store-opens-in-stuart-comcast-announces-35000-grant-for-martin-county-pal',
+        'florida-roof-age-law-roof-inspection-treasure-coast-homeowners',
+    )
+    ad_requests = []
+    def track_ad_request(request):
+        if 'mediavine.com' in request.url or '/member-ad-gate.js' in request.url:
+            ad_requests.append(request.url)
+    page.on('request', track_ad_request)
+    for slug in sponsored_slugs:
+        for width in (1440, 390):
+            page.set_viewport_size({'width':width,'height':900})
+            ad_requests.clear()
+            page.goto(origin+'/articles/'+slug+'.html',wait_until='load')
+            assert page.locator('style[data-tct-sponsored-ad-free]').count() == 1, slug
+            assert page.locator('script[data-tct-mediavine-src],script[src*="scripts.mediavine.com"],script[src*="/member-ad-gate.js"]').count() == 0, slug
+            assert not ad_requests, (slug,width,ad_requests)
+            assert page.locator('.article-sponsored-byline').is_visible(), slug
+            assert page.locator('.article-body').is_visible(), slug
+            assert page.locator('.mv-headline-ad:visible,.mv-leader:visible,.article-ad-banner:visible,.article-banner-slot:visible,.article-house-banner:visible').count() == 0, slug
+    page.remove_listener('request', track_ad_request)
+    page.set_viewport_size({'width':1440,'height':900})
     # Use an actual article with both publication and update timestamps.
     page.goto(origin+'/articles/2026-12-07-search-continues-for-boy-pulled-into-drainage-system-near-rosarita-road-in-st-lu.html',wait_until='domcontentloaded')
     for width in (1440, 1024, 390):

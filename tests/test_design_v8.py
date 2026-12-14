@@ -79,3 +79,48 @@ def test_compact_author_block_preserves_both_timestamp_values_and_is_idempotent(
     assert PHOTO + '<span class="article-byline">' + byline + '</span>' + dates in updated
     assert updated.count('Published Dec 8') == updated.count('Updated Dec 9') == 1
     assert _compact_article_byline(updated) == updated
+
+
+def test_sponsored_ad_free_policy_removes_loaders_and_preserves_reporting():
+    from scripts.apply_design_v8 import enforce_sponsored_ad_free
+    raw = ('<html><head><script async src="//scripts.mediavine.com/tags/example.js"></script>'
+           '<script data-tct-mediavine-member-gate data-tct-mediavine-src="//scripts.mediavine.com/tags/example.js" src="/member-ad-gate.js?v=1"></script>'
+           '<script src="/main.js?v=1"></script><link rel="canonical" href="https://example.com/a"></head><body>'
+           '<h1 class="article-headline">A feature</h1>'
+           '<span class="article-byline article-sponsored-byline">Sponsored by Example</span>'
+           '<div class="article-body"><p>Original reporting.</p></div>'
+           '<script data-uid="kit"></script></body></html>')
+    result = enforce_sponsored_ad_free(raw, 'articles/a.html')
+    assert 'data-tct-sponsored-ad-free' in result
+    assert 'scripts.mediavine.com' not in result
+    assert '/member-ad-gate.js' not in result
+    for marker in ('<p>Original reporting.</p>', 'Sponsored by Example', 'rel="canonical"',
+                   'data-uid="kit"', 'src="/main.js?v=1"'):
+        assert marker in result
+    assert enforce_sponsored_ad_free(result, 'articles/a.html') == result
+    assert enforce_sponsored_ad_free(raw, 'index.html') == raw
+    ordinary = raw.replace('article-sponsored-byline', 'ordinary-byline')
+    assert enforce_sponsored_ad_free(ordinary, 'articles/a.html') == ordinary
+    assert 'data-tct-sponsored-ad-free' in enforce_sponsored_ad_free(ordinary, 'articles/a.html', {'a'})
+
+
+def test_existing_sponsored_pages_and_advertising_offer():
+    from pathlib import Path
+    from scripts.apply_design_v8 import sponsored_article_slugs, enforce_sponsored_ad_free
+    root = Path(__file__).resolve().parents[1]
+    slugs = sponsored_article_slugs(root)
+    assert {
+        '2026-10-04-three-generations-later-packard-roofing-remains-rooted-on-the-treasure-coast',
+        '2026-10-21-new-xfinity-store-opens-in-stuart-comcast-announces-35000-grant-for-martin-county-pal',
+        'florida-roof-age-law-roof-inspection-treasure-coast-homeowners',
+    }.issubset(slugs)
+    for slug in slugs:
+        relative = 'articles/' + slug + '.html'
+        raw = (root / relative).read_text(encoding='utf-8')
+        updated = enforce_sponsored_ad_free(transform(raw, relative), relative, slugs)
+        assert 'data-tct-sponsored-ad-free' in updated
+        assert 'data-tct-mediavine-src=' not in updated
+        assert 'scripts.mediavine.com/tags/' not in updated
+        assert 'article-sponsored-byline' in updated
+    for relative in ('content/advertise-page.html', 'advertise.html'):
+        assert 'Ad-free reading experience.' in (root / relative).read_text(encoding='utf-8')
