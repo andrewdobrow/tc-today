@@ -688,3 +688,35 @@ document.addEventListener("keydown", (event) => {
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addPodcastLinks);else addPodcastLinks();
 })();
+
+// Reader contribution measurement. No personal identifiers or payment details.
+(() => {
+  const payment = 'https://donate.stripe.com/4gM5kw9LWfRb7uV6P34ZG01';
+  const placements = [ ['.tct-article-reader-support','article_end'], ['.tct-v8-support','homepage_rail'], ['[data-support-card]','homepage_card'], ['.tct-donate-header','header'], ['.footer-donation-ask','footer'], ['.tct-donate-panel','donation_page'], ['.tct-returning-reader-ask','returning_reader'] ];
+  const seen = new Set();
+  const emit = (name, placement) => { try { if (typeof window.gtag === 'function') window.gtag('event', name, {contribution_placement: placement, transport_type:'beacon'}); } catch (_) {} };
+  const placementFor = node => placements.find(([selector]) => node.closest(selector))?.[1] || 'other';
+  const checkout = a => { try { const u = new URL(a.href); return u.origin + u.pathname === payment; } catch (_) { return false; } };
+  const tag = a => { if (!checkout(a)) return; const u = new URL(a.href); const source = placementFor(a); u.searchParams.set('client_reference_id','tct_' + source); a.href = u.href; };
+  const observer = 'IntersectionObserver' in window ? new IntersectionObserver(entries => entries.forEach(e => { if (!e.isIntersecting || e.intersectionRatio < .5) return; const source = placementFor(e.target); if (!seen.has(source) && typeof window.gtag === 'function') { seen.add(source); emit('contribution_impression',source); } observer.unobserve(e.target); }), {threshold:.5}) : null;
+  function scan() { document.querySelectorAll('a[href]').forEach(tag); for (const [selector] of placements) document.querySelectorAll(selector).forEach(el => { if (!seen.has(placementFor(el))) observer?.observe(el); }); }
+  document.addEventListener('click', e => { const a = e.target.closest?.('a[href]'); if (a && checkout(a)) { tag(a); emit('contribution_click',placementFor(a)); } }, true);
+  function returningAsk() {
+    if (!/^\\/articles\\/[^/]+\\.html$/.test(location.pathname)) return;
+    const body = document.querySelector('.article-body');
+    if (!body || !document.querySelector('.tct-article-reader-support') || document.querySelector('[data-sponsored="true"],.sponsored-label,.community-spotlight')) return;
+    try {
+      const now = Date.now(), day = Math.floor(now / 86400000), last = Number(localStorage.getItem('tct_contribution_last_day') || '-1');
+      localStorage.setItem('tct_contribution_last_day',String(day));
+      const previousPrompt = Number(localStorage.getItem('tct_contribution_prompt_at') || '0');
+      if (last < 0 || last >= day || now - previousPrompt < 7*86400000) return;
+      const p = document.createElement('p'); p.className = 'tct-returning-reader-ask';
+      p.style.cssText = 'font: 14px/1.5 Georgia,serif; border-left: 3px solid #df6c58; padding: 6px 10px; margin: 12px 0;';
+      p.append('Thank you for reading TCT again. ');
+      const a = document.createElement('a'); a.href = payment; a.textContent = 'Help keep local news free with a $5 contribution.'; p.append(a);
+      body.before(p); localStorage.setItem('tct_contribution_prompt_at',String(now));
+    } catch (_) { /* Storage unavailable: no returning-reader prompt. */ }
+  }
+  function init() { returningAsk(); scan(); const grid = document.querySelector('.homepage-v2'); if(grid) new MutationObserver(records => { if(records.some(r=>[...r.addedNodes].some(n=>n.nodeType===1&&(n.matches?.('.tct-v8-support')||n.querySelector?.('.tct-v8-support'))))) scan(); }).observe(grid,{childList:true,subtree:true}); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init,{once:true}); else init();
+})();
