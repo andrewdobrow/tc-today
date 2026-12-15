@@ -16,8 +16,10 @@
     if (!source?.href) return null;
     const a=make('a','tct-v8-support'); a.href=source.href;
     a.append(make('span','tct-v8-story-tag','A NOTE FROM THE PUBLISHER'),make('h2','',"Local news is free to read. It isn't free to produce."));
-    a.append(make('p','','I started TCT to give everyone access to independent local news without a paywall. Advertising helps cover costs, and readers help keep us going.'),make('p','','If TCT is part of your day, please consider a one-time contribution of $5, $10 or $25. — Andrew Dobrow, Publisher'));
-    a.append(make('span','tct-v8-support-cta','Make a contribution'));
+    a.append(make('p','','I started TCT to give everyone access to independent local news without a paywall. Advertising helps cover costs, and readers help keep us going.'),make('p','','If TCT is part of your day, please consider a one-time contribution of $5, $10 or $25.'));
+    const signoff=make('div','tct-support-signature');
+    signoff.append(make('strong','','Andrew Dobrow'),make('span','','Founder & Publisher'));
+    a.append(signoff,make('span','tct-v8-support-cta','Make a contribution'));
     return a;
   };
   const cards = () => Array.from(grid.querySelectorAll('a.grid-card')).filter(x=>!x.matches('[data-support-card],.support-grid-card,.tct-donation-card'));
