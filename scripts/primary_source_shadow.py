@@ -43,10 +43,13 @@ PACKET_SCAN_SECONDS = 45
 SLC_RESEARCH_TARGET = 4
 MAX_NOTICE_FETCHES = 6
 MAX_PACKET_DOWNLOADS = 3
-MAX_SHORTLIST = 30
-MAX_RESEARCH = 8
-MAX_RESEARCH_SECONDS = 180
-MAX_AGENDA_PAGES = 8
+MAX_SHORTLIST = 100
+MAX_RESEARCH = 30
+MAX_RESEARCH_SECONDS = 480
+MAX_ITEM_RESEARCH_SECONDS = 50
+MAX_AGENDA_PAGES = 16
+MAX_ITEMS_PER_PACKET = 40
+ASSIGNMENT_BATCH_SIZE = 6
 MODEL = "gpt-6.1-sol"
 MAX_COST = 0.50
 MAX_CALLS = 13
@@ -70,6 +73,9 @@ def allowed(url, client):
     configured = {**AGENDA_SOURCES, **CIVICCLERK_SOURCES, **DESTINY_SOURCES, **GRANICUS_SOURCES, **NOTICE_SOURCES}
     if client=="fpua" and u.scheme=="https" and u.hostname=="d3n9y02raazwpg.cloudfront.net" and not u.username and not u.password and u.port in (None,443):
         return bool(re.fullmatch(r"/fpua/[a-zA-Z0-9-]+\.pdf",u.path))
+    # The county publishes its adopted SHIP plan on this exact public resource.
+    if client=="martin" and u.scheme=="https" and u.hostname=="www.martin.fl.us" and u.path=="/resources/ship-local-housing-assistance-plan-lhap" and not u.query and not u.username and not u.password and u.port in (None,443):
+        return True
     host = urlsplit(configured[client][1]).hostname if client in configured else client + ".legistar.com"
     return u.scheme == "https" and u.hostname == host and not u.username and not u.password and u.port in (None, 443)
 
@@ -680,10 +686,9 @@ def packet_items(raw_text, packet, pages=None):
         return []
     rows = []
     current = None
-    civic = packet.get("client") in CIVICCLERK_SOURCES
     def starts_item(value):
         return bool(ACTION_TITLE.match(value)) or (
-            civic and not is_minutes and len(value)>=22 and substantial_candidate(value)
+            not is_minutes and len(value)>=22 and substantial_candidate(value)
             and bool(re.search(r"\b(?:presentation|update|review|discussion|report|plan|waiver|reduction|extension|agreement|hearing|application|amendment|funding|project)\b",value,re.I)))
     for line in lines[(marker + 1 if marker is not None else 0):]:
         if AGENDA_END.match(line) or SUPPORT_START.match(line):
@@ -733,7 +738,7 @@ def packet_items(raw_text, packet, pages=None):
         results.append({**packet, "file": packet["url"] + "#item-" + str(n),
                         "title": title, "agenda_row": text[:1000], "packet_excerpt": text[:3000],
                         "score": len(TOPIC.findall(title)) + (3 if re.search(r"housing|intersection|flood|rate increase|transportation|drainage|million", title, re.I) else 0)})
-    return results[:15]
+    return results[:MAX_ITEMS_PER_PACKET]
 
 
 def document_label(raw):
@@ -1001,7 +1006,7 @@ def civic_structured_items(raw,packet):
                     "attachment_refs":refs[:8],"score":len(TOPIC.findall(title))})
             walk(node.get("childItems"),depth+1)
     walk(data["items"])
-    return sorted(result,key=lambda x:(bool(x["attachment_refs"]),x["score"]),reverse=True)[:15]
+    return sorted(result,key=lambda x:(public_impact_priority(x,date.fromisoformat(x["meeting"]["date"]))[0],bool(x["attachment_refs"]),x["score"]),reverse=True)[:MAX_ITEMS_PER_PACKET]
 
 
 def civic_plain_text(session,actual,notes,deadline=None):
@@ -1264,6 +1269,36 @@ def item_outcome_excerpt(text, file_number):
     return ""
 
 
+def focused_document_text(pages, focus, limit=10000):
+    """Retain specific policy provisions in long PDFs instead of only front matter."""
+    pages=[clean(p) for p in pages if clean(p)]
+    whole=clean(" ".join(pages))
+    if len(whole)<=limit:
+        return whole
+    # Use distinctive policy concepts from the agenda memo, never a generic
+    # keyword match as proof that an isolated provision applies.
+    patterns=[p for p in (r"\blifetime\b",r"\bdisaster (?:repair|rehabilitation|mitigation|assistance)\b",
+                          r"\bjurisdiction transfer\b",r"\bmaximum (?:award|assistance|benefit|limit)\b",
+                          r"\b(?:effective date|termination|implementation date)\b")
+              if re.search(p,focus,re.I)]
+    if not patterns:
+        return whole[:limit]
+    # Take distinct contiguous page excerpts around each policy concept. The
+    # model sees the specific provisions before the generic plan introduction.
+    excerpts=[]
+    for p in patterns:
+        matches=[]
+        for n,page in enumerate(pages):
+            for match in re.finditer(p,page,re.I):
+                chunk=page[max(0,match.start()-300):match.end()+1050]
+                specificity=sum(bool(re.search(q,chunk,re.I)) for q in patterns)
+                matches.append((specificity,n,match.start(),chunk))
+        for _,n,_,chunk in sorted(matches,key=lambda v:(-v[0],v[1],v[2]))[:2]:
+            if chunk not in excerpts:
+                excerpts.append(chunk)
+    return clean(" ".join(excerpts + pages))[:limit]
+
+
 def record(session, item, notes, deadline=None):
     from bs4 import BeautifulSoup
     from io import BytesIO
@@ -1369,9 +1404,9 @@ def record(session, item, notes, deadline=None):
             raw_doc = get(session, u, client, max_bytes=8_000_000)
             if raw_doc.startswith(b"%PDF"):
                 reader = PdfReader(BytesIO(raw_doc))
-                pages = list(reader.pages[:20])
+                pages = list(reader.pages[:40])
                 # Preserve page labels in evidence; cap each document and entire packet.
-                excerpt = clean(" ".join((page.extract_text() or "") for page in pages))
+                excerpt = focused_document_text([page.extract_text() or "" for page in pages], item["title"]+" "+full, limit=10000)
             elif "legislationtext" in urlsplit(u).path.lower() or raw_doc.lstrip().lower().startswith((b"<!doctype html", b"<html")):
                 excerpt = clean(BeautifulSoup(raw_doc, "html.parser").get_text(" ", strip=True))
             else:
@@ -1381,7 +1416,7 @@ def record(session, item, notes, deadline=None):
             if len(excerpt) < 150:
                 notes.append({"url": u, "error": "Insufficient extractable document text"})
                 continue
-            docs.append({"id": "attachment" + str(item["attachments_retrieved"] + 1), "url": u, "title": label, "text": excerpt})
+            docs.append({"id": "attachment" + str(item["attachments_retrieved"] + 1), "url": u, "title": label, "text": excerpt, "focused_policy_text": bool(re.search(r"housing assistance plan|jurisdiction transfer",item["title"],re.I))})
             total_chars += len(excerpt)
             item["attachments_retrieved"] += 1
         except Exception as exc:
@@ -1392,6 +1427,26 @@ def policy_context_documents(session, item, candidates, notes, deadline=None):
     """Bounded background retrieval from discovered official records only."""
     result = []
     remaining = 8000
+    if item["client"]=="martin" and re.search(r"\b(?:local housing assistance plan|LHAP)\b",item["title"],re.I):
+        url="https://www.martin.fl.us/resources/ship-local-housing-assistance-plan-lhap"
+        if deadline is None or time.monotonic()<deadline:
+            try:
+                from io import BytesIO
+                from pypdf import PdfReader
+                raw=get(session,url,item["client"],max_bytes=8_000_000)
+                if not raw.startswith(b"%PDF"):
+                    raise ValueError("Adopted housing plan did not return a PDF")
+                pages=[p.extract_text() or "" for p in PdfReader(BytesIO(raw)).pages[:40]]
+                effective=re.search(r"\bEffective Date:\s*(\d{1,2}/\d{1,2}/(?:\d{4}|\d{2}))\b",clean(pages[0]),re.I)
+                if effective:
+                    raw_date=effective.group(1)
+                    effective_date=datetime.strptime(raw_date,"%m/%d/%Y" if len(raw_date.rsplit("/",1)[1])==4 else "%m/%d/%y").date()
+                    if effective_date<date.fromisoformat(item["meeting"]["date"]):
+                        excerpt=focused_document_text(pages,"lifetime disaster repair mitigation maximum award effective date",limit=5500)
+                        result.append({"id":"context-adopted-housing-plan","url":url,"title":"Published earlier county housing assistance plan","text":excerpt,"context_only":True,"focused_policy_text":True,"related_date":effective_date.isoformat()})
+                        remaining-=len(excerpt)
+            except Exception as exc:
+                notes.append({"url":url,"error":"Adopted housing plan context: "+str(exc)[:140]})
     for n, related in enumerate(related_policy_records(item, candidates)):
         if remaining <= 0 or (deadline is not None and time.monotonic() >= deadline):
             break
@@ -1756,6 +1811,10 @@ def public_impact_priority(item, today):
         impact += 12
     if re.search(r"widening|reconstruction|resurfacing|intersection improvements|affordable housing|transportation plan|flood|drainage|stormwater|public safety|annexation|major development|land.use amendment", title, re.I):
         impact += 8
+    if re.search(r"\b(?:roadway jurisdiction transfer|local housing assistance plan|disaster (?:repair|rehabilitation|assistance)|planned non.residential development|recreational vehicle park|RV park|rezoning|conditional use permit|agricultural enclave)\b", title, re.I):
+        impact += 10
+    if re.search(r"\b(?:continued from|continued to|second reading|final adoption)\b", title, re.I):
+        impact += 3
     if re.search(r"mowing|cleaning supplies|striping machine|attorney.client session|utility easement|conveyance of an easement|lot size|routine contract renewal", title, re.I):
         impact -= 10
     if item.get("outcome_links") and item["meeting"]["date"] <= today.isoformat():
@@ -1807,7 +1866,7 @@ def selection_evidence(item, docs):
     # attachments so a long boilerplate record cannot crowd out useful findings.
     snippets = []
     for doc in docs:
-        limit = 2800 if doc["id"].startswith("meeting_outcome") else 2000 if doc["id"] == "action_history" else 1200 if doc["id"] == "record" else 2800
+        limit = 2800 if doc["id"].startswith("meeting_outcome") else 2000 if doc["id"] == "action_history" else 1200 if doc["id"] == "record" else 4500 if doc.get("focused_policy_text") else 2800
         snippets.append({"id":doc["id"], "title":doc.get("title",""),
                          "type":doc.get("document_type",""), "page":doc.get("page"),
                          "context_only":doc.get("context_only", False), "related_title":doc.get("related_title"), "related_date":doc.get("related_date"),
@@ -1839,6 +1898,26 @@ def assignment_decisions(selection, candidates):
         if idx not in records or idx in conflicts:
             records[idx] = {"index":idx,"status":"rejected","reason":"Assignment editor missing, invalid or conflicting decision; held for safety"}
     return list(records.values())
+
+
+def select_in_batches(budget, researched, today):
+    """Keep the evidence-rich assignment request under the cost preflight bound.
+
+    A failed batch is explicitly pending, not a rejection or a history hit.
+    """
+    rows=list(researched.values())
+    decisions=[]
+    for start in range(0,len(rows),ASSIGNMENT_BATCH_SIZE):
+        batch=rows[start:start+ASSIGNMENT_BATCH_SIZE]
+        try:
+            selection=budget.ask("assignment-"+str(start//ASSIGNMENT_BATCH_SIZE+1), SELECT,
+                                 {"today":str(today),"candidates":[selection_evidence(item,docs) for item,docs,_ in batch]},2400)
+        except Exception as exc:
+            decisions.extend({"index":item["index"],"status":"assignment_pending","reason":str(exc)[:220]} for item,_,_ in batch)
+            continue
+        rank={d.get("index"):n for n,d in enumerate(selection.get("assignments",[])) if isinstance(d,dict)} if isinstance(selection,dict) and isinstance(selection.get("assignments"),list) else {}
+        decisions.extend({**d,"batch_rank":rank.get(d["index"],0)} for d in assignment_decisions(selection,[x[0] for x in batch]))
+    return decisions
 
 
 def main():
@@ -1963,10 +2042,7 @@ def main():
             c["freshness"] = freshness(c, today)
             c["history_state"] = rh.state(c, history, today)
         # Balanced candidate pool, bounded before any model call.
-        shortlist = []
-        for client in ALL_SOURCES:
-            pool = [x for x in unique.values() if x["client"] == client]
-            shortlist.extend(sorted(pool, key=lambda x: (x["freshness"]["kind"] != "background_only", {"new":2,"changed":2,"due":1,"deferred":0}[x["history_state"]], public_impact_priority(x,today)), reverse=True)[:10])
+        shortlist = list(unique.values())
         report["discovered_candidates"] = len(unique)
         # Balance jurisdictions and impact before the global cap; do not let a
         # distant future packet displace recent, high-impact legislative records.
@@ -2022,11 +2098,13 @@ def main():
         for item in ordered:
             idx = item["index"]
             if report["research_attempted"] >= MAX_RESEARCH or time.monotonic() >= deadline:
-                report["assignment_decisions"].append({"index":idx,"item":item["title"],"status":"not_researched","reason":"Outside bounded research pool/time budget"})
+                reason = "Research count cap reached" if report["research_attempted"] >= MAX_RESEARCH else "Research wall-clock limit reached"
+                report["assignment_decisions"].append({"index":idx,"item":item["title"],"status":"not_researched","reason":reason})
                 continue
             report["research_attempted"] += 1
+            item_deadline = min(deadline, time.monotonic() + MAX_ITEM_RESEARCH_SECONDS)
             try:
-                docs = record(session, item, report["source_errors"], deadline=deadline)
+                docs = record(session, item, report["source_errors"], deadline=item_deadline)
                 item["freshness"] = freshness(item, today, [date.fromisoformat(d) for d in item.get("official_record_dates", [])])
                 if item["freshness"]["kind"] == "background_only":
                     raise ValueError("No verified recent news hook after research")
@@ -2048,7 +2126,7 @@ def main():
                 item["prior"] = (prior + [r for slug, r in existing.items() if slug not in recalled_slugs])[:4]
                 # Context retrieval cannot alter current-item freshness or identity recall.
                 if TOPIC.search(item["title"]):
-                    context = policy_context_documents(session, item, unique.values(), report["source_errors"], deadline=deadline)
+                    context = policy_context_documents(session, item, unique.values(), report["source_errors"], deadline=item_deadline)
                     item["policy_context_documents"] = len(context)
                     docs.extend(context)
                 evidence = {"today": str(today), "item": {k:v for k,v in item.items() if k != "packet_support"}, "documents":docs}
@@ -2061,17 +2139,19 @@ def main():
         if not researched:
             return
         budget = Budget(OpenAI(api_key=os.environ["OPENAI_API_KEY"], max_retries=0, timeout=75))
-        selection = budget.ask("assignment", SELECT, {"today":str(today), "candidates":[selection_evidence(item, docs) for item, docs, _ in researched.values()]}, 2400)
-        decisions = assignment_decisions(selection, [x[0] for x in researched.values()])
+        decisions = select_in_batches(budget, researched, today)
         for decision in decisions:
             idx = decision["index"]
             report["assignment_decisions"].append({**decision,"item":researched[idx][0]["title"]})
-            if not decision["reason"].startswith("Assignment editor missing, invalid or conflicting"):
+            if decision["status"] == "rejected" and not decision["reason"].startswith("Assignment editor missing, invalid or conflicting"):
                 rh.remember(history, snapshots[idx], today)
                 report["research_history"]["recorded"] += 1
             if decision["status"] != "selected":
                 report["holds"].append({"item":researched[idx][0]["title"],"reason":decision["reason"]})
-        selected = [d for d in decisions if d["status"] == "selected"]
+        # Each batch is editorially ranked. Interleave equally ranked assignments
+        # before using public-impact priority to break ties across batches.
+        selected = sorted((d for d in decisions if d["status"] == "selected"),
+                          key=lambda d:(d.get("batch_rank",0), -public_impact_priority(researched[d["index"]][0],today)[0]))
         for n, assignment in enumerate(selected):
             idx = assignment["index"]
             item, docs, evidence = researched[idx]
@@ -2081,10 +2161,15 @@ def main():
             try:
                 draft = budget.ask("draft-" + str(idx), DRAFT, evidence, 2400)
                 if not evidence_ok(draft, docs):
+                    if isinstance(draft,dict) and draft.get("hold"):
+                        rh.remember(history, snapshots[idx], today)
+                        report["research_history"]["recorded"] += 1
                     report["holds"].append({"item": item["title"], "reason": draft.get("hold", "Evidence validation failed") if isinstance(draft, dict) else "Invalid draft response", "draft": draft})
                     continue
                 length_hold = article_length_hold(draft)
                 if length_hold:
+                    rh.remember(history, snapshots[idx], today)
+                    report["research_history"]["recorded"] += 1
                     report["holds"].append({"item":item["title"],"reason":length_hold,"draft":draft,"word_count":article_word_count(draft)})
                     continue
                 review = budget.ask("verify-" + str(idx), VERIFY, {"evidence": evidence, "draft": draft}, 1200)
@@ -2093,6 +2178,9 @@ def main():
                     if revision["status"]!="not_attempted":
                         report.setdefault("draft_revisions",[]).append({"index":idx,"item":item["title"],**revision})
                 if not isinstance(review, dict) or review.get("verdict") != "pass":
+                    if isinstance(review,dict) and review.get("verdict")=="hold":
+                        rh.remember(history, snapshots[idx], today)
+                        report["research_history"]["recorded"] += 1
                     report["holds"].append({"item": item["title"], "reason": review.get("reason", "Verification did not pass") if isinstance(review, dict) else "Invalid verification response", "draft": draft, "review": review})
                     continue
                 # Check existing canonicals and already accepted shadow drafts.
@@ -2101,6 +2189,8 @@ def main():
                                    "date": today.isoformat(), "source_url": d["item"]["url"]}
                                   for n, d in enumerate(report["drafts"])]
                 duplicate = duplicate_review(item, draft, archive + current_drafts, budget, today)
+                rh.remember(history, snapshots[idx], today)
+                report["research_history"]["recorded"] += 1
                 if duplicate.get("action") != "new_story":
                     if duplicate.get("action") == "update_existing_canonical":
                         report.setdefault("canonical_update_reviews", []).append({"item":item,"draft":draft,"review":review,"duplicate_review":duplicate,"sources":[{"id":d["id"],"url":d["url"]} for d in docs]})
@@ -2126,6 +2216,8 @@ def main():
                 report["holds"].append({"item": item["title"], "reason": str(exc)[:220]})
     finally:
         rh.save_history(args.history, history)
+        report["source_gaps"] = [x for x in report["source_errors"] if x["error"]=="No verified actionable items in front agenda"]
+        report["source_errors"] = [x for x in report["source_errors"] if x["error"]!="No verified actionable items in front agenda"]
         report["calls"] = budget.calls if budget else []
         report["estimated_api_usd"] = round(budget.spent, 6) if budget else 0.0
         (out / "report.json").write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
@@ -2159,12 +2251,13 @@ def main():
         lines.extend(["", "## Held assignments"] + ["- " + str(h.get("item", "")) + ": " + str(h.get("reason", "")) for h in report["holds"]])
         lines.extend(["", "## Local PDF extraction"] + [f"- {p['url']}: {p['bytes']:,} bytes; {p['pages_scanned']}/{p['pages_total']} pages scanned; temporary PDF deleted" for p in report.get("packet_scans",[])])
         lines.extend(["", "## Targeted draft revisions"] + [str(x["item"])+": "+x["status"] for x in report.get("draft_revisions",[])])
+        lines.extend(["", "## Unresolved agenda coverage gaps (not proof of no news)"] + ["- " + x["url"] + ": " + x["error"] for x in report["source_gaps"]])
         lines.extend(["", "## Source errors"] + ["- " + x["url"] + ": " + x["error"] for x in report["source_errors"]])
         (out / "review.md").write_text("\n".join(lines), encoding="utf-8")
         # Do not emit draft text or headlines into the public Actions log.
         print("\n".join(lines[:6 + len(report["sources"])]))
         print("Research history: " + json.dumps(report["research_history"], sort_keys=True))
-        print(f"Unique candidates: {report.get('discovered_candidates', 0)} | Freshness eligible: {report.get('eligible_candidates', 0)} | Researched: {report.get('researched_candidates', 0)} | Drafts: {len(report['drafts'])} | Holds: {len(report['holds'])} | Source errors: {len(report['source_errors'])} | Model calls: {len(report['calls'])}")
+        print(f"Unique candidates: {report.get('discovered_candidates', 0)} | Freshness eligible: {report.get('eligible_candidates', 0)} | Researched: {report.get('researched_candidates', 0)} | Drafts: {len(report['drafts'])} | Holds: {len(report['holds'])} | Unresolved agenda gaps: {len(report['source_gaps'])} | Source errors: {len(report['source_errors'])} | Model calls: {len(report['calls'])}")
 
 if __name__ == "__main__":
     main()
