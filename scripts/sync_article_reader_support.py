@@ -14,7 +14,7 @@ import re
 ROOT = Path(__file__).resolve().parents[1]
 START = "<!-- TCT_ARTICLE_READER_SUPPORT_START -->"
 END = "<!-- TCT_ARTICLE_READER_SUPPORT_END -->"
-EXISTING = re.compile(re.escape(START) + r"[\s\S]*?" + re.escape(END) + r"\s*", re.I)
+EXISTING = re.compile(r"(?m)^[ \t]*" + re.escape(START) + r"[\s\S]*?" + re.escape(END) + r"[ \t]*(?:\r?\n)?", re.I)
 ARTICLE_NEWSLETTER = re.compile(
     r'(?P<indent>^[ \t]*)<aside\b(?=[^>]*\bnewsletter-inline-slot--article\b)[^>]*>',
     re.I | re.M,
@@ -40,8 +40,8 @@ DONATE_HTML = """<!-- TCT_ARTICLE_READER_SUPPORT_START -->
 def update_article(html: str) -> str:
     if REDIRECT.search(html) or 'name="robots" content="noindex,follow"' in html:
         return html
-    # Remove a previously generated instance, then insert exactly once above
-    # the article newsletter signup. This also repairs prior wrong placement.
+    # Remove the old appeal (including its indentation), but keep the next
+    # module’s indentation and its surrounding article content.
     without_old = EXISTING.sub("", html)
     candidates = list(ARTICLE_NEWSLETTER.finditer(without_old))
     if len(candidates) != 1:
