@@ -108,8 +108,26 @@ def test_fort_pierce_burglary_live_article_and_social_surfaces_use_approved_imag
         re.DOTALL,
     )
     assert all(BURGLARY_IMAGE in item for item in items if "<img " in item)
+    # The city index is a rolling list, just like the homepage and RSS.
+    # A historical story need not remain listed; any image-bearing placement
+    # of its exact canonical link must still use the editor-approved image.
     city = (ROOT / "fort-pierce" / "index.html").read_text()
-    assert BURGLARY_IMAGE in city
+    city_items = re.findall(
+        r'<a\b(?=[^>]*href="(?:https://treasurecoast\.today)?'
+        + re.escape(f"/articles/{BURGLARY_SLUG}.html")
+        + r'")[^>]*>.*?</a>',
+        city,
+        re.DOTALL,
+    )
+    assert all(BURGLARY_IMAGE in item for item in city_items if re.search(r"<img\b", item))
+
+    # Keep the permanent archive image contract unconditional, even after
+    # the article rotates off every rolling surface.
+    archive = json.loads((ROOT / "archive.json").read_text())
+    row = next(row for row in archive if row.get("slug") == BURGLARY_SLUG)
+    assert row["image_url"] == BURGLARY_IMAGE
+    assert row["source_image_url"] == BURGLARY_IMAGE
+    assert row["rss_social_image_url"] == BURGLARY_IMAGE
     feed = (ROOT / "feed.xml").read_text()
     entries = re.findall(r"<item>.*?</item>", feed, re.DOTALL)
     assert all(BURGLARY_IMAGE in item for item in entries if BURGLARY_SLUG in item)
