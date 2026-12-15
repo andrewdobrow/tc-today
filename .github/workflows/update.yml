@@ -65,6 +65,9 @@ jobs:
       - name: Checkout repo
         uses: actions/checkout@v4
         with:
+          # A queued scheduled/dispatch run may have been created before the
+          # previous publisher pushed. Read main when the job actually starts.
+          ref: ${{ github.ref_name == 'main' && 'main' || github.sha }}
           # The production site contains thousands of generated pages and a
           # continually growing archive of hourly commits. Downloading every
           # branch, tag, and historical article revision costs 10–17 minutes

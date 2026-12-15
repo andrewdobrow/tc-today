@@ -204,6 +204,9 @@ def test_update_uses_shallow_checkout_unless_historical_bakeoff_requested():
     workflow = (ROOT / ".github/workflows/update.yml").read_text(encoding="utf-8")
     checkout = workflow.split("      - name: Checkout repo\n", 1)[1].split("\n      - name: ", 1)[0]
     assert "actions/checkout@v4" in checkout
+    # Queued main runs must build from the latest published state, not the
+    # event SHA captured before an earlier publisher completed.
+    assert "ref: ${{ github.ref_name == 'main' && 'main' || github.sha }}" in checkout
     assert "fetch-depth: ${{ inputs.model_bakeoff && '0' || '2' }}" in checkout
     # Deploy checks out fresh main separately, independent of the generator.
     assert "      - name: Checkout latest main" in workflow
