@@ -702,7 +702,7 @@ document.addEventListener("keydown", (event) => {
   function scan() { document.querySelectorAll('a[href]').forEach(tag); for (const [selector] of placements) document.querySelectorAll(selector).forEach(el => { if (!seen.has(placementFor(el))) observer?.observe(el); }); }
   document.addEventListener('click', e => { const a = e.target.closest?.('a[href]'); if (a && checkout(a)) { tag(a); emit('contribution_click',placementFor(a)); } }, true);
   function returningAsk() {
-    if (!/^\\/articles\\/[^/]+\\.html$/.test(location.pathname)) return;
+    if (!location.pathname.startsWith('/articles/') || !location.pathname.endsWith('.html') || location.pathname.slice(10).includes('/')) return;
     const body = document.querySelector('.article-body');
     if (!body || !document.querySelector('.tct-article-reader-support') || document.querySelector('[data-sponsored="true"],.sponsored-label,.community-spotlight')) return;
     try {
