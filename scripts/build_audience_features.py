@@ -866,6 +866,10 @@ def _insert_article_recirculation(
     if not block:
         return text
     end = match.end()
+    # Reader support takes precedence over Read Next, including deploy-only rebuilds.
+    support = re.match(r'\s*<!-- TCT_ARTICLE_READER_SUPPORT_START -->.*?<!-- TCT_ARTICLE_READER_SUPPORT_END -->', text[end:], re.S)
+    if support:
+        end += support.end()
     return text[:end] + '\n' + block + '\n' + text[end:].lstrip()
 
 
