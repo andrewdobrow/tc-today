@@ -120,9 +120,6 @@ def _add_headline_fit_script(h):
     return re.sub(r'</head>', HEADLINE_JS + '\n</head>', h, count=1, flags=re.I)
 
 def transform(html, relative):
-    # Bust the article support script cache on retained and newly rendered pages.
-    if relative.startswith('articles/'):
-        html = re.sub(r'(/main\.js\?v=)[^"\']+', r'\g<1>1.13.9.130', html)
     if MARK in html:
         # Refresh cache keys even for previously transformed HTML.
         h = re.sub(r'/tct-v8\.css\?v=\d+', '/tct-v8.css?v=23',
@@ -204,6 +201,13 @@ def enforce_sponsored_ad_free(h, relative, sponsored_slugs=()):
     assert 'data-tct-mediavine-src=' not in h and 'scripts.mediavine.com/tags/' not in h, relative
     return h
 
+def refresh_article_main_script(html, relative):
+    """Refresh only the version query of existing local main.js script tags."""
+    if not relative.startswith('articles/'):
+        return html
+    return re.sub(r'(<script\b[^>]*\bsrc="/main\.js\?v=)[^"&]+(")', r'\g<1>1.13.9.130\2', html)
+
+
 def run(root=ROOT):
     assert (root / 'images/andrew-dobrow.png').is_file(), 'Author portrait missing'
     for name in ('tct-v8.css', 'tct-v8.js', 'tct-article-headline.js'):
@@ -235,6 +239,8 @@ def run(root=ROOT):
             assert transform(after, relative) == after, ('Non-idempotent',relative)
         # Keep normal presentation invariants intact, then apply the explicit
         # paid-content exception before uploading the Pages artifact.
+        after = refresh_article_main_script(after, relative)
+        assert refresh_article_main_script(after, relative) == after, ('Non-idempotent main.js version', relative)
         after = enforce_sponsored_ad_free(after, relative, sponsored_slugs)
         if 'data-tct-sponsored-ad-free' in after:
             ad_free += 1
