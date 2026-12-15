@@ -1866,7 +1866,7 @@ def selection_evidence(item, docs):
     # attachments so a long boilerplate record cannot crowd out useful findings.
     snippets = []
     for doc in docs:
-        limit = 2800 if doc["id"].startswith("meeting_outcome") else 2000 if doc["id"] == "action_history" else 2200 if doc["id"] == "record" else 4500 if doc.get("focused_policy_text") else 2800
+        limit = 2800 if doc["id"].startswith("meeting_outcome") else 2000 if doc["id"] == "action_history" else 1200 if doc["id"] == "record" else 4500 if doc.get("focused_policy_text") else 2800
         snippets.append({"id":doc["id"], "title":doc.get("title",""),
                          "type":doc.get("document_type",""), "page":doc.get("page"),
                          "context_only":doc.get("context_only", False), "related_title":doc.get("related_title"), "related_date":doc.get("related_date"),
