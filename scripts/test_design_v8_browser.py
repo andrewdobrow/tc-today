@@ -99,6 +99,13 @@ with sync_playwright() as p:
     assert target.count() == 1
     for width in (1920, 1440, 1024, 901, 900, 390):
         page.set_viewport_size({'width': width, 'height': 900})
+        top_ask = page.locator('.tct-article-top-ask')
+        assert top_ask.count() == 1
+        assert top_ask.inner_text().endswith('Independent local news, supported by readers. Support TCT.')
+        assert page.locator('.tct-article-top-ask + .article-body').count() == 1
+        assert page.locator('.article-body .tct-article-top-ask').count() == 0
+        assert 'client_reference_id=tct_article_top' in top_ask.locator('a').get_attribute('href')
+        assert page.locator('.tct-returning-reader-ask').count() == 0
         support = page.locator('.tct-article-reader-support')
         assert support.count() == 1
         signature = support.locator('.tct-support-signature')
@@ -186,6 +193,7 @@ with sync_playwright() as p:
             assert page.locator('style[data-tct-sponsored-ad-free]').count() == 1, slug
             assert page.locator('script[data-tct-mediavine-src],script[src*="scripts.mediavine.com"],script[src*="/member-ad-gate.js"]').count() == 0, slug
             assert not ad_requests, (slug,width,ad_requests)
+            assert page.locator('.tct-article-top-ask').count() == 0, slug
             assert page.locator('.article-sponsored-byline').is_visible(), slug
             assert page.locator('.article-body').is_visible(), slug
             assert page.locator('.mv-headline-ad:visible,.mv-leader:visible,.article-ad-banner:visible,.article-banner-slot:visible,.article-house-banner:visible').count() == 0, slug
