@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Place a voluntary reader-support appeal just before each article newsletter form.
+"""Place a voluntary reader-support appeal directly after the article body and before Read Next.
 
 Run after article generation and after the existing newsletter-normalization
 pass. Only the article's presentation is changed; source copy, URLs, event
@@ -23,14 +23,15 @@ REDIRECT = re.compile(r'<meta\s+[^>]*http-equiv=["\']refresh["\']', re.I)
 DONATE_HTML = """<!-- TCT_ARTICLE_READER_SUPPORT_START -->
 <section class="tct-article-reader-support" aria-label="Support free local news">
   <div class="tct-article-reader-support__copy">
-    <span class="tct-article-reader-support__eyebrow">A NOTE TO OUR READERS</span>
-    <h2>Local news needs local support.</h2>
-    <p>From local government decisions and public safety updates to the events bringing our communities together, Treasure Coast Today helps you stay connected to the place you call home.</p>
-    <p>Every story is free to read. If TCT is part of your day, your contribution helps keep it that way.</p>
+    <span class="tct-article-reader-support__eyebrow">A NOTE FROM THE PUBLISHER</span>
+    <h2>Local news is free to read. It isn't free to produce.</h2>
+    <p>I started Treasure Coast Today to give everyone access to local news without a paywall. Advertising helps cover the costs, but reader contributions help me keep building an independent local news source.</p>
+    <p>If TCT helps you stay informed, please consider contributing $5, $10, $25 or any amount. Thank you for reading.</p>
+    <p class="tct-support-signature">— Andrew Dobrow, Founder &amp; Publisher</p>
   </div>
   <div class="tct-article-reader-support__action">
-    <a href="https://donate.stripe.com/4gM5kw9LWfRb7uV6P34ZG01" class="tct-article-reader-support__button"><span aria-hidden="true">&#9829;</span> Support TCT Today <span aria-hidden="true">&rarr;</span></a>
-    <small>Give any amount. Processed securely using Stripe.</small>
+    <a href="https://donate.stripe.com/4gM5kw9LWfRb7uV6P34ZG01" class="tct-article-reader-support__button"><span aria-hidden="true">&#9829;</span> Make a contribution <span aria-hidden="true">&rarr;</span></a>
+    <small>One-time gift of any amount. Secure Stripe checkout.</small>
   </div>
 </section>
 <!-- TCT_ARTICLE_READER_SUPPORT_END -->"""
@@ -47,10 +48,29 @@ def update_article(html: str) -> str:
         if not candidates and START not in html:
             return html  # pages not carrying a newsletter are out of scope
         raise ValueError(f"Expected exactly one article newsletter slot, found {len(candidates)}")
+    # Prefer the start of Read Next; otherwise use the end of a simple body.
+    # Fall back to the newsletter for nested/custom layouts.
     match = candidates[0]
-    indent = match.group("indent")
+    marker = re.search(r'^[ \t]*<!-- TCT_ARTICLE_RECIRCULATION_START -->', without_old, re.M)
+    if marker and marker.start() < match.start():
+        offset = marker.start()
+        indent = ''
+    else:
+        body = re.search(r'<div\b(?=[^>]*class=["\']article-body["\'])[^>]*>.*?</div>', without_old, re.I | re.S)
+        if body and body.end() < match.start() and not re.search(r'<div\b', body.group(0).split('>', 1)[1], re.I):
+            offset = body.end()
+            # Use the existing newline, if any, to keep reruns idempotent.
+            if without_old[offset:offset+1] == '\n':
+                offset += 1
+            indent = ''
+        else:
+            offset = match.start()
+            indent = match.group('indent')
     appeal = "\n".join(indent + line if line else "" for line in DONATE_HTML.split("\n"))
-    result = without_old[:match.start()] + appeal + "\n" + without_old[match.start():]
+    prefix = without_old[:offset]
+    if prefix and not prefix.endswith('\n'):
+        prefix += '\n'
+    result = prefix + appeal + '\n' + without_old[offset:]
     return result
 
 
