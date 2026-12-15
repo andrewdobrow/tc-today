@@ -28,9 +28,9 @@ def test_inserts_clear_one_time_support_appeal_before_newsletter():
     before = _article()
     after = update_article(before)
     assert START in after and END in after
-    assert "Local news needs local support." in after
-    assert "Support TCT Today" in after
-    assert "Give any amount. Processed securely using Stripe." in after
+    assert "Local news is free to read. It isn't free to produce." in after
+    assert "Make a contribution" in after
+    assert "One-time gift of any amount. Secure Stripe checkout." in after
     assert "No subscription required." not in after
     assert after.index(START) < after.index('newsletter-inline-slot--article')
     assert after.index('newsletter-inline-slot--article') < after.index('article-share')
@@ -41,7 +41,7 @@ def test_inserts_clear_one_time_support_appeal_before_newsletter():
 
 def test_replaces_outdated_appeal_without_duplication():
     old = update_article(_article()).replace(
-        "Local news needs local support.", "Old fundraising message"
+        "Local news is free to read. It isn't free to produce.", "Old fundraising message"
     )
     updated = update_article(old)
     assert "Old fundraising message" not in updated
@@ -101,3 +101,12 @@ def test_current_article_styles_contain_responsive_module():
     assert ".tct-article-reader-support" in css
     assert ".tct-article-reader-support__button" in css
     assert "@media (max-width: 700px)" in css
+
+
+def test_support_precedes_read_next_and_survives_recirculation_rebuild():
+    marker = '<!-- TCT_ARTICLE_RECIRCULATION_START -->'
+    end_marker = '<!-- TCT_ARTICLE_RECIRCULATION_END -->'
+    before = _article().replace('  ' + NEWSLETTER, marker + '<section>Related</section>' + end_marker + '\n  ' + NEWSLETTER)
+    after = update_article(before)
+    assert after.index('</p></div>') < after.index(START) < after.index(marker)
+    assert update_article(after) == after

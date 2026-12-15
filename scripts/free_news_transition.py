@@ -220,9 +220,9 @@ def _rewrite_home_support(text: str) -> str:
     replacement = f"""<a href="https://donate.stripe.com/4gM5kw9LWfRb7uV6P34ZG01" class="grid-card tct-membership-card tct-donation-card" data-cat="all" data-support-card="true" aria-label="Support Treasure Coast Today with a voluntary contribution">
         <div class="tct-membership-card-inner">
           <span class="tct-membership-kicker">A NOTE TO OUR READERS</span>
-          <h2 class="tct-membership-headline">Local news needs local support.</h2>
-          <p class="tct-membership-copy">From local government decisions and public safety updates to the events bringing our communities together, Treasure Coast Today helps you stay connected to the place you call home.</p>
-          <p class="tct-membership-copy tct-membership-copy--ask">Every story is free to read. If TCT is part of your day, your contribution helps keep it that way.</p>
+          <h2 class="tct-membership-headline">Local news is free to read. It isn&#39;t free to produce.</h2>
+          <p class="tct-membership-copy">I started TCT to give everyone access to independent local news without a paywall. Advertising helps cover costs, and readers help keep us going.</p>
+          <p class="tct-membership-copy tct-membership-copy--ask">If TCT is part of your day, please consider a one-time contribution of $5, $10 or $25. — Andrew Dobrow, Publisher</p>
           <span class="tct-membership-cta">{DONATE_HEART_SVG} Support TCT Today <span class="tct-membership-cta-arrow" aria-hidden="true">&rarr;</span></span>
           <span class="tct-membership-assurance">Give any amount. Processed securely using Stripe.</span>
         </div>
@@ -461,7 +461,7 @@ def create_donation_page(root: Path, payment_link: str) -> None:
         <p class="tct-donate-lead">Treasure Coast Today covers Martin, St. Lucie and Indian River counties without a paywall. If our reporting matters to you, help keep it going.</p>
         <div class="tct-donate-panel">
           <h2>Make a donation</h2>
-          <p>Choose your own amount on Stripe's secure checkout. Contributions are voluntary, and you never have to donate to read a story.</p>
+          <p>Consider a one-time contribution of $5, $10 or $25, or choose any amount on Stripe's secure checkout. Every story remains free to read.</p>
           <a class="tct-donate-button" href="{html.escape(payment_link, quote=True)}" rel="noopener noreferrer">{DONATE_HEART_SVG} Support TCT Today</a>
           <p class="tct-donate-disclosure">Donations are processed securely using Stripe.</p>
         </div>
