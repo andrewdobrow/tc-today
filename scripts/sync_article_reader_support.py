@@ -27,7 +27,7 @@ DONATE_HTML = """<!-- TCT_ARTICLE_READER_SUPPORT_START -->
     <h2>Local news is free to read. It isn't free to produce.</h2>
     <p>I started Treasure Coast Today to give everyone access to local news without a paywall. Advertising helps cover the costs, but reader contributions help me keep building an independent local news source.</p>
     <p>If TCT helps you stay informed, please consider contributing $5, $10, $25 or any amount. Thank you for reading.</p>
-    <p class="tct-support-signature">— Andrew Dobrow, Founder &amp; Publisher</p>
+    <div class="tct-support-signature"><strong>Andrew Dobrow</strong><span>Founder &amp; Publisher</span></div>
   </div>
   <div class="tct-article-reader-support__action">
     <a href="https://donate.stripe.com/4gM5kw9LWfRb7uV6P34ZG01" class="tct-article-reader-support__button"><span aria-hidden="true">&#9829;</span> Make a contribution <span aria-hidden="true">&rarr;</span></a>

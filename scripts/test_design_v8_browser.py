@@ -99,6 +99,19 @@ with sync_playwright() as p:
     assert target.count() == 1
     for width in (1920, 1440, 1024, 901, 900, 390):
         page.set_viewport_size({'width': width, 'height': 900})
+        support = page.locator('.tct-article-reader-support')
+        assert support.count() == 1
+        signature = support.locator('.tct-support-signature')
+        assert signature.locator('strong').inner_text() == 'Andrew Dobrow'
+        assert signature.locator('span').inner_text() == 'Founder & Publisher'
+        copy = support.locator('.tct-article-reader-support__copy').bounding_box()
+        button = support.locator('.tct-article-reader-support__button')
+        action = button.bounding_box()
+        assert action['y'] >= copy['y'] + copy['height'] - 1, (width, copy, action)
+        assert abs(action['x'] - copy['x']) < 2 and abs(action['width'] - copy['width']) < 2, (width, copy, action)
+        assert button.evaluate("e => getComputedStyle(e).backgroundColor") == 'rgb(189, 80, 62)'
+        assert button.evaluate("e => getComputedStyle(e).color") == 'rgb(255, 255, 255)'
+        assert action['height'] >= 56
         # Only the editorial reading text changes; headline and UI retain DM Sans.
         body_font = page.locator('.article-body p').first.evaluate("""e => {
             const s = getComputedStyle(e);

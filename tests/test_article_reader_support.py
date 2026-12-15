@@ -30,6 +30,7 @@ def test_inserts_clear_one_time_support_appeal_before_newsletter():
     assert START in after and END in after
     assert "Local news is free to read. It isn't free to produce." in after
     assert "Make a contribution" in after
+    assert '<div class="tct-support-signature"><strong>Andrew Dobrow</strong><span>Founder &amp; Publisher</span></div>' in after
     assert "One-time gift of any amount. Secure Stripe checkout." in after
     assert "No subscription required." not in after
     assert after.index(START) < after.index('newsletter-inline-slot--article')
