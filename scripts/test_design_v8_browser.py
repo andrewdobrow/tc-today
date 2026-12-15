@@ -116,7 +116,10 @@ with sync_playwright() as p:
         assert abs(author['x'] - date['x']) < 1, (width, author, date)
         assert author['x'] >= photo['x'] + photo['width'] + 8
         assert date['y'] >= author['y'] + author['height'] - 1
-        assert abs(author['y'] - photo['y']) <= 10
+        # The portrait is centered beside the name and stacked publication timestamps,
+        # not top-aligned to the author's first text line.
+        meta = page.locator('.tct-v8-compact-byline').bounding_box()
+        assert abs((photo['y'] + photo['height'] / 2) - (meta['y'] + meta['height'] / 2)) <= 10, (width, photo, meta)
         column = page.locator('.article-main-column').bounding_box()
         rect = page.locator('.article-headline').bounding_box()
         assert abs(rect['x'] - column['x']) < 2, (width, rect, column)
