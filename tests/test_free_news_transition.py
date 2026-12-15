@@ -112,8 +112,11 @@ def test_homepage_support_card_no_longer_sells_subscriptions():
               'data-support-card="true"><div>Membership $1/month</div></a>')
     after = _rewrite_home_support(before)
     assert 'href="https://donate.stripe.com/4gM5kw9LWfRb7uV6P34ZG01"' in after
-    assert "Local news needs local support." in after
-    assert "From local government decisions and public safety updates" in after
+    assert "Local news is free to read. It isn&#39;t free to produce." in after
+    assert "I started TCT to give everyone access to independent local news without a paywall." in after
+    assert '<div class="tct-support-signature"><strong>Andrew Dobrow</strong><span>Founder &amp; Publisher</span></div>' in after
+    assert "one-time contribution of $5, $10 or $25." in after
+    assert "$25. — Andrew Dobrow" not in after
     assert "Support TCT Today" in after
     assert "Give any amount. Processed securely using Stripe." in after
     assert "No subscription required." not in after
@@ -121,7 +124,9 @@ def test_homepage_support_card_no_longer_sells_subscriptions():
     assert "A NOTE TO OUR READERS" in after
     assert "Read for free" not in after
     assert "tct-membership-options" not in after
-    assert "$1" not in after
+    assert "$1/month" not in after
+    assert "/subscribe.html" not in after
+    assert "Membership $1" not in after
 
 
 def test_privacy_policy_mentions_payments_and_for_profit_status():
