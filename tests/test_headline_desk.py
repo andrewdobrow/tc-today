@@ -108,3 +108,37 @@ def test_brightline_copyedit_keeps_permalink_dates_and_body(tmp_path):
     archive.write_text(json.dumps([dict(original, headline=future)]))
     repair(tmp_path)
     assert json.loads(archive.read_text())[0]["headline"] == future
+
+
+def test_inverted_pyramid_is_shared_by_writer_update_and_copy_desk():
+    from tct_engine.headline_desk import INVERTED_PYRAMID_STANDARD
+    from tct_engine.prose_quality import REVIEW_PROMPT, REPAIR_PROMPT, REVIEW_VERSION
+
+    assert "mandatory inverted pyramid for hard news" in INVERTED_PYRAMID_STANDARD
+    assert "The story scope determines relevance and the headline, never the reverse" in INVERTED_PYRAMID_STANDARD
+    assert "Newest is not automatically most important" in INVERTED_PYRAMID_STANDARD
+    assert INVERTED_PYRAMID_STANDARD in HEADLINE_EDITORIAL_STANDARD
+    assert INVERTED_PYRAMID_STANDARD in REVIEW_PROMPT
+    assert INVERTED_PYRAMID_STANDARD in REPAIR_PROMPT
+    assert "lead materially narrows a multi-development event" in REVIEW_PROMPT
+    assert "inverted-pyramid" in REVIEW_VERSION
+    generator = (ROOT / "scripts/generate.py").read_text()
+    composer = (ROOT / "tct_engine/semantic_material_update.py").read_text()
+    assert "NEWSROOM_COPY_DESK_STANDARD = INVERTED_PYRAMID_STANDARD" in generator
+    assert "{HEADLINE_EDITORIAL_STANDARD}" in composer
+    for prompt in (generator, composer, REVIEW_PROMPT, REPAIR_PROMPT):
+        assert "material means useful to the specific story promised by the headline" not in prompt
+
+
+def test_state_of_city_rewrite_retains_material_receipt_and_broad_lead():
+    config = json.loads((ROOT / "data/article-content-overrides.json").read_text())
+    ov = config["overrides"]["2026-12-03-port-st-lucie-state-of-the-city-giordano"]
+    lead = ov["body"].split("\n\n")[0]
+    assert "State of the City address" in lead
+    for topic in ("charter", "flooding", "crime", "jobs"):
+        assert topic in lead
+    for detail in ("three stormwater ponds", "18%", "10%", "36%", "45,499", "2029 through 2038"):
+        assert detail in ov["body"]
+    assert ov["mark_meaningful_update"] is True
+    assert ov["meaningful_update_at"] == "2026-12-16T03:26:18Z"
+    assert ov["replace_body_without_update_banner"] is True
