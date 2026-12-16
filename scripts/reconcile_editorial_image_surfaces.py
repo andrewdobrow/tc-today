@@ -149,22 +149,31 @@ def reconcile(root: Path = ROOT) -> list[str]:
         ):
             touched.add("data/rss-social-image-authority.json")
 
-    # These two listing URLs were separately flagged, but the catalog IDs
-    # do not identify a specific card URL. Temporarily use the branded fallback
-    # for every article-linked thumbnail on those listings until identified.
+    # Temporarily substitute city photographs for unverified listing cards.
+    # Preserve the exact article-specific rights-removal override where present.
+    library = json.loads((root / "data/editorial-image-library.json").read_text(encoding="utf-8")) if (root / "data/editorial-image-library.json").is_file() else {}
     for city in ("jensen-beach", "stuart"):
         page = root / city / "index.html"
-        if not page.is_file():
+        pool = library.get("pools", {}).get("cities/" + city, [])
+        if not page.is_file() or not pool:
             continue
         before = page.read_text(encoding="utf-8")
+        cursor = 0
+
+        def city_card(match):
+            nonlocal cursor
+            slug = match.group(1)
+            entry = overrides.get(slug, {})
+            if str(entry.get("reason", "")).startswith("replace_rights_flagged_image_catalog_"):
+                approved = entry["image_url"]
+            else:
+                approved = "https://treasurecoast.today" + pool[cursor % len(pool)]
+                cursor += 1
+            return IMG_SRC.sub(lambda img: img.group(1) + approved + img.group(2), match.group(0))
+
         after = re.sub(
-            r'<a\b[^>]*\bhref="[^"]*/articles/[^"]+\.html(?:[?#][^"]*)?"[^>]*>.*?</a>',
-            lambda m: IMG_SRC.sub(
-                lambda img: img.group(1) + "https://treasurecoast.today/og-image.png" + img.group(2),
-                m.group(0),
-            ),
-            before,
-            flags=re.I | re.S,
+            r'<a\b[^>]*\bhref="[^"]*/articles/([^"/]+)\.html(?:[?#][^"]*)?"[^>]*>.*?</a>',
+            city_card, before, flags=re.I | re.S,
         )
         if _write_if_changed(page, before, after):
             touched.add(str(page.relative_to(root)))
