@@ -41,6 +41,27 @@ def sync_archive(root: Path = ROOT) -> tuple[int, int]:
         found += 1
         # Preserve source_image_url and hosted_image_url as provenance of the
         # original feed/mirror. Only the displayed and social URLs are pinned.
+        # Rights removals must not expose the original asset through public
+        # archive metadata or allow a later image recovery to treat it as approved.
+        # The original records remain in repository history for evidence.
+        if str(override.get("reason") or "").startswith("replace_rights_flagged_image_catalog_"):
+            for field in ("source_image_url", "hosted_image_url", "image_storage_key",
+                          "image_storage_provider", "image_sha256", "image_credit",
+                          "carousel_images"):
+                if field in row:
+                    del row[field]
+                    dirty = True
+            for field, value in {
+                "is_fallback_image": True,
+                "social_image_is_source": False,
+                "social_image_source": "manual_article_image_override",
+                "article_image_mirror_status": "rights_removed",
+                "rss_social_image_kind": "fallback",
+                "image_source": "rights_removed_fallback",
+            }.items():
+                if row.get(field) != value:
+                    row[field] = value
+                    dirty = True
         if row.get("image_url") != url:
             row["image_url"] = url
             changed += 1
