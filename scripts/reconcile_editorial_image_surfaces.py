@@ -149,6 +149,26 @@ def reconcile(root: Path = ROOT) -> list[str]:
         ):
             touched.add("data/rss-social-image-authority.json")
 
+    # These two listing URLs were separately flagged, but the catalog IDs
+    # do not identify a specific card URL. Temporarily use the branded fallback
+    # for every article-linked thumbnail on those listings until identified.
+    for city in ("jensen-beach", "stuart"):
+        page = root / city / "index.html"
+        if not page.is_file():
+            continue
+        before = page.read_text(encoding="utf-8")
+        after = re.sub(
+            r'<a\b[^>]*\bhref="[^"]*/articles/[^"]+\.html(?:[?#][^"]*)?"[^>]*>.*?</a>',
+            lambda m: IMG_SRC.sub(
+                lambda img: img.group(1) + "https://treasurecoast.today/og-image.png" + img.group(2),
+                m.group(0),
+            ),
+            before,
+            flags=re.I | re.S,
+        )
+        if _write_if_changed(page, before, after):
+            touched.add(str(page.relative_to(root)))
+
     # iOS reads archive.json, not the website HTML. Keep its native thumbnail
     # pinned to the same editorial selection, even on deploy-only runs.
     archive_path = root / "archive.json"
