@@ -30365,6 +30365,9 @@ def _semantic_gate_article_payload(item, *, include_archive_body=False):
         ),
         "first_published": str(item.get("first_published") or ""),
         "date": str(item.get("date") or ""),
+        "meaningful_update_validated": item.get("meaningful_update_validated") is True,
+        "canonical_last_material_update_at": str(item.get("canonical_last_material_update_at") or ""),
+        "last_meaningful_update_at": str(item.get("last_meaningful_update_at") or ""),
         "source_url": _normalized_external_source_url(
             item.get("source_url")
             or item.get("_source_url")
@@ -30915,6 +30918,16 @@ def _new_semantic_publication_gate_report():
     }
 
 
+def _semantic_retrieval_archive_datetime(row):
+    """Retrieve living canonicals by verified reporting activity, not URL age."""
+    if row.get("meaningful_update_validated") is True:
+        for key in ("canonical_last_material_update_at", "last_meaningful_update_at"):
+            stamp = _parse_any_datetime(row.get(key))
+            if stamp is not None:
+                return stamp.astimezone(timezone.utc)
+    return _archive_record_datetime(row) or _slug_date(row.get("slug"))
+
+
 def _semantic_gate_recent_archive_rows(incoming, archive):
     incoming_dt = _cross_source_date_value(incoming) or datetime.now(timezone.utc).date()
     incoming_date = incoming_dt.date() if isinstance(incoming_dt, datetime) else incoming_dt
@@ -30922,11 +30935,12 @@ def _semantic_gate_recent_archive_rows(incoming, archive):
     for row in archive or []:
         if not isinstance(row, dict) or not row.get("slug"):
             continue
-        if row.get("is_custom") or row.get("authoritative_custom"):
+        # Editorial custom canonicals participate in identity retrieval; paid copy does not.
+        if row.get("sponsored") or row.get("is_sponsored"):
             continue
         if not _archive_entry_live_identity_safe(row):
             continue
-        row_dt = _archive_record_datetime(row) or _slug_date(row.get("slug"))
+        row_dt = _semantic_retrieval_archive_datetime(row)
         if row_dt is None or incoming_date is None:
             continue
         try:
@@ -31269,11 +31283,12 @@ def _terminal_permalink_recent_archive_rows(incoming, archive):
     for row in archive or []:
         if not isinstance(row, dict) or not row.get("slug"):
             continue
-        if row.get("is_custom") or row.get("authoritative_custom"):
+        # Editorial custom canonicals participate in identity retrieval; paid copy does not.
+        if row.get("sponsored") or row.get("is_sponsored"):
             continue
         if not _archive_entry_live_identity_safe(row):
             continue
-        row_dt = _archive_record_datetime(row) or _slug_date(row.get("slug"))
+        row_dt = _semantic_retrieval_archive_datetime(row)
         if row_dt is None or incoming_date is None:
             continue
         row_date = row_dt.date() if isinstance(row_dt, datetime) else row_dt
@@ -32106,6 +32121,16 @@ def _semantic_material_update_composition(
             "status": "editorial_copy_locked",
             "reason": "Publisher has explicitly finalized this regional deadline article.",
             "validation_errors": ["editorial_copy_locked"],
+        }
+        report.setdefault("material_update_compositions", []).append(result)
+        return None, result
+    if (canonical.get("is_custom") or canonical.get("authoritative_custom")) and not _authorized_custom_material_update(incoming, canonical):
+        result = {
+            "phase": phase,
+            "canonical_slug": canonical["slug"],
+            "status": "custom_update_requires_target_authority",
+            "reason": "Custom canonical retrieved for comparison; new copy requires target-bound material-update authority.",
+            "validation_errors": ["custom_update_requires_target_authority"],
         }
         report.setdefault("material_update_compositions", []).append(result)
         return None, result
@@ -37154,6 +37179,13 @@ def _archive_headline_slug_alignment(entry):
         and str(entry.get("meaningful_update_basis") or "") in {
             "contextual_update_contract",
             "semantic_material_update_gate",
+        }
+    ) or bool(
+        (entry.get("is_custom") or entry.get("authoritative_custom"))
+        and entry.get("meaningful_update_validated") is True
+        and entry.get("last_meaningful_update_at")
+        and entry.get("meaningful_update_basis") in {
+            "explicit_publisher_material_update", "explicit_publisher_material_update_receipt",
         }
     )
     if validated_evolution:
