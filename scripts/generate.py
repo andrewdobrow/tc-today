@@ -2663,7 +2663,11 @@ def _apply_article_content_overrides_to_outputs(output_root=None):
         ov = overrides.get(slug)
         if not ov or (ov.get("expected_headline") and row.get("headline") != ov["expected_headline"]):
             continue
-        _apply_publisher_override_update_receipt(row, ov)
+        if _apply_publisher_override_update_receipt(row, ov):
+            # A recovered material receipt must reopen the same editorial competition
+            # as a material update stamped during normal publication. Only the first
+            # successful canonical receipt triggers this; replay is idempotent.
+            CANONICAL_HERO_REFRESHED_SLUGS_THIS_RUN.add(slug)
         for field in ("headline", "teaser", "body", "image_url", "updated", "date_modified", "meaningful_update_at"):
             if ov.get(field):
                 row[field] = ov[field]
