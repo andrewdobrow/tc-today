@@ -13,7 +13,7 @@ import re
 ROOT = Path(__file__).resolve().parents[1]
 MARK = 'data-tct-design="v8"'
 PHOTO = '<img class="tct-v8-author-photo" src="/images/andrew-dobrow.png" alt="" width="40" height="40" decoding="async">'
-CSS = '<link rel="stylesheet" href="/tct-v8.css?v=24" data-tct-v8-style>'
+CSS = '<link rel="stylesheet" href="/tct-v8.css?v=25" data-tct-v8-style>'
 JS = '<script src="/tct-v8.js?v=6" data-tct-v8-script></script>'
 HEADLINE_JS = '<script defer src="/tct-article-headline.js?v=2" data-tct-headline-fit></script>'
 ADVERTISE = '<a class="tct-v8-advertise" href="/advertise.html">ADVERTISE</a>'
@@ -122,7 +122,7 @@ def _add_headline_fit_script(h):
 def transform(html, relative):
     if MARK in html:
         # Refresh cache keys even for previously transformed HTML.
-        h = re.sub(r'/tct-v8\.css\?v=\d+', '/tct-v8.css?v=24',
+        h = re.sub(r'/tct-v8\.css\?v=\d+', '/tct-v8.css?v=25',
                       re.sub(r'/tct-v8\.js\?v=\d+', '/tct-v8.js?v=6', html))
         return _add_headline_fit_script(_add_headline_ad(_compact_article_byline(_fit_article_headline(_remove_article_deck(h))))) if relative.startswith('articles/') else h
     if not HEADER.search(html):
