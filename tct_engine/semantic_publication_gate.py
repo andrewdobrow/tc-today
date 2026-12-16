@@ -248,6 +248,13 @@ def _parse_datetime(value: object) -> datetime | None:
 
 
 def _article_datetime(article: Mapping[str, Any]) -> datetime | None:
+    # Only a validated editorial update extends a canonical's retrieval window.
+    # Do not use routine render/lastmod changes as material reporting activity.
+    if article.get("meaningful_update_validated") is True:
+        for key in ("canonical_last_material_update_at", "last_meaningful_update_at"):
+            dt = _parse_datetime(article.get(key))
+            if dt is not None:
+                return dt
     for key in (
         "published_at", "first_published", "published", "source_published",
         "date", "lastmod",

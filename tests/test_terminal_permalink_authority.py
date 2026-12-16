@@ -422,3 +422,85 @@ def test_rabies_alert_material_update_cannot_discard_health_advisory(monkeypatch
     assert "rabies_human_exposure_guidance_missing" in diagnostic["missing"]
     assert g._update_replacement_diagnostics({"headline":cfg["headline"],"body":cfg["body"]},canonical)["passed"]
     assert g._update_replacement_diagnostics(lost,{"slug":"unrelated-article"})["passed"]
+
+
+def test_december_state_of_city_custom_canonical_recalled_after_validated_update(monkeypatch):
+    g = _load_generate()
+    slug = "2026-12-03-port-st-lucie-state-of-the-city-giordano"
+    canonical = {
+        "slug": slug,
+        "headline": "Port St. Lucie mayor calls for stronger mayoral powers, outlines flood and safety priorities",
+        "permalink_origin_headline": "Port St. Lucie State of the City address: Giordano",
+        "teaser": "Mayor Steven Giordano called for a charter amendment in his first State of the City address.",
+        "body": "Port St. Lucie Mayor Steven Giordano used his first State of the City address to call for a change to the city charter. He will ask the City Council to begin amending the charter to transfer hiring and firing authority from the city manager to the elected mayor. Voters would have to approve the change.",
+        "date": "2026-12-03",
+        "lastmod": "2026-12-03",
+        "first_published": "2026-12-03T15:00:00Z",
+        "is_custom": True,
+        "authoritative_custom": True,
+        "meaningful_update_validated": True,
+        "meaningful_update_basis": "explicit_publisher_material_update_receipt",
+        "canonical_last_material_update_at": "2026-12-16T03:26:18Z",
+        "last_meaningful_update_at": "2026-12-16T03:26:18Z",
+        "category_key": "st_lucie",
+        "editorial_story_id": "story_custom_giordano",
+    }
+    incoming = {
+        "headline": "Port St. Lucie mayor seeks charter change to shift power to elected officials",
+        "body": "Port St. Lucie Mayor Steven Giordano announced Tuesday night during his first State of the City address that he will ask the City Council to begin amending the city charter to shift authority from the city manager to the mayor and council. Any charter amendment would require voter approval.",
+        "published": "2026-12-16T11:58:06Z",
+        "source_url": "https://www.wpbf.com/article/port-st-lucie-mayor-wants-shift-city-manager-to-mayor-council/74714766",
+        "category_key": "st_lucie",
+    }
+    assert g._semantic_gate_recent_archive_rows(incoming, [canonical]) == [canonical]
+    payload = g._semantic_gate_article_payload(canonical)
+    assert payload["canonical_last_material_update_at"] == "2026-12-16T03:26:18Z"
+    from tct_engine.semantic_publication_gate import candidate_evidence
+    evidence = candidate_evidence(g._semantic_gate_article_payload(incoming), payload, window_days=7)
+    assert evidence["day_gap"] == 0
+    assert "outside_recent_window" not in evidence["reasons"]
+    assert slug in [row["slug"] for row in g._terminal_permalink_recent_archive_rows(incoming, [canonical])]
+    assert g._semantic_gate_recent_archive_rows(incoming, [dict(canonical, meaningful_update_validated=False)]) == []
+    assert g._terminal_permalink_recent_archive_rows(incoming, [dict(canonical, sponsored=True)]) == []
+
+    def adjudicate(*args, **kwargs):
+        assert slug in [row["slug"] for row in kwargs["candidates"]]
+        return {
+            "status": "validated",
+            "action": g.SEMANTIC_ACTION_DUPLICATE,
+            "selected_candidate_slug": slug,
+            "same_real_world_event": True,
+            "material_new_update": False,
+            "independently_newsworthy_followup": False,
+            "confidence": 0.99,
+            "shared_anchors": ["same December 15 State of the City address and charter proposal"],
+            "novel_facts": [],
+            "reason": "Already reported in the updated custom canonical.",
+            "validation_errors": [],
+        }
+
+    monkeypatch.setattr(g, "adjudicate_semantic_publication_candidates", adjudicate)
+    decision, selected, _ = g._run_terminal_permalink_gate(
+        incoming, [canonical], {"entries": {}}, g._new_semantic_publication_gate_report()
+    )
+    assert decision["action"] == g.SEMANTIC_ACTION_DUPLICATE
+    assert selected is canonical
+
+    # Recall is not permission to overwrite a publisher-authored page.
+    update, receipt = g._semantic_material_update_composition(
+        canonical, incoming, {"action": g.SEMANTIC_ACTION_UPDATE}, {},
+        phase="terminal_permalink_authority",
+    )
+    assert update is None
+    assert receipt["status"] == "custom_update_requires_target_authority"
+
+
+def test_december_state_of_city_duplicate_has_durable_retirement():
+    import json
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    rows = json.loads((root / "data/source-retirement-editor-overrides.json").read_text())["retirements"]
+    row = next(r for r in rows if r["slug"] == "2026-12-16-port-st-lucie-mayor-seeks-charter-change-to-shift-power-to-elected-officials")
+    assert row["action"] == "canonical_redirect"
+    assert row["target_slug"] == "2026-12-03-port-st-lucie-state-of-the-city-giordano"
