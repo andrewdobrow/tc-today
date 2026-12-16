@@ -100,3 +100,31 @@ def test_final_desk_one_structured_provider_call():
     assert decision["order"]==["b","a"]
     assert len(client.calls)==1
     assert client.calls[0]["model"]=="configured-model"
+
+
+def test_restored_canonical_receipt_reopens_hero_competition_once(tmp_path, monkeypatch):
+    from scripts import generate as g
+    now = datetime.now(timezone.utc)
+    slug = "existing-material-update"
+    row = {"slug": slug, "headline": "New verified development",
+           "first_published": (now - timedelta(days=12)).isoformat()}
+    override = {"expected_headline": row["headline"], "mark_meaningful_update": True,
+                "update_status": "material_update",
+                "meaningful_update_at": (now - timedelta(minutes=5)).isoformat()}
+    archive_path = tmp_path / "archive.json"
+    archive_path.write_text(json.dumps([row]))
+    monkeypatch.setattr(g, "_load_article_content_overrides", lambda *args: {slug: override})
+    monkeypatch.setattr(g, "load_archive", lambda path: json.loads(path.read_text()))
+    refreshed = set()
+    monkeypatch.setattr(g, "CANONICAL_HERO_REFRESHED_SLUGS_THIS_RUN", refreshed)
+    g._apply_article_content_overrides_to_outputs(tmp_path)
+    saved = json.loads(archive_path.read_text())[0]
+    assert saved["first_published"] == row["first_published"]
+    assert saved["meaningful_update_validated"] is True
+    assert g._latest_news_effective_datetime(saved) > now - timedelta(hours=1)
+    assert "UPDATED" in update_badge(saved, now)
+    assert refreshed == {slug}
+    refreshed.clear()
+    g._apply_article_content_overrides_to_outputs(tmp_path)
+    assert not refreshed
+    assert json.loads(archive_path.read_text())[0]["canonical_last_material_update_at"] == saved["canonical_last_material_update_at"]
