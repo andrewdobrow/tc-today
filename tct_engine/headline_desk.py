@@ -3,12 +3,10 @@ from __future__ import annotations
 
 import re
 
-INVERTED_PYRAMID_STANDARD = """NEWSROOM STRUCTURE — mandatory inverted pyramid for hard news:
-- Establish the complete scope of the verified event or reporting assignment before choosing a headline or writing. Rank distinct developments by consequence, urgency, public impact and relevance to the local reader, not source order or novelty alone.
-- Begin with a self-contained lead communicating the central news and the major developments necessary to understand the whole story. For a multi-topic address, meeting, decision or briefing, lead with the most consequential announcement(s) in the context of the broader event; signal other major outcomes early. Do not reduce a broad event to one isolated announcement merely because it is the strongest headline angle. A single-event story can have a concise single-focus lead. Do not force all facts into one sentence or cram secondary details into the headline.
-- Follow with the next most important facts, consequences and essential explanation; then supporting details, quotations and less important background. Group related facts and preserve intelligible chronology within each topic. A reader who stops after the first few paragraphs should understand the main news, its significance and the principal other developments. Preserve effective source organization when it already meets these requirements.
-- The story scope determines relevance and the headline, never the reverse. Choose a headline that reflects the main news without misleadingly shrinking the scope; do not discard other material developments because they are not in the headline. For updates, reassess the hierarchy of the entire canonical article using prior and incoming evidence, preserve still-relevant facts, and integrate new developments proportionally. Newest is not automatically most important; do not bury or replace the underlying story with one new detail.
-- Use inverted pyramid for hard news; genuine features, profiles and narrative formats may use a more appropriate structure by editorial judgment. No rigid paragraph count, artificial list of topics, padding, mechanical source reordering or unsupported facts.
+INVERTED_PYRAMID_STANDARD = """NEWSROOM STRUCTURE — hard-news writing:
+- Put the most important verified information at the top of the article and present it as concisely as possible. Then expand on the details, consequences and context as the article progresses, with secondary information lower down.
+- The story scope determines relevance and the headline, never the reverse. Lead with the central news; preserve the broader context when covering a multi-topic event, without forcing every announcement into the lead. For updates, integrate new information according to its importance. Newest is not automatically most important.
+- Use editorial judgment and natural flow. Preserve effective source organization where appropriate. The inverted pyramid is a guiding principle, not a rigid template, paragraph-by-paragraph ranking exercise or reason to reject otherwise strong journalism. Features and profiles may use other structures.
 """
 
 HEADLINE_EDITORIAL_STANDARD = INVERTED_PYRAMID_STANDARD + "\n\n" + """HEADLINE DESK — the headline is the reader's first encounter with the story:
