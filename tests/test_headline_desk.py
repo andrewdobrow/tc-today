@@ -114,7 +114,9 @@ def test_inverted_pyramid_is_shared_by_writer_update_and_copy_desk():
     from tct_engine.headline_desk import INVERTED_PYRAMID_STANDARD
     from tct_engine.prose_quality import REVIEW_PROMPT, REPAIR_PROMPT, REVIEW_VERSION
 
-    assert "mandatory inverted pyramid for hard news" in INVERTED_PYRAMID_STANDARD
+    assert "Put the most important verified information at the top of the article" in INVERTED_PYRAMID_STANDARD
+    assert "not a rigid template" in INVERTED_PYRAMID_STANDARD
+    assert "Do not hold merely for a departure from a textbook inverted pyramid" in REVIEW_PROMPT
     assert "The story scope determines relevance and the headline, never the reverse" in INVERTED_PYRAMID_STANDARD
     assert "Newest is not automatically most important" in INVERTED_PYRAMID_STANDARD
     assert INVERTED_PYRAMID_STANDARD in HEADLINE_EDITORIAL_STANDARD
