@@ -139,3 +139,14 @@ def test_repairs_actual_deployment_fixture():
     assert after.count(START) == after.count(END) == 1
     assert after.index(START) < after.index('<!-- TCT_ARTICLE_RECIRCULATION_START -->')
     assert update_article(after) == after
+
+
+def test_contribution_cards_explain_the_operating_cost_gap():
+    root = Path(__file__).resolve().parents[1]
+    message = (
+        "Advertising covers only a small portion of our operating costs. "
+        "Reader contributions are essential to keeping our local reporting free and independent."
+    )
+    assert message in update_article(_article())
+    for path in ("index.html", "tct-v8.js", "scripts/free_news_transition.py"):
+        assert message in (root / path).read_text(encoding="utf-8")

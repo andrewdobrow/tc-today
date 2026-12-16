@@ -221,7 +221,7 @@ def _rewrite_home_support(text: str) -> str:
         <div class="tct-membership-card-inner">
           <span class="tct-membership-kicker">A NOTE TO OUR READERS</span>
           <h2 class="tct-membership-headline">Local news is free to read. It isn&#39;t free to produce.</h2>
-          <p class="tct-membership-copy">I started TCT to give everyone access to independent local news without a paywall. Advertising helps cover costs, and readers help keep us going.</p>
+          <p class="tct-membership-copy">I started TCT to give everyone access to independent local news without a paywall. Advertising covers only a small portion of our operating costs. Reader contributions are essential to keeping our local reporting free and independent.</p>
           <p class="tct-membership-copy tct-membership-copy--ask">If TCT is part of your day, please consider a one-time contribution of $5, $10 or $25.</p>
           <div class="tct-support-signature"><strong>Andrew Dobrow</strong><span>Founder &amp; Publisher</span></div>
           <span class="tct-membership-cta">{DONATE_HEART_SVG} Support TCT Today <span class="tct-membership-cta-arrow" aria-hidden="true">&rarr;</span></span>
