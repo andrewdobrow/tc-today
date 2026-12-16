@@ -156,3 +156,15 @@ def test_state_of_city_rewrite_retains_material_receipt_and_broad_lead():
             assert topic in lead
         for detail in ("three stormwater ponds", "18%", "10%", "36%", "45,499", "2029 through 2038"):
             assert detail in art["body"]
+
+
+def test_headline_desk_preserves_subject_and_survey_denominator():
+    from tct_engine.prose_quality import REVIEW_PROMPT, REPAIR_PROMPT
+    for prompt in (HEADLINE_EDITORIAL_STANDARD, REVIEW_PROMPT, REPAIR_PROMPT):
+        assert "homeowners insurance to insurance" in prompt
+        assert "surveyed subgroup to all residents" in prompt
+        assert "actual question measured" in prompt
+    corrections = json.loads((ROOT / "data/headline-copyedits.json").read_text())["corrections"]
+    row = next(r for r in corrections if r["from"] == "61% of Florida residents say finding insurance coverage is difficult")
+    assert row["to"] == "61% of Florida home insurance shoppers report difficulty finding coverage"
+    assert row["all_html"] is True
