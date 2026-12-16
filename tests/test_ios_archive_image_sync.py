@@ -72,7 +72,10 @@ def test_burglary_override_exists_and_deploy_only_updates_ios_archive():
     # Archive-only repair still runs before commit; the new unified repair
     # also corrects retained article HTML, social metadata, city cards and RSS.
     assert workflow.count("python scripts/sync_editorial_image_archive.py") == 1
-    assert workflow.count("python scripts/reconcile_editorial_image_surfaces.py") == 3
+    assert workflow.count("python scripts/reconcile_editorial_image_surfaces.py") == 4
+    final_repair = workflow.index("Final withdrawn-image reconciliation before public upload")
+    assert workflow.index("  deploy:") < final_repair < workflow.index("      - name: Upload artifact", final_repair)
+    assert "python scripts/reconcile_editorial_image_surfaces.py" in workflow[final_repair:workflow.index("      - name: Upload artifact", final_repair)]
     assert workflow.index("Reconcile editor-approved images for deploy-only pages and iOS") > workflow.index("  deploy:")
     repair = (ROOT / "scripts/reconcile_editorial_image_surfaces.py").read_text(encoding="utf-8")
     assert "sync_archive(root)" in repair
@@ -93,3 +96,26 @@ def test_real_published_archive_sync_changes_native_app_image(tmp_path):
     assert matches[0]["image_url"] == APPROVED
     assert matches[0]["rss_social_image_url"] == APPROVED
     assert matches[0]["article_image_override"] is True
+
+
+def test_rights_removal_clears_original_public_image_references(tmp_path):
+    archive = _fixture(tmp_path)
+    ledger_path = tmp_path / "data" / "article-image-overrides.json"
+    ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
+    ledger["overrides"][BURGLARY_SLUG]["reason"] = "replace_rights_flagged_image_catalog_fixture_with_site_fallback"
+    ledger_path.write_text(json.dumps(ledger), encoding="utf-8")
+    rows = json.loads(archive.read_text(encoding="utf-8"))
+    rows[0]["hosted_image_url"] = "https://example.com/mirror.jpg"
+    rows[0]["carousel_images"] = ["https://example.com/old.jpg"]
+    rows[0]["social_image_is_source"] = True
+    archive.write_text(json.dumps(rows), encoding="utf-8")
+    sync_archive(tmp_path)
+    row = json.loads(archive.read_text(encoding="utf-8"))[0]
+    assert row["image_url"] == APPROVED
+    assert row["rss_social_image_url"] == APPROVED
+    assert row["is_fallback_image"] is True
+    assert row["social_image_is_source"] is False
+    assert not any(key in row for key in ("source_image_url", "hosted_image_url", "carousel_images"))
+    before = archive.read_bytes()
+    assert sync_archive(tmp_path) == (2, 0)
+    assert archive.read_bytes() == before
