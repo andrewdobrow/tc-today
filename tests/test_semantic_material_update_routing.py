@@ -1060,3 +1060,32 @@ def test_material_update_composer_repairs_context_poor_draft_once():
     )
     assert result["status"] == "invalid_composition"
     assert len(rejected.messages.calls) == 2
+
+
+def test_long_material_update_rechecks_headline_changed_by_copydesk(tmp_path, monkeypatch):
+    generate = _load_generate(tmp_path)
+    canonical = _archive_row(CANONICAL_SLUG, CANONICAL_HEADLINE, "2026-07-29",
+                             "story-headline-test", CANONICAL_BODY, "https://example.com/original")
+    canonical["body"] = CANONICAL_BODY
+    incoming = {"headline": UPDATE_HEADLINE, "source_title": UPDATE_HEADLINE,
+                "body": UPDATE_BODY, "article_text": UPDATE_BODY,
+                "source_url": "https://example.com/update"}
+    decision = _decision()
+    composition = validate_material_update(_composition_payload(), canonical=canonical,
+                                          incoming=incoming, decision=decision)
+    assert composition["status"] == "validated", composition
+    assert not composition["source_constrained_brief"]
+    monkeypatch.setattr(generate, "compose_semantic_material_update",
+                        lambda *args, **kwargs: dict(composition))
+    monkeypatch.setattr(generate, "_PRODUCTION_PROSE_REVIEW", True)
+    # Simulate a copy desk returning an otherwise grammatical but stale headline.
+    def stale_headline(items):
+        items[0]["headline"] = CANONICAL_HEADLINE
+        return True
+    monkeypatch.setattr(generate, "_review_production_copy", stale_headline)
+    monkeypatch.setattr(generate, "_article_copydesk_diagnostics", lambda item: {"passed": True})
+    merged, result = generate._semantic_material_update_composition(
+        canonical, incoming, decision, {"summary": {}}, phase="forward_publication")
+    assert merged is None
+    assert result["status"] == "final_headline_repair_validation_hold", result
+    assert "headline_not_refreshed_for_material_update" in result["validation_errors"]

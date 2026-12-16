@@ -131,3 +131,65 @@ def test_copyedit_preserves_recommendation_and_future_updates(tmp_path):
     assert page.read_text() == updated
     page.write_text('<meta http-equiv="refresh" content="0;url=/other">', encoding="utf-8")
     assert repair(tmp_path) == 0
+
+
+PALM_OLD = "Palm City house fire that burned homeowner ruled accidental"
+PALM_NEW = "Palm City house fire that injured homeowner ruled accidental"
+
+
+def palm_city_draft():
+    body = (
+        "Martin County Fire Rescue’s fire prevention team and the State Fire Marshal "
+        "determined that a Palm City house fire that left a homeowner with minor hand "
+        "burns Saturday night was accidental.\n\n"
+        "The fire appeared to have started in the garage, where firefighters were able "
+        "to largely contain the flames."
+    )
+    return {"headline": PALM_OLD, "teaser": "The homeowner suffered minor hand burns.",
+            "body": body, "article_text": body, "canonical_slug": "palm-city-fire",
+            "_canonical_context_headline": "Palm City house fire leaves homeowner with minor burns"}
+
+
+def test_independent_copydesk_accepts_and_rechecks_headline_repair():
+    item = palm_city_draft()
+    repair = {"repairs": [{"index": 0, "headline": PALM_NEW,
+                           "body": item["body"], "teaser": item["teaser"]}]}
+    client = Client([verdict("hold", "Awkward headline wording"), repair,
+                     verdict("pass", "Natural and accurate headline")])
+    checked = []
+    def validate(candidate):
+        checked.append(candidate["headline"])
+        return ""
+    assert review_copy_batch([item], client=client, model="test", validate=validate)
+    assert item["headline"] == PALM_NEW
+    assert item["canonical_slug"] == "palm-city-fire"
+    assert item["body"] == palm_city_draft()["body"]
+    assert checked == [PALM_OLD, PALM_NEW]
+    final_payload = json.loads(client.calls[-1]["messages"][0]["content"].rsplit("\n\n", 1)[1])
+    assert final_payload[0]["headline"] == PALM_NEW
+    assert len(client.calls) == 3
+    assert review_copy_batch([item], client=client, model="test", validate=validate)
+    assert len(client.calls) == 3
+
+
+def test_headline_repair_that_fails_validation_never_changes_original():
+    item = palm_city_draft()
+    repair = {"repairs": [{"index": 0, "headline": "Palm City homeowner killed in deliberate fire",
+                           "body": item["body"], "teaser": item["teaser"]}]}
+    client = Client([verdict("hold", "Awkward headline"), repair])
+    validate = lambda candidate: "Unsupported fatality and cause" if "killed" in candidate["headline"] else ""
+    assert not review_copy_batch([item], client=client, model="test", validate=validate)
+    assert item["headline"] == PALM_OLD
+    assert "Unsupported fatality" in item["_prose_review_hold"]
+    assert len(client.calls) == 2
+
+
+def test_headline_repair_that_fails_independent_review_never_changes_original():
+    item = palm_city_draft()
+    repair = {"repairs": [{"index": 0, "headline": PALM_NEW,
+                           "body": item["body"], "teaser": item["teaser"]}]}
+    client = Client([verdict("hold", "Awkward wording"), repair,
+                     verdict("hold", "Headline still needs work")])
+    assert not review_copy_batch([item], client=client, model="test")
+    assert item["headline"] == PALM_OLD
+    assert "Headline still needs work" in item["_prose_review_hold"]
