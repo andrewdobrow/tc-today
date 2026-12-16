@@ -133,14 +133,26 @@ def test_inverted_pyramid_is_shared_by_writer_update_and_copy_desk():
 
 
 def test_state_of_city_rewrite_retains_material_receipt_and_broad_lead():
+    slug = "2026-12-03-port-st-lucie-state-of-the-city-giordano"
     config = json.loads((ROOT / "data/article-content-overrides.json").read_text())
-    ov = config["overrides"]["2026-12-03-port-st-lucie-state-of-the-city-giordano"]
-    lead = ov["body"].split("\n\n")[0]
-    assert "State of the City address" in lead
-    for topic in ("charter", "flooding", "crime", "jobs"):
-        assert topic in lead
-    for detail in ("three stormwater ponds", "18%", "10%", "36%", "45,499", "2029 through 2038"):
-        assert detail in ov["body"]
+    ov = config["overrides"][slug]
+    queue = json.loads((ROOT / "custom_articles.json").read_text())
+    current = [item for item in queue if item.get("slug") == slug]
+    # The editor queue may later be replaced by a different assignment.
+    # The retained receipt must never compete with the active submission for copy.
+    assert not {"headline", "teaser", "body", "body_replacements", "update_text"} & ov.keys()
     assert ov["mark_meaningful_update"] is True
     assert ov["meaningful_update_at"] == "2026-12-16T03:26:18Z"
-    assert ov["replace_body_without_update_banner"] is True
+    if current:
+        assert len(current) == 1
+        art = current[0]
+        assert art["headline"] == ov["expected_headline"]
+        assert art["custom_id"] == "port-st-lucie-state-of-the-city-giordano"
+        assert art["unique_slug"] is True
+        assert art["material_update"] is False
+        lead = art["body"].split("\n\n")[0]
+        assert "State of the City address" in lead
+        for topic in ("charter", "flooding", "crime", "jobs"):
+            assert topic in lead
+        for detail in ("three stormwater ponds", "18%", "10%", "36%", "45,499", "2029 through 2038"):
+            assert detail in art["body"]
