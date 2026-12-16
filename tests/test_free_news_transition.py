@@ -424,7 +424,12 @@ def test_homepage_current_donation_card_has_one_primary_action():
     assert "Stay informed" not in card
     assert "tct-membership-options" not in card
     assert "Try 1 Month" not in card
-    assert "Local news needs local support." in card
+    assert "Local news is free to read. It isn&#39;t free to produce." in card
+    assert "one-time contribution of $5, $10 or $25." in card
+    assert card.count('class="tct-support-signature"') == 1
+    assert '<strong>Andrew Dobrow</strong><span>Founder &amp; Publisher</span>' in card
+    assert card.count('class="tct-membership-cta"') == 1
+    assert "Local news needs local support." not in card
 
 
 def test_homepage_donation_styles_have_visible_single_cta():

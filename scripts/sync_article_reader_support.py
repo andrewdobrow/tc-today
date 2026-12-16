@@ -14,7 +14,13 @@ import re
 ROOT = Path(__file__).resolve().parents[1]
 START = "<!-- TCT_ARTICLE_READER_SUPPORT_START -->"
 END = "<!-- TCT_ARTICLE_READER_SUPPORT_END -->"
-EXISTING = re.compile(r"(?m)^[ \t]*" + re.escape(START) + r"[\s\S]*?" + re.escape(END) + r"[ \t]*(?:\r?\n)?", re.I)
+# Older rendered pages may attach START directly to the article's closing div.
+# Consume indentation/newline only for standalone blocks, preserving adjacent HTML.
+EXISTING = re.compile(
+    r"(?m)(?P<line>^[ \t]*)?" + re.escape(START) + r"[\s\S]*?" + re.escape(END)
+    + r"(?(line)[ \t]*(?:\r?\n)?)",
+    re.I,
+)
 ARTICLE_NEWSLETTER = re.compile(
     r'(?P<indent>^[ \t]*)<aside\b(?=[^>]*\bnewsletter-inline-slot--article\b)[^>]*>',
     re.I | re.M,
@@ -71,6 +77,8 @@ def update_article(html: str) -> str:
     if prefix and not prefix.endswith('\n'):
         prefix += '\n'
     result = prefix + appeal + '\n' + without_old[offset:]
+    if result.count(START) != 1 or result.count(END) != 1:
+        raise ValueError("Expected exactly one reader-support marker pair")
     return result
 
 
