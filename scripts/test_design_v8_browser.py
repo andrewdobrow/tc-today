@@ -17,6 +17,18 @@ with sync_playwright() as p:
     page.route('**/*', lambda route: route.continue_() if route.request.url.startswith(origin+'/') else route.abort())
     page.goto(origin+'/',wait_until='domcontentloaded')
     page.locator('.homepage-v2.tct-v8-ready').wait_for()
+    def assert_paragraph_gap(paragraphs, width):
+        assert paragraphs.count() >= 2, width
+        for i in range(1, paragraphs.count()):
+            previous = paragraphs.nth(i - 1).bounding_box()
+            current = paragraphs.nth(i).bounding_box()
+            assert previous and current, (width, previous, current)
+            gap = current['y'] - (previous['y'] + previous['height'])
+            assert gap >= 9, (width, gap)
+    for width in (1440, 1024, 900, 430, 390, 320):
+        page.set_viewport_size({'width':width,'height':900})
+        assert_paragraph_gap(page.locator('.tct-v8-support > p'), width)
+    page.set_viewport_size({'width':1440,'height':900})
     # The legacy hero fadeUp animation translates the hero by 10px before
     # settling. Measure the actual final layout, not an intermediate frame.
     page.wait_for_function("""() => {
@@ -102,6 +114,7 @@ with sync_playwright() as p:
         assert page.locator('.tct-article-top-ask,.tct-returning-reader-ask').count() == 0
         support = page.locator('.tct-article-reader-support')
         assert support.count() == 1
+        assert_paragraph_gap(support.locator('.tct-article-reader-support__copy > p'), width)
         signature = support.locator('.tct-support-signature')
         assert signature.locator('strong').inner_text() == 'Andrew Dobrow'
         assert signature.locator('span').inner_text() == 'Founder & Publisher'
