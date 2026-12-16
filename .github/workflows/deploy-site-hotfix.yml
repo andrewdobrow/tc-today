@@ -90,6 +90,11 @@ jobs:
             ${{ runner.temp }}/v8-desktop-verification.png
             ${{ runner.temp }}/v8-mobile-verification.png
 
+      - name: Final withdrawn-image reconciliation before public upload
+        run: |
+          python scripts/reconcile_editorial_image_surfaces.py
+          python -c 'import json; from pathlib import Path; p=Path("data/article-image-overrides.json"); d=json.loads(p.read_text()); [v.pop("blocked_image_urls", None) for v in d["overrides"].values()]; p.write_text(json.dumps(d, indent=2)+"\n")'
+
       - name: Upload unique-run Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
