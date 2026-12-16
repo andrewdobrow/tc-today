@@ -186,6 +186,30 @@ def reconcile(root: Path = ROOT) -> list[str]:
         sync_archive(root)
         if archive_path.read_bytes() != before:
             touched.add("archive.json")
+    # Exact withdrawn URLs can also appear in historical related-story cards,
+    # alternate feeds and generated JSON, outside the slug-linked card markup.
+    import html
+    replacements = {}
+    for entry in overrides.values():
+        if not isinstance(entry, dict):
+            continue
+        for blocked in entry.get("blocked_image_urls", []):
+            if blocked and blocked != entry.get("image_url"):
+                replacements[blocked] = entry["image_url"]
+                replacements[html.escape(blocked, quote=True)] = entry["image_url"]
+    if replacements:
+        pattern = re.compile("|".join(re.escape(url) for url in sorted(replacements, key=len, reverse=True)))
+        for suffix in ("*.html", "*.xml", "*.json", "*.js"):
+            for path in root.rglob(suffix):
+                relative = path.relative_to(root)
+                if any(part.startswith(".") or part in ("tests", "scripts", "tct_engine", "node_modules", "venv", "__pycache__") for part in relative.parts):
+                    continue
+                if relative == LEDGER:
+                    continue
+                before = path.read_text(encoding="utf-8")
+                after = pattern.sub(lambda match: replacements[match.group(0)], before)
+                if _write_if_changed(path, before, after):
+                    touched.add(str(relative))
     return sorted(touched)
 
 
