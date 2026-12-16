@@ -111,3 +111,31 @@ def test_support_precedes_read_next_and_survives_recirculation_rebuild():
     after = update_article(before)
     assert after.index('</p></div>') < after.index(START) < after.index(marker)
     assert update_article(after) == after
+
+
+def test_removes_legacy_inline_marker_and_duplicate_appeal_before_read_next():
+    marker = '<!-- TCT_ARTICLE_RECIRCULATION_START -->'
+    end_marker = '<!-- TCT_ARTICLE_RECIRCULATION_END -->'
+    base = _article().replace('  ' + NEWSLETTER, marker + '<section>Related</section>' + end_marker + '\n  ' + NEWSLETTER)
+    current = update_article(base)
+    block = current[current.index(START):current.index(END) + len(END)]
+    legacy = block.replace("Local news is free to read. It isn't free to produce.", "Old fundraising message")
+    duplicate = current.replace('\n' + START, legacy + '\n' + START, 1)
+    assert '</div>' + START in duplicate
+    assert duplicate.count(START) == 2
+    repaired = update_article(duplicate)
+    assert repaired == current
+    assert repaired.count('class="tct-article-reader-support"') == 1
+    assert "Old fundraising message" not in repaired
+    assert update_article(repaired) == repaired
+
+
+def test_repairs_actual_deployment_fixture():
+    root = Path(__file__).resolve().parents[1]
+    path = root / "articles/2026-12-07-fort-pierce-billboard-height-ordinance.html"
+    before = path.read_text(encoding="utf-8")
+    after = update_article(before)
+    assert after.count('class="tct-article-reader-support"') == 1
+    assert after.count(START) == after.count(END) == 1
+    assert after.index(START) < after.index('<!-- TCT_ARTICLE_RECIRCULATION_START -->')
+    assert update_article(after) == after
