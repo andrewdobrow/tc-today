@@ -692,7 +692,7 @@ document.addEventListener("keydown", (event) => {
 // Reader contribution measurement. No personal identifiers or payment details.
 (() => {
   const payment = 'https://donate.stripe.com/4gM5kw9LWfRb7uV6P34ZG01';
-  const placements = [ ['.tct-article-reader-support','article_end'], ['.tct-v8-support','homepage_rail'], ['[data-support-card]','homepage_card'], ['.tct-donate-header','header'], ['.footer-donation-ask','footer'], ['.tct-donate-panel','donation_page'], ['.tct-article-top-ask','article_top'] ];
+  const placements = [ ['.tct-article-reader-support','article_end'], ['.tct-v8-support','homepage_rail'], ['[data-support-card]','homepage_card'], ['.tct-donate-header','header'], ['.footer-donation-ask','footer'], ['.tct-donate-panel','donation_page'] ];
   const seen = new Set();
   const emit = (name, placement) => { try { if (typeof window.gtag === 'function') window.gtag('event', name, {contribution_placement: placement, transport_type:'beacon'}); } catch (_) {} };
   const placementFor = node => placements.find(([selector]) => node.closest(selector))?.[1] || 'other';
@@ -701,20 +701,6 @@ document.addEventListener("keydown", (event) => {
   const observer = 'IntersectionObserver' in window ? new IntersectionObserver(entries => entries.forEach(e => { if (!e.isIntersecting || e.intersectionRatio < .5) return; const source = placementFor(e.target); if (!seen.has(source) && typeof window.gtag === 'function') { seen.add(source); emit('contribution_impression',source); } observer.unobserve(e.target); }), {threshold:.5}) : null;
   function scan() { document.querySelectorAll('a[href]').forEach(tag); for (const [selector] of placements) document.querySelectorAll(selector).forEach(el => { if (!seen.has(placementFor(el))) observer?.observe(el); }); }
   document.addEventListener('click', e => { const a = e.target.closest?.('a[href]'); if (a && checkout(a)) { tag(a); emit('contribution_click',placementFor(a)); } }, true);
-  // Set false to remove the top appeal without changing the end-of-article appeal.
-  const articleTopEnabled = true;
-  function articleTopAsk() {
-    if (!articleTopEnabled || !location.pathname.startsWith('/articles/') || !location.pathname.endsWith('.html') || location.pathname.slice(10).includes('/')) return;
-    const body = document.querySelector('.article-body');
-    if (!body || !document.querySelector('.tct-article-reader-support') ||
-        document.querySelector('.tct-article-top-ask,style[data-tct-sponsored-ad-free],.article-sponsored-byline,[data-sponsored="true"],.sponsored-label,.community-spotlight')) return;
-    const p = document.createElement('div'); p.className = 'tct-article-top-ask';
-    const heart = document.createElement('span'); heart.className = 'tct-article-top-ask__heart'; heart.setAttribute('aria-hidden','true'); heart.textContent = '♥';
-    const copy = document.createElement('span'); copy.append('Independent local news, supported by readers. ');
-    const a = document.createElement('a'); a.href = payment; a.textContent = 'Support TCT.'; copy.append(a);
-    p.append(heart,copy);
-    body.before(p);
-  }
-  function init() { articleTopAsk(); scan(); const grid = document.querySelector('.homepage-v2'); if(grid) new MutationObserver(records => { if(records.some(r=>[...r.addedNodes].some(n=>n.nodeType===1&&(n.matches?.('.tct-v8-support')||n.querySelector?.('.tct-v8-support'))))) scan(); }).observe(grid,{childList:true,subtree:true}); }
+  function init() { scan(); const grid = document.querySelector('.homepage-v2'); if(grid) new MutationObserver(records => { if(records.some(r=>[...r.addedNodes].some(n=>n.nodeType===1&&(n.matches?.('.tct-v8-support')||n.querySelector?.('.tct-v8-support'))))) scan(); }).observe(grid,{childList:true,subtree:true}); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init,{once:true}); else init();
 })();

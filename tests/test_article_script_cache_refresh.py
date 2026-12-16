@@ -16,8 +16,8 @@ def test_article_script_cache_refresh_does_not_break_presentation_guard():
     pattern = r'<script[^>]+src="/main\.js[^"]*"'
     assert re.findall(pattern, before) == re.findall(pattern, after)
     refreshed = refresh_article_main_script(after, relative)
-    assert refreshed == after.replace('/main.js?v=1.13.9.129', '/main.js?v=1.13.9.130')
+    assert refreshed == after.replace('/main.js?v=1.13.9.129', '/main.js?v=1.13.9.131')
     assert refresh_article_main_script(refreshed, relative) == refreshed
     assert refresh_article_main_script(after, "index.html") == after
-    assert '<script defer src="/main.js?v=1.13.9.130">' in refreshed
+    assert '<script defer src="/main.js?v=1.13.9.131">' in refreshed
     assert '<p>News text.</p>' in refreshed
