@@ -32261,6 +32261,7 @@ def _semantic_material_update_composition(
         ) + 1
         return None, result
 
+    pre_copydesk_headline = merged.get("headline", "")
     if _PRODUCTION_PROSE_REVIEW and (not _review_production_copy([merged]) or not _article_copydesk_diagnostics(merged)["passed"]):
         result["status"] = "copydesk_quality_hold"
         result["validation_errors"] = ["final_copydesk_rejected"]
@@ -32268,16 +32269,31 @@ def _semantic_material_update_composition(
         report.setdefault("material_update_compositions", []).append(result)
         summary["material_update_holds"] = int(summary.get("material_update_holds", 0) or 0) + 1
         return None, result
-    if result.get("source_constrained_brief"):
-        # Copy-desk repair can change the lead or headline. Revalidate the exact
-        # final concise copy against the original context and incoming evidence.
+    headline_repaired = merged.get("headline", "") != pre_copydesk_headline
+    if result.get("source_constrained_brief") or headline_repaired:
+        # A headline revision must pass the full material-update contract even
+        # for long-form updates; concise updates retain their existing recheck.
         from tct_engine.semantic_material_update import validate_material_update
         final_validation = validate_material_update(
             merged, canonical=canonical_payload, incoming=incoming_payload, decision=decision
         )
         if final_validation.get("status") != "validated" or not _publishable_article(merged):
-            result["status"] = "final_concise_update_validation_hold"
+            result["status"] = "final_headline_repair_validation_hold" if headline_repaired else "final_concise_update_validation_hold"
             result["validation_errors"] = final_validation.get("validation_errors") or ["final_publication_quality"]
+            report.setdefault("material_update_compositions", []).append(result)
+            summary["material_update_holds"] = int(summary.get("material_update_holds", 0) or 0) + 1
+            return None, result
+    if headline_repaired:
+        final_alignment = _prospective_archive_update_alignment(merged, alignment_canonical)
+        final_context = _update_replacement_diagnostics(merged, canonical or {})
+        result["headline_alignment"] = final_alignment
+        result["context_diagnostics"] = final_context
+        if not final_alignment.get("aligned") or not final_context.get("passed"):
+            result["status"] = "final_headline_repair_context_hold"
+            result["validation_errors"] = (
+                ([] if final_alignment.get("aligned") else [str(final_alignment.get("reason") or "permalink_alignment_failed")])
+                + list(final_context.get("missing") or [])
+            )
             report.setdefault("material_update_compositions", []).append(result)
             summary["material_update_holds"] = int(summary.get("material_update_holds", 0) or 0) + 1
             return None, result
