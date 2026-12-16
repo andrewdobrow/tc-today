@@ -1,42 +1,945 @@
 {
   "billing_note": "Estimated API list cost from model usage metadata; GPT-6.1 Sol pricing is provisional based on TCT bakeoff assumptions. Actual provider invoices may differ. Prompts and generated text are never stored in this report.",
   "by_callsite": {
+    "generate.py:_request_json_index_array": {
+      "base_input_tokens": 200,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "estimated_list_cost_usd": 0.00045,
+      "output_tokens": 5,
+      "requests": 1,
+      "total_input_context_tokens": 200,
+      "unpriced_requests": 0
+    },
+    "generate.py:_run_assignment_editor": {
+      "base_input_tokens": 9481,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "estimated_list_cost_usd": 0.027722,
+      "output_tokens": 876,
+      "requests": 5,
+      "total_input_context_tokens": 9481,
+      "unpriced_requests": 0
+    },
+    "generate.py:_run_assignment_writer": {
+      "base_input_tokens": 33055,
+      "cache_read_tokens": 9615,
+      "cache_write_tokens": 0,
+      "estimated_list_cost_usd": 0.115255,
+      "output_tokens": 4722,
+      "requests": 7,
+      "total_input_context_tokens": 42670,
+      "unpriced_requests": 0
+    },
+    "generate.py:classify_stories": {
+      "base_input_tokens": 4955,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "estimated_list_cost_usd": 0.0202,
+      "output_tokens": 1029,
+      "requests": 1,
+      "total_input_context_tokens": 4955,
+      "unpriced_requests": 0
+    },
     "homepage_editorial_desk.py:rank_candidates": {
       "base_input_tokens": 7892,
       "cache_read_tokens": 0,
       "cache_write_tokens": 0,
-      "estimated_list_cost_usd": 0.023024,
-      "output_tokens": 724,
+      "estimated_list_cost_usd": 0.023734,
+      "output_tokens": 795,
       "requests": 1,
       "total_input_context_tokens": 7892,
+      "unpriced_requests": 0
+    },
+    "prose_quality.py:_review_once": {
+      "base_input_tokens": 22788,
+      "cache_read_tokens": 5503,
+      "cache_write_tokens": 0,
+      "estimated_list_cost_usd": 0.061357,
+      "output_tokens": 1468,
+      "requests": 9,
+      "total_input_context_tokens": 28291,
+      "unpriced_requests": 0
+    },
+    "prose_quality.py:review_copy_batch": {
+      "base_input_tokens": 6624,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "estimated_list_cost_usd": 0.029388,
+      "output_tokens": 1614,
+      "requests": 2,
+      "total_input_context_tokens": 6624,
+      "unpriced_requests": 0
+    },
+    "semantic_publication_gate.py:adjudicate_candidates": {
+      "base_input_tokens": 31921,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "estimated_list_cost_usd": 0.067842,
+      "output_tokens": 400,
+      "requests": 2,
+      "total_input_context_tokens": 31921,
       "unpriced_requests": 0
     }
   },
   "by_model": {
     "gpt-6.1-sol": {
-      "base_input_tokens": 7892,
-      "cache_read_tokens": 0,
+      "base_input_tokens": 116916,
+      "cache_read_tokens": 15118,
       "cache_write_tokens": 0,
-      "estimated_list_cost_usd": 0.023024,
-      "output_tokens": 724,
-      "requests": 1,
-      "total_input_context_tokens": 7892,
+      "estimated_list_cost_usd": 0.345948,
+      "output_tokens": 10909,
+      "requests": 28,
+      "total_input_context_tokens": 132034,
       "unpriced_requests": 0
     }
   },
   "by_workload_class": {
-    "other": {
-      "base_input_tokens": 7892,
+    "assignment_editor": {
+      "base_input_tokens": 9481,
       "cache_read_tokens": 0,
       "cache_write_tokens": 0,
-      "estimated_list_cost_usd": 0.023024,
-      "output_tokens": 724,
+      "estimated_list_cost_usd": 0.027722,
+      "output_tokens": 876,
+      "requests": 5,
+      "total_input_context_tokens": 9481,
+      "unpriced_requests": 0
+    },
+    "assignment_writer": {
+      "base_input_tokens": 33055,
+      "cache_read_tokens": 9615,
+      "cache_write_tokens": 0,
+      "estimated_list_cost_usd": 0.115255,
+      "output_tokens": 4722,
+      "requests": 7,
+      "total_input_context_tokens": 42670,
+      "unpriced_requests": 0
+    },
+    "classification": {
+      "base_input_tokens": 4955,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "estimated_list_cost_usd": 0.0202,
+      "output_tokens": 1029,
       "requests": 1,
-      "total_input_context_tokens": 7892,
+      "total_input_context_tokens": 4955,
+      "unpriced_requests": 0
+    },
+    "editorial_selection": {
+      "base_input_tokens": 200,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "estimated_list_cost_usd": 0.00045,
+      "output_tokens": 5,
+      "requests": 1,
+      "total_input_context_tokens": 200,
+      "unpriced_requests": 0
+    },
+    "identity_decision": {
+      "base_input_tokens": 31921,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "estimated_list_cost_usd": 0.067842,
+      "output_tokens": 400,
+      "requests": 2,
+      "total_input_context_tokens": 31921,
+      "unpriced_requests": 0
+    },
+    "other": {
+      "base_input_tokens": 37304,
+      "cache_read_tokens": 5503,
+      "cache_write_tokens": 0,
+      "estimated_list_cost_usd": 0.114479,
+      "output_tokens": 3877,
+      "requests": 12,
+      "total_input_context_tokens": 42807,
       "unpriced_requests": 0
     }
   },
   "calls": [
+    {
+      "callsite": {
+        "file": "generate.py",
+        "function": "classify_stories",
+        "line": 40262
+      },
+      "cost_components_usd": {
+        "base_input_usd": 0.00991,
+        "cache_read_usd": 0.0,
+        "cache_write_1h_usd": 0.0,
+        "cache_write_5m_usd": 0.0,
+        "output_usd": 0.01029
+      },
+      "duration_seconds": 21.752,
+      "estimated_list_cost_usd": 0.0202,
+      "model": "gpt-6.1-sol",
+      "requested_model": "gpt-6.1-sol",
+      "sequence": 1,
+      "tokens": {
+        "base_input": 4955,
+        "cache_read": 0,
+        "cache_write": 0,
+        "cache_write_1h": 0,
+        "cache_write_5m": 0,
+        "output": 1029,
+        "total_input_context": 4955
+      },
+      "workload_class": "classification"
+    },
+    {
+      "callsite": {
+        "file": "generate.py",
+        "function": "_run_assignment_editor",
+        "line": 12634
+      },
+      "cost_components_usd": {
+        "base_input_usd": 0.00619,
+        "cache_read_usd": 0.0,
+        "cache_write_1h_usd": 0.0,
+        "cache_write_5m_usd": 0.0,
+        "output_usd": 0.00374
+      },
+      "duration_seconds": 11.046,
+      "estimated_list_cost_usd": 0.00993,
+      "model": "gpt-6.1-sol",
+      "requested_model": "gpt-6.1-sol",
+      "sequence": 2,
+      "tokens": {
+        "base_input": 3095,
+        "cache_read": 0,
+        "cache_write": 0,
+        "cache_write_1h": 0,
+        "cache_write_5m": 0,
+        "output": 374,
+        "total_input_context": 3095
+      },
+      "workload_class": "assignment_editor"
+    },
+    {
+      "callsite": {
+        "file": "generate.py",
+        "function": "_run_assignment_writer",
+        "line": 13060
+      },
+      "cost_components_usd": {
+        "base_input_usd": 0.012146,
+        "cache_read_usd": 0.0,
+        "cache_write_1h_usd": 0.0,
+        "cache_write_5m_usd": 0.0,
+        "output_usd": 0.00511
+      },
+      "duration_seconds": 10.81,
+      "estimated_list_cost_usd": 0.017256,
+      "model": "gpt-6.1-sol",
+      "requested_model": "gpt-6.1-sol",
+      "sequence": 3,
+      "tokens": {
+        "base_input": 6073,
+        "cache_read": 0,
+        "cache_write": 0,
+        "cache_write_1h": 0,
+        "cache_write_5m": 0,
+        "output": 511,
+        "total_input_context": 6073
+      },
+      "workload_class": "assignment_writer"
+    },
+    {
+      "callsite": {
+        "file": "generate.py",
+        "function": "_run_assignment_writer",
+        "line": 13060
+      },
+      "cost_components_usd": {
+        "base_input_usd": 0.00848,
+        "cache_read_usd": 0.000385,
+        "cache_write_1h_usd": 0.0,
+        "cache_write_5m_usd": 0.0,
+        "output_usd": 0.01081
+      },
+      "duration_seconds": 23.225,
+      "estimated_list_cost_usd": 0.019675,
+      "model": "gpt-6.1-sol",
+      "requested_model": "gpt-6.1-sol",
+      "sequence": 4,
+      "tokens": {
+        "base_input": 4240,
+        "cache_read": 1923,
+        "cache_write": 0,
+        "cache_write_1h": 0,
+        "cache_write_5m": 0,
+        "output": 1081,
+        "total_input_context": 6163
+      },
+      "workload_class": "assignment_writer"
+    },
+    {
+      "callsite": {
+        "file": "prose_quality.py",
+        "function": "_review_once",
+        "line": 147
+      },
+      "cost_components_usd": {
+        "base_input_usd": 0.006126,
+        "cache_read_usd": 0.0,
+        "cache_write_1h_usd": 0.0,
+        "cache_write_5m_usd": 0.0,
+        "output_usd": 0.00116
+      },
+      "duration_seconds": 4.337,
+      "estimated_list_cost_usd": 0.007286,
+      "model": "gpt-6.1-sol",
+      "requested_model": "gpt-6.1-sol",
+      "sequence": 5,
+      "tokens": {
+        "base_input": 3063,
+        "cache_read": 0,
+        "cache_write": 0,
+        "cache_write_1h": 0,
+        "cache_write_5m": 0,
+        "output": 116,
+        "total_input_context": 3063
+      },
+      "workload_class": "other"
+    },
+    {
+      "callsite": {
+        "file": "generate.py",
+        "function": "_run_assignment_editor",
+        "line": 12634
+      },
+      "cost_components_usd": {
+        "base_input_usd": 0.00286,
+        "cache_read_usd": 0.0,
+        "cache_write_1h_usd": 0.0,
+        "cache_write_5m_usd": 0.0,
+        "output_usd": 0.00144
+      },
+      "duration_seconds": 3.715,
+      "estimated_list_cost_usd": 0.0043,
+      "model": "gpt-6.1-sol",
+      "requested_model": "gpt-6.1-sol",
+      "sequence": 6,
+      "tokens": {
+        "base_input": 1430,
+        "cache_read": 0,
+        "cache_write": 0,
+        "cache_write_1h": 0,
+        "cache_write_5m": 0,
+        "output": 144,
+        "total_input_context": 1430
+      },
+      "workload_class": "assignment_editor"
+    },
+    {
+      "callsite": {
+        "file": "generate.py",
+        "function": "_run_assignment_writer",
+        "line": 13060
+      },
+      "cost_components_usd": {
+        "base_input_usd": 0.008976,
+        "cache_read_usd": 0.000385,
+        "cache_write_1h_usd": 0.0,
+        "cache_write_5m_usd": 0.0,
+        "output_usd": 0.00706
+      },
+      "duration_seconds": 15.883,
+      "estimated_list_cost_usd": 0.016421,
+      "model": "gpt-6.1-sol",
+      "requested_model": "gpt-6.1-sol",
+      "sequence": 7,
+      "tokens": {
+        "base_input": 4488,
+        "cache_read": 1923,
+        "cache_write": 0,
+        "cache_write_1h": 0,
+        "cache_write_5m": 0,
+        "output": 706,
+        "total_input_context": 6411
+      },
+      "workload_class": "assignment_writer"
+    },
+    {
+      "callsite": {
+        "file": "prose_quality.py",
+        "function": "_review_once",
+        "line": 147
+      },
+      "cost_components_usd": {
+        "base_input_usd": 0.007066,
+        "cache_read_usd": 0.0,
+        "cache_write_1h_usd": 0.0,
+        "cache_write_5m_usd": 0.0,
+        "output_usd": 0.00213
+      },
+      "duration_seconds": 7.366,
+      "estimated_list_cost_usd": 0.009196,
+      "model": "gpt-6.1-sol",
+      "requested_model": "gpt-6.1-sol",
+      "sequence": 8,
+      "tokens": {
+        "base_input": 3533,
+        "cache_read": 0,
+        "cache_write": 0,
+        "cache_write_1h": 0,
+        "cache_write_5m": 0,
+        "output": 213,
+        "total_input_context": 3533
+      },
+      "workload_class": "other"
+    },
+    {
+      "callsite": {
+        "file": "prose_quality.py",
+        "function": "review_copy_batch",
+        "line": 239
+      },
+      "cost_components_usd": {
+        "base_input_usd": 0.006594,
+        "cache_read_usd": 0.0,
+        "cache_write_1h_usd": 0.0,
+        "cache_write_5m_usd": 0.0,
+        "output_usd": 0.0071
+      },
+      "duration_seconds": 12.008,
+      "estimated_list_cost_usd": 0.013694,
+      "model": "gpt-6.1-sol",
+      "requested_model": "gpt-6.1-sol",
+      "sequence": 9,
+      "tokens": {
+        "base_input": 3297,
+        "cache_read": 0,
+        "cache_write": 0,
+        "cache_write_1h": 0,
+        "cache_write_5m": 0,
+        "output": 710,
+        "total_input_context": 3297
+      },
+      "workload_class": "other"
+    },
+    {
+      "callsite": {
+        "file": "generate.py",
+        "function": "_run_assignment_editor",
+        "line": 12634
+      },
+      "cost_components_usd": {
+        "base_input_usd": 0.001658,
+        "cache_read_usd": 0.0,
+        "cache_write_1h_usd": 0.0,
+        "cache_write_5m_usd": 0.0,
+        "output_usd": 0.00124
+      },
+      "duration_seconds": 5.067,
+      "estimated_list_cost_usd": 0.002898,
+      "model": "gpt-6.1-sol",
+      "requested_model": "gpt-6.1-sol",
+      "sequence": 10,
+      "tokens": {
+        "base_input": 829,
+        "cache_read": 0,
+        "cache_write": 0,
+        "cache_write_1h": 0,
+        "cache_write_5m": 0,
+        "output": 124,
+        "total_input_context": 829
+      },
+      "workload_class": "assignment_editor"
+    },
+    {
+      "callsite": {
+        "file": "generate.py",
+        "function": "_run_assignment_writer",
+        "line": 13060
+      },
+      "cost_components_usd": {
+        "base_input_usd": 0.01148,
+        "cache_read_usd": 0.0,
+        "cache_write_1h_usd": 0.0,
+        "cache_write_5m_usd": 0.0,
+        "output_usd": 0.00535
+      },
+      "duration_seconds": 15.726,
+      "estimated_list_cost_usd": 0.01683,
+      "model": "gpt-6.1-sol",
+      "requested_model": "gpt-6.1-sol",
+      "sequence": 11,
+      "tokens": {
+        "base_input": 5740,
+        "cache_read": 0,
+        "cache_write": 0,
+        "cache_write_1h": 0,
+        "cache_write_5m": 0,
+        "output": 535,
+        "total_input_context": 5740
+      },
+      "workload_class": "assignment_writer"
+    },
+    {
+      "callsite": {
+        "file": "prose_quality.py",
+        "function": "_review_once",
+        "line": 147
+      },
+      "cost_components_usd": {
+        "base_input_usd": 0.005404,
+        "cache_read_usd": 0.0,
+        "cache_write_1h_usd": 0.0,
+        "cache_write_5m_usd": 0.0,
+        "output_usd": 0.00132
+      },
+      "duration_seconds": 5.036,
+      "estimated_list_cost_usd": 0.006724,
+      "model": "gpt-6.1-sol",
+      "requested_model": "gpt-6.1-sol",
+      "sequence": 12,
+      "tokens": {
+        "base_input": 2702,
+        "cache_read": 0,
+        "cache_write": 0,
+        "cache_write_1h": 0,
+        "cache_write_5m": 0,
+        "output": 132,
+        "total_input_context": 2702
+      },
+      "workload_class": "other"
+    },
+    {
+      "callsite": {
+        "file": "generate.py",
+        "function": "_run_assignment_editor",
+        "line": 12634
+      },
+      "cost_components_usd": {
+        "base_input_usd": 0.006562,
+        "cache_read_usd": 0.0,
+        "cache_write_1h_usd": 0.0,
+        "cache_write_5m_usd": 0.0,
+        "output_usd": 0.00148
+      },
+      "duration_seconds": 3.735,
+      "estimated_list_cost_usd": 0.008042,
+      "model": "gpt-6.1-sol",
+      "requested_model": "gpt-6.1-sol",
+      "sequence": 13,
+      "tokens": {
+        "base_input": 3281,
+        "cache_read": 0,
+        "cache_write": 0,
+        "cache_write_1h": 0,
+        "cache_write_5m": 0,
+        "output": 148,
+        "total_input_context": 3281
+      },
+      "workload_class": "assignment_editor"
+    },
+    {
+      "callsite": {
+        "file": "generate.py",
+        "function": "_run_assignment_writer",
+        "line": 13060
+      },
+      "cost_components_usd": {
+        "base_input_usd": 0.00804,
+        "cache_read_usd": 0.000385,
+        "cache_write_1h_usd": 0.0,
+        "cache_write_5m_usd": 0.0,
+        "output_usd": 0.00723
+      },
+      "duration_seconds": 21.497,
+      "estimated_list_cost_usd": 0.015655,
+      "model": "gpt-6.1-sol",
+      "requested_model": "gpt-6.1-sol",
+      "sequence": 14,
+      "tokens": {
+        "base_input": 4020,
+        "cache_read": 1923,
+        "cache_write": 0,
+        "cache_write_1h": 0,
+        "cache_write_5m": 0,
+        "output": 723,
+        "total_input_context": 5943
+      },
+      "workload_class": "assignment_writer"
+    },
+    {
+      "callsite": {
+        "file": "generate.py",
+        "function": "_run_assignment_writer",
+        "line": 13060
+      },
+      "cost_components_usd": {
+        "base_input_usd": 0.00898,
+        "cache_read_usd": 0.000385,
+        "cache_write_1h_usd": 0.0,
+        "cache_write_5m_usd": 0.0,
+        "output_usd": 0.00734
+      },
+      "duration_seconds": 17.131,
+      "estimated_list_cost_usd": 0.016705,
+      "model": "gpt-6.1-sol",
+      "requested_model": "gpt-6.1-sol",
+      "sequence": 15,
+      "tokens": {
+        "base_input": 4490,
+        "cache_read": 1923,
+        "cache_write": 0,
+        "cache_write_1h": 0,
+        "cache_write_5m": 0,
+        "output": 734,
+        "total_input_context": 6413
+      },
+      "workload_class": "assignment_writer"
+    },
+    {
+      "callsite": {
+        "file": "prose_quality.py",
+        "function": "_review_once",
+        "line": 147
+      },
+      "cost_components_usd": {
+        "base_input_usd": 0.008806,
+        "cache_read_usd": 0.0,
+        "cache_write_1h_usd": 0.0,
+        "cache_write_5m_usd": 0.0,
+        "output_usd": 0.00254
+      },
+      "duration_seconds": 10.264,
+      "estimated_list_cost_usd": 0.011346,
+      "model": "gpt-6.1-sol",
+      "requested_model": "gpt-6.1-sol",
+      "sequence": 16,
+      "tokens": {
+        "base_input": 4403,
+        "cache_read": 0,
+        "cache_write": 0,
+        "cache_write_1h": 0,
+        "cache_write_5m": 0,
+        "output": 254,
+        "total_input_context": 4403
+      },
+      "workload_class": "other"
+    },
+    {
+      "callsite": {
+        "file": "prose_quality.py",
+        "function": "review_copy_batch",
+        "line": 239
+      },
+      "cost_components_usd": {
+        "base_input_usd": 0.006654,
+        "cache_read_usd": 0.0,
+        "cache_write_1h_usd": 0.0,
+        "cache_write_5m_usd": 0.0,
+        "output_usd": 0.00904
+      },
+      "duration_seconds": 14.899,
+      "estimated_list_cost_usd": 0.015694,
+      "model": "gpt-6.1-sol",
+      "requested_model": "gpt-6.1-sol",
+      "sequence": 17,
+      "tokens": {
+        "base_input": 3327,
+        "cache_read": 0,
+        "cache_write": 0,
+        "cache_write_1h": 0,
+        "cache_write_5m": 0,
+        "output": 904,
+        "total_input_context": 3327
+      },
+      "workload_class": "other"
+    },
+    {
+      "callsite": {
+        "file": "prose_quality.py",
+        "function": "_review_once",
+        "line": 147
+      },
+      "cost_components_usd": {
+        "base_input_usd": 0.00721,
+        "cache_read_usd": 0.0,
+        "cache_write_1h_usd": 0.0,
+        "cache_write_5m_usd": 0.0,
+        "output_usd": 0.00241
+      },
+      "duration_seconds": 9.939,
+      "estimated_list_cost_usd": 0.00962,
+      "model": "gpt-6.1-sol",
+      "requested_model": "gpt-6.1-sol",
+      "sequence": 18,
+      "tokens": {
+        "base_input": 3605,
+        "cache_read": 0,
+        "cache_write": 0,
+        "cache_write_1h": 0,
+        "cache_write_5m": 0,
+        "output": 241,
+        "total_input_context": 3605
+      },
+      "workload_class": "other"
+    },
+    {
+      "callsite": {
+        "file": "generate.py",
+        "function": "_run_assignment_editor",
+        "line": 12634
+      },
+      "cost_components_usd": {
+        "base_input_usd": 0.001692,
+        "cache_read_usd": 0.0,
+        "cache_write_1h_usd": 0.0,
+        "cache_write_5m_usd": 0.0,
+        "output_usd": 0.00086
+      },
+      "duration_seconds": 4.6,
+      "estimated_list_cost_usd": 0.002552,
+      "model": "gpt-6.1-sol",
+      "requested_model": "gpt-6.1-sol",
+      "sequence": 19,
+      "tokens": {
+        "base_input": 846,
+        "cache_read": 0,
+        "cache_write": 0,
+        "cache_write_1h": 0,
+        "cache_write_5m": 0,
+        "output": 86,
+        "total_input_context": 846
+      },
+      "workload_class": "assignment_editor"
+    },
+    {
+      "callsite": {
+        "file": "generate.py",
+        "function": "_run_assignment_writer",
+        "line": 13060
+      },
+      "cost_components_usd": {
+        "base_input_usd": 0.008008,
+        "cache_read_usd": 0.000385,
+        "cache_write_1h_usd": 0.0,
+        "cache_write_5m_usd": 0.0,
+        "output_usd": 0.00432
+      },
+      "duration_seconds": 10.002,
+      "estimated_list_cost_usd": 0.012713,
+      "model": "gpt-6.1-sol",
+      "requested_model": "gpt-6.1-sol",
+      "sequence": 20,
+      "tokens": {
+        "base_input": 4004,
+        "cache_read": 1923,
+        "cache_write": 0,
+        "cache_write_1h": 0,
+        "cache_write_5m": 0,
+        "output": 432,
+        "total_input_context": 5927
+      },
+      "workload_class": "assignment_writer"
+    },
+    {
+      "callsite": {
+        "file": "prose_quality.py",
+        "function": "_review_once",
+        "line": 147
+      },
+      "cost_components_usd": {
+        "base_input_usd": 0.005614,
+        "cache_read_usd": 0.0,
+        "cache_write_1h_usd": 0.0,
+        "cache_write_5m_usd": 0.0,
+        "output_usd": 0.00123
+      },
+      "duration_seconds": 6.212,
+      "estimated_list_cost_usd": 0.006844,
+      "model": "gpt-6.1-sol",
+      "requested_model": "gpt-6.1-sol",
+      "sequence": 21,
+      "tokens": {
+        "base_input": 2807,
+        "cache_read": 0,
+        "cache_write": 0,
+        "cache_write_1h": 0,
+        "cache_write_5m": 0,
+        "output": 123,
+        "total_input_context": 2807
+      },
+      "workload_class": "other"
+    },
+    {
+      "callsite": {
+        "file": "generate.py",
+        "function": "_request_json_index_array",
+        "line": 14750
+      },
+      "cost_components_usd": {
+        "base_input_usd": 0.0004,
+        "cache_read_usd": 0.0,
+        "cache_write_1h_usd": 0.0,
+        "cache_write_5m_usd": 0.0,
+        "output_usd": 5e-05
+      },
+      "duration_seconds": 3.094,
+      "estimated_list_cost_usd": 0.00045,
+      "model": "gpt-6.1-sol",
+      "requested_model": "gpt-6.1-sol",
+      "sequence": 22,
+      "tokens": {
+        "base_input": 200,
+        "cache_read": 0,
+        "cache_write": 0,
+        "cache_write_1h": 0,
+        "cache_write_5m": 0,
+        "output": 5,
+        "total_input_context": 200
+      },
+      "workload_class": "editorial_selection"
+    },
+    {
+      "callsite": {
+        "file": "prose_quality.py",
+        "function": "_review_once",
+        "line": 147
+      },
+      "cost_components_usd": {
+        "base_input_usd": 6e-06,
+        "cache_read_usd": 0.00054,
+        "cache_write_1h_usd": 0.0,
+        "cache_write_5m_usd": 0.0,
+        "output_usd": 0.00107
+      },
+      "duration_seconds": 4.908,
+      "estimated_list_cost_usd": 0.001616,
+      "model": "gpt-6.1-sol",
+      "requested_model": "gpt-6.1-sol",
+      "sequence": 23,
+      "tokens": {
+        "base_input": 3,
+        "cache_read": 2699,
+        "cache_write": 0,
+        "cache_write_1h": 0,
+        "cache_write_5m": 0,
+        "output": 107,
+        "total_input_context": 2702
+      },
+      "workload_class": "other"
+    },
+    {
+      "callsite": {
+        "file": "semantic_publication_gate.py",
+        "function": "adjudicate_candidates",
+        "line": 1138
+      },
+      "cost_components_usd": {
+        "base_input_usd": 0.032084,
+        "cache_read_usd": 0.0,
+        "cache_write_1h_usd": 0.0,
+        "cache_write_5m_usd": 0.0,
+        "output_usd": 0.002
+      },
+      "duration_seconds": 4.73,
+      "estimated_list_cost_usd": 0.034084,
+      "model": "gpt-6.1-sol",
+      "requested_model": "gpt-6.1-sol",
+      "sequence": 24,
+      "tokens": {
+        "base_input": 16042,
+        "cache_read": 0,
+        "cache_write": 0,
+        "cache_write_1h": 0,
+        "cache_write_5m": 0,
+        "output": 200,
+        "total_input_context": 16042
+      },
+      "workload_class": "identity_decision"
+    },
+    {
+      "callsite": {
+        "file": "prose_quality.py",
+        "function": "_review_once",
+        "line": 147
+      },
+      "cost_components_usd": {
+        "base_input_usd": 6e-06,
+        "cache_read_usd": 0.000561,
+        "cache_write_1h_usd": 0.0,
+        "cache_write_5m_usd": 0.0,
+        "output_usd": 0.00114
+      },
+      "duration_seconds": 7.947,
+      "estimated_list_cost_usd": 0.001707,
+      "model": "gpt-6.1-sol",
+      "requested_model": "gpt-6.1-sol",
+      "sequence": 25,
+      "tokens": {
+        "base_input": 3,
+        "cache_read": 2804,
+        "cache_write": 0,
+        "cache_write_1h": 0,
+        "cache_write_5m": 0,
+        "output": 114,
+        "total_input_context": 2807
+      },
+      "workload_class": "other"
+    },
+    {
+      "callsite": {
+        "file": "semantic_publication_gate.py",
+        "function": "adjudicate_candidates",
+        "line": 1138
+      },
+      "cost_components_usd": {
+        "base_input_usd": 0.031758,
+        "cache_read_usd": 0.0,
+        "cache_write_1h_usd": 0.0,
+        "cache_write_5m_usd": 0.0,
+        "output_usd": 0.002
+      },
+      "duration_seconds": 4.661,
+      "estimated_list_cost_usd": 0.033758,
+      "model": "gpt-6.1-sol",
+      "requested_model": "gpt-6.1-sol",
+      "sequence": 26,
+      "tokens": {
+        "base_input": 15879,
+        "cache_read": 0,
+        "cache_write": 0,
+        "cache_write_1h": 0,
+        "cache_write_5m": 0,
+        "output": 200,
+        "total_input_context": 15879
+      },
+      "workload_class": "identity_decision"
+    },
+    {
+      "callsite": {
+        "file": "prose_quality.py",
+        "function": "_review_once",
+        "line": 147
+      },
+      "cost_components_usd": {
+        "base_input_usd": 0.005338,
+        "cache_read_usd": 0.0,
+        "cache_write_1h_usd": 0.0,
+        "cache_write_5m_usd": 0.0,
+        "output_usd": 0.00168
+      },
+      "duration_seconds": 6.289,
+      "estimated_list_cost_usd": 0.007018,
+      "model": "gpt-6.1-sol",
+      "requested_model": "gpt-6.1-sol",
+      "sequence": 27,
+      "tokens": {
+        "base_input": 2669,
+        "cache_read": 0,
+        "cache_write": 0,
+        "cache_write_1h": 0,
+        "cache_write_5m": 0,
+        "output": 168,
+        "total_input_context": 2669
+      },
+      "workload_class": "other"
+    },
     {
       "callsite": {
         "file": "homepage_editorial_desk.py",
@@ -48,20 +951,20 @@
         "cache_read_usd": 0.0,
         "cache_write_1h_usd": 0.0,
         "cache_write_5m_usd": 0.0,
-        "output_usd": 0.00724
+        "output_usd": 0.00795
       },
-      "duration_seconds": 19.361,
-      "estimated_list_cost_usd": 0.023024,
+      "duration_seconds": 20.335,
+      "estimated_list_cost_usd": 0.023734,
       "model": "gpt-6.1-sol",
       "requested_model": "gpt-6.1-sol",
-      "sequence": 1,
+      "sequence": 28,
       "tokens": {
         "base_input": 7892,
         "cache_read": 0,
         "cache_write": 0,
         "cache_write_1h": 0,
         "cache_write_5m": 0,
-        "output": 724,
+        "output": 795,
         "total_input_context": 7892
       },
       "workload_class": "other"
@@ -69,7 +972,7 @@
   ],
   "failed_requests_without_usage": 0,
   "failures": [],
-  "finished_at": "2026-12-16T04:58:27Z",
+  "finished_at": "2026-12-16T12:00:27Z",
   "observability_version": "1.13.7.1y",
   "pricing_catalog": {
     "claude-opus-5": {
@@ -119,15 +1022,15 @@
   },
   "provider": "openai",
   "schema_version": 1,
-  "started_at": "2026-12-16T04:55:46Z",
+  "started_at": "2026-12-16T11:43:43Z",
   "totals": {
-    "base_input_tokens": 7892,
-    "cache_read_tokens": 0,
+    "base_input_tokens": 116916,
+    "cache_read_tokens": 15118,
     "cache_write_tokens": 0,
-    "estimated_list_cost_usd": 0.023024,
-    "output_tokens": 724,
-    "requests": 1,
-    "total_input_context_tokens": 7892,
+    "estimated_list_cost_usd": 0.345948,
+    "output_tokens": 10909,
+    "requests": 28,
+    "total_input_context_tokens": 132034,
     "unpriced_requests": 0
   }
 }

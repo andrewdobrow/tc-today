@@ -4,38 +4,41 @@
 
 ## Hero
 
-- Current: **Port St. Lucie mayor calls for stronger mayoral powers, outlines flood and safety priorities**
-- Recommended: **Port St. Lucie mayor calls for stronger mayoral powers, outlines flood and safety priorities**
+- Current: **Port St. Lucie mayor seeks charter change to shift power to elected officials**
+- Recommended: **Port St. Lucie mayor seeks charter change to shift power to elected officials**
 - Recommendation: KEEP (not enforced)
 
 ## Top Stories deck
 
 | Rank | Current | Recommended | Score | Why |
 | ---: | --- | --- | ---: | --- |
-| 1 | Indian River County school board picks Jacobs as preferred superintendent candidate | Three teens charged in Port Salerno beating that hospitalized 16-year-old | 59 | importance 0; freshness 92.14; urgency 8/10 |
-| 2 | Three teens charged in Port Salerno beating that hospitalized 16-year-old | Palm City house fire that injured homeowner ruled accidental | 57 | importance 0; freshness 92.15; urgency 4/10; validated material update |
-| 3 | Former student arrested for trespassing at Vero Beach High School, not linked to bomb threat | Former student arrested for trespassing at Vero Beach High School, not linked to bomb threat | 56 | importance 0; freshness 51.51; urgency 8/10; validated material update; -6 category saturation |
-| 4 | Martin County considers raising disaster housing assistance limit to $25,000 | Indian River County school board picks Jacobs as preferred superintendent candidate | 46 | importance 0; freshness 57.19; urgency 6/10 |
-| 5 | Proposed 72-site RV park north of Fort Pierce returns to county commission after delay | Women's share of Florida corporate board seats falls to 26.5%, new report finds | 45 | importance 0; freshness 85.47; urgency 4/10 |
-| 6 | Indian River County considers transferring CR 510 to state highway system | Martin County considers raising disaster housing assistance limit to $25,000 | 42 | importance 0; freshness 52.54; urgency 6/10 |
-| 7 | Miami man faces fentanyl trafficking charge after St. Lucie County traffic stop | St. Lucie County tourism tax collections top $7 million for first time | 42 | importance 0; freshness 48.2; urgency 5/10 |
-| 8 | St. Lucie County tourism tax collections top $7 million for first time | Proposed 72-site RV park north of Fort Pierce returns to county commission after delay | 40 | importance 0; freshness 52.54; urgency 5/10 |
-| 9 | Rain and flooding slow Treasure Coast restaurants during winter season | Indian River County considers transferring CR 510 to state highway system | 40 | importance 0; freshness 52.54; urgency 5/10 |
-| 10 | Women's share of Florida corporate board seats falls to 26.5%, new report finds | Rain and flooding slow Treasure Coast restaurants during winter season | 40 | importance 0; freshness 31.56; urgency 6/10 |
-| 11 | Palm City house fire that injured homeowner ruled accidental | Miami man faces fentanyl trafficking charge after St. Lucie County traffic stop | 42 | importance 0; freshness 39.9; urgency 6/10; -12 category saturation |
+| 1 | Three teens charged in Port Salerno beating that hospitalized 16-year-old | Port St. Lucie mayor calls for stronger mayoral powers, outlines flood and safety priorities | 59 | importance 0; freshness 85.74; urgency 6/10; validated material update |
+| 2 | Indian River County school board picks Jacobs as preferred superintendent candidate | Three teens charged in Port Salerno beating that hospitalized 16-year-old | 56 | importance 0; freshness 80.43; urgency 8/10 |
+| 3 | Port St. Lucie mayor calls for stronger mayoral powers, outlines flood and safety priorities | Palm City house fire that injured homeowner ruled accidental | 54 | importance 0; freshness 80.44; urgency 4/10; validated material update |
+| 4 | Former student arrested for trespassing at Vero Beach High School, not linked to bomb threat | 61% of Florida residents say finding insurance coverage is difficult | 53 | importance 0; freshness 99.95; urgency 6/10 |
+| 5 | Martin County considers raising disaster housing assistance limit to $25,000 | Former student arrested for trespassing at Vero Beach High School, not linked to bomb threat | 53 | importance 0; freshness 39.8; urgency 8/10; validated material update |
+| 6 | Indian River County considers transferring CR 510 to state highway system | Women's share of Florida corporate board seats falls to 26.5%, new report finds | 43 | importance 0; freshness 73.76; urgency 4/10 |
+| 7 | Proposed 72-site RV park north of Fort Pierce returns to county commission after delay | Indian River County school board picks Jacobs as preferred superintendent candidate | 43 | importance 0; freshness 45.48; urgency 6/10 |
+| 8 | Miami man faces fentanyl trafficking charge after St. Lucie County traffic stop | Martin County considers raising disaster housing assistance limit to $25,000 | 39 | importance 0; freshness 40.83; urgency 6/10 |
+| 9 | 61% of Florida residents say finding insurance coverage is difficult | St. Lucie County tourism tax collections top $7 million for first time | 39 | importance 0; freshness 36.49; urgency 5/10 |
+| 10 | St. Lucie County tourism tax collections top $7 million for first time | Indian River County considers transferring CR 510 to state highway system | 37 | importance 0; freshness 40.83; urgency 5/10 |
+| 11 | Women's share of Florida corporate board seats falls to 26.5%, new report finds | Miami man faces fentanyl trafficking charge after St. Lucie County traffic stop | 39 | importance 0; freshness 28.19; urgency 6/10; -6 category saturation |
+| 12 | Palm City house fire that injured homeowner ruled accidental | Proposed 72-site RV park north of Fort Pierce returns to county commission after delay | 37 | importance 0; freshness 40.83; urgency 5/10; -6 category saturation; -4 county saturation |
 
 ## Recommended moves
 
-- **Palm City house fire that injured homeowner ruled accidental**: 11 → 2 — importance 0; freshness 92.15; urgency 4/10; validated material update
-- **Women's share of Florida corporate board seats falls to 26.5%, new report finds**: 10 → 5 — importance 0; freshness 85.47; urgency 4/10
-- **Miami man faces fentanyl trafficking charge after St. Lucie County traffic stop**: 7 → 11 — importance 0; freshness 39.9; urgency 6/10; -12 category saturation
-- **Indian River County school board picks Jacobs as preferred superintendent candidate**: 1 → 4 — importance 0; freshness 57.19; urgency 6/10
-- **Proposed 72-site RV park north of Fort Pierce returns to county commission after delay**: 5 → 8 — importance 0; freshness 52.54; urgency 5/10
-- **Indian River County considers transferring CR 510 to state highway system**: 6 → 9 — importance 0; freshness 52.54; urgency 5/10
-- **Martin County considers raising disaster housing assistance limit to $25,000**: 4 → 6 — importance 0; freshness 52.54; urgency 6/10
-- **Three teens charged in Port Salerno beating that hospitalized 16-year-old**: 2 → 1 — importance 0; freshness 92.14; urgency 8/10
-- **St. Lucie County tourism tax collections top $7 million for first time**: 8 → 7 — importance 0; freshness 48.2; urgency 5/10
-- **Rain and flooding slow Treasure Coast restaurants during winter season**: 9 → 10 — importance 0; freshness 31.56; urgency 6/10
+- **Palm City house fire that injured homeowner ruled accidental**: 12 → 3 — importance 0; freshness 80.44; urgency 4/10; validated material update
+- **61% of Florida residents say finding insurance coverage is difficult**: 9 → 4 — importance 0; freshness 99.95; urgency 6/10
+- **Women's share of Florida corporate board seats falls to 26.5%, new report finds**: 11 → 6 — importance 0; freshness 73.76; urgency 4/10
+- **Indian River County school board picks Jacobs as preferred superintendent candidate**: 2 → 7 — importance 0; freshness 45.48; urgency 6/10
+- **Proposed 72-site RV park north of Fort Pierce returns to county commission after delay**: 7 → 12 — importance 0; freshness 40.83; urgency 5/10; -6 category saturation; -4 county saturation
+- **Indian River County considers transferring CR 510 to state highway system**: 6 → 10 — importance 0; freshness 40.83; urgency 5/10
+- **Martin County considers raising disaster housing assistance limit to $25,000**: 5 → 8 — importance 0; freshness 40.83; urgency 6/10
+- **Miami man faces fentanyl trafficking charge after St. Lucie County traffic stop**: 8 → 11 — importance 0; freshness 28.19; urgency 6/10; -6 category saturation
+- **Port St. Lucie mayor calls for stronger mayoral powers, outlines flood and safety priorities**: 3 → 1 — importance 0; freshness 85.74; urgency 6/10; validated material update
+- **Three teens charged in Port Salerno beating that hospitalized 16-year-old**: 1 → 2 — importance 0; freshness 80.43; urgency 8/10
+- **Former student arrested for trespassing at Vero Beach High School, not linked to bomb threat**: 4 → 5 — importance 0; freshness 39.8; urgency 8/10; validated material update
+- **St. Lucie County tourism tax collections top $7 million for first time**: 10 → 9 — importance 0; freshness 36.49; urgency 5/10
 
 ## Guardrails
 
