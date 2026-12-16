@@ -32124,7 +32124,9 @@ def _semantic_material_update_composition(
         }
         report.setdefault("material_update_compositions", []).append(result)
         return None, result
-    if (canonical.get("is_custom") or canonical.get("authoritative_custom")) and not _authorized_custom_material_update(incoming, canonical):
+    if (phase in {"forward_publication", "terminal_permalink_authority", "retroactive_recent_archive_repair"}
+            and (canonical.get("is_custom") or canonical.get("authoritative_custom"))
+            and not _authorized_custom_material_update(incoming, canonical)):
         result = {
             "phase": phase,
             "canonical_slug": canonical["slug"],
