@@ -38256,6 +38256,8 @@ def write_archives(all_categories, top_cat):
                 "action": "held_before_article_page_write",
             })
             continue
+        # Copy-desk repair may have revised the live headline; use the reviewed text.
+        headline = str(hero.get("headline") or "").strip()
         if not (
             _publishable_article(hero, hero=bool(hero.get("_is_hero_copy")))
             or _protected_material_update_pending_recomposition(hero)
