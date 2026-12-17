@@ -332,6 +332,23 @@ with sync_playwright() as p:
                 page.locator('.mobile-nav-toggle-button').click()
             assert masthead.evaluate("e => { const r=e.getBoundingClientRect(); const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2); return !!hit && e.contains(hit); }"), (width,path)
             page.evaluate("window.scrollTo(0,0)")
+    # Town-page titles must scroll away behind the site masthead, not inherit
+    # the legacy global sticky header rule and cover navigation.
+    for width in (1440, 390):
+        page.set_viewport_size({'width':width,'height':844})
+        for path in ('/fort-pierce/', '/stuart/', '/vero-beach/'):
+            page.goto(origin+path,wait_until='domcontentloaded')
+            masthead = page.locator('header.site-masthead')
+            title = page.locator('.city-page > header.city-page-hero')
+            assert title.count() == 1, (width,path)
+            assert title.evaluate("e => getComputedStyle(e).position") == 'static', (width,path)
+            assert masthead.evaluate("e => getComputedStyle(e).position") == 'sticky', (width,path)
+            page.evaluate("window.scrollTo(0, Math.min(650, document.documentElement.scrollHeight - innerHeight))")
+            page.wait_for_function("window.scrollY > 100")
+            page.wait_for_function("Math.abs(document.querySelector('header.site-masthead').getBoundingClientRect().top - parseFloat(getComputedStyle(document.querySelector('header.site-masthead')).top)) <= 2")
+            assert title.evaluate("e => e.getBoundingClientRect().bottom <= document.querySelector('header.site-masthead').getBoundingClientRect().bottom"), (width,path)
+            assert masthead.evaluate("e => { const r=e.getBoundingClientRect(); return [0.25,0.5,0.75].every(f => { const hit=document.elementFromPoint(r.left+r.width*f,r.top+r.height/2); return !!hit && e.contains(hit); }); }"), (width,path)
+            page.evaluate("window.scrollTo(0,0)")
     for width in [390,320]:
         page.set_viewport_size({'width':width,'height':844})
         page.goto(origin+'/',wait_until='domcontentloaded')
