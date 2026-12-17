@@ -1,6 +1,6 @@
 {
   "schema_version": 7,
-  "generated_at": "2026-12-17T02:53:43Z",
+  "generated_at": "2026-12-17T11:54:46Z",
   "policy": {
     "mode": "fail_closed_archive_recovery",
     "model_call_timeout_seconds": 120.0,
@@ -16,41 +16,49 @@
     "category_count": 9,
     "final_publication_quality_rejection_count": 2,
     "statuses": {
-      "cache_hit": 1,
       "category_eligibility_archive_recovery": 5,
-      "generated_live": 3
+      "generated_live": 3,
+      "quality_gate_archive_recovery": 1
     },
     "failures": {
-      "no_category_eligible_sources": 5
+      "no_category_eligible_sources": 5,
+      "publication_quality_rejected": 1
     },
-    "model_attempt_count": 3,
-    "model_elapsed_seconds": 206.41,
-    "archive_recovery_requested_count": 5,
+    "model_attempt_count": 4,
+    "model_elapsed_seconds": 238.912,
+    "archive_recovery_requested_count": 6,
     "sports_expired_event_preview_count": 0,
-    "contextual_update_lead_rejection_count": 1,
-    "article_framing_rejection_count": 0,
-    "category_eligibility_rejection_count": 13,
-    "published_story_duplicate_suppression_count": 31,
+    "contextual_update_lead_rejection_count": 0,
+    "article_framing_rejection_count": 1,
+    "category_eligibility_rejection_count": 15,
+    "published_story_duplicate_suppression_count": 32,
     "story_aware_update_context_count": 2,
-    "material_update_promotion_evaluation_count": 6,
+    "material_update_promotion_evaluation_count": 12,
     "material_update_promotion_count": 0,
-    "material_update_promotion_cache_hit_count": 4,
-    "material_update_promotion_model_call_count": 2
+    "material_update_promotion_cache_hit_count": 6,
+    "material_update_promotion_model_call_count": 6
   },
   "categories": [
     {
       "category_key": "local_gov",
       "category_label": "Local Government",
-      "status": "cache_hit",
-      "fetched_candidate_count": 28,
-      "fresh_candidate_count": 27,
-      "publishable_source_count": 16,
+      "status": "generated_live",
+      "fetched_candidate_count": 29,
+      "fresh_candidate_count": 24,
+      "publishable_source_count": 15,
       "selected_source_count": 3,
-      "cache_hit": true,
+      "cache_hit": false,
       "archive_recovery_requested": false,
-      "attempt_count": 0,
-      "attempts": [],
-      "model_elapsed_seconds": 0.0,
+      "attempt_count": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "timeout_seconds": 120.0,
+          "elapsed_seconds": 46.891,
+          "result": "success"
+        }
+      ],
+      "model_elapsed_seconds": 46.891,
       "failure_code": "",
       "failure_summary": "",
       "sports_expired_event_preview_count": 0,
@@ -61,8 +69,8 @@
       "article_framing_rejections": [],
       "category_eligibility_mode": "enforce",
       "category_eligibility_policy": "central_government_action_required",
-      "category_eligibility_assessed_count": 11,
-      "category_eligibility_rejection_count": 8,
+      "category_eligibility_assessed_count": 10,
+      "category_eligibility_rejection_count": 7,
       "category_eligibility_rejections": [
         {
           "contract_version": "1.0-local-government-central-action",
@@ -77,8 +85,36 @@
             "crime_incident:arrested"
           ],
           "local_nexus_signals": [],
-          "headline": "Port St. Lucie teacher arrested on 8 counts of possessing child pornography - cw34.com",
-          "source_url": "https://cw34.com/news/local/st-lucie-county-teacher-arrested-eight-counts-child-pornography-possession-bayshore-elementary-port-st-lucie-st-martin-county-sheriff-lucie-county-florida-news?teaserSource=trending"
+          "headline": "Deputies arrest Port St. Lucie teacher on child pornography warrant as he heads to work - WPBF",
+          "source_url": "https://www.wpbf.com/article/florida-port-st-lucie-teacher-arrested-child-pornography/74723930"
+        },
+        {
+          "contract_version": "1.0-local-government-central-action",
+          "category_key": "local_gov",
+          "mode": "enforce",
+          "policy": "central_government_action_required",
+          "eligible": false,
+          "would_reject": true,
+          "reason": "missing_central_government_action",
+          "positive_signals": [],
+          "competing_signals": [],
+          "local_nexus_signals": [],
+          "headline": "Port St. Lucie mother raises safety concerns over school bus delays",
+          "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/port-st-lucie-mother-raises-safety-concerns-over-school-bus-delays"
+        },
+        {
+          "contract_version": "1.0-local-government-central-action",
+          "category_key": "local_gov",
+          "mode": "enforce",
+          "policy": "central_government_action_required",
+          "eligible": false,
+          "would_reject": true,
+          "reason": "missing_central_government_action",
+          "positive_signals": [],
+          "competing_signals": [],
+          "local_nexus_signals": [],
+          "headline": "Port St. Lucie mother raises safety concerns over school bus delays - WPTV",
+          "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/port-st-lucie-mother-raises-safety-concerns-over-school-bus-delays"
         },
         {
           "contract_version": "1.0-local-government-central-action",
@@ -121,38 +157,6 @@
             "crime_incident:arrested"
           ],
           "local_nexus_signals": [],
-          "headline": "Martin County deputies arrest Port St. Lucie teacher on child pornography warrant as he heads to work - WPBF",
-          "source_url": "https://www.wpbf.com/article/florida-port-st-lucie-teacher-arrested-child-pornography/74723930"
-        },
-        {
-          "contract_version": "1.0-local-government-central-action",
-          "category_key": "local_gov",
-          "mode": "enforce",
-          "policy": "central_government_action_required",
-          "eligible": false,
-          "would_reject": true,
-          "reason": "competing_story_form_without_government_action",
-          "positive_signals": [],
-          "competing_signals": [
-            "crime_incident:arrested"
-          ],
-          "local_nexus_signals": [],
-          "headline": "St. Lucie County elementary school teacher arrested on child pornography charges",
-          "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/st-lucie-county-elementary-school-teacher-arrested-on-child-pornography-charges"
-        },
-        {
-          "contract_version": "1.0-local-government-central-action",
-          "category_key": "local_gov",
-          "mode": "enforce",
-          "policy": "central_government_action_required",
-          "eligible": false,
-          "would_reject": true,
-          "reason": "competing_story_form_without_government_action",
-          "positive_signals": [],
-          "competing_signals": [
-            "crime_incident:arrested"
-          ],
-          "local_nexus_signals": [],
           "headline": "2 teens accused in Martin County beating had prior arrests, sheriff says - WPEC",
           "source_url": "https://cbs12.com/news/local/martin-county-teen-charged-in-prior-2024-stabbing-arrested-2-other-teens-beating-teenager-causing-trauma-rival-football-teams-violence-three-teens-arrested-south-fork-high-school-jensen-beach-high-school-crisis-in-the-classroom-florida-news"
         },
@@ -169,24 +173,50 @@
           "local_nexus_signals": [],
           "headline": "Port St. Lucie mayor wants to shift power from city manager to mayor and council - WPBF",
           "source_url": "https://www.wpbf.com/article/port-st-lucie-mayor-wants-shift-city-manager-to-mayor-council/74714766"
-        },
-        {
-          "contract_version": "1.0-local-government-central-action",
-          "category_key": "local_gov",
-          "mode": "enforce",
-          "policy": "central_government_action_required",
-          "eligible": false,
-          "would_reject": true,
-          "reason": "missing_central_government_action",
-          "positive_signals": [],
-          "competing_signals": [],
-          "local_nexus_signals": [],
-          "headline": "Flooding leaves Palm Beach, Treasure Coast schools with nearly $2.7 million in costs - WPTV",
-          "source_url": "https://www.wptv.com/news/palm-beach-county/flooding-leaves-palm-beach-treasure-coast-schools-with-nearly-2-7-million-in-costs"
         }
       ],
-      "published_story_duplicate_suppression_count": 1,
+      "published_story_duplicate_suppression_count": 5,
       "published_story_duplicate_suppressions": [
+        {
+          "category_key": "local_gov",
+          "source_headline": "Interim leader Paul Langel appointed fire chief for St. Lucie County Fire District - cw34.com",
+          "source_url": "https://cw34.com/newsletter-daily/interim-leader-paul-langel-appointed-fire-chief-for-st-lucie-county-fire-district-florida-news-local-news-st-lucie-county-fire-district-news",
+          "editorial_story_id": "story_034450",
+          "canonical_slug": "2026-12-16-paul-langel-appointed-st-lucie-county-fire-chief",
+          "canonical_headline": "Paul Langel appointed St. Lucie County fire chief",
+          "basis": "durable_custom_incident_identity:near-term-custom-subject|2026-12-16|langel-appoint-fire-chief",
+          "reason": "registry_skip_story_already_published"
+        },
+        {
+          "category_key": "local_gov",
+          "source_headline": "Port St. Lucie teacher arrested on 8 counts of possessing child pornography - WPEC",
+          "source_url": "https://cbs12.com/news/local/st-lucie-county-teacher-arrested-eight-counts-child-pornography-possession-bayshore-elementary-port-st-lucie-st-martin-county-sheriff-lucie-county-florida-news",
+          "editorial_story_id": "story_034407",
+          "canonical_slug": "2026-12-16-bayshore-elementary-teacher-arrested-on-8-child-sexual-abuse-image-charges",
+          "canonical_headline": "Bayshore Elementary teacher arrested on 8 child sexual abuse image charges",
+          "basis": "exact_source_and_persistent_story_skip",
+          "reason": "registry_skip_story_already_published"
+        },
+        {
+          "category_key": "local_gov",
+          "source_headline": "Port St. Lucie teacher arrested on 8 counts of possessing child pornography - cw34.com",
+          "source_url": "https://cw34.com/news/local/st-lucie-county-teacher-arrested-eight-counts-child-pornography-possession-bayshore-elementary-port-st-lucie-st-martin-county-sheriff-lucie-county-florida-news?teaserSource=trending",
+          "editorial_story_id": "story_034407",
+          "canonical_slug": "2026-12-16-bayshore-elementary-teacher-arrested-on-8-child-sexual-abuse-image-charges",
+          "canonical_headline": "Bayshore Elementary teacher arrested on 8 child sexual abuse image charges",
+          "basis": "same_event_and_persistent_story_skip",
+          "reason": "registry_skip_story_already_published"
+        },
+        {
+          "category_key": "local_gov",
+          "source_headline": "Sheriff’s office investigates skeletal remains found at St. Lucie County solar site - cw34.com",
+          "source_url": "https://cw34.com/news/local/sheriffs-office-investigates-skeletal-remains-found-at-st-lucie-county-solar-site-florida-news-local-news-florida-crime-local-crime",
+          "editorial_story_id": "story_034452",
+          "canonical_slug": "2026-12-16-skeletal-human-remains-found-at-minute-maid-road-solar-farm-in-st-lucie-county",
+          "canonical_headline": "Skeletal human remains found at Minute Maid Road solar farm in St. Lucie County",
+          "basis": "exact_source_and_persistent_story_skip",
+          "reason": "registry_skip_story_already_published"
+        },
         {
           "category_key": "local_gov",
           "source_headline": "St. Lucie County man arrested after alleged home break-in, soliciting juveniles - WPEC",
@@ -198,55 +228,118 @@
           "reason": "registry_skip_story_already_published"
         }
       ],
-      "story_aware_update_context_count": 1,
-      "story_aware_update_context_bindings": [
-        {
-          "source_headline": "Port St. Lucie teacher arrested on 8 counts of possessing child pornography - cw34.com",
-          "source_url": "https://cw34.com/news/local/st-lucie-county-teacher-arrested-eight-counts-child-pornography-possession-bayshore-elementary-port-st-lucie-st-martin-county-sheriff-lucie-county-florida-news?teaserSource=trending",
-          "publisher": "cw34.com",
-          "canonical_slug": "2026-12-16-bayshore-elementary-teacher-arrested-on-8-child-sexual-abuse-image-charges",
-          "canonical_headline": "Bayshore Elementary teacher arrested on 8 child sexual abuse image charges",
-          "basis": "event-identity-authority:participant_plus_distinctive_incident_facts",
-          "identity_keys": [
-            "story:story_034407",
-            "source:https://cw34.com/news/local/st-lucie-county-teacher-arrested-eight-counts-child-pornography-possession-bayshore-elementary-port-st-lucie-st-martin-county-sheriff-lucie-county-florida-news?teaserSource=trending"
-          ],
-          "match_confidence": 0.95,
-          "evidence_dimensions": [
-            "bounded_time_window",
-            "shared_locality",
-            "shared_event_family",
-            "shared_named_people",
-            "shared_agency",
-            "shared_subject_phrase",
-            "shared_headline_topic",
-            "distinctive_fact_overlap"
-          ],
-          "decision_trace": [
-            "left_identity_origin=source_derived",
-            "right_identity_origin=source_derived",
-            "publication_gap_days=1",
-            "shared_locality=['martin-county', 'port-st-lucie', 'st-lucie', 'st-lucie-county']",
-            "shared_event_families=['child-death', 'crash']",
-            "shared_named_people=['jason scott rosenberg']",
-            "shared_precise_locations=[]",
-            "shared_agencies=['martin-county-sheriff', 'st-lucie-county-sheriff']",
-            "shared_subject_phrases=['count-possess-child', 'count-possess-child-pornography', 'possess-child-pornography', 'teach-count-possess', 'teach-count-possess-child']",
-            "shared_headline_topic_core=['child', 'count', 'pornography', 'possess', 'teach']",
-            "shared_distinctive_token_count=129",
-            "identity_outcome=same_event_verified",
-            "evidence_tier=hard_composite_identity",
-            "write_authorized=True"
-          ],
-          "relationship": "same_event_verified",
-          "final_publication_action": "canonical_bound_before_generation"
-        }
-      ],
-      "material_update_promotion_evaluation_count": 0,
+      "story_aware_update_context_count": 0,
+      "story_aware_update_context_bindings": [],
+      "material_update_promotion_evaluation_count": 3,
       "material_update_promotion_count": 0,
       "material_update_promotion_cache_hit_count": 0,
-      "material_update_promotion_model_call_count": 0,
+      "material_update_promotion_model_call_count": 3,
       "material_update_promotion_decisions": [
+        {
+          "category_key": "local_gov",
+          "source_headline": "Interim leader Paul Langel appointed fire chief for St. Lucie County Fire District - cw34.com",
+          "source_url": "https://cw34.com/newsletter-daily/interim-leader-paul-langel-appointed-fire-chief-for-st-lucie-county-fire-district-florida-news-local-news-st-lucie-county-fire-district-news",
+          "canonical_slug": "2026-12-16-paul-langel-appointed-st-lucie-county-fire-chief",
+          "canonical_headline": "Paul Langel appointed St. Lucie County fire chief",
+          "canonical_is_custom": true,
+          "identity_basis": "durable_custom_incident_identity:near-term-custom-subject|2026-12-16|langel-appoint-fire-chief",
+          "eligibility_reason": "newer_source_requires_materiality_decision",
+          "evaluated": true,
+          "promoted": false,
+          "cache_hit": false,
+          "model_call": true,
+          "action": "preserve_existing_canonical",
+          "semantic_status": "validated",
+          "semantic_action": "duplicate_use_existing_canonical",
+          "confidence": 0.98,
+          "shared_anchors": [
+            "Paul Langel appointed St. Lucie County Fire District fire chief at Wednesday's meeting",
+            "Langel had served as interim chief since Oct. 22",
+            "Langel joined the district in 1997",
+            "Same leadership quotation, educational history and professional credentials"
+          ],
+          "novel_facts": [
+            "The incoming article adds historical context that predecessor Jeff Lee was terminated without cause Oct. 21 by a 4-3 vote after scrutiny surrounding a hazing investigation.",
+            "It states that three firefighters fired and two suspended following that investigation have since been reinstated.",
+            "It additionally lists Langel's Certified District Manager credential."
+          ],
+          "reason": "Both articles cover the same permanent appointment. The added predecessor and hazing-investigation history supplies background but reports no new finding, dated reinstatement development or accountability question tied to this announcement. The credential addition likewise does not materially change readers' understanding of the appointment.",
+          "validation_errors": []
+        },
+        {
+          "category_key": "local_gov",
+          "source_headline": "Port St. Lucie teacher arrested on 8 counts of possessing child pornography - WPEC",
+          "source_url": "https://cbs12.com/news/local/st-lucie-county-teacher-arrested-eight-counts-child-pornography-possession-bayshore-elementary-port-st-lucie-st-martin-county-sheriff-lucie-county-florida-news",
+          "canonical_slug": "2026-12-16-bayshore-elementary-teacher-arrested-on-8-child-sexual-abuse-image-charges",
+          "canonical_headline": "Bayshore Elementary teacher arrested on 8 child sexual abuse image charges",
+          "canonical_is_custom": false,
+          "identity_basis": "exact_source_and_persistent_story_skip",
+          "eligibility_reason": "newer_source_requires_materiality_decision",
+          "evaluated": true,
+          "promoted": false,
+          "cache_hit": false,
+          "model_call": true,
+          "action": "preserve_existing_canonical",
+          "semantic_status": "validated",
+          "semantic_action": "duplicate_use_existing_canonical",
+          "confidence": 1.0,
+          "shared_anchors": [
+            "Jason Scott Rosenberg, 31, arrested while heading to Bayshore Elementary School on eight possession charges",
+            "Martin County investigation originating with a June Internet Crimes Against Children Task Force tip",
+            "Reported confession, ongoing review of additional devices and possibility of further charges",
+            "District termination, employment start date of Aug. 3 and background-screening findings",
+            "Booking into Martin County Jail on a $200,000 bond",
+            "Identical source URL"
+          ],
+          "novel_facts": [],
+          "reason": "The canonical already contains all substantive arrest, investigation, employment and public-service information in the incoming article. Additional sheriff quotations and footage descriptions are routine color, not material developments. The later publication date does not establish a new event or update.",
+          "validation_errors": []
+        },
+        {
+          "category_key": "local_gov",
+          "source_headline": "Port St. Lucie teacher arrested on 8 counts of possessing child pornography - cw34.com",
+          "source_url": "https://cw34.com/news/local/st-lucie-county-teacher-arrested-eight-counts-child-pornography-possession-bayshore-elementary-port-st-lucie-st-martin-county-sheriff-lucie-county-florida-news?teaserSource=trending",
+          "canonical_slug": "2026-12-16-bayshore-elementary-teacher-arrested-on-8-child-sexual-abuse-image-charges",
+          "canonical_headline": "Bayshore Elementary teacher arrested on 8 child sexual abuse image charges",
+          "canonical_is_custom": false,
+          "identity_basis": "same_event_and_persistent_story_skip",
+          "eligibility_reason": "newer_source_requires_materiality_decision",
+          "evaluated": true,
+          "promoted": false,
+          "cache_hit": false,
+          "model_call": true,
+          "action": "preserve_existing_canonical",
+          "semantic_status": "validated",
+          "semantic_action": "duplicate_use_existing_canonical",
+          "confidence": 0.99,
+          "shared_anchors": [
+            "Jason Scott Rosenberg, 31, arrested while heading to Bayshore Elementary School on eight possession charges",
+            "Martin County investigation initiated by a June Internet Crimes Against Children Task Force tip",
+            "Reported confession, ongoing device review and possibility of additional charges",
+            "St. Lucie Public Schools terminating his employment",
+            "Martin County Jail booking on a $200,000 bond"
+          ],
+          "novel_facts": [
+            "Incoming describes footage of Rosenberg leaving the sheriff’s office in handcuffs before booking."
+          ],
+          "reason": "Both articles cover the same arrest and investigation, and the canonical already contains all consequential facts, including the district response, background screening, reported confession and ongoing investigative work. The added footage description and sheriff’s general remarks are routine scene detail and commentary, not a material update.",
+          "validation_errors": []
+        },
+        {
+          "category_key": "local_gov",
+          "source_headline": "Sheriff’s office investigates skeletal remains found at St. Lucie County solar site - cw34.com",
+          "source_url": "https://cw34.com/news/local/sheriffs-office-investigates-skeletal-remains-found-at-st-lucie-county-solar-site-florida-news-local-news-florida-crime-local-crime",
+          "canonical_slug": "2026-12-16-skeletal-human-remains-found-at-minute-maid-road-solar-farm-in-st-lucie-county",
+          "canonical_headline": "Skeletal human remains found at Minute Maid Road solar farm in St. Lucie County",
+          "canonical_is_custom": false,
+          "identity_basis": "exact_source_and_persistent_story_skip",
+          "eligibility_reason": "incoming_not_newer_than_canonical",
+          "evaluated": false,
+          "promoted": false,
+          "cache_hit": false,
+          "model_call": false,
+          "action": "preserve_existing_canonical"
+        },
         {
           "category_key": "local_gov",
           "source_headline": "St. Lucie County man arrested after alleged home break-in, soliciting juveniles - WPEC",
@@ -264,14 +357,17 @@
         }
       ],
       "new_publication_stale_rejected_count": 0,
-      "live_hero_headline": "Martin County keeps fire assessment option, explores independent efficiency review",
-      "elapsed_seconds": 54.97
+      "generation_status": "success",
+      "budget_seconds": 180.0,
+      "live_hero_headline": "Martin County keeps fire assessment option, explores independent spending review",
+      "generated_card_count": 1,
+      "elapsed_seconds": 133.531
     },
     {
       "category_key": "crime",
       "category_label": "Crime & Safety",
       "status": "generated_live",
-      "fetched_candidate_count": 28,
+      "fetched_candidate_count": 27,
       "fresh_candidate_count": 21,
       "publishable_source_count": 15,
       "selected_source_count": 5,
@@ -282,11 +378,11 @@
         {
           "attempt": 1,
           "timeout_seconds": 120.0,
-          "elapsed_seconds": 61.959,
+          "elapsed_seconds": 74.595,
           "result": "success"
         }
       ],
-      "model_elapsed_seconds": 61.959,
+      "model_elapsed_seconds": 74.595,
       "failure_code": "",
       "failure_summary": "",
       "sports_expired_event_preview_count": 0,
@@ -297,9 +393,37 @@
       "article_framing_rejections": [],
       "category_eligibility_mode": "enforce",
       "category_eligibility_policy": "primary_crime_safety_focus_required",
-      "category_eligibility_assessed_count": 8,
-      "category_eligibility_rejection_count": 2,
+      "category_eligibility_assessed_count": 10,
+      "category_eligibility_rejection_count": 4,
       "category_eligibility_rejections": [
+        {
+          "contract_version": "1.0-primary-crime-safety-focus",
+          "category_key": "crime",
+          "mode": "enforce",
+          "policy": "primary_crime_safety_focus_required",
+          "eligible": false,
+          "would_reject": true,
+          "reason": "missing_primary_crime_safety_focus",
+          "positive_signals": [],
+          "competing_signals": [],
+          "local_nexus_signals": [],
+          "headline": "Port St. Lucie mother raises safety concerns over school bus delays",
+          "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/port-st-lucie-mother-raises-safety-concerns-over-school-bus-delays"
+        },
+        {
+          "contract_version": "1.0-primary-crime-safety-focus",
+          "category_key": "crime",
+          "mode": "enforce",
+          "policy": "primary_crime_safety_focus_required",
+          "eligible": false,
+          "would_reject": true,
+          "reason": "missing_primary_crime_safety_focus",
+          "positive_signals": [],
+          "competing_signals": [],
+          "local_nexus_signals": [],
+          "headline": "Human remains found near solar facility in St. Lucie County - WPBF",
+          "source_url": "https://www.wpbf.com/article/florida-st-lucie-county-human-skeletal-remains/74726188"
+        },
         {
           "contract_version": "1.0-primary-crime-safety-focus",
           "category_key": "crime",
@@ -329,7 +453,7 @@
           "source_url": "https://cbs12.com/news/local/martin-county-considers-fire-fee-property-tax-bills-amendment-3-revenue-losses-fire-rescue-florida-news"
         }
       ],
-      "published_story_duplicate_suppression_count": 7,
+      "published_story_duplicate_suppression_count": 6,
       "published_story_duplicate_suppressions": [
         {
           "category_key": "crime",
@@ -390,16 +514,6 @@
           "canonical_headline": "Three teens charged in Port Salerno beating that hospitalized 16-year-old",
           "basis": "exact_source_and_persistent_story_skip",
           "reason": "registry_skip_story_already_published"
-        },
-        {
-          "category_key": "crime",
-          "source_headline": "Vero Beach High School bomb threat investigation continues; teen arrested for trespassing - WFLX",
-          "source_url": "https://www.wflx.com/2026/12/14/vero-beach-high-school-bomb-threat-investigation-continues-teen-arrested-trespassing",
-          "editorial_story_id": "story_033815",
-          "canonical_slug": "2026-12-14-vero-beach-high-school-remains-on-lockdown-for-second-search-after-bomb-threat",
-          "canonical_headline": "Former student arrested for trespassing at Vero Beach High School, not linked to bomb threat",
-          "basis": "registry_same_event_and_persistent_story_skip",
-          "reason": "registry_skip_story_already_published"
         }
       ],
       "story_aware_update_context_count": 0,
@@ -417,12 +531,26 @@
           "canonical_headline": "Bayshore Elementary teacher arrested on 8 child sexual abuse image charges",
           "canonical_is_custom": false,
           "identity_basis": "exact_source_and_persistent_story_skip",
-          "eligibility_reason": "incoming_not_newer_than_canonical",
-          "evaluated": false,
+          "eligibility_reason": "newer_source_requires_materiality_decision",
+          "evaluated": true,
           "promoted": false,
-          "cache_hit": false,
+          "cache_hit": true,
           "model_call": false,
-          "action": "preserve_existing_canonical"
+          "action": "preserve_existing_canonical",
+          "semantic_status": "validated",
+          "semantic_action": "duplicate_use_existing_canonical",
+          "confidence": 1.0,
+          "shared_anchors": [
+            "Jason Scott Rosenberg, 31, arrested while heading to Bayshore Elementary School on eight possession charges",
+            "Martin County investigation originating with a June Internet Crimes Against Children Task Force tip",
+            "Reported confession, ongoing review of additional devices and possibility of further charges",
+            "District termination, employment start date of Aug. 3 and background-screening findings",
+            "Booking into Martin County Jail on a $200,000 bond",
+            "Identical source URL"
+          ],
+          "novel_facts": [],
+          "reason": "The canonical already contains all substantive arrest, investigation, employment and public-service information in the incoming article. Additional sheriff quotations and footage descriptions are routine color, not material developments. The later publication date does not establish a new event or update.",
+          "validation_errors": []
         },
         {
           "category_key": "crime",
@@ -516,35 +644,6 @@
           "cache_hit": false,
           "model_call": false,
           "action": "preserve_existing_canonical"
-        },
-        {
-          "category_key": "crime",
-          "source_headline": "Vero Beach High School bomb threat investigation continues; teen arrested for trespassing - WFLX",
-          "source_url": "https://www.wflx.com/2026/12/14/vero-beach-high-school-bomb-threat-investigation-continues-teen-arrested-trespassing",
-          "canonical_slug": "2026-12-14-vero-beach-high-school-remains-on-lockdown-for-second-search-after-bomb-threat",
-          "canonical_headline": "Former student arrested for trespassing at Vero Beach High School, not linked to bomb threat",
-          "canonical_is_custom": false,
-          "identity_basis": "registry_same_event_and_persistent_story_skip",
-          "eligibility_reason": "newer_source_requires_materiality_decision",
-          "evaluated": true,
-          "promoted": false,
-          "cache_hit": true,
-          "model_call": false,
-          "action": "preserve_existing_canonical",
-          "semantic_status": "validated",
-          "semantic_action": "duplicate_use_existing_canonical",
-          "confidence": 1.0,
-          "shared_anchors": [
-            "Monday bomb threat and lockdown at Vero Beach High School investigated by the Indian River County Sheriff’s Office",
-            "Makhenna Lee Fischer, an 18-year-old former student, arrested for trespassing on school grounds",
-            "Camera footage showed Fischer entering campus, walking briefly and leaving on foot",
-            "Fischer located at a friend’s nearby home within about an hour",
-            "The 5:28 p.m. update said Fischer had not been connected to the bomb threat and the investigation continued",
-            "Students were safe, held in place without evacuation, and deputies conducted a precautionary second search"
-          ],
-          "novel_facts": [],
-          "reason": "The canonical already includes the incoming article’s arrest, identification, investigative caveat and campus-search updates, along with later confirmation that the lockdown was lifted. The incoming article adds no material facts and does not warrant rewriting the existing page.",
-          "validation_errors": []
         }
       ],
       "new_publication_stale_rejected_count": 0,
@@ -553,7 +652,7 @@
       "final_publication_quality_rejections": [
         {
           "surface": "card",
-          "headline": "Human skeletal remains found at Minute Maid Road solar farm in St. Lucie County",
+          "headline": "Human skeletal remains found at St. Lucie County solar farm",
           "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/human-remains-found-at-a-solar-farm-in-st-lucie-county-slcso",
           "canonical_slug": "",
           "material_update_authorized": false,
@@ -566,21 +665,21 @@
           "source_index": 5,
           "role": "card",
           "title": "2 teens accused in Martin County beating had prior arrests, sheriff says - WPEC",
-          "source_url": "https://cbs12.com/news/crime/martin-county-teen-charged-in-prior-2024-stabbing-arrested-2-other-teens-beating-teenager-causing-trauma-rival-football-teams-violence-three-teens-arrested-south-fork-high-school-jensen-beach-high-school-crisis-in-the-classroom-florida-news",
+          "source_url": "https://cbs12.com/news/local/martin-county-teen-charged-in-prior-2024-stabbing-arrested-2-other-teens-beating-teenager-causing-trauma-rival-football-teams-violence-three-teens-arrested-south-fork-high-school-jensen-beach-high-school-crisis-in-the-classroom-florida-news",
           "reason": "SOURCE FACT GUARD: refusing generated article missing explicitly named suspect(s) from the same source: Angel Gonzalez"
         }
       ],
-      "live_hero_headline": "Port St. Lucie teacher arrested in child pornography case, faces firing",
+      "live_hero_headline": "Port St. Lucie teacher arrested in child pornography case; district moves to fire him",
       "generated_card_count": 0,
-      "elapsed_seconds": 116.997
+      "elapsed_seconds": 123.468
     },
     {
       "category_key": "business",
       "category_label": "Business & Development",
       "status": "category_eligibility_archive_recovery",
       "fetched_candidate_count": 24,
-      "fresh_candidate_count": 23,
-      "publishable_source_count": 14,
+      "fresh_candidate_count": 24,
+      "publishable_source_count": 15,
       "selected_source_count": 0,
       "cache_hit": false,
       "archive_recovery_requested": true,
@@ -598,8 +697,28 @@
       "category_eligibility_mode": "enforce",
       "category_eligibility_policy": "primary_business_development_focus_required",
       "category_eligibility_assessed_count": 5,
-      "category_eligibility_rejection_count": 3,
+      "category_eligibility_rejection_count": 4,
       "category_eligibility_rejections": [
+        {
+          "contract_version": "1.0-business-development-primary-focus",
+          "category_key": "business",
+          "mode": "enforce",
+          "policy": "primary_business_development_focus_required",
+          "eligible": false,
+          "would_reject": true,
+          "reason": "competing_story_form_without_business_development_focus",
+          "positive_signals": [],
+          "competing_signals": [
+            "schools_education:school district"
+          ],
+          "local_nexus_signals": [
+            "source_locality:treasure coast",
+            "source_locality:st lucie county",
+            "source_locality:port st lucie"
+          ],
+          "headline": "Port St. Lucie mother raises safety concerns over school bus delays",
+          "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/port-st-lucie-mother-raises-safety-concerns-over-school-bus-delays"
+        },
         {
           "contract_version": "1.0-business-development-primary-focus",
           "category_key": "business",
@@ -655,70 +774,24 @@
           "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/st-lucie-county-elementary-school-teacher-arrested-on-child-pornography-charges"
         }
       ],
-      "published_story_duplicate_suppression_count": 1,
-      "published_story_duplicate_suppressions": [
-        {
-          "category_key": "business",
-          "source_headline": "VIDEO: 3 teens charged in brutal Martin County beating that left teen with brain injuries",
-          "source_url": "https://www.wptv.com/news/treasure-coast/region-martin-county/video-3-teens-charged-in-brutal-martin-county-beating-that-left-teen-with-brain-injuries",
-          "editorial_story_id": "story_034208",
-          "canonical_slug": "2026-12-15-three-teens-charged-in-port-salerno-beating-that-hospitalized-16-year-old",
-          "canonical_headline": "Three teens charged in Port Salerno beating that hospitalized 16-year-old",
-          "basis": "registry_same_event_and_persistent_story_skip",
-          "reason": "registry_skip_story_already_published"
-        }
-      ],
+      "published_story_duplicate_suppression_count": 0,
+      "published_story_duplicate_suppressions": [],
       "story_aware_update_context_count": 0,
       "story_aware_update_context_bindings": [],
-      "material_update_promotion_evaluation_count": 1,
+      "material_update_promotion_evaluation_count": 0,
       "material_update_promotion_count": 0,
-      "material_update_promotion_cache_hit_count": 1,
+      "material_update_promotion_cache_hit_count": 0,
       "material_update_promotion_model_call_count": 0,
-      "material_update_promotion_decisions": [
-        {
-          "category_key": "business",
-          "source_headline": "VIDEO: 3 teens charged in brutal Martin County beating that left teen with brain injuries",
-          "source_url": "https://www.wptv.com/news/treasure-coast/region-martin-county/video-3-teens-charged-in-brutal-martin-county-beating-that-left-teen-with-brain-injuries",
-          "canonical_slug": "2026-12-15-three-teens-charged-in-port-salerno-beating-that-hospitalized-16-year-old",
-          "canonical_headline": "Three teens charged in Port Salerno beating that hospitalized 16-year-old",
-          "canonical_is_custom": false,
-          "identity_basis": "registry_same_event_and_persistent_story_skip",
-          "eligibility_reason": "newer_source_requires_materiality_decision",
-          "evaluated": true,
-          "promoted": false,
-          "cache_hit": true,
-          "model_call": false,
-          "action": "preserve_existing_canonical",
-          "semantic_status": "validated",
-          "semantic_action": "duplicate_use_existing_canonical",
-          "confidence": 0.98,
-          "shared_anchors": [
-            "Dec. 7 beating at New Monrovia Park in Martin County",
-            "16-year-old victim suffered severe head injuries after intervening to help a friend",
-            "Sheriff John Budensiek linked the confrontation to a high school football rivalry",
-            "Three teenagers arrested on felony battery charges and held in juvenile detention",
-            "Video shows the victim falling onto a concrete parking block",
-            "Victim faces a lengthy recovery, possible reconstructive surgery and an inability to play football again"
-          ],
-          "novel_facts": [
-            "Specifies that the suspects are two 17-year-olds and one 16-year-old, with two attending South Fork High School and one attending Jensen Beach High School",
-            "Names the initial hospital as Cleveland Clinic Martin South and the Miami hospital as Jackson Memorial, and reports several days in intensive care",
-            "Reports, without further details, that the 16-year-old suspect was previously involved in a stabbing incident",
-            "Adds a nearby resident's concerns and request for greater law enforcement presence"
-          ],
-          "reason": "The canonical already covers the arrests, charges, attack sequence, severe injuries, medical outlook and investigative response. The incoming article adds identifying background, treatment details and resident reaction, but no new charge, medical outcome, official finding or concrete institutional response. The vague prior-stabbing reference does not establish a material development in this case or an independently newsworthy follow-up.",
-          "validation_errors": []
-        }
-      ],
+      "material_update_promotion_decisions": [],
       "new_publication_stale_rejected_count": 0,
-      "elapsed_seconds": 34.632
+      "elapsed_seconds": 31.568
     },
     {
       "category_key": "sports",
       "category_label": "Sports",
       "status": "category_eligibility_archive_recovery",
-      "fetched_candidate_count": 25,
-      "fresh_candidate_count": 23,
+      "fetched_candidate_count": 27,
+      "fresh_candidate_count": 25,
       "publishable_source_count": 2,
       "selected_source_count": 0,
       "cache_hit": false,
@@ -743,12 +816,12 @@
       "published_story_duplicate_suppressions": [
         {
           "category_key": "sports",
-          "source_headline": "Port St. Lucie man faces more serious charge in fatal scooter hit-and-run - WPEC",
-          "source_url": "https://cbs12.com/news/crime/port-st-lucie-hit-and-run-driver-tristan-sanchez-chasmer-charged-leaving-scene-fatal-crash-alexis-cuellar-e-scooter-gatlin-boulevard-florida-news",
-          "editorial_story_id": "story_034368",
-          "canonical_slug": "2026-12-16-port-st-lucie-driver-faces-upgraded-charge-in-fatal-scooter-hit-and-run",
-          "canonical_headline": "Port St. Lucie driver faces upgraded charge in fatal scooter hit-and-run",
-          "basis": "exact_source_and_persistent_story_skip",
+          "source_headline": "VIDEO: 3 teens charged in brutal Martin County beating that left teen with brain injuries - WPTV",
+          "source_url": "https://www.wptv.com/news/treasure-coast/region-martin-county/video-3-teens-charged-in-brutal-martin-county-beating-that-left-teen-with-brain-injuries",
+          "editorial_story_id": "story_034208",
+          "canonical_slug": "2026-12-15-three-teens-charged-in-port-salerno-beating-that-hospitalized-16-year-old",
+          "canonical_headline": "Three teens charged in Port Salerno beating that hospitalized 16-year-old",
+          "basis": "registry_same_event_and_persistent_story_skip",
           "reason": "registry_skip_story_already_published"
         },
         {
@@ -764,25 +837,43 @@
       ],
       "story_aware_update_context_count": 0,
       "story_aware_update_context_bindings": [],
-      "material_update_promotion_evaluation_count": 0,
+      "material_update_promotion_evaluation_count": 1,
       "material_update_promotion_count": 0,
-      "material_update_promotion_cache_hit_count": 0,
+      "material_update_promotion_cache_hit_count": 1,
       "material_update_promotion_model_call_count": 0,
       "material_update_promotion_decisions": [
         {
           "category_key": "sports",
-          "source_headline": "Port St. Lucie man faces more serious charge in fatal scooter hit-and-run - WPEC",
-          "source_url": "https://cbs12.com/news/crime/port-st-lucie-hit-and-run-driver-tristan-sanchez-chasmer-charged-leaving-scene-fatal-crash-alexis-cuellar-e-scooter-gatlin-boulevard-florida-news",
-          "canonical_slug": "2026-12-16-port-st-lucie-driver-faces-upgraded-charge-in-fatal-scooter-hit-and-run",
-          "canonical_headline": "Port St. Lucie driver faces upgraded charge in fatal scooter hit-and-run",
+          "source_headline": "VIDEO: 3 teens charged in brutal Martin County beating that left teen with brain injuries - WPTV",
+          "source_url": "https://www.wptv.com/news/treasure-coast/region-martin-county/video-3-teens-charged-in-brutal-martin-county-beating-that-left-teen-with-brain-injuries",
+          "canonical_slug": "2026-12-15-three-teens-charged-in-port-salerno-beating-that-hospitalized-16-year-old",
+          "canonical_headline": "Three teens charged in Port Salerno beating that hospitalized 16-year-old",
           "canonical_is_custom": false,
-          "identity_basis": "exact_source_and_persistent_story_skip",
-          "eligibility_reason": "incoming_not_newer_than_canonical",
-          "evaluated": false,
+          "identity_basis": "registry_same_event_and_persistent_story_skip",
+          "eligibility_reason": "newer_source_requires_materiality_decision",
+          "evaluated": true,
           "promoted": false,
-          "cache_hit": false,
+          "cache_hit": true,
           "model_call": false,
-          "action": "preserve_existing_canonical"
+          "action": "preserve_existing_canonical",
+          "semantic_status": "validated",
+          "semantic_action": "duplicate_use_existing_canonical",
+          "confidence": 0.98,
+          "shared_anchors": [
+            "Dec. 7 beating at New Monrovia Park involving a 16-year-old victim",
+            "Three teenagers arrested on felony battery charges and held in juvenile detention",
+            "Sheriff John Budensiek's account of a football-rivalry confrontation in which the victim intervened to help a friend",
+            "Video showing the victim falling and striking a concrete parking block",
+            "Severe head injuries, transfers to West Palm Beach and Miami hospitals, and a lengthy recovery preventing a return to football"
+          ],
+          "novel_facts": [
+            "The suspects are described as two 17-year-olds and one 16-year-old; two attend South Fork High School and one attends Jensen Beach High School.",
+            "The incoming article names the initial hospital and Miami receiving hospital and reports several days in intensive care.",
+            "WPTV reports, without further specifics, that the 16-year-old suspect was previously involved in a stabbing incident.",
+            "A nearby resident calls for increased law enforcement presence."
+          ],
+          "reason": "The canonical already reports the arrests, charges, attack sequence, severe injuries, prognosis and homicide investigators' initial response. The incoming article adds medical and suspect background details and resident reaction, but no changed charge, consequential investigative finding, medical outcome or concrete institutional response. The vague prior-stabbing reference does not establish a material development in this case.",
+          "validation_errors": []
         },
         {
           "category_key": "sports",
@@ -810,14 +901,14 @@
       },
       "new_publication_stale_rejected_count": 0,
       "sports_editorial_source_rejections": [],
-      "elapsed_seconds": 31.81
+      "elapsed_seconds": 43.751
     },
     {
       "category_key": "things_to_do",
       "category_label": "Things To Do",
       "status": "category_eligibility_archive_recovery",
       "fetched_candidate_count": 24,
-      "fresh_candidate_count": 15,
+      "fresh_candidate_count": 16,
       "publishable_source_count": 6,
       "selected_source_count": 0,
       "cache_hit": false,
@@ -875,7 +966,7 @@
         }
       ],
       "new_publication_stale_rejected_count": 0,
-      "elapsed_seconds": 43.295
+      "elapsed_seconds": 39.05
     },
     {
       "category_key": "florida",
@@ -940,16 +1031,16 @@
         }
       ],
       "new_publication_stale_rejected_count": 0,
-      "elapsed_seconds": 35.689
+      "elapsed_seconds": 30.554
     },
     {
       "category_key": "martin",
       "category_label": "Martin County",
       "status": "generated_live",
-      "fetched_candidate_count": 28,
+      "fetched_candidate_count": 29,
       "fresh_candidate_count": 25,
-      "publishable_source_count": 6,
-      "selected_source_count": 6,
+      "publishable_source_count": 5,
+      "selected_source_count": 4,
       "cache_hit": false,
       "archive_recovery_requested": false,
       "attempt_count": 1,
@@ -957,11 +1048,11 @@
         {
           "attempt": 1,
           "timeout_seconds": 120.0,
-          "elapsed_seconds": 79.015,
+          "elapsed_seconds": 58.161,
           "result": "success"
         }
       ],
-      "model_elapsed_seconds": 79.015,
+      "model_elapsed_seconds": 58.161,
       "failure_code": "",
       "failure_summary": "",
       "sports_expired_event_preview_count": 0,
@@ -972,10 +1063,10 @@
       "article_framing_rejections": [],
       "category_eligibility_mode": "existing_geographic_enforce",
       "category_eligibility_policy": "county_locality",
-      "category_eligibility_assessed_count": 6,
+      "category_eligibility_assessed_count": 5,
       "category_eligibility_rejection_count": 0,
       "category_eligibility_rejections": [],
-      "published_story_duplicate_suppression_count": 3,
+      "published_story_duplicate_suppression_count": 4,
       "published_story_duplicate_suppressions": [
         {
           "category_key": "martin",
@@ -999,6 +1090,16 @@
         },
         {
           "category_key": "martin",
+          "source_headline": "Three teens face charges in Martin County beating that hospitalized 16-year-old - WPBF",
+          "source_url": "https://www.wpbf.com/article/flordiathree-teens-charged-martin-county-beating/74712934",
+          "editorial_story_id": "story_034208",
+          "canonical_slug": "2026-12-15-three-teens-charged-in-port-salerno-beating-that-hospitalized-16-year-old",
+          "canonical_headline": "Three teens charged in Port Salerno beating that hospitalized 16-year-old",
+          "basis": "exact_source_and_persistent_story_skip",
+          "reason": "registry_skip_story_already_published"
+        },
+        {
+          "category_key": "martin",
           "source_headline": "Homeowner sustains minor burns in Palm City fire - WPBF",
           "source_url": "https://www.wpbf.com/article/florida-homeowner-minor-burns-palm-city-fire/74687204",
           "editorial_story_id": "story_033617",
@@ -1010,9 +1111,9 @@
       ],
       "story_aware_update_context_count": 0,
       "story_aware_update_context_bindings": [],
-      "material_update_promotion_evaluation_count": 1,
+      "material_update_promotion_evaluation_count": 2,
       "material_update_promotion_count": 0,
-      "material_update_promotion_cache_hit_count": 1,
+      "material_update_promotion_cache_hit_count": 2,
       "material_update_promotion_model_call_count": 0,
       "material_update_promotion_decisions": [
         {
@@ -1023,12 +1124,26 @@
           "canonical_headline": "Bayshore Elementary teacher arrested on 8 child sexual abuse image charges",
           "canonical_is_custom": false,
           "identity_basis": "exact_source_and_persistent_story_skip",
-          "eligibility_reason": "incoming_not_newer_than_canonical",
-          "evaluated": false,
+          "eligibility_reason": "newer_source_requires_materiality_decision",
+          "evaluated": true,
           "promoted": false,
-          "cache_hit": false,
+          "cache_hit": true,
           "model_call": false,
-          "action": "preserve_existing_canonical"
+          "action": "preserve_existing_canonical",
+          "semantic_status": "validated",
+          "semantic_action": "duplicate_use_existing_canonical",
+          "confidence": 1.0,
+          "shared_anchors": [
+            "Jason Scott Rosenberg, 31, arrested while heading to Bayshore Elementary School on eight possession charges",
+            "Martin County investigation originating with a June Internet Crimes Against Children Task Force tip",
+            "Reported confession, ongoing review of additional devices and possibility of further charges",
+            "District termination, employment start date of Aug. 3 and background-screening findings",
+            "Booking into Martin County Jail on a $200,000 bond",
+            "Identical source URL"
+          ],
+          "novel_facts": [],
+          "reason": "The canonical already contains all substantive arrest, investigation, employment and public-service information in the incoming article. Additional sheriff quotations and footage descriptions are routine color, not material developments. The later publication date does not establish a new event or update.",
+          "validation_errors": []
         },
         {
           "category_key": "martin",
@@ -1065,6 +1180,21 @@
         },
         {
           "category_key": "martin",
+          "source_headline": "Three teens face charges in Martin County beating that hospitalized 16-year-old - WPBF",
+          "source_url": "https://www.wpbf.com/article/flordiathree-teens-charged-martin-county-beating/74712934",
+          "canonical_slug": "2026-12-15-three-teens-charged-in-port-salerno-beating-that-hospitalized-16-year-old",
+          "canonical_headline": "Three teens charged in Port Salerno beating that hospitalized 16-year-old",
+          "canonical_is_custom": false,
+          "identity_basis": "exact_source_and_persistent_story_skip",
+          "eligibility_reason": "incoming_not_newer_than_canonical",
+          "evaluated": false,
+          "promoted": false,
+          "cache_hit": false,
+          "model_call": false,
+          "action": "preserve_existing_canonical"
+        },
+        {
+          "category_key": "martin",
           "source_headline": "Homeowner sustains minor burns in Palm City fire - WPBF",
           "source_url": "https://www.wpbf.com/article/florida-homeowner-minor-burns-palm-city-fire/74687204",
           "canonical_slug": "2026-12-13-palm-city-house-fire-leaves-homeowner-with-minor-burns-prompts-evacuations",
@@ -1084,93 +1214,170 @@
       "budget_seconds": 180.0,
       "coverage_writer_holds": [
         {
-          "source_index": 4,
+          "source_index": 3,
           "role": "card",
           "title": "2 teens accused in Martin County beating had prior arrests, sheriff says - WPEC",
           "source_url": "https://cbs12.com/news/local/martin-county-teen-charged-in-prior-2024-stabbing-arrested-2-other-teens-beating-teenager-causing-trauma-rival-football-teams-violence-three-teens-arrested-south-fork-high-school-jensen-beach-high-school-crisis-in-the-classroom-florida-news",
           "reason": "SOURCE FACT GUARD: refusing generated article missing explicitly named suspect(s) from the same source: Angel Gonzalez"
         }
       ],
-      "live_hero_headline": "Martin County keeps fire assessment option open, seeks outside review of Fire Rescue",
-      "generated_card_count": 1,
-      "elapsed_seconds": 127.548
+      "live_hero_headline": "Martin County keeps fire assessment option, explores independent efficiency review",
+      "generated_card_count": 0,
+      "elapsed_seconds": 105.658
     },
     {
       "category_key": "st_lucie",
       "category_label": "St. Lucie County",
-      "status": "generated_live",
+      "status": "quality_gate_archive_recovery",
       "fetched_candidate_count": 30,
-      "fresh_candidate_count": 16,
-      "publishable_source_count": 7,
-      "selected_source_count": 7,
+      "fresh_candidate_count": 18,
+      "publishable_source_count": 9,
+      "selected_source_count": 9,
       "cache_hit": false,
-      "archive_recovery_requested": false,
+      "archive_recovery_requested": true,
       "attempt_count": 1,
       "attempts": [
         {
           "attempt": 1,
           "timeout_seconds": 120.0,
-          "elapsed_seconds": 65.436,
+          "elapsed_seconds": 59.265,
           "result": "success"
         }
       ],
-      "model_elapsed_seconds": 65.436,
-      "failure_code": "",
-      "failure_summary": "",
+      "model_elapsed_seconds": 59.265,
+      "failure_code": "publication_quality_rejected",
+      "failure_summary": "Generated content did not pass final publication quality gates",
       "sports_expired_event_preview_count": 0,
       "sports_expired_event_previews": [],
-      "contextual_update_lead_rejection_count": 1,
-      "contextual_update_lead_rejections": [
+      "contextual_update_lead_rejection_count": 0,
+      "contextual_update_lead_rejections": [],
+      "article_framing_rejection_count": 1,
+      "article_framing_rejections": [
         {
           "surface": "card",
           "required": true,
           "passed": false,
-          "story_form": "update",
-          "lead_word_count": 33,
-          "baseline_anchor": "fatality",
-          "baseline_present": false,
-          "baseline_anchor_present": false,
-          "baseline_details_present": false,
-          "baseline_context_hits": [],
-          "baseline_context_required": 2,
-          "canonical_context_available": true,
-          "canonical_context_headline": "Passenger killed in Rangeline Road crash was 19 and heading to work, family says",
-          "novelty_anchor": "source_distinctive_detail",
-          "novelty_present": true,
-          "novelty_token_hits": [
-            "95",
-            "crashes",
-            "crosstown",
-            "lucie",
-            "parkway",
-            "port"
-          ],
-          "semantic_novel_fact_hits": [],
-          "semantic_novel_fact_token_count": 0,
+          "headline": "St. Lucie Public Schools reviews delayed Tradition Lakes K-8 bus routes",
           "missing": [
-            "original_event_context_missing"
+            "generated_copy_drifted_from_source_focus"
           ],
-          "source_title": "Crashes keep piling up where Crosstown Parkway meets I-95 in Port St. Lucie - WPEC",
-          "headline": "Eight crashes in two months at Crosstown Parkway’s I-95 interchange in Port St. Lucie"
+          "lead_independence": {
+            "required": true,
+            "passed": true,
+            "headline": "St. Lucie Public Schools reviews delayed Tradition Lakes K-8 bus routes",
+            "lead": "St. Lucie Public Schools is reviewing delayed bus routes serving Tradition Lakes K-8 amid driver vacancies, following a Port St. Lucie mother’s concerns about missed class time and children walking home after dark.",
+            "lead_word_count": 35,
+            "headline_overlap_ratio": 0.9,
+            "new_context_token_count": 18,
+            "opaque_references": [],
+            "undefined_references": [],
+            "story_form": "standard",
+            "surname_first_reference": {
+              "required": false,
+              "passed": true,
+              "missing": [],
+              "candidates": []
+            },
+            "update_diagnostics": {
+              "required": false,
+              "passed": true,
+              "story_form": "standard"
+            },
+            "missing": []
+          },
+          "claim_consistency": {
+            "required": true,
+            "passed": true,
+            "headline": "St. Lucie Public Schools reviews delayed Tradition Lakes K-8 bus routes",
+            "lead": "St. Lucie Public Schools is reviewing delayed bus routes serving Tradition Lakes K-8 amid driver vacancies, following a Port St. Lucie mother’s concerns about missed class time and children walking home after dark.",
+            "headline_money_claims": [],
+            "lead_money_claims": [],
+            "missing_money_claims": [],
+            "headline_jurisdictions": [],
+            "lead_jurisdictions": [
+              "port_st_lucie"
+            ],
+            "missing_jurisdictions": [],
+            "headline_judge_claims": [],
+            "lead_judge_claims": [],
+            "missing_judge_claims": [],
+            "headline_policy_references": [],
+            "lead_policy_references": [],
+            "missing_policy_references": [],
+            "missing": []
+          },
+          "source_focus": {
+            "required": true,
+            "passed": false,
+            "generated_headline": "St. Lucie Public Schools reviews delayed Tradition Lakes K-8 bus routes",
+            "generated_lead": "St. Lucie Public Schools is reviewing delayed bus routes serving Tradition Lakes K-8 amid driver vacancies, following a Port St.",
+            "source_title": "Port St. Lucie mother raises safety concerns over school bus delays - WPTV",
+            "source_lead": "A Port St. Lucie mother is calling for immediate action after she says recurring school bus delays have left students arriving late to class and walking home in the dark.",
+            "title_similarity": {
+              "score": 0.3705,
+              "overlap": 0.2727,
+              "jaccard": 0.1579,
+              "sorted_sequence": 0.5564,
+              "ordered_sequence": 0.4211,
+              "shared_token_count": 3.0
+            },
+            "lead_token_overlap": 0.25,
+            "missing": [
+              "generated_copy_drifted_from_source_focus"
+            ]
+          },
+          "source_jurisdiction": {
+            "required": false,
+            "passed": true,
+            "missing": []
+          },
+          "official_jurisdiction": {
+            "required": false,
+            "passed": true,
+            "missing": []
+          },
+          "temporal_integrity": {
+            "required": false,
+            "passed": true,
+            "missing": []
+          }
         }
       ],
-      "article_framing_rejection_count": 0,
-      "article_framing_rejections": [],
       "category_eligibility_mode": "existing_geographic_enforce",
       "category_eligibility_policy": "county_locality",
-      "category_eligibility_assessed_count": 7,
+      "category_eligibility_assessed_count": 9,
       "category_eligibility_rejection_count": 0,
       "category_eligibility_rejections": [],
-      "published_story_duplicate_suppression_count": 14,
+      "published_story_duplicate_suppression_count": 12,
       "published_story_duplicate_suppressions": [
         {
           "category_key": "st_lucie",
-          "source_headline": "Port St. Lucie teacher arrested on 8 counts of possessing child pornography - WPEC",
-          "source_url": "https://cbs12.com/news/local/st-lucie-county-teacher-arrested-eight-counts-child-pornography-possession-bayshore-elementary-port-st-lucie-st-martin-county-sheriff-lucie-county-florida-news",
+          "source_headline": "Treasure Coast Food Bank gets whopping $3.25 million donation before Christmas - WPBF",
+          "source_url": "https://www.wpbf.com/article/florida-treasure-coast-food-bank-3-25-million-donation/74724197",
+          "editorial_story_id": "story_034453",
+          "canonical_slug": "2026-12-16-treasure-coast-food-bank-receives-unrestricted-325-million-gift-from-mackenzie-s",
+          "canonical_headline": "Treasure Coast Food Bank receives unrestricted $3.25 million gift from MacKenzie Scott",
+          "basis": "exact_source_and_persistent_story_skip",
+          "reason": "registry_skip_story_already_published"
+        },
+        {
+          "category_key": "st_lucie",
+          "source_headline": "Port St. Lucie teacher arrested on 8 counts of possessing child pornography - cw34.com",
+          "source_url": "https://cw34.com/news/local/st-lucie-county-teacher-arrested-eight-counts-child-pornography-possession-bayshore-elementary-port-st-lucie-st-martin-county-sheriff-lucie-county-florida-news?teaserSource=trending",
           "editorial_story_id": "story_034407",
           "canonical_slug": "2026-12-16-bayshore-elementary-teacher-arrested-on-8-child-sexual-abuse-image-charges",
           "canonical_headline": "Bayshore Elementary teacher arrested on 8 child sexual abuse image charges",
-          "basis": "exact_source_and_persistent_story_skip",
+          "basis": "same_event_and_persistent_story_skip",
+          "reason": "registry_skip_story_already_published"
+        },
+        {
+          "category_key": "st_lucie",
+          "source_headline": "Crashes keep piling up where Crosstown Parkway meets I-95 in Port St. Lucie - WPEC",
+          "source_url": "https://cbs12.com/traffic/traffic-tracker-12/crashes-pile-up-crosstown-parkway-i-95-st-lucie-county-exit-120-soutbound-i-95-raamp-motocycle-crash-florida-crash-statistics-florida-department-of-transportation-traffic-growth-treasure-coast-news-florida-news",
+          "editorial_story_id": "story_032795",
+          "canonical_slug": "2026-12-09-three-killed-in-multi-vehicle-crash-rangeline-road-closed-in-st-lucie-county",
+          "canonical_headline": "Passenger killed in Rangeline Road crash was 19 and heading to work, family says",
+          "basis": "same_event_and_persistent_story_skip",
           "reason": "registry_skip_story_already_published"
         },
         {
@@ -1181,16 +1388,6 @@
           "canonical_slug": "2026-12-16-port-st-lucie-driver-faces-upgraded-charge-in-fatal-scooter-hit-and-run",
           "canonical_headline": "Port St. Lucie driver faces upgraded charge in fatal scooter hit-and-run",
           "basis": "same_event_and_persistent_story_skip",
-          "reason": "registry_skip_story_already_published"
-        },
-        {
-          "category_key": "st_lucie",
-          "source_headline": "Interim leader Paul Langel appointed fire chief for St. Lucie County Fire District - cw34.com",
-          "source_url": "https://news.google.com/rss/articles/CBMihwJBVV95cUxQTl8zaDVKaC1xekcxeDUycnB3ZjBrX2dsdGNfalViTmFJOUJmbkhfRlFrWjJXTmtwR3JKYmFqeDZoLUhPbURIWllSVXNwb3lZWU1GV0xxeG82N0NkSGxxM1BubUVnaXhFdWxJMV9GRDdacDRMdGV3enFhOHZuRFJTTGxfLTVoS2dlYUJLZm5iN1pJckFOVWZ4MkMyN0dKWHNNZDNmWk05MjR4bzBsVGhiU2VPUlRfTEFhZXFGSVk5YnZhODNFZURoVElqQjQ4THVVU0pXaVJHV1pvR2xIRVJTUDJPOWdLWC1lRXJRYi1GT2IwR1pzdnFmc1lndzYyX1pVSmJXMllUaw",
-          "editorial_story_id": "story_034450",
-          "canonical_slug": "2026-12-16-paul-langel-appointed-st-lucie-county-fire-chief",
-          "canonical_headline": "Paul Langel appointed St. Lucie County fire chief",
-          "basis": "durable_custom_incident_identity:near-term-custom-subject|2026-12-16|langel-appoint-fire-chief",
           "reason": "registry_skip_story_already_published"
         },
         {
@@ -1210,26 +1407,6 @@
           "editorial_story_id": "story_034452",
           "canonical_slug": "2026-12-16-skeletal-human-remains-found-at-minute-maid-road-solar-farm-in-st-lucie-county",
           "canonical_headline": "Skeletal human remains found at Minute Maid Road solar farm in St. Lucie County",
-          "basis": "same_event_and_persistent_story_skip",
-          "reason": "registry_skip_story_already_published"
-        },
-        {
-          "category_key": "st_lucie",
-          "source_headline": "Treasure Coast Food Bank gets whopping $3.25 million donation before Christmas - WPBF",
-          "source_url": "https://www.wpbf.com/article/florida-treasure-coast-food-bank-3-25-million-donation/74724197",
-          "editorial_story_id": "story_034453",
-          "canonical_slug": "2026-12-16-treasure-coast-food-bank-receives-unrestricted-325-million-gift-from-mackenzie-s",
-          "canonical_headline": "Treasure Coast Food Bank receives unrestricted $3.25 million gift from MacKenzie Scott",
-          "basis": "exact_source_and_persistent_story_skip",
-          "reason": "registry_skip_story_already_published"
-        },
-        {
-          "category_key": "st_lucie",
-          "source_headline": "Port St. Lucie teacher arrested on 8 counts of possessing child pornography - cw34.com",
-          "source_url": "https://cw34.com/news/local/st-lucie-county-teacher-arrested-eight-counts-child-pornography-possession-bayshore-elementary-port-st-lucie-st-martin-county-sheriff-lucie-county-florida-news",
-          "editorial_story_id": "story_034407",
-          "canonical_slug": "2026-12-16-bayshore-elementary-teacher-arrested-on-8-child-sexual-abuse-image-charges",
-          "canonical_headline": "Bayshore Elementary teacher arrested on 8 child sexual abuse image charges",
           "basis": "same_event_and_persistent_story_skip",
           "reason": "registry_skip_story_already_published"
         },
@@ -1292,51 +1469,86 @@
           "canonical_headline": "Judge denies lower bond for Fort Pierce's Blossom House owner in child neglect case",
           "basis": "exact_source_and_persistent_story_skip",
           "reason": "registry_skip_story_already_published"
-        },
-        {
-          "category_key": "st_lucie",
-          "source_headline": "St. Lucie County honors first responders, including officer who survived shooting and firefighter who died - WPTV",
-          "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/st-lucie-county-honors-first-responders-including-officer-who-survived-shooting-and-firefighter-who-died",
-          "editorial_story_id": "story_033349",
-          "canonical_slug": "2026-12-11-st-lucie-county-first-responder-awards-honor-levasseur-hodge",
-          "canonical_headline": "St. Lucie County first-responder awards honor Levasseur, Hodge",
-          "basis": "exact_source_and_persistent_story_skip",
-          "reason": "registry_skip_story_already_published"
         }
       ],
-      "story_aware_update_context_count": 1,
+      "story_aware_update_context_count": 2,
       "story_aware_update_context_bindings": [
         {
-          "source_headline": "Crashes keep piling up where Crosstown Parkway meets I-95 in Port St. Lucie - WPEC",
-          "source_url": "https://cbs12.com/traffic/traffic-tracker-12/crashes-pile-up-crosstown-parkway-i-95-st-lucie-county-exit-120-soutbound-i-95-raamp-motocycle-crash-florida-crash-statistics-florida-department-of-transportation-traffic-growth-treasure-coast-news-florida-news",
-          "publisher": "cbs12.com",
-          "canonical_slug": "2026-12-09-three-killed-in-multi-vehicle-crash-rangeline-road-closed-in-st-lucie-county",
-          "canonical_headline": "Passenger killed in Rangeline Road crash was 19 and heading to work, family says",
-          "basis": "event-identity-authority:precise_location_plus_distinctive_facts",
+          "source_headline": "St. Lucie County man arrested after alleged home break-in, soliciting juveniles - cw34.com",
+          "source_url": "https://cw34.com/newsletter-daily/st-lucie-county-man-arrested-after-alleged-home-break-in-soliciting-juveniles-lewd-lascivious-conduct-florida-crime-news",
+          "publisher": "cw34.com",
+          "canonical_slug": "2026-12-16-man-accused-of-breaking-into-st-lucie-county-home-soliciting-sex-from-juvenile-g",
+          "canonical_headline": "Man accused of breaking into St. Lucie County home, soliciting sex from juvenile girl",
+          "basis": "event-identity-authority:participant_plus_precise_location",
           "identity_keys": [
-            "story:story_034396"
+            "story:story_034363",
+            "source:https://cw34.com/newsletter-daily/st-lucie-county-man-arrested-after-alleged-home-break-in-soliciting-juveniles-lewd-lascivious-conduct-florida-crime-news"
           ],
           "match_confidence": 0.95,
           "evidence_dimensions": [
             "bounded_time_window",
             "shared_locality",
             "shared_event_family",
+            "shared_named_people",
             "shared_precise_location",
+            "shared_agency",
+            "shared_subject_phrase",
             "shared_headline_topic",
             "distinctive_fact_overlap"
           ],
           "decision_trace": [
             "left_identity_origin=source_derived",
             "right_identity_origin=source_derived",
-            "publication_gap_days=8",
-            "shared_locality=['st-lucie']",
-            "shared_event_families=['crash']",
-            "shared_named_people=[]",
-            "shared_precise_locations=['crosstown-parkway']",
-            "shared_agencies=[]",
-            "shared_subject_phrases=[]",
-            "shared_headline_topic_core=['crash', 'wpec']",
-            "shared_distinctive_token_count=19",
+            "publication_gap_days=1",
+            "shared_locality=['fort-pierce', 'indian-river', 'indian-river-county', 'st-lucie', 'st-lucie-county']",
+            "shared_event_families=['vehicle-chase']",
+            "shared_named_people=['entered vehicle', 'real life sharpe', 'the suspect', 'year old man']",
+            "shared_precise_locations=['spanish-river-drive']",
+            "shared_agencies=['fort-pierce-police', 'indian-river-county-sheriff']",
+            "shared_subject_phrases=['alleg-break-solicit', 'alleg-break-solicit-juvenil', 'break-solicit-juvenil']",
+            "shared_headline_topic_core=['alleg', 'break', 'juvenil', 'solicit']",
+            "shared_distinctive_token_count=128",
+            "identity_outcome=same_event_verified",
+            "evidence_tier=hard_composite_identity",
+            "write_authorized=True"
+          ],
+          "relationship": "same_event_verified",
+          "final_publication_action": "canonical_bound_before_generation"
+        },
+        {
+          "source_headline": "Port St. Lucie teacher arrested on 8 counts of possessing child pornography - WPEC",
+          "source_url": "https://cbs12.com/news/local/st-lucie-county-teacher-arrested-eight-counts-child-pornography-possession-bayshore-elementary-port-st-lucie-st-martin-county-sheriff-lucie-county-florida-news?teaserSource=trending",
+          "publisher": "cbs12.com",
+          "canonical_slug": "2026-12-16-bayshore-elementary-teacher-arrested-on-8-child-sexual-abuse-image-charges",
+          "canonical_headline": "Bayshore Elementary teacher arrested on 8 child sexual abuse image charges",
+          "basis": "event-identity-authority:participant_plus_distinctive_incident_facts",
+          "identity_keys": [
+            "story:story_034407",
+            "source:https://cbs12.com/news/local/st-lucie-county-teacher-arrested-eight-counts-child-pornography-possession-bayshore-elementary-port-st-lucie-st-martin-county-sheriff-lucie-county-florida-news?teaserSource=trending"
+          ],
+          "match_confidence": 0.95,
+          "evidence_dimensions": [
+            "bounded_time_window",
+            "shared_locality",
+            "shared_event_family",
+            "shared_named_people",
+            "shared_agency",
+            "shared_subject_phrase",
+            "shared_headline_topic",
+            "distinctive_fact_overlap"
+          ],
+          "decision_trace": [
+            "left_identity_origin=source_derived",
+            "right_identity_origin=source_derived",
+            "publication_gap_days=0",
+            "shared_locality=['martin-county', 'port-st-lucie', 'st-lucie', 'st-lucie-county']",
+            "shared_event_families=['child-death', 'crash']",
+            "shared_named_people=['jason scott rosenberg']",
+            "shared_precise_locations=[]",
+            "shared_agencies=['martin-county-sheriff', 'st-lucie-county-sheriff']",
+            "shared_subject_phrases=['child-pornography-wpec', 'count-possess-child', 'count-possess-child-pornography', 'possess-child-pornography', 'possess-child-pornography-wpec', 'teach-count-possess', 'teach-count-possess-child']",
+            "shared_headline_topic_core=['child', 'count', 'pornography', 'possess', 'teach', 'wpec']",
+            "shared_distinctive_token_count=130",
             "identity_outcome=same_event_verified",
             "evidence_tier=hard_composite_identity",
             "write_authorized=True"
@@ -1345,25 +1557,98 @@
           "final_publication_action": "canonical_bound_before_generation"
         }
       ],
-      "material_update_promotion_evaluation_count": 1,
+      "material_update_promotion_evaluation_count": 4,
       "material_update_promotion_count": 0,
-      "material_update_promotion_cache_hit_count": 0,
-      "material_update_promotion_model_call_count": 1,
+      "material_update_promotion_cache_hit_count": 1,
+      "material_update_promotion_model_call_count": 3,
       "material_update_promotion_decisions": [
         {
           "category_key": "st_lucie",
-          "source_headline": "Port St. Lucie teacher arrested on 8 counts of possessing child pornography - WPEC",
-          "source_url": "https://cbs12.com/news/local/st-lucie-county-teacher-arrested-eight-counts-child-pornography-possession-bayshore-elementary-port-st-lucie-st-martin-county-sheriff-lucie-county-florida-news",
+          "source_headline": "Treasure Coast Food Bank gets whopping $3.25 million donation before Christmas - WPBF",
+          "source_url": "https://www.wpbf.com/article/florida-treasure-coast-food-bank-3-25-million-donation/74724197",
+          "canonical_slug": "2026-12-16-treasure-coast-food-bank-receives-unrestricted-325-million-gift-from-mackenzie-s",
+          "canonical_headline": "Treasure Coast Food Bank receives unrestricted $3.25 million gift from MacKenzie Scott",
+          "canonical_is_custom": false,
+          "identity_basis": "exact_source_and_persistent_story_skip",
+          "eligibility_reason": "newer_source_requires_materiality_decision",
+          "evaluated": true,
+          "promoted": false,
+          "cache_hit": false,
+          "model_call": true,
+          "action": "preserve_existing_canonical",
+          "semantic_status": "validated",
+          "semantic_action": "duplicate_use_existing_canonical",
+          "confidence": 1.0,
+          "shared_anchors": [
+            "Treasure Coast Food Bank received an unrestricted $3.25 million donation from MacKenzie Scott.",
+            "The gift is part of Scott's $1 billion donation to Feeding America.",
+            "Judith Cruz described potential expansion of food distribution, job training and education.",
+            "Both describe the new 132,000-square-foot facility and a board meeting at the start of next year in Fort Pierce.",
+            "Both use the same WPBF source URL."
+          ],
+          "novel_facts": [],
+          "reason": "The incoming article repeats the same donation and planned consideration of its uses. The canonical already contains all substantive facts; an additional expression of Cruz's excitement and the different publication date do not constitute a material update.",
+          "validation_errors": []
+        },
+        {
+          "category_key": "st_lucie",
+          "source_headline": "Port St. Lucie teacher arrested on 8 counts of possessing child pornography - cw34.com",
+          "source_url": "https://cw34.com/news/local/st-lucie-county-teacher-arrested-eight-counts-child-pornography-possession-bayshore-elementary-port-st-lucie-st-martin-county-sheriff-lucie-county-florida-news?teaserSource=trending",
           "canonical_slug": "2026-12-16-bayshore-elementary-teacher-arrested-on-8-child-sexual-abuse-image-charges",
           "canonical_headline": "Bayshore Elementary teacher arrested on 8 child sexual abuse image charges",
           "canonical_is_custom": false,
-          "identity_basis": "exact_source_and_persistent_story_skip",
-          "eligibility_reason": "incoming_not_newer_than_canonical",
-          "evaluated": false,
+          "identity_basis": "same_event_and_persistent_story_skip",
+          "eligibility_reason": "newer_source_requires_materiality_decision",
+          "evaluated": true,
+          "promoted": false,
+          "cache_hit": true,
+          "model_call": false,
+          "action": "preserve_existing_canonical",
+          "semantic_status": "validated",
+          "semantic_action": "duplicate_use_existing_canonical",
+          "confidence": 0.99,
+          "shared_anchors": [
+            "Jason Scott Rosenberg, 31, arrested while heading to Bayshore Elementary School on eight possession charges",
+            "Martin County investigation initiated by a June Internet Crimes Against Children Task Force tip",
+            "Reported confession, ongoing device review and possibility of additional charges",
+            "St. Lucie Public Schools terminating his employment",
+            "Martin County Jail booking on a $200,000 bond"
+          ],
+          "novel_facts": [
+            "Incoming describes footage of Rosenberg leaving the sheriff’s office in handcuffs before booking."
+          ],
+          "reason": "Both articles cover the same arrest and investigation, and the canonical already contains all consequential facts, including the district response, background screening, reported confession and ongoing investigative work. The added footage description and sheriff’s general remarks are routine scene detail and commentary, not a material update.",
+          "validation_errors": []
+        },
+        {
+          "category_key": "st_lucie",
+          "source_headline": "Crashes keep piling up where Crosstown Parkway meets I-95 in Port St. Lucie - WPEC",
+          "source_url": "https://cbs12.com/traffic/traffic-tracker-12/crashes-pile-up-crosstown-parkway-i-95-st-lucie-county-exit-120-soutbound-i-95-raamp-motocycle-crash-florida-crash-statistics-florida-department-of-transportation-traffic-growth-treasure-coast-news-florida-news",
+          "canonical_slug": "2026-12-09-three-killed-in-multi-vehicle-crash-rangeline-road-closed-in-st-lucie-county",
+          "canonical_headline": "Passenger killed in Rangeline Road crash was 19 and heading to work, family says",
+          "canonical_is_custom": false,
+          "identity_basis": "pre_generation_ledger:event-identity-authority:precise_location_plus_distinctive_facts",
+          "eligibility_reason": "newer_source_requires_materiality_decision",
+          "evaluated": true,
           "promoted": false,
           "cache_hit": false,
-          "model_call": false,
-          "action": "preserve_existing_canonical"
+          "model_call": true,
+          "action": "preserve_existing_canonical",
+          "semantic_status": "known_canonical_identity_conflict",
+          "semantic_action": "hold",
+          "confidence": 0.99,
+          "shared_anchors": [
+            "Both concern traffic crashes in St. Lucie County and mention Crosstown Parkway."
+          ],
+          "novel_facts": [
+            "Port St. Lucie police reported eight crashes in two months at the Crosstown Parkway–I-95 southbound ramp intersection, including three injury crashes.",
+            "FDOT data documents at least 56 crashes and 32 people injured at the Exit 120 southbound ramps and adjoining signal from 2011 through 2022.",
+            "The incoming article examines recurring crashes at the interchange, including a March 5, 2025 fatal motorcycle crash on the off-ramp curve."
+          ],
+          "reason": "Model contradicted the already-proven canonical identity; preserve existing canonical and retry on a later run.",
+          "validation_errors": [
+            "known_canonical_identity_conflict"
+          ]
         },
         {
           "category_key": "st_lucie",
@@ -1384,30 +1669,15 @@
           "confidence": 0.99,
           "shared_anchors": [
             "Tristan Ray Sanchez-Chasmer surrendered Dec. 15 on an upgraded charge of leaving the scene of an accident involving death and was released on $35,000 bond.",
-            "Alexis Cuellar, 24, was struck by a gray Chevrolet Tahoe around 5:10 a.m. Nov. 16 near SW Gatlin Boulevard and SW Feather Terrace.",
-            "Cuellar was riding an electric scooter to Wendy’s and died Nov. 17."
+            "Alexis Cuellar, 24, was struck while riding an electric scooter near SW Gatlin Boulevard and SW Feather Terrace around 5:10 a.m. Nov. 16 and died Nov. 17.",
+            "Police identified the vehicle as a gray Chevrolet Tahoe carrying Sanchez-Chasmer and two friends following a ding-dong-ditch prank."
           ],
           "novel_facts": [
-            "The incoming article lists Sanchez-Chasmer’s next court date as Jan. 28, 2027.",
-            "It adds commentary from former prosecutor Dave Aronberg and further memorial details."
+            "The incoming article lists Sanchez-Chasmer's next court date as Jan. 28, 2027.",
+            "It adds commentary from former prosecutor Dave Aronberg and further memorial details and family quotations."
           ],
-          "reason": "The canonical already reports the death, upgraded charge, surrender, bond and underlying crash circumstances. The routine court date, outside legal commentary and memorial color do not establish a material case development or independently newsworthy follow-up. Aronberg’s comments are not an official finding about causation.",
+          "reason": "The canonical already reports the death, upgraded charge, surrender, bond, sentencing exposure and investigative account. The added routine court date, outside legal commentary and memorial color do not establish a material development or an independently newsworthy follow-up.",
           "validation_errors": []
-        },
-        {
-          "category_key": "st_lucie",
-          "source_headline": "Interim leader Paul Langel appointed fire chief for St. Lucie County Fire District - cw34.com",
-          "source_url": "https://news.google.com/rss/articles/CBMihwJBVV95cUxQTl8zaDVKaC1xekcxeDUycnB3ZjBrX2dsdGNfalViTmFJOUJmbkhfRlFrWjJXTmtwR3JKYmFqeDZoLUhPbURIWllSVXNwb3lZWU1GV0xxeG82N0NkSGxxM1BubUVnaXhFdWxJMV9GRDdacDRMdGV3enFhOHZuRFJTTGxfLTVoS2dlYUJLZm5iN1pJckFOVWZ4MkMyN0dKWHNNZDNmWk05MjR4bzBsVGhiU2VPUlRfTEFhZXFGSVk5YnZhODNFZURoVElqQjQ4THVVU0pXaVJHV1pvR2xIRVJTUDJPOWdLWC1lRXJRYi1GT2IwR1pzdnFmc1lndzYyX1pVSmJXMllUaw",
-          "canonical_slug": "2026-12-16-paul-langel-appointed-st-lucie-county-fire-chief",
-          "canonical_headline": "Paul Langel appointed St. Lucie County fire chief",
-          "canonical_is_custom": true,
-          "identity_basis": "durable_custom_incident_identity:near-term-custom-subject|2026-12-16|langel-appoint-fire-chief",
-          "eligibility_reason": "insufficient_source_depth",
-          "evaluated": false,
-          "promoted": false,
-          "cache_hit": false,
-          "model_call": false,
-          "action": "preserve_existing_canonical"
         },
         {
           "category_key": "st_lucie",
@@ -1430,36 +1700,6 @@
           "source_url": "https://cbs12.com/news/crime/sheriffs-office-investigates-skeletal-remains-found-at-st-lucie-county-solar-site-florida-news-local-news-florida-crime-local-crime",
           "canonical_slug": "2026-12-16-skeletal-human-remains-found-at-minute-maid-road-solar-farm-in-st-lucie-county",
           "canonical_headline": "Skeletal human remains found at Minute Maid Road solar farm in St. Lucie County",
-          "canonical_is_custom": false,
-          "identity_basis": "same_event_and_persistent_story_skip",
-          "eligibility_reason": "incoming_not_newer_than_canonical",
-          "evaluated": false,
-          "promoted": false,
-          "cache_hit": false,
-          "model_call": false,
-          "action": "preserve_existing_canonical"
-        },
-        {
-          "category_key": "st_lucie",
-          "source_headline": "Treasure Coast Food Bank gets whopping $3.25 million donation before Christmas - WPBF",
-          "source_url": "https://www.wpbf.com/article/florida-treasure-coast-food-bank-3-25-million-donation/74724197",
-          "canonical_slug": "2026-12-16-treasure-coast-food-bank-receives-unrestricted-325-million-gift-from-mackenzie-s",
-          "canonical_headline": "Treasure Coast Food Bank receives unrestricted $3.25 million gift from MacKenzie Scott",
-          "canonical_is_custom": false,
-          "identity_basis": "exact_source_and_persistent_story_skip",
-          "eligibility_reason": "incoming_not_newer_than_canonical",
-          "evaluated": false,
-          "promoted": false,
-          "cache_hit": false,
-          "model_call": false,
-          "action": "preserve_existing_canonical"
-        },
-        {
-          "category_key": "st_lucie",
-          "source_headline": "Port St. Lucie teacher arrested on 8 counts of possessing child pornography - cw34.com",
-          "source_url": "https://cw34.com/news/local/st-lucie-county-teacher-arrested-eight-counts-child-pornography-possession-bayshore-elementary-port-st-lucie-st-martin-county-sheriff-lucie-county-florida-news",
-          "canonical_slug": "2026-12-16-bayshore-elementary-teacher-arrested-on-8-child-sexual-abuse-image-charges",
-          "canonical_headline": "Bayshore Elementary teacher arrested on 8 child sexual abuse image charges",
           "canonical_is_custom": false,
           "identity_basis": "same_event_and_persistent_story_skip",
           "eligibility_reason": "incoming_not_newer_than_canonical",
@@ -1558,21 +1798,6 @@
           "cache_hit": false,
           "model_call": false,
           "action": "preserve_existing_canonical"
-        },
-        {
-          "category_key": "st_lucie",
-          "source_headline": "St. Lucie County honors first responders, including officer who survived shooting and firefighter who died - WPTV",
-          "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/st-lucie-county-honors-first-responders-including-officer-who-survived-shooting-and-firefighter-who-died",
-          "canonical_slug": "2026-12-11-st-lucie-county-first-responder-awards-honor-levasseur-hodge",
-          "canonical_headline": "St. Lucie County first-responder awards honor Levasseur, Hodge",
-          "canonical_is_custom": false,
-          "identity_basis": "exact_source_and_persistent_story_skip",
-          "eligibility_reason": "incoming_not_newer_than_canonical",
-          "evaluated": false,
-          "promoted": false,
-          "cache_hit": false,
-          "model_call": false,
-          "action": "preserve_existing_canonical"
         }
       ],
       "new_publication_stale_rejected_count": 0,
@@ -1580,26 +1805,24 @@
       "budget_seconds": 180.0,
       "final_publication_quality_rejections": [
         {
-          "surface": "card",
-          "headline": "Human skeletal remains found at Minute Maid Road solar farm in St. Lucie County",
-          "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/human-remains-found-at-a-solar-farm-in-st-lucie-county-slcso",
+          "surface": "hero",
+          "headline": "Human remains found near FPL solar facility in St. Lucie County",
+          "source_url": "https://www.wpbf.com/article/florida-st-lucie-county-human-skeletal-remains/74726188",
           "canonical_slug": "",
           "material_update_authorized": false,
           "reason": "independent_prose_review_hold",
           "review_unavailable": false
         }
       ],
-      "live_hero_headline": "Port St. Lucie teacher faces firing after arrest in child sexual abuse material case",
-      "generated_card_count": 1,
-      "elapsed_seconds": 142.369
+      "elapsed_seconds": 124.703
     },
     {
       "category_key": "indian_river",
       "category_label": "Indian River County",
       "status": "category_eligibility_archive_recovery",
-      "fetched_candidate_count": 25,
-      "fresh_candidate_count": 24,
-      "publishable_source_count": 11,
+      "fetched_candidate_count": 27,
+      "fresh_candidate_count": 26,
+      "publishable_source_count": 9,
       "selected_source_count": 0,
       "cache_hit": false,
       "archive_recovery_requested": true,
@@ -1616,60 +1839,47 @@
       "article_framing_rejections": [],
       "category_eligibility_mode": "existing_geographic_enforce",
       "category_eligibility_policy": "county_locality",
-      "category_eligibility_assessed_count": 11,
+      "category_eligibility_assessed_count": 9,
       "category_eligibility_rejection_count": 0,
       "category_eligibility_rejections": [],
       "published_story_duplicate_suppression_count": 1,
       "published_story_duplicate_suppressions": [
         {
           "category_key": "indian_river",
-          "source_headline": "Vero Beach High School campus cleared after bomb threat; former student in custody - cw34.com",
-          "source_url": "https://cw34.com/newsletter-daily/vero-beach-high-school-lockdown-bomb-threat-indian-river-county-sheriffs-office-deputies-investigate-threat-credibility-students-held-in-place-evacuation-parent-pickup-procedure-florida-news",
-          "editorial_story_id": "story_033815",
-          "canonical_slug": "2026-12-14-vero-beach-high-school-remains-on-lockdown-for-second-search-after-bomb-threat",
-          "canonical_headline": "Former student arrested for trespassing at Vero Beach High School, not linked to bomb threat",
-          "basis": "registry_same_event_and_persistent_story_skip",
+          "source_headline": "St. Lucie County man arrested after alleged home break-in, soliciting juveniles - WPEC",
+          "source_url": "https://cbs12.com/news/local/st-lucie-county-man-arrested-after-alleged-home-break-in-soliciting-juveniles-lewd-lascivious-conduct-florida-crime-news",
+          "editorial_story_id": "story_034363",
+          "canonical_slug": "2026-12-16-man-accused-of-breaking-into-st-lucie-county-home-soliciting-sex-from-juvenile-g",
+          "canonical_headline": "Man accused of breaking into St. Lucie County home, soliciting sex from juvenile girl",
+          "basis": "exact_source_and_persistent_story_skip",
           "reason": "registry_skip_story_already_published"
         }
       ],
       "story_aware_update_context_count": 0,
       "story_aware_update_context_bindings": [],
-      "material_update_promotion_evaluation_count": 1,
+      "material_update_promotion_evaluation_count": 0,
       "material_update_promotion_count": 0,
       "material_update_promotion_cache_hit_count": 0,
-      "material_update_promotion_model_call_count": 1,
+      "material_update_promotion_model_call_count": 0,
       "material_update_promotion_decisions": [
         {
           "category_key": "indian_river",
-          "source_headline": "Vero Beach High School campus cleared after bomb threat; former student in custody - cw34.com",
-          "source_url": "https://cw34.com/newsletter-daily/vero-beach-high-school-lockdown-bomb-threat-indian-river-county-sheriffs-office-deputies-investigate-threat-credibility-students-held-in-place-evacuation-parent-pickup-procedure-florida-news",
-          "canonical_slug": "2026-12-14-vero-beach-high-school-remains-on-lockdown-for-second-search-after-bomb-threat",
-          "canonical_headline": "Former student arrested for trespassing at Vero Beach High School, not linked to bomb threat",
+          "source_headline": "St. Lucie County man arrested after alleged home break-in, soliciting juveniles - WPEC",
+          "source_url": "https://cbs12.com/news/local/st-lucie-county-man-arrested-after-alleged-home-break-in-soliciting-juveniles-lewd-lascivious-conduct-florida-crime-news",
+          "canonical_slug": "2026-12-16-man-accused-of-breaking-into-st-lucie-county-home-soliciting-sex-from-juvenile-g",
+          "canonical_headline": "Man accused of breaking into St. Lucie County home, soliciting sex from juvenile girl",
           "canonical_is_custom": false,
-          "identity_basis": "registry_same_event_and_persistent_story_skip",
-          "eligibility_reason": "newer_source_requires_materiality_decision",
-          "evaluated": true,
+          "identity_basis": "exact_source_and_persistent_story_skip",
+          "eligibility_reason": "incoming_not_newer_than_canonical",
+          "evaluated": false,
           "promoted": false,
           "cache_hit": false,
-          "model_call": true,
-          "action": "preserve_existing_canonical",
-          "semantic_status": "validated",
-          "semantic_action": "duplicate_use_existing_canonical",
-          "confidence": 1.0,
-          "shared_anchors": [
-            "Monday bomb threat to Vero Beach High School received around 10 a.m. on an administrative phone line",
-            "Former female student entered campus using an ID badge from a previous school year and left before the threat was reported",
-            "District said the former student's campus entry was unrelated to the bomb threat",
-            "Lockdown lifted after deputies completed a precautionary second campus search",
-            "Identical lunch, dismissal and parent-pickup arrangements"
-          ],
-          "novel_facts": [],
-          "reason": "The incoming article repeats the same threat, campus entry, searches and dismissal arrangements already covered in the canonical. The canonical additionally identifies the former student and reports her trespassing arrest and the continuing threat investigation. The incoming article supplies no material new development.",
-          "validation_errors": []
+          "model_call": false,
+          "action": "preserve_existing_canonical"
         }
       ],
       "new_publication_stale_rejected_count": 0,
-      "elapsed_seconds": 41.847
+      "elapsed_seconds": 43.604
     }
   ]
 }
