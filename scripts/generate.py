@@ -2609,23 +2609,82 @@ def _article_content_override_body_replacements(value, override, html_encoded=Fa
     return text, changed
 
 
-def _record_publisher_material_update(existing, item):
+def _record_publisher_material_update(existing, item, *, now=None):
+    """Record a new, explicitly approved custom body revision exactly once."""
     if not (item.get("material_update") is True and item.get("_custom_active_queue")
             and (item.get("is_custom") or item.get("authoritative_custom"))
             and not item.get("_custom_payload_unchanged")):
         return False
-    old_hash = str(existing.get("custom_body_hash") or "")
+    old_hash = str(existing.get("custom_body_hash") or _custom_body_hash(existing.get("body", "")))
     new_hash = str(item.get("custom_body_hash") or _custom_body_hash(item.get("body", "")))
     if not old_hash or not new_hash or old_hash == new_hash:
         return False
-    stamp = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+    # Reprocessing a live clone must not refresh the same published revision.
+    if existing.get("publisher_material_update_body_hash") == new_hash:
+        return False
+    now = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
+    first = str(existing.get("canonical_first_published_at") or
+                existing.get("first_published") or existing.get("date") or "")
+    first_dt = _parse_publication_timestamp(first)
+    previous_dt = _parse_publication_timestamp(existing.get("canonical_last_material_update_at"))
+    if (first_dt is not None and now <= first_dt) or (previous_dt is not None and now <= previous_dt):
+        return False
+    stamp = now.isoformat(timespec="seconds").replace("+00:00", "Z")
     for row in (existing, item):
+        if first:
+            row["canonical_first_published_at"] = first
         row["canonical_last_material_update_at"] = stamp
         row["last_meaningful_update_at"] = stamp
         row["meaningful_update_validated"] = True
         row["meaningful_update_basis"] = "explicit_publisher_material_update"
+        row["publisher_material_update_body_hash"] = new_hash
+    item["_canonical_freshness_bound"] = True
     CANONICAL_HERO_REFRESHED_SLUGS_THIS_RUN.add(str(existing.get("slug") or ""))
     return True
+
+
+def _validate_custom_material_update_receipts(expected_customs, archive):
+    """Fail closed if a changed publisher-designated revision lost its receipt.
+
+    Use the queue snapshot taken before publication, not the post-backfill
+    queue or a presentation clone. An unchanged replay, a new article, and
+    an image-only or ordinary copy correction are not material updates.
+    """
+    validated = []
+    for item in expected_customs or []:
+        if item.get("_custom_material_update_pending") is not True:
+            continue
+        slug = str(item.get("replace_slug") or item.get("_custom_requested_replace_slug") or "")
+        matches = [
+            row for row in archive
+            if row.get("slug") == slug and _custom_publication_identity_match(item, row)
+        ]
+        if len(matches) != 1:
+            raise RuntimeError("Custom material update lost its canonical permalink: " + slug)
+        row = matches[0]
+        first = _parse_publication_timestamp(row.get("canonical_first_published_at") or
+                                             row.get("first_published") or row.get("date"))
+        original = _parse_publication_timestamp(item.get("_custom_original_first_published"))
+        previous = _parse_publication_timestamp(item.get("_custom_previous_material_update_at"))
+        stamp = _parse_publication_timestamp(row.get("canonical_last_material_update_at"))
+        latest = _parse_publication_timestamp(row.get("last_meaningful_update_at"))
+        submitted_hash = str(item.get("custom_body_hash") or _custom_body_hash(item.get("body", "")))
+        if not (
+            row.get("meaningful_update_validated") is True
+            and row.get("meaningful_update_basis") == "explicit_publisher_material_update"
+            and submitted_hash and row.get("custom_body_hash") == submitted_hash
+            and row.get("publisher_material_update_body_hash") == submitted_hash
+            and first is not None and original is not None and first == original
+            and stamp is not None and stamp == latest and stamp > first
+            and (previous is None or stamp > previous)
+            and slug in CANONICAL_HERO_REFRESHED_SLUGS_THIS_RUN
+        ):
+            raise RuntimeError("Custom material update missing a verified publication/ranking receipt: " + slug)
+        validated.append(slug)
+    if validated:
+        print("  Custom material update publication contract PASSED: "
+              + str(len(validated)) + " canonical update(s) reopened for editorial ranking")
+    return validated
 
 
 def _apply_publisher_override_update_receipt(row, ov):
@@ -20034,7 +20093,24 @@ def load_custom_articles():
         identity_existing = matches[0] if matches else None
 
         if identity_existing:
-            saved_hash = str(identity_existing.get("custom_body_hash") or "")
+            saved_hash = str(identity_existing.get("custom_body_hash") or
+                             _custom_body_hash(identity_existing.get("body", "")))
+            # Capture the published revision before archive authority backfill or
+            # live-placement rebinding can mutate its editorial metadata.
+            if art.get("material_update") is True:
+                if not saved_hash:
+                    raise RuntimeError(
+                        "Custom material update requires a published body baseline: "
+                        + str(identity_existing.get("slug") or headline)
+                    )
+                art["_custom_material_update_pending"] = bool(payload_hash and saved_hash != payload_hash)
+                art["_custom_previous_material_update_at"] = str(
+                    identity_existing.get("canonical_last_material_update_at") or ""
+                )
+                art["_custom_original_first_published"] = str(
+                    identity_existing.get("canonical_first_published_at")
+                    or identity_existing.get("first_published") or identity_existing.get("date") or ""
+                )
             product_signature = str(identity_existing.get("product_guide_hash") or "")
             current_product_signature = (
                 _product_guide_hash(art)
@@ -22438,9 +22514,13 @@ def _backfill_active_custom_archive_authority(archive, current_customs):
             current.get("headline", ""),
             current.get("teaser", "") or current.get("body", "")[:180],
         )
-        entry["custom_body_hash"] = current.get("custom_body_hash") or _custom_body_hash(
-            current.get("body", "")
-        )
+        # This is an identity backfill, not a publication transaction. Never
+        # replace the last published content hash with the incoming queue hash:
+        # doing so makes every changed material update appear unchanged later.
+        if not entry.get("custom_body_hash"):
+            previous_body = str(entry.get("body") or "")
+            if previous_body:
+                entry["custom_body_hash"] = _custom_body_hash(previous_body)
         entry["custom_series_key"] = _custom_series_key(current)
         entry["custom_edition_key"] = _custom_edition_marker(current)
         publication_key = _custom_publication_key(current)
@@ -23351,12 +23431,14 @@ def _bind_live_item_to_archive(item, entry, current_customs=None, replace_with_c
     item["_canonical_freshness_bound"] = True
     item["canonical_slug"] = slug
     for field in (
-        "first_published", "date", "lastmod", "last_meaningful_update_at",
+        "first_published", "date", "lastmod", "canonical_first_published_at",
+        "canonical_last_material_update_at", "last_meaningful_update_at",
         "meaningful_update_validated", "meaningful_update_basis",
     ):
         if entry.get(field) not in (None, ""):
             item[field] = entry.get(field)
-        elif field in {"last_meaningful_update_at", "meaningful_update_validated", "meaningful_update_basis"}:
+        elif field in {"canonical_first_published_at", "canonical_last_material_update_at",
+                       "last_meaningful_update_at", "meaningful_update_validated", "meaningful_update_basis"}:
             item.pop(field, None)
     item["published_raw"] = entry.get("first_published") or entry.get("date") or ""
     return True
@@ -39412,7 +39494,7 @@ def write_archives(all_categories, top_cat):
                 existing["event_url"] = hero.get("event_url")
                 existing["event_link_text"] = hero.get("event_link_text", "")
             # Only advance lastmod (freshness/staleness, card ordering) on real change.
-            if _content_changed:
+            if _content_changed or _meaningful_update_stamped:
                 existing["lastmod"] = today
             # Durable custom provenance is not the same thing as a current manual
             # submission. A semantic/material update may advance the display headline
@@ -45093,6 +45175,7 @@ def main():
     # existing live placement by persistent story ID before the integrity gate runs.
     _detail_started = time.perf_counter()
     _canonical_archive = load_archive(_archive_path)
+    _validate_custom_material_update_receipts(_expected_explicit_customs, _canonical_archive)
     _validate_persistent_story_identity_integrity(_canonical_archive, OUTPUT_DIR)
     _post_publication_rebound = _rebind_live_items_to_published_archive(
         all_categories,

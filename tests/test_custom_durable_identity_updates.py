@@ -410,3 +410,87 @@ def test_finalized_homestead_article_is_only_canonical_with_explicit_update_lock
     assert merged is None and result["status"]=="editorial_copy_locked"
     assert not g._homestead_deadline_editorial_lock({"slug":"unrelated-homestead-tax-story"})
     assert report["material_update_compositions"]==[result]
+
+
+def test_material_custom_batch_preserves_published_hash_and_refreshes_only_new_revisions(tmp_path, monkeypatch):
+    import copy
+    from datetime import datetime, timezone
+    import pytest
+    from tct_engine.homepage_editorial_desk import update_badge
+
+    g = _load_generate()
+    monkeypatch.setattr(g, "OUTPUT_DIR", tmp_path)
+    monkeypatch.setattr(g, "CANONICAL_HERO_REFRESHED_SLUGS_THIS_RUN", set())
+    first = "2026-12-01T14:00:00Z"
+    now = datetime(2026, 12, 16, 23, 10, tzinfo=timezone.utc)
+    archive = []
+    queue = []
+    for i in range(4):
+        old_body = f"County proposal {i} is scheduled for a hearing."
+        slug = f"2026-12-01-county-proposal-{i}"
+        custom_id = f"county-proposal-{i}"
+        archive.append({
+            "slug": slug, "custom_id": custom_id, "is_custom": True,
+            "authoritative_custom": True, "headline": f"County considers proposal {i}",
+            "body": old_body, "custom_body_hash": g._custom_body_hash(old_body),
+            "category_key": "martin", "first_published": first,
+            "date": "2026-12-01", "ranking_eligible": True,
+        })
+        queue.append({
+            "slug": slug, "custom_id": custom_id, "unique_slug": True,
+            "headline": f"County approves proposal {i}", "category": "martin",
+            "body": f"County commissioners approved proposal {i} at their public hearing.",
+            "teaser": "Commissioners voted to approve the proposal.",
+            "material_update": True,
+        })
+    # An image replacement with unchanged reporting is not a material revision.
+    archive.append({
+        "slug": "2026-12-01-image-only", "custom_id": "image-only",
+        "is_custom": True, "authoritative_custom": True, "headline": "An existing story",
+        "body": "Unchanged reporting.", "custom_body_hash": g._custom_body_hash("Unchanged reporting."),
+        "image_url": "https://example.com/old.jpg", "first_published": first,
+        "date": "2026-12-01", "category_key": "martin",
+    })
+    queue.append({
+        "slug": "2026-12-01-image-only", "custom_id": "image-only", "unique_slug": True,
+        "headline": "An existing story", "body": "Unchanged reporting.",
+        "category": "martin", "image_url": "https://example.com/new.jpg", "material_update": True,
+    })
+    (tmp_path / "archive.json").write_text(json.dumps(archive), encoding="utf-8")
+    (tmp_path / "custom_articles.json").write_text(json.dumps(queue), encoding="utf-8")
+    loaded = g.load_custom_articles()
+    expected = copy.deepcopy(loaded)
+    assert [row.get("_custom_material_update_pending") for row in loaded] == [True] * 4 + [False]
+    old_hashes = [row["custom_body_hash"] for row in archive]
+    assert g._backfill_active_custom_archive_authority(archive, loaded) == 5
+    assert [row["custom_body_hash"] for row in archive] == old_hashes
+    with pytest.raises(RuntimeError, match="missing a verified publication/ranking receipt"):
+        g._validate_custom_material_update_receipts(expected, archive)
+    for row, item in zip(archive[:4], loaded[:4]):
+        assert g._record_publisher_material_update(row, item, now=now) is True
+        row["headline"] = item["headline"]
+        g._refresh_current_manual_custom_metadata(row, item, item["headline"])
+        assert row["first_published"] == first
+        assert "UPDATED" in update_badge(row, now)
+        assert g._record_publisher_material_update(row, item, now=now) is False
+    assert g._record_publisher_material_update(archive[4], loaded[4], now=now) is False
+    assert g._validate_custom_material_update_receipts(expected, archive) == [
+        row["slug"] for row in archive[:4]
+    ]
+    assert g.CANONICAL_HERO_REFRESHED_SLUGS_THIS_RUN == {row["slug"] for row in archive[:4]}
+    (tmp_path / "archive.json").write_text(json.dumps(archive), encoding="utf-8")
+    replay = g.load_custom_articles()
+    assert all(not row.get("_custom_material_update_pending") for row in replay)
+    assert g._validate_custom_material_update_receipts(replay, archive) == []
+    assert all(row["canonical_last_material_update_at"] == "2026-12-16T23:10:00Z" for row in archive[:4])
+
+
+def test_material_custom_receipt_rejects_ordinary_copy_edit():
+    from datetime import datetime, timezone
+
+    g = _load_generate()
+    row = {"slug": "original-story", "custom_body_hash": g._custom_body_hash("Old text")}
+    item = {"is_custom": True, "_custom_active_queue": True, "body": "Fixed text",
+            "material_update": False}
+    assert g._record_publisher_material_update(row, item, now=datetime.now(timezone.utc)) is False
+    assert "canonical_last_material_update_at" not in row
