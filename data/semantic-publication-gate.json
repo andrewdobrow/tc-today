@@ -1,7 +1,7 @@
 {
   "schema_version": 5,
   "gate_version": "2.0",
-  "generated_at": "2026-12-18T11:55:08.230338+00:00",
+  "generated_at": "2026-12-18T13:54:59.005579+00:00",
   "policy": {
     "recent_window_days": 7,
     "max_candidates": 4,
@@ -62,15 +62,15 @@
     }
   },
   "summary": {
-    "evaluations": 39,
+    "evaluations": 40,
     "candidate_pairs": 2,
     "structured_conflict_overrides": 0,
     "model_calls": 2,
     "cache_hits": 0,
-    "no_candidate_passes": 37,
+    "no_candidate_passes": 38,
     "duplicates_preserved": 0,
     "canonical_updates_selected": 2,
-    "new_stories_allowed": 0,
+    "new_stories_allowed": 1,
     "retroactive_rows_retained": 37,
     "holds": 0,
     "retroactive_redirects": 0,
@@ -85,17 +85,17 @@
     "pre_generation_materiality_promotions": 0,
     "pre_generation_materiality_duplicates": 10,
     "pre_generation_materiality_holds": 0,
-    "pre_generation_materiality_model_calls": 3,
-    "pre_generation_materiality_cache_hits": 7,
-    "terminal_permalink_evaluations": 0,
-    "terminal_permalink_candidate_pairs": 0,
-    "terminal_permalink_model_calls": 0,
+    "pre_generation_materiality_model_calls": 0,
+    "pre_generation_materiality_cache_hits": 10,
+    "terminal_permalink_evaluations": 1,
+    "terminal_permalink_candidate_pairs": 12,
+    "terminal_permalink_model_calls": 1,
     "terminal_permalink_cache_hits": 0,
     "terminal_permalink_resolution_evaluations": 0,
     "terminal_permalink_resolution_model_calls": 0,
     "terminal_permalink_resolution_cache_hits": 0,
     "terminal_permalink_holds_resolved": 0,
-    "terminal_permalink_new_authorized": 0,
+    "terminal_permalink_new_authorized": 1,
     "terminal_permalink_duplicates_blocked": 0,
     "terminal_permalink_updates_routed": 0,
     "terminal_permalink_holds": 0,
@@ -114,8 +114,8 @@
       "eligibility_reason": "newer_source_requires_materiality_decision",
       "evaluated": true,
       "promoted": false,
-      "cache_hit": false,
-      "model_call": true,
+      "cache_hit": true,
+      "model_call": false,
       "action": "preserve_existing_canonical",
       "semantic_status": "validated",
       "semantic_action": "duplicate_use_existing_canonical",
@@ -171,8 +171,8 @@
       "eligibility_reason": "newer_source_requires_materiality_decision",
       "evaluated": true,
       "promoted": false,
-      "cache_hit": false,
-      "model_call": true,
+      "cache_hit": true,
+      "model_call": false,
       "action": "preserve_existing_canonical",
       "semantic_status": "validated",
       "semantic_action": "duplicate_use_existing_canonical",
@@ -200,8 +200,8 @@
       "eligibility_reason": "newer_source_requires_materiality_decision",
       "evaluated": true,
       "promoted": false,
-      "cache_hit": false,
-      "model_call": true,
+      "cache_hit": true,
+      "model_call": false,
       "action": "preserve_existing_canonical",
       "semantic_status": "validated",
       "semantic_action": "duplicate_use_existing_canonical",
@@ -1158,9 +1158,9 @@
             "train"
           ],
           "content_similarity": {
-            "score": 0.6722,
+            "score": 0.6741,
             "overlap": 0.8571,
-            "jaccard": 0.1967,
+            "jaccard": 0.2034,
             "shared_token_count": 12,
             "shared_tokens": [
               "avenue",
@@ -1199,31 +1199,31 @@
         "same_real_world_event": true,
         "material_new_update": true,
         "independently_newsworthy_followup": false,
-        "confidence": 0.97,
+        "confidence": 0.96,
         "shared_anchors": [
           "Thursday morning Brightline collision near Hunt Avenue and North Old Dixie Highway in St. Lucie County",
           "Deputies responded around 8:45 a.m.",
-          "Man walking north with his back to the northbound train; operator sounded the horn",
-          "Sheriff's Office investigating and seeking to notify next of kin"
+          "Man walking north with his back to a northbound train whose operator sounded the horn",
+          "Sheriff's office investigating and seeking to notify next of kin"
         ],
         "novel_facts": [
-          "Investigators said there is currently no indication of suicide."
+          "Investigators said there was no indication of suicide, an assessment absent from the canonical article."
         ],
-        "reason": "The location, time and collision circumstances establish the same incident. The investigators' preliminary statement about suicide adds a source-attributed investigative assessment absent from the canonical and meaningfully clarifies the circumstances. Fold it into the existing article with its qualification intact, retaining the canonical's confirmed death; the generic safety warning does not justify a separate story.",
+        "reason": "The location, response time and collision circumstances establish the same incident. The newly reported investigative assessment meaningfully clarifies the circumstances and warrants an attributed in-place update, without treating it as a definitive finding of accidental death. It does not support a separate follow-up URL. Preserve the canonical's confirmed death and other established details omitted from the incoming report.",
         "validation_errors": [],
         "consistency_repairs": []
       }
     },
     {
       "phase": "forward_publication",
-      "incoming_headline": "Port St. Lucie teacher faces firing after arrest on child pornography allegations",
+      "incoming_headline": "St. Lucie Public Schools moves to fire teacher after child pornography arrest",
       "incoming_source_url": "https://www.wpbf.com/article/florida-port-st-lucie-teacher-arrested-child-pornography/74723930",
       "incoming_story_id": "story_034411",
       "candidates": [
         {
           "slug": "2026-12-16-bayshore-elementary-teacher-arrested-on-8-child-sexual-abuse-image-charges",
           "headline": "Bayshore Elementary teacher arrested on 8 child sexual abuse image charges",
-          "retrieval_score": 0.7635,
+          "retrieval_score": 0.8402,
           "headline_similarity": 0.5803,
           "similarity_basis": "source_headline",
           "shared_headline_tokens": [
@@ -1242,11 +1242,12 @@
             "teacher"
           ],
           "content_similarity": {
-            "score": 0.4235,
-            "overlap": 0.55,
-            "jaccard": 0.0982,
-            "shared_token_count": 11,
+            "score": 0.4994,
+            "overlap": 0.65,
+            "jaccard": 0.1121,
+            "shared_token_count": 13,
             "shared_tokens": [
+              "abuse",
               "arrest",
               "bayshore",
               "charge",
@@ -1257,6 +1258,7 @@
               "public",
               "school",
               "schools",
+              "sexual",
               "teacher"
             ]
           },
@@ -1268,6 +1270,7 @@
           "known_event_key_conflict": false,
           "reasons": [
             "moderate_fuzzy_headline",
+            "shared_locality_and_event_family",
             "strong_content_event_continuity",
             "publication_gap_1_days"
           ]
@@ -1281,18 +1284,214 @@
         "same_real_world_event": true,
         "material_new_update": true,
         "independently_newsworthy_followup": false,
-        "confidence": 0.96,
+        "confidence": 0.94,
         "shared_anchors": [
-          "Jason Rosenberg, a Bayshore Elementary School teacher, arrested Wednesday in Port St. Lucie",
-          "Martin County investigation beginning with a June tip",
-          "Alleged material involving girls ages 10 to 16",
-          "District termination, continuing device examination and $200,000 bond"
+          "Bayshore Elementary teacher Jason Rosenberg’s Wednesday arrest in Port St. Lucie",
+          "Martin County investigation begun after a June tip involving sexual abuse material depicting girls ages 10 to 16",
+          "District termination proceedings and an August hiring background check",
+          "Continued examination of devices, possible additional charges and $200,000 bond"
         ],
         "novel_facts": [
           "Sheriff John Budensiek said Rosenberg asked during his arrest whether it concerned a different girl who was not depicted in the videos.",
-          "Budensiek explained that the pending investigation would not have appeared in hiring background checks and that investigators only recently obtained enough evidence to arrest Rosenberg."
+          "Budensiek said the pending investigation would not have appeared in Rosenberg’s hiring background checks and deputies had only recently gathered enough evidence to arrest him."
         ],
-        "reason": "The arrest and employment action are already covered. However, the sheriff-attributed statement about a different girl adds a potentially consequential investigative detail absent from the canonical, while the background-check explanation meaningfully clarifies how hiring occurred during the investigation. Incorporate these facts in place, without suggesting the other girl is a confirmed victim or that another offense has been established. They do not warrant a separate permalink.",
+        "reason": "The arrest and planned termination are already covered. However, the sheriff-attributed account of Rosenberg referring to another girl meaningfully deepens the existing concern about possible additional victims, while the background-check explanation clarifies the investigation and hiring timeline. Fold these disclosures into the canonical with attribution; the remark does not establish another victim or offense and does not warrant a separate permalink.",
+        "validation_errors": [],
+        "consistency_repairs": []
+      }
+    },
+    {
+      "phase": "forward_publication",
+      "incoming_headline": "St. Lucie County firefighters fulfill Austin Hodge’s graduation promise to sister",
+      "incoming_source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/st-lucie-county-firefighters-honor-fallen-brothers-by-supporting-family-at-milestones",
+      "incoming_story_id": "story_034717",
+      "candidates": [],
+      "decision": {
+        "status": "no_candidates",
+        "action": "new_story",
+        "selected_candidate_slug": "",
+        "same_real_world_event": false,
+        "material_new_update": false,
+        "independently_newsworthy_followup": false,
+        "confidence": 1.0,
+        "shared_anchors": [],
+        "novel_facts": [],
+        "reason": "No recent fuzzy candidates crossed the retrieval threshold.",
+        "validation_errors": []
+      }
+    },
+    {
+      "phase": "terminal_permalink_authority",
+      "gate_version": "1.2",
+      "resolution_version": "1.0",
+      "model": "gpt-6.1-sol",
+      "incoming_headline": "St. Lucie County firefighters fulfill Austin Hodge’s graduation promise to sister",
+      "incoming_source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/st-lucie-county-firefighters-honor-fallen-brothers-by-supporting-family-at-milestones",
+      "incoming_story_id": "story_034717",
+      "candidates": [
+        {
+          "slug": "2026-12-16-man-accused-of-breaking-into-st-lucie-county-home-soliciting-sex-from-juvenile-g",
+          "headline": "Man accused of breaking into St. Lucie County home, soliciting sex from juvenile girl",
+          "terminal_recall_tier": 1,
+          "terminal_recall_score": 0.5751,
+          "retrieval_score": 0.5411,
+          "reasons": [
+            "publication_gap_2_days"
+          ]
+        },
+        {
+          "slug": "2026-12-05-st-lucie-county-fire-district-reverses-firings-in-hazing-case",
+          "headline": "St. Lucie County Fire District reverses firings in hazing case",
+          "terminal_recall_tier": 1,
+          "terminal_recall_score": 0.5744,
+          "retrieval_score": 0.5734,
+          "reasons": [
+            "publication_gap_13_days"
+          ]
+        },
+        {
+          "slug": "2026-12-14-st-lucie-county-tourism-tax-collections-top-7-million-for-first-time",
+          "headline": "St. Lucie County tourism tax collections top $7 million for first time",
+          "terminal_recall_tier": 1,
+          "terminal_recall_score": 0.5487,
+          "retrieval_score": 0.5207,
+          "reasons": [
+            "publication_gap_4_days"
+          ]
+        },
+        {
+          "slug": "2026-12-11-st-lucie-county-first-responder-awards-honor-levasseur-hodge",
+          "headline": "St. Lucie County first-responder awards honor Levasseur, Hodge",
+          "terminal_recall_tier": 1,
+          "terminal_recall_score": 0.5206,
+          "retrieval_score": 0.5016,
+          "reasons": [
+            "publication_gap_7_days",
+            "structured_identity_conflict"
+          ]
+        },
+        {
+          "slug": "2026-12-16-paul-langel-appointed-st-lucie-county-fire-chief",
+          "headline": "Paul Langel appointed St. Lucie County fire chief",
+          "terminal_recall_tier": 1,
+          "terminal_recall_score": 0.5087,
+          "retrieval_score": 0.4747,
+          "reasons": [
+            "publication_gap_2_days"
+          ]
+        },
+        {
+          "slug": "2026-12-04-port-st-lucie-mothers-find-connection-through-child-welcoming-run-club",
+          "headline": "Port St. Lucie mothers find connection through child-welcoming run club",
+          "terminal_recall_tier": 1,
+          "terminal_recall_score": 0.497,
+          "retrieval_score": 0.497,
+          "reasons": [
+            "publication_gap_14_days",
+            "structured_identity_conflict"
+          ]
+        },
+        {
+          "slug": "2026-12-17-st-lucie-public-schools-reviews-delayed-tradition-lakes-k-8-bus-routes",
+          "headline": "St. Lucie Public Schools reviews delayed Tradition Lakes K-8 bus routes",
+          "terminal_recall_tier": 1,
+          "terminal_recall_score": 0.4962,
+          "retrieval_score": 0.4592,
+          "reasons": [
+            "publication_gap_1_days"
+          ]
+        },
+        {
+          "slug": "2026-12-08-st-lucie-county-senior-transferred-to-ice-custody-in-louisiana",
+          "headline": "St. Lucie County student detained by ICE describes two days without sunlight in Louisiana",
+          "terminal_recall_tier": 1,
+          "terminal_recall_score": 0.4859,
+          "retrieval_score": 0.4699,
+          "reasons": [
+            "publication_gap_8_days"
+          ]
+        },
+        {
+          "slug": "2026-12-03-port-st-lucie-state-of-the-city-giordano",
+          "headline": "Port St. Lucie mayor calls for stronger mayoral powers, outlines flood and safety priorities",
+          "terminal_recall_tier": 1,
+          "terminal_recall_score": 0.4835,
+          "retrieval_score": 0.4495,
+          "reasons": [
+            "publication_gap_2_days"
+          ]
+        },
+        {
+          "slug": "2026-12-07-port-st-lucie-runner-80-prepares-for-palm-beaches-marathon-relay",
+          "headline": "Port St. Lucie runner, 80, prepares for Palm Beaches Marathon relay",
+          "terminal_recall_tier": 1,
+          "terminal_recall_score": 0.4682,
+          "retrieval_score": 0.4612,
+          "reasons": [
+            "publication_gap_11_days"
+          ]
+        },
+        {
+          "slug": "2026-12-05-port-st-lucie-police-honor-officers-a-year-after-town-park-shooting",
+          "headline": "Port St. Lucie police honor officers a year after Town Park shooting",
+          "terminal_recall_tier": 1,
+          "terminal_recall_score": 0.4648,
+          "retrieval_score": 0.4638,
+          "reasons": [
+            "publication_gap_13_days"
+          ]
+        },
+        {
+          "slug": "2026-12-17-port-st-lucie-opens-duck-court-neighborhood-park",
+          "headline": "Port St. Lucie opens Duck Court Neighborhood Park",
+          "terminal_recall_tier": 1,
+          "terminal_recall_score": 0.4588,
+          "retrieval_score": 0.4218,
+          "reasons": [
+            "publication_gap_1_days"
+          ]
+        }
+      ],
+      "initial_decision": {
+        "status": "validated",
+        "action": "new_story",
+        "recommended_action": "new_story",
+        "selected_candidate_slug": "",
+        "same_real_world_event": false,
+        "material_new_update": true,
+        "independently_newsworthy_followup": false,
+        "confidence": 0.99,
+        "shared_anchors": [
+          "The Dec. 11 awards article also names firefighter Austin Hodge, his October on-duty death, his mother and the earlier death of his firefighter brother."
+        ],
+        "novel_facts": [
+          "Firefighters accompanied Alexis Hodge across her graduation stage this week, fulfilling Austin's promise.",
+          "Firefighters attended Javan Hodge's nursing pinning ceremony.",
+          "A fundraiser for Austin's planned memorial run to Tallahassee is scheduled for Dec. 20, from 4 to 8 p.m., at Texas Roadhouse in Port St. Lucie."
+        ],
+        "reason": "The closest candidate covers the Hundred Club's first-responder awards banquet, not the graduation, nursing pinning or scheduled fundraiser. Austin Hodge's death and family are shared background, but these are distinct occasions with different purposes and timing. No candidate covers the incoming events.",
+        "validation_errors": [],
+        "consistency_repairs": []
+      },
+      "resolution_decision": {},
+      "decision": {
+        "status": "validated",
+        "action": "new_story",
+        "recommended_action": "new_story",
+        "selected_candidate_slug": "",
+        "same_real_world_event": false,
+        "material_new_update": true,
+        "independently_newsworthy_followup": false,
+        "confidence": 0.99,
+        "shared_anchors": [
+          "The Dec. 11 awards article also names firefighter Austin Hodge, his October on-duty death, his mother and the earlier death of his firefighter brother."
+        ],
+        "novel_facts": [
+          "Firefighters accompanied Alexis Hodge across her graduation stage this week, fulfilling Austin's promise.",
+          "Firefighters attended Javan Hodge's nursing pinning ceremony.",
+          "A fundraiser for Austin's planned memorial run to Tallahassee is scheduled for Dec. 20, from 4 to 8 p.m., at Texas Roadhouse in Port St. Lucie."
+        ],
+        "reason": "The closest candidate covers the Hundred Club's first-responder awards banquet, not the graduation, nursing pinning or scheduled fundraiser. Austin Hodge's death and family are shared background, but these are distinct occasions with different purposes and timing. No candidate covers the incoming events.",
         "validation_errors": [],
         "consistency_repairs": []
       }
@@ -1308,8 +1507,8 @@
       "validation_errors": [
         "final_copydesk_rejected"
       ],
-      "word_count": 160,
-      "paragraph_count": 4,
+      "word_count": 187,
+      "paragraph_count": 5,
       "source_constrained_brief": true,
       "baseline_lead_hits": [
         "brightline",
@@ -1319,7 +1518,6 @@
         "train"
       ],
       "novelty_lead_hits": [
-        "currently",
         "indication",
         "investigators",
         "suicide",
@@ -1342,7 +1540,7 @@
         "required": true,
         "passed": true,
         "story_form": "update",
-        "lead_word_count": 43,
+        "lead_word_count": 47,
         "baseline_anchor": "",
         "baseline_present": true,
         "baseline_anchor_present": true,
@@ -1360,12 +1558,11 @@
         "novelty_present": true,
         "novelty_token_hits": [],
         "semantic_novel_fact_hits": [
-          "currently",
           "indication",
           "investigators",
           "suicide"
         ],
-        "semantic_novel_fact_token_count": 4,
+        "semantic_novel_fact_token_count": 7,
         "missing": [],
         "source_title": "Pedestrian struck by Brightline train in St. Lucie County - WPBF",
         "headline": "No indication of suicide in fatal St. Lucie County Brightline strike, investigators say"
@@ -1380,16 +1577,14 @@
       "validation_errors": [
         "final_copydesk_rejected"
       ],
-      "word_count": 355,
+      "word_count": 397,
       "paragraph_count": 9,
       "source_constrained_brief": false,
       "baseline_lead_hits": [
         "abuse",
         "bayshore",
-        "charges",
         "child",
         "elementary",
-        "image",
         "sexual",
         "teacher"
       ],
@@ -1398,7 +1593,9 @@
         "concerned",
         "depicted",
         "different",
+        "during",
         "girl",
+        "morning",
         "not",
         "videos",
         "whether"
@@ -1411,7 +1608,7 @@
         "meaningful_update_basis": "semantic_material_update_gate",
         "prospective": true,
         "existing_headline": "Bayshore Elementary teacher arrested on 8 child sexual abuse image charges",
-        "incoming_headline": "Port St. Lucie teacher asked if child sexual abuse image arrest involved another girl, sheriff says",
+        "incoming_headline": "Port St. Lucie teacher facing child sex abuse image charges asked about another girl, sheriff says",
         "candidate_slug": "2026-12-16-bayshore-elementary-teacher-arrested-on-8-child-sexual-abuse-image-charges",
         "prospective_lastmod": "2026-12-18",
         "timestamp_evidence": "stored_archive_timestamp"
@@ -1420,7 +1617,7 @@
         "required": true,
         "passed": true,
         "story_form": "update",
-        "lead_word_count": 36,
+        "lead_word_count": 56,
         "baseline_anchor": "abuse_or_neglect",
         "baseline_present": true,
         "baseline_anchor_present": true,
@@ -1428,9 +1625,7 @@
         "baseline_context_hits": [
           "abuse",
           "bayshore",
-          "charges",
           "elementary",
-          "image",
           "sexual",
           "teacher"
         ],
@@ -1453,10 +1648,10 @@
           "videos",
           "whether"
         ],
-        "semantic_novel_fact_token_count": 18,
+        "semantic_novel_fact_token_count": 17,
         "missing": [],
         "source_title": "Deputies arrest Port St. Lucie teacher on child pornography warrant as he heads to work - WPBF",
-        "headline": "Port St. Lucie teacher asked if child sexual abuse image arrest involved another girl, sheriff says"
+        "headline": "Port St. Lucie teacher facing child sex abuse image charges asked about another girl, sheriff says"
       },
       "review_unavailable": false
     }
