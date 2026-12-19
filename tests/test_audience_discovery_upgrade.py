@@ -200,3 +200,12 @@ def test_housing_hub_keeps_statewide_policy_but_not_nonlocal_project():
     assert "housing" in d.hub_topic_keys(statewide)
     assert "housing" in d.hub_topic_keys(insurance)
     assert "housing" not in d.hub_topic_keys(nonlocal_project)
+
+
+def test_housing_excludes_conservation_and_isolated_property_damage():
+    conservation = story("land", "Indian River Land Trust seeks to protect 48 acres along lagoon from development",
+                         teaser="County planners support changing residential zoning to conservation.")
+    damage = dict(story("damage", "Florida Homeowner Faces Repairs After Hurricane Milton Destroys Roof Two Months After Paying Off Mortgage",
+                        teaser="A Florida man faces repair costs without home insurance."), county_keys=[], category_key="florida")
+    assert "housing" not in d.hub_topic_keys(conservation)
+    assert "housing" not in d.hub_topic_keys(damage)

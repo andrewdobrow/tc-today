@@ -154,6 +154,10 @@ def housing_coverage(entry):
     combined = " ".join((title + " " + teaser).split())
     if _HOUSING_INCIDENT.search(title) or _HOUSING_EXCLUDE.search(title):
         return False
+    # A conservation designation or isolated storm-damage report is not a
+    # housing story solely because residential zoning or insurance is mentioned.
+    if re.search(r"\b(?:conservation designation|protect\b.*\bfrom development|homeowner faces repairs after)\b", title, re.I):
+        return False
     local_keys = {str(entry.get("category_key") or "")}
     for field in ("county_keys", "category_keys"):
         value = entry.get(field)
