@@ -144,7 +144,13 @@ def _assert_single_editorial_batch(entries):
         batches = [row.get("editorial_batch") for row in entries]
         assert all(isinstance(batch, str) and batch.strip() for batch in batches)
         assert len(set(batches)) == 1, "mixed editorial release batches"
-        assert len({row["publish_on"] for row in entries}) == 1
+        if len({row["publish_on"] for row in entries}) != 1:
+            # A single approved editorial release may be intentionally staggered
+            # across days only with explicit, valid Eastern release times.
+            from tct_engine.custom_schedule import publication_target
+            assert all(row.get("publish_at") for row in entries), "mixed dates without timed scheduling"
+            for row in entries:
+                publication_target(row["publish_on"], row["publish_at"])
     assert len({row["custom_id"] for row in entries}) == len(entries)
     assert len({row["slug"] for row in entries}) == len(entries)
 
@@ -239,3 +245,11 @@ def test_november_13_15_guide_expires_after_sunday_in_eastern_time(monkeypatch, 
         story.get("custom_id") == "treasure-coast-top-five-weekend-2026-11-13-15"
         for story in engine.load_custom_articles()
     )
+
+
+def test_one_editorial_batch_accepts_explicit_staggered_dates():
+    rows = [dict(custom_id="one", slug="one", editorial_batch="batch",
+                 publish_on="2026-12-18", publish_at="2026-12-18T19:00"),
+            dict(custom_id="two", slug="two", editorial_batch="batch",
+                 publish_on="2026-12-19", publish_at="2026-12-19T08:00")]
+    _assert_single_editorial_batch(rows)

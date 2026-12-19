@@ -68,6 +68,11 @@ def validate_custom_queue(path: Path) -> list[str]:
             slugs[requested_slug] = headline
         if item.get("retired") is True:
             continue
+        from tct_engine.custom_schedule import publication_target
+        try:
+            publication_target(item.get("publish_on"), item.get("publish_at"))
+        except ValueError as exc:
+            errors.append(f"{label} ('{headline}'): {exc}")
         if not str(item.get("category") or "").strip():
             errors.append(f"{label} ('{headline}') is missing a category")
         if str(item.get("article_type") or "") == "product_guide":

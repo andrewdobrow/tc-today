@@ -17624,7 +17624,7 @@ def render_index(all_categories, top_cat):
         if matched:
             return _canonical_article_permalink(matched.get("slug", ""))
         if allow_fallback:
-            today = datetime.utcnow().strftime("%Y-%m-%d")
+            today = _today_eastern_iso()
             return _canonical_article_permalink(
                 f"{today}-{slugify(item.get('headline', ''))}"
             )
@@ -19887,30 +19887,13 @@ def validate_custom_category_placement(all_categories, output_root=None):
 
 
 
-def _custom_publish_on_ready(value, *, now_et=None):
-    """Return True when a scheduled custom article is eligible to publish in Eastern time.
-
-    ``publish_on`` is intentionally date-only. A queued custom article remains dormant
-    through 11:59 p.m. ET on the preceding day and becomes eligible at midnight ET.
-    Invalid dates fail closed so a typo cannot publish an advertiser or editorial article
-    on the wrong day.
-    """
-    raw = str(value or "").strip()
-    if not raw:
-        return True
+def _custom_publish_on_ready(value, *, now_et=None, publish_at=None):
+    """Keep legacy date-only scheduling; optionally gate a local Eastern time."""
+    from tct_engine.custom_schedule import schedule_ready
     try:
-        target = datetime.strptime(raw, "%Y-%m-%d").date()
+        return schedule_ready(value, publish_at, now=now_et)
     except ValueError as exc:
-        raise RuntimeError(
-            f"Invalid custom article publish_on date '{raw}'. Expected YYYY-MM-DD."
-        ) from exc
-    if now_et is None:
-        now_et = datetime.now(ZoneInfo("America/New_York"))
-    if getattr(now_et, "tzinfo", None) is None:
-        now_et = now_et.replace(tzinfo=ZoneInfo("America/New_York"))
-    else:
-        now_et = now_et.astimezone(ZoneInfo("America/New_York"))
-    return now_et.date() >= target
+        raise RuntimeError(str(exc)) from exc
 
 
 def _normalize_custom_presentation_fields(art):
@@ -19955,7 +19938,7 @@ def _normalize_custom_presentation_fields(art):
         art["sponsor_url"] = sponsor_url
     return art
 
-def load_custom_articles():
+def load_custom_articles(*, now_et=None):
     """Load manual publications using durable custom-publication identity.
 
     A custom article is an editorial object, not a headline string. Headline, body,
@@ -19999,7 +19982,7 @@ def load_custom_articles():
     skipped_published = 0
     retired_skips = 0
     scheduled_skips = 0
-    now_et = datetime.now(ZoneInfo("America/New_York"))
+    now_et = now_et or datetime.now(ZoneInfo("America/New_York"))
     queued_headlines = set()
     queued_slugs = {}
     queued_publication_keys = {}
@@ -20027,7 +20010,7 @@ def load_custom_articles():
             retired_skips += 1
             continue
 
-        if not _custom_publish_on_ready(art.get("publish_on"), now_et=now_et):
+        if not _custom_publish_on_ready(art.get("publish_on"), now_et=now_et, publish_at=art.get("publish_at")):
             scheduled_skips += 1
             continue
 
@@ -20211,7 +20194,7 @@ def load_custom_articles():
     if retired_skips:
         print(f"  Custom queue ignored {retired_skips} retired item(s)")
     if scheduled_skips:
-        print(f"  Custom queue held {scheduled_skips} scheduled item(s) until publish_on date")
+        print(f"  Custom queue held {scheduled_skips} scheduled item(s) until Eastern publication time")
     return live
 
 def load_archive(archive_path):
@@ -28256,7 +28239,7 @@ def _claim_aligned_slug(item, entry, archive, today=None):
     date_prefix = (
         date_match.group(1)
         if date_match
-        else str((entry or {}).get("date") or today or datetime.utcnow().strftime("%Y-%m-%d"))[:10]
+        else str((entry or {}).get("date") or today or _today_eastern_iso())[:10]
     )
     base = f"{date_prefix}-{slugify(headline)}"
     occupied = {
@@ -37960,6 +37943,9 @@ def _runtime_timing_detail(label, started):
     return elapsed
 
 
+_CUSTOM_QUEUE_PUBLICATION_SNAPSHOT = None
+
+
 def write_archives(all_categories, top_cat):
     global CURRENT_RUN_CUSTOM_PUBLICATION_BINDINGS
     global CURRENT_RUN_PREARCHIVE_PLACEMENT_SEMANTIC_REPORT
@@ -38062,7 +38048,11 @@ def write_archives(all_categories, top_cat):
     # narrow known-event key. Generic fuzzy matching is unsafe for recurring beats
     # such as baseball recaps, where different games share teams and vocabulary.
     try:
-        _current_customs = load_custom_articles()
+        # Use only the queue snapshot actually injected by main(), when present.
+        # A deadline reached during archive writing must wait for the next run.
+        _current_customs = _CUSTOM_QUEUE_PUBLICATION_SNAPSHOT
+        if _current_customs is None:
+            _current_customs = load_custom_articles()
     except Exception:
         _current_customs = []
     if _current_customs:
@@ -45145,7 +45135,12 @@ def main():
     # Archive first — creates all article pages and populates archive.json so the
     # homepage grid can link to permalinks that actually exist with matching slugs.
     _detail_started = time.perf_counter()
-    _current_regression_report = write_archives(all_categories, top_cat)
+    global _CUSTOM_QUEUE_PUBLICATION_SNAPSHOT
+    _CUSTOM_QUEUE_PUBLICATION_SNAPSHOT = _expected_explicit_customs
+    try:
+        _current_regression_report = write_archives(all_categories, top_cat)
+    finally:
+        _CUSTOM_QUEUE_PUBLICATION_SNAPSHOT = None
     _runtime_timing_detail("archive stage write_archives", _detail_started)
     _detail_started = time.perf_counter()
     _validate_promoted_material_updates_committed(OUTPUT_DIR)
