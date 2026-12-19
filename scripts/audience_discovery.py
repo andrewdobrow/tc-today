@@ -318,7 +318,7 @@ _ELECTION_RESULT = re.compile(
     r"(?:unseats?|defeats?|wins?|won|elected|concedes?|projected to win)\b.{0,85}\b(?:election|runoff|primary|nomination|(?:council|commission|school board|senate|congressional|mayoral|mayor|governor)\b.{0,35}\b(?:seat|race|district|term)|mayor|governor)|"
     r"(?:voter |election )turnout\b.{0,60}\b(?:rises?|falls?|results?|percent|%)|"
     r"(?:election|runoff|primary)\b.{0,55}\b(?:results?|winner|won|wins?|turnout))\b", re.I)
-_ELECTORAL_CONTEXT = re.compile(r"\b(?:election|re[- ]?election|runoff|ballots?|voter turnout|congressional district|mayoral race|governor's race|senate race|democratic nomination|republican nomination|school board|city council|county commission)\b", re.I)
+_ELECTORAL_CONTEXT = re.compile(r"\b(?:election|re[- ]?election|runoff|ballots?|voter turnout|(?:votes?|vote share) for (?:governor|mayor|(?:the )?senate)|congressional district|mayoral race|governor's race|senate race|democratic nomination|republican nomination|school board|city council|county commission)\b", re.I)
 _RESULT_ACTION = re.compile(r"\b(?:wins?|won|defeats?|unseats?|elected|concedes?|projected to win|heads? to (?:a |the |november )?runoff)\b", re.I)
 _POLICY_ACTION = re.compile(r"\b(?:approv(?:es|ed)|adopts?|enacts?|implements?|funds?|takes office|sworn in|appoints?|budget|ordinance|legislation|lawsuit|court ruling|certification challenge|recount|investigation)\b", re.I)
 _ELECTION_LOGISTICS = re.compile(r"\b(?:early voting (?:begins|starts|ends|opens|closes)|polling (?:place|location)s?|voting location|voters? head to (?:the )?polls|election day (?:guide|hours|locations)|sample ballots?|voter registration deadline)\b", re.I)
@@ -333,7 +333,7 @@ def election_news_kind(title, teaser):
         return "election-result"
     if _RESULT_ACTION.search(title) and _ELECTORAL_CONTEXT.search(title + " " + teaser) and not _POLICY_ACTION.search(title):
         # The teaser disambiguates a bare candidate win from a sports/lottery win.
-        if re.search(r"\b(?:election|re[- ]?election|runoff|nomination|(?:seat|race|district|term)\b.{0,55}\b(?:votes?|defeating|ballot)|vote for governor)\b", title + " " + teaser, re.I):
+        if re.search(r"\b(?:election|re[- ]?election|runoff|nomination|(?:seat|race|district|term)\b.{0,55}\b(?:votes?|defeating|ballot)|(?:votes?|vote share) for (?:governor|mayor|(?:the )?senate))\b", title + " " + teaser, re.I):
             return "election-result"
     if _ELECTION_LOGISTICS.search(title):
         return "election-logistics"

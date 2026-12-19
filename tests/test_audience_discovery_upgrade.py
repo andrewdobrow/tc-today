@@ -420,3 +420,14 @@ def test_real_graduation_story_prioritizes_local_education_over_election_results
     assert any("rating for fourth consecutive year" in row["headline"].lower() for row in results)
     assert any("reading proficiency" in row["headline"].lower() for row in results)
     assert not f._strong_related_match(current, story("fire", "St. Lucie County Fire District reverses firings in hazing case"))
+
+
+
+def test_vote_share_in_teaser_disambiguates_county_election_win():
+    for wording in ("vote for governor", "votes for governor", "vote share for governor"):
+        result = story("result", "David Jolly wins St. Lucie County as turnout rises despite flooding",
+                       "2026-11-04", teaser=f"The candidate received 51% of the {wording}.")
+        assert d.recommendation_kind(result) == "election-result", wording
+    sports = story("sports", "Local team wins district championship as turnout rises",
+                   teaser="The school welcomed a large crowd to the game.")
+    assert d.recommendation_kind(sports) == "durable"
