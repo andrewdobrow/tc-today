@@ -329,6 +329,8 @@ def test_newer_event_refresh_survives_newsroom_rebase_and_sitemap_has_new_articl
     target = bot / "scripts" / "build_audience_features.py"
     target.parent.mkdir(exist_ok=True)
     target.write_text(script.read_text(encoding="utf-8"), encoding="utf-8")
+    helper = ROOT / "scripts" / "audience_discovery.py"
+    (target.parent / helper.name).write_text(helper.read_text(encoding="utf-8"), encoding="utf-8")
     write(bot, "data/events-retention.json",
           '{"schema_version":1,"retain_ids":[],"retain_paths":[]}\n')
 

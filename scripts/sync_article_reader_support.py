@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Place a voluntary reader-support appeal directly after the article body and before Read Next.
+"""Place a voluntary reader-support appeal after Read Next and before the newsletter.
 
 Run after article generation and after the existing newsletter-normalization
 pass. Only the article's presentation is changed; source copy, URLs, event
@@ -54,12 +54,14 @@ def update_article(html: str) -> str:
         if not candidates and START not in html:
             return html  # pages not carrying a newsletter are out of scope
         raise ValueError(f"Expected exactly one article newsletter slot, found {len(candidates)}")
-    # Prefer the start of Read Next; otherwise use the end of a simple body.
+    # Prefer the end of Read Next and any topic links; otherwise use the end of a simple body.
     # Fall back to the newsletter for nested/custom layouts.
     match = candidates[0]
-    marker = re.search(r'^[ \t]*<!-- TCT_ARTICLE_RECIRCULATION_START -->', without_old, re.M)
-    if marker and marker.start() < match.start():
-        offset = marker.start()
+    marker = re.search(r'<!-- TCT_ARTICLE_RECIRCULATION_END -->(?:<!-- TCT_ARTICLE_TOPIC_LINKS_START -->.*?<!-- TCT_ARTICLE_TOPIC_LINKS_END -->)?', without_old, re.S)
+    if marker and marker.end() < match.start():
+        offset = marker.end()
+        if without_old[offset:offset+1] == '\n':
+            offset += 1
         indent = ''
     else:
         body = re.search(r'<div\b(?=[^>]*class=["\']article-body["\'])[^>]*>.*?</div>', without_old, re.I | re.S)

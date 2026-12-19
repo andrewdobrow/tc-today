@@ -26,6 +26,8 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from scripts import audience_discovery as discovery
+
 SITE_URL = "https://treasurecoast.today"
 NEWSLETTER_URL = "https://treasure-coast-today.kit.com/cb848255f8"
 PREFERRED_SOURCE_URL = "https://www.google.com/preferences/source?q=treasurecoast.today"
@@ -512,6 +514,7 @@ RECIRCULATION_TOPIC_NOISE = frozenset({
     "family", "families", "seeks", "seeking", "seek", "questions", "question",
     "calls", "call", "urges", "urge", "says", "said", "concerns", "concern",
     "following", "prompts", "push", "pushes", "demands", "demand",
+    "breaks", "ground", "million", "billion", "project", "projects", "approves", "approved",
 })
 RECIRCULATION_NORMALIZATION = {
     "sidewalks": "sidewalk", "streets": "street", "roads": "road",
@@ -520,6 +523,7 @@ RECIRCULATION_NORMALIZATION = {
     "schools": "school", "students": "student", "flooding": "flood",
     "flooded": "flood", "closures": "closure", "closed": "closure",
     "homes": "home", "families": "family", "injuries": "injury",
+    "apartments": "apartment", "townhouses": "townhouse", "developments": "development", "developers": "developer",
     "killed": "death", "deaths": "death", "fatal": "death",
 }
 # These are *secondary* signals: a shared topic helps connect stories that
@@ -603,7 +607,10 @@ def _related_strength(entry: dict, candidate: dict) -> tuple[bool, bool, int, bo
 def _strong_related_match(entry: dict, candidate: dict) -> bool:
     """A mid-story link needs an actual topical connection, not mere geography."""
     story, series, overlap, topic = _related_strength(entry, candidate)
-    return story or series or overlap >= 2 or (topic and overlap >= 1)
+    named = bool({s.casefold() for s in discovery.named_subjects(entry)} & {s.casefold() for s in discovery.named_subjects(candidate)})
+    substantive = bool(discovery.topic_keys(entry) & discovery.topic_keys(candidate))
+    specific_conflict = bool(_specific_recirculation_topics(entry) | _specific_recirculation_topics(candidate)) and not bool(_specific_recirculation_topics(entry) & _specific_recirculation_topics(candidate))
+    return story or series or (not specific_conflict and (named or substantive or overlap >= 2 or (topic and overlap >= 1)))
 
 
 def _related_entries(entry: dict, candidates: list[dict], limit: int = 5) -> tuple[str, list[dict]]:
@@ -654,15 +661,20 @@ def _related_entries(entry: dict, candidates: list[dict], limit: int = 5) -> tup
             except (ValueError, TypeError):
                 dt = None
         timestamp = dt.toordinal() if dt else 0
-        if same_story or same_series or overlap >= 2 or (topic and overlap >= 1):
+        named = bool({s.casefold() for s in discovery.named_subjects(entry)} & {s.casefold() for s in discovery.named_subjects(candidate)})
+        substantive = bool(discovery.topic_keys(entry) & discovery.topic_keys(candidate))
+        if _strong_related_match(entry, candidate):
             # A real follow-up always outranks merely geographic suggestions.
-            strength = (1000 if same_story else 0) + (500 if same_series else 0)
+            strength = (10000 if same_story else 0) + (5000 if same_series else 0)
             strength += min(overlap, 6) * 80 + (20 if topic else 0)
             strength += 300 if specific_match else 0
+            strength += 450 if named else 0
+            strength += 180 if substantive else 0
+            strength += 50 if substantive and same_county else 0
             # Prefer recent coverage when relevance is otherwise comparable.
             age = abs((current_dt - dt).days) if current_dt and dt else 0
             if not (same_story or same_series):
-                strength -= min(age, 180) * (1 if specific_match else 3)
+                strength -= min(age, 180) * (1 if (specific_match or named or substantive) else 3)
             strength += (12 if same_city else 0) + (6 if same_county else 0)
             strongly_related.append((-strength, -timestamp, slug, candidate))
         elif same_city or same_county:
@@ -866,10 +878,7 @@ def _insert_article_recirculation(
     if not block:
         return text
     end = match.end()
-    # Reader support takes precedence over Read Next, including deploy-only rebuilds.
-    support = re.match(r'\s*<!-- TCT_ARTICLE_READER_SUPPORT_START -->.*?<!-- TCT_ARTICLE_READER_SUPPORT_END -->', text[end:], re.S)
-    if support:
-        end += support.end()
+    # Reader discovery immediately follows the story; support remains below it.
     return text[:end] + '\n' + block + '\n' + text[end:].lstrip()
 
 
@@ -917,10 +926,10 @@ def _breadcrumb_for(entry: dict) -> tuple[str, dict]:
     category_label = str(entry.get("category_label") or "Local News")
     items = [("Home", "/")]
     if city:
-        items.append((f"{city['county']} County", f"/?cat={city['county_key']}"))
+        items.append((f"{city['county']} County", discovery.county_path(ROOT, city["county_key"])))
         items.append((city["name"], f"/{city['slug']}/"))
     elif category_key in COUNTY_KEY_LABEL:
-        items.append((COUNTY_KEY_LABEL[category_key], f"/?cat={category_key}"))
+        items.append((COUNTY_KEY_LABEL[category_key], discovery.county_path(ROOT, category_key)))
     else:
         items.append((category_label, f"/?cat={category_key}" if category_key else "/"))
     visible = BREADCRUMB_MARKER_START + '<nav class="tct-breadcrumb tct-breadcrumb--article" aria-label="Breadcrumb">' + ''.join(
@@ -1038,6 +1047,8 @@ def enhance_articles(archive: list[dict]) -> dict:
     _prepare_recirculation_features(archive)
     ranked_archive = sorted(archive, key=lambda e: _entry_date(e), reverse=True)
     candidates = ranked_archive[:300]
+    historical = discovery.historical_index(ranked_archive)
+    public_targets = discovery.public_targets(ROOT, ranked_archive)
     # Do not lose directly related older coverage merely because it falls
     # outside the recent fallback pool.
     specific_index = defaultdict(list)
@@ -1087,20 +1098,30 @@ def enhance_articles(archive: list[dict]) -> dict:
             if close:
                 text = text[:close.start()] + breadcrumb_json + "\n" + text[close.start():]
         text = _ensure_newsarticle_schema(text, entry)
-        relevant_pool = []
+        relevant_pool = discovery.historical_candidates(entry, historical)
         for topic in _specific_recirculation_topics(entry):
             relevant_pool.extend(specific_index[topic])
         for key in ("editorial_event_key", "incident_anchor_key", "custom_series_key"):
             if entry.get(key):
                 relevant_pool.extend(identity_index[(key, str(entry[key]))])
-        title, related = _related_entries(entry, candidates + relevant_pool)
+        pool = candidates + relevant_pool
+        if discovery.slug_for(entry) in public_targets:
+            pool = [row for row in pool if discovery.slug_for(row) in public_targets]
+        title, related = _related_entries(entry, pool)
         has_strong_match = bool(related and _strong_related_match(entry, related[0]))
+        text = discovery.context_links(text, entry, pool + discovery.context_candidates(text, historical), public_targets)
         text = _insert_article_recirculation(
             text, related,
             allow_inline=bool(related and not (entry.get("sponsored") or entry.get("is_sponsored"))),
             inline_label="ALSO READ" if has_strong_match else "MORE LOCAL NEWS",
         )
-        side = '<aside class="article-side-rail">' + _render_related_section(title, related) + _most_read_module(True) + _preferred_source_module(True) + _community_partner_module() + '</aside>'
+        text = discovery.article_topic_links(text, entry, ROOT)
+        if not (entry.get("sponsored") or entry.get("is_sponsored")):
+            text = discovery.refresh_description(text)
+        genuine = [row for row in related if _strong_related_match(entry, row)]
+        fallback = [row for row in related if not _strong_related_match(entry, row)]
+        sidebar = (_render_related_section(title, genuine) + _render_related_section("More Local News", fallback)) if genuine and fallback else _render_related_section(title, related)
+        side = '<aside class="article-side-rail">' + sidebar + _most_read_module(True) + _preferred_source_module(True) + _community_partner_module() + '</aside>'
         text, side_replacements = re.subn(r'<aside\s+class=["\']article-side-rail["\']>.*?</aside>', side, text, count=1, flags=re.I | re.S)
         if side_replacements == 0:
             # Earliest retained article shells predate the editorial two-column rail.
@@ -1113,7 +1134,7 @@ def enhance_articles(archive: list[dict]) -> dict:
                 + re.escape(PREFERRED_MARKER_END) + r'\s*</div>(?!<!-- TCT_LEGACY_RECIRC_END -->)',
                 '', text, flags=re.I | re.S,
             )
-            legacy_module = LEGACY_RECIRC_START + '<div class="legacy-article-recirculation">' + _render_related_section(title, related) + _most_read_module(True) + _preferred_source_module(True) + _community_partner_module() + '</div>' + LEGACY_RECIRC_END
+            legacy_module = LEGACY_RECIRC_START + '<div class="legacy-article-recirculation">' + sidebar + _most_read_module(True) + _preferred_source_module(True) + _community_partner_module() + '</div>' + LEGACY_RECIRC_END
             if LEGACY_RECIRC_START in text:
                 text = _replace_marker(text, LEGACY_RECIRC_START, LEGACY_RECIRC_END, legacy_module)
             else:
@@ -2226,6 +2247,8 @@ def update_sitemap(*, now: datetime | None = None) -> dict:
             additions.append((f"{SITE_URL}{static}", priority, change, ""))
     for city in CITY_CONFIG:
         if (ROOT / city["slug"] / "index.html").exists(): additions.append((f"{SITE_URL}/{city['slug']}/","0.8","daily",""))
+    for slug in discovery.hub_paths(ROOT):
+        additions.append((f"{SITE_URL}/{slug}/", "0.8", "daily", ""))
     events = _read_json(ROOT / "data" / "events.json", {}).get("events", [])
     for e in events if isinstance(events,list) else []:
         detail = e.get("detail_url") if isinstance(e,dict) else None
@@ -2252,8 +2275,8 @@ def update_sitemap(*, now: datetime | None = None) -> dict:
         existing.add(loc); added += 1
     ET.indent(tree, space="  ")
     tree.write(path, encoding="utf-8", xml_declaration=True)
-    discovery = _build_event_discovery(events if isinstance(events, list) else [], now=now)
-    return {"added":added,"removed_event_urls":removed_event_urls,"total":len(existing),"event_discovery":discovery}
+    event_discovery = _build_event_discovery(events if isinstance(events, list) else [], now=now)
+    return {"added":added,"removed_event_urls":removed_event_urls,"total":len(existing),"event_discovery":event_discovery}
 
 
 def prune_expired_event_detail_pages() -> dict:
@@ -2483,6 +2506,11 @@ def validate_features(archive: list[dict]) -> dict:
     return {"checked_articles":min(160,len(current_articles)),"failures":0}
 
 
+def render_discovery_hubs(archive: list[dict]) -> dict:
+    return discovery.render_hubs(ROOT, archive, page_head=_page_head, page_header=_page_header, page_footer=_page_footer,
+                                 story_card=_render_story_card, county_keys=_entry_county_keys, cities=CITY_CONFIG, entry_date=_entry_date, entry_cities=_entry_cities)
+
+
 def build() -> dict:
     archive = _read_json(ROOT / "archive.json", [])
     if not isinstance(archive, list):
@@ -2496,11 +2524,14 @@ def build() -> dict:
     event_now = _event_now()
     report["events"] = render_event_detail_pages(now=event_now)
     report["story_index"] = write_story_index(archive)
+    report["discovery_hubs"] = render_discovery_hubs(archive)
     report["articles"] = enhance_articles(archive)
     report["preferred_static"] = inject_preferred_source_static_pages()
     report["homepage"] = enhance_homepage()
     report["navigation"] = inject_site_navigation()
     report["sitemap"] = update_sitemap(now=event_now)
+    report["discovery_sitemap"] = discovery.append_hub_sitemap(ROOT)
+    report["discovery_audit"] = discovery.discovery_audit(ROOT, archive)
     report["event_lifecycle"] = validate_event_detail_lifecycle(now=event_now)
     report["assets"] = normalize_assets_and_analytics()
     report["validation"] = validate_features(archive)
@@ -2519,9 +2550,13 @@ def main(argv=None) -> int:
     args=parser.parse_args(argv)
     archive=_read_json(ROOT/"archive.json",[])
     if args.article_recirculation_only:
+        render_city_pages(archive)
+        print("Discovery hubs:", json.dumps(render_discovery_hubs(archive), ensure_ascii=False))
         print("Article recommendations refreshed:", json.dumps(enhance_articles(archive), ensure_ascii=False))
         from scripts.event_article_links import sync_event_article_links
         print("Event article links:", json.dumps(sync_event_article_links(ROOT, archive, _read_json(ROOT / "data/events.json", {}).get("events", []))))
+        print("Discovery sitemap:", json.dumps(discovery.append_hub_sitemap(ROOT), ensure_ascii=False))
+        _write_json(ROOT / "data" / "discovery-audit.json", discovery.discovery_audit(ROOT, archive))
         return 0
     if args.prune_expired_events:
         report = prune_expired_event_detail_pages()

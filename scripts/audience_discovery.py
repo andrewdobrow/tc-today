@@ -1,0 +1,419 @@
+"""Presentation-only audience discovery helpers.
+
+No archive writes, editorial date changes, LLM calls or external requests.
+"""
+from __future__ import annotations
+
+import html
+import json
+import re
+from collections import defaultdict
+from functools import lru_cache
+import xml.etree.ElementTree as ET
+from pathlib import Path
+from urllib.parse import urlsplit
+
+TOPICS = {
+    "development": ("Treasure Coast Development", r"\b(?:mixed.use|rezon(?:ing|ed)|site plan|development|developer|subdivision|land use|apartments?|townhouses?|industrial park|commerce center)\b",
+        "Follow proposed and approved developments, rezonings, construction projects and land-use decisions across Martin, St. Lucie and Indian River counties. Reports distinguish proposals from approvals and construction progress."),
+    "traffic": ("Treasure Coast Traffic & Roadwork", r"\b(?:roadwork|road work|road widening|roadway|traffic report|lane closure|ramp closure|road closure|intersection|turnpike|i-95|bridge replacement|culvert|road repairs?)\b",
+        "Find reporting on road closures, transportation projects, highway improvements and construction. Check the date and any stated end date in each report before relying on a closure notice."),
+    "housing": ("Treasure Coast Housing", r"\b(?:affordable housing|housing|apartments?|townhouses?|residential development|homeowners insurance|home prices|rental housing|subdivision)\b",
+        "Explore local housing supply, affordability, residential development, insurance and policy decisions. Our reporting follows public decisions and their implications for residents."),
+    "property-taxes": ("Treasure Coast Property Taxes", r"\b(?:property tax(?:es)?|millage|homestead exemption|tax assessment|amendment 3|tax increment financing|fire protection assessment|ad valorem)\b",
+        "Follow property-tax proposals, millage decisions, assessments and local budget implications. Read the underlying coverage for the jurisdiction, effective date and status of each proposal."),
+    "hurricane-guide": ("Treasure Coast Hurricane Coverage & Preparedness", r"\b(?:hurricane|tropical storm|storm surge|evacuation zone|hurricane preparedness)\b",
+        "Explore hurricane preparedness, tropical-weather reporting and local recovery coverage. This is an archive and reporting resource, not a live emergency warning; check official emergency management and National Hurricane Center alerts for current instructions."),
+}
+COUNTIES = {
+    "martin": ("Martin County News", "martin", "Stuart, Jensen Beach, Palm City and Hobe Sound"),
+    "st_lucie": ("St. Lucie County News", "st-lucie", "Port St. Lucie and Fort Pierce"),
+    "indian_river": ("Indian River County News", "indian-river", "Vero Beach, Sebastian and Fellsmere"),
+}
+PATTERNS = {key: re.compile(value[1], re.I) for key, value in TOPICS.items()}
+DIRECTORY_START = "<!-- TCT_DISCOVERY_DIRECTORY_START -->"
+DIRECTORY_END = "<!-- TCT_DISCOVERY_DIRECTORY_END -->"
+TOPIC_START = "<!-- TCT_ARTICLE_TOPIC_LINKS_START -->"
+TOPIC_END = "<!-- TCT_ARTICLE_TOPIC_LINKS_END -->"
+BODY = re.compile(r'(<div\b(?=[^>]*class=["\']article-body["\'])[^>]*>)(.*?)(</div>)', re.I | re.S)
+OWN_LINK = re.compile(r'<a\b(?=[^>]*data-tct-recirculation-link="contextual")[^>]*>(.*?)</a>', re.I | re.S)
+# Only named infrastructure/development/institution phrases, never a generic
+# person's name, a city by itself, or an ambiguous one-word subject.
+ENTITY = re.compile(r"\b(?:[A-Z][a-zA-Z0-9’'-]+(?:\s+|(?=-))){1,5}(?:Village|Regional Park|Park|Road|Boulevard|Avenue|Drive|Bridge|Center|Centre|School|Marina|Airport|District|Mine|Grove|Groves|Station|Canal|Project)\b")
+ENTITY_NOISE = {"the", "new", "county", "city", "local", "florida", "treasure", "coast", "martin", "port", "lucie", "indian", "river", "fort", "pierce", "vero", "beach", "jensen", "stuart", "palm", "sound", "hobe", "high", "middle", "elementary", "regional"}
+SLUG = re.compile(r"[a-zA-Z0-9][a-zA-Z0-9_-]*\Z")
+
+
+@lru_cache(maxsize=8192)
+def _topics_for_title(title):
+    return frozenset(k for k, pattern in PATTERNS.items() if pattern.search(title))
+
+
+def topic_keys(entry):
+    return _topics_for_title(html.unescape(str(entry.get("headline") or "")))
+
+
+def slug_for(entry):
+    slug = str(entry.get("canonical_slug") or entry.get("slug") or "")
+    return slug if SLUG.fullmatch(slug) else ""
+
+
+@lru_cache(maxsize=8192)
+def _names_for_title(title):
+    result = set()
+    for match in ENTITY.finditer(title):
+        phrase = match.group(0)
+        words = phrase.lower().split()
+        while words and words[0] in {"the", "new"}:
+            phrase = phrase.split(" ", 1)[1]
+            words = phrase.lower().split()
+        if len(words) >= 2 and any(w not in ENTITY_NOISE for w in words[:-1]):
+            result.add(phrase)
+    return frozenset(result)
+
+
+def named_subjects(entry):
+    return _names_for_title(html.unescape(str(entry.get("headline") or "")))
+
+
+def editorial(entry):
+    return bool(slug_for(entry) and entry.get("headline") and not (entry.get("sponsored") or entry.get("is_sponsored")))
+
+
+def public_targets(root, archive):
+    """Read canonical, public article files once; reject aliases and redirects."""
+    targets = {}
+    for entry in archive:
+        if not editorial(entry):
+            continue
+        slug = slug_for(entry)
+        if slug in targets:
+            continue
+        path = root / "articles" / (slug + ".html")
+        if not path.is_file():
+            continue
+        text = path.read_text(encoding="utf-8", errors="ignore")
+        head = text.split("</head>", 1)[0]
+        if "article-headline" not in text or re.search(r'http-equiv=["\']refresh|name=["\']robots["\'][^>]*noindex', head, re.I):
+            continue
+        canonical = re.search(r'<link\b(?=[^>]*rel=["\']canonical["\'])[^>]*href=["\']([^"\']+)', head, re.I)
+        if canonical and urlsplit(canonical.group(1)).path != "/articles/" + slug + ".html":
+            continue
+        # Missing canonical is not sufficient authority to link a retained page.
+        if not canonical or urlsplit(canonical.group(1)).netloc != "treasurecoast.today":
+            continue
+        targets[slug] = entry
+    return targets
+
+
+def historical_index(archive):
+    by_subject = defaultdict(list)
+    for entry in archive:
+        if not editorial(entry):
+            continue
+        for key in topic_keys(entry):
+            by_subject[("topic", key)].append(entry)
+        for phrase in named_subjects(entry):
+            by_subject[("name", phrase.casefold())].append(entry)
+    return by_subject
+
+
+def historical_candidates(entry, index):
+    rows = []
+    for key in sorted(topic_keys(entry)):
+        rows.extend(index[("topic", key)])
+    for phrase in sorted(named_subjects(entry)):
+        rows.extend(index[("name", phrase.casefold())])
+    return rows
+
+
+def context_candidates(page, index):
+    body = BODY.search(page)
+    if not body:
+        return []
+    plain = html.unescape(re.sub(r"<[^>]*>", " ", body.group(2)))
+    rows = []
+    for phrase in _names_for_title.__wrapped__(plain):
+        rows.extend(index[("name", phrase.casefold())])
+    return rows
+
+
+def context_links(page, entry, candidates, targets, max_links=3):
+    """Wrap exact existing text; never add words, edit quoted copy or touch ads."""
+    page = OWN_LINK.sub(lambda m: m.group(1), page)
+    if not editorial(entry):
+        return page
+    body = BODY.search(page)
+    if not body or re.search(r"<(?:div|table|script|iframe|ins|blockquote)\b", body.group(2), re.I):
+        return page
+    source = slug_for(entry)
+    source_date = str(entry.get("date") or entry.get("first_published") or "")[:10]
+    phrases = defaultdict(dict)
+    for row in candidates:
+        slug = slug_for(row)
+        date = str(row.get("date") or row.get("first_published") or "")[:10]
+        if slug == source or slug not in targets or not date or not source_date or date > source_date:
+            continue
+        for phrase in named_subjects(row):
+            phrases[phrase.casefold()][slug] = (phrase, date)
+    # Prefer longer named phrases, then stable lexical order. When several prior
+    # reports name the same project, select the latest one available at publication.
+    choices = []
+    for key, rows in phrases.items():
+        # A shared street or school alone does not establish context between unrelated incidents.
+        if re.search(r"\b(?:road|avenue|drive|boulevard|school|district|station|canal)\Z", key):
+            rows = {slug: value for slug, value in rows.items()
+                    if topic_keys(entry) & topic_keys(targets[slug])}
+            if not rows:
+                continue
+        slug, (phrase, _) = max(rows.items(), key=lambda item: (item[1][1], item[0]))
+        choices.append((phrase, slug))
+    choices.sort(key=lambda item: (-len(item[0]), item[0].casefold(), item[1]))
+    existing_prose = re.sub(r'<!-- TCT_ARTICLE_INLINE_RECOMMENDATION_START -->.*?<!-- TCT_ARTICLE_INLINE_RECOMMENDATION_END -->', "", body.group(2), flags=re.S)
+    used = set()
+    count = 0
+    paragraph = 0
+
+    def wrap(match):
+        nonlocal paragraph, count
+        paragraph += 1
+        raw = match.group(1)
+        # Keep the lead clean. Avoid inline markup, links, quotes and entities
+        # whose raw representation would require rewriting article text.
+        if paragraph == 1 or count >= max_links or re.search(r'<|&|["“”]', raw):
+            return match.group(0)
+        for phrase, slug in choices:
+            if slug in used:
+                continue
+            needle = re.compile(r"(?<![\w-])" + re.escape(phrase) + r"(?![\w-])", re.I)
+            found = needle.search(raw)
+            if not found:
+                continue
+            href = "/articles/" + slug + ".html"
+            if href in existing_prose:
+                continue
+            anchor = '<a href="' + href + '" data-tct-recirculation-link="contextual">' + found.group(0) + '</a>'
+            changed = raw[:found.start()] + anchor + raw[found.end():]
+            used.add(slug)
+            count += 1
+            return match.group(0).replace(raw, changed, 1)
+        return match.group(0)
+
+    changed = re.sub(r"<p>(.*?)</p>", wrap, body.group(2), flags=re.I | re.S)
+    return page[:body.start(2)] + changed + page[body.end(2):]
+
+
+def complete_description(page):
+    """Use a factual opening sentence, not a character-truncated teaser."""
+    body = BODY.search(page)
+    if not body:
+        return ""
+    p = re.search(r"<p(?:\s[^>]*)?>(.*?)</p>", body.group(2), re.I | re.S)
+    if not p:
+        return ""
+    text = " ".join(html.unescape(re.sub(r"<[^>]*>", "", p.group(1))).split())
+    # Avoid splitting common local abbreviations such as St. and U.S.
+    sentences = re.split(r"(?<=[.!?])\s+(?=[A-Z])", text)
+    joined = ""
+    for sentence in sentences:
+        joined = (joined + " " + sentence).strip()
+        if re.search(r"\b(?:St|Mr|Mrs|Dr|U\.S|U\.K)\.$", joined):
+            continue
+        if 55 <= len(joined) <= 260 and joined.endswith((".", "!", "?")):
+            return joined
+        if len(joined) > 260:
+            break
+    # No safe complete sentence; retain existing metadata instead of inventing.
+    return ""
+
+
+def refresh_description(page):
+    description = complete_description(page)
+    if not description:
+        return page
+    escaped = html.escape(description, quote=True)
+    for attr, name in (("name", "description"), ("property", "og:description"), ("name", "twitter:description")):
+        pattern = re.compile(r'(<meta\b(?=[^>]*' + attr + r'=["\']' + re.escape(name) + r'["\'])[^>]*\bcontent=)(["\'])(.*?)\2', re.I)
+        page = pattern.sub(lambda m: m.group(1) + '"' + escaped + '"', page, count=1)
+    def schema(match):
+        try:
+            value = json.loads(match.group(2))
+        except ValueError:
+            return match.group(0)
+        objects = value if isinstance(value, list) else [value]
+        news = [obj for obj in objects if isinstance(obj, dict) and obj.get("@type") == "NewsArticle"]
+        if not news:
+            return match.group(0)
+        for obj in news:
+            obj["description"] = description
+        return match.group(1) + json.dumps(value, ensure_ascii=False, separators=(",", ":")) + match.group(3)
+    return re.sub(r'(<script\b[^>]*type=["\']application/ld\+json["\'][^>]*>)(.*?)(</script>)', schema, page, flags=re.I | re.S)
+
+
+def county_path(root, key):
+    spec = COUNTIES.get(key)
+    if spec and (root / spec[1] / "index.html").is_file():
+        return "/" + spec[1] + "/"
+    return "/?cat=" + key
+
+
+def hub_paths(root):
+    paths = [v[1] for v in COUNTIES.values()] + list(TOPICS)
+    return [slug for slug in paths if (root / slug / "index.html").is_file()]
+
+
+def _link_list(items):
+    return " · ".join('<a href="/' + html.escape(slug, quote=True) + '/">' + html.escape(label) + "</a>" for slug, label in items)
+
+
+def directory(root, cities=()):
+    counties = [(v[1], v[0]) for v in COUNTIES.values() if (root / v[1] / "index.html").exists()]
+    topics = [(k, v[0]) for k, v in TOPICS.items() if (root / k / "index.html").exists()]
+    city_links = [(c["slug"], c["name"]) for c in cities if (root / c["slug"] / "index.html").exists()]
+    groups = [("County news", counties), ("Local communities", city_links), ("Explore our coverage", topics)]
+    parts = ['<nav class="city-sibling-links tct-discovery-directory" aria-label="Explore local news"><h2>Explore Treasure Coast news</h2>']
+    for label, links in groups:
+        if links:
+            parts.append("<p><strong>" + label + ":</strong> " + _link_list(links) + "</p>")
+    return DIRECTORY_START + "".join(parts) + "</nav>" + DIRECTORY_END
+
+
+def insert_directory(page, block):
+    page = re.sub(re.escape(DIRECTORY_START) + r".*?" + re.escape(DIRECTORY_END), "", page, flags=re.S)
+    match = re.search(r"</main\s*>", page, re.I)
+    if not match:
+        return page
+    return page[:match.start()] + block + page[match.start():]
+
+
+def render_hubs(root, archive, *, page_head, page_header, page_footer, story_card, county_keys, cities, entry_date, entry_cities):
+    targets = public_targets(root, archive)
+    rows = sorted(targets.values(), key=lambda r: (entry_date(r), slug_for(r)), reverse=True)
+    specs = []
+    for key, (title, slug, places) in COUNTIES.items():
+        desc = f"Independent local reporting for {places}. Follow local government, public safety, business, development and community news, with links to our original coverage."
+        specs.append((slug, title, desc, [r for r in rows if key in county_keys(r)]))
+    for slug, (title, _, description) in TOPICS.items():
+        specs.append((slug, title, description, [r for r in rows if slug in topic_keys(r)]))
+    report = {}
+    for slug, title, desc, matches in specs:
+        if len(matches) < 3:
+            path = root / slug / "index.html"
+            if path.is_file() and "<!-- TCT_DISCOVERY_HUB -->" in path.read_text(encoding="utf-8"):
+                path.unlink()
+            report[slug] = {"stories": len(matches), "rendered": False}
+            continue
+        url = "https://treasurecoast.today/" + slug + "/"
+        latest = matches[:40]
+        schema = {"@context": "https://schema.org", "@type": "CollectionPage", "name": title, "description": desc, "url": url,
+                  "mainEntity": {"@type": "ItemList", "itemListElement": [
+                      {"@type": "ListItem", "position": i, "url": "https://treasurecoast.today/articles/" + slug_for(r) + ".html", "name": r["headline"]}
+                      for i, r in enumerate(latest, 1)]}}
+        cards = "\n".join(story_card(r) for r in latest)
+        page = ('<!DOCTYPE html><!-- TCT_DISCOVERY_HUB --><html lang="en"><head>' + page_head(title + " | Treasure Coast Today", desc, "/" + slug + "/", structured_data=schema)
+                + '</head><body>' + page_header(active="") + '<main class="city-page"><nav class="tct-breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><span aria-current="page">' + html.escape(title)
+                + '</span></nav><header class="city-page-hero"><span class="city-page-eyebrow">Treasure Coast Today</span><h1>' + html.escape(title) + '</h1><p>' + html.escape(desc)
+                + '</p></header><h2>Latest coverage</h2><div class="city-page-grid">' + cards + '</div><p><a href="/archive.html">Explore the complete news archive</a></p></main>' + page_footer() + '</body></html>')
+        path = root / slug / "index.html"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(page, encoding="utf-8")
+        report[slug] = {"stories": len(matches), "rendered": True}
+    block = directory(root, cities)
+    # Crosslink existing town hubs and homepage to stable, crawlable resources.
+    paths = [root / "index.html"] + [root / c["slug"] / "index.html" for c in cities] + [root / s / "index.html" for s in hub_paths(root)]
+    for path in paths:
+        if path.is_file():
+            original = path.read_text(encoding="utf-8")
+            city = next((c for c in cities if path == root / c["slug"] / "index.html"), None)
+            city_block = block
+            if city:
+                local = [r for r in rows if city["slug"] in {c["slug"] for c in entry_cities(r)}]
+                counts = {k: sum(k in topic_keys(r) for r in local) for k in TOPICS}
+                top = sorted((k for k in counts if counts[k] >= 3 and (root / k / "index.html").exists()), key=lambda k: (-counts[k], k))[:3]
+                if top:
+                    focus = "<p><strong>Coverage topics in " + html.escape(city["name"]) + ":</strong> " + _link_list([(k, TOPICS[k][0]) for k in top]) + "</p>"
+                    city_block = block.replace("</nav>", focus + "</nav>", 1)
+                county = county_path(root, city["county_key"])
+                original_for_links = re.sub(r'(<nav class="tct-breadcrumb"[^>]*>.*?)href="/\?cat=' + re.escape(city["county_key"]) + r'"', lambda match: match.group(1) + 'href="' + county + '"', original, count=1, flags=re.S)
+                original_for_links = original_for_links.replace('href="/?cat=' + city["county_key"] + '" class="city-county-more"', 'href="' + county + '" class="city-county-more"')
+            else:
+                original_for_links = original
+            updated = insert_directory(original_for_links, city_block)
+            if updated != original:
+                path.write_text(updated, encoding="utf-8")
+    return report
+
+
+def article_topic_links(page, entry, root):
+    page = re.sub(re.escape(TOPIC_START) + r".*?" + re.escape(TOPIC_END), "", page, flags=re.S)
+    if not editorial(entry):
+        return page
+    items = [(k, TOPICS[k][0]) for k in sorted(topic_keys(entry)) if (root / k / "index.html").exists()]
+    if not items:
+        return page
+    anchor = page.find("<!-- TCT_ARTICLE_RECIRCULATION_END -->")
+    if anchor < 0:
+        return page
+    anchor += len("<!-- TCT_ARTICLE_RECIRCULATION_END -->")
+    block = TOPIC_START + '<p class="article-more">Explore: ' + _link_list(items) + "</p>" + TOPIC_END
+    return page[:anchor] + block + page[anchor:]
+
+
+def append_hub_sitemap(root):
+    """Deploy-only mode: touch discovery hubs, not the event lifecycle."""
+    path = root / "sitemap.xml"
+    if not path.exists():
+        return {"added": 0}
+    ns = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
+    ET.register_namespace("", ns[1:-1])
+    tree = ET.parse(path)
+    sitemap = tree.getroot()
+    existing = {node.text for node in sitemap.findall(ns + "url/" + ns + "loc")}
+    known = {v[1] for v in COUNTIES.values()} | set(TOPICS)
+    live = set(hub_paths(root))
+    removed = 0
+    for node in list(sitemap.findall(ns + "url")):
+        loc = node.find(ns + "loc")
+        if loc is None or not loc.text:
+            continue
+        slug = urlsplit(loc.text).path.strip("/")
+        if slug in known and slug not in live:
+            sitemap.remove(node)
+            removed += 1
+    added = 0
+    for slug in sorted(live):
+        url = "https://treasurecoast.today/" + slug + "/"
+        if url not in existing:
+            node = ET.SubElement(sitemap, ns + "url")
+            ET.SubElement(node, ns + "loc").text = url
+            added += 1
+    if added or removed:
+        ET.indent(tree, space="  ")
+        tree.write(path, encoding="utf-8", xml_declaration=True)
+    return {"added": added, "removed": removed}
+
+
+def discovery_audit(root, archive):
+    """Local crawlability audit only; does not claim Google index status."""
+    targets = public_targets(root, archive)
+    incoming = defaultdict(int)
+    contextual = 0
+    long_headlines = []
+    missing_description = []
+    for slug, entry in targets.items():
+        page = (root / "articles" / (slug + ".html")).read_text(encoding="utf-8", errors="ignore")
+        links = re.findall(r'<a\b(?=[^>]*data-tct-recirculation-link=["\'](?:contextual|inline|sidebar|read_next)["\'])[^>]*href=["\']/articles/([^/"\']+)\.html["\']|<a\b(?=[^>]*href=["\']/articles/([^/"\']+)\.html["\'])[^>]*data-tct-recirculation-link=["\'](?:contextual|inline|sidebar|read_next)["\']', page, re.I)
+        for linked in {a or b for a, b in links}:
+            if linked in targets and linked != slug:
+                incoming[linked] += 1
+        contextual += page.count('data-tct-recirculation-link="contextual"')
+        if len(str(entry.get("headline") or "")) > 115:
+            long_headlines.append(slug)
+        if not complete_description(page):
+            missing_description.append(slug)
+    sitemap = root / "sitemap.xml"
+    sitemap_text = sitemap.read_text(encoding="utf-8") if sitemap.exists() else ""
+    return {"eligible_canonical_articles": len(targets), "contextual_links": contextual,
+            "no_incoming_article_recommendation": sorted(set(targets) - set(incoming)),
+            "missing_from_sitemap": sorted(s for s in targets if "https://treasurecoast.today/articles/" + s + ".html</loc>" not in sitemap_text),
+            "long_headline_review": sorted(long_headlines), "description_review": sorted(missing_description)}
