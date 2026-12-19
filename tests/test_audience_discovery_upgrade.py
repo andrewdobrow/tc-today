@@ -258,3 +258,106 @@ def test_topic_hub_news_titles_are_consistent_across_search_and_navigation(tmp_p
         assert f'<a href="/{slug}/">{label}</a>' in home
         article = d.article_topic_links("<!-- TCT_ARTICLE_RECIRCULATION_END -->", rows[list(expected).index(slug) * 3], tmp_path)
         assert f'<a href="/{slug}/">{label}</a>' in article
+
+
+
+def test_expired_incidents_are_not_recommended_even_as_fallback():
+    from datetime import datetime
+    now = datetime.fromisoformat("2026-12-18T21:30:00-05:00")
+    current = story("link", "Proposed I-95–Turnpike link in Martin County would get $69.5 million for engineering, land", "2026-12-17")
+    expired = [
+        story("old-crash", "Three-vehicle crash injures seven, closes northbound I-95 in Martin County", "2026-11-05"),
+        story("reopened", "Florida's Turnpike lanes reopen after Martin County crash sends five to hospitals", "2026-12-18"),
+        story("old-alert", "Left lane of I-95 southbound blocked near Stuart due to roadway debris", "2026-12-16"),
+        story("expired-weekly", "Treasure Coast traffic report: I-95 ramp closures, roadwork planned Dec. 4–11", "2026-12-04"),
+        story("vehicle-fire", "Vehicle fire closes southbound Florida's Turnpike", "2026-10-12"),
+    ]
+    background = story("funding", "Martin County faces $2.1 billion transportation funding gap as needs outpace available money", "2026-07-13")
+    intersection = story("intersection", "Pratt Whitney and Bridge Roads intersection backs up Martin County commuters", "2026-09-30")
+    title, result = f._related_entries(current, expired + [background, intersection], now=now)
+    assert title == "Related Coverage"
+    assert {row["slug"] for row in result} == {"funding", "intersection"}
+    assert all(f._strong_related_match(current, row) for row in result)
+    assert "transportation-background" in d.recommendation_topics(background)
+    assert background in d.historical_candidates(current, d.historical_index([background]))
+
+
+def test_freshness_uses_publication_time_not_copy_updates():
+    from datetime import datetime
+    now = datetime.fromisoformat("2026-12-18T21:30:00-05:00")
+    source = story("source", "New road construction plan")
+    crash = story("crash", "Crash blocks right lane at Becker Road exit on Florida's Turnpike", "2026-12-17",
+                  first_published="Thu, 17 Dec 2026 20:30:00 -0500", lastmod="2026-12-18",
+                  updated_at="2026-12-18T23:00:00Z")
+    assert not d.recommendation_eligible(source, crash, now)
+    assert d.recommendation_eligible(source, dict(crash, first_published="Fri, 18 Dec 2026 10:00:00 -0500"), now)
+    assert not f._strong_related_match(source, crash)
+    assert d.recommendation_eligible(dict(source, incident_anchor_key="same-crash"), dict(crash, incident_anchor_key="same-crash"), now)
+    assert not d.recommendation_eligible(dict(source, custom_series_key="weekly"), dict(crash, custom_series_key="weekly"), now)
+
+
+def test_scheduled_and_weather_deadlines_are_eastern_and_inclusive():
+    from datetime import datetime
+    weekly = story("weekly", "Treasure Coast traffic report: roadwork planned Nov. 20–Dec. 4", "2026-11-20")
+    assert d.recommendation_expiry(weekly).isoformat() == "2026-12-05T00:00:00-05:00"
+    warning = story("warning", "Coastal flood warning covers St. Lucie County through 2 a.m. Thursday", "2026-10-26")
+    assert d.recommendation_expiry(warning).isoformat() == "2026-10-29T02:00:00-04:00"
+    closure = story("closed", "Road closure scheduled through Dec. 19 in Martin County", "2026-12-17")
+    assert d.recommendation_expiry(closure).isoformat() == "2026-12-20T00:00:00-05:00"
+    resolved = story("resolved", "I-95 lanes reopen after crash", "2026-12-18")
+    assert not d.recommendation_eligible({}, resolved, datetime.fromisoformat("2026-12-18T10:00:00-05:00"))
+
+
+def test_crash_lawsuits_and_safety_followups_keep_enduring_value():
+    for headline in (
+        "Stuart daughter files wrongful death suit after Florida Turnpike crash killed three in St. Lucie County",
+        "After Fatal Crash, Neighbors Press FDOT for Lighting on Port St. Lucie Boulevard",
+        "Port St. Lucie approves land transfer for Florida Turnpike interchange at Midway Road",
+    ):
+        assert d.recommendation_expiry(story("background", headline)) is None, headline
+
+
+def test_contextual_links_do_not_recommend_expired_crash_by_road_name():
+    from datetime import datetime
+    current = story("now", "Bridge Road intersection improvements planned", "2026-12-17")
+    crash = story("crash", "Crash shuts down Bridge Road", "2026-10-01")
+    page = '<div class="article-body"><p>Lead.</p><p>Improvements on Bridge Road are planned.</p></div>'
+    assert d.context_links(page, current, [crash], {"crash": crash}, now=datetime.fromisoformat("2026-12-18T20:00:00-05:00")) == page
+
+
+def test_real_martin_highway_article_recommendations_have_reader_value():
+    import json
+    from pathlib import Path
+    from datetime import datetime
+    root = Path(__file__).resolve().parents[1]
+    archive = json.loads((root / "archive.json").read_text(encoding="utf-8"))
+    current = next(row for row in archive if row["slug"] == "2026-12-17-proposed-i-95turnpike-link-in-martin-county-would-get-695-million-for-engineerin")
+    now = datetime.fromisoformat("2026-12-18T21:30:00-05:00")
+    pool = sorted(archive, key=f._entry_date, reverse=True)[:300] + d.historical_candidates(current, d.historical_index(archive))
+    _, rows = f._related_entries(current, pool, now=now)
+    assert rows
+    assert all(d.recommendation_kind(row) == "durable" for row in rows)
+    assert any("transportation funding gap" in row["headline"].lower() for row in rows)
+    assert any("bridge roads intersection" in row["headline"].lower() for row in rows)
+
+
+
+def test_reopening_inflections_and_pedestrian_safety_regression():
+    from datetime import datetime
+    now = datetime.fromisoformat("2026-12-18T10:00:00-05:00")
+    for verb in ("reopen", "reopens", "reopened"):
+        row = story("cleared", f"I-95 lanes {verb} after crash", "2026-12-18")
+        assert not d.recommendation_eligible({}, row, now), verb
+    planned = story("scheduled", "Road closed for construction; lanes will reopen Dec. 19",
+                    "2026-12-18", teaser="Road closure scheduled through Dec. 19")
+    assert d.recommendation_eligible({}, planned, now)
+    current = story("road", "Family seeks road safety improvements after teen killed")
+    for headline in ("Family questions walking safety after teen death",
+                     "Road safety improves after pedestrian collision"):
+        row = story("related", headline)
+        assert d.recommendation_kind(row) == "durable", headline
+        assert d.recommendation_expiry(row) is None
+        assert f._strong_related_match(current, row), headline
+    isolated = story("collision", "Pedestrian collision blocks lanes on I-95", "2026-12-17")
+    assert d.recommendation_kind(isolated) == "incident"
+    assert not f._strong_related_match(current, isolated)
