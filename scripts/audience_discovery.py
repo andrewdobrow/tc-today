@@ -8,6 +8,8 @@ import html
 import json
 import re
 from collections import defaultdict
+from functools import lru_cache
+import xml.etree.ElementTree as ET
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -42,9 +44,13 @@ ENTITY_NOISE = {"the", "new", "county", "city", "local", "florida", "treasure", 
 SLUG = re.compile(r"[a-zA-Z0-9][a-zA-Z0-9_-]*\Z")
 
 
+@lru_cache(maxsize=8192)
+def _topics_for_title(title):
+    return frozenset(k for k, pattern in PATTERNS.items() if pattern.search(title))
+
+
 def topic_keys(entry):
-    title = html.unescape(str(entry.get("headline") or ""))
-    return {k for k, pattern in PATTERNS.items() if pattern.search(title)}
+    return _topics_for_title(html.unescape(str(entry.get("headline") or "")))
 
 
 def slug_for(entry):
@@ -52,8 +58,8 @@ def slug_for(entry):
     return slug if SLUG.fullmatch(slug) else ""
 
 
-def named_subjects(entry):
-    title = html.unescape(str(entry.get("headline") or ""))
+@lru_cache(maxsize=8192)
+def _names_for_title(title):
     result = set()
     for match in ENTITY.finditer(title):
         phrase = match.group(0)
@@ -63,7 +69,11 @@ def named_subjects(entry):
             words = phrase.lower().split()
         if len(words) >= 2 and any(w not in ENTITY_NOISE for w in words[:-1]):
             result.add(phrase)
-    return result
+    return frozenset(result)
+
+
+def named_subjects(entry):
+    return _names_for_title(html.unescape(str(entry.get("headline") or "")))
 
 
 def editorial(entry):
@@ -117,6 +127,17 @@ def historical_candidates(entry, index):
     return rows
 
 
+def context_candidates(page, index):
+    body = BODY.search(page)
+    if not body:
+        return []
+    plain = html.unescape(re.sub(r"<[^>]*>", " ", body.group(2)))
+    rows = []
+    for phrase in _names_for_title.__wrapped__(plain):
+        rows.extend(index[("name", phrase.casefold())])
+    return rows
+
+
 def context_links(page, entry, candidates, targets, max_links=3):
     """Wrap exact existing text; never add words, edit quoted copy or touch ads."""
     page = OWN_LINK.sub(lambda m: m.group(1), page)
@@ -139,9 +160,16 @@ def context_links(page, entry, candidates, targets, max_links=3):
     # reports name the same project, select the latest one available at publication.
     choices = []
     for key, rows in phrases.items():
+        # A shared street or school alone does not establish context between unrelated incidents.
+        if re.search(r"\b(?:road|avenue|drive|boulevard|school|district|station|canal)\Z", key):
+            rows = {slug: value for slug, value in rows.items()
+                    if topic_keys(entry) & topic_keys(targets[slug])}
+            if not rows:
+                continue
         slug, (phrase, _) = max(rows.items(), key=lambda item: (item[1][1], item[0]))
         choices.append((phrase, slug))
     choices.sort(key=lambda item: (-len(item[0]), item[0].casefold(), item[1]))
+    existing_prose = re.sub(r'<!-- TCT_ARTICLE_INLINE_RECOMMENDATION_START -->.*?<!-- TCT_ARTICLE_INLINE_RECOMMENDATION_END -->', "", body.group(2), flags=re.S)
     used = set()
     count = 0
     paragraph = 0
@@ -162,7 +190,7 @@ def context_links(page, entry, candidates, targets, max_links=3):
             if not found:
                 continue
             href = "/articles/" + slug + ".html"
-            if href in body.group(2):
+            if href in existing_prose:
                 continue
             anchor = '<a href="' + href + '" data-tct-recirculation-link="contextual">' + found.group(0) + '</a>'
             changed = raw[:found.start()] + anchor + raw[found.end():]
@@ -222,6 +250,13 @@ def refresh_description(page):
     return re.sub(r'(<script\b[^>]*type=["\']application/ld\+json["\'][^>]*>)(.*?)(</script>)', schema, page, flags=re.I | re.S)
 
 
+def county_path(root, key):
+    spec = COUNTIES.get(key)
+    if spec and (root / spec[1] / "index.html").is_file():
+        return "/" + spec[1] + "/"
+    return "/?cat=" + key
+
+
 def hub_paths(root):
     paths = [v[1] for v in COUNTIES.values()] + list(TOPICS)
     return [slug for slug in paths if (root / slug / "index.html").is_file()]
@@ -236,7 +271,7 @@ def directory(root, cities=()):
     topics = [(k, v[0]) for k, v in TOPICS.items() if (root / k / "index.html").exists()]
     city_links = [(c["slug"], c["name"]) for c in cities if (root / c["slug"] / "index.html").exists()]
     groups = [("County news", counties), ("Local communities", city_links), ("Explore our coverage", topics)]
-    parts = ['<nav class="tct-discovery-directory" aria-label="Explore local news"><h2>Explore Treasure Coast news</h2>']
+    parts = ['<nav class="city-sibling-links tct-discovery-directory" aria-label="Explore local news"><h2>Explore Treasure Coast news</h2>']
     for label, links in groups:
         if links:
             parts.append("<p><strong>" + label + ":</strong> " + _link_list(links) + "</p>")
@@ -251,7 +286,7 @@ def insert_directory(page, block):
     return page[:match.start()] + block + page[match.start():]
 
 
-def render_hubs(root, archive, *, page_head, page_header, page_footer, story_card, county_keys, cities, entry_date):
+def render_hubs(root, archive, *, page_head, page_header, page_footer, story_card, county_keys, cities, entry_date, entry_cities):
     targets = public_targets(root, archive)
     rows = sorted(targets.values(), key=lambda r: (entry_date(r), slug_for(r)), reverse=True)
     specs = []
@@ -263,6 +298,9 @@ def render_hubs(root, archive, *, page_head, page_header, page_footer, story_car
     report = {}
     for slug, title, desc, matches in specs:
         if len(matches) < 3:
+            path = root / slug / "index.html"
+            if path.is_file() and "<!-- TCT_DISCOVERY_HUB -->" in path.read_text(encoding="utf-8"):
+                path.unlink()
             report[slug] = {"stories": len(matches), "rendered": False}
             continue
         url = "https://treasurecoast.today/" + slug + "/"
@@ -272,7 +310,7 @@ def render_hubs(root, archive, *, page_head, page_header, page_footer, story_car
                       {"@type": "ListItem", "position": i, "url": "https://treasurecoast.today/articles/" + slug_for(r) + ".html", "name": r["headline"]}
                       for i, r in enumerate(latest, 1)]}}
         cards = "\n".join(story_card(r) for r in latest)
-        page = ('<!DOCTYPE html><html lang="en"><head>' + page_head(title + " | Treasure Coast Today", desc, "/" + slug + "/", structured_data=schema)
+        page = ('<!DOCTYPE html><!-- TCT_DISCOVERY_HUB --><html lang="en"><head>' + page_head(title + " | Treasure Coast Today", desc, "/" + slug + "/", structured_data=schema)
                 + '</head><body>' + page_header(active="") + '<main class="city-page"><nav class="tct-breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><span aria-current="page">' + html.escape(title)
                 + '</span></nav><header class="city-page-hero"><span class="city-page-eyebrow">Treasure Coast Today</span><h1>' + html.escape(title) + '</h1><p>' + html.escape(desc)
                 + '</p></header><h2>Latest coverage</h2><div class="city-page-grid">' + cards + '</div><p><a href="/archive.html">Explore the complete news archive</a></p></main>' + page_footer() + '</body></html>')
@@ -286,7 +324,21 @@ def render_hubs(root, archive, *, page_head, page_header, page_footer, story_car
     for path in paths:
         if path.is_file():
             original = path.read_text(encoding="utf-8")
-            updated = insert_directory(original, block)
+            city = next((c for c in cities if path == root / c["slug"] / "index.html"), None)
+            city_block = block
+            if city:
+                local = [r for r in rows if city["slug"] in {c["slug"] for c in entry_cities(r)}]
+                counts = {k: sum(k in topic_keys(r) for r in local) for k in TOPICS}
+                top = sorted((k for k in counts if counts[k] >= 3 and (root / k / "index.html").exists()), key=lambda k: (-counts[k], k))[:3]
+                if top:
+                    focus = "<p><strong>Coverage topics in " + html.escape(city["name"]) + ":</strong> " + _link_list([(k, TOPICS[k][0]) for k in top]) + "</p>"
+                    city_block = block.replace("</nav>", focus + "</nav>", 1)
+                county = county_path(root, city["county_key"])
+                original_for_links = re.sub(r'(<nav class="tct-breadcrumb"[^>]*>.*?)href="/\?cat=' + re.escape(city["county_key"]) + r'"', lambda match: match.group(1) + 'href="' + county + '"', original, count=1, flags=re.S)
+                original_for_links = original_for_links.replace('href="/?cat=' + city["county_key"] + '" class="city-county-more"', 'href="' + county + '" class="city-county-more"')
+            else:
+                original_for_links = original
+            updated = insert_directory(original_for_links, city_block)
             if updated != original:
                 path.write_text(updated, encoding="utf-8")
     return report
@@ -305,6 +357,40 @@ def article_topic_links(page, entry, root):
     anchor += len("<!-- TCT_ARTICLE_RECIRCULATION_END -->")
     block = TOPIC_START + '<p class="article-more">Explore: ' + _link_list(items) + "</p>" + TOPIC_END
     return page[:anchor] + block + page[anchor:]
+
+
+def append_hub_sitemap(root):
+    """Deploy-only mode: touch discovery hubs, not the event lifecycle."""
+    path = root / "sitemap.xml"
+    if not path.exists():
+        return {"added": 0}
+    ns = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
+    ET.register_namespace("", ns[1:-1])
+    tree = ET.parse(path)
+    sitemap = tree.getroot()
+    existing = {node.text for node in sitemap.findall(ns + "url/" + ns + "loc")}
+    known = {v[1] for v in COUNTIES.values()} | set(TOPICS)
+    live = set(hub_paths(root))
+    removed = 0
+    for node in list(sitemap.findall(ns + "url")):
+        loc = node.find(ns + "loc")
+        if loc is None or not loc.text:
+            continue
+        slug = urlsplit(loc.text).path.strip("/")
+        if slug in known and slug not in live:
+            sitemap.remove(node)
+            removed += 1
+    added = 0
+    for slug in sorted(live):
+        url = "https://treasurecoast.today/" + slug + "/"
+        if url not in existing:
+            node = ET.SubElement(sitemap, ns + "url")
+            ET.SubElement(node, ns + "loc").text = url
+            added += 1
+    if added or removed:
+        ET.indent(tree, space="  ")
+        tree.write(path, encoding="utf-8", xml_declaration=True)
+    return {"added": added, "removed": removed}
 
 
 def discovery_audit(root, archive):

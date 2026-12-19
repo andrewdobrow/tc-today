@@ -61,3 +61,24 @@ def test_directory_reconciliation_is_idempotent(tmp_path):
     result = d.insert_directory("<main>News</main>", block)
     assert 'href="/development/"' in result
     assert d.insert_directory(result, block) == result
+
+
+def test_context_rebuild_ignores_existing_owned_inline_link():
+    old = story("old", "Rio Marine Village receives approval")
+    current = story("now", "New project opens", "2026-12-01")
+    page = '<div class="article-body"><p>Lead.</p><p>Work at Rio Marine Village starts this month.</p><!-- TCT_ARTICLE_INLINE_RECOMMENDATION_START --><aside><a href="/articles/old.html">Also read</a></aside><!-- TCT_ARTICLE_INLINE_RECOMMENDATION_END --></div>'
+    updated = d.context_links(page, current, [old], {"old": old})
+    assert 'data-tct-recirculation-link="contextual"' in updated
+    assert d.context_links(updated, current, [old], {"old": old}) == updated
+
+
+def test_hub_sitemap_does_not_touch_event_entries(tmp_path):
+    path = tmp_path / "development"
+    path.mkdir()
+    (path / "index.html").write_text("hub")
+    sitemap = tmp_path / "sitemap.xml"
+    sitemap.write_text('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://treasurecoast.today/events/example.html</loc></url></urlset>')
+    assert d.append_hub_sitemap(tmp_path)["added"] == 1
+    assert "https://treasurecoast.today/events/example.html" in sitemap.read_text()
+    assert "https://treasurecoast.today/development/" in sitemap.read_text()
+    assert d.append_hub_sitemap(tmp_path)["added"] == 0

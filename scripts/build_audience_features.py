@@ -665,7 +665,7 @@ def _related_entries(entry: dict, candidates: list[dict], limit: int = 5) -> tup
         substantive = bool(discovery.topic_keys(entry) & discovery.topic_keys(candidate))
         if _strong_related_match(entry, candidate):
             # A real follow-up always outranks merely geographic suggestions.
-            strength = (1000 if same_story else 0) + (500 if same_series else 0)
+            strength = (10000 if same_story else 0) + (5000 if same_series else 0)
             strength += min(overlap, 6) * 80 + (20 if topic else 0)
             strength += 300 if specific_match else 0
             strength += 450 if named else 0
@@ -926,10 +926,10 @@ def _breadcrumb_for(entry: dict) -> tuple[str, dict]:
     category_label = str(entry.get("category_label") or "Local News")
     items = [("Home", "/")]
     if city:
-        items.append((f"{city['county']} County", f"/?cat={city['county_key']}"))
+        items.append((f"{city['county']} County", discovery.county_path(ROOT, city["county_key"])))
         items.append((city["name"], f"/{city['slug']}/"))
     elif category_key in COUNTY_KEY_LABEL:
-        items.append((COUNTY_KEY_LABEL[category_key], f"/?cat={category_key}"))
+        items.append((COUNTY_KEY_LABEL[category_key], discovery.county_path(ROOT, category_key)))
     else:
         items.append((category_label, f"/?cat={category_key}" if category_key else "/"))
     visible = BREADCRUMB_MARKER_START + '<nav class="tct-breadcrumb tct-breadcrumb--article" aria-label="Breadcrumb">' + ''.join(
@@ -1104,9 +1104,12 @@ def enhance_articles(archive: list[dict]) -> dict:
         for key in ("editorial_event_key", "incident_anchor_key", "custom_series_key"):
             if entry.get(key):
                 relevant_pool.extend(identity_index[(key, str(entry[key]))])
-        title, related = _related_entries(entry, candidates + relevant_pool)
+        pool = candidates + relevant_pool
+        if discovery.slug_for(entry) in public_targets:
+            pool = [row for row in pool if discovery.slug_for(row) in public_targets]
+        title, related = _related_entries(entry, pool)
         has_strong_match = bool(related and _strong_related_match(entry, related[0]))
-        text = discovery.context_links(text, entry, candidates + relevant_pool, public_targets)
+        text = discovery.context_links(text, entry, pool + discovery.context_candidates(text, historical), public_targets)
         text = _insert_article_recirculation(
             text, related,
             allow_inline=bool(related and not (entry.get("sponsored") or entry.get("is_sponsored"))),
@@ -2505,7 +2508,7 @@ def validate_features(archive: list[dict]) -> dict:
 
 def render_discovery_hubs(archive: list[dict]) -> dict:
     return discovery.render_hubs(ROOT, archive, page_head=_page_head, page_header=_page_header, page_footer=_page_footer,
-                                 story_card=_render_story_card, county_keys=_entry_county_keys, cities=CITY_CONFIG, entry_date=_entry_date)
+                                 story_card=_render_story_card, county_keys=_entry_county_keys, cities=CITY_CONFIG, entry_date=_entry_date, entry_cities=_entry_cities)
 
 
 def build() -> dict:
@@ -2527,6 +2530,7 @@ def build() -> dict:
     report["homepage"] = enhance_homepage()
     report["navigation"] = inject_site_navigation()
     report["sitemap"] = update_sitemap(now=event_now)
+    report["discovery_sitemap"] = discovery.append_hub_sitemap(ROOT)
     report["discovery_audit"] = discovery.discovery_audit(ROOT, archive)
     report["event_lifecycle"] = validate_event_detail_lifecycle(now=event_now)
     report["assets"] = normalize_assets_and_analytics()
@@ -2546,11 +2550,12 @@ def main(argv=None) -> int:
     args=parser.parse_args(argv)
     archive=_read_json(ROOT/"archive.json",[])
     if args.article_recirculation_only:
+        render_city_pages(archive)
         print("Discovery hubs:", json.dumps(render_discovery_hubs(archive), ensure_ascii=False))
         print("Article recommendations refreshed:", json.dumps(enhance_articles(archive), ensure_ascii=False))
         from scripts.event_article_links import sync_event_article_links
         print("Event article links:", json.dumps(sync_event_article_links(ROOT, archive, _read_json(ROOT / "data/events.json", {}).get("events", []))))
-        print("Discovery sitemap:", json.dumps(update_sitemap(), ensure_ascii=False))
+        print("Discovery sitemap:", json.dumps(discovery.append_hub_sitemap(ROOT), ensure_ascii=False))
         _write_json(ROOT / "data" / "discovery-audit.json", discovery.discovery_audit(ROOT, archive))
         return 0
     if args.prune_expired_events:

@@ -4,6 +4,7 @@
 Presentation-only branch, no change to the newsroom generator, story identity, update detection, front-page rank or archive dates. Do not merge until CI and visual QC pass. Run the usual deploy-only workflow after merge; the existing audience build and recirculation-only entry point generate the new surfaces. No publication workflow or deployment was run from this branch.
 
 ## Implemented
+- Tighten the shared newsroom headline standard for verified proper project/place names and concise, natural search-friendly phrasing (no keyword stuffing or URL changes). Existing published headlines are not rewritten.
 - Rank recurring named developments/infrastructure and substantive topics above incidental shared words and location alone.
 - Normalize development vocabulary; stop rewarding “breaks ground,” generic project/approval and dollar magnitude matches.
 - Search historical archive for topic and named-subject matches, in addition to the existing 300 recent items and identity index.
@@ -11,8 +12,8 @@ Presentation-only branch, no change to the newsroom generator, story identity, u
 - Add conservative contextual anchors wrapping exact existing unquoted article text, after the lead, at most three, only to verified public canonical editorial article pages dated no later than the source article. Skip complex bodies and sponsored articles. No new article text.
 - Reuse existing article_recirculation_click GA4 event with placement=contextual; existing inline, read_next, sidebar events and article_second_view remain. Register placement as event-scoped custom dimension in GA4 if not already registered; this cannot be changed in code.
 - Read Next before contribution appeal; contribution remains before newsletter. Both recirculation builder and contribution normalizer use the new order.
-- Generate stable county news hubs at /martin/, /st-lucie/, /indian-river/ and topic hubs /development/, /traffic/, /housing/, /property-taxes/, /hurricane-guide/ when at least three canonical editorial articles exist. Include useful descriptions, chronological coverage, CollectionPage/ItemList metadata, and crosslinks to existing city hubs and homepage. Add relevant topic links below article recommendations. No empty/thin new hubs.
-- Include generated hubs in main sitemap; retain existing canonical URLs, news sitemap and event lifecycle.
+- Generate stable county news hubs at /martin/, /st-lucie/, /indian-river/ and topic hubs /development/, /traffic/, /housing/, /property-taxes/, /hurricane-guide/ when at least three canonical editorial articles exist. Include useful descriptions, chronological coverage, CollectionPage/ItemList metadata, and crosslinks to existing city hubs and homepage. Add relevant topic links below article recommendations, local topical navigation on city pages, and direct links to stable county hubs from breadcrumbs where available. No empty/thin new hubs.
+- Include generated hubs in main sitemap; deploy-only sitemap updates affect only generated discovery URLs, leaving existing event entries alone. Retain canonical article URLs and news sitemap.
 - Refresh article search/social/schema descriptions using complete, factual existing lead sentences when safe. Leave unsafe/overlong or complex descriptions as-is. Report long headlines for editorial review rather than silently rewriting published headlines.
 - Local audit reports canonical eligible pages, contextual link count, pages without inbound article recommendations, missing sitemap entries, headline and description review lists. This is a local crawlability audit, not Google's indexing report. Normal build includes discovery_audit in data/audience-features-report.json; recirculation-only writes data/discovery-audit.json.
 
