@@ -1,6 +1,6 @@
 {
   "schema_version": 7,
-  "generated_at": "2026-12-19T21:49:01Z",
+  "generated_at": "2026-12-19T23:48:53Z",
   "policy": {
     "mode": "fail_closed_archive_recovery",
     "model_call_timeout_seconds": 120.0,
@@ -17,25 +17,27 @@
     "final_publication_quality_rejection_count": 0,
     "statuses": {
       "category_eligibility_archive_recovery": 4,
-      "generated_live": 2,
+      "generated_live": 1,
+      "generation_failed_archive_recovery": 1,
       "no_publishable_sources": 3
     },
     "failures": {
+      "contextless_update_lead": 1,
       "no_category_eligible_sources": 4
     },
-    "model_attempt_count": 2,
-    "model_elapsed_seconds": 33.393,
-    "archive_recovery_requested_count": 7,
+    "model_attempt_count": 3,
+    "model_elapsed_seconds": 30.147,
+    "archive_recovery_requested_count": 8,
     "sports_expired_event_preview_count": 0,
-    "contextual_update_lead_rejection_count": 1,
+    "contextual_update_lead_rejection_count": 2,
     "article_framing_rejection_count": 0,
-    "category_eligibility_rejection_count": 5,
-    "published_story_duplicate_suppression_count": 31,
-    "story_aware_update_context_count": 0,
+    "category_eligibility_rejection_count": 1,
+    "published_story_duplicate_suppression_count": 42,
+    "story_aware_update_context_count": 3,
     "material_update_promotion_evaluation_count": 17,
     "material_update_promotion_count": 0,
-    "material_update_promotion_cache_hit_count": 16,
-    "material_update_promotion_model_call_count": 1
+    "material_update_promotion_cache_hit_count": 14,
+    "material_update_promotion_model_call_count": 3
   },
   "categories": [
     {
@@ -43,8 +45,8 @@
       "category_label": "Local Government",
       "status": "category_eligibility_archive_recovery",
       "fetched_candidate_count": 28,
-      "fresh_candidate_count": 22,
-      "publishable_source_count": 6,
+      "fresh_candidate_count": 21,
+      "publishable_source_count": 5,
       "selected_source_count": 0,
       "cache_hit": false,
       "archive_recovery_requested": true,
@@ -61,26 +63,21 @@
       "article_framing_rejections": [],
       "category_eligibility_mode": "enforce",
       "category_eligibility_policy": "central_government_action_required",
-      "category_eligibility_assessed_count": 2,
-      "category_eligibility_rejection_count": 1,
-      "category_eligibility_rejections": [
-        {
-          "contract_version": "1.0-local-government-central-action",
-          "category_key": "local_gov",
-          "mode": "enforce",
-          "policy": "central_government_action_required",
-          "eligible": false,
-          "would_reject": true,
-          "reason": "missing_central_government_action",
-          "positive_signals": [],
-          "competing_signals": [],
-          "local_nexus_signals": [],
-          "headline": "Missing 11-year-old Port St. Lucie girl found after extensive search efforts",
-          "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/search-underway-for-missing-11-year-old-port-st-lucie-girl-last-seen-in-pajamas"
-        }
-      ],
-      "published_story_duplicate_suppression_count": 6,
+      "category_eligibility_assessed_count": 1,
+      "category_eligibility_rejection_count": 0,
+      "category_eligibility_rejections": [],
+      "published_story_duplicate_suppression_count": 7,
       "published_story_duplicate_suppressions": [
+        {
+          "category_key": "local_gov",
+          "source_headline": "Missing 11-year-old Port St. Lucie girl found after extensive search efforts",
+          "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/search-underway-for-missing-11-year-old-port-st-lucie-girl-last-seen-in-pajamas",
+          "editorial_story_id": "story_034983",
+          "canonical_slug": "2026-12-19-port-st-lucie-girl-11-found-safe-after-amber-alert",
+          "canonical_headline": "Port St. Lucie girl, 11, found safe after Amber Alert",
+          "basis": "registry_same_event_and_persistent_story_skip",
+          "reason": "registry_skip_story_already_published"
+        },
         {
           "category_key": "local_gov",
           "source_headline": "Indian River County schools announce 98% graduation rate, moving district to 5th statewide - WPEC",
@@ -149,6 +146,21 @@
       "material_update_promotion_cache_hit_count": 4,
       "material_update_promotion_model_call_count": 0,
       "material_update_promotion_decisions": [
+        {
+          "category_key": "local_gov",
+          "source_headline": "Missing 11-year-old Port St. Lucie girl found after extensive search efforts",
+          "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/search-underway-for-missing-11-year-old-port-st-lucie-girl-last-seen-in-pajamas",
+          "canonical_slug": "2026-12-19-port-st-lucie-girl-11-found-safe-after-amber-alert",
+          "canonical_headline": "Port St. Lucie girl, 11, found safe after Amber Alert",
+          "canonical_is_custom": false,
+          "identity_basis": "registry_same_event_and_persistent_story_skip",
+          "eligibility_reason": "incoming_not_newer_than_canonical",
+          "evaluated": false,
+          "promoted": false,
+          "cache_hit": false,
+          "model_call": false,
+          "action": "preserve_existing_canonical"
+        },
         {
           "category_key": "local_gov",
           "source_headline": "Indian River County schools announce 98% graduation rate, moving district to 5th statewide - WPEC",
@@ -296,16 +308,16 @@
         }
       ],
       "new_publication_stale_rejected_count": 1,
-      "elapsed_seconds": 37.578
+      "elapsed_seconds": 35.684
     },
     {
       "category_key": "crime",
       "category_label": "Crime & Safety",
       "status": "generated_live",
-      "fetched_candidate_count": 28,
-      "fresh_candidate_count": 21,
-      "publishable_source_count": 6,
-      "selected_source_count": 2,
+      "fetched_candidate_count": 26,
+      "fresh_candidate_count": 20,
+      "publishable_source_count": 3,
+      "selected_source_count": 1,
       "cache_hit": false,
       "archive_recovery_requested": false,
       "attempt_count": 1,
@@ -313,11 +325,11 @@
         {
           "attempt": 1,
           "timeout_seconds": 120.0,
-          "elapsed_seconds": 11.905,
+          "elapsed_seconds": 11.228,
           "result": "success"
         }
       ],
-      "model_elapsed_seconds": 11.905,
+      "model_elapsed_seconds": 11.228,
       "failure_code": "",
       "failure_summary": "",
       "sports_expired_event_preview_count": 0,
@@ -328,40 +340,21 @@
       "article_framing_rejections": [],
       "category_eligibility_mode": "enforce",
       "category_eligibility_policy": "primary_crime_safety_focus_required",
-      "category_eligibility_assessed_count": 4,
-      "category_eligibility_rejection_count": 2,
-      "category_eligibility_rejections": [
-        {
-          "contract_version": "1.0-primary-crime-safety-focus",
-          "category_key": "crime",
-          "mode": "enforce",
-          "policy": "primary_crime_safety_focus_required",
-          "eligible": false,
-          "would_reject": true,
-          "reason": "missing_primary_crime_safety_focus",
-          "positive_signals": [],
-          "competing_signals": [],
-          "local_nexus_signals": [],
-          "headline": "Ambert alert issued for missing Port St. Lucie girl; aerial support, K-9 unit in search - WPEC",
-          "source_url": "https://cbs12.com/news/local/missing-11-year-old-port-st-lucie-girl-brittney-ariel-miller-st-lucie-county-sheriffs-office-search-aerial-support-k9-unit-treasure-coast-florida-news-december-19-2026"
-        },
-        {
-          "contract_version": "1.0-primary-crime-safety-focus",
-          "category_key": "crime",
-          "mode": "enforce",
-          "policy": "primary_crime_safety_focus_required",
-          "eligible": false,
-          "would_reject": true,
-          "reason": "missing_primary_crime_safety_focus",
-          "positive_signals": [],
-          "competing_signals": [],
-          "local_nexus_signals": [],
-          "headline": "Updates on some of the biggest road construction projects around the Palm Beaches in 2026",
-          "source_url": "https://www.wptv.com/news/palm-beach-county/updates-on-some-of-the-biggest-road-construction-projects-around-the-palm-beaches-in-2026"
-        }
-      ],
-      "published_story_duplicate_suppression_count": 7,
+      "category_eligibility_assessed_count": 1,
+      "category_eligibility_rejection_count": 0,
+      "category_eligibility_rejections": [],
+      "published_story_duplicate_suppression_count": 6,
       "published_story_duplicate_suppressions": [
+        {
+          "category_key": "crime",
+          "source_headline": "Missing 11-year-old Port St. Lucie girl found after extensive search efforts",
+          "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/search-underway-for-missing-11-year-old-port-st-lucie-girl-last-seen-in-pajamas",
+          "editorial_story_id": "story_034983",
+          "canonical_slug": "2026-12-19-port-st-lucie-girl-11-found-safe-after-amber-alert",
+          "canonical_headline": "Port St. Lucie girl, 11, found safe after Amber Alert",
+          "basis": "registry_same_event_and_persistent_story_skip",
+          "reason": "registry_skip_story_already_published"
+        },
         {
           "category_key": "crime",
           "source_headline": "Gov. DeSantis announces state security review in Martin County - WPBF",
@@ -394,16 +387,6 @@
         },
         {
           "category_key": "crime",
-          "source_headline": "Seven children rescued from suspected Martin County drug house, deputies say - WPEC",
-          "source_url": "https://cbs12.com/news/local/seven-children-rescued-from-suspected-martin-county-drug-house-deputies-say-florida-news-local-news-florida-crime-local-crime",
-          "editorial_story_id": "story_034843",
-          "canonical_slug": "2026-12-18-seven-children-removed-from-suspected-martin-county-drug-house-three-arrested",
-          "canonical_headline": "Seven children removed from suspected Martin County drug house; three arrested",
-          "basis": "exact_source_and_persistent_story_skip",
-          "reason": "registry_skip_story_already_published"
-        },
-        {
-          "category_key": "crime",
           "source_headline": "1.2 million gallons of contaminated liquid pumped from Indian River County landfill - WPEC",
           "source_url": "https://cbs12.com/news/local/indian-river-county-landfill-emergency-750000-record-rainfall-1-million-gallons-contaminated-liquid-leachate-flooding-republic-services-environmental-concerns-treasure-coast-florida-news-december-18-2026",
           "editorial_story_id": "story_034806",
@@ -421,25 +404,30 @@
           "canonical_headline": "Vero Beach chief addresses muted cameras, interviews in deputy DUI case",
           "basis": "exact_source_and_persistent_story_skip",
           "reason": "registry_skip_story_already_published"
-        },
-        {
-          "category_key": "crime",
-          "source_headline": "Port St. Lucie man accused of pointing gun at driver with his 3 daughters in SUV - cw34.com",
-          "source_url": "https://cw34.com/news/local/port-st-lucie-road-rage-gun-threat-jason-trumbach-three-daughters-in-suv-aggravated-assault-child-abuse-witness-tampering-st-lucie-county-florida-news",
-          "editorial_story_id": "story_034371",
-          "canonical_slug": "2026-12-17-port-st-lucie-man-arrested-after-allegedly-pointing-gun-at-driver-as-daughters-r",
-          "canonical_headline": "Port St. Lucie man arrested after allegedly pointing gun at driver as daughters rode along",
-          "basis": "same_event_and_persistent_story_skip",
-          "reason": "registry_skip_story_already_published"
         }
       ],
       "story_aware_update_context_count": 0,
       "story_aware_update_context_bindings": [],
-      "material_update_promotion_evaluation_count": 5,
+      "material_update_promotion_evaluation_count": 4,
       "material_update_promotion_count": 0,
-      "material_update_promotion_cache_hit_count": 5,
+      "material_update_promotion_cache_hit_count": 4,
       "material_update_promotion_model_call_count": 0,
       "material_update_promotion_decisions": [
+        {
+          "category_key": "crime",
+          "source_headline": "Missing 11-year-old Port St. Lucie girl found after extensive search efforts",
+          "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/search-underway-for-missing-11-year-old-port-st-lucie-girl-last-seen-in-pajamas",
+          "canonical_slug": "2026-12-19-port-st-lucie-girl-11-found-safe-after-amber-alert",
+          "canonical_headline": "Port St. Lucie girl, 11, found safe after Amber Alert",
+          "canonical_is_custom": false,
+          "identity_basis": "registry_same_event_and_persistent_story_skip",
+          "eligibility_reason": "incoming_not_newer_than_canonical",
+          "evaluated": false,
+          "promoted": false,
+          "cache_hit": false,
+          "model_call": false,
+          "action": "preserve_existing_canonical"
+        },
         {
           "category_key": "crime",
           "source_headline": "Gov. DeSantis announces state security review in Martin County - WPBF",
@@ -528,21 +516,6 @@
         },
         {
           "category_key": "crime",
-          "source_headline": "Seven children rescued from suspected Martin County drug house, deputies say - WPEC",
-          "source_url": "https://cbs12.com/news/local/seven-children-rescued-from-suspected-martin-county-drug-house-deputies-say-florida-news-local-news-florida-crime-local-crime",
-          "canonical_slug": "2026-12-18-seven-children-removed-from-suspected-martin-county-drug-house-three-arrested",
-          "canonical_headline": "Seven children removed from suspected Martin County drug house; three arrested",
-          "canonical_is_custom": false,
-          "identity_basis": "exact_source_and_persistent_story_skip",
-          "eligibility_reason": "incoming_not_newer_than_canonical",
-          "evaluated": false,
-          "promoted": false,
-          "cache_hit": false,
-          "model_call": false,
-          "action": "preserve_existing_canonical"
-        },
-        {
-          "category_key": "crime",
           "source_headline": "1.2 million gallons of contaminated liquid pumped from Indian River County landfill - WPEC",
           "source_url": "https://cbs12.com/news/local/indian-river-county-landfill-emergency-750000-record-rainfall-1-million-gallons-contaminated-liquid-leachate-flooding-republic-services-environmental-concerns-treasure-coast-florida-news-december-18-2026",
           "canonical_slug": "2026-12-18-indian-river-county-approves-up-to-750000-for-emergency-landfill-work",
@@ -582,49 +555,22 @@
           "novel_facts": [],
           "reason": "The canonical already includes the chief’s policy explanation, investigative response, crash circumstances, injuries and pending court date reported in the incoming article. Additional verbatim dialogue and the later publication date do not establish a material development or a distinct follow-up.",
           "validation_errors": []
-        },
-        {
-          "category_key": "crime",
-          "source_headline": "Port St. Lucie man accused of pointing gun at driver with his 3 daughters in SUV - cw34.com",
-          "source_url": "https://cw34.com/news/local/port-st-lucie-road-rage-gun-threat-jason-trumbach-three-daughters-in-suv-aggravated-assault-child-abuse-witness-tampering-st-lucie-county-florida-news",
-          "canonical_slug": "2026-12-17-port-st-lucie-man-arrested-after-allegedly-pointing-gun-at-driver-as-daughters-r",
-          "canonical_headline": "Port St. Lucie man arrested after allegedly pointing gun at driver as daughters rode along",
-          "canonical_is_custom": false,
-          "identity_basis": "same_event_and_persistent_story_skip",
-          "eligibility_reason": "newer_source_requires_materiality_decision",
-          "evaluated": true,
-          "promoted": false,
-          "cache_hit": true,
-          "model_call": false,
-          "action": "preserve_existing_canonical",
-          "semantic_status": "validated",
-          "semantic_action": "duplicate_use_existing_canonical",
-          "confidence": 1.0,
-          "shared_anchors": [
-            "Jason Trumbach, 43, accused in the Dec. 11 road-rage confrontation around 7:15 a.m. on Crosstown Boulevard near Cashmere Boulevard.",
-            "White GMC SUV with House Doctors signage carrying Trumbach's daughters, ages 16, 13 and 8.",
-            "Same aggravated-assault, child-abuse and witness-tampering charges.",
-            "Same daughters' accounts, alleged instructions to describe finger-pointing, Dec. 15 text message and surrender of a black Glock 19."
-          ],
-          "novel_facts": [],
-          "reason": "The incoming article repeats the same incident, charges, witness accounts and investigative evidence already present in the canonical body. The different publisher and minor wording changes add no material development.",
-          "validation_errors": []
         }
       ],
       "new_publication_stale_rejected_count": 0,
       "generation_status": "success",
       "budget_seconds": 180.0,
-      "live_hero_headline": "Missing Port St. Lucie girl found safe after multiagency search",
+      "live_hero_headline": "Missing Port St. Lucie girl found safe after overnight search",
       "generated_card_count": 0,
-      "elapsed_seconds": 47.397
+      "elapsed_seconds": 47.448
     },
     {
       "category_key": "business",
       "category_label": "Business & Development",
       "status": "category_eligibility_archive_recovery",
       "fetched_candidate_count": 24,
-      "fresh_candidate_count": 22,
-      "publishable_source_count": 11,
+      "fresh_candidate_count": 21,
+      "publishable_source_count": 8,
       "selected_source_count": 0,
       "cache_hit": false,
       "archive_recovery_requested": true,
@@ -641,26 +587,9 @@
       "article_framing_rejections": [],
       "category_eligibility_mode": "enforce",
       "category_eligibility_policy": "primary_business_development_focus_required",
-      "category_eligibility_assessed_count": 3,
-      "category_eligibility_rejection_count": 2,
+      "category_eligibility_assessed_count": 2,
+      "category_eligibility_rejection_count": 1,
       "category_eligibility_rejections": [
-        {
-          "contract_version": "1.0-business-development-primary-focus",
-          "category_key": "business",
-          "mode": "enforce",
-          "policy": "primary_business_development_focus_required",
-          "eligible": false,
-          "would_reject": true,
-          "reason": "missing_primary_business_development_focus",
-          "positive_signals": [],
-          "competing_signals": [],
-          "local_nexus_signals": [
-            "source_locality:st lucie county",
-            "source_locality:port st lucie"
-          ],
-          "headline": "Missing 11-year-old Port St. Lucie girl found after extensive search efforts",
-          "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/search-underway-for-missing-11-year-old-port-st-lucie-girl-last-seen-in-pajamas"
-        },
         {
           "contract_version": "1.0-business-development-primary-focus",
           "category_key": "business",
@@ -682,8 +611,18 @@
           "source_url": "https://www.wptv.com/news/palm-beach-county/list-free-things-to-do-in-the-palm-beach-area-during-winter-break"
         }
       ],
-      "published_story_duplicate_suppression_count": 2,
+      "published_story_duplicate_suppression_count": 3,
       "published_story_duplicate_suppressions": [
+        {
+          "category_key": "business",
+          "source_headline": "Missing 11-year-old Port St. Lucie girl found after extensive search efforts",
+          "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/search-underway-for-missing-11-year-old-port-st-lucie-girl-last-seen-in-pajamas",
+          "editorial_story_id": "story_034983",
+          "canonical_slug": "2026-12-19-port-st-lucie-girl-11-found-safe-after-amber-alert",
+          "canonical_headline": "Port St. Lucie girl, 11, found safe after Amber Alert",
+          "basis": "registry_same_event_and_persistent_story_skip",
+          "reason": "registry_skip_story_already_published"
+        },
         {
           "category_key": "business",
           "source_headline": "Toddler found holding suspected vape pen during raid at Stuart drug house, sheriff says",
@@ -712,6 +651,21 @@
       "material_update_promotion_cache_hit_count": 1,
       "material_update_promotion_model_call_count": 0,
       "material_update_promotion_decisions": [
+        {
+          "category_key": "business",
+          "source_headline": "Missing 11-year-old Port St. Lucie girl found after extensive search efforts",
+          "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/search-underway-for-missing-11-year-old-port-st-lucie-girl-last-seen-in-pajamas",
+          "canonical_slug": "2026-12-19-port-st-lucie-girl-11-found-safe-after-amber-alert",
+          "canonical_headline": "Port St. Lucie girl, 11, found safe after Amber Alert",
+          "canonical_is_custom": false,
+          "identity_basis": "registry_same_event_and_persistent_story_skip",
+          "eligibility_reason": "incoming_not_newer_than_canonical",
+          "evaluated": false,
+          "promoted": false,
+          "cache_hit": false,
+          "model_call": false,
+          "action": "preserve_existing_canonical"
+        },
         {
           "category_key": "business",
           "source_headline": "Toddler found holding suspected vape pen during raid at Stuart drug house, sheriff says",
@@ -758,8 +712,8 @@
           "action": "preserve_existing_canonical"
         }
       ],
-      "new_publication_stale_rejected_count": 1,
-      "elapsed_seconds": 32.129
+      "new_publication_stale_rejected_count": 3,
+      "elapsed_seconds": 34.471
     },
     {
       "category_key": "sports",
@@ -832,14 +786,14 @@
         "available_this_run": 2
       },
       "new_publication_stale_rejected_count": 0,
-      "elapsed_seconds": 24.641
+      "elapsed_seconds": 24.012
     },
     {
       "category_key": "things_to_do",
       "category_label": "Things To Do",
       "status": "category_eligibility_archive_recovery",
       "fetched_candidate_count": 24,
-      "fresh_candidate_count": 22,
+      "fresh_candidate_count": 19,
       "publishable_source_count": 7,
       "selected_source_count": 0,
       "cache_hit": false,
@@ -897,7 +851,7 @@
         }
       ],
       "new_publication_stale_rejected_count": 0,
-      "elapsed_seconds": 29.754
+      "elapsed_seconds": 36.637
     },
     {
       "category_key": "florida",
@@ -962,7 +916,7 @@
         }
       ],
       "new_publication_stale_rejected_count": 0,
-      "elapsed_seconds": 21.935
+      "elapsed_seconds": 24.665
     },
     {
       "category_key": "martin",
@@ -1168,82 +1122,151 @@
         }
       ],
       "new_publication_stale_rejected_count": 0,
-      "elapsed_seconds": 25.807
+      "elapsed_seconds": 24.988
     },
     {
       "category_key": "st_lucie",
       "category_label": "St. Lucie County",
-      "status": "generated_live",
+      "status": "generation_failed_archive_recovery",
       "fetched_candidate_count": 30,
-      "fresh_candidate_count": 26,
-      "publishable_source_count": 6,
-      "selected_source_count": 6,
+      "fresh_candidate_count": 17,
+      "publishable_source_count": 5,
+      "selected_source_count": 5,
       "cache_hit": false,
-      "archive_recovery_requested": false,
-      "attempt_count": 1,
+      "archive_recovery_requested": true,
+      "attempt_count": 2,
       "attempts": [
         {
           "attempt": 1,
           "timeout_seconds": 120.0,
-          "elapsed_seconds": 21.487,
-          "result": "success"
+          "elapsed_seconds": 9.541,
+          "result": "contextless_update_lead",
+          "error_type": "ContextualUpdateLeadError",
+          "error_summary": "Contextless update lead for hero: original_event_details_missing — Fort Pierce police search for missing girl, 13 - WPBF"
+        },
+        {
+          "attempt": 2,
+          "timeout_seconds": 120.0,
+          "elapsed_seconds": 9.378,
+          "result": "contextless_update_lead",
+          "error_type": "ContextualUpdateLeadError",
+          "error_summary": "Contextless update lead for hero: original_event_details_missing — Fort Pierce police search for missing girl, 13 - WPBF"
         }
       ],
-      "model_elapsed_seconds": 21.488,
-      "failure_code": "",
-      "failure_summary": "",
+      "model_elapsed_seconds": 18.919,
+      "failure_code": "contextless_update_lead",
+      "failure_summary": "Contextless update lead for hero: original_event_details_missing — Fort Pierce police search for missing girl, 13 - WPBF",
       "sports_expired_event_preview_count": 0,
       "sports_expired_event_previews": [],
-      "contextual_update_lead_rejection_count": 1,
-      "contextual_update_lead_rejections": [
-        {
-          "surface": "card",
-          "required": true,
-          "passed": false,
-          "story_form": "update",
-          "lead_word_count": 41,
-          "baseline_anchor": "",
-          "baseline_present": true,
-          "baseline_anchor_present": true,
-          "baseline_details_present": true,
-          "baseline_context_hits": [],
-          "baseline_context_required": 0,
-          "canonical_context_available": false,
-          "canonical_context_headline": "",
-          "novelty_anchor": "disclosure",
-          "novelty_present": false,
-          "novelty_token_hits": [
-            "human",
-            "lucie",
-            "remains",
-            "remote"
-          ],
-          "semantic_novel_fact_hits": [],
-          "semantic_novel_fact_token_count": 0,
-          "missing": [
-            "new_development_missing"
-          ],
-          "source_title": "Update on human remains found in remote St. Lucie County - WPBF",
-          "headline": "Search continues near St. Lucie County solar facility after human remains found"
-        }
-      ],
+      "contextual_update_lead_rejection_count": 0,
+      "contextual_update_lead_rejections": [],
       "article_framing_rejection_count": 0,
       "article_framing_rejections": [],
       "category_eligibility_mode": "existing_geographic_enforce",
       "category_eligibility_policy": "county_locality",
-      "category_eligibility_assessed_count": 6,
+      "category_eligibility_assessed_count": 5,
       "category_eligibility_rejection_count": 0,
       "category_eligibility_rejections": [],
-      "published_story_duplicate_suppression_count": 4,
+      "published_story_duplicate_suppression_count": 13,
       "published_story_duplicate_suppressions": [
         {
           "category_key": "st_lucie",
-          "source_headline": "Fort Pierce chimpanzee becomes first to receive lifesaving pacemaker - WPBF",
+          "source_headline": "Girl, 11, found safe in Port St. Lucie after Amber Alert issued - WPBF",
+          "source_url": "https://www.wpbf.com/article/st-lucie-sheriffs-office-searching-missing-11-year-old-girl/74749371",
+          "editorial_story_id": "story_034983",
+          "canonical_slug": "2026-12-19-port-st-lucie-girl-11-found-safe-after-amber-alert",
+          "canonical_headline": "Port St. Lucie girl, 11, found safe after Amber Alert",
+          "basis": "exact_source_and_persistent_story_skip",
+          "reason": "registry_skip_story_already_published"
+        },
+        {
+          "category_key": "st_lucie",
+          "source_headline": "AMBER Alert issued for 11-year-old girl missing in Florida - Treasure Coast News",
+          "source_url": "https://news.google.com/rss/articles/CBMi3gFBVV95cUxOT3FRM0dqVGxlZlFSVEdEblh2VjBRaGswWlUxR08ydUtld3NqSy0tUFZycHBwa0xST1l4dzVKREtXb1o5R2FoQnRlZU13dnhZMmljRGt1SGxwdDBPRHNxdDVzOWdqdnBWTFJIZjN1cmJsLWxYM0lMbW53R3ZHMlRBZkw5Zm05aFlfcWMybmhIMm5QN29LYVlBUktqSWVibzh3UVdvZGQ1NUk0dmI3dmVTRjN6SVVXaHdXY2E5ZUNMSi1OV0kwQXFTVnh5VjNKeWpWTWI5NUgybFlaMDM5WXc",
+          "editorial_story_id": "story_034983",
+          "canonical_slug": "2026-12-19-port-st-lucie-girl-11-found-safe-after-amber-alert",
+          "canonical_headline": "Port St. Lucie girl, 11, found safe after Amber Alert",
+          "basis": "registry_same_event_and_persistent_story_skip",
+          "reason": "registry_skip_story_already_published"
+        },
+        {
+          "category_key": "st_lucie",
+          "source_headline": "Amber Alert issued for 11-year-old girl last seen in Port St. Lucie - WPLG Local 10",
+          "source_url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxOYjZkUW1aRk5uLTBOaDFlUm45V09PQjJlUDhpaWxXSVZnS09WbG1nRW1ZS3RkYjZXMW56WENwYmwxU3FHY0h2STFoRHRVQVRhamNJUjdIVmNoYUR1UHo1NHN3Mmd4dnd0NTNfazQzcVlhLV9ibzhCNm85aWg2LUJhQ0pfYk5mdzVoRHBXYW1ST0hFQmRFRTlxSDFTWUplSTk1bmRmSl9JVjFMeTA",
+          "editorial_story_id": "story_034983",
+          "canonical_slug": "2026-12-19-port-st-lucie-girl-11-found-safe-after-amber-alert",
+          "canonical_headline": "Port St. Lucie girl, 11, found safe after Amber Alert",
+          "basis": "registry_same_event_and_persistent_story_skip",
+          "reason": "registry_skip_story_already_published"
+        },
+        {
+          "category_key": "st_lucie",
+          "source_headline": "Amber Alert issued for 11-year-old girl last seen in Port St. Lucie - WFTV",
+          "source_url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxOQTdGWktkTzg1YTJjemNWczJtUng5dV9vWjNqUEl6dVRheGcxTVAxdmxBOEhsczNNaGtoMWRCa29MV2dEemZmX0M3c2MtZHdrVkJiaFY4WVpJX1FwRmFGdTlvNmprSHJmZ2FxRXkycnVGVkVMekNYb2RpWmstYzRpa1V1WlhHYWF3bEpQQ1pIQ1V3cllMb1hfSFJENjEzb1lRSElOVTRGdkRhYjVLM24tQ1ZYbm1SWkhESlZz0gHPAUFVX3lxTFBRXzA1bEVmNk83WXZUOHRlbDVJTkVZR0VlN05DaVI1dkpEWFlNTVoza1h5S2FsaDZ4U2JUazQ0eWhuNFFyY0tyY3NLaG9nWW45MUw1VGNyTDhhdExTSHV0SnpneS1pal9OZkxOV2paZkxCOVdGYnRwalRaRFFFQnlKX1hFRjZNWHIxTDZEMG0tUV85eUZ2aHNoUGxqNnZIaHpmYmIxR3ZlTHhNUGw2QW40VFFuVTVxOUxjYmNEUDF6ek1idXJSYm1hdDJORXNCZw",
+          "editorial_story_id": "story_034983",
+          "canonical_slug": "2026-12-19-port-st-lucie-girl-11-found-safe-after-amber-alert",
+          "canonical_headline": "Port St. Lucie girl, 11, found safe after Amber Alert",
+          "basis": "registry_same_event_and_persistent_story_skip",
+          "reason": "registry_skip_story_already_published"
+        },
+        {
+          "category_key": "st_lucie",
+          "source_headline": "Amber Alert issued for 11-year-old girl reported missing out of Port St. Lucie - WSVN",
+          "source_url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE9jUXVpWnF5amEyRUhNME9ZSm9oTFJhUDZWSl93MWJ0dzlNVkJheVI1dF9BNDhQZzJlNUQ3Z2FpUG1xNURBcHh1MkJERzVfSFBoM2VTYzdHcXRmMjhoSWJEMTd1MUxLNjdh",
+          "editorial_story_id": "story_034983",
+          "canonical_slug": "2026-12-19-port-st-lucie-girl-11-found-safe-after-amber-alert",
+          "canonical_headline": "Port St. Lucie girl, 11, found safe after Amber Alert",
+          "basis": "registry_same_event_and_persistent_story_skip",
+          "reason": "registry_skip_story_already_published"
+        },
+        {
+          "category_key": "st_lucie",
+          "source_headline": "Port St. Lucie AMBER Alert Issued For Missing 11-Year-Old Girl - BocaNewsNow.com",
+          "source_url": "https://news.google.com/rss/articles/CBMingFBVV95cUxQdG1oZ3VacjFFUGEwY25fZGJqT1I4QzdIRmdtbFZjQ2ZMbjBLN05fclhOVTJ5RHFMQWZteW5PYXc1WmhJaVZ3cXVIM2d6ekhVdF9obE8wa2MyNDJBRHpQdHBPRm5oV0owRXl0QUdvaTlmdkdZRmtjeTkzT2xnTXVsaW03UUlIVk9WR3VJaWh0Um4weWV4VC1YTFM2LURLUQ",
+          "editorial_story_id": "story_034983",
+          "canonical_slug": "2026-12-19-port-st-lucie-girl-11-found-safe-after-amber-alert",
+          "canonical_headline": "Port St. Lucie girl, 11, found safe after Amber Alert",
+          "basis": "registry_same_event_and_persistent_story_skip",
+          "reason": "registry_skip_story_already_published"
+        },
+        {
+          "category_key": "st_lucie",
+          "source_headline": "Missing 11-year-old Port St. Lucie girl found after extensive search efforts - WPTV",
+          "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/search-underway-for-missing-11-year-old-port-st-lucie-girl-last-seen-in-pajamas",
+          "editorial_story_id": "story_034983",
+          "canonical_slug": "2026-12-19-port-st-lucie-girl-11-found-safe-after-amber-alert",
+          "canonical_headline": "Port St. Lucie girl, 11, found safe after Amber Alert",
+          "basis": "registry_same_event_and_persistent_story_skip",
+          "reason": "registry_skip_story_already_published"
+        },
+        {
+          "category_key": "st_lucie",
+          "source_headline": "Missing 11-year-old Port St. Lucie girl found after extensive search efforts",
+          "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/search-underway-for-missing-11-year-old-port-st-lucie-girl-last-seen-in-pajamas",
+          "editorial_story_id": "story_034983",
+          "canonical_slug": "2026-12-19-port-st-lucie-girl-11-found-safe-after-amber-alert",
+          "canonical_headline": "Port St. Lucie girl, 11, found safe after Amber Alert",
+          "basis": "registry_same_event_and_persistent_story_skip",
+          "reason": "registry_skip_story_already_published"
+        },
+        {
+          "category_key": "st_lucie",
+          "source_headline": "Fort Pierce chimp becomes first to get a pacemaker - WPBF",
           "source_url": "https://www.wpbf.com/article/florida-chimpanzee-lifesaving-pacemaker/74745314",
           "editorial_story_id": "story_034831",
           "canonical_slug": "2026-12-18-fort-pierce-chimp-first-to-receive-a-pacemaker-has-normal-heart-reading",
           "canonical_headline": "Fort Pierce chimp, first to receive a pacemaker, has normal heart reading",
           "basis": "exact_source_and_persistent_story_skip",
+          "reason": "registry_skip_story_already_published"
+        },
+        {
+          "category_key": "st_lucie",
+          "source_headline": "11-year-old girl in Florida missing after fight with mother - Bradenton Herald",
+          "source_url": "https://news.google.com/rss/articles/CBMidEFVX3lxTFB2ZXhTc1c3OXduZy1QNDBoby1RZ2tpQ29xT05QSzUtWkFwbGJNUXdVVm82ZC10UmN5alNyV09SVUt1djNDenFPWFkyTVViaWhuYmdSbVBOeFJvUGZ4Z2pocGFGVllLbHFUcUU0cTlyQlg5R0NK",
+          "editorial_story_id": "story_034983",
+          "canonical_slug": "2026-12-19-port-st-lucie-girl-11-found-safe-after-amber-alert",
+          "canonical_headline": "Port St. Lucie girl, 11, found safe after Amber Alert",
+          "basis": "registry_same_event_and_persistent_story_skip",
           "reason": "registry_skip_story_already_published"
         },
         {
@@ -1277,16 +1300,231 @@
           "reason": "registry_skip_story_already_published"
         }
       ],
-      "story_aware_update_context_count": 0,
-      "story_aware_update_context_bindings": [],
-      "material_update_promotion_evaluation_count": 3,
+      "story_aware_update_context_count": 2,
+      "story_aware_update_context_bindings": [
+        {
+          "source_headline": "Fort Pierce police search for missing girl, 13 - WPBF",
+          "source_url": "https://www.wpbf.com/article/fort-pierce-police-search-missing-girl-13/74750794",
+          "publisher": "www.wpbf.com",
+          "canonical_slug": "2026-12-19-port-st-lucie-girl-11-found-safe-after-amber-alert",
+          "canonical_headline": "Port St. Lucie girl, 11, found safe after Amber Alert",
+          "basis": "event-identity-authority:participant_plus_distinctive_incident_facts",
+          "identity_keys": [
+            "incident:missing-person:aa-niya-wilson",
+            "story:story_035093",
+            "source:https://www.wpbf.com/article/fort-pierce-police-search-missing-girl-13/74750794"
+          ],
+          "match_confidence": 0.95,
+          "evidence_dimensions": [
+            "bounded_time_window",
+            "shared_locality",
+            "shared_event_family",
+            "shared_named_people",
+            "distinctive_fact_overlap"
+          ],
+          "decision_trace": [
+            "left_identity_origin=source_derived",
+            "right_identity_origin=source_derived",
+            "publication_gap_days=0",
+            "shared_locality=['port-st-lucie', 'st-lucie']",
+            "shared_event_families=['missing-person']",
+            "shared_named_people=['the girl was']",
+            "shared_precise_locations=[]",
+            "shared_agencies=[]",
+            "shared_subject_phrases=[]",
+            "shared_headline_topic_core=['wpbf']",
+            "shared_distinctive_token_count=29",
+            "identity_outcome=same_event_verified",
+            "evidence_tier=hard_composite_identity",
+            "write_authorized=True"
+          ],
+          "relationship": "same_event_verified",
+          "final_publication_action": "canonical_bound_before_generation"
+        },
+        {
+          "source_headline": "'My Christmas definitely came early': Missing Port St. Lucie girl, 11, found safe - WPEC",
+          "source_url": "https://cbs12.com/news/local/missing-11-year-old-port-st-lucie-girl-brittney-ariel-miller-st-lucie-county-sheriffs-office-search-aerial-support-k9-unit-treasure-coast-florida-news-december-19-2026",
+          "publisher": "cbs12.com",
+          "canonical_slug": "2026-12-19-port-st-lucie-girl-11-found-safe-after-amber-alert",
+          "canonical_headline": "Port St. Lucie girl, 11, found safe after Amber Alert",
+          "basis": "event-identity-authority:precise_location_plus_distinctive_facts",
+          "identity_keys": [
+            "story:story_034983",
+            "source:https://cbs12.com/news/local/missing-11-year-old-port-st-lucie-girl-brittney-ariel-miller-st-lucie-county-sheriffs-office-search-aerial-support-k9-unit-treasure-coast-florida-news-december-19-2026"
+          ],
+          "match_confidence": 0.95,
+          "evidence_dimensions": [
+            "bounded_time_window",
+            "shared_locality",
+            "shared_event_family",
+            "shared_precise_location",
+            "shared_agency",
+            "shared_headline_topic",
+            "distinctive_fact_overlap"
+          ],
+          "decision_trace": [
+            "left_identity_origin=source_derived",
+            "right_identity_origin=source_derived",
+            "publication_gap_days=0",
+            "shared_locality=['indian-river', 'indian-river-county', 'port-st-lucie', 'st-lucie']",
+            "shared_event_families=['missing-person']",
+            "shared_named_people=[]",
+            "shared_precise_locations=['northeast-solida-drive']",
+            "shared_agencies=['indian-river-county-sheriff', 'port-st-lucie-police']",
+            "shared_subject_phrases=[]",
+            "shared_headline_topic_core=['found', 'safe']",
+            "shared_distinctive_token_count=73",
+            "identity_outcome=same_event_verified",
+            "evidence_tier=hard_composite_identity",
+            "write_authorized=True"
+          ],
+          "relationship": "same_event_verified",
+          "final_publication_action": "canonical_bound_before_generation"
+        }
+      ],
+      "material_update_promotion_evaluation_count": 4,
       "material_update_promotion_count": 0,
-      "material_update_promotion_cache_hit_count": 2,
-      "material_update_promotion_model_call_count": 1,
+      "material_update_promotion_cache_hit_count": 1,
+      "material_update_promotion_model_call_count": 3,
       "material_update_promotion_decisions": [
         {
           "category_key": "st_lucie",
-          "source_headline": "Fort Pierce chimpanzee becomes first to receive lifesaving pacemaker - WPBF",
+          "source_headline": "Girl, 11, found safe in Port St. Lucie after Amber Alert issued - WPBF",
+          "source_url": "https://www.wpbf.com/article/st-lucie-sheriffs-office-searching-missing-11-year-old-girl/74749371",
+          "canonical_slug": "2026-12-19-port-st-lucie-girl-11-found-safe-after-amber-alert",
+          "canonical_headline": "Port St. Lucie girl, 11, found safe after Amber Alert",
+          "canonical_is_custom": false,
+          "identity_basis": "exact_source_and_persistent_story_skip",
+          "eligibility_reason": "newer_source_requires_materiality_decision",
+          "evaluated": true,
+          "promoted": false,
+          "cache_hit": false,
+          "model_call": true,
+          "action": "preserve_existing_canonical",
+          "semantic_status": "validated",
+          "semantic_action": "duplicate_use_existing_canonical",
+          "confidence": 1.0,
+          "shared_anchors": [
+            "Brittney Ariel Miller, 11, found safe Saturday afternoon in Port St. Lucie after an Amber Alert",
+            "Last seen leaving her home in the 200 block of Northeast Solida Drive at 10:57 p.m. Friday",
+            "Community tip led authorities to her hiding in bushes about a half mile from home",
+            "Sheriff Richard Del Toro said she was safe, hungry and thirsty, and speaking with detectives",
+            "Identical WPBF source URL"
+          ],
+          "novel_facts": [
+            "The incoming includes search-era identifying details omitted from the canonical: physical description, navy blue Care Bears pajamas, red and black hair beads, and no shoes."
+          ],
+          "reason": "The canonical already reports the safe recovery, community tip, Amber Alert, circumstances of departure and assisting agencies. The additional identifying details and expanded expressions of thanks do not materially change readers' understanding of the resolved search.",
+          "validation_errors": []
+        },
+        {
+          "category_key": "st_lucie",
+          "source_headline": "AMBER Alert issued for 11-year-old girl missing in Florida - Treasure Coast News",
+          "source_url": "https://news.google.com/rss/articles/CBMi3gFBVV95cUxOT3FRM0dqVGxlZlFSVEdEblh2VjBRaGswWlUxR08ydUtld3NqSy0tUFZycHBwa0xST1l4dzVKREtXb1o5R2FoQnRlZU13dnhZMmljRGt1SGxwdDBPRHNxdDVzOWdqdnBWTFJIZjN1cmJsLWxYM0lMbW53R3ZHMlRBZkw5Zm05aFlfcWMybmhIMm5QN29LYVlBUktqSWVibzh3UVdvZGQ1NUk0dmI3dmVTRjN6SVVXaHdXY2E5ZUNMSi1OV0kwQXFTVnh5VjNKeWpWTWI5NUgybFlaMDM5WXc",
+          "canonical_slug": "2026-12-19-port-st-lucie-girl-11-found-safe-after-amber-alert",
+          "canonical_headline": "Port St. Lucie girl, 11, found safe after Amber Alert",
+          "canonical_is_custom": false,
+          "identity_basis": "registry_same_event_and_persistent_story_skip",
+          "eligibility_reason": "insufficient_source_depth",
+          "evaluated": false,
+          "promoted": false,
+          "cache_hit": false,
+          "model_call": false,
+          "action": "preserve_existing_canonical"
+        },
+        {
+          "category_key": "st_lucie",
+          "source_headline": "Amber Alert issued for 11-year-old girl last seen in Port St. Lucie - WPLG Local 10",
+          "source_url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxOYjZkUW1aRk5uLTBOaDFlUm45V09PQjJlUDhpaWxXSVZnS09WbG1nRW1ZS3RkYjZXMW56WENwYmwxU3FHY0h2STFoRHRVQVRhamNJUjdIVmNoYUR1UHo1NHN3Mmd4dnd0NTNfazQzcVlhLV9ibzhCNm85aWg2LUJhQ0pfYk5mdzVoRHBXYW1ST0hFQmRFRTlxSDFTWUplSTk1bmRmSl9JVjFMeTA",
+          "canonical_slug": "2026-12-19-port-st-lucie-girl-11-found-safe-after-amber-alert",
+          "canonical_headline": "Port St. Lucie girl, 11, found safe after Amber Alert",
+          "canonical_is_custom": false,
+          "identity_basis": "registry_same_event_and_persistent_story_skip",
+          "eligibility_reason": "insufficient_source_depth",
+          "evaluated": false,
+          "promoted": false,
+          "cache_hit": false,
+          "model_call": false,
+          "action": "preserve_existing_canonical"
+        },
+        {
+          "category_key": "st_lucie",
+          "source_headline": "Amber Alert issued for 11-year-old girl last seen in Port St. Lucie - WFTV",
+          "source_url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxOQTdGWktkTzg1YTJjemNWczJtUng5dV9vWjNqUEl6dVRheGcxTVAxdmxBOEhsczNNaGtoMWRCa29MV2dEemZmX0M3c2MtZHdrVkJiaFY4WVpJX1FwRmFGdTlvNmprSHJmZ2FxRXkycnVGVkVMekNYb2RpWmstYzRpa1V1WlhHYWF3bEpQQ1pIQ1V3cllMb1hfSFJENjEzb1lRSElOVTRGdkRhYjVLM24tQ1ZYbm1SWkhESlZz0gHPAUFVX3lxTFBRXzA1bEVmNk83WXZUOHRlbDVJTkVZR0VlN05DaVI1dkpEWFlNTVoza1h5S2FsaDZ4U2JUazQ0eWhuNFFyY0tyY3NLaG9nWW45MUw1VGNyTDhhdExTSHV0SnpneS1pal9OZkxOV2paZkxCOVdGYnRwalRaRFFFQnlKX1hFRjZNWHIxTDZEMG0tUV85eUZ2aHNoUGxqNnZIaHpmYmIxR3ZlTHhNUGw2QW40VFFuVTVxOUxjYmNEUDF6ek1idXJSYm1hdDJORXNCZw",
+          "canonical_slug": "2026-12-19-port-st-lucie-girl-11-found-safe-after-amber-alert",
+          "canonical_headline": "Port St. Lucie girl, 11, found safe after Amber Alert",
+          "canonical_is_custom": false,
+          "identity_basis": "registry_same_event_and_persistent_story_skip",
+          "eligibility_reason": "insufficient_source_depth",
+          "evaluated": false,
+          "promoted": false,
+          "cache_hit": false,
+          "model_call": false,
+          "action": "preserve_existing_canonical"
+        },
+        {
+          "category_key": "st_lucie",
+          "source_headline": "Amber Alert issued for 11-year-old girl reported missing out of Port St. Lucie - WSVN",
+          "source_url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE9jUXVpWnF5amEyRUhNME9ZSm9oTFJhUDZWSl93MWJ0dzlNVkJheVI1dF9BNDhQZzJlNUQ3Z2FpUG1xNURBcHh1MkJERzVfSFBoM2VTYzdHcXRmMjhoSWJEMTd1MUxLNjdh",
+          "canonical_slug": "2026-12-19-port-st-lucie-girl-11-found-safe-after-amber-alert",
+          "canonical_headline": "Port St. Lucie girl, 11, found safe after Amber Alert",
+          "canonical_is_custom": false,
+          "identity_basis": "registry_same_event_and_persistent_story_skip",
+          "eligibility_reason": "insufficient_source_depth",
+          "evaluated": false,
+          "promoted": false,
+          "cache_hit": false,
+          "model_call": false,
+          "action": "preserve_existing_canonical"
+        },
+        {
+          "category_key": "st_lucie",
+          "source_headline": "Port St. Lucie AMBER Alert Issued For Missing 11-Year-Old Girl - BocaNewsNow.com",
+          "source_url": "https://news.google.com/rss/articles/CBMingFBVV95cUxQdG1oZ3VacjFFUGEwY25fZGJqT1I4QzdIRmdtbFZjQ2ZMbjBLN05fclhOVTJ5RHFMQWZteW5PYXc1WmhJaVZ3cXVIM2d6ekhVdF9obE8wa2MyNDJBRHpQdHBPRm5oV0owRXl0QUdvaTlmdkdZRmtjeTkzT2xnTXVsaW03UUlIVk9WR3VJaWh0Um4weWV4VC1YTFM2LURLUQ",
+          "canonical_slug": "2026-12-19-port-st-lucie-girl-11-found-safe-after-amber-alert",
+          "canonical_headline": "Port St. Lucie girl, 11, found safe after Amber Alert",
+          "canonical_is_custom": false,
+          "identity_basis": "registry_same_event_and_persistent_story_skip",
+          "eligibility_reason": "insufficient_source_depth",
+          "evaluated": false,
+          "promoted": false,
+          "cache_hit": false,
+          "model_call": false,
+          "action": "preserve_existing_canonical"
+        },
+        {
+          "category_key": "st_lucie",
+          "source_headline": "Missing 11-year-old Port St. Lucie girl found after extensive search efforts - WPTV",
+          "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/search-underway-for-missing-11-year-old-port-st-lucie-girl-last-seen-in-pajamas",
+          "canonical_slug": "2026-12-19-port-st-lucie-girl-11-found-safe-after-amber-alert",
+          "canonical_headline": "Port St. Lucie girl, 11, found safe after Amber Alert",
+          "canonical_is_custom": false,
+          "identity_basis": "registry_same_event_and_persistent_story_skip",
+          "eligibility_reason": "incoming_not_newer_than_canonical",
+          "evaluated": false,
+          "promoted": false,
+          "cache_hit": false,
+          "model_call": false,
+          "action": "preserve_existing_canonical"
+        },
+        {
+          "category_key": "st_lucie",
+          "source_headline": "Missing 11-year-old Port St. Lucie girl found after extensive search efforts",
+          "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/search-underway-for-missing-11-year-old-port-st-lucie-girl-last-seen-in-pajamas",
+          "canonical_slug": "2026-12-19-port-st-lucie-girl-11-found-safe-after-amber-alert",
+          "canonical_headline": "Port St. Lucie girl, 11, found safe after Amber Alert",
+          "canonical_is_custom": false,
+          "identity_basis": "registry_same_event_and_persistent_story_skip",
+          "eligibility_reason": "incoming_not_newer_than_canonical",
+          "evaluated": false,
+          "promoted": false,
+          "cache_hit": false,
+          "model_call": false,
+          "action": "preserve_existing_canonical"
+        },
+        {
+          "category_key": "st_lucie",
+          "source_headline": "Fort Pierce chimp becomes first to get a pacemaker - WPBF",
           "source_url": "https://www.wpbf.com/article/florida-chimpanzee-lifesaving-pacemaker/74745314",
           "canonical_slug": "2026-12-18-fort-pierce-chimp-first-to-receive-a-pacemaker-has-normal-heart-reading",
           "canonical_headline": "Fort Pierce chimp, first to receive a pacemaker, has normal heart reading",
@@ -1295,22 +1533,37 @@
           "eligibility_reason": "newer_source_requires_materiality_decision",
           "evaluated": true,
           "promoted": false,
-          "cache_hit": true,
-          "model_call": false,
+          "cache_hit": false,
+          "model_call": true,
           "action": "preserve_existing_canonical",
           "semantic_status": "validated",
           "semantic_action": "duplicate_use_existing_canonical",
           "confidence": 1.0,
           "shared_anchors": [
             "Roger, a 35-year-old chimpanzee at Save the Chimps in Fort Pierce",
-            "August pacemaker procedure following a complete heart block diagnosis",
-            "Procedure performed at Sawgrass Veterinary Cardiology using a Medtronic-donated wireless pacemaker",
-            "Recovery included one week of indoor monitoring; latest heart reading was normal",
+            "August pacemaker procedure following a diagnosis of complete heart block",
+            "Procedure at Sawgrass Veterinary Cardiology using a Medtronic-donated wireless pacemaker",
+            "Recovery after a week of indoor monitoring and a normal latest heart reading",
             "Identical WPBF source URL"
           ],
           "novel_facts": [],
-          "reason": "The incoming article repeats the same procedure, diagnosis, recovery and normal heart reading already present in the canonical body. Its later publication date and reworded headline introduce no material development.",
+          "reason": "The incoming article repeats the same procedure, diagnosis, device, recovery and latest heart reading already present in the canonical. The changed publication date adds no substantive development.",
           "validation_errors": []
+        },
+        {
+          "category_key": "st_lucie",
+          "source_headline": "11-year-old girl in Florida missing after fight with mother - Bradenton Herald",
+          "source_url": "https://news.google.com/rss/articles/CBMidEFVX3lxTFB2ZXhTc1c3OXduZy1QNDBoby1RZ2tpQ29xT05QSzUtWkFwbGJNUXdVVm82ZC10UmN5alNyV09SVUt1djNDenFPWFkyTVViaWhuYmdSbVBOeFJvUGZ4Z2pocGFGVllLbHFUcUU0cTlyQlg5R0NK",
+          "canonical_slug": "2026-12-19-port-st-lucie-girl-11-found-safe-after-amber-alert",
+          "canonical_headline": "Port St. Lucie girl, 11, found safe after Amber Alert",
+          "canonical_is_custom": false,
+          "identity_basis": "registry_same_event_and_persistent_story_skip",
+          "eligibility_reason": "insufficient_source_depth",
+          "evaluated": false,
+          "promoted": false,
+          "cache_hit": false,
+          "model_call": false,
+          "action": "preserve_existing_canonical"
         },
         {
           "category_key": "st_lucie",
@@ -1345,11 +1598,12 @@
           "semantic_action": "hold",
           "confidence": 0.99,
           "shared_anchors": [
-            "Both concern missing-person cases in Fort Pierce involving the St. Lucie County Sheriff's Office."
+            "Both concern missing-person reports in Fort Pierce involving the St. Lucie County Sheriff's Office."
           ],
           "novel_facts": [
-            "The incoming report concerns Patrick Robert Michaels, an adult man last seen Dec. 13, with a missing-person alert issued Dec. 18.",
-            "Michaels is described as 5 feet 9 inches tall and approximately 130 pounds, with gray hair and brown eyes."
+            "The incoming article concerns Patrick Robert Michaels, an adult man last seen December 13.",
+            "The sheriff's office issued a public missing-person alert for Michaels on December 18.",
+            "Michaels is described as 5 feet 9 inches tall, approximately 130 pounds, with gray hair and brown eyes."
           ],
           "reason": "Model contradicted the already-proven canonical identity; preserve existing canonical and retry on a later run.",
           "validation_errors": [
@@ -1387,20 +1641,18 @@
           "validation_errors": []
         }
       ],
-      "new_publication_stale_rejected_count": 1,
-      "generation_status": "success",
+      "new_publication_stale_rejected_count": 3,
+      "generation_status": "failed",
       "budget_seconds": 180.0,
-      "live_hero_headline": "Port St. Lucie girl, 11, found safe after Amber Alert",
-      "generated_card_count": 0,
-      "elapsed_seconds": 58.808
+      "elapsed_seconds": 65.622
     },
     {
       "category_key": "indian_river",
       "category_label": "Indian River County",
       "status": "category_eligibility_archive_recovery",
       "fetched_candidate_count": 28,
-      "fresh_candidate_count": 24,
-      "publishable_source_count": 6,
+      "fresh_candidate_count": 23,
+      "publishable_source_count": 4,
       "selected_source_count": 0,
       "cache_hit": false,
       "archive_recovery_requested": true,
@@ -1417,11 +1669,21 @@
       "article_framing_rejections": [],
       "category_eligibility_mode": "existing_geographic_enforce",
       "category_eligibility_policy": "county_locality",
-      "category_eligibility_assessed_count": 6,
+      "category_eligibility_assessed_count": 4,
       "category_eligibility_rejection_count": 0,
       "category_eligibility_rejections": [],
-      "published_story_duplicate_suppression_count": 4,
+      "published_story_duplicate_suppression_count": 5,
       "published_story_duplicate_suppressions": [
+        {
+          "category_key": "indian_river",
+          "source_headline": "Missing 11-year-old Port St. Lucie girl found after extensive search efforts",
+          "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/search-underway-for-missing-11-year-old-port-st-lucie-girl-last-seen-in-pajamas",
+          "editorial_story_id": "story_034983",
+          "canonical_slug": "2026-12-19-port-st-lucie-girl-11-found-safe-after-amber-alert",
+          "canonical_headline": "Port St. Lucie girl, 11, found safe after Amber Alert",
+          "basis": "registry_same_event_and_persistent_story_skip",
+          "reason": "registry_skip_story_already_published"
+        },
         {
           "category_key": "indian_river",
           "source_headline": "Indian River County schools announce 98% graduation rate, moving district to 5th statewide - WPEC",
@@ -1463,13 +1725,69 @@
           "reason": "registry_skip_story_already_published"
         }
       ],
-      "story_aware_update_context_count": 0,
-      "story_aware_update_context_bindings": [],
+      "story_aware_update_context_count": 1,
+      "story_aware_update_context_bindings": [
+        {
+          "source_headline": "'My Christmas definitely came early': Missing Port St. Lucie girl, 11, found safe - WPEC",
+          "source_url": "https://cbs12.com/news/local/missing-11-year-old-port-st-lucie-girl-brittney-ariel-miller-st-lucie-county-sheriffs-office-search-aerial-support-k9-unit-treasure-coast-florida-news-december-19-2026",
+          "publisher": "cbs12.com",
+          "canonical_slug": "2026-12-19-port-st-lucie-girl-11-found-safe-after-amber-alert",
+          "canonical_headline": "Port St. Lucie girl, 11, found safe after Amber Alert",
+          "basis": "event-identity-authority:precise_location_plus_distinctive_facts",
+          "identity_keys": [
+            "story:story_034983",
+            "source:https://cbs12.com/news/local/missing-11-year-old-port-st-lucie-girl-brittney-ariel-miller-st-lucie-county-sheriffs-office-search-aerial-support-k9-unit-treasure-coast-florida-news-december-19-2026"
+          ],
+          "match_confidence": 0.95,
+          "evidence_dimensions": [
+            "bounded_time_window",
+            "shared_locality",
+            "shared_event_family",
+            "shared_precise_location",
+            "shared_agency",
+            "shared_headline_topic",
+            "distinctive_fact_overlap"
+          ],
+          "decision_trace": [
+            "left_identity_origin=source_derived",
+            "right_identity_origin=source_derived",
+            "publication_gap_days=0",
+            "shared_locality=['indian-river', 'indian-river-county', 'port-st-lucie', 'st-lucie']",
+            "shared_event_families=['missing-person']",
+            "shared_named_people=[]",
+            "shared_precise_locations=['northeast-solida-drive']",
+            "shared_agencies=['indian-river-county-sheriff', 'port-st-lucie-police']",
+            "shared_subject_phrases=[]",
+            "shared_headline_topic_core=['found', 'safe']",
+            "shared_distinctive_token_count=73",
+            "identity_outcome=same_event_verified",
+            "evidence_tier=hard_composite_identity",
+            "write_authorized=True"
+          ],
+          "relationship": "same_event_verified",
+          "final_publication_action": "canonical_bound_before_generation"
+        }
+      ],
       "material_update_promotion_evaluation_count": 1,
       "material_update_promotion_count": 0,
       "material_update_promotion_cache_hit_count": 1,
       "material_update_promotion_model_call_count": 0,
       "material_update_promotion_decisions": [
+        {
+          "category_key": "indian_river",
+          "source_headline": "Missing 11-year-old Port St. Lucie girl found after extensive search efforts",
+          "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/search-underway-for-missing-11-year-old-port-st-lucie-girl-last-seen-in-pajamas",
+          "canonical_slug": "2026-12-19-port-st-lucie-girl-11-found-safe-after-amber-alert",
+          "canonical_headline": "Port St. Lucie girl, 11, found safe after Amber Alert",
+          "canonical_is_custom": false,
+          "identity_basis": "registry_same_event_and_persistent_story_skip",
+          "eligibility_reason": "incoming_not_newer_than_canonical",
+          "evaluated": false,
+          "promoted": false,
+          "cache_hit": false,
+          "model_call": false,
+          "action": "preserve_existing_canonical"
+        },
         {
           "category_key": "indian_river",
           "source_headline": "Indian River County schools announce 98% graduation rate, moving district to 5th statewide - WPEC",
@@ -1544,7 +1862,7 @@
         }
       ],
       "new_publication_stale_rejected_count": 0,
-      "elapsed_seconds": 29.193
+      "elapsed_seconds": 31.578
     }
   ]
 }
