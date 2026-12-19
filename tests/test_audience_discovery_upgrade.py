@@ -209,3 +209,52 @@ def test_housing_excludes_conservation_and_isolated_property_damage():
                         teaser="A Florida man faces repair costs without home insurance."), county_keys=[], category_key="florida")
     assert "housing" not in d.hub_topic_keys(conservation)
     assert "housing" not in d.hub_topic_keys(damage)
+
+
+
+def test_topic_hub_news_titles_are_consistent_across_search_and_navigation(tmp_path, monkeypatch):
+    """Every public topic hub must identify itself as local news, without URL changes."""
+    import json
+    from html import escape
+    import re
+
+    expected = {
+        "development": "Treasure Coast Development News",
+        "traffic": "Treasure Coast Traffic News & Roadwork",
+        "housing": "Treasure Coast Housing News",
+        "property-taxes": "Treasure Coast Property Tax News",
+        "hurricane-guide": "Treasure Coast Hurricane News & Preparedness",
+    }
+    assert set(d.TOPICS) == set(expected)
+    rows = [story(f"{key}-{i}", f"Story {i}", topic=key) for key in expected for i in range(3)]
+    monkeypatch.setattr(d, "public_targets", lambda root, archive: {r["slug"]: r for r in archive})
+    monkeypatch.setattr(d, "hub_topic_keys", lambda row: {row["topic"]})
+    (tmp_path / "index.html").write_text("<main>Home</main>", encoding="utf-8")
+    report = d.render_hubs(
+        tmp_path, rows, page_head=f._page_head, page_header=lambda **k: "",
+        page_footer=lambda: "", story_card=lambda r: f'<a href="/articles/{r["slug"]}.html">{r["headline"]}</a>',
+        county_keys=lambda r: r["county_keys"], cities=[], entry_date=lambda r: r["date"],
+        entry_cities=lambda r: [],
+    )
+    home = (tmp_path / "index.html").read_text(encoding="utf-8")
+    for slug, title in expected.items():
+        assert report[slug]["rendered"]
+        page = (tmp_path / slug / "index.html").read_text(encoding="utf-8")
+        label = escape(title)
+        full_title = label + " | Treasure Coast Today"
+        assert f"<h1>{label}</h1>" in page
+        assert f"<title>{full_title}</title>" in page
+        assert f'<meta property="og:title" content="{full_title}">' in page
+        description = escape(d.TOPICS[slug][2], quote=True)
+        assert "news" in description.lower()
+        assert f'<meta name="description" content="{description}">' in page
+        assert f'<meta property="og:description" content="{description}">' in page
+        canonical = f"https://treasurecoast.today/{slug}/"
+        assert f'<link rel="canonical" href="{canonical}">' in page
+        schema = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', page).group(1))
+        assert schema["name"] == title and schema["url"] == canonical
+        assert schema["description"] == d.TOPICS[slug][2]
+        assert "<h2>Latest news</h2>" in page
+        assert f'<a href="/{slug}/">{label}</a>' in home
+        article = d.article_topic_links("<!-- TCT_ARTICLE_RECIRCULATION_END -->", rows[list(expected).index(slug) * 3], tmp_path)
+        assert f'<a href="/{slug}/">{label}</a>' in article
