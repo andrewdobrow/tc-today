@@ -364,7 +364,73 @@ with sync_playwright() as p:
         assert page.locator('#tct-mobile-nav').is_visible()
         assert page.locator('#tct-mobile-nav a[href="/advertise.html"]').is_visible()
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 2')
+    # Compare the actual masthead against the homepage, not merely its sticky
+    # declaration. Include every generated topic/county hub and existing towns.
+    hub_paths = [
+        "/" + slug + "/" for slug in (
+            "development", "traffic", "housing", "property-taxes", "hurricane-guide",
+            "martin", "st-lucie", "indian-river", "stuart", "fort-pierce", "vero-beach",
+        ) if (ROOT / slug / "index.html").is_file()
+    ]
+    assert "/property-taxes/" in hub_paths, "Property tax hub missing from deployment"
+    comparison_paths = hub_paths + [
+        "/articles/2026-12-07-fort-pierce-billboard-height-ordinance.html",
+        "/archive.html", "/about.html", "/news-tip.html",
+    ]
+
+    def masthead_signature():
+        return page.locator("header.site-masthead").evaluate("""header => {
+            const selectors = ['.masthead-top-row', '.wordmark', '.wordmark-tct',
+                '.wordmark-full', '.header-actions', '.tct-donate-header',
+                '.tct-donate-header .membership-subscribe-label',
+                '.tct-donate-header svg', '.tct-v8-advertise',
+                '.tct-search-toggle--desktop', '.mobile-nav-toggle-button', '.masthead-nav-row'];
+            return Object.fromEntries(selectors.map(selector => {
+                const el = header.querySelector(selector);
+                if (!el) return [selector, null];
+                const style = getComputedStyle(el), rect = el.getBoundingClientRect();
+                return [selector, {display:style.display, background:style.backgroundColor,
+                    color:style.color, font:style.fontFamily, fontSize:style.fontSize,
+                    weight:style.fontWeight, padding:style.padding, radius:style.borderRadius,
+                    width:Math.round(rect.width), height:Math.round(rect.height)}];
+            }));
+        }""")
+
+    for width in (1440, 390, 320):
+        page.set_viewport_size({"width":width,"height":844})
+        page.goto(origin + "/", wait_until="domcontentloaded")
+        page.locator(".homepage-v2.tct-v8-ready").wait_for()
+        expected = masthead_signature()
+        nav = page.locator("header.site-masthead nav a").evaluate_all("links => links.map(a => [a.getAttribute('href'), a.textContent.trim()])")
+        for path in comparison_paths:
+            page.goto(origin + path, wait_until="domcontentloaded")
+            actual = masthead_signature()
+            for selector, signature in expected.items():
+                assert actual[selector] is not None, (width, path, selector)
+                for prop, value in signature.items():
+                    if prop in ("width", "height"):
+                        assert abs(actual[selector][prop] - value) <= 2, (width, path, selector, prop, actual[selector][prop], value)
+                    else:
+                        assert actual[selector][prop] == value, (width, path, selector, prop, actual[selector][prop], value)
+            assert page.locator("header.site-masthead nav a").evaluate_all("links => links.map(a => [a.getAttribute('href'), a.textContent.trim()])") == nav, (width, path)
+            assert page.locator("#tct-site-search").count() == 1, (width, path)
+            assert page.locator("header.site-masthead").evaluate("e => getComputedStyle(e).position") == "sticky", (width, path)
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), (width, path)
+            if width <= 900:
+                page.locator(".mobile-nav-toggle-button").click()
+                assert page.locator("#tct-mobile-nav").is_visible(), (width, path)
+                assert page.locator('#tct-mobile-nav a[href="/advertise.html"]').is_visible()
+                page.locator(".mobile-nav-toggle-button").click()
+            else:
+                page.locator(".tct-search-toggle--desktop").click()
+                assert page.locator("#tct-site-search").is_visible(), (width, path)
+                page.locator(".tct-search-close").click()
+                assert not page.locator("#tct-site-search").is_visible(), (width, path)
+
     # Mediavine placeholders track rendered story cards, never hidden/support cards.
+    page.set_viewport_size({'width':320,'height':844})
+    page.goto(origin+'/',wait_until='domcontentloaded')
+    page.locator('.homepage-v2.tct-v8-ready').wait_for()
     def grid_ad_state():
         return page.locator('#articlesGrid').evaluate("""grid => {
             const children = [...grid.children];
