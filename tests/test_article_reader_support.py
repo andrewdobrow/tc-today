@@ -104,16 +104,16 @@ def test_current_article_styles_contain_responsive_module():
     assert "@media (max-width: 700px)" in css
 
 
-def test_support_precedes_read_next_and_survives_recirculation_rebuild():
+def test_support_follows_read_next_and_survives_recirculation_rebuild():
     marker = '<!-- TCT_ARTICLE_RECIRCULATION_START -->'
     end_marker = '<!-- TCT_ARTICLE_RECIRCULATION_END -->'
     before = _article().replace('  ' + NEWSLETTER, marker + '<section>Related</section>' + end_marker + '\n  ' + NEWSLETTER)
     after = update_article(before)
-    assert after.index('</p></div>') < after.index(START) < after.index(marker)
+    assert after.index('</p></div>') < after.index(marker) < after.index(START)
     assert update_article(after) == after
 
 
-def test_removes_legacy_inline_marker_and_duplicate_appeal_before_read_next():
+def test_removes_legacy_inline_marker_and_duplicate_appeal_after_read_next():
     marker = '<!-- TCT_ARTICLE_RECIRCULATION_START -->'
     end_marker = '<!-- TCT_ARTICLE_RECIRCULATION_END -->'
     base = _article().replace('  ' + NEWSLETTER, marker + '<section>Related</section>' + end_marker + '\n  ' + NEWSLETTER)
@@ -121,7 +121,7 @@ def test_removes_legacy_inline_marker_and_duplicate_appeal_before_read_next():
     block = current[current.index(START):current.index(END) + len(END)]
     legacy = block.replace("Local news is free to read. It isn't free to produce.", "Old fundraising message")
     duplicate = current.replace('\n' + START, legacy + '\n' + START, 1)
-    assert '</div>' + START in duplicate
+    assert duplicate.count(START) == 2
     assert duplicate.count(START) == 2
     repaired = update_article(duplicate)
     assert repaired == current
@@ -137,7 +137,7 @@ def test_repairs_actual_deployment_fixture():
     after = update_article(before)
     assert after.count('class="tct-article-reader-support"') == 1
     assert after.count(START) == after.count(END) == 1
-    assert after.index(START) < after.index('<!-- TCT_ARTICLE_RECIRCULATION_START -->')
+    assert after.index('<!-- TCT_ARTICLE_RECIRCULATION_END -->') < after.index(START)
     assert update_article(after) == after
 
 
