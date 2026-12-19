@@ -158,3 +158,45 @@ def test_rio_marine_village_belongs_to_both_housing_and_development():
     )
     assert {"development", "housing"} <= d.hub_topic_keys(row)
     assert row["category_key"] == "martin"
+
+
+def test_housing_hub_requires_substantive_housing_subject():
+    relevant = [
+        ("96-home development proposed at 74th Avenue and 33rd Street", ""),
+        ("450-townhome development on Orange Avenue heads to Fort Pierce hearing", ""),
+        ("St. Lucie County rejects land-use change that could allow nearly 500 homes", ""),
+        ("Fort Pierce considers allowing backyard homes", "The plan would allow accessory dwelling units."),
+        ("Port St. Lucie apartment residents report unanswered maintenance requests, mold", ""),
+        ("Treasure Coast single-family home prices rise after two-year decline", ""),
+        ("Treasure Coast renters face high costs as rental market holds flat", ""),
+        ("Martin County considers raising disaster housing assistance limit to $25,000", ""),
+        ("Applications open for free temporary RV housing for Martin County flood survivors", ""),
+        ("Jensen Beach family seeks housing and repair funding after flooding destroys home interior", ""),
+        ("Pulte Homes targets budget-conscious buyers with new St. Lucie County development", "The national homebuilder is bringing more affordable housing options to St. Lucie County."),
+    ]
+    for headline, teaser in relevant:
+        assert "housing" in d.hub_topic_keys(story("housing", headline, teaser=teaser)), headline
+
+    irrelevant = [
+        ("Port St. Lucie apartment burglar caught after homeowner watches break-in", ""),
+        ("One hospitalized after apartment fire at Peacock Run complex", ""),
+        ("Vandrell Jacobs sentenced to 10 years for Vero Beach Orangewood Apartments shooting", ""),
+        ("Fellsmere rabies alert issued after positive bat near Sonrise Apartments", ""),
+        ("Fort Pierce women charged after neglected dog dies at Pine Creek Apartments", ""),
+        ("Construction begins on 18-hole golf course at Esplanade at Solaeris", "The golf course is in a residential community."),
+        ("Fort Pierce property listed on real estate market", "A residential property is available for sale."),
+        ("St. Lucie County study finds public building impact fees fall short of calculated costs of growth", "The study calculates charges for new homes and businesses."),
+        ("159-acre industrial park proposed west of Kings Highway", ""),
+        ("Port St. Lucie extends Tradition Regional Park construction deadline", ""),
+    ]
+    for headline, teaser in irrelevant:
+        assert "housing" not in d.hub_topic_keys(story("other", headline, teaser=teaser)), headline
+
+
+def test_housing_hub_keeps_statewide_policy_but_not_nonlocal_project():
+    statewide = dict(story("state", "Florida's updated Live Local Act takes effect, expanding affordable housing opportunities"), county_keys=[], category_key="florida")
+    insurance = dict(story("insurance", "61% of Florida home insurance shoppers report difficulty finding coverage"), county_keys=[], category_key="florida")
+    nonlocal_project = dict(story("outside", "Wellington Green's vacant Nordstrom could become 620-unit apartment complex"), county_keys=[], category_key="business")
+    assert "housing" in d.hub_topic_keys(statewide)
+    assert "housing" in d.hub_topic_keys(insurance)
+    assert "housing" not in d.hub_topic_keys(nonlocal_project)

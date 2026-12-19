@@ -130,12 +130,65 @@ def development_coverage(entry):
     return False
 
 
+
+# Housing is about housing itself: supply, affordability, tenure, conditions,
+# ownership costs, assistance or policy. A residence as an incident venue is
+# not housing reporting. Preserve genuinely statewide policies affecting local
+# residents, but not unrelated real estate projects in other Florida counties.
+_HOUSING_INCIDENT = re.compile("\\b(?:arrest\\w*|shoot\\w*|shot|burgl\\w*|break-in|theft|stolen|robber\\w*|homicide|murder|fatal|crash\\w*|fire|rabies|missing|pleads? guilty|sentenced|scam\\w*|fraud\\w*|killed|dies|dead|assault\\w*|search[- ]warrant|voter turnout|gubernatorial|governor's race|candidates?|election campaign)\\b", re.I)
+_HOUSING_CORE = re.compile("\\b(?:housing (?:supply|affordability|assistance|aid|market|costs?|crisis|programs?|trust|recommendations?|development|policy|opportunities|shortage|units?)|(?:affordable|attainable|workforce|temporary|rental|family|public|disaster|emergency) (?:rv )?housing|home(?:ownership|owner(?:s|'s|s')?) (?:costs?|insurance|rates?)|home insurance|property insurance (?:rates?|premiums?|market|coverage|policyholders)|(?:home|house|condo|single-family home) (?:sales?|prices?|values?)|housing market|real estate markets?|rental market|renter(?:s|'s|s')? (?:costs?|face high costs|assistance)|rent(?:al)? (?:costs?|rates?|prices?|increases?|assistance|relief)|mortgage (?:rates?|costs?|payments?)|landlord[- ]tenant|tenant protections?|eviction (?:rates?|policy|protections?|moratorium)|live local act|backyard (?:homes|dwellings)|accessory dwelling units?|residential development|residential zoning|residential construction|residential (?:community|subdivision|units?)|homebuild(?:er|ers|ing)|residential home)\\b", re.I)
+_HOUSING_PROJECT = re.compile("\\b(?:townhomes?|townhouses?|apartments?|condominiums?|condos?|dwelling units?|subdivisions?|duplex(?:es)?|mobile home parks?|manufactured homes?|residential home|residential communit(?:y|ies)|(?:new|proposed|planned|affordable|attainable|single-family) homes|[0-9][\\d,]*[- ](?:homes?|residential units?|dwelling units?|apartments?|townhomes?|townhouses?|condos?|condominiums?))\\b", re.I)
+_HOUSING_ACTION = re.compile("\\b(?:propos\\w*|approv\\w*|consider\\w*|reject\\w*|deni\\w*|plans?|planned|planning|commissioners?|council|hearing|construction|construct\\w*|groundbreaking|breaks? ground|broke ground|build\\w*|renovat\\w*|expan\\w*|open\\w*|new|rezon\\w*|development|developer|land[- ]use|zoning|permitt\\w*|permits?|conver\\w*|allow\\w*|financ\\w*|waiv\\w*|funding)\\b", re.I)
+_HOUSING_CONDITIONS = re.compile("\\b(?:apartment|rental|mobile home|manufactured home|condo(?:minium)?|tenant|renter)s?\\b.*\\b(?:maintenance|mold|habitability|evict\\w*|rent(?:al)? (?:increas\\w*|fees?)|housing conditions|displac\\w*|fees)\\b|\\b(?:maintenance|mold|habitability|evict\\w*|displac\\w*|rent(?:al)? (?:increas\\w*|fees?))\\b.*\\b(?:apartment|tenant|renter|condo(?:minium)?|rental)s?\\b", re.I)
+_HOUSING_STATE = re.compile("\\b(?:florida(?:'s|’s)?|statewide)\\b", re.I)
+_HOUSING_SCOPE = re.compile("\\b(?:statewide|across (?:the state|florida)|throughout florida|florida(?:'s|’s)? (?:housing|home|homeownership|homeowners?|property insurance|renter|renters|insurance|insurers|legislature|law|live local act)|florida (?:policyholders|homeowners|renters)|live local act)\\b", re.I)
+_HOUSING_EXCLUDE = re.compile("\\b(?:listed (?:on|for)|for sale|single property listing|real estate (?:brand|brokerage|agent) expands|economic development council|homeschool|golf course|public building impact fees)\\b", re.I)
+_HOUSING_ASSISTANCE = re.compile("\\b(?:housing|rent|rental|home repair|rebuilding)\\b.*\\b(?:assistance|aid|funding|relief|grants?|displac\\w*|survivors?)\\b|\\b(?:assistance|aid|funding|relief|grants?|displac\\w*)\\b.*\\b(?:housing|rent|rental|home repair)\\b", re.I)
+_HOUSING_INSURANCE = re.compile("\\b(?:homeowners?|homeownership|home insurance|roof inspection|roof age|property insurance)\\b", re.I)
+_HOUSING_INSURANCE_DETAIL = re.compile("\\b(?:insurance|insurer[s]?|premiums?|coverage|deductibles?)\\b", re.I)
+
+
+def housing_coverage(entry):
+    title = html.unescape(str(entry.get("headline") or ""))
+    teaser = html.unescape(str(entry.get("teaser") or ""))
+    combined = " ".join((title + " " + teaser).split())
+    if _HOUSING_INCIDENT.search(title) or _HOUSING_EXCLUDE.search(title):
+        return False
+    local_keys = {str(entry.get("category_key") or "")}
+    for field in ("county_keys", "category_keys"):
+        value = entry.get(field)
+        if isinstance(value, (list, tuple, set)):
+            local_keys.update(str(key) for key in value)
+        elif isinstance(value, str):
+            local_keys.update(re.split(r"[\s,]+", value))
+    local = bool(local_keys.intersection(COUNTIES) or _LOCAL_DEVELOPMENT_PLACE.search(combined))
+    core = bool(_HOUSING_CORE.search(title))
+    insurance = bool(_HOUSING_INSURANCE.search(title) and _HOUSING_INSURANCE_DETAIL.search(combined))
+    assistance = bool(_HOUSING_ASSISTANCE.search(title))
+    statewide = bool(entry.get("category_key") == "florida" and _HOUSING_STATE.search(title)
+                     and _HOUSING_SCOPE.search(combined) and (core or insurance or assistance))
+    if not (local or statewide):
+        return False
+    if core or insurance or assistance:
+        return True
+    if _HOUSING_PROJECT.search(title) and _HOUSING_CONDITIONS.search(combined):
+        return True
+    if _HOUSING_ACTION.search(title) and _HOUSING_PROJECT.search(combined):
+        return True
+    # Teasers may identify the residential component of a named development.
+    if _HOUSING_ACTION.search(title) and _HOUSING_CORE.search(teaser) and _DEVELOPMENT_PLANNING.search(title):
+        return True
+    return False
+
+
 def hub_topic_keys(entry):
     """Topic directory membership; do not change recommendation ranking."""
     keys = set(topic_keys(entry))
-    keys.discard("development")
+    keys.difference_update(("development", "housing"))
     if development_coverage(entry):
         keys.add("development")
+    if housing_coverage(entry):
+        keys.add("housing")
     return frozenset(keys)
 
 
@@ -390,8 +443,8 @@ def render_hubs(root, archive, *, page_head, page_header, page_footer, story_car
             report[slug] = {"stories": len(matches), "rendered": False}
             continue
         url = "https://treasurecoast.today/" + slug + "/"
-        # Development is a cumulative reporting resource, not a 40-story feed.
-        latest = matches if slug == "development" else matches[:40]
+        # Development and Housing are cumulative reporting resources, not 40-story feeds.
+        latest = matches if slug in {"development", "housing"} else matches[:40]
         schema = {"@context": "https://schema.org", "@type": "CollectionPage", "name": title, "description": desc, "url": url,
                   "mainEntity": {"@type": "ItemList", "itemListElement": [
                       {"@type": "ListItem", "position": i, "url": "https://treasurecoast.today/articles/" + slug_for(r) + ".html", "name": r["headline"]}
