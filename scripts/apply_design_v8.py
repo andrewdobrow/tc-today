@@ -208,12 +208,125 @@ def refresh_article_main_script(html, relative):
     return re.sub(r'(<script\b[^>]*\bsrc="/main\.js\?v=)[^"&]+(")', r'\g<1>1.13.9.131\2', html)
 
 
+
+# The homepage defines the approved masthead and its required presentation
+# assets. Apply the same contract to every real public masthead at deployment,
+# including pages regenerated AFTER the free-news normalization pass.
+SEARCH_OVERLAY = re.compile(
+    r'<div\b(?=[^>]*\bid=["\']tct-site-search["\'])[^>]*>[\s\S]*?</section>\s*</div>',
+    re.I,
+)
+LINK_TAG = re.compile(r'<link\b[^>]*>', re.I)
+MAIN_SCRIPT = re.compile(r'<script\b[^>]*\bsrc=["\']/main\.js(?:\?[^"\']*)?["\'][^>]*>\s*</script>', re.I)
+SHARED_STACK = ("membership.css", "donation-model.css", "tct-v8.css")
+
+
+def _stylesheet(page, name):
+    pattern = re.compile(r'\bhref=["\']/' + re.escape(name) + r'(?:\?[^"\']*)?["\']', re.I)
+    return next((tag.group() for tag in LINK_TAG.finditer(page) if pattern.search(tag.group())), "")
+
+
+def _active_nav(header):
+    active = set()
+    for tag in re.findall(r'<a\b[^>]*>', header, flags=re.I):
+        if not (re.search(r'\bclass=["\'][^"\']*\bactive\b', tag) or 'aria-current="page"' in tag):
+            continue
+        href = re.search(r'\bhref=["\']([^"\']+)["\']', tag)
+        if href:
+            active.add(href.group(1))
+    return active
+
+
+def _canonical_header(source, active, relative):
+    if relative == "index.html":
+        return source
+    # Non-homepage navigation uses ordinary hyperlinks, not the homepage's
+    # client-side category filter. Preserve the page's active tab/ARIA state.
+    source = re.sub(r'\s+data-cat=["\'][^"\']*["\']', '', source)
+    source = re.sub(r'\s+aria-current=["\']page["\']', '', source)
+    source = re.sub(r'(\bclass=["\'][^"\']*?)\s+active(?=["\'])', r'\1', source)
+    def activate(match):
+        tag = match.group()
+        href = re.search(r'\bhref=["\']([^"\']+)["\']', tag)
+        if not href or href.group(1) not in active:
+            return tag
+        if not re.search(r'\bclass=["\'][^"\']*\b(?:cat-btn|mobile-nav-link|nav-section-link)\b', tag):
+            return tag
+        tag = re.sub(r'(\bclass=["\'][^"\']*)(["\'])', r'\1 active\2', tag, count=1)
+        return tag[:-1] + ' aria-current="page">'
+    return re.sub(r'<a\b[^>]*>', activate, source, flags=re.I)
+
+
+def normalize_shared_masthead(page, relative, homepage):
+    """Normalize public chrome without modifying article copy or ad/Kit scripts."""
+    current = HEADER.search(page)
+    if not current:
+        return page
+    reference = HEADER.search(homepage)
+    if not reference:
+        raise RuntimeError("Approved homepage masthead missing")
+    source = reference.group()
+    header = _canonical_header(source, _active_nav(current.group()), relative)
+    page = page[:current.start()] + header + page[current.end():]
+
+    # Preserve page-specific CSS and the main stylesheet's existing position.
+    # The masthead's override stack must have the same order as the homepage.
+    head = re.search(r'<head\b[^>]*>[\s\S]*?</head>', page, re.I)
+    if not head:
+        raise RuntimeError("Public masthead without a document head: " + relative)
+    old_head = head.group()
+    new_head = old_head
+    base = _stylesheet(homepage, "style.css")
+    if not base:
+        raise RuntimeError("Approved homepage style.css missing")
+    existing_base = _stylesheet(new_head, "style.css")
+    if existing_base:
+        new_head = new_head.replace(existing_base, base, 1)
+    else:
+        new_head = re.sub(r'</head>', lambda m: base + '\n' + m.group(), new_head, count=1, flags=re.I)
+    # The font link is identical to the homepage; don't add duplicates.
+    font = next((m.group() for m in LINK_TAG.finditer(homepage) if 'fonts.googleapis.com/css2?' in m.group()), "")
+    if font and 'fonts.googleapis.com/css2?' not in new_head:
+        new_head = re.sub(r'</head>', lambda m: font + '\n' + m.group(), new_head, count=1, flags=re.I)
+    stack = []
+    for name in SHARED_STACK:
+        tag = _stylesheet(homepage, name)
+        if not tag:
+            raise RuntimeError("Approved homepage stylesheet missing: " + name)
+        stack.append(tag)
+        pattern = re.compile(
+            r'[ \t]*<link\b(?=[^>]*\bhref=["\']/' + re.escape(name)
+            + r'(?:\?[^"\']*)?["\'])[^>]*>[ \t]*(?:\r?\n)?', re.I,
+        )
+        new_head = pattern.sub('', new_head)
+    new_head = re.sub(r'</head>', lambda m: '\n'.join(stack) + '\n' + m.group(), new_head, count=1, flags=re.I)
+    page = page[:head.start()] + new_head + page[head.end():]
+
+    # Freshly rendered topic/city pages copied the button but not its dialog.
+    # Use the same homepage dialog exactly once and retain existing main.js.
+    overlay = SEARCH_OVERLAY.search(homepage)
+    if overlay:
+        existing = SEARCH_OVERLAY.search(page)
+        if existing:
+            page = page[:existing.start()] + overlay.group() + page[existing.end():]
+        else:
+            end = HEADER.search(page).end()
+            page = page[:end] + '\n' + overlay.group() + page[end:]
+    if not MAIN_SCRIPT.search(page):
+        script = MAIN_SCRIPT.search(homepage)
+        if not script:
+            raise RuntimeError("Approved homepage main.js missing")
+        page = re.sub(r'</body>', lambda m: script.group() + '\n' + m.group(), page, count=1, flags=re.I)
+    return page
+
+
 def run(root=ROOT):
     assert (root / 'images/andrew-dobrow.png').is_file(), 'Author portrait missing'
     for name in ('tct-v8.css', 'tct-v8.js', 'tct-article-headline.js'):
         assert (root / name).is_file(), name
     updated = 0
     sponsored_slugs = sponsored_article_slugs(root)
+    homepage = transform((root / 'index.html').read_text(encoding='utf-8'), 'index.html')
     ad_free = 0
     for path in root.rglob('*.html'):
         relative = path.relative_to(root).as_posix()
@@ -237,6 +350,9 @@ def run(root=ROOT):
             if relative.startswith('articles/') and '<div class="article-body">' in before:
                 assert before.split('<div class="article-body">',1)[1].split('</footer>',1)[0].split('<footer',1)[0].replace(HEADLINE_AD, '') == after.split('<div class="article-body">',1)[1].split('</footer>',1)[0].split('<footer',1)[0].replace(HEADLINE_AD, ''), ('Article body changed',relative)
             assert transform(after, relative) == after, ('Non-idempotent',relative)
+        # Use one approved masthead and matching CSS on all publication paths.
+        after = normalize_shared_masthead(after, relative, homepage)
+        assert normalize_shared_masthead(after, relative, homepage) == after, ('Non-idempotent masthead', relative)
         # Keep normal presentation invariants intact, then apply the explicit
         # paid-content exception before uploading the Pages artifact.
         after = refresh_article_main_script(after, relative)

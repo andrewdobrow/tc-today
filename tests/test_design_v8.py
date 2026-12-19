@@ -134,3 +134,38 @@ def test_headline_script_cache_key_refreshes_without_duplicate_script():
     assert updated.count('data-tct-headline-fit') == 1
     assert '/tct-article-headline.js?v=1"' not in updated
     assert _add_headline_fit_script(updated) == updated
+
+
+
+def test_shared_masthead_normalizes_assets_navigation_and_search_on_generated_hubs():
+    from pathlib import Path
+    from scripts.apply_design_v8 import normalize_shared_masthead, HEADER, SEARCH_OVERLAY
+    root = Path(__file__).resolve().parents[1]
+    home = transform((root / "index.html").read_text(encoding="utf-8"), "index.html")
+    article = ('<html><head><title>Property tax news</title>'
+               '<link rel="canonical" href="https://treasurecoast.today/property-taxes/">'
+               '<link rel="stylesheet" href="/style.css?v=old"><style>.city-page{color:black}</style>'
+               '</head><body><header class="site-masthead"><nav>'
+               '<a class="cat-btn active" href="/?cat=martin">Martin County</a>'
+               '</nav></header><main><h1>Treasure Coast Property Tax News</h1></main>'
+               '<script src="/main.js?v=old"></script></body></html>')
+    rendered = normalize_shared_masthead(transform(article, "property-taxes/index.html"), "property-taxes/index.html", home)
+    for name in ("style.css", "membership.css", "donation-model.css", "tct-v8.css"):
+        assert rendered.count('href="/' + name + '?') == 1
+    assert rendered.index('href="/membership.css?') < rendered.index('href="/donation-model.css?') < rendered.index('href="/tct-v8.css?')
+    assert HEADER.search(rendered).group().count('class="support-btn membership-subscribe-btn tct-donate-header"') == 1
+    assert 'href="/?cat=martin" class="cat-btn active"' in rendered
+    assert 'data-cat="martin"' not in HEADER.search(rendered).group()
+    assert rendered.count('id="tct-site-search"') == 1
+    assert SEARCH_OVERLAY.search(rendered).group() == SEARCH_OVERLAY.search(home).group()
+    assert '<main><h1>Treasure Coast Property Tax News</h1></main>' in rendered
+    assert '<style>.city-page{color:black}</style>' in rendered
+    assert 'href="https://treasurecoast.today/property-taxes/"' in rendered
+    assert rendered.count('src="/main.js?v=old"') == 1
+    assert normalize_shared_masthead(rendered, "property-taxes/index.html", home) == rendered
+
+
+def test_shared_masthead_leaves_redirects_untouched():
+    from scripts.apply_design_v8 import normalize_shared_masthead
+    redirect = '<html><head><meta http-equiv="refresh" content="0;url=/archive.html"></head></html>'
+    assert normalize_shared_masthead(redirect, "articles/retired.html", "") == redirect
