@@ -7,7 +7,7 @@
     "resolver_version": "3.0",
     "relationship_engine_version": "1.5"
   },
-  "generated_at": "2026-12-19T13:54:00Z",
+  "generated_at": "2026-12-19T16:57:21Z",
   "mode": "enforce",
   "publication_behavior_changed": false,
   "activation": {
@@ -23,8 +23,8 @@
     "enforceable_recommendation_count": 0,
     "applied_action_count": 0,
     "circuit_breaker_tripped": false,
-    "placements_before": 4,
-    "placements_after": 4,
+    "placements_before": 7,
+    "placements_after": 7,
     "publication_behavior_changed": false,
     "current_regression_gate_passed": true,
     "recommendations": [],
@@ -51,8 +51,8 @@
   "audit": {
     "candidates_processed": 184,
     "routes": {
-      "generate_new": 19,
-      "skip": 165
+      "generate_new": 31,
+      "skip": 153
     },
     "eligibility": {
       "listing": 2,
@@ -60,13 +60,22 @@
       "publishable": 47
     },
     "source_classes": {
-      "aggregator": 137,
-      "local_news": 27,
-      "regional_news": 19,
-      "unknown": 1
+      "aggregator": 136,
+      "local_news": 28,
+      "regional_news": 18,
+      "unknown": 2
     },
     "rejected_count": 2,
     "rejected_examples": [
+      {
+        "headline": "Deputies deploy aerial support, K-9 unit in search for missing Port St. Lucie girl - WPEC",
+        "source_url": "https://cbs12.com/news/local/missing-11-year-old-port-st-lucie-girl-brittney-ariel-miller-st-lucie-county-sheriffs-office-search-aerial-support-k9-unit-treasure-coast-florida-news-december-19-2026",
+        "status": "listing",
+        "reasons": [
+          "Headline resembles a property listing rather than a news event"
+        ],
+        "source_class": "regional_news"
+      },
       {
         "headline": "727 SE Boboli Way Unit 727, Port Saint Lucie, FL 34984 - Realtor.com",
         "source_url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxQYVcydGMwM0l4YjVXMlRLSkpSdmFXcXZkMzVvRzFkVVdvaGRhcmYyb0N5ekNQaElMWVRfXzJiVS1Gc3Utb2VQaHdxbDcxRURhc0pPVS1NTm41MzVYZ2JteVQ5VDZoTUFCbVMtemJ6SGNzb2plbVZMOGlDYkFLQ3Y2NzhVT2hOMFRyX1BCRGtZRHJLRUhfaWx3bA?oc=5",
@@ -75,28 +84,19 @@
           "Headline matches listing pattern 'realtor.com'"
         ],
         "source_class": "aggregator"
-      },
-      {
-        "headline": "Florida oceanfront property near Vero Beach for sale at $66 million - Treasure Coast News",
-        "source_url": "https://news.google.com/rss/articles/CBMi_AFBVV95cUxNRk5xakRZaGhnUERaaTZzRmhaQkQzaWI1S0tDM3FBVjZEZy05em1ncUU4cUxpLW9kSTl2VVowTDA5YUl4enZBMlc3NFZuZUFmOV9vZ1I3QVMtSDRJZ3RxR2xxR0ZIUmtqMlgzX2JIREplME9KaE1hZmtlOXRmc0tQWDRUMmFIeHl4RkZnZXBPY0p2WG9mM3U5VGZJRXI3eDU2QzRFb1R1bFFqTnpEbmcyNzJWdlU1Rm9pME1CNk1rY3Q1ZnU5UlQ0MkFWZzlJa1dDSlRPeFNIalZpYlJtSTJBYmRVZnpsQ3BBTTF5U3JXVUFIc2pRUXVRcDVxRWE?oc=5",
-        "status": "listing",
-        "reasons": [
-          "Headline matches listing pattern 'for sale'"
-        ],
-        "source_class": "aggregator"
       }
     ]
   },
   "relationships": {
     "counts": {
-      "new_story": 18,
-      "same_event": 166
+      "new_story": 32,
+      "same_event": 152
     },
     "examples": [
       {
-        "story_id": "story_034967",
-        "title": "Where Young Families Are Putting Down Roots In Florida - WorldAtlas",
-        "event_key": "unknown-event-48732c215e",
+        "story_id": "story_034983",
+        "title": "Search underway for missing 11-year-old Port St. Lucie girl last seen in pajamas",
+        "event_key": "missing-person-port-st-lucie-9ae0a4e126",
         "relationship": "new_story",
         "confidence": 0.0,
         "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
@@ -106,15 +106,74 @@
         ]
       },
       {
+        "story_id": "story_034984",
+        "title": "Motorcyclist killed in West Palm Beach crash; 45th Street closed in both directions",
+        "event_key": "named-person-death:ai-our",
+        "relationship": "new_story",
+        "confidence": 0.468756,
+        "reason": "Created new story: conservative merge requirements were not met",
+        "decision_trace": [
+          "Category: crime_public_safety",
+          "Facts overlap: 1.00",
+          "Locations overlap: 0.00",
+          "Agencies overlap: 0.00",
+          "Event types overlap: 1.00",
+          "Entities overlap: 0.50",
+          "Title support: 0.22",
+          "Event-key support: 0.00",
+          "Identity anchors: 2",
+          "Threshold: 0.78"
+        ]
+      },
+      {
+        "story_id": "story_034985",
+        "title": "Florida school board says teacher should still be fired for Kirk comments - WPEC",
+        "event_key": "unknown-event-db3445ca82",
+        "relationship": "new_story",
+        "confidence": 0.0,
+        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "decision_trace": [
+          "Sparse event-key resolver guard: true",
+          "Resolver same-event merge bypassed: true"
+        ]
+      },
+      {
+        "story_id": "story_034986",
+        "title": "Letters to the Editor: BOA Variance Vote Challenged; Resident Blasts City on Trash and Development - Sebastian Daily",
+        "event_key": "unknown-event-2b37fce446",
+        "relationship": "new_story",
+        "confidence": 0.0,
+        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "decision_trace": [
+          "Sparse event-key resolver guard: true",
+          "Resolver same-event merge bypassed: true"
+        ]
+      },
+      {
+        "story_id": "story_034967",
+        "title": "Where Young Families Are Putting Down Roots In Florida - WorldAtlas",
+        "event_key": "unknown-event-48732c215e",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "reason": "Exact event key already belongs to this story",
+        "decision_trace": [
+          "Relationship: same_event",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
+          "Confidence: 1.00"
+        ]
+      },
+      {
         "story_id": "story_034876",
         "title": "Indian River County schools announce 98% graduation rate, moving district to 5th statewide - WPEC",
         "event_key": "unknown-event-2400b7cc1c",
         "relationship": "same_event",
         "confidence": 1.0,
-        "reason": "Exact normalized title already belongs to this story",
+        "reason": "Exact event key already belongs to this story",
         "decision_trace": [
           "Relationship: same_event",
-          "Exact normalized title match: true",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
           "Confidence: 1.00"
         ]
       },
@@ -133,37 +192,23 @@
         ]
       },
       {
-        "story_id": "story_034925",
-        "title": "Last chance to order catered Christmas holiday heat-and-serve meals - Treasure Coast News",
-        "event_key": "unknown-event-2b38e51543",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_034763",
-        "title": "Crash with injuries blocks right lane on Florida Turnpike in Martin County - cw34.com",
-        "event_key": "traffic-crash-24de01ef98-24de01ef98",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
         "story_id": "story_034926",
         "title": "Martin County sheriff says drug house had cocaine, gun and 7 children inside - WPBF",
         "event_key": "unknown-event-cdfeedb2dc",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "reason": "Exact event key already belongs to this story",
+        "decision_trace": [
+          "Relationship: same_event",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
+          "Confidence: 1.00"
+        ]
+      },
+      {
+        "story_id": "story_034925",
+        "title": "Last chance to order catered Christmas holiday heat-and-serve meals - Treasure Coast News",
+        "event_key": "unknown-event-2b38e51543",
         "relationship": "same_event",
         "confidence": 1.0,
         "reason": "Exact event key already belongs to this story",
@@ -318,48 +363,6 @@
         "story_id": "story_034874",
         "title": "Lake Worth residents fight plan to replace Atlantic National Golf Course with hundreds of homes",
         "event_key": "unknown-event-4047aa963f",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_034877",
-        "title": "Man charged in Barnes & Noble killing ruled competent to stand trial, records show - cw34.com",
-        "event_key": "unknown-event-6d12fc1f76",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_034810",
-        "title": "Former student ruled out in Florida high school bomb threat case - Yahoo",
-        "event_key": "unknown-event-7664b8661c",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_034807",
-        "title": "TRAFFIC ALERT: Overturned tractor-trailer shuts down multiple lanes of Indiantown Road in Jupiter: Officials",
-        "event_key": "fire-cf26bbde2c-cf26bbde2c",
         "relationship": "same_event",
         "confidence": 1.0,
         "reason": "Exact event key already belongs to this story",
@@ -373,9 +376,9 @@
     ],
     "decision_trace_examples": [
       {
-        "story_id": "story_034967",
-        "title": "Where Young Families Are Putting Down Roots In Florida - WorldAtlas",
-        "event_key": "unknown-event-48732c215e",
+        "story_id": "story_034983",
+        "title": "Search underway for missing 11-year-old Port St. Lucie girl last seen in pajamas",
+        "event_key": "missing-person-port-st-lucie-9ae0a4e126",
         "relationship": "new_story",
         "confidence": 0.0,
         "matched_existing": false,
@@ -386,16 +389,79 @@
         ]
       },
       {
+        "story_id": "story_034984",
+        "title": "Motorcyclist killed in West Palm Beach crash; 45th Street closed in both directions",
+        "event_key": "named-person-death:ai-our",
+        "relationship": "new_story",
+        "confidence": 0.468756,
+        "matched_existing": false,
+        "reason": "Created new story: conservative merge requirements were not met",
+        "decision_trace": [
+          "Category: crime_public_safety",
+          "Facts overlap: 1.00",
+          "Locations overlap: 0.00",
+          "Agencies overlap: 0.00",
+          "Event types overlap: 1.00",
+          "Entities overlap: 0.50",
+          "Title support: 0.22",
+          "Event-key support: 0.00",
+          "Identity anchors: 2",
+          "Threshold: 0.78"
+        ]
+      },
+      {
+        "story_id": "story_034985",
+        "title": "Florida school board says teacher should still be fired for Kirk comments - WPEC",
+        "event_key": "unknown-event-db3445ca82",
+        "relationship": "new_story",
+        "confidence": 0.0,
+        "matched_existing": false,
+        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "decision_trace": [
+          "Sparse event-key resolver guard: true",
+          "Resolver same-event merge bypassed: true"
+        ]
+      },
+      {
+        "story_id": "story_034986",
+        "title": "Letters to the Editor: BOA Variance Vote Challenged; Resident Blasts City on Trash and Development - Sebastian Daily",
+        "event_key": "unknown-event-2b37fce446",
+        "relationship": "new_story",
+        "confidence": 0.0,
+        "matched_existing": false,
+        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "decision_trace": [
+          "Sparse event-key resolver guard: true",
+          "Resolver same-event merge bypassed: true"
+        ]
+      },
+      {
+        "story_id": "story_034967",
+        "title": "Where Young Families Are Putting Down Roots In Florida - WorldAtlas",
+        "event_key": "unknown-event-48732c215e",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "matched_existing": true,
+        "reason": "Exact event key already belongs to this story",
+        "decision_trace": [
+          "Relationship: same_event",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
+          "Confidence: 1.00"
+        ]
+      },
+      {
         "story_id": "story_034876",
         "title": "Indian River County schools announce 98% graduation rate, moving district to 5th statewide - WPEC",
         "event_key": "unknown-event-2400b7cc1c",
         "relationship": "same_event",
         "confidence": 1.0,
         "matched_existing": true,
-        "reason": "Exact normalized title already belongs to this story",
+        "reason": "Exact event key already belongs to this story",
         "decision_trace": [
           "Relationship: same_event",
-          "Exact normalized title match: true",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
           "Confidence: 1.00"
         ]
       },
@@ -415,39 +481,24 @@
         ]
       },
       {
-        "story_id": "story_034925",
-        "title": "Last chance to order catered Christmas holiday heat-and-serve meals - Treasure Coast News",
-        "event_key": "unknown-event-2b38e51543",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "matched_existing": true,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_034763",
-        "title": "Crash with injuries blocks right lane on Florida Turnpike in Martin County - cw34.com",
-        "event_key": "traffic-crash-24de01ef98-24de01ef98",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "matched_existing": true,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
         "story_id": "story_034926",
         "title": "Martin County sheriff says drug house had cocaine, gun and 7 children inside - WPBF",
         "event_key": "unknown-event-cdfeedb2dc",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "matched_existing": true,
+        "reason": "Exact event key already belongs to this story",
+        "decision_trace": [
+          "Relationship: same_event",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
+          "Confidence: 1.00"
+        ]
+      },
+      {
+        "story_id": "story_034925",
+        "title": "Last chance to order catered Christmas holiday heat-and-serve meals - Treasure Coast News",
+        "event_key": "unknown-event-2b38e51543",
         "relationship": "same_event",
         "confidence": 1.0,
         "matched_existing": true,
@@ -613,51 +664,6 @@
         "story_id": "story_034874",
         "title": "Lake Worth residents fight plan to replace Atlantic National Golf Course with hundreds of homes",
         "event_key": "unknown-event-4047aa963f",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "matched_existing": true,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_034877",
-        "title": "Man charged in Barnes & Noble killing ruled competent to stand trial, records show - cw34.com",
-        "event_key": "unknown-event-6d12fc1f76",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "matched_existing": true,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_034810",
-        "title": "Former student ruled out in Florida high school bomb threat case - Yahoo",
-        "event_key": "unknown-event-7664b8661c",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "matched_existing": true,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_034807",
-        "title": "TRAFFIC ALERT: Overturned tractor-trailer shuts down multiple lanes of Indiantown Road in Jupiter: Officials",
-        "event_key": "fire-cf26bbde2c-cf26bbde2c",
         "relationship": "same_event",
         "confidence": 1.0,
         "matched_existing": true,
@@ -674,22 +680,64 @@
   "follow_up_detection": {
     "mode": "observe_only",
     "publication_behavior_changed": false,
-    "candidate_count": 0,
+    "candidate_count": 1,
     "high_confidence_candidate_count": 0,
     "unanchored_candidate_suppressed_count": 0,
-    "current_relationships": {},
-    "milestones": {},
-    "reason_codes": {},
-    "examples": [],
+    "current_relationships": {
+      "new_story": 1
+    },
+    "milestones": {
+      "death": 1
+    },
+    "reason_codes": {
+      "entity_match": 1,
+      "identity_anchor_qualified": 1,
+      "location_match": 1,
+      "novel_milestone": 1
+    },
+    "examples": [
+      {
+        "headline": "Sebastian River Navy Junior ROTC Color Guard takes part in Navy Armed Guard memorial dedication - Sebastian Daily",
+        "event_key": "named-person-death:color-guard",
+        "current_story_id": "story_035010",
+        "current_relationship": "new_story",
+        "candidate_story_id": "story_034414",
+        "candidate_confidence": 0.633333,
+        "candidate_milestones": [
+          "death"
+        ],
+        "candidate_reason_codes": [
+          "novel_milestone",
+          "location_match",
+          "entity_match",
+          "identity_anchor_qualified"
+        ],
+        "candidate_trace": [
+          "Follow-up candidate mode: observe_only",
+          "Candidate story: story_034414",
+          "Novel milestones: death",
+          "Exact event-key anchor: False",
+          "Facts overlap: 0.00",
+          "Title overlap: 0.33",
+          "Location match: True",
+          "Agency match: False",
+          "Event type match: False",
+          "Entity match: True",
+          "Agency conflict: False",
+          "Event type conflict: False",
+          "Candidate confidence: 0.63"
+        ]
+      }
+    ],
     "retrospective_candidate_count": 11,
     "retrospective_high_confidence_candidate_count": 4,
     "retrospective_activation_eligible_candidate_count": 4,
     "retrospective": {
       "mode": "retrospective_observe_only",
       "publication_behavior_changed": false,
-      "stories_with_timelines": 380,
-      "timeline_entries_examined": 1131,
-      "transitions_examined": 701,
+      "stories_with_timelines": 381,
+      "timeline_entries_examined": 1133,
+      "transitions_examined": 702,
       "candidate_scope": "distinct_article_transitions",
       "candidate_count": 11,
       "high_confidence_candidate_count": 4,
@@ -1946,27 +1994,27 @@
   },
   "local_relevance": {
     "scopes": {
-      "florida": 752,
-      "treasure_coast_local": 605,
-      "treasure_coast_region": 130,
-      "unknown": 1541
+      "florida": 754,
+      "treasure_coast_local": 611,
+      "treasure_coast_region": 132,
+      "unknown": 1543
     },
-    "average_score": 58.01
+    "average_score": 58.11
   },
   "editorial_proximity": {
     "scopes": {
-      "florida": 752,
-      "treasure_coast_local": 605,
-      "treasure_coast_region": 130,
-      "unknown": 1541
+      "florida": 754,
+      "treasure_coast_local": 611,
+      "treasure_coast_region": 132,
+      "unknown": 1543
     },
-    "average_priority": 2.37
+    "average_priority": 2.4
   },
   "story_lifecycle": {
     "counts": {
-      "active": 1922,
-      "developing": 104,
-      "ongoing": 1001,
+      "active": 1913,
+      "developing": 101,
+      "ongoing": 1025,
       "resolved": 1
     }
   },
@@ -2006,18 +2054,18 @@
     "remaining_unified_incident_groups": 0,
     "generated_at": "2026-12-19T11:41:41Z",
     "quarantined_story_records_retained": 5300,
-    "active_story_count": 3028
+    "active_story_count": 3040
   },
   "stories": {
-    "total": 3028,
+    "total": 3040,
     "importance_levels": {
       "breaking": 2,
       "high": 31,
-      "normal": 325,
-      "low": 2670,
+      "normal": 331,
+      "low": 2676,
       "archived": 0
     },
-    "average_importance": 5.39,
+    "average_importance": 5.42,
     "top": [
       {
         "story_id": "story_034368",
@@ -2032,7 +2080,7 @@
           "freshness_multiplier": 0.85,
           "source_multiplier": 1.12,
           "source_trust": 90,
-          "age_hours": 66.0
+          "age_hours": 69.01
         },
         "level": "high",
         "importance_reasons": [
@@ -2075,7 +2123,7 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-16T19:43:08.788966+00:00",
-          "hours_since_update": 66.0,
+          "hours_since_update": 69.01,
           "event_count": 4,
           "timeline_entries": 4
         }
@@ -2093,7 +2141,7 @@
           "freshness_multiplier": 0.7,
           "source_multiplier": 1.135,
           "source_trust": 95,
-          "age_hours": 117.0
+          "age_hours": 120.01
         },
         "level": "breaking",
         "importance_reasons": [
@@ -2142,7 +2190,7 @@
           "state": "ongoing",
           "reason": "Established multi-event story has not updated in the past 72 hours",
           "last_updated": "2026-12-14T16:43:10.041859+00:00",
-          "hours_since_update": 117.0,
+          "hours_since_update": 120.01,
           "event_count": 4,
           "timeline_entries": 4
         }
@@ -2160,7 +2208,7 @@
           "freshness_multiplier": 0.7,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 114.0
+          "age_hours": 117.0
         },
         "level": "high",
         "importance_reasons": [
@@ -2205,7 +2253,7 @@
           "state": "ongoing",
           "reason": "Established multi-event story has not updated in the past 72 hours",
           "last_updated": "2026-12-14T19:43:36.980707+00:00",
-          "hours_since_update": 114.0,
+          "hours_since_update": 117.0,
           "event_count": 40,
           "timeline_entries": 40
         }
@@ -2223,7 +2271,7 @@
           "freshness_multiplier": 0.85,
           "source_multiplier": 1.12,
           "source_trust": 90,
-          "age_hours": 38.08
+          "age_hours": 41.0
         },
         "level": "high",
         "importance_reasons": [
@@ -2272,7 +2320,7 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-17T23:43:40.675481+00:00",
-          "hours_since_update": 38.08,
+          "hours_since_update": 41.0,
           "event_count": 5,
           "timeline_entries": 5
         }
@@ -2290,7 +2338,7 @@
           "freshness_multiplier": 0.85,
           "source_multiplier": 1.12,
           "source_trust": 90,
-          "age_hours": 38.08
+          "age_hours": 41.11
         },
         "level": "normal",
         "importance_reasons": [
@@ -2326,7 +2374,7 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-17T23:43:40.675481+00:00",
-          "hours_since_update": 38.08,
+          "hours_since_update": 41.11,
           "event_count": 3,
           "timeline_entries": 3
         }
@@ -2344,7 +2392,7 @@
           "freshness_multiplier": 0.55,
           "source_multiplier": 1.135,
           "source_trust": 95,
-          "age_hours": 208.16
+          "age_hours": 211.17
         },
         "level": "high",
         "importance_reasons": [
@@ -2385,7 +2433,7 @@
           "state": "active",
           "reason": "Multi-event story remains open but is no longer rapidly developing",
           "last_updated": "2026-12-10T21:33:37.100110+00:00",
-          "hours_since_update": 208.16,
+          "hours_since_update": 211.17,
           "event_count": 4,
           "timeline_entries": 4
         }
@@ -2403,7 +2451,7 @@
           "freshness_multiplier": 0.55,
           "source_multiplier": 1.12,
           "source_trust": 90,
-          "age_hours": 211.62
+          "age_hours": 214.62
         },
         "level": "high",
         "importance_reasons": [
@@ -2444,7 +2492,7 @@
           "state": "active",
           "reason": "Multi-event story remains open but is no longer rapidly developing",
           "last_updated": "2026-12-10T18:06:24.381498+00:00",
-          "hours_since_update": 211.62,
+          "hours_since_update": 214.62,
           "event_count": 5,
           "timeline_entries": 5
         }
@@ -2462,7 +2510,7 @@
           "freshness_multiplier": 0.55,
           "source_multiplier": 1.126,
           "source_trust": 92,
-          "age_hours": 237.0
+          "age_hours": 240.01
         },
         "level": "high",
         "importance_reasons": [
@@ -2503,7 +2551,7 @@
           "state": "active",
           "reason": "Multi-event story remains open but is no longer rapidly developing",
           "last_updated": "2026-12-09T16:43:09.856448+00:00",
-          "hours_since_update": 237.0,
+          "hours_since_update": 240.01,
           "event_count": 2,
           "timeline_entries": 2
         }
@@ -2521,7 +2569,7 @@
           "freshness_multiplier": 0.85,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 35.01
+          "age_hours": 38.01
         },
         "level": "normal",
         "importance_reasons": [
@@ -2559,7 +2607,7 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-18T02:43:02.009888+00:00",
-          "hours_since_update": 35.01,
+          "hours_since_update": 38.01,
           "event_count": 2,
           "timeline_entries": 2
         }
@@ -2577,7 +2625,7 @@
           "freshness_multiplier": 0.55,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 330.93
+          "age_hours": 333.93
         },
         "level": "high",
         "importance_reasons": [
@@ -2620,7 +2668,7 @@
           "state": "active",
           "reason": "Multi-event story remains open but is no longer rapidly developing",
           "last_updated": "2026-12-05T18:47:49.042322+00:00",
-          "hours_since_update": 330.93,
+          "hours_since_update": 333.93,
           "event_count": 3,
           "timeline_entries": 3
         }
@@ -2638,7 +2686,7 @@
           "freshness_multiplier": 0.55,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 210.0
+          "age_hours": 213.01
         },
         "level": "high",
         "importance_reasons": [
@@ -2679,67 +2727,9 @@
           "state": "active",
           "reason": "Multi-event story remains open but is no longer rapidly developing",
           "last_updated": "2026-12-10T19:43:13.256176+00:00",
-          "hours_since_update": 210.0,
+          "hours_since_update": 213.01,
           "event_count": 2,
           "timeline_entries": 2
-        }
-      },
-      {
-        "story_id": "story_031953",
-        "title": "Motorcyclist dies in crash at Martin County intersection - WPEC",
-        "score": 65,
-        "editorial_priority": 40,
-        "editorial_score": 40,
-        "score_breakdown": {
-          "score": 40,
-          "importance": 65,
-          "proximity_multiplier": 1.0,
-          "freshness_multiplier": 0.55,
-          "source_multiplier": 1.12,
-          "source_trust": 90,
-          "age_hours": 336.0
-        },
-        "level": "high",
-        "importance_reasons": [
-          {
-            "code": "fatality",
-            "label": "Fatality reported",
-            "points": 40
-          },
-          {
-            "code": "public_safety",
-            "label": "Public-safety event",
-            "points": 25
-          }
-        ],
-        "local_relevance": {
-          "scope": "treasure_coast_local",
-          "score": 100,
-          "counties": [
-            "St. Lucie County",
-            "Martin County"
-          ],
-          "places": [
-            "Port St. Lucie",
-            "Fort Pierce"
-          ]
-        },
-        "editorial_proximity": {
-          "score": 100,
-          "scope": "treasure_coast_local",
-          "reason": "Directly affects a Treasure Coast county or municipality"
-        },
-        "event_count": 1,
-        "timeline_entries": 1,
-        "relationship_decisions": 0,
-        "canonical_source_candidates": 1,
-        "lifecycle": {
-          "state": "active",
-          "reason": "Story remains open pending a resolution or archival threshold",
-          "last_updated": "2026-12-05T13:43:14.476409+00:00",
-          "hours_since_update": 336.0,
-          "event_count": 1,
-          "timeline_entries": 1
         }
       },
       {
@@ -2755,7 +2745,7 @@
           "freshness_multiplier": 0.55,
           "source_multiplier": 1.126,
           "source_trust": 92,
-          "age_hours": 206.01
+          "age_hours": 209.01
         },
         "level": "high",
         "importance_reasons": [
@@ -2791,7 +2781,7 @@
           "state": "active",
           "reason": "Story remains open pending a resolution or archival threshold",
           "last_updated": "2026-12-10T23:42:50.330057+00:00",
-          "hours_since_update": 206.01,
+          "hours_since_update": 209.01,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -2809,7 +2799,7 @@
           "freshness_multiplier": 1.0,
           "source_multiplier": 1.12,
           "source_trust": 90,
-          "age_hours": 2.08
+          "age_hours": 5.11
         },
         "level": "normal",
         "importance_reasons": [
@@ -2847,7 +2837,7 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-19T11:43:30.352005+00:00",
-          "hours_since_update": 2.08,
+          "hours_since_update": 5.11,
           "event_count": 3,
           "timeline_entries": 3
         }
@@ -2865,7 +2855,7 @@
           "freshness_multiplier": 1.0,
           "source_multiplier": 1.12,
           "source_trust": 90,
-          "age_hours": 2.08
+          "age_hours": 5.11
         },
         "level": "normal",
         "importance_reasons": [
@@ -2901,7 +2891,7 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-19T11:43:30.352005+00:00",
-          "hours_since_update": 2.08,
+          "hours_since_update": 5.11,
           "event_count": 2,
           "timeline_entries": 2
         }
@@ -2919,7 +2909,7 @@
           "freshness_multiplier": 0.85,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 66.0
+          "age_hours": 69.01
         },
         "level": "breaking",
         "importance_reasons": [
@@ -2958,7 +2948,7 @@
           "state": "ongoing",
           "reason": "Story is older than 48 hours but remains within the active news window",
           "last_updated": "2026-12-16T19:43:08.788966+00:00",
-          "hours_since_update": 66.0,
+          "hours_since_update": 69.01,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -2976,7 +2966,7 @@
           "freshness_multiplier": 0.95,
           "source_multiplier": 1.12,
           "source_trust": 90,
-          "age_hours": 17.99
+          "age_hours": 21.0
         },
         "level": "normal",
         "importance_reasons": [
@@ -3016,7 +3006,7 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-18T19:43:45.058511+00:00",
-          "hours_since_update": 17.99,
+          "hours_since_update": 21.0,
           "event_count": 5,
           "timeline_entries": 5
         }
@@ -3034,7 +3024,7 @@
           "freshness_multiplier": 0.95,
           "source_multiplier": 1.12,
           "source_trust": 90,
-          "age_hours": 14.03
+          "age_hours": 17.03
         },
         "level": "normal",
         "importance_reasons": [
@@ -3070,7 +3060,7 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-18T23:43:01.497678+00:00",
-          "hours_since_update": 14.03,
+          "hours_since_update": 17.03,
           "event_count": 3,
           "timeline_entries": 3
         }
@@ -3088,7 +3078,7 @@
           "freshness_multiplier": 0.95,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 15.96
+          "age_hours": 19.0
         },
         "level": "normal",
         "importance_reasons": [
@@ -3117,7 +3107,7 @@
           "state": "active",
           "reason": "Single-event story is current",
           "last_updated": "2026-12-18T21:51:49.770982+00:00",
-          "hours_since_update": 15.96,
+          "hours_since_update": 19.0,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -3135,7 +3125,7 @@
           "freshness_multiplier": 0.55,
           "source_multiplier": 1.135,
           "source_trust": 95,
-          "age_hours": 253.99
+          "age_hours": 257.0
         },
         "level": "high",
         "importance_reasons": [
@@ -3184,9 +3174,65 @@
           "state": "active",
           "reason": "Multi-event story remains open but is no longer rapidly developing",
           "last_updated": "2026-12-08T23:43:40.689236+00:00",
-          "hours_since_update": 253.99,
+          "hours_since_update": 257.0,
           "event_count": 9,
           "timeline_entries": 9
+        }
+      },
+      {
+        "story_id": "story_033815",
+        "title": "Vero Beach High School bomb threat investigation continues; teen arrested for trespassing - WPTV",
+        "score": 35,
+        "editorial_priority": 34,
+        "editorial_score": 34,
+        "score_breakdown": {
+          "score": 34,
+          "importance": 35,
+          "proximity_multiplier": 1.0,
+          "freshness_multiplier": 0.85,
+          "source_multiplier": 1.135,
+          "source_trust": 95,
+          "age_hours": 64.79
+        },
+        "level": "normal",
+        "importance_reasons": [
+          {
+            "code": "public_safety",
+            "label": "Public-safety event",
+            "points": 25
+          },
+          {
+            "code": "follow_up",
+            "label": "Story has follow-up coverage",
+            "points": 10
+          }
+        ],
+        "local_relevance": {
+          "scope": "treasure_coast_local",
+          "score": 100,
+          "counties": [
+            "Indian River County"
+          ],
+          "places": [
+            "Vero Beach"
+          ]
+        },
+        "editorial_proximity": {
+          "score": 100,
+          "scope": "treasure_coast_local",
+          "reason": "Directly affects a Treasure Coast county or municipality"
+        },
+        "event_count": 14,
+        "timeline_entries": 14,
+        "relationship_decisions": 0,
+        "canonical_source_candidates": 14,
+        "lifecycle": {
+          "state": "developing",
+          "reason": "Multiple events or follow-up decisions show the story is evolving",
+          "last_updated": "2026-12-16T23:56:17.350939+00:00",
+          "hours_since_update": 64.79,
+          "event_count": 14,
+          "timeline_entries": 14
         }
       }
     ]
@@ -3194,7 +3240,7 @@
   "status": "healthy",
   "category_generation": {
     "schema_version": 7,
-    "generated_at": "2026-12-19T13:50:08Z",
+    "generated_at": "2026-12-19T16:52:21Z",
     "policy": {
       "mode": "fail_closed_archive_recovery",
       "model_call_timeout_seconds": 120.0,
@@ -3210,35 +3256,35 @@
       "category_count": 9,
       "final_publication_quality_rejection_count": 0,
       "statuses": {
-        "category_eligibility_archive_recovery": 7,
-        "generated_live": 1,
+        "category_eligibility_archive_recovery": 6,
+        "generated_live": 2,
         "no_publishable_sources": 1
       },
       "failures": {
-        "no_category_eligible_sources": 7
+        "no_category_eligible_sources": 6
       },
-      "model_attempt_count": 1,
-      "model_elapsed_seconds": 18.694,
-      "archive_recovery_requested_count": 8,
+      "model_attempt_count": 2,
+      "model_elapsed_seconds": 44.527,
+      "archive_recovery_requested_count": 7,
       "sports_expired_event_preview_count": 0,
       "contextual_update_lead_rejection_count": 1,
       "article_framing_rejection_count": 0,
-      "category_eligibility_rejection_count": 4,
-      "published_story_duplicate_suppression_count": 37,
+      "category_eligibility_rejection_count": 5,
+      "published_story_duplicate_suppression_count": 36,
       "story_aware_update_context_count": 0,
       "material_update_promotion_evaluation_count": 19,
       "material_update_promotion_count": 0,
-      "material_update_promotion_cache_hit_count": 14,
-      "material_update_promotion_model_call_count": 5
+      "material_update_promotion_cache_hit_count": 16,
+      "material_update_promotion_model_call_count": 3
     },
     "categories": [
       {
         "category_key": "local_gov",
         "category_label": "Local Government",
         "status": "category_eligibility_archive_recovery",
-        "fetched_candidate_count": 26,
+        "fetched_candidate_count": 27,
         "fresh_candidate_count": 21,
-        "publishable_source_count": 5,
+        "publishable_source_count": 6,
         "selected_source_count": 0,
         "cache_hit": false,
         "archive_recovery_requested": true,
@@ -3255,9 +3301,23 @@
         "article_framing_rejections": [],
         "category_eligibility_mode": "enforce",
         "category_eligibility_policy": "central_government_action_required",
-        "category_eligibility_assessed_count": 2,
-        "category_eligibility_rejection_count": 1,
+        "category_eligibility_assessed_count": 3,
+        "category_eligibility_rejection_count": 2,
         "category_eligibility_rejections": [
+          {
+            "contract_version": "1.0-local-government-central-action",
+            "category_key": "local_gov",
+            "mode": "enforce",
+            "policy": "central_government_action_required",
+            "eligible": false,
+            "would_reject": true,
+            "reason": "missing_central_government_action",
+            "positive_signals": [],
+            "competing_signals": [],
+            "local_nexus_signals": [],
+            "headline": "Search underway for missing 11-year-old Port St. Lucie girl last seen in pajamas",
+            "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/search-underway-for-missing-11-year-old-port-st-lucie-girl-last-seen-in-pajamas"
+          },
           {
             "contract_version": "1.0-local-government-central-action",
             "category_key": "local_gov",
@@ -3273,8 +3333,18 @@
             "source_url": "https://www.wptv.com/news/local-news/our-community/jupiter-tequesta-juno-beach/traffic-alert-overturned-tractor-trailer-shuts-down-multiple-lanes-of-indiantown-road-in-jupiter-officials"
           }
         ],
-        "published_story_duplicate_suppression_count": 5,
+        "published_story_duplicate_suppression_count": 6,
         "published_story_duplicate_suppressions": [
+          {
+            "category_key": "local_gov",
+            "source_headline": "Indian River County schools announce 98% graduation rate, moving district to 5th statewide - WPEC",
+            "source_url": "https://news.google.com/rss/articles/CBMilAJBVV95cUxQcWtMOVdkcFQteVlUUXpBdFJfc0t3TDEyOE1Cemp0VFNqbXVqMDVtOWNMOHBCSnJNcm9tYUVha3FjZ1Y2aU5idVNWT3pkN2NoV1lLVjdBRFFjTzhwcnZtcV84QW9udjU2b1FwM3h1NzZmRWZIbnpGcF9vN292Vlo4TkNFZFAwbmM0OXJTX2g5dlVwUFRNakNDWk9qaGF1ZU1YYy1wSTBhX0JFMTRvQVM2MGk3YWx5YmhaTlI1emJCUzQ5RWpHQ0ZpZkZzQThycTBMMktKRWVnQ3dZRE04Mk5rNm1iZ2NYeXRhb0RpLU9EUjh6OFk3SFJlbHlEV3NWSWZrYURpbkJyWUhjeTFVQ1RKTnBNZ0o",
+            "editorial_story_id": "story_034876",
+            "canonical_slug": "2026-12-18-indian-river-county-graduation-rate-reaches-98-lifting-district-to-fifth-in-flor",
+            "canonical_headline": "Indian River County graduation rate reaches 98%, lifting district to fifth in Florida",
+            "basis": "registry_same_event_and_persistent_story_skip",
+            "reason": "registry_skip_story_already_published"
+          },
           {
             "category_key": "local_gov",
             "source_headline": "Martin County sheriff says drug house had cocaine, gun and 7 children inside - WPBF",
@@ -3330,9 +3400,24 @@
         "story_aware_update_context_bindings": [],
         "material_update_promotion_evaluation_count": 3,
         "material_update_promotion_count": 0,
-        "material_update_promotion_cache_hit_count": 1,
-        "material_update_promotion_model_call_count": 2,
+        "material_update_promotion_cache_hit_count": 3,
+        "material_update_promotion_model_call_count": 0,
         "material_update_promotion_decisions": [
+          {
+            "category_key": "local_gov",
+            "source_headline": "Indian River County schools announce 98% graduation rate, moving district to 5th statewide - WPEC",
+            "source_url": "https://news.google.com/rss/articles/CBMilAJBVV95cUxQcWtMOVdkcFQteVlUUXpBdFJfc0t3TDEyOE1Cemp0VFNqbXVqMDVtOWNMOHBCSnJNcm9tYUVha3FjZ1Y2aU5idVNWT3pkN2NoV1lLVjdBRFFjTzhwcnZtcV84QW9udjU2b1FwM3h1NzZmRWZIbnpGcF9vN292Vlo4TkNFZFAwbmM0OXJTX2g5dlVwUFRNakNDWk9qaGF1ZU1YYy1wSTBhX0JFMTRvQVM2MGk3YWx5YmhaTlI1emJCUzQ5RWpHQ0ZpZkZzQThycTBMMktKRWVnQ3dZRE04Mk5rNm1iZ2NYeXRhb0RpLU9EUjh6OFk3SFJlbHlEV3NWSWZrYURpbkJyWUhjeTFVQ1RKTnBNZ0o",
+            "canonical_slug": "2026-12-18-indian-river-county-graduation-rate-reaches-98-lifting-district-to-fifth-in-flor",
+            "canonical_headline": "Indian River County graduation rate reaches 98%, lifting district to fifth in Florida",
+            "canonical_is_custom": false,
+            "identity_basis": "registry_same_event_and_persistent_story_skip",
+            "eligibility_reason": "insufficient_source_depth",
+            "evaluated": false,
+            "promoted": false,
+            "cache_hit": false,
+            "model_call": false,
+            "action": "preserve_existing_canonical"
+          },
           {
             "category_key": "local_gov",
             "source_headline": "Martin County sheriff says drug house had cocaine, gun and 7 children inside - WPBF",
@@ -3344,8 +3429,8 @@
             "eligibility_reason": "newer_source_requires_materiality_decision",
             "evaluated": true,
             "promoted": false,
-            "cache_hit": false,
-            "model_call": true,
+            "cache_hit": true,
+            "model_call": false,
             "action": "preserve_existing_canonical",
             "semantic_status": "validated",
             "semantic_action": "duplicate_use_existing_canonical",
@@ -3375,8 +3460,8 @@
             "eligibility_reason": "newer_source_requires_materiality_decision",
             "evaluated": true,
             "promoted": false,
-            "cache_hit": false,
-            "model_call": true,
+            "cache_hit": true,
+            "model_call": false,
             "action": "preserve_existing_canonical",
             "semantic_status": "validated",
             "semantic_action": "duplicate_use_existing_canonical",
@@ -3453,23 +3538,30 @@
           }
         ],
         "new_publication_stale_rejected_count": 0,
-        "elapsed_seconds": 59.688
+        "elapsed_seconds": 66.101
       },
       {
         "category_key": "crime",
         "category_label": "Crime & Safety",
-        "status": "category_eligibility_archive_recovery",
+        "status": "generated_live",
         "fetched_candidate_count": 30,
         "fresh_candidate_count": 22,
         "publishable_source_count": 6,
-        "selected_source_count": 0,
+        "selected_source_count": 2,
         "cache_hit": false,
-        "archive_recovery_requested": true,
-        "attempt_count": 0,
-        "attempts": [],
-        "model_elapsed_seconds": 0.0,
-        "failure_code": "no_category_eligible_sources",
-        "failure_summary": "No source passed Crime & Safety category eligibility contract",
+        "archive_recovery_requested": false,
+        "attempt_count": 1,
+        "attempts": [
+          {
+            "attempt": 1,
+            "timeout_seconds": 120.0,
+            "elapsed_seconds": 13.399,
+            "result": "success"
+          }
+        ],
+        "model_elapsed_seconds": 13.399,
+        "failure_code": "",
+        "failure_summary": "",
         "sports_expired_event_preview_count": 0,
         "sports_expired_event_previews": [],
         "contextual_update_lead_rejection_count": 0,
@@ -3479,7 +3571,7 @@
         "category_eligibility_mode": "enforce",
         "category_eligibility_policy": "primary_crime_safety_focus_required",
         "category_eligibility_assessed_count": 3,
-        "category_eligibility_rejection_count": 2,
+        "category_eligibility_rejection_count": 1,
         "category_eligibility_rejections": [
           {
             "contract_version": "1.0-primary-crime-safety-focus",
@@ -3494,24 +3586,20 @@
             "local_nexus_signals": [],
             "headline": "Updates on some of the biggest road construction projects around the Palm Beaches in 2026",
             "source_url": "https://www.wptv.com/news/palm-beach-county/updates-on-some-of-the-biggest-road-construction-projects-around-the-palm-beaches-in-2026"
-          },
-          {
-            "contract_version": "1.0-primary-crime-safety-focus",
-            "category_key": "crime",
-            "mode": "enforce",
-            "policy": "primary_crime_safety_focus_required",
-            "eligible": false,
-            "would_reject": true,
-            "reason": "missing_primary_crime_safety_focus",
-            "positive_signals": [],
-            "competing_signals": [],
-            "local_nexus_signals": [],
-            "headline": "Human remains found near solar facility in St. Lucie County - WPBF",
-            "source_url": "https://www.wpbf.com/article/florida-st-lucie-county-human-skeletal-remains/74726188"
           }
         ],
         "published_story_duplicate_suppression_count": 8,
         "published_story_duplicate_suppressions": [
+          {
+            "category_key": "crime",
+            "source_headline": "Gov. DeSantis announces state security review in Martin County - WPBF",
+            "source_url": "https://www.wpbf.com/article/de-santis-press-conference-stuart-friday/74743791",
+            "editorial_story_id": "story_034777",
+            "canonical_slug": "2026-12-18-desantis-orders-florida-to-review-scholarship-funded-private-schools-charities-a",
+            "canonical_headline": "DeSantis orders Florida to review scholarship-funded private schools, charities and state contracts for terrorist ties",
+            "basis": "registry_same_event_and_persistent_story_skip",
+            "reason": "registry_skip_story_already_published"
+          },
           {
             "category_key": "crime",
             "source_headline": "Martin County sheriff says drug house had cocaine, gun and 7 children inside - WPBF",
@@ -3524,32 +3612,12 @@
           },
           {
             "category_key": "crime",
-            "source_headline": "Florida Gov. Ron DeSantis signs executive order at Martin County Sheriff's Office HQ - WPEC",
-            "source_url": "https://cbs12.com/news/local/florida-governor-ron-desantis-holds-news-conference-in-stuart-joined-by-education-commissioner-henry-mack-department-of-highway-safety-and-motor-vehicle-executive-dave-kerner-florida-news",
-            "editorial_story_id": "story_034777",
-            "canonical_slug": "2026-12-18-desantis-orders-florida-to-review-scholarship-funded-private-schools-charities-a",
-            "canonical_headline": "DeSantis orders Florida to review scholarship-funded private schools, charities and state contracts for terrorist ties",
-            "basis": "exact_source_and_persistent_story_skip",
-            "reason": "registry_skip_story_already_published"
-          },
-          {
-            "category_key": "crime",
             "source_headline": "Toddler found holding suspected vape pen during raid at Stuart drug house, sheriff says",
             "source_url": "https://www.wptv.com/news/treasure-coast/region-martin-county/toddler-found-holding-suspected-vape-pen-during-raid-at-stuart-drug-house-mcso",
             "editorial_story_id": "story_034843",
             "canonical_slug": "2026-12-18-seven-children-removed-from-suspected-martin-county-drug-house-three-arrested",
             "canonical_headline": "Seven children removed from suspected Martin County drug house; three arrested",
             "basis": "same_event_and_persistent_story_skip",
-            "reason": "registry_skip_story_already_published"
-          },
-          {
-            "category_key": "crime",
-            "source_headline": "Gov. DeSantis announces state security review in Martin County - WPBF",
-            "source_url": "https://www.wpbf.com/article/de-santis-press-conference-stuart-friday/74743791",
-            "editorial_story_id": "story_034777",
-            "canonical_slug": "2026-12-18-desantis-orders-florida-to-review-scholarship-funded-private-schools-charities-a",
-            "canonical_headline": "DeSantis orders Florida to review scholarship-funded private schools, charities and state contracts for terrorist ties",
-            "basis": "registry_same_event_and_persistent_story_skip",
             "reason": "registry_skip_story_already_published"
           },
           {
@@ -3570,6 +3638,16 @@
             "canonical_slug": "2026-12-17-vero-beach-chief-addresses-muted-cameras-interviews-in-deputy-dui-case",
             "canonical_headline": "Vero Beach chief addresses muted cameras, interviews in deputy DUI case",
             "basis": "exact_source_and_persistent_story_skip",
+            "reason": "registry_skip_story_already_published"
+          },
+          {
+            "category_key": "crime",
+            "source_headline": "Port St. Lucie man accused of pointing gun at driver with his 3 daughters in SUV - cw34.com",
+            "source_url": "https://cw34.com/news/local/port-st-lucie-road-rage-gun-threat-jason-trumbach-three-daughters-in-suv-aggravated-assault-child-abuse-witness-tampering-st-lucie-county-florida-news",
+            "editorial_story_id": "story_034371",
+            "canonical_slug": "2026-12-17-port-st-lucie-man-arrested-after-allegedly-pointing-gun-at-driver-as-daughters-r",
+            "canonical_headline": "Port St. Lucie man arrested after allegedly pointing gun at driver as daughters rode along",
+            "basis": "same_event_and_persistent_story_skip",
             "reason": "registry_skip_story_already_published"
           },
           {
@@ -3595,11 +3673,39 @@
         ],
         "story_aware_update_context_count": 0,
         "story_aware_update_context_bindings": [],
-        "material_update_promotion_evaluation_count": 5,
+        "material_update_promotion_evaluation_count": 6,
         "material_update_promotion_count": 0,
-        "material_update_promotion_cache_hit_count": 4,
+        "material_update_promotion_cache_hit_count": 5,
         "material_update_promotion_model_call_count": 1,
         "material_update_promotion_decisions": [
+          {
+            "category_key": "crime",
+            "source_headline": "Gov. DeSantis announces state security review in Martin County - WPBF",
+            "source_url": "https://www.wpbf.com/article/de-santis-press-conference-stuart-friday/74743791",
+            "canonical_slug": "2026-12-18-desantis-orders-florida-to-review-scholarship-funded-private-schools-charities-a",
+            "canonical_headline": "DeSantis orders Florida to review scholarship-funded private schools, charities and state contracts for terrorist ties",
+            "canonical_is_custom": false,
+            "identity_basis": "registry_same_event_and_persistent_story_skip",
+            "eligibility_reason": "newer_source_requires_materiality_decision",
+            "evaluated": true,
+            "promoted": false,
+            "cache_hit": false,
+            "model_call": true,
+            "action": "preserve_existing_canonical",
+            "semantic_status": "validated",
+            "semantic_action": "duplicate_use_existing_canonical",
+            "confidence": 0.99,
+            "shared_anchors": [
+              "Gov. Ron DeSantis announced the security review at the Martin County Sheriff's Office.",
+              "The review targets financial ties between scholarship-funded schools or charities and organizations designated as terrorist organizations under Florida law.",
+              "Education Commissioner Henry Mack and FDLE Commissioner Larry Keefe participated in the announcement."
+            ],
+            "novel_facts": [
+              "The incoming article additionally identifies FLHSMV Executive Director Dave Kerner as an attendee."
+            ],
+            "reason": "The location, participants and distinctive review directive identify the same government announcement despite the publication-date difference. The canonical already explains the directive substantially more fully. Kerner's attendance and the additional DeSantis quotation do not change the policy, its scope or its implementation and are not material updates.",
+            "validation_errors": []
+          },
           {
             "category_key": "crime",
             "source_headline": "Martin County sheriff says drug house had cocaine, gun and 7 children inside - WPBF",
@@ -3611,8 +3717,8 @@
             "eligibility_reason": "newer_source_requires_materiality_decision",
             "evaluated": true,
             "promoted": false,
-            "cache_hit": false,
-            "model_call": true,
+            "cache_hit": true,
+            "model_call": false,
             "action": "preserve_existing_canonical",
             "semantic_status": "validated",
             "semantic_action": "duplicate_use_existing_canonical",
@@ -3629,33 +3735,6 @@
               "The incoming report adds sheriff quotations describing rotten food and trash."
             ],
             "reason": "The distinctive location, children, arrests and seizures establish the same incident despite minor spelling differences and the later publication date. The canonical already reports expected additional charges and a fourth arrest. Specifying a possible charge and adding scene descriptions and quotations do not establish a material development or an independently newsworthy follow-up.",
-            "validation_errors": []
-          },
-          {
-            "category_key": "crime",
-            "source_headline": "Florida Gov. Ron DeSantis signs executive order at Martin County Sheriff's Office HQ - WPEC",
-            "source_url": "https://cbs12.com/news/local/florida-governor-ron-desantis-holds-news-conference-in-stuart-joined-by-education-commissioner-henry-mack-department-of-highway-safety-and-motor-vehicle-executive-dave-kerner-florida-news",
-            "canonical_slug": "2026-12-18-desantis-orders-florida-to-review-scholarship-funded-private-schools-charities-a",
-            "canonical_headline": "DeSantis orders Florida to review scholarship-funded private schools, charities and state contracts for terrorist ties",
-            "canonical_is_custom": false,
-            "identity_basis": "exact_source_and_persistent_story_skip",
-            "eligibility_reason": "newer_source_requires_materiality_decision",
-            "evaluated": true,
-            "promoted": false,
-            "cache_hit": true,
-            "model_call": false,
-            "action": "preserve_existing_canonical",
-            "semantic_status": "validated",
-            "semantic_action": "duplicate_use_existing_canonical",
-            "confidence": 1.0,
-            "shared_anchors": [
-              "DeSantis signed the executive order Friday at the Martin County Sheriff's Office.",
-              "The order requires reviews of scholarship-funded private schools, charities and state contracts for ties to state-designated terrorist organizations.",
-              "Both articles describe Henry Mack's immediate school reviews, development ownership reviews and the FDLE tip line.",
-              "Both use the same WPEC source URL and include the same CAIR designation and litigation history."
-            ],
-            "novel_facts": [],
-            "reason": "The incoming article repeats the same executive order, announcement and substantive details already present in the canonical body. The additional DeSantis quotation supplies rhetoric rather than a new policy provision or consequential development. The later publication date does not establish a separate event or material update.",
             "validation_errors": []
           },
           {
@@ -3687,21 +3766,6 @@
             ],
             "reason": "The location, children, distinctive vape-pen detail, seizures and arrests identify the same raid. The adult headcount is routine scene detail, not a material development. Differences in the spelling of the street and Luther Lamont's surname are not established corrections and do not indicate a separate event or substantive update.",
             "validation_errors": []
-          },
-          {
-            "category_key": "crime",
-            "source_headline": "Gov. DeSantis announces state security review in Martin County - WPBF",
-            "source_url": "https://www.wpbf.com/article/de-santis-press-conference-stuart-friday/74743791",
-            "canonical_slug": "2026-12-18-desantis-orders-florida-to-review-scholarship-funded-private-schools-charities-a",
-            "canonical_headline": "DeSantis orders Florida to review scholarship-funded private schools, charities and state contracts for terrorist ties",
-            "canonical_is_custom": false,
-            "identity_basis": "registry_same_event_and_persistent_story_skip",
-            "eligibility_reason": "incoming_not_newer_than_canonical",
-            "evaluated": false,
-            "promoted": false,
-            "cache_hit": false,
-            "model_call": false,
-            "action": "preserve_existing_canonical"
           },
           {
             "category_key": "crime",
@@ -3743,6 +3807,33 @@
             ],
             "novel_facts": [],
             "reason": "The canonical already includes the chief’s policy explanation, investigative response, crash circumstances, injuries and pending court date reported in the incoming article. Additional verbatim dialogue and the later publication date do not establish a material development or a distinct follow-up.",
+            "validation_errors": []
+          },
+          {
+            "category_key": "crime",
+            "source_headline": "Port St. Lucie man accused of pointing gun at driver with his 3 daughters in SUV - cw34.com",
+            "source_url": "https://cw34.com/news/local/port-st-lucie-road-rage-gun-threat-jason-trumbach-three-daughters-in-suv-aggravated-assault-child-abuse-witness-tampering-st-lucie-county-florida-news",
+            "canonical_slug": "2026-12-17-port-st-lucie-man-arrested-after-allegedly-pointing-gun-at-driver-as-daughters-r",
+            "canonical_headline": "Port St. Lucie man arrested after allegedly pointing gun at driver as daughters rode along",
+            "canonical_is_custom": false,
+            "identity_basis": "same_event_and_persistent_story_skip",
+            "eligibility_reason": "newer_source_requires_materiality_decision",
+            "evaluated": true,
+            "promoted": false,
+            "cache_hit": true,
+            "model_call": false,
+            "action": "preserve_existing_canonical",
+            "semantic_status": "validated",
+            "semantic_action": "duplicate_use_existing_canonical",
+            "confidence": 1.0,
+            "shared_anchors": [
+              "Jason Trumbach, 43, accused in the Dec. 11 road-rage confrontation around 7:15 a.m. on Crosstown Boulevard near Cashmere Boulevard.",
+              "White GMC SUV with House Doctors signage carrying Trumbach's daughters, ages 16, 13 and 8.",
+              "Same aggravated-assault, child-abuse and witness-tampering charges.",
+              "Same daughters' accounts, alleged instructions to describe finger-pointing, Dec. 15 text message and surrender of a black Glock 19."
+            ],
+            "novel_facts": [],
+            "reason": "The incoming article repeats the same incident, charges, witness accounts and investigative evidence already present in the canonical body. The different publisher and minor wording changes add no material development.",
             "validation_errors": []
           },
           {
@@ -3791,7 +3882,11 @@
           }
         ],
         "new_publication_stale_rejected_count": 0,
-        "elapsed_seconds": 46.851
+        "generation_status": "success",
+        "budget_seconds": 180.0,
+        "live_hero_headline": "Deputies deploy aerial support, K-9 to find missing 11-year-old Port St. Lucie girl",
+        "generated_card_count": 0,
+        "elapsed_seconds": 80.362
       },
       {
         "category_key": "business",
@@ -3799,7 +3894,7 @@
         "status": "category_eligibility_archive_recovery",
         "fetched_candidate_count": 24,
         "fresh_candidate_count": 22,
-        "publishable_source_count": 11,
+        "publishable_source_count": 12,
         "selected_source_count": 0,
         "cache_hit": false,
         "archive_recovery_requested": true,
@@ -3816,9 +3911,26 @@
         "article_framing_rejections": [],
         "category_eligibility_mode": "enforce",
         "category_eligibility_policy": "primary_business_development_focus_required",
-        "category_eligibility_assessed_count": 3,
-        "category_eligibility_rejection_count": 1,
+        "category_eligibility_assessed_count": 4,
+        "category_eligibility_rejection_count": 2,
         "category_eligibility_rejections": [
+          {
+            "contract_version": "1.0-business-development-primary-focus",
+            "category_key": "business",
+            "mode": "enforce",
+            "policy": "primary_business_development_focus_required",
+            "eligible": false,
+            "would_reject": true,
+            "reason": "missing_primary_business_development_focus",
+            "positive_signals": [],
+            "competing_signals": [],
+            "local_nexus_signals": [
+              "source_locality:st lucie county",
+              "source_locality:port st lucie"
+            ],
+            "headline": "Search underway for missing 11-year-old Port St. Lucie girl last seen in pajamas",
+            "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/search-underway-for-missing-11-year-old-port-st-lucie-girl-last-seen-in-pajamas"
+          },
           {
             "contract_version": "1.0-business-development-primary-focus",
             "category_key": "business",
@@ -3917,14 +4029,14 @@
           }
         ],
         "new_publication_stale_rejected_count": 0,
-        "elapsed_seconds": 40.339
+        "elapsed_seconds": 49.761
       },
       {
         "category_key": "sports",
         "category_label": "Sports",
         "status": "category_eligibility_archive_recovery",
-        "fetched_candidate_count": 24,
-        "fresh_candidate_count": 23,
+        "fetched_candidate_count": 25,
+        "fresh_candidate_count": 24,
         "publishable_source_count": 1,
         "selected_source_count": 0,
         "cache_hit": false,
@@ -3991,7 +4103,7 @@
         },
         "new_publication_stale_rejected_count": 0,
         "sports_editorial_source_rejections": [],
-        "elapsed_seconds": 27.956
+        "elapsed_seconds": 41.947
       },
       {
         "category_key": "things_to_do",
@@ -4056,7 +4168,7 @@
           }
         ],
         "new_publication_stale_rejected_count": 0,
-        "elapsed_seconds": 39.67
+        "elapsed_seconds": 50.469
       },
       {
         "category_key": "florida",
@@ -4094,13 +4206,13 @@
         "material_update_promotion_model_call_count": 0,
         "material_update_promotion_decisions": [],
         "new_publication_stale_rejected_count": 0,
-        "elapsed_seconds": 33.694
+        "elapsed_seconds": 35.1
       },
       {
         "category_key": "martin",
         "category_label": "Martin County",
         "status": "no_publishable_sources",
-        "fetched_candidate_count": 28,
+        "fetched_candidate_count": 27,
         "fresh_candidate_count": 22,
         "publishable_source_count": 0,
         "selected_source_count": 0,
@@ -4122,8 +4234,18 @@
         "category_eligibility_assessed_count": 0,
         "category_eligibility_rejection_count": 0,
         "category_eligibility_rejections": [],
-        "published_story_duplicate_suppression_count": 6,
+        "published_story_duplicate_suppression_count": 5,
         "published_story_duplicate_suppressions": [
+          {
+            "category_key": "martin",
+            "source_headline": "Gov. DeSantis announces state security review in Martin County - WPBF",
+            "source_url": "https://www.wpbf.com/article/de-santis-press-conference-stuart-friday/74743791",
+            "editorial_story_id": "story_034777",
+            "canonical_slug": "2026-12-18-desantis-orders-florida-to-review-scholarship-funded-private-schools-charities-a",
+            "canonical_headline": "DeSantis orders Florida to review scholarship-funded private schools, charities and state contracts for terrorist ties",
+            "basis": "registry_same_event_and_persistent_story_skip",
+            "reason": "registry_skip_story_already_published"
+          },
           {
             "category_key": "martin",
             "source_headline": "Martin County sheriff says drug house had cocaine, gun and 7 children inside - WPBF",
@@ -4142,26 +4264,6 @@
             "canonical_slug": "2026-12-18-desantis-orders-florida-to-review-scholarship-funded-private-schools-charities-a",
             "canonical_headline": "DeSantis orders Florida to review scholarship-funded private schools, charities and state contracts for terrorist ties",
             "basis": "exact_source_and_persistent_story_skip",
-            "reason": "registry_skip_story_already_published"
-          },
-          {
-            "category_key": "martin",
-            "source_headline": "Toddler found holding suspected vape pen during raid at Stuart drug house, sheriff says",
-            "source_url": "https://www.wptv.com/news/treasure-coast/region-martin-county/toddler-found-holding-suspected-vape-pen-during-raid-at-stuart-drug-house-mcso",
-            "editorial_story_id": "story_034843",
-            "canonical_slug": "2026-12-18-seven-children-removed-from-suspected-martin-county-drug-house-three-arrested",
-            "canonical_headline": "Seven children removed from suspected Martin County drug house; three arrested",
-            "basis": "same_event_and_persistent_story_skip",
-            "reason": "registry_skip_story_already_published"
-          },
-          {
-            "category_key": "martin",
-            "source_headline": "Gov. DeSantis announces state security review in Martin County - WPBF",
-            "source_url": "https://www.wpbf.com/article/de-santis-press-conference-stuart-friday/74743791",
-            "editorial_story_id": "story_034777",
-            "canonical_slug": "2026-12-18-desantis-orders-florida-to-review-scholarship-funded-private-schools-charities-a",
-            "canonical_headline": "DeSantis orders Florida to review scholarship-funded private schools, charities and state contracts for terrorist ties",
-            "basis": "registry_same_event_and_persistent_story_skip",
             "reason": "registry_skip_story_already_published"
           },
           {
@@ -4192,6 +4294,34 @@
         "material_update_promotion_cache_hit_count": 3,
         "material_update_promotion_model_call_count": 0,
         "material_update_promotion_decisions": [
+          {
+            "category_key": "martin",
+            "source_headline": "Gov. DeSantis announces state security review in Martin County - WPBF",
+            "source_url": "https://www.wpbf.com/article/de-santis-press-conference-stuart-friday/74743791",
+            "canonical_slug": "2026-12-18-desantis-orders-florida-to-review-scholarship-funded-private-schools-charities-a",
+            "canonical_headline": "DeSantis orders Florida to review scholarship-funded private schools, charities and state contracts for terrorist ties",
+            "canonical_is_custom": false,
+            "identity_basis": "registry_same_event_and_persistent_story_skip",
+            "eligibility_reason": "newer_source_requires_materiality_decision",
+            "evaluated": true,
+            "promoted": false,
+            "cache_hit": true,
+            "model_call": false,
+            "action": "preserve_existing_canonical",
+            "semantic_status": "validated",
+            "semantic_action": "duplicate_use_existing_canonical",
+            "confidence": 0.99,
+            "shared_anchors": [
+              "Gov. Ron DeSantis announced the security review at the Martin County Sheriff's Office.",
+              "The review targets financial ties between scholarship-funded schools or charities and organizations designated as terrorist organizations under Florida law.",
+              "Education Commissioner Henry Mack and FDLE Commissioner Larry Keefe participated in the announcement."
+            ],
+            "novel_facts": [
+              "The incoming article additionally identifies FLHSMV Executive Director Dave Kerner as an attendee."
+            ],
+            "reason": "The location, participants and distinctive review directive identify the same government announcement despite the publication-date difference. The canonical already explains the directive substantially more fully. Kerner's attendance and the additional DeSantis quotation do not change the policy, its scope or its implementation and are not material updates.",
+            "validation_errors": []
+          },
           {
             "category_key": "martin",
             "source_headline": "Martin County sheriff says drug house had cocaine, gun and 7 children inside - WPBF",
@@ -4252,51 +4382,6 @@
           },
           {
             "category_key": "martin",
-            "source_headline": "Toddler found holding suspected vape pen during raid at Stuart drug house, sheriff says",
-            "source_url": "https://www.wptv.com/news/treasure-coast/region-martin-county/toddler-found-holding-suspected-vape-pen-during-raid-at-stuart-drug-house-mcso",
-            "canonical_slug": "2026-12-18-seven-children-removed-from-suspected-martin-county-drug-house-three-arrested",
-            "canonical_headline": "Seven children removed from suspected Martin County drug house; three arrested",
-            "canonical_is_custom": false,
-            "identity_basis": "same_event_and_persistent_story_skip",
-            "eligibility_reason": "newer_source_requires_materiality_decision",
-            "evaluated": true,
-            "promoted": false,
-            "cache_hit": true,
-            "model_call": false,
-            "action": "preserve_existing_canonical",
-            "semantic_status": "validated",
-            "semantic_action": "duplicate_use_existing_canonical",
-            "confidence": 0.99,
-            "shared_anchors": [
-              "Same December 18 report of an MCSO SWAT raid at a suspected drug house on SE Katharine/Katherine Avenue.",
-              "Seven children, many toddlers, removed from unsanitary and dangerous conditions; one toddler held a suspected vape pen.",
-              "Same seized drugs, firearm and ammunition.",
-              "Three arrests, including Duane Lee Brown, 68, and Alesha Johnson, 46, with further arrests expected.",
-              "Florida Department of Children and Families contacted."
-            ],
-            "novel_facts": [
-              "Incoming specifies seven adults were present."
-            ],
-            "reason": "The location, children, distinctive vape-pen detail, seizures and arrests identify the same raid. The adult headcount is routine scene detail, not a material development. Differences in the spelling of the street and Luther Lamont's surname are not established corrections and do not indicate a separate event or substantive update.",
-            "validation_errors": []
-          },
-          {
-            "category_key": "martin",
-            "source_headline": "Gov. DeSantis announces state security review in Martin County - WPBF",
-            "source_url": "https://www.wpbf.com/article/de-santis-press-conference-stuart-friday/74743791",
-            "canonical_slug": "2026-12-18-desantis-orders-florida-to-review-scholarship-funded-private-schools-charities-a",
-            "canonical_headline": "DeSantis orders Florida to review scholarship-funded private schools, charities and state contracts for terrorist ties",
-            "canonical_is_custom": false,
-            "identity_basis": "registry_same_event_and_persistent_story_skip",
-            "eligibility_reason": "incoming_not_newer_than_canonical",
-            "evaluated": false,
-            "promoted": false,
-            "cache_hit": false,
-            "model_call": false,
-            "action": "preserve_existing_canonical"
-          },
-          {
-            "category_key": "martin",
             "source_headline": "Seven children rescued from suspected Martin County drug house, deputies say - WPEC",
             "source_url": "https://cbs12.com/news/local/seven-children-rescued-from-suspected-martin-county-drug-house-deputies-say-florida-news-local-news-florida-crime-local-crime",
             "canonical_slug": "2026-12-18-seven-children-removed-from-suspected-martin-county-drug-house-three-arrested",
@@ -4327,16 +4412,16 @@
           }
         ],
         "new_publication_stale_rejected_count": 0,
-        "elapsed_seconds": 33.021
+        "elapsed_seconds": 41.611
       },
       {
         "category_key": "st_lucie",
         "category_label": "St. Lucie County",
         "status": "generated_live",
         "fetched_candidate_count": 30,
-        "fresh_candidate_count": 21,
-        "publishable_source_count": 2,
-        "selected_source_count": 2,
+        "fresh_candidate_count": 23,
+        "publishable_source_count": 6,
+        "selected_source_count": 6,
         "cache_hit": false,
         "archive_recovery_requested": false,
         "attempt_count": 1,
@@ -4344,11 +4429,11 @@
           {
             "attempt": 1,
             "timeout_seconds": 120.0,
-            "elapsed_seconds": 18.694,
+            "elapsed_seconds": 31.128,
             "result": "success"
           }
         ],
-        "model_elapsed_seconds": 18.694,
+        "model_elapsed_seconds": 31.128,
         "failure_code": "",
         "failure_summary": "",
         "sports_expired_event_preview_count": 0,
@@ -4360,7 +4445,7 @@
             "required": true,
             "passed": false,
             "story_form": "update",
-            "lead_word_count": 37,
+            "lead_word_count": 31,
             "baseline_anchor": "",
             "baseline_present": true,
             "baseline_anchor_present": true,
@@ -4384,17 +4469,17 @@
               "new_development_missing"
             ],
             "source_title": "Update on human remains found in remote St. Lucie County - WPBF",
-            "headline": "Search continues near St. Lucie County solar facility after human remains found"
+            "headline": "Search for more human remains continues near St. Lucie County solar facility"
           }
         ],
         "article_framing_rejection_count": 0,
         "article_framing_rejections": [],
         "category_eligibility_mode": "existing_geographic_enforce",
         "category_eligibility_policy": "county_locality",
-        "category_eligibility_assessed_count": 2,
+        "category_eligibility_assessed_count": 6,
         "category_eligibility_rejection_count": 0,
         "category_eligibility_rejections": [],
-        "published_story_duplicate_suppression_count": 9,
+        "published_story_duplicate_suppression_count": 7,
         "published_story_duplicate_suppressions": [
           {
             "category_key": "st_lucie",
@@ -4438,16 +4523,6 @@
           },
           {
             "category_key": "st_lucie",
-            "source_headline": "St. Lucie County firefighters honor fallen brothers by supporting family at milestones",
-            "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/st-lucie-county-firefighters-honor-fallen-brothers-by-supporting-family-at-milestones",
-            "editorial_story_id": "story_034717",
-            "canonical_slug": "2026-12-18-st-lucie-county-firefighters-fulfill-austin-hodges-graduation-promise-to-sister",
-            "canonical_headline": "St. Lucie County firefighters fulfill Austin Hodge’s graduation promise to sister",
-            "basis": "exact_source_and_persistent_story_skip",
-            "reason": "registry_skip_story_already_published"
-          },
-          {
-            "category_key": "st_lucie",
             "source_headline": "Port St. Lucie man accused of pointing gun at driver with his 3 daughters in SUV - WPEC",
             "source_url": "https://cbs12.com/news/local/port-st-lucie-road-rage-gun-threat-jason-trumbach-three-daughters-in-suv-aggravated-assault-child-abuse-witness-tampering-st-lucie-county-florida-news",
             "editorial_story_id": "story_034371",
@@ -4475,23 +4550,13 @@
             "canonical_headline": "Man dies after being struck by Brightline train in St. Lucie County",
             "basis": "exact_source_and_persistent_story_skip",
             "reason": "registry_skip_story_already_published"
-          },
-          {
-            "category_key": "st_lucie",
-            "source_headline": "Port St. Lucie teacher arrested on 8 counts of possessing child pornography - WPEC",
-            "source_url": "https://cbs12.com/news/local/st-lucie-county-teacher-arrested-eight-counts-child-pornography-possession-bayshore-elementary-port-st-lucie-st-martin-county-sheriff-lucie-county-florida-news",
-            "editorial_story_id": "story_034407",
-            "canonical_slug": "2026-12-16-bayshore-elementary-teacher-arrested-on-8-child-sexual-abuse-image-charges",
-            "canonical_headline": "Bayshore Elementary teacher arrested on 8 child sexual abuse image charges",
-            "basis": "exact_source_and_persistent_story_skip",
-            "reason": "registry_skip_story_already_published"
           }
         ],
         "story_aware_update_context_count": 0,
         "story_aware_update_context_bindings": [],
-        "material_update_promotion_evaluation_count": 5,
+        "material_update_promotion_evaluation_count": 4,
         "material_update_promotion_count": 0,
-        "material_update_promotion_cache_hit_count": 3,
+        "material_update_promotion_cache_hit_count": 2,
         "material_update_promotion_model_call_count": 2,
         "material_update_promotion_decisions": [
           {
@@ -4513,13 +4578,13 @@
             "confidence": 1.0,
             "shared_anchors": [
               "Roger, a 35-year-old chimpanzee at Save the Chimps in Fort Pierce",
-              "August pacemaker procedure for complete heart block discovered during a routine checkup",
+              "August pacemaker procedure following a complete heart block diagnosis",
               "Procedure performed at Sawgrass Veterinary Cardiology using a Medtronic-donated wireless pacemaker",
               "Recovery included one week of indoor monitoring; latest heart reading was normal",
               "Identical WPBF source URL"
             ],
             "novel_facts": [],
-            "reason": "The incoming article repeats the same procedure, diagnosis, device details and recovery status already present in the canonical. The later publication date adds no material development.",
+            "reason": "The incoming article repeats the same procedure, diagnosis, recovery and normal heart reading already present in the canonical body. Its later publication date and reworded headline introduce no material development.",
             "validation_errors": []
           },
           {
@@ -4573,28 +4638,13 @@
               "Both involve missing-person reports in Fort Pierce and mention the St. Lucie County Sheriff's Office."
             ],
             "novel_facts": [
-              "The incoming article concerns Patrick Robert Michaels, an adult man last seen Dec. 13.",
-              "The sheriff's office issued a public missing-person alert for Michaels on Dec. 18."
+              "The incoming article concerns Patrick Robert Michaels, an adult man last seen December 13, with a missing-person alert issued December 18.",
+              "The candidate concerns 5-year-old Mayra Glory Odelus, who disappeared October 24 and was found dead in a pond near Portofino Landing Apartments that day."
             ],
             "reason": "Model contradicted the already-proven canonical identity; preserve existing canonical and retry on a later run.",
             "validation_errors": [
               "known_canonical_identity_conflict"
             ]
-          },
-          {
-            "category_key": "st_lucie",
-            "source_headline": "St. Lucie County firefighters honor fallen brothers by supporting family at milestones",
-            "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/st-lucie-county-firefighters-honor-fallen-brothers-by-supporting-family-at-milestones",
-            "canonical_slug": "2026-12-18-st-lucie-county-firefighters-fulfill-austin-hodges-graduation-promise-to-sister",
-            "canonical_headline": "St. Lucie County firefighters fulfill Austin Hodge’s graduation promise to sister",
-            "canonical_is_custom": false,
-            "identity_basis": "exact_source_and_persistent_story_skip",
-            "eligibility_reason": "incoming_not_newer_than_canonical",
-            "evaluated": false,
-            "promoted": false,
-            "cache_hit": false,
-            "model_call": false,
-            "action": "preserve_existing_canonical"
           },
           {
             "category_key": "st_lucie",
@@ -4669,52 +4719,22 @@
             "cache_hit": false,
             "model_call": false,
             "action": "preserve_existing_canonical"
-          },
-          {
-            "category_key": "st_lucie",
-            "source_headline": "Port St. Lucie teacher arrested on 8 counts of possessing child pornography - WPEC",
-            "source_url": "https://cbs12.com/news/local/st-lucie-county-teacher-arrested-eight-counts-child-pornography-possession-bayshore-elementary-port-st-lucie-st-martin-county-sheriff-lucie-county-florida-news",
-            "canonical_slug": "2026-12-16-bayshore-elementary-teacher-arrested-on-8-child-sexual-abuse-image-charges",
-            "canonical_headline": "Bayshore Elementary teacher arrested on 8 child sexual abuse image charges",
-            "canonical_is_custom": false,
-            "identity_basis": "exact_source_and_persistent_story_skip",
-            "eligibility_reason": "newer_source_requires_materiality_decision",
-            "evaluated": true,
-            "promoted": false,
-            "cache_hit": true,
-            "model_call": false,
-            "action": "preserve_existing_canonical",
-            "semantic_status": "validated",
-            "semantic_action": "duplicate_use_existing_canonical",
-            "confidence": 1.0,
-            "shared_anchors": [
-              "Jason Scott Rosenberg, 31, arrested while heading to Bayshore Elementary School on eight child sexual abuse image possession charges",
-              "Martin County investigation began with a June Internet Crimes Against Children Task Force tip",
-              "Reported confession, ongoing review of additional devices and possible further charges",
-              "St. Lucie Public Schools terminating his employment",
-              "Booking into Martin County Jail on a $200,000 bond"
-            ],
-            "novel_facts": [
-              "Incoming article describes footage of Rosenberg leaving the sheriff’s office in handcuffs."
-            ],
-            "reason": "The incoming article repeats the same arrest and all substantive investigative, employment and public-service facts already in the canonical body. Footage description and additional quotation add routine scene detail and rhetoric, not a material development.",
-            "validation_errors": []
           }
         ],
-        "new_publication_stale_rejected_count": 1,
+        "new_publication_stale_rejected_count": 0,
         "generation_status": "success",
         "budget_seconds": 180.0,
-        "live_hero_headline": "Brightline train strikes man in St. Lucie County",
-        "generated_card_count": 0,
-        "elapsed_seconds": 75.871
+        "live_hero_headline": "Deputies deploy aerial support, K-9 to find missing 11-year-old Port St. Lucie girl",
+        "generated_card_count": 1,
+        "elapsed_seconds": 95.37
       },
       {
         "category_key": "indian_river",
         "category_label": "Indian River County",
         "status": "category_eligibility_archive_recovery",
-        "fetched_candidate_count": 27,
+        "fetched_candidate_count": 28,
         "fresh_candidate_count": 22,
-        "publishable_source_count": 4,
+        "publishable_source_count": 5,
         "selected_source_count": 0,
         "cache_hit": false,
         "archive_recovery_requested": true,
@@ -4731,11 +4751,21 @@
         "article_framing_rejections": [],
         "category_eligibility_mode": "existing_geographic_enforce",
         "category_eligibility_policy": "county_locality",
-        "category_eligibility_assessed_count": 4,
+        "category_eligibility_assessed_count": 5,
         "category_eligibility_rejection_count": 0,
         "category_eligibility_rejections": [],
-        "published_story_duplicate_suppression_count": 5,
+        "published_story_duplicate_suppression_count": 6,
         "published_story_duplicate_suppressions": [
+          {
+            "category_key": "indian_river",
+            "source_headline": "Indian River County schools announce 98% graduation rate, moving district to 5th statewide - WPEC",
+            "source_url": "https://news.google.com/rss/articles/CBMilAJBVV95cUxQcWtMOVdkcFQteVlUUXpBdFJfc0t3TDEyOE1Cemp0VFNqbXVqMDVtOWNMOHBCSnJNcm9tYUVha3FjZ1Y2aU5idVNWT3pkN2NoV1lLVjdBRFFjTzhwcnZtcV84QW9udjU2b1FwM3h1NzZmRWZIbnpGcF9vN292Vlo4TkNFZFAwbmM0OXJTX2g5dlVwUFRNakNDWk9qaGF1ZU1YYy1wSTBhX0JFMTRvQVM2MGk3YWx5YmhaTlI1emJCUzQ5RWpHQ0ZpZkZzQThycTBMMktKRWVnQ3dZRE04Mk5rNm1iZ2NYeXRhb0RpLU9EUjh6OFk3SFJlbHlEV3NWSWZrYURpbkJyWUhjeTFVQ1RKTnBNZ0o",
+            "editorial_story_id": "story_034876",
+            "canonical_slug": "2026-12-18-indian-river-county-graduation-rate-reaches-98-lifting-district-to-fifth-in-flor",
+            "canonical_headline": "Indian River County graduation rate reaches 98%, lifting district to fifth in Florida",
+            "basis": "registry_same_event_and_persistent_story_skip",
+            "reason": "registry_skip_story_already_published"
+          },
           {
             "category_key": "indian_river",
             "source_headline": "Indian River County deputies search for missing girl last seen in September - WPEC",
@@ -4794,6 +4824,21 @@
         "material_update_promotion_cache_hit_count": 2,
         "material_update_promotion_model_call_count": 0,
         "material_update_promotion_decisions": [
+          {
+            "category_key": "indian_river",
+            "source_headline": "Indian River County schools announce 98% graduation rate, moving district to 5th statewide - WPEC",
+            "source_url": "https://news.google.com/rss/articles/CBMilAJBVV95cUxQcWtMOVdkcFQteVlUUXpBdFJfc0t3TDEyOE1Cemp0VFNqbXVqMDVtOWNMOHBCSnJNcm9tYUVha3FjZ1Y2aU5idVNWT3pkN2NoV1lLVjdBRFFjTzhwcnZtcV84QW9udjU2b1FwM3h1NzZmRWZIbnpGcF9vN292Vlo4TkNFZFAwbmM0OXJTX2g5dlVwUFRNakNDWk9qaGF1ZU1YYy1wSTBhX0JFMTRvQVM2MGk3YWx5YmhaTlI1emJCUzQ5RWpHQ0ZpZkZzQThycTBMMktKRWVnQ3dZRE04Mk5rNm1iZ2NYeXRhb0RpLU9EUjh6OFk3SFJlbHlEV3NWSWZrYURpbkJyWUhjeTFVQ1RKTnBNZ0o",
+            "canonical_slug": "2026-12-18-indian-river-county-graduation-rate-reaches-98-lifting-district-to-fifth-in-flor",
+            "canonical_headline": "Indian River County graduation rate reaches 98%, lifting district to fifth in Florida",
+            "canonical_is_custom": false,
+            "identity_basis": "registry_same_event_and_persistent_story_skip",
+            "eligibility_reason": "insufficient_source_depth",
+            "evaluated": false,
+            "promoted": false,
+            "cache_hit": false,
+            "model_call": false,
+            "action": "preserve_existing_canonical"
+          },
           {
             "category_key": "indian_river",
             "source_headline": "Indian River County deputies search for missing girl last seen in September - WPEC",
@@ -4898,7 +4943,7 @@
           }
         ],
         "new_publication_stale_rejected_count": 0,
-        "elapsed_seconds": 35.151
+        "elapsed_seconds": 52.287
       }
     ]
   }
