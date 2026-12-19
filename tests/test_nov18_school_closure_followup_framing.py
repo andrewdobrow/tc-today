@@ -21,9 +21,19 @@ def test_nov18_article_leads_with_review_not_repeated_closure():
     assert NEW in page
     assert OLD not in page
     assert OLD_LEAD not in page
-    assert "St. Lucie school superintendent Jon Prince pledges to review district decisions" in page
-    assert 'class="article-body"><p>St. Lucie Public Schools Superintendent' in page
-    assert "review its policies and decisions" in page
+    # The discovery metadata pass now uses the complete opening sentence
+    # rather than the older hand-written summary. Check the actual approved
+    # lead and the search description independently, not obsolete copy that
+    # only appeared in metadata.
+    lead = (
+        "St. Lucie Public Schools Superintendent Dr. Jon Prince said the district "
+        "will review its policies and decisions during the Nov. 2 flooding after "
+        "video showed a student wading through chest-high water after getting off "
+        "a school bus in Port St. Lucie."
+    )
+    assert 'class="article-body"><p>' + lead in page
+    assert f'<meta name="description" content="{lead}">' in page
+    assert f'<meta property="og:description" content="{lead}">' in page
     assert "St. Lucie County schools to close Wednesday after early dismissal" in closure
     assert f"<title>{NEW} | Treasure Coast Today</title>" in page
 

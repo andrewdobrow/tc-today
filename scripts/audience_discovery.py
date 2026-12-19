@@ -308,11 +308,57 @@ def same_incident(entry, candidate):
     ))
 
 
+
+# Election-night scores have a short discovery lifespan, unlike coverage of
+# what elected officials subsequently do. Require electoral evidence rather
+# than treating every "wins", "votes", "district" or "primary" as an election.
+_ELECTION_RESULT = re.compile(
+    r"\b(?:election results?|election night|wins? (?:re[- ]?election|(?:the )?(?:democratic|republican) (?:primary|nomination)|(?:a |the )?(?:\w+ )?term)|"
+    r"won (?:re[- ]?election|(?:the )?(?:democratic|republican) nomination)|"
+    r"(?:unseats?|defeats?|wins?|won|elected|concedes?|projected to win)\b.{0,85}\b(?:election|runoff|primary|nomination|(?:council|commission|school board|senate|congressional|mayoral|mayor|governor)\b.{0,35}\b(?:seat|race|district|term)|mayor|governor)|"
+    r"(?:voter |election )turnout\b.{0,60}\b(?:rises?|falls?|results?|percent|%)|"
+    r"(?:election|runoff|primary)\b.{0,55}\b(?:results?|winner|won|wins?|turnout))\b", re.I)
+_ELECTORAL_CONTEXT = re.compile(r"\b(?:election|re[- ]?election|runoff|ballots?|voter turnout|(?:votes?|vote share) for (?:governor|mayor|(?:the )?senate)|congressional district|mayoral race|governor's race|senate race|democratic nomination|republican nomination|school board|city council|county commission)\b", re.I)
+_RESULT_ACTION = re.compile(r"\b(?:wins?|won|defeats?|unseats?|elected|concedes?|projected to win|heads? to (?:a |the |november )?runoff)\b", re.I)
+_POLICY_ACTION = re.compile(r"\b(?:approv(?:es|ed)|adopts?|enacts?|implements?|funds?|takes office|sworn in|appoints?|budget|ordinance|legislation|lawsuit|court ruling|certification challenge|recount|investigation)\b", re.I)
+_ELECTION_LOGISTICS = re.compile(r"\b(?:early voting (?:begins|starts|ends|opens|closes)|polling (?:place|location)s?|voting location|voters? head to (?:the )?polls|election day (?:guide|hours|locations)|sample ballots?|voter registration deadline)\b", re.I)
+_ELECTION_CAMPAIGN = re.compile(r"\b(?:candidates? (?:seek election|vie for|outline priorities|debate)|(?:gubernatorial|mayoral|congressional|senate) (?:primary )?polling|primary polling|campaign poll|(?:primary|election) (?:poll|polling)|(?:holds?|builds?)\b.{0,45}\b(?:lead|advantage)\b.{0,70}\b(?:primary|election)|(?:primary|election)\b.{0,60}\b(?:polling|poll shows))\b", re.I)
+_EDUCATION_OUTCOME = re.compile(r"\b(?:graduation rates?|reading proficiency|math proficiency|academic (?:achievement|performance|results|progress)|student (?:achievement|performance|outcomes|proficiency)|school (?:grades?|ratings?)|school district\b.{0,45}\b(?:earns?|receives?|maintains?)\b.{0,20}\b(?:rating|grade)|school ratings|(?:test|assessment) scores|school enrollment)\b", re.I)
+_EDUCATION_POLICY = re.compile(r"\b(?:school district|school board|school superintendent|schools?|education)\b.{0,75}\b(?:superintendent|enrollment|academic|proficiency|curriculum|budget|funding|raises|layoffs|school choice|strategy|programs?|rating|grades?)\b|\bsuperintendent\b.{0,60}\b(?:candidate|search|appointed|selection|step down|final year)\b", re.I)
+_EDUCATION_INCIDENT = re.compile(r"\b(?:arrest\w*|shoot\w*|bomb threat|lockdown|trespass\w*|abuse|killed|death|crash|sentenc\w*|football|basketball|hazing|weapon|rumor)\b", re.I)
+
+
+def election_news_kind(title, teaser):
+    if _ELECTION_RESULT.search(title):
+        return "election-result"
+    if _RESULT_ACTION.search(title) and _ELECTORAL_CONTEXT.search(title + " " + teaser) and not _POLICY_ACTION.search(title):
+        # The teaser disambiguates a bare candidate win from a sports/lottery win.
+        if re.search(r"\b(?:election|re[- ]?election|runoff|nomination|(?:seat|race|district|term)\b.{0,55}\b(?:votes?|defeating|ballot)|(?:votes?|vote share) for (?:governor|mayor|(?:the )?senate))\b", title + " " + teaser, re.I):
+            return "election-result"
+    if _ELECTION_LOGISTICS.search(title):
+        return "election-logistics"
+    if _ELECTION_CAMPAIGN.search(title) and not _POLICY_ACTION.search(title):
+        return "election-campaign"
+    return ""
+
+
+def education_outcomes(entry):
+    title = html.unescape(str(entry.get("headline") or ""))
+    return recommendation_kind(entry) == "durable" and not _EDUCATION_INCIDENT.search(title) and bool(_EDUCATION_OUTCOME.search(title))
+
+
+def education_background(entry):
+    title = html.unescape(str(entry.get("headline") or ""))
+    return recommendation_kind(entry) == "durable" and not _EDUCATION_INCIDENT.search(title) and bool(_EDUCATION_OUTCOME.search(title) or _EDUCATION_POLICY.search(title))
+
+
 @lru_cache(maxsize=8192)
 def _recommendation_kind(title, teaser, weather_flag):
     # Legal developments, safety policy and enduring congestion are distinct
     # news subjects, even if a crash is part of their background.
     text = title + " " + teaser
+    if kind := election_news_kind(title, teaser):
+        return kind
     if _FOLLOWUP.search(title):
         return "durable"
     if weather_flag or _WEATHER.search(title):
@@ -351,6 +397,8 @@ def recommendation_topics(entry):
     keys = set(topic_keys(entry))
     if transport_background(entry):
         keys.add("transportation-background")
+    if education_background(entry):
+        keys.add("education-background")
     return frozenset(keys)
 
 
@@ -401,6 +449,15 @@ def recommendation_expiry(entry):
     teaser = html.unescape(str(entry.get("teaser") or ""))
     text = title + " " + teaser
     published = _publication_time(entry)
+    # Election results and campaign snapshots remain historical records, not
+    # evergreen recommendations. Use the original publication time, never a
+    # cosmetic edit. Logistics use a shorter fallback if the date is unknown.
+    if kind in ("election-result", "election-campaign", "election-logistics"):
+        if not published:
+            return datetime.min.replace(tzinfo=timezone.utc)
+        if kind == "election-logistics":
+            return _explicit_deadline(title, published) or _explicit_deadline(teaser, published) or published + timedelta(days=3)
+        return published + timedelta(days=7)
     # Resolved incidents are not useful recommendations even on the same day.
     def confirmed_resolution(value):
         # A notice that lanes WILL reopen is not a confirmed reopening.
