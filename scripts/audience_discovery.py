@@ -53,6 +53,92 @@ def topic_keys(entry):
     return _topics_for_title(html.unescape(str(entry.get("headline") or "")))
 
 
+# Hub membership is intentionally broader than the headline-only relationship
+# signals used by article recommendations. Keep those ranking signals unchanged.
+# A county-category article can belong to a topic without being reclassified.
+_DEVELOPMENT_PLANNING = re.compile(
+    r"\b(?:mixed[- ]use|rezon(?:e[ds]?|ing)|site plans?|"
+    r"(?:re)?developments?|developers?|subdivisions?|land[- ]use|"
+    r"annex(?:ation[s]?|ed|ing)|agricultural enclaves?|"
+    r"impact[- ]fees?|zoning|development agreements?|"
+    r"building permits?|data cent(?:er|re)s?)\b", re.I)
+_DEVELOPMENT_PROJECT = re.compile(
+    r"\b(?:town(?:houses?|homes?)|condos?|condominiums?|apartments?|"
+    r"dwelling units?|housing (?:development|supply|construction)|"
+    r"\d[\d,]*[- ](?:unit|home|acre)s?\b|"
+    r"industrial parks?|commerce centers?|warehouses?|shopping centers?|"
+    r"rv parks?|(?:regional|neighborhood|surf) parks?|"
+    r"(?:water|wastewater) treatment plants?|"
+    r"septic[- ]to[- ]sewer|drainage projects?|flood mitigation|"
+    r"road restoration|fairgrounds|marinas?|stadiums?|"
+    r"(?:hotel|resort|industrial|commercial|residential) (?:projects?|facilit(?:y|ies)|community|space)|"
+    r"(?:construction|rebuild|redevelopment) (?:deadline|plans?|projects?|contracts?|schedules?))\b", re.I)
+_DEVELOPMENT_ACTION = re.compile(
+    r"\b(?:propos\w*|approv\w*|consider\w*|reject\w*|deni\w*|"
+    r"plans?|planned|planning|commissioners?|council|hearing|"
+    r"construction|construct\w*|groundbreaking|breaks? ground|broke ground|"
+    r"build(?:ing|s)?|rebuild\w*|renovat\w*|expan[ds]\w*|"
+    r"open(?:s|ed|ing)|new|deadline|extension|financ\w*|"
+    r"agreement|moratorium|invest\w*|permitt\w*|permits?|"
+    r"funding|design\w*|restor\w*|project|negotiat\w*|"
+    r"waiv\w*|growth|development)\b", re.I)
+_DEVELOPMENT_INCIDENT = re.compile(
+    r"\b(?:arrest(?:s|ed)?|shoot(?:ing|ings|s)?|shot|burgl\w*|"
+    r"theft|stolen|robber\w*|homicide|murder|fatal|crash(?:es|ed)?|"
+    r"house fire|apartment fire|structure fire|rabies|missing (?:child|girl|boy|person)|"
+    r"pleads? guilty|sentenced|scam(?:s)?|fake (?:invoices|emails)|"
+    r"internship|terrorist ties)\b", re.I)
+_LOCAL_DEVELOPMENT_PLACE = re.compile(
+    r"\b(?:treasure coast|martin county|st\.? lucie county|indian river county|"
+    r"port st\.? lucie|fort pierce|vero beach|sebastian|fellsmere|"
+    r"stuart|indiantown|palm city|hobe sound|jensen beach|port salerno|"
+    r"hutchinson island|tradition)\b", re.I)
+
+
+def development_coverage(entry):
+    """Discover local physical development and land-use coverage from archive copy.
+
+    Use the published headline and teaser, not a stale permalink or just its
+    county/business label. Require substantive project/planning evidence rather
+    than matching an apartment, construction truck or hotel as an incident venue.
+    """
+    title = html.unescape(str(entry.get("headline") or ""))
+    teaser = html.unescape(str(entry.get("teaser") or ""))
+    combined = title + " " + teaser
+    local_keys = {str(entry.get("category_key") or "")}
+    for field in ("county_keys", "category_keys"):
+        value = entry.get(field)
+        if isinstance(value, (list, tuple, set)):
+            local_keys.update(str(key) for key in value)
+        elif isinstance(value, str):
+            local_keys.update(re.split(r"[\s,]+", value))
+    if not local_keys.intersection(COUNTIES) and not _LOCAL_DEVELOPMENT_PLACE.search(combined):
+        return False
+    if _DEVELOPMENT_INCIDENT.search(title):
+        return False
+    # Economic-development organizations and developmental disabilities are not
+    # land-use evidence by themselves. The remaining text can still qualify.
+    clean = re.sub(r"\beconomic development (?:council|organization|agency|program)\b", "", combined, flags=re.I)
+    if _DEVELOPMENT_PLANNING.search(title) and _DEVELOPMENT_PLANNING.search(clean):
+        return True
+    if _DEVELOPMENT_PROJECT.search(clean) and _DEVELOPMENT_ACTION.search(title):
+        return True
+    # Some county headlines describe a decision without naming the land-use
+    # mechanism; the teaser supplies that detail (e.g., Costco or fairgrounds).
+    if _DEVELOPMENT_PLANNING.search(clean) and _DEVELOPMENT_ACTION.search(title):
+        return True
+    return False
+
+
+def hub_topic_keys(entry):
+    """Topic directory membership; do not change recommendation ranking."""
+    keys = set(topic_keys(entry))
+    keys.discard("development")
+    if development_coverage(entry):
+        keys.add("development")
+    return frozenset(keys)
+
+
 def slug_for(entry):
     slug = str(entry.get("canonical_slug") or entry.get("slug") or "")
     return slug if SLUG.fullmatch(slug) else ""
@@ -294,7 +380,7 @@ def render_hubs(root, archive, *, page_head, page_header, page_footer, story_car
         desc = f"Independent local reporting for {places}. Follow local government, public safety, business, development and community news, with links to our original coverage."
         specs.append((slug, title, desc, [r for r in rows if key in county_keys(r)]))
     for slug, (title, _, description) in TOPICS.items():
-        specs.append((slug, title, description, [r for r in rows if slug in topic_keys(r)]))
+        specs.append((slug, title, description, [r for r in rows if slug in hub_topic_keys(r)]))
     report = {}
     for slug, title, desc, matches in specs:
         if len(matches) < 3:
@@ -304,7 +390,8 @@ def render_hubs(root, archive, *, page_head, page_header, page_footer, story_car
             report[slug] = {"stories": len(matches), "rendered": False}
             continue
         url = "https://treasurecoast.today/" + slug + "/"
-        latest = matches[:40]
+        # Development is a cumulative reporting resource, not a 40-story feed.
+        latest = matches if slug == "development" else matches[:40]
         schema = {"@context": "https://schema.org", "@type": "CollectionPage", "name": title, "description": desc, "url": url,
                   "mainEntity": {"@type": "ItemList", "itemListElement": [
                       {"@type": "ListItem", "position": i, "url": "https://treasurecoast.today/articles/" + slug_for(r) + ".html", "name": r["headline"]}
@@ -317,7 +404,7 @@ def render_hubs(root, archive, *, page_head, page_header, page_footer, story_car
         path = root / slug / "index.html"
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(page, encoding="utf-8")
-        report[slug] = {"stories": len(matches), "rendered": True}
+        report[slug] = {"stories": len(matches), "displayed": len(latest), "rendered": True}
     block = directory(root, cities)
     # Crosslink existing town hubs and homepage to stable, crawlable resources.
     paths = [root / "index.html"] + [root / c["slug"] / "index.html" for c in cities] + [root / s / "index.html" for s in hub_paths(root)]
@@ -328,7 +415,7 @@ def render_hubs(root, archive, *, page_head, page_header, page_footer, story_car
             city_block = block
             if city:
                 local = [r for r in rows if city["slug"] in {c["slug"] for c in entry_cities(r)}]
-                counts = {k: sum(k in topic_keys(r) for r in local) for k in TOPICS}
+                counts = {k: sum(k in hub_topic_keys(r) for r in local) for k in TOPICS}
                 top = sorted((k for k in counts if counts[k] >= 3 and (root / k / "index.html").exists()), key=lambda k: (-counts[k], k))[:3]
                 if top:
                     focus = "<p><strong>Coverage topics in " + html.escape(city["name"]) + ":</strong> " + _link_list([(k, TOPICS[k][0]) for k in top]) + "</p>"
@@ -348,7 +435,7 @@ def article_topic_links(page, entry, root):
     page = re.sub(re.escape(TOPIC_START) + r".*?" + re.escape(TOPIC_END), "", page, flags=re.S)
     if not editorial(entry):
         return page
-    items = [(k, TOPICS[k][0]) for k in sorted(topic_keys(entry)) if (root / k / "index.html").exists()]
+    items = [(k, TOPICS[k][0]) for k in sorted(hub_topic_keys(entry)) if (root / k / "index.html").exists()]
     if not items:
         return page
     anchor = page.find("<!-- TCT_ARTICLE_RECIRCULATION_END -->")

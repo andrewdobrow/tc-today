@@ -82,3 +82,67 @@ def test_hub_sitemap_does_not_touch_event_entries(tmp_path):
     assert "https://treasurecoast.today/events/example.html" in sitemap.read_text()
     assert "https://treasurecoast.today/development/" in sitemap.read_text()
     assert d.append_hub_sitemap(tmp_path)["added"] == 0
+
+
+def test_development_hub_recovers_county_articles_from_headlines_and_teasers():
+    cases = [
+        ("Sebastian to consider 404-acre Liberty Park annexation Dec. 2", ""),
+        ("St. Lucie County approves 72-site RV park north of Fort Pierce", ""),
+        ("Port St. Lucie extends Tradition Regional Park construction deadline to April 2027", ""),
+        ("Fort Pierce to consider 181-townhome community off Sunrise Boulevard", ""),
+        ("159-acre industrial park proposed west of Kings Highway", ""),
+        ("Martin County approves Indiantown fairgrounds plan", "Commissioners approved the major final site plan."),
+        ("Indian River County rejects agricultural enclave request for 35-acre property", ""),
+        ("Martin County seeks conservation designation for 40 acres", "The county is changing the land-use designation and zoning."),
+        ("Vero Beach ends Three Corners talks amid dispute over deposit extension", "The talks concern a waterfront redevelopment."),
+        ("Martin County approves Tropical Farms water treatment plant expansion", ""),
+        ("Martin County revises flood mitigation plans for eight Palm City neighborhoods", ""),
+        ("Port St. Lucie approves Costco, Entertainment District, Rehab Hospital", "The council approved three major site plans for development."),
+    ]
+    for i, (headline, teaser) in enumerate(cases):
+        row = story(str(i), headline, teaser=teaser)
+        assert "development" in d.hub_topic_keys(row), headline
+
+
+def test_development_hub_excludes_incidental_venues_and_nonlocal_projects():
+    for headline, teaser in [
+        ("Port St. Lucie man arrested at apartment complex", "Police arrested a suspect at a residential development."),
+        ("Stuart warns businesses of fake city invoices", "The emails request development fees."),
+        ("Fort Pierce construction truck crashes on highway", ""),
+        ("Local students complete internship", "The Economic Development Council organized the internship."),
+        ("Fellsmere rabies alert near Sonrise Apartments", ""),
+    ]:
+        assert "development" not in d.hub_topic_keys(story("incident", headline, teaser=teaser))
+    nonlocal_row = dict(story("outside", "Orlando approves 400 townhomes"), county_keys=[], category_key="florida")
+    assert "development" not in d.hub_topic_keys(nonlocal_row)
+
+
+def test_development_hub_displays_all_public_canonical_matches(tmp_path):
+    folder = tmp_path / "articles"
+    folder.mkdir()
+    rows = []
+    for i in range(55):
+        slug = f"local-project-{i}"
+        row = story(slug, f"Martin County approves {i + 50} townhomes")
+        rows.append(row)
+        (folder / f"{slug}.html").write_text(
+            f'<head><link rel="canonical" href="https://treasurecoast.today/articles/{slug}.html"></head><h1 class="article-headline">Story</h1>'
+        )
+    rows.append(story("sponsored", "New residential development", sponsored=True))
+    (folder / "sponsored.html").write_text(
+        '<head><link rel="canonical" href="https://treasurecoast.today/articles/sponsored.html"></head><h1 class="article-headline">Sponsored</h1>'
+    )
+    rows.append(story("redirect", "Development approved"))
+    (folder / "redirect.html").write_text('<head><meta http-equiv="refresh" content="0;url=/other"></head>')
+    rows.append(story("not-published", "Townhome proposal"))
+    report = d.render_hubs(
+        tmp_path, rows, page_head=lambda *a, **k: "", page_header=lambda **k: "",
+        page_footer=lambda: "", story_card=lambda r: f'<a href="/articles/{r["slug"]}.html">{r["headline"]}</a>',
+        county_keys=lambda r: r["county_keys"], cities=[], entry_date=lambda r: r["date"],
+        entry_cities=lambda r: [],
+    )
+    assert report["development"] == {"stories": 55, "displayed": 55, "rendered": True}
+    page = (tmp_path / "development" / "index.html").read_text()
+    assert all(f'/articles/local-project-{i}.html' in page for i in range(55))
+    assert not any(f'/articles/{slug}.html' in page for slug in ("sponsored", "redirect", "not-published"))
+    assert report["martin"]["displayed"] == 40
