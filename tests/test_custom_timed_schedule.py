@@ -1,6 +1,5 @@
 from datetime import datetime, timezone
 import json
-from zoneinfo import ZoneInfo
 
 import pytest
 
@@ -43,19 +42,3 @@ def test_future_invalid_schedule_rejected_by_package_validator(tmp_path):
     path.write_text(json.dumps([dict(headline="Future story", category="martin",
         body="Future copy", publish_on="2026-12-19", publish_at="2026-12-20T08:00")]))
     assert any("publish_at local date must match publish_on" in error for error in validate_custom_queue(path))
-
-
-def test_loader_holds_future_entries_and_releases_only_due(tmp_path, monkeypatch):
-    from tests.test_custom_queue_fail_closed import _load_generate
-    g = _load_generate()
-    monkeypatch.setattr(g, "OUTPUT_DIR", tmp_path)
-    rows = [dict(headline=f"Scheduled article {n}", body=f"Copy {n}", category="martin",
-                 slug=f"scheduled-{n}", custom_id=f"scheduled-{n}",
-                 publish_on="2026-12-19", publish_at=f"2026-12-19T{hour}:00")
-            for n, hour in enumerate(("08", "11", "14"))]
-    (tmp_path / "custom_articles.json").write_text(json.dumps(rows))
-    et = ZoneInfo("America/New_York")
-    before = datetime(2026, 12, 19, 7, 59, tzinfo=et)
-    noon = datetime(2026, 12, 19, 12, 0, tzinfo=et)
-    assert g.load_custom_articles(now_et=before) == []
-    assert {row["custom_id"] for row in g.load_custom_articles(now_et=noon)} == {"scheduled-0", "scheduled-1"}

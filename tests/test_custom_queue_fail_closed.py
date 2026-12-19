@@ -143,3 +143,20 @@ def test_duplicate_requested_slug_fails_package_validation(tmp_path):
     errors = validate_custom_queue(path)
     assert len(errors) == 1
     assert "reuses slug 'same-custom-slug'" in errors[0]
+
+def test_loader_holds_future_entries_and_releases_only_due(tmp_path, monkeypatch):
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+
+    g = _load_generate()
+    monkeypatch.setattr(g, "OUTPUT_DIR", tmp_path)
+    rows = [dict(headline=f"Scheduled article {n}", body=f"Copy {n}", category="martin",
+                 slug=f"scheduled-{n}", custom_id=f"scheduled-{n}",
+                 publish_on="2026-12-19", publish_at=f"2026-12-19T{hour}:00")
+            for n, hour in enumerate(("08", "11", "14"))]
+    (tmp_path / "custom_articles.json").write_text(json.dumps(rows))
+    et = ZoneInfo("America/New_York")
+    before = datetime(2026, 12, 19, 7, 59, tzinfo=et)
+    noon = datetime(2026, 12, 19, 12, 0, tzinfo=et)
+    assert g.load_custom_articles(now_et=before) == []
+    assert {row["custom_id"] for row in g.load_custom_articles(now_et=noon)} == {"scheduled-0", "scheduled-1"}
