@@ -2275,8 +2275,8 @@ def update_sitemap(*, now: datetime | None = None) -> dict:
         existing.add(loc); added += 1
     ET.indent(tree, space="  ")
     tree.write(path, encoding="utf-8", xml_declaration=True)
-    discovery = _build_event_discovery(events if isinstance(events, list) else [], now=now)
-    return {"added":added,"removed_event_urls":removed_event_urls,"total":len(existing),"event_discovery":discovery}
+    event_discovery = _build_event_discovery(events if isinstance(events, list) else [], now=now)
+    return {"added":added,"removed_event_urls":removed_event_urls,"total":len(existing),"event_discovery":event_discovery}
 
 
 def prune_expired_event_detail_pages() -> dict:
