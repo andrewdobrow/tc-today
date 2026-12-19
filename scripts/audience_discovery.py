@@ -9,6 +9,9 @@ import json
 import re
 from collections import defaultdict
 from functools import lru_cache
+from datetime import datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
+from zoneinfo import ZoneInfo
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -249,12 +252,186 @@ def public_targets(root, archive):
     return targets
 
 
+
+# Reader value is measured at the recommendation refresh, not at the date of
+# the article being read. Never reset a traffic alert's lifetime on a copy edit.
+_EASTERN = ZoneInfo("America/New_York")
+_CRASH = re.compile(r"\b(?:crash(?:es|ed)?|wreck(?:s|ed)?|collision[s]?|collid(?:es|ed|ing)|rollover[s]?|jackknife[sd]?)\b", re.I)
+_NON_ROAD_CRASH = re.compile(r"\b(?:aircraft|helicopter|plane|gyrocopter|stock market|crypto|boat|train|computer)\b", re.I)
+_VEHICLE_FIRE = re.compile(r"\b(?:vehicle|car|truck|bus|tractor[- ]trailer|semi[- ]truck|pickup|semi)\b.{0,35}\b(?:fire|flames|caught fire)\b|\b(?:fire|flames)\b.{0,35}\b(?:vehicle|truck|bus|tractor[- ]trailer)\b", re.I)
+_ROAD = re.compile(r"\b(?:lanes?|ramps?|roads?|highways?|interstate|i[- ]?95|turnpike|traffic|detours?|bridges?|roadway)\b", re.I)
+_DISRUPTION = re.compile(r"\b(?:clos(?:e[sd]?|ure[s]?|ing)|block(?:s|ed|ing|age)?|shut(?:s|ting)? down|reopen(?:s|ed|ing)?|snarl(?:s|ed)?|backup[s]?|backs? up|delays?|restrictions?|divert(?:s|ed|ing)?|detours?)\b", re.I)
+_RESOLVED = re.compile(r"\b(?:reopen(?:s|ed)|(?:lanes?|roads?|ramps?|traffic|scene|backup|closure|warning|watch|alert|advisory)\s+(?:(?:has|have|had|is|are|was|were|now|been)\s+)*(?:clear(?:s|ed)?|reopened|lifted|canceled|cancelled|expired|ended)|traffic (?:resumes|returns to normal)|all clear)\b", re.I)
+_FOLLOWUP = re.compile(r"\b(?:lawsuit|wrongful death|civil suit|pleads? guilty|sentenc(?:ed|ing)|convict(?:ed|ion)|trial|indict(?:ed|ment)|charg(?:ed|es)|arrest report|criminal investigation|safety (?:study|audit|review|recommendations?)|crash data|crash trends|dangerous intersection|safety improvements?|calls? for|press(?:es)? (?:fdot|officials|county)|(?:lighting|crosswalk|speed limits?)\b.{0,35}\b(?:proposal|plan|improvement|funding))\b", re.I)
+_WEATHER = re.compile(r"\b(?:flood|tornado|hurricane|tropical storm|severe thunderstorm|heat|wind|coastal flood|rip current|surf|freeze|frost|weather|storm surge|red flag)\b.{0,45}\b(?:watch|warning|advisory|alert)\b|\b(?:watch|warning|advisory|alert)\b.{0,45}\b(?:flood|tornado|hurricane|tropical storm|severe thunderstorm|heat|wind|rip current|surf|freeze|weather)\b", re.I)
+_LONG_TRANSPORT = re.compile(r"\b(?:transportation (?:funding|proposal|plan|program|budget|project|infrastructure|study|needs|committee|advisory)|metropolitan planning organization|(?:road|highway|turnpike|interstate|bridge|corridor|intersection) (?:widening|expansion|extension|replacement|improvements?|restoration|construction project|safety improvements?|design|funding)|interchanges?|road safety|traffic safety|congestion (?:study|relief|plan)|(?:commute|commuters|rush.hour).{0,55}\b(?:daily|each day|every day|intersection)|(?:proposed|planned|direct)\b.{0,75}\b(?:turnpike|i[- ]?95|interstate|highway)\b.{0,30}\b(?:link|connection|connector)|(?:turnpike|i[- ]?95|interstate|highway)\b.{0,45}\b(?:link|connection|connector|widening|expansion))\b", re.I)
+_WEEKLY = re.compile(r"\b(?:weekly traffic report|traffic report)\b", re.I)
+_MONTH = r"Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?"
+_MONTHS = {s: i for i, s in enumerate(("jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"), 1)}
+_DATE_RANGE = re.compile(r"\b(" + _MONTH + r")\.?\s+(\d{1,2})\s*(?:[-–—]|to|through)\s*(?:(" + _MONTH + r")\.?\s+)?(\d{1,2})(?:,?\s+(20\d{2}))?\b", re.I)
+_END_DATE = re.compile(r"\b(?:until|through|ends?|ending|expires?|expiring)\s+(?:(?:on|midnight on)\s+)?(" + _MONTH + r")\.?\s+(\d{1,2})(?:,?\s+(20\d{2}))?\b", re.I)
+_WEEKDAY = re.compile(r"\b(?:until|through|expires?|ending)\s+(?:(\d{1,2})(?::(\d{2}))?\s*(a\.?m\.?|p\.?m\.?)\s+)?(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|today|tonight|tomorrow)\b", re.I)
+_CLOCK = re.compile(r"\b(?:until|through|expires?)\s+(\d{1,2})(?::(\d{2}))?\s*(a\.?m\.?|p\.?m\.?)", re.I)
+
+
+def _instant(value):
+    value = str(value or "").strip()
+    if not value:
+        return None
+    try:
+        dt = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        try:
+            dt = parsedate_to_datetime(value)
+        except (TypeError, ValueError, OverflowError):
+            return None
+    return (dt if dt.tzinfo else dt.replace(tzinfo=_EASTERN)).astimezone(_EASTERN)
+
+
+def _publication_time(entry):
+    for field in ("canonical_first_published_at", "first_published", "date"):
+        if dt := _instant(entry.get(field)):
+            return dt
+    return None
+
+
+def same_incident(entry, candidate):
+    # Do not use a shared recurring series, location or topic as an expiry
+    # exception. Only an explicit event/incident identity or direct parent link.
+    for key in ("editorial_event_key", "incident_anchor_key", "editorial_story_id"):
+        val = str(entry.get(key) or "").strip()
+        if val and val == str(candidate.get(key) or "").strip():
+            return True
+    return bool(slug_for(entry) and slug_for(candidate) and (
+        entry.get("related_parent_slug") == slug_for(candidate)
+        or candidate.get("related_parent_slug") == slug_for(entry)
+    ))
+
+
+@lru_cache(maxsize=8192)
+def _recommendation_kind(title, teaser, weather_flag):
+    # Legal developments, safety policy and enduring congestion are distinct
+    # news subjects, even if a crash is part of their background.
+    text = title + " " + teaser
+    if _FOLLOWUP.search(title):
+        return "durable"
+    if weather_flag or _WEATHER.search(title):
+        return "weather"
+    if (_CRASH.search(title) and not _NON_ROAD_CRASH.search(title)) or _VEHICLE_FIRE.search(title):
+        return "incident"
+    if _WEEKLY.search(title):
+        return "weekly"
+    if _ROAD.search(title) and _DISRUPTION.search(title):
+        if re.search(r"\b(?:commuters|commute hours|daily congestion|recurring congestion)\b", text, re.I) and not re.search(r"\b(?:crash|wreck|collision|debris|vehicle fire)\b", text, re.I):
+            return "durable"
+        if re.search(r"\b(?:planned|scheduled|overnight|construction|roadwork|road work|resurfacing|repairs?|until|through)\b", text, re.I):
+            return "scheduled"
+        return "disruption"
+    return "durable"
+
+
+def recommendation_kind(entry):
+    return _recommendation_kind(html.unescape(str(entry.get("headline") or "")),
+                                html.unescape(str(entry.get("teaser") or "")),
+                                entry.get("is_weather_alert") is True)
+
+
+def transport_background(entry):
+    title = html.unescape(str(entry.get("headline") or ""))
+    teaser = html.unescape(str(entry.get("teaser") or ""))
+    return recommendation_kind(entry) == "durable" and bool(
+        _LONG_TRANSPORT.search(title)
+        or (re.search(r"\b(?:intersection|road|highway|turnpike|i[- ]?95|bridge)\b", title, re.I)
+            and re.search(r"\b(?:commuters|commute hours|daily congestion|recurring congestion)\b", title + " " + teaser, re.I))
+        or (_CRASH.search(title) and _FOLLOWUP.search(title) and re.search(r"\b(?:lighting|crosswalk|speed limit|safety)\b", title, re.I))
+    )
+
+
+def recommendation_topics(entry):
+    keys = set(topic_keys(entry))
+    if transport_background(entry):
+        keys.add("transportation-background")
+    return frozenset(keys)
+
+
+def _end_of_day(dt):
+    return dt.replace(hour=0, minute=0, second=0, microsecond=0) + timedelta(days=1)
+
+
+def _explicit_deadline(text, published):
+    # The headline/teaser may contain an inclusive calendar range, a specific
+    # end date, or an alert ending at a named weekday/time. Interpret ET.
+    def date_end(month, day, year):
+        month = _MONTHS[month[:3].lower()]
+        year = int(year) if year else published.year + int(published.month == 12 and month == 1)
+        try:
+            return _end_of_day(published.replace(year=year, month=month, day=int(day)))
+        except ValueError:
+            return None
+    if m := _DATE_RANGE.search(text):
+        return date_end(m[3] or m[1], m[4], m[5])
+    if m := _END_DATE.search(text):
+        return date_end(m[1], m[2], m[3])
+    if m := _WEEKDAY.search(text):
+        day = m[4].lower()
+        if day in ("today", "tonight"):
+            delta = 0
+        elif day == "tomorrow":
+            delta = 1
+        else:
+            delta = (("monday","tuesday","wednesday","thursday","friday","saturday","sunday").index(day) - published.weekday()) % 7
+        target = published + timedelta(days=delta)
+        if not m[1]:
+            return _end_of_day(target)
+        hour = int(m[1]) % 12 + (12 if m[3].lower().startswith("p") else 0)
+        return target.replace(hour=hour, minute=int(m[2] or 0), second=0, microsecond=0)
+    if m := _CLOCK.search(text):
+        hour = int(m[1]) % 12 + (12 if m[3].lower().startswith("p") else 0)
+        target = published.replace(hour=hour, minute=int(m[2] or 0), second=0, microsecond=0)
+        return target if target >= published else None
+    return None
+
+
+def recommendation_expiry(entry):
+    """Return the actual display deadline or None for durable reporting."""
+    kind = recommendation_kind(entry)
+    if kind == "durable":
+        return None
+    title = html.unescape(str(entry.get("headline") or ""))
+    teaser = html.unescape(str(entry.get("teaser") or ""))
+    text = title + " " + teaser
+    published = _publication_time(entry)
+    # Resolved incidents are not useful recommendations even on the same day.
+    if _RESOLVED.search(title) or (_RESOLVED.search(teaser) and not re.search(r"\b(?:expected|scheduled|planned|will|should|may|could)\s+(?:to\s+)?reopen", teaser, re.I)):
+        return datetime.min.replace(tzinfo=timezone.utc)
+    if not published:
+        return datetime.min.replace(tzinfo=timezone.utc)
+    if kind in ("weekly", "scheduled", "weather"):
+        for field in ("alert_expires_at", "expires_at", "closure_end_at", "coverage_end_at"):
+            if deadline := _instant(entry.get(field)):
+                return deadline
+        if deadline := _explicit_deadline(title, published) or _explicit_deadline(teaser, published):
+            return deadline
+    # Unspecified periods cannot be assumed to remain active. Weekly reports
+    # have a bounded seven-day fallback; other transient items get 24 hours.
+    return published + timedelta(days=7 if kind == "weekly" else 1)
+
+
+def recommendation_eligible(entry, candidate, now=None, *, expiry=None):
+    if same_incident(entry, candidate):
+        return True
+    if expiry is None:
+        expiry = recommendation_expiry(candidate)
+    return expiry is None or (now or datetime.now(timezone.utc)) < expiry
+
+
+
 def historical_index(archive):
     by_subject = defaultdict(list)
     for entry in archive:
         if not editorial(entry):
             continue
-        for key in topic_keys(entry):
+        for key in recommendation_topics(entry):
             by_subject[("topic", key)].append(entry)
         for phrase in named_subjects(entry):
             by_subject[("name", phrase.casefold())].append(entry)
@@ -263,7 +440,7 @@ def historical_index(archive):
 
 def historical_candidates(entry, index):
     rows = []
-    for key in sorted(topic_keys(entry)):
+    for key in sorted(recommendation_topics(entry)):
         rows.extend(index[("topic", key)])
     for phrase in sorted(named_subjects(entry)):
         rows.extend(index[("name", phrase.casefold())])
@@ -281,7 +458,7 @@ def context_candidates(page, index):
     return rows
 
 
-def context_links(page, entry, candidates, targets, max_links=3):
+def context_links(page, entry, candidates, targets, max_links=3, *, now=None):
     """Wrap exact existing text; never add words, edit quoted copy or touch ads."""
     page = OWN_LINK.sub(lambda m: m.group(1), page)
     if not editorial(entry):
@@ -296,6 +473,10 @@ def context_links(page, entry, candidates, targets, max_links=3):
         slug = slug_for(row)
         date = str(row.get("date") or row.get("first_published") or "")[:10]
         if slug == source or slug not in targets or not date or not source_date or date > source_date:
+            continue
+        if not recommendation_eligible(entry, row, now):
+            continue
+        if recommendation_kind(row) != 'durable' and not same_incident(entry, row):
             continue
         for phrase in named_subjects(row):
             phrases[phrase.casefold()][slug] = (phrase, date)

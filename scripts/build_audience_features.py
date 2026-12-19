@@ -607,19 +607,28 @@ def _related_strength(entry: dict, candidate: dict) -> tuple[bool, bool, int, bo
 def _strong_related_match(entry: dict, candidate: dict) -> bool:
     """A mid-story link needs an actual topical connection, not mere geography."""
     story, series, overlap, topic = _related_strength(entry, candidate)
+    if discovery.same_incident(entry, candidate):
+        return True
+    # A short-lived disruption or isolated crash is never substantive
+    # background for an unrelated article, even while the alert is fresh.
+    if discovery.recommendation_kind(candidate) != 'durable':
+        return False
+    if discovery.transport_background(entry):
+        return discovery.transport_background(candidate) or story or series
     named = bool({s.casefold() for s in discovery.named_subjects(entry)} & {s.casefold() for s in discovery.named_subjects(candidate)})
-    substantive = bool(discovery.topic_keys(entry) & discovery.topic_keys(candidate))
+    substantive = bool(discovery.recommendation_topics(entry) & discovery.recommendation_topics(candidate))
     specific_conflict = bool(_specific_recirculation_topics(entry) | _specific_recirculation_topics(candidate)) and not bool(_specific_recirculation_topics(entry) & _specific_recirculation_topics(candidate))
     return story or series or (not specific_conflict and (named or substantive or overlap >= 2 or (topic and overlap >= 1)))
 
 
-def _related_entries(entry: dict, candidates: list[dict], limit: int = 5) -> tuple[str, list[dict]]:
+def _related_entries(entry: dict, candidates: list[dict], limit: int = 5, *, now=None, expiry_by_slug=None) -> tuple[str, list[dict]]:
     """Genuine story connections first; otherwise choose the same city/county.
 
     In particular, *never* leave the sidebar and Read Next empty merely because
     no headline shares two words. Fall back to geographic relevance rather than
     arbitrary same-category stories from other parts of Florida.
     """
+    now = now or datetime.now(timezone.utc)
     current_slug = str(entry.get("canonical_slug") or entry.get("slug") or "")
     current_cities = entry["_tct_cities"] if "_tct_cities" in entry else {c["slug"] for c in _entry_cities(entry)}
     current_counties = entry["_tct_counties"] if "_tct_counties" in entry else _entry_county_keys(entry)
@@ -642,6 +651,13 @@ def _related_entries(entry: dict, candidates: list[dict], limit: int = 5) -> tup
             continue
         if not str(candidate.get("headline") or "").strip() or not _entry_date(candidate):
             continue
+        if expiry_by_slug is not None and slug in expiry_by_slug:
+            deadline = expiry_by_slug[slug]
+            eligible = deadline is None or now < deadline or discovery.same_incident(entry, candidate)
+        else:
+            eligible = discovery.recommendation_eligible(entry, candidate, now)
+        if not eligible:
+            continue
         candidate_cities = candidate["_tct_cities"] if "_tct_cities" in candidate else {c["slug"] for c in _entry_cities(candidate)}
         candidate_counties = candidate["_tct_counties"] if "_tct_counties" in candidate else _entry_county_keys(candidate)
         same_city = bool(current_cities & candidate_cities)
@@ -662,7 +678,7 @@ def _related_entries(entry: dict, candidates: list[dict], limit: int = 5) -> tup
                 dt = None
         timestamp = dt.toordinal() if dt else 0
         named = bool({s.casefold() for s in discovery.named_subjects(entry)} & {s.casefold() for s in discovery.named_subjects(candidate)})
-        substantive = bool(discovery.topic_keys(entry) & discovery.topic_keys(candidate))
+        substantive = bool(discovery.recommendation_topics(entry) & discovery.recommendation_topics(candidate))
         if _strong_related_match(entry, candidate):
             # A real follow-up always outranks merely geographic suggestions.
             strength = (10000 if same_story else 0) + (5000 if same_series else 0)
@@ -671,6 +687,9 @@ def _related_entries(entry: dict, candidates: list[dict], limit: int = 5) -> tup
             strength += 450 if named else 0
             strength += 180 if substantive else 0
             strength += 50 if substantive and same_county else 0
+            if discovery.transport_background(entry) and discovery.transport_background(candidate):
+                strength += 450 if same_county else 100
+                strength += 150 if same_city else 0
             # Prefer recent coverage when relevance is otherwise comparable.
             age = abs((current_dt - dt).days) if current_dt and dt else 0
             if not (same_story or same_series):
@@ -1044,7 +1063,9 @@ def _prepare_recirculation_features(archive: list[dict]) -> None:
 
 
 def enhance_articles(archive: list[dict]) -> dict:
+    now = datetime.now(timezone.utc)
     _prepare_recirculation_features(archive)
+    expiry_by_slug = {discovery.slug_for(row): discovery.recommendation_expiry(row) for row in archive}
     ranked_archive = sorted(archive, key=lambda e: _entry_date(e), reverse=True)
     candidates = ranked_archive[:300]
     historical = discovery.historical_index(ranked_archive)
@@ -1107,9 +1128,9 @@ def enhance_articles(archive: list[dict]) -> dict:
         pool = candidates + relevant_pool
         if discovery.slug_for(entry) in public_targets:
             pool = [row for row in pool if discovery.slug_for(row) in public_targets]
-        title, related = _related_entries(entry, pool)
+        title, related = _related_entries(entry, pool, now=now, expiry_by_slug=expiry_by_slug)
         has_strong_match = bool(related and _strong_related_match(entry, related[0]))
-        text = discovery.context_links(text, entry, pool + discovery.context_candidates(text, historical), public_targets)
+        text = discovery.context_links(text, entry, pool + discovery.context_candidates(text, historical), public_targets, now=now)
         text = _insert_article_recirculation(
             text, related,
             allow_inline=bool(related and not (entry.get("sponsored") or entry.get("is_sponsored"))),
