@@ -14,16 +14,16 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 TOPICS = {
-    "development": ("Treasure Coast Development", r"\b(?:mixed.use|rezon(?:ing|ed)|site plan|development|developer|subdivision|land use|apartments?|townhouses?|industrial park|commerce center)\b",
-        "Follow proposed and approved developments, rezonings, construction projects and land-use decisions across Martin, St. Lucie and Indian River counties. Reports distinguish proposals from approvals and construction progress."),
-    "traffic": ("Treasure Coast Traffic & Roadwork", r"\b(?:roadwork|road work|road widening|roadway|traffic report|lane closure|ramp closure|road closure|intersection|turnpike|i-95|bridge replacement|culvert|road repairs?)\b",
-        "Find reporting on road closures, transportation projects, highway improvements and construction. Check the date and any stated end date in each report before relying on a closure notice."),
-    "housing": ("Treasure Coast Housing", r"\b(?:affordable housing|housing|apartments?|townhouses?|residential development|homeowners insurance|home prices|rental housing|subdivision)\b",
-        "Explore local housing supply, affordability, residential development, insurance and policy decisions. Our reporting follows public decisions and their implications for residents."),
-    "property-taxes": ("Treasure Coast Property Taxes", r"\b(?:property tax(?:es)?|millage|homestead exemption|tax assessment|amendment 3|tax increment financing|fire protection assessment|ad valorem)\b",
-        "Follow property-tax proposals, millage decisions, assessments and local budget implications. Read the underlying coverage for the jurisdiction, effective date and status of each proposal."),
-    "hurricane-guide": ("Treasure Coast Hurricane Coverage & Preparedness", r"\b(?:hurricane|tropical storm|storm surge|evacuation zone|hurricane preparedness)\b",
-        "Explore hurricane preparedness, tropical-weather reporting and local recovery coverage. This is an archive and reporting resource, not a live emergency warning; check official emergency management and National Hurricane Center alerts for current instructions."),
+    "development": ("Treasure Coast Development News", r"\b(?:mixed.use|rezon(?:ing|ed)|site plan|development|developer|subdivision|land use|apartments?|townhouses?|industrial park|commerce center)\b",
+        "Latest Treasure Coast development news: proposed and approved developments, rezonings, construction projects and land-use decisions in Martin, St. Lucie and Indian River counties. Reports distinguish proposals, approvals and construction progress."),
+    "traffic": ("Treasure Coast Traffic News & Roadwork", r"\b(?:roadwork|road work|road widening|roadway|traffic report|lane closure|ramp closure|road closure|intersection|turnpike|i-95|bridge replacement|culvert|road repairs?)\b",
+        "Latest Treasure Coast traffic news, road closures, roadwork, transportation projects and highway improvements. Check each report's date and any stated end date before relying on a closure notice."),
+    "housing": ("Treasure Coast Housing News", r"\b(?:affordable housing|housing|apartments?|townhouses?|residential development|homeowners insurance|home prices|rental housing|subdivision)\b",
+        "Latest Treasure Coast housing news on housing supply, affordability, residential development, homeowners insurance and policy decisions affecting local residents."),
+    "property-taxes": ("Treasure Coast Property Tax News", r"\b(?:property tax(?:es)?|millage|homestead exemption|tax assessment|amendment 3|tax increment financing|fire protection assessment|ad valorem)\b",
+        "Latest Treasure Coast property tax news on homestead exemptions, millage rates, assessments, tax policy and local budgets. Check each report for its jurisdiction, effective date and proposal status."),
+    "hurricane-guide": ("Treasure Coast Hurricane News & Preparedness", r"\b(?:hurricane|tropical storm|storm surge|evacuation zone|hurricane preparedness)\b",
+        "Latest Treasure Coast hurricane news, tropical-weather reporting, preparedness and recovery coverage. This is a reporting archive, not a live emergency warning; check official emergency management and National Hurricane Center alerts for current instructions."),
 }
 COUNTIES = {
     "martin": ("Martin County News", "martin", "Stuart, Jensen Beach, Palm City and Hobe Sound"),
@@ -457,7 +457,7 @@ def render_hubs(root, archive, *, page_head, page_header, page_footer, story_car
         page = ('<!DOCTYPE html><!-- TCT_DISCOVERY_HUB --><html lang="en"><head>' + page_head(title + " | Treasure Coast Today", desc, "/" + slug + "/", structured_data=schema)
                 + '</head><body>' + page_header(active="") + '<main class="city-page"><nav class="tct-breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><span aria-current="page">' + html.escape(title)
                 + '</span></nav><header class="city-page-hero"><span class="city-page-eyebrow">Treasure Coast Today</span><h1>' + html.escape(title) + '</h1><p>' + html.escape(desc)
-                + '</p></header><h2>Latest coverage</h2><div class="city-page-grid">' + cards + '</div><p><a href="/archive.html">Explore the complete news archive</a></p></main>' + page_footer() + '</body></html>')
+                + '</p></header><h2>Latest news</h2><div class="city-page-grid">' + cards + '</div><p><a href="/archive.html">Explore the complete news archive</a></p></main>' + page_footer() + '</body></html>')
         path = root / slug / "index.html"
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(page, encoding="utf-8")
