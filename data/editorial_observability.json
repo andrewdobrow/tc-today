@@ -7,7 +7,7 @@
     "resolver_version": "3.0",
     "relationship_engine_version": "1.5"
   },
-  "generated_at": "2026-12-19T19:57:24Z",
+  "generated_at": "2026-12-19T21:51:59Z",
   "mode": "enforce",
   "publication_behavior_changed": false,
   "activation": {
@@ -23,8 +23,8 @@
     "enforceable_recommendation_count": 0,
     "applied_action_count": 0,
     "circuit_breaker_tripped": false,
-    "placements_before": 8,
-    "placements_after": 8,
+    "placements_before": 7,
+    "placements_after": 7,
     "publication_behavior_changed": false,
     "current_regression_gate_passed": true,
     "recommendations": [],
@@ -49,23 +49,23 @@
   },
   "registry_path": "data/editorial_story_registry.json",
   "audit": {
-    "candidates_processed": 187,
+    "candidates_processed": 190,
     "routes": {
-      "generate_new": 38,
-      "skip": 149
+      "generate_new": 32,
+      "skip": 158
     },
     "eligibility": {
-      "listing": 2,
-      "low_value": 139,
-      "publishable": 46
+      "listing": 1,
+      "low_value": 144,
+      "publishable": 45
     },
     "source_classes": {
-      "aggregator": 139,
-      "local_news": 26,
-      "regional_news": 19,
+      "aggregator": 144,
+      "local_news": 27,
+      "regional_news": 16,
       "unknown": 3
     },
-    "rejected_count": 2,
+    "rejected_count": 1,
     "rejected_examples": [
       {
         "headline": "Deputies deploy aerial support, K-9 unit in search for missing Port St. Lucie girl - cw34.com",
@@ -75,28 +75,20 @@
           "Headline resembles a property listing rather than a news event"
         ],
         "source_class": "unknown"
-      },
-      {
-        "headline": "Deputies deploy aerial support, K-9 unit in search for missing Port St. Lucie girl - WPEC",
-        "source_url": "https://cbs12.com/news/local/missing-11-year-old-port-st-lucie-girl-brittney-ariel-miller-st-lucie-county-sheriffs-office-search-aerial-support-k9-unit-treasure-coast-florida-news-december-19-2026",
-        "status": "listing",
-        "reasons": [
-          "Headline resembles a property listing rather than a news event"
-        ],
-        "source_class": "regional_news"
       }
     ]
   },
   "relationships": {
     "counts": {
-      "new_story": 35,
-      "same_event": 152
+      "follow_up": 1,
+      "new_story": 26,
+      "same_event": 163
     },
     "examples": [
       {
-        "story_id": "story_035023",
-        "title": "Salvation Army helps more than 3,600 children celebrate Christmas after last-minute Angel Tree shortage",
-        "event_key": "unknown-event-8a79230827",
+        "story_id": "story_035057",
+        "title": "'It's immoral': Frankel calls on Trump to halt FHP immigration crackdown in his backyard - WPEC",
+        "event_key": "unknown-event-dd7d56d4bc",
         "relationship": "new_story",
         "confidence": 0.0,
         "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
@@ -106,22 +98,21 @@
         ]
       },
       {
-        "story_id": "story_034983",
-        "title": "Amber Alert: Search underway for missing 11-year-old Port St. Lucie girl last seen in pajamas",
-        "event_key": "missing-person-port-st-lucie-706b2c67cf",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "reason": "Exact source article URL already belongs to this story",
+        "story_id": "story_035058",
+        "title": "Flooding disrupts Treasure Coast schools as districts weigh reopening plans - WPEC",
+        "event_key": "unknown-event-279640a602",
+        "relationship": "new_story",
+        "confidence": 0.0,
+        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
         "decision_trace": [
-          "Exact source article identity: true",
-          "Normalized source URL: https://www.wptv.com/news/local-news/our-community/port-st-lucie/search-underway-for-missing-11-year-old-port-st-lucie-girl-last-seen-in-pajamas",
-          "Confidence: 1.00"
+          "Sparse event-key resolver guard: true",
+          "Resolver same-event merge bypassed: true"
         ]
       },
       {
-        "story_id": "story_034984",
-        "title": "Motorcyclist killed in West Palm Beach crash",
-        "event_key": "named-person-death:ai-our",
+        "story_id": "story_035023",
+        "title": "Salvation Army helps more than 3,600 children celebrate Christmas after last-minute Angel Tree shortage",
+        "event_key": "unknown-event-8a79230827",
         "relationship": "same_event",
         "confidence": 1.0,
         "reason": "Exact event key already belongs to this story",
@@ -133,9 +124,34 @@
         ]
       },
       {
-        "story_id": "story_034985",
-        "title": "Florida school board says teacher should still be fired for Kirk comments - WPEC",
-        "event_key": "unknown-event-db3445ca82",
+        "story_id": "story_034983",
+        "title": "Missing 11-year-old Port St. Lucie girl found after extensive search efforts",
+        "event_key": "missing-person-port-st-lucie-68405101e0",
+        "relationship": "follow_up",
+        "confidence": 1.0,
+        "reason": "Attached distinct event as a follow-up to an existing developing story",
+        "decision_trace": [
+          "Exact source article identity: true",
+          "Normalized source URL: https://www.wptv.com/news/local-news/our-community/port-st-lucie/search-underway-for-missing-11-year-old-port-st-lucie-girl-last-seen-in-pajamas",
+          "Confidence: 1.00",
+          "Relationship: follow_up",
+          "Distinctive facts overlap: 1.00",
+          "Identity anchor qualified: True",
+          "Location match: True",
+          "Agency match: True",
+          "Event type match: True",
+          "Entity match: True",
+          "Lifecycle signal: True",
+          "Novel milestones: recovery",
+          "Novel fact ratio: 0.00",
+          "Confidence: 0.95",
+          "Threshold: 0.68"
+        ]
+      },
+      {
+        "story_id": "story_034984",
+        "title": "Motorcyclist killed in West Palm Beach crash",
+        "event_key": "named-person-death:ai-our",
         "relationship": "same_event",
         "confidence": 1.0,
         "reason": "Exact event key already belongs to this story",
@@ -259,6 +275,18 @@
         ]
       },
       {
+        "story_id": "story_035059",
+        "title": "Some of the the biggest road construction projects in the Palm Beaches in 2026 - NewsBreak: Local News & Alerts",
+        "event_key": "unknown-event-4072bfea6d",
+        "relationship": "new_story",
+        "confidence": 0.0,
+        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "decision_trace": [
+          "Sparse event-key resolver guard: true",
+          "Resolver same-event merge bypassed: true"
+        ]
+      },
+      {
         "story_id": "story_034897",
         "title": "Updates on some of the biggest road construction projects around the Palm Beaches in 2026",
         "event_key": "unknown-event-ad466db9a7",
@@ -301,6 +329,20 @@
         ]
       },
       {
+        "story_id": "story_030463",
+        "title": "Videos - Martin County Tigers (Stuart, FL) Basketball - MaxPreps",
+        "event_key": "unknown-event-6622073e25",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "reason": "Exact event key already belongs to this story",
+        "decision_trace": [
+          "Relationship: same_event",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
+          "Confidence: 1.00"
+        ]
+      },
+      {
         "story_id": "story_034869",
         "title": "Palm Beach's Midtown Beach to close Jan. 4 for 18-month seawall project",
         "event_key": "traffic-crash-21376db672-21376db672",
@@ -318,48 +360,6 @@
         "story_id": "story_034870",
         "title": "Toddler found holding suspected vape pen during raid at Stuart drug house, sheriff says",
         "event_key": "unknown-event-e13ff78d78",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_034871",
-        "title": "DeSantis orders reviews of schools, charities, contracts and development for terror ties - wtwcfox",
-        "event_key": "unknown-event-9c2aab3918",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_034873",
-        "title": "Man, 26, walks more than 1,700 miles from New Jersey to Boca Raton",
-        "event_key": "unknown-event-25edf90fac",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_034928",
-        "title": "Meyer opts Delaware out of federal education tax credit program - NewsBreak: Local News & Alerts",
-        "event_key": "unknown-event-f148e0358f",
         "relationship": "same_event",
         "confidence": 1.0,
         "reason": "Exact event key already belongs to this story",
@@ -373,9 +373,9 @@
     ],
     "decision_trace_examples": [
       {
-        "story_id": "story_035023",
-        "title": "Salvation Army helps more than 3,600 children celebrate Christmas after last-minute Angel Tree shortage",
-        "event_key": "unknown-event-8a79230827",
+        "story_id": "story_035057",
+        "title": "'It's immoral': Frankel calls on Trump to halt FHP immigration crackdown in his backyard - WPEC",
+        "event_key": "unknown-event-dd7d56d4bc",
         "relationship": "new_story",
         "confidence": 0.0,
         "matched_existing": false,
@@ -386,23 +386,22 @@
         ]
       },
       {
-        "story_id": "story_034983",
-        "title": "Amber Alert: Search underway for missing 11-year-old Port St. Lucie girl last seen in pajamas",
-        "event_key": "missing-person-port-st-lucie-706b2c67cf",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "matched_existing": true,
-        "reason": "Exact source article URL already belongs to this story",
+        "story_id": "story_035058",
+        "title": "Flooding disrupts Treasure Coast schools as districts weigh reopening plans - WPEC",
+        "event_key": "unknown-event-279640a602",
+        "relationship": "new_story",
+        "confidence": 0.0,
+        "matched_existing": false,
+        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
         "decision_trace": [
-          "Exact source article identity: true",
-          "Normalized source URL: https://www.wptv.com/news/local-news/our-community/port-st-lucie/search-underway-for-missing-11-year-old-port-st-lucie-girl-last-seen-in-pajamas",
-          "Confidence: 1.00"
+          "Sparse event-key resolver guard: true",
+          "Resolver same-event merge bypassed: true"
         ]
       },
       {
-        "story_id": "story_034984",
-        "title": "Motorcyclist killed in West Palm Beach crash",
-        "event_key": "named-person-death:ai-our",
+        "story_id": "story_035023",
+        "title": "Salvation Army helps more than 3,600 children celebrate Christmas after last-minute Angel Tree shortage",
+        "event_key": "unknown-event-8a79230827",
         "relationship": "same_event",
         "confidence": 1.0,
         "matched_existing": true,
@@ -415,9 +414,35 @@
         ]
       },
       {
-        "story_id": "story_034985",
-        "title": "Florida school board says teacher should still be fired for Kirk comments - WPEC",
-        "event_key": "unknown-event-db3445ca82",
+        "story_id": "story_034983",
+        "title": "Missing 11-year-old Port St. Lucie girl found after extensive search efforts",
+        "event_key": "missing-person-port-st-lucie-68405101e0",
+        "relationship": "follow_up",
+        "confidence": 1.0,
+        "matched_existing": true,
+        "reason": "Attached distinct event as a follow-up to an existing developing story",
+        "decision_trace": [
+          "Exact source article identity: true",
+          "Normalized source URL: https://www.wptv.com/news/local-news/our-community/port-st-lucie/search-underway-for-missing-11-year-old-port-st-lucie-girl-last-seen-in-pajamas",
+          "Confidence: 1.00",
+          "Relationship: follow_up",
+          "Distinctive facts overlap: 1.00",
+          "Identity anchor qualified: True",
+          "Location match: True",
+          "Agency match: True",
+          "Event type match: True",
+          "Entity match: True",
+          "Lifecycle signal: True",
+          "Novel milestones: recovery",
+          "Novel fact ratio: 0.00",
+          "Confidence: 0.95",
+          "Threshold: 0.68"
+        ]
+      },
+      {
+        "story_id": "story_034984",
+        "title": "Motorcyclist killed in West Palm Beach crash",
+        "event_key": "named-person-death:ai-our",
         "relationship": "same_event",
         "confidence": 1.0,
         "matched_existing": true,
@@ -550,6 +575,19 @@
         ]
       },
       {
+        "story_id": "story_035059",
+        "title": "Some of the the biggest road construction projects in the Palm Beaches in 2026 - NewsBreak: Local News & Alerts",
+        "event_key": "unknown-event-4072bfea6d",
+        "relationship": "new_story",
+        "confidence": 0.0,
+        "matched_existing": false,
+        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "decision_trace": [
+          "Sparse event-key resolver guard: true",
+          "Resolver same-event merge bypassed: true"
+        ]
+      },
+      {
         "story_id": "story_034897",
         "title": "Updates on some of the biggest road construction projects around the Palm Beaches in 2026",
         "event_key": "unknown-event-ad466db9a7",
@@ -595,6 +633,21 @@
         ]
       },
       {
+        "story_id": "story_030463",
+        "title": "Videos - Martin County Tigers (Stuart, FL) Basketball - MaxPreps",
+        "event_key": "unknown-event-6622073e25",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "matched_existing": true,
+        "reason": "Exact event key already belongs to this story",
+        "decision_trace": [
+          "Relationship: same_event",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
+          "Confidence: 1.00"
+        ]
+      },
+      {
         "story_id": "story_034869",
         "title": "Palm Beach's Midtown Beach to close Jan. 4 for 18-month seawall project",
         "event_key": "traffic-crash-21376db672-21376db672",
@@ -613,51 +666,6 @@
         "story_id": "story_034870",
         "title": "Toddler found holding suspected vape pen during raid at Stuart drug house, sheriff says",
         "event_key": "unknown-event-e13ff78d78",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "matched_existing": true,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_034871",
-        "title": "DeSantis orders reviews of schools, charities, contracts and development for terror ties - wtwcfox",
-        "event_key": "unknown-event-9c2aab3918",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "matched_existing": true,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_034873",
-        "title": "Man, 26, walks more than 1,700 miles from New Jersey to Boca Raton",
-        "event_key": "unknown-event-25edf90fac",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "matched_existing": true,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_034928",
-        "title": "Meyer opts Delaware out of federal education tax credit program - NewsBreak: Local News & Alerts",
-        "event_key": "unknown-event-f148e0358f",
         "relationship": "same_event",
         "confidence": 1.0,
         "matched_existing": true,
@@ -674,25 +682,76 @@
   "follow_up_detection": {
     "mode": "observe_only",
     "publication_behavior_changed": false,
-    "candidate_count": 0,
-    "high_confidence_candidate_count": 0,
+    "candidate_count": 1,
+    "high_confidence_candidate_count": 1,
     "unanchored_candidate_suppressed_count": 0,
-    "current_relationships": {},
-    "milestones": {},
-    "reason_codes": {},
-    "examples": [],
-    "retrospective_candidate_count": 10,
-    "retrospective_high_confidence_candidate_count": 3,
+    "current_relationships": {
+      "follow_up": 1
+    },
+    "milestones": {
+      "recovery": 1
+    },
+    "reason_codes": {
+      "agency_match": 1,
+      "enforced_follow_up": 1,
+      "entity_match": 1,
+      "event_type_match": 1,
+      "fact_continuity": 1,
+      "identity_anchor_qualified": 1,
+      "location_match": 1,
+      "structured_incident_continuity": 1,
+      "title_continuity": 1
+    },
+    "examples": [
+      {
+        "headline": "Missing 11-year-old Port St. Lucie girl found after extensive search efforts",
+        "event_key": "missing-person-port-st-lucie-68405101e0",
+        "current_story_id": "story_034983",
+        "current_relationship": "follow_up",
+        "candidate_story_id": "story_034983",
+        "candidate_confidence": 0.954,
+        "candidate_milestones": [
+          "recovery"
+        ],
+        "candidate_reason_codes": [
+          "enforced_follow_up",
+          "location_match",
+          "agency_match",
+          "event_type_match",
+          "entity_match",
+          "title_continuity",
+          "fact_continuity",
+          "structured_incident_continuity",
+          "identity_anchor_qualified"
+        ],
+        "candidate_trace": [
+          "Relationship: follow_up",
+          "Distinctive facts overlap: 1.00",
+          "Identity anchor qualified: True",
+          "Location match: True",
+          "Agency match: True",
+          "Event type match: True",
+          "Entity match: True",
+          "Lifecycle signal: True",
+          "Novel milestones: recovery",
+          "Novel fact ratio: 0.00",
+          "Confidence: 0.95",
+          "Threshold: 0.68"
+        ]
+      }
+    ],
+    "retrospective_candidate_count": 11,
+    "retrospective_high_confidence_candidate_count": 4,
     "retrospective_activation_eligible_candidate_count": 3,
     "retrospective": {
       "mode": "retrospective_observe_only",
       "publication_behavior_changed": false,
       "stories_with_timelines": 379,
-      "timeline_entries_examined": 1121,
-      "transitions_examined": 694,
+      "timeline_entries_examined": 1133,
+      "transitions_examined": 706,
       "candidate_scope": "distinct_article_transitions",
-      "candidate_count": 10,
-      "high_confidence_candidate_count": 3,
+      "candidate_count": 11,
+      "high_confidence_candidate_count": 4,
       "activation_eligible_candidate_count": 3,
       "same_source_evolution_count": 5,
       "same_source_evolution_milestones": {
@@ -1111,13 +1170,13 @@
         "arrest": 5,
         "death": 1,
         "investigation": 4,
-        "recovery": 1,
+        "recovery": 2,
         "resolution": 1,
         "sentencing": 1
       },
       "blocking_conflicts": {
         "event_family_conflict": 1,
-        "same_timestamp_order_uncertain": 3,
+        "same_timestamp_order_uncertain": 4,
         "timeline_identity_unanchored": 6,
         "weak_title_continuity": 1
       },
@@ -1352,6 +1411,80 @@
             "Blocking conflicts: none",
             "Candidate confidence: 0.89",
             "Activation eligible: True"
+          ]
+        },
+        {
+          "story_id": "story_034983",
+          "story_title": "Amber Alert: Search underway for missing 11-year-old Port St. Lucie girl last seen in pajamas",
+          "milestones": [
+            "recovery"
+          ],
+          "matched_phrases": {
+            "recovery": [
+              "missing 11-year-old port st. lucie girl found"
+            ]
+          },
+          "confidence": 0.838,
+          "activation_eligible": false,
+          "timeline_incoherent": false,
+          "identity_anchor_qualified": true,
+          "identity_anchor_codes": [
+            "event_family_match",
+            "strong_pair_title_continuity",
+            "shared_discriminative_title_tokens",
+            "identity_anchor_qualified"
+          ],
+          "shared_title_tokens": [
+            "girl",
+            "lucie",
+            "missing",
+            "port",
+            "search"
+          ],
+          "blocking_conflicts": [
+            "same_timestamp_order_uncertain"
+          ],
+          "reason_codes": [
+            "retrospective_timeline_transition",
+            "novel_milestone",
+            "persistent_story_identity_untrusted",
+            "event_family_match",
+            "strong_pair_title_continuity",
+            "shared_discriminative_title_tokens",
+            "identity_anchor_qualified",
+            "prior_title_continuity",
+            "canonical_title_continuity_context_only"
+          ],
+          "prior_title_overlap": 0.5,
+          "canonical_title_overlap": 0.7,
+          "prior_article": {
+            "article_id": "rss-546bc5e83e26e3b44850",
+            "event_key": "missing-person-port-st-lucie-36e3813c74",
+            "published_at": "2026-12-19T21:43:23.321476+00:00",
+            "title": "Ambert alert issued for missing Port St. Lucie girl; aerial support, K-9 unit in search - WPEC",
+            "source": "https://cbs12.com/news/local/missing-11-year-old-port-st-lucie-girl-brittney-ariel-miller-st-lucie-county-sheriffs-office-search-aerial-support-k9-unit-treasure-coast-florida-news-december-19-2026",
+            "url": "https://cbs12.com/news/local/missing-11-year-old-port-st-lucie-girl-brittney-ariel-miller-st-lucie-county-sheriffs-office-search-aerial-support-k9-unit-treasure-coast-florida-news-december-19-2026"
+          },
+          "newer_article": {
+            "article_id": "rss-59046c95806671035e0f",
+            "event_key": "missing-person-port-st-lucie-68405101e0",
+            "published_at": "2026-12-19T21:43:23.321476+00:00",
+            "title": "Missing 11-year-old Port St. Lucie girl found after extensive search efforts",
+            "source": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/search-underway-for-missing-11-year-old-port-st-lucie-girl-last-seen-in-pajamas",
+            "url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/search-underway-for-missing-11-year-old-port-st-lucie-girl-last-seen-in-pajamas"
+          },
+          "candidate_trace": [
+            "Follow-up candidate mode: retrospective_observe_only",
+            "Story: story_034983",
+            "Novel milestones: recovery",
+            "Identity anchor qualified: True",
+            "Identity anchor codes: event_family_match, strong_pair_title_continuity, shared_discriminative_title_tokens, identity_anchor_qualified",
+            "Prior title overlap: 0.50",
+            "Canonical title overlap (context only): 0.70",
+            "Same timestamp: True",
+            "Blocking conflicts: same_timestamp_order_uncertain",
+            "Candidate confidence: 0.84",
+            "Activation eligible: False"
           ]
         },
         {
@@ -1869,36 +2002,36 @@
   },
   "local_relevance": {
     "scopes": {
-      "florida": 751,
-      "treasure_coast_local": 614,
+      "florida": 745,
+      "treasure_coast_local": 610,
       "treasure_coast_region": 135,
-      "unknown": 1543
+      "unknown": 1552
     },
-    "average_score": 58.18
+    "average_score": 58.04
   },
   "editorial_proximity": {
     "scopes": {
-      "florida": 751,
-      "treasure_coast_local": 614,
+      "florida": 745,
+      "treasure_coast_local": 610,
       "treasure_coast_region": 135,
-      "unknown": 1543
+      "unknown": 1552
     },
-    "average_priority": 2.47
+    "average_priority": 2.4
   },
   "story_lifecycle": {
     "counts": {
-      "active": 1844,
-      "developing": 100,
-      "ongoing": 1098,
-      "resolved": 1
+      "active": 1882,
+      "developing": 99,
+      "ongoing": 1059,
+      "resolved": 2
     }
   },
   "registry_health": {
     "repair_version": 16,
     "changed": false,
     "status": "clean",
-    "active_stories_before": 3001,
-    "active_stories_after": 3001,
+    "active_stories_before": 3017,
+    "active_stories_after": 3017,
     "quarantined_story_count": 0,
     "quarantined_story_ids": [],
     "quarantine_reasons": {},
@@ -1927,20 +2060,20 @@
     "unified_incident_groups_resolved": 0,
     "unified_incident_story_records_removed": 0,
     "remaining_unified_incident_groups": 0,
-    "generated_at": "2026-12-19T19:42:08Z",
-    "quarantined_story_records_retained": 5301,
-    "active_story_count": 3043
+    "generated_at": "2026-12-19T21:41:27Z",
+    "quarantined_story_records_retained": 5302,
+    "active_story_count": 3042
   },
   "stories": {
-    "total": 3043,
+    "total": 3042,
     "importance_levels": {
       "breaking": 2,
-      "high": 31,
-      "normal": 339,
-      "low": 2671,
+      "high": 32,
+      "normal": 331,
+      "low": 2677,
       "archived": 0
     },
-    "average_importance": 5.48,
+    "average_importance": 5.43,
     "top": [
       {
         "story_id": "story_035013",
@@ -1955,7 +2088,7 @@
           "freshness_multiplier": 1.0,
           "source_multiplier": 1.12,
           "source_trust": 90,
-          "age_hours": 0.0
+          "age_hours": 1.99
         },
         "level": "high",
         "importance_reasons": [
@@ -1988,13 +2121,13 @@
         },
         "event_count": 1,
         "timeline_entries": 1,
-        "relationship_decisions": 2,
+        "relationship_decisions": 0,
         "canonical_source_candidates": 1,
         "lifecycle": {
-          "state": "developing",
-          "reason": "Multiple events or follow-up decisions show the story is evolving",
+          "state": "active",
+          "reason": "Single-event story is current",
           "last_updated": "2026-12-19T19:43:51.497614+00:00",
-          "hours_since_update": 0.0,
+          "hours_since_update": 1.99,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -2012,7 +2145,7 @@
           "freshness_multiplier": 0.7,
           "source_multiplier": 1.135,
           "source_trust": 95,
-          "age_hours": 123.02
+          "age_hours": 125.01
         },
         "level": "breaking",
         "importance_reasons": [
@@ -2061,9 +2194,76 @@
           "state": "ongoing",
           "reason": "Established multi-event story has not updated in the past 72 hours",
           "last_updated": "2026-12-14T16:43:10.041859+00:00",
-          "hours_since_update": 123.02,
+          "hours_since_update": 125.01,
           "event_count": 4,
           "timeline_entries": 4
+        }
+      },
+      {
+        "story_id": "story_034983",
+        "title": "Amber Alert: Search underway for missing 11-year-old Port St. Lucie girl last seen in pajamas",
+        "score": 55,
+        "editorial_priority": 62,
+        "editorial_score": 62,
+        "score_breakdown": {
+          "score": 62,
+          "importance": 55,
+          "proximity_multiplier": 1.0,
+          "freshness_multiplier": 1.0,
+          "source_multiplier": 1.135,
+          "source_trust": 95,
+          "age_hours": 0.07
+        },
+        "level": "high",
+        "importance_reasons": [
+          {
+            "code": "public_safety",
+            "label": "Public-safety event",
+            "points": 25
+          },
+          {
+            "code": "follow_up",
+            "label": "Story has follow-up coverage",
+            "points": 10
+          },
+          {
+            "code": "multi_agency",
+            "label": "Multiple agencies involved",
+            "points": 10
+          },
+          {
+            "code": "multi_county",
+            "label": "Multi-county impact",
+            "points": 10
+          }
+        ],
+        "local_relevance": {
+          "scope": "treasure_coast_local",
+          "score": 100,
+          "counties": [
+            "St. Lucie County",
+            "Indian River County"
+          ],
+          "places": [
+            "Port St. Lucie"
+          ]
+        },
+        "editorial_proximity": {
+          "score": 100,
+          "scope": "treasure_coast_local",
+          "reason": "Directly affects a Treasure Coast county or municipality"
+        },
+        "event_count": 13,
+        "timeline_entries": 13,
+        "relationship_decisions": 1,
+        "canonical_source_candidates": 13,
+        "lifecycle": {
+          "state": "resolved",
+          "reason": "Explicit resolution language appears in the story record",
+          "last_updated": "2026-12-19T21:43:23.321476+00:00",
+          "hours_since_update": 0.07,
+          "event_count": 13,
+          "timeline_entries": 13
         }
       },
       {
@@ -2079,7 +2279,7 @@
           "freshness_multiplier": 0.7,
           "source_multiplier": 1.12,
           "source_trust": 90,
-          "age_hours": 72.02
+          "age_hours": 74.01
         },
         "level": "high",
         "importance_reasons": [
@@ -2122,7 +2322,7 @@
           "state": "ongoing",
           "reason": "Established multi-event story has not updated in the past 72 hours",
           "last_updated": "2026-12-16T19:43:08.788966+00:00",
-          "hours_since_update": 72.02,
+          "hours_since_update": 74.01,
           "event_count": 4,
           "timeline_entries": 4
         }
@@ -2140,7 +2340,7 @@
           "freshness_multiplier": 0.7,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 120.01
+          "age_hours": 122.0
         },
         "level": "high",
         "importance_reasons": [
@@ -2185,7 +2385,7 @@
           "state": "ongoing",
           "reason": "Established multi-event story has not updated in the past 72 hours",
           "last_updated": "2026-12-14T19:43:36.980707+00:00",
-          "hours_since_update": 120.01,
+          "hours_since_update": 122.0,
           "event_count": 40,
           "timeline_entries": 40
         }
@@ -2203,7 +2403,7 @@
           "freshness_multiplier": 0.85,
           "source_multiplier": 1.12,
           "source_trust": 90,
-          "age_hours": 44.12
+          "age_hours": 46.07
         },
         "level": "high",
         "importance_reasons": [
@@ -2252,71 +2452,9 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-17T23:43:40.675481+00:00",
-          "hours_since_update": 44.12,
+          "hours_since_update": 46.07,
           "event_count": 5,
           "timeline_entries": 5
-        }
-      },
-      {
-        "story_id": "story_035048",
-        "title": "Amber Alert issued for missing 11-year-old girl in Port St. Lucie - WPBF",
-        "score": 45,
-        "editorial_priority": 51,
-        "editorial_score": 51,
-        "score_breakdown": {
-          "score": 51,
-          "importance": 45,
-          "proximity_multiplier": 1.0,
-          "freshness_multiplier": 1.0,
-          "source_multiplier": 1.126,
-          "source_trust": 92,
-          "age_hours": 0.12
-        },
-        "level": "normal",
-        "importance_reasons": [
-          {
-            "code": "public_safety",
-            "label": "Public-safety event",
-            "points": 25
-          },
-          {
-            "code": "multi_agency",
-            "label": "Multiple agencies involved",
-            "points": 10
-          },
-          {
-            "code": "multi_county",
-            "label": "Multi-county impact",
-            "points": 10
-          }
-        ],
-        "local_relevance": {
-          "scope": "treasure_coast_local",
-          "score": 100,
-          "counties": [
-            "St. Lucie County",
-            "Indian River County"
-          ],
-          "places": [
-            "Port St. Lucie"
-          ]
-        },
-        "editorial_proximity": {
-          "score": 100,
-          "scope": "treasure_coast_local",
-          "reason": "Directly affects a Treasure Coast county or municipality"
-        },
-        "event_count": 1,
-        "timeline_entries": 1,
-        "relationship_decisions": 1,
-        "canonical_source_candidates": 1,
-        "lifecycle": {
-          "state": "active",
-          "reason": "Single-event story is current",
-          "last_updated": "2026-12-19T19:43:51.497614+00:00",
-          "hours_since_update": 0.12,
-          "event_count": 1,
-          "timeline_entries": 1
         }
       },
       {
@@ -2332,7 +2470,7 @@
           "freshness_multiplier": 0.85,
           "source_multiplier": 1.12,
           "source_trust": 90,
-          "age_hours": 44.01
+          "age_hours": 46.0
         },
         "level": "normal",
         "importance_reasons": [
@@ -2368,7 +2506,7 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-17T23:43:40.675481+00:00",
-          "hours_since_update": 44.01,
+          "hours_since_update": 46.0,
           "event_count": 3,
           "timeline_entries": 3
         }
@@ -2386,7 +2524,7 @@
           "freshness_multiplier": 0.55,
           "source_multiplier": 1.135,
           "source_trust": 95,
-          "age_hours": 214.18
+          "age_hours": 216.17
         },
         "level": "high",
         "importance_reasons": [
@@ -2427,7 +2565,7 @@
           "state": "active",
           "reason": "Multi-event story remains open but is no longer rapidly developing",
           "last_updated": "2026-12-10T21:33:37.100110+00:00",
-          "hours_since_update": 214.18,
+          "hours_since_update": 216.17,
           "event_count": 4,
           "timeline_entries": 4
         }
@@ -2445,7 +2583,7 @@
           "freshness_multiplier": 0.55,
           "source_multiplier": 1.12,
           "source_trust": 90,
-          "age_hours": 217.63
+          "age_hours": 219.62
         },
         "level": "high",
         "importance_reasons": [
@@ -2486,7 +2624,7 @@
           "state": "active",
           "reason": "Multi-event story remains open but is no longer rapidly developing",
           "last_updated": "2026-12-10T18:06:24.381498+00:00",
-          "hours_since_update": 217.63,
+          "hours_since_update": 219.62,
           "event_count": 5,
           "timeline_entries": 5
         }
@@ -2504,7 +2642,7 @@
           "freshness_multiplier": 0.55,
           "source_multiplier": 1.126,
           "source_trust": 92,
-          "age_hours": 243.02
+          "age_hours": 245.01
         },
         "level": "high",
         "importance_reasons": [
@@ -2545,7 +2683,7 @@
           "state": "active",
           "reason": "Multi-event story remains open but is no longer rapidly developing",
           "last_updated": "2026-12-09T16:43:09.856448+00:00",
-          "hours_since_update": 243.02,
+          "hours_since_update": 245.01,
           "event_count": 2,
           "timeline_entries": 2
         }
@@ -2563,7 +2701,7 @@
           "freshness_multiplier": 0.85,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 41.02
+          "age_hours": 43.01
         },
         "level": "normal",
         "importance_reasons": [
@@ -2601,7 +2739,7 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-18T02:43:02.009888+00:00",
-          "hours_since_update": 41.02,
+          "hours_since_update": 43.01,
           "event_count": 2,
           "timeline_entries": 2
         }
@@ -2619,7 +2757,7 @@
           "freshness_multiplier": 0.55,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 216.02
+          "age_hours": 218.01
         },
         "level": "high",
         "importance_reasons": [
@@ -2660,7 +2798,7 @@
           "state": "active",
           "reason": "Multi-event story remains open but is no longer rapidly developing",
           "last_updated": "2026-12-10T19:43:13.256176+00:00",
-          "hours_since_update": 216.02,
+          "hours_since_update": 218.01,
           "event_count": 2,
           "timeline_entries": 2
         }
@@ -2678,7 +2816,7 @@
           "freshness_multiplier": 0.55,
           "source_multiplier": 1.126,
           "source_trust": 92,
-          "age_hours": 212.02
+          "age_hours": 214.01
         },
         "level": "high",
         "importance_reasons": [
@@ -2714,65 +2852,9 @@
           "state": "active",
           "reason": "Story remains open pending a resolution or archival threshold",
           "last_updated": "2026-12-10T23:42:50.330057+00:00",
-          "hours_since_update": 212.02,
+          "hours_since_update": 214.01,
           "event_count": 1,
           "timeline_entries": 1
-        }
-      },
-      {
-        "story_id": "story_034983",
-        "title": "Amber Alert: Search underway for missing 11-year-old Port St. Lucie girl last seen in pajamas",
-        "score": 35,
-        "editorial_priority": 40,
-        "editorial_score": 40,
-        "score_breakdown": {
-          "score": 40,
-          "importance": 35,
-          "proximity_multiplier": 1.0,
-          "freshness_multiplier": 1.0,
-          "source_multiplier": 1.135,
-          "source_trust": 95,
-          "age_hours": 0.01
-        },
-        "level": "normal",
-        "importance_reasons": [
-          {
-            "code": "public_safety",
-            "label": "Public-safety event",
-            "points": 25
-          },
-          {
-            "code": "follow_up",
-            "label": "Story has follow-up coverage",
-            "points": 10
-          }
-        ],
-        "local_relevance": {
-          "scope": "treasure_coast_local",
-          "score": 100,
-          "counties": [
-            "St. Lucie County"
-          ],
-          "places": [
-            "Port St. Lucie"
-          ]
-        },
-        "editorial_proximity": {
-          "score": 100,
-          "scope": "treasure_coast_local",
-          "reason": "Directly affects a Treasure Coast county or municipality"
-        },
-        "event_count": 2,
-        "timeline_entries": 2,
-        "relationship_decisions": 0,
-        "canonical_source_candidates": 2,
-        "lifecycle": {
-          "state": "developing",
-          "reason": "Multiple events or follow-up decisions show the story is evolving",
-          "last_updated": "2026-12-19T19:43:51.497614+00:00",
-          "hours_since_update": 0.01,
-          "event_count": 2,
-          "timeline_entries": 2
         }
       },
       {
@@ -2788,7 +2870,7 @@
           "freshness_multiplier": 0.95,
           "source_multiplier": 1.12,
           "source_trust": 90,
-          "age_hours": 8.12
+          "age_hours": 10.07
         },
         "level": "normal",
         "importance_reasons": [
@@ -2826,7 +2908,7 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-19T11:43:30.352005+00:00",
-          "hours_since_update": 8.12,
+          "hours_since_update": 10.07,
           "event_count": 3,
           "timeline_entries": 3
         }
@@ -2844,7 +2926,7 @@
           "freshness_multiplier": 0.95,
           "source_multiplier": 1.12,
           "source_trust": 90,
-          "age_hours": 20.04
+          "age_hours": 22.03
         },
         "level": "normal",
         "importance_reasons": [
@@ -2880,7 +2962,7 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-18T23:43:01.497678+00:00",
-          "hours_since_update": 20.04,
+          "hours_since_update": 22.03,
           "event_count": 3,
           "timeline_entries": 3
         }
@@ -2898,7 +2980,7 @@
           "freshness_multiplier": 0.95,
           "source_multiplier": 1.12,
           "source_trust": 90,
-          "age_hours": 8.12
+          "age_hours": 10.07
         },
         "level": "normal",
         "importance_reasons": [
@@ -2934,7 +3016,7 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-19T11:43:30.352005+00:00",
-          "hours_since_update": 8.12,
+          "hours_since_update": 10.07,
           "event_count": 2,
           "timeline_entries": 2
         }
@@ -2952,7 +3034,7 @@
           "freshness_multiplier": 0.95,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 21.88
+          "age_hours": 23.86
         },
         "level": "normal",
         "importance_reasons": [
@@ -2981,7 +3063,7 @@
           "state": "active",
           "reason": "Single-event story is current",
           "last_updated": "2026-12-18T21:51:49.770982+00:00",
-          "hours_since_update": 21.88,
+          "hours_since_update": 23.86,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -2999,7 +3081,7 @@
           "freshness_multiplier": 0.55,
           "source_multiplier": 1.135,
           "source_trust": 95,
-          "age_hours": 260.01
+          "age_hours": 262.0
         },
         "level": "high",
         "importance_reasons": [
@@ -3048,7 +3130,7 @@
           "state": "active",
           "reason": "Multi-event story remains open but is no longer rapidly developing",
           "last_updated": "2026-12-08T23:43:40.689236+00:00",
-          "hours_since_update": 260.01,
+          "hours_since_update": 262.0,
           "event_count": 9,
           "timeline_entries": 9
         }
@@ -3066,7 +3148,7 @@
           "freshness_multiplier": 0.85,
           "source_multiplier": 1.135,
           "source_trust": 95,
-          "age_hours": 67.8
+          "age_hours": 69.79
         },
         "level": "normal",
         "importance_reasons": [
@@ -3104,9 +3186,63 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-16T23:56:17.350939+00:00",
-          "hours_since_update": 67.8,
+          "hours_since_update": 69.79,
           "event_count": 14,
           "timeline_entries": 14
+        }
+      },
+      {
+        "story_id": "story_034408",
+        "title": "Heated Martin County meeting over fire rescue funding sparks debate about potential layoffs and new tax - WPTV",
+        "score": 35,
+        "editorial_priority": 34,
+        "editorial_score": 34,
+        "score_breakdown": {
+          "score": 34,
+          "importance": 35,
+          "proximity_multiplier": 1.0,
+          "freshness_multiplier": 0.85,
+          "source_multiplier": 1.135,
+          "source_trust": 95,
+          "age_hours": 43.01
+        },
+        "level": "normal",
+        "importance_reasons": [
+          {
+            "code": "public_safety",
+            "label": "Public-safety event",
+            "points": 25
+          },
+          {
+            "code": "follow_up",
+            "label": "Story has follow-up coverage",
+            "points": 10
+          }
+        ],
+        "local_relevance": {
+          "scope": "treasure_coast_local",
+          "score": 100,
+          "counties": [
+            "Martin County"
+          ],
+          "places": []
+        },
+        "editorial_proximity": {
+          "score": 100,
+          "scope": "treasure_coast_local",
+          "reason": "Directly affects a Treasure Coast county or municipality"
+        },
+        "event_count": 2,
+        "timeline_entries": 2,
+        "relationship_decisions": 0,
+        "canonical_source_candidates": 2,
+        "lifecycle": {
+          "state": "developing",
+          "reason": "Multiple events or follow-up decisions show the story is evolving",
+          "last_updated": "2026-12-18T02:43:02.009888+00:00",
+          "hours_since_update": 43.01,
+          "event_count": 2,
+          "timeline_entries": 2
         }
       }
     ]
@@ -3114,7 +3250,7 @@
   "status": "healthy",
   "category_generation": {
     "schema_version": 7,
-    "generated_at": "2026-12-19T19:53:00Z",
+    "generated_at": "2026-12-19T21:49:01Z",
     "policy": {
       "mode": "fail_closed_archive_recovery",
       "model_call_timeout_seconds": 120.0,
@@ -3128,29 +3264,27 @@
     },
     "summary": {
       "category_count": 9,
-      "final_publication_quality_rejection_count": 1,
+      "final_publication_quality_rejection_count": 0,
       "statuses": {
         "category_eligibility_archive_recovery": 4,
         "generated_live": 2,
-        "no_publishable_sources": 2,
-        "quality_gate_archive_recovery": 1
+        "no_publishable_sources": 3
       },
       "failures": {
-        "no_category_eligible_sources": 4,
-        "publication_quality_rejected": 1
+        "no_category_eligible_sources": 4
       },
-      "model_attempt_count": 3,
-      "model_elapsed_seconds": 133.492,
+      "model_attempt_count": 2,
+      "model_elapsed_seconds": 33.393,
       "archive_recovery_requested_count": 7,
       "sports_expired_event_preview_count": 0,
       "contextual_update_lead_rejection_count": 1,
       "article_framing_rejection_count": 0,
       "category_eligibility_rejection_count": 5,
-      "published_story_duplicate_suppression_count": 32,
+      "published_story_duplicate_suppression_count": 31,
       "story_aware_update_context_count": 0,
-      "material_update_promotion_evaluation_count": 20,
+      "material_update_promotion_evaluation_count": 17,
       "material_update_promotion_count": 0,
-      "material_update_promotion_cache_hit_count": 19,
+      "material_update_promotion_cache_hit_count": 16,
       "material_update_promotion_model_call_count": 1
     },
     "categories": [
@@ -3158,7 +3292,7 @@
         "category_key": "local_gov",
         "category_label": "Local Government",
         "status": "category_eligibility_archive_recovery",
-        "fetched_candidate_count": 29,
+        "fetched_candidate_count": 28,
         "fresh_candidate_count": 22,
         "publishable_source_count": 6,
         "selected_source_count": 0,
@@ -3191,11 +3325,11 @@
             "positive_signals": [],
             "competing_signals": [],
             "local_nexus_signals": [],
-            "headline": "Amber Alert: Search underway for missing 11-year-old Port St. Lucie girl last seen in pajamas",
+            "headline": "Missing 11-year-old Port St. Lucie girl found after extensive search efforts",
             "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/search-underway-for-missing-11-year-old-port-st-lucie-girl-last-seen-in-pajamas"
           }
         ],
-        "published_story_duplicate_suppression_count": 7,
+        "published_story_duplicate_suppression_count": 6,
         "published_story_duplicate_suppressions": [
           {
             "category_key": "local_gov",
@@ -3256,23 +3390,13 @@
             "canonical_headline": "Proposed I-95–Turnpike link in Martin County would get $69.5 million for engineering, land",
             "basis": "exact_source_and_persistent_story_skip",
             "reason": "registry_skip_story_already_published"
-          },
-          {
-            "category_key": "local_gov",
-            "source_headline": "St. Lucie County sheriff’s office to give update after human remains found at solar farm - WPEC",
-            "source_url": "https://cbs12.com/news/local/st-lucie-county-sheriffs-office-to-give-update-after-human-remains-found-at-solar-farm",
-            "editorial_story_id": "story_034452",
-            "canonical_slug": "2026-12-16-skeletal-human-remains-found-at-minute-maid-road-solar-farm-in-st-lucie-county",
-            "canonical_headline": "Skeletal human remains found at Minute Maid Road solar farm in St. Lucie County",
-            "basis": "same_event_and_persistent_story_skip",
-            "reason": "registry_skip_story_already_published"
           }
         ],
         "story_aware_update_context_count": 0,
         "story_aware_update_context_bindings": [],
-        "material_update_promotion_evaluation_count": 5,
+        "material_update_promotion_evaluation_count": 4,
         "material_update_promotion_count": 0,
-        "material_update_promotion_cache_hit_count": 5,
+        "material_update_promotion_cache_hit_count": 4,
         "material_update_promotion_model_call_count": 0,
         "material_update_promotion_decisions": [
           {
@@ -3419,63 +3543,33 @@
             "cache_hit": false,
             "model_call": false,
             "action": "preserve_existing_canonical"
-          },
-          {
-            "category_key": "local_gov",
-            "source_headline": "St. Lucie County sheriff’s office to give update after human remains found at solar farm - WPEC",
-            "source_url": "https://cbs12.com/news/local/st-lucie-county-sheriffs-office-to-give-update-after-human-remains-found-at-solar-farm",
-            "canonical_slug": "2026-12-16-skeletal-human-remains-found-at-minute-maid-road-solar-farm-in-st-lucie-county",
-            "canonical_headline": "Skeletal human remains found at Minute Maid Road solar farm in St. Lucie County",
-            "canonical_is_custom": false,
-            "identity_basis": "pre_generation_ledger:event-identity-authority:precise_location_plus_distinctive_facts",
-            "eligibility_reason": "newer_source_requires_materiality_decision",
-            "evaluated": true,
-            "promoted": false,
-            "cache_hit": true,
-            "model_call": false,
-            "action": "preserve_existing_canonical",
-            "semantic_status": "validated",
-            "semantic_action": "duplicate_use_existing_canonical",
-            "confidence": 0.97,
-            "shared_anchors": [
-              "A worker cutting grass discovered human remains Wednesday at a St. Lucie County solar farm on Minute Maid Road.",
-              "Deputies responded around 4:15 p.m. and confirmed the remains were human.",
-              "The St. Lucie County Sheriff's Office is investigating, and the person's identity remains unknown."
-            ],
-            "novel_facts": [
-              "The remains included a skull, part of a vertebra and a pelvis.",
-              "Sheriff Richard Del Toro specified that sex, cause and manner of death, and time at the site remain undetermined.",
-              "Investigators are searching the area, checking missing-person reports with other agencies and working with the medical examiner."
-            ],
-            "reason": "The location, discovery circumstances and response time establish the same incident. The incoming report adds anatomical details, clarifies unresolved questions and describes routine investigative steps, but provides no identification, substantive finding, consequential change in investigation status or other material development beyond the canonical's active investigation.",
-            "validation_errors": []
           }
         ],
-        "new_publication_stale_rejected_count": 0,
-        "elapsed_seconds": 46.015
+        "new_publication_stale_rejected_count": 1,
+        "elapsed_seconds": 37.578
       },
       {
         "category_key": "crime",
         "category_label": "Crime & Safety",
-        "status": "quality_gate_archive_recovery",
-        "fetched_candidate_count": 29,
-        "fresh_candidate_count": 22,
-        "publishable_source_count": 8,
+        "status": "generated_live",
+        "fetched_candidate_count": 28,
+        "fresh_candidate_count": 21,
+        "publishable_source_count": 6,
         "selected_source_count": 2,
         "cache_hit": false,
-        "archive_recovery_requested": true,
+        "archive_recovery_requested": false,
         "attempt_count": 1,
         "attempts": [
           {
             "attempt": 1,
             "timeout_seconds": 120.0,
-            "elapsed_seconds": 12.454,
+            "elapsed_seconds": 11.905,
             "result": "success"
           }
         ],
-        "model_elapsed_seconds": 12.454,
-        "failure_code": "publication_quality_rejected",
-        "failure_summary": "Generated content did not pass final publication quality gates",
+        "model_elapsed_seconds": 11.905,
+        "failure_code": "",
+        "failure_summary": "",
         "sports_expired_event_preview_count": 0,
         "sports_expired_event_previews": [],
         "contextual_update_lead_rejection_count": 0,
@@ -3498,8 +3592,8 @@
             "positive_signals": [],
             "competing_signals": [],
             "local_nexus_signals": [],
-            "headline": "Updates on some of the biggest road construction projects around the Palm Beaches in 2026",
-            "source_url": "https://www.wptv.com/news/palm-beach-county/updates-on-some-of-the-biggest-road-construction-projects-around-the-palm-beaches-in-2026"
+            "headline": "Ambert alert issued for missing Port St. Lucie girl; aerial support, K-9 unit in search - WPEC",
+            "source_url": "https://cbs12.com/news/local/missing-11-year-old-port-st-lucie-girl-brittney-ariel-miller-st-lucie-county-sheriffs-office-search-aerial-support-k9-unit-treasure-coast-florida-news-december-19-2026"
           },
           {
             "contract_version": "1.0-primary-crime-safety-focus",
@@ -3512,8 +3606,8 @@
             "positive_signals": [],
             "competing_signals": [],
             "local_nexus_signals": [],
-            "headline": "Human remains found near solar facility in St. Lucie County - WPBF",
-            "source_url": "https://www.wpbf.com/article/florida-st-lucie-county-human-skeletal-remains/74726188"
+            "headline": "Updates on some of the biggest road construction projects around the Palm Beaches in 2026",
+            "source_url": "https://www.wptv.com/news/palm-beach-county/updates-on-some-of-the-biggest-road-construction-projects-around-the-palm-beaches-in-2026"
           }
         ],
         "published_story_duplicate_suppression_count": 7,
@@ -3550,22 +3644,22 @@
           },
           {
             "category_key": "crime",
-            "source_headline": "Toddler found holding suspected vape pen during raid at Stuart drug house, sheriff says",
-            "source_url": "https://www.wptv.com/news/treasure-coast/region-martin-county/toddler-found-holding-suspected-vape-pen-during-raid-at-stuart-drug-house-mcso",
-            "editorial_story_id": "story_034843",
-            "canonical_slug": "2026-12-18-seven-children-removed-from-suspected-martin-county-drug-house-three-arrested",
-            "canonical_headline": "Seven children removed from suspected Martin County drug house; three arrested",
-            "basis": "same_event_and_persistent_story_skip",
-            "reason": "registry_skip_story_already_published"
-          },
-          {
-            "category_key": "crime",
             "source_headline": "Seven children rescued from suspected Martin County drug house, deputies say - WPEC",
             "source_url": "https://cbs12.com/news/local/seven-children-rescued-from-suspected-martin-county-drug-house-deputies-say-florida-news-local-news-florida-crime-local-crime",
             "editorial_story_id": "story_034843",
             "canonical_slug": "2026-12-18-seven-children-removed-from-suspected-martin-county-drug-house-three-arrested",
             "canonical_headline": "Seven children removed from suspected Martin County drug house; three arrested",
             "basis": "exact_source_and_persistent_story_skip",
+            "reason": "registry_skip_story_already_published"
+          },
+          {
+            "category_key": "crime",
+            "source_headline": "1.2 million gallons of contaminated liquid pumped from Indian River County landfill - WPEC",
+            "source_url": "https://cbs12.com/news/local/indian-river-county-landfill-emergency-750000-record-rainfall-1-million-gallons-contaminated-liquid-leachate-flooding-republic-services-environmental-concerns-treasure-coast-florida-news-december-18-2026",
+            "editorial_story_id": "story_034806",
+            "canonical_slug": "2026-12-18-indian-river-county-approves-up-to-750000-for-emergency-landfill-work",
+            "canonical_headline": "Indian River County approves up to $750,000 for emergency landfill work",
+            "basis": "same_event_and_persistent_story_skip",
             "reason": "registry_skip_story_already_published"
           },
           {
@@ -3580,20 +3674,20 @@
           },
           {
             "category_key": "crime",
-            "source_headline": "Port St. Lucie man accused of pointing gun at driver with his 3 daughters in SUV - WPEC",
-            "source_url": "https://cbs12.com/news/local/port-st-lucie-road-rage-gun-threat-jason-trumbach-three-daughters-in-suv-aggravated-assault-child-abuse-witness-tampering-st-lucie-county-florida-news",
+            "source_headline": "Port St. Lucie man accused of pointing gun at driver with his 3 daughters in SUV - cw34.com",
+            "source_url": "https://cw34.com/news/local/port-st-lucie-road-rage-gun-threat-jason-trumbach-three-daughters-in-suv-aggravated-assault-child-abuse-witness-tampering-st-lucie-county-florida-news",
             "editorial_story_id": "story_034371",
             "canonical_slug": "2026-12-17-port-st-lucie-man-arrested-after-allegedly-pointing-gun-at-driver-as-daughters-r",
             "canonical_headline": "Port St. Lucie man arrested after allegedly pointing gun at driver as daughters rode along",
-            "basis": "exact_source_and_persistent_story_skip",
+            "basis": "same_event_and_persistent_story_skip",
             "reason": "registry_skip_story_already_published"
           }
         ],
         "story_aware_update_context_count": 0,
         "story_aware_update_context_bindings": [],
-        "material_update_promotion_evaluation_count": 6,
+        "material_update_promotion_evaluation_count": 5,
         "material_update_promotion_count": 0,
-        "material_update_promotion_cache_hit_count": 6,
+        "material_update_promotion_cache_hit_count": 5,
         "material_update_promotion_model_call_count": 0,
         "material_update_promotion_decisions": [
           {
@@ -3684,42 +3778,27 @@
           },
           {
             "category_key": "crime",
-            "source_headline": "Toddler found holding suspected vape pen during raid at Stuart drug house, sheriff says",
-            "source_url": "https://www.wptv.com/news/treasure-coast/region-martin-county/toddler-found-holding-suspected-vape-pen-during-raid-at-stuart-drug-house-mcso",
-            "canonical_slug": "2026-12-18-seven-children-removed-from-suspected-martin-county-drug-house-three-arrested",
-            "canonical_headline": "Seven children removed from suspected Martin County drug house; three arrested",
-            "canonical_is_custom": false,
-            "identity_basis": "same_event_and_persistent_story_skip",
-            "eligibility_reason": "newer_source_requires_materiality_decision",
-            "evaluated": true,
-            "promoted": false,
-            "cache_hit": true,
-            "model_call": false,
-            "action": "preserve_existing_canonical",
-            "semantic_status": "validated",
-            "semantic_action": "duplicate_use_existing_canonical",
-            "confidence": 0.99,
-            "shared_anchors": [
-              "Same December 18 report of an MCSO SWAT raid at a suspected drug house on SE Katharine/Katherine Avenue.",
-              "Seven children, many toddlers, removed from unsanitary and dangerous conditions; one toddler held a suspected vape pen.",
-              "Same seized drugs, firearm and ammunition.",
-              "Three arrests, including Duane Lee Brown, 68, and Alesha Johnson, 46, with further arrests expected.",
-              "Florida Department of Children and Families contacted."
-            ],
-            "novel_facts": [
-              "Incoming specifies seven adults were present."
-            ],
-            "reason": "The location, children, distinctive vape-pen detail, seizures and arrests identify the same raid. The adult headcount is routine scene detail, not a material development. Differences in the spelling of the street and Luther Lamont's surname are not established corrections and do not indicate a separate event or substantive update.",
-            "validation_errors": []
-          },
-          {
-            "category_key": "crime",
             "source_headline": "Seven children rescued from suspected Martin County drug house, deputies say - WPEC",
             "source_url": "https://cbs12.com/news/local/seven-children-rescued-from-suspected-martin-county-drug-house-deputies-say-florida-news-local-news-florida-crime-local-crime",
             "canonical_slug": "2026-12-18-seven-children-removed-from-suspected-martin-county-drug-house-three-arrested",
             "canonical_headline": "Seven children removed from suspected Martin County drug house; three arrested",
             "canonical_is_custom": false,
             "identity_basis": "exact_source_and_persistent_story_skip",
+            "eligibility_reason": "incoming_not_newer_than_canonical",
+            "evaluated": false,
+            "promoted": false,
+            "cache_hit": false,
+            "model_call": false,
+            "action": "preserve_existing_canonical"
+          },
+          {
+            "category_key": "crime",
+            "source_headline": "1.2 million gallons of contaminated liquid pumped from Indian River County landfill - WPEC",
+            "source_url": "https://cbs12.com/news/local/indian-river-county-landfill-emergency-750000-record-rainfall-1-million-gallons-contaminated-liquid-leachate-flooding-republic-services-environmental-concerns-treasure-coast-florida-news-december-18-2026",
+            "canonical_slug": "2026-12-18-indian-river-county-approves-up-to-750000-for-emergency-landfill-work",
+            "canonical_headline": "Indian River County approves up to $750,000 for emergency landfill work",
+            "canonical_is_custom": false,
+            "identity_basis": "same_event_and_persistent_story_skip",
             "eligibility_reason": "incoming_not_newer_than_canonical",
             "evaluated": false,
             "promoted": false,
@@ -3756,12 +3835,12 @@
           },
           {
             "category_key": "crime",
-            "source_headline": "Port St. Lucie man accused of pointing gun at driver with his 3 daughters in SUV - WPEC",
-            "source_url": "https://cbs12.com/news/local/port-st-lucie-road-rage-gun-threat-jason-trumbach-three-daughters-in-suv-aggravated-assault-child-abuse-witness-tampering-st-lucie-county-florida-news",
+            "source_headline": "Port St. Lucie man accused of pointing gun at driver with his 3 daughters in SUV - cw34.com",
+            "source_url": "https://cw34.com/news/local/port-st-lucie-road-rage-gun-threat-jason-trumbach-three-daughters-in-suv-aggravated-assault-child-abuse-witness-tampering-st-lucie-county-florida-news",
             "canonical_slug": "2026-12-17-port-st-lucie-man-arrested-after-allegedly-pointing-gun-at-driver-as-daughters-r",
             "canonical_headline": "Port St. Lucie man arrested after allegedly pointing gun at driver as daughters rode along",
             "canonical_is_custom": false,
-            "identity_basis": "exact_source_and_persistent_story_skip",
+            "identity_basis": "same_event_and_persistent_story_skip",
             "eligibility_reason": "newer_source_requires_materiality_decision",
             "evaluated": true,
             "promoted": false,
@@ -3772,33 +3851,22 @@
             "semantic_action": "duplicate_use_existing_canonical",
             "confidence": 1.0,
             "shared_anchors": [
-              "Jason Trumbach, 43, accused in the Dec. 11 road-rage incident on Crosstown Boulevard near Cashmere Boulevard",
-              "Three daughters, ages 16, 13 and 8, riding in a white GMC SUV with House Doctors signage",
-              "Identical aggravated-assault, child-abuse and witness-tampering charges",
-              "Alleged instructions to daughters to describe a finger gesture, including a Dec. 15 text",
-              "Black Glock 19 handgun provided to investigators",
-              "Identical WPEC source URL"
+              "Jason Trumbach, 43, accused in the Dec. 11 road-rage confrontation around 7:15 a.m. on Crosstown Boulevard near Cashmere Boulevard.",
+              "White GMC SUV with House Doctors signage carrying Trumbach's daughters, ages 16, 13 and 8.",
+              "Same aggravated-assault, child-abuse and witness-tampering charges.",
+              "Same daughters' accounts, alleged instructions to describe finger-pointing, Dec. 15 text message and surrender of a black Glock 19."
             ],
             "novel_facts": [],
-            "reason": "The canonical already contains all substantive incident details, allegations, charges and investigative facts in the incoming article. Differences are wording and formatting, not a material development or independently newsworthy follow-up.",
+            "reason": "The incoming article repeats the same incident, charges, witness accounts and investigative evidence already present in the canonical body. The different publisher and minor wording changes add no material development.",
             "validation_errors": []
           }
         ],
         "new_publication_stale_rejected_count": 0,
         "generation_status": "success",
         "budget_seconds": 180.0,
-        "final_publication_quality_rejections": [
-          {
-            "surface": "hero",
-            "headline": "Deputies deploy aerial support, K-9 in search for missing Port St. Lucie girl, 11",
-            "source_url": "https://cw34.com/news/missing-11-year-old-port-st-lucie-girl-brittney-ariel-miller-st-lucie-county-sheriffs-office-search-aerial-support-k9-unit-treasure-coast-florida-news-december-19-2026",
-            "canonical_slug": "",
-            "material_update_authorized": false,
-            "reason": "independent_prose_review_hold",
-            "review_unavailable": false
-          }
-        ],
-        "elapsed_seconds": 67.338
+        "live_hero_headline": "Missing Port St. Lucie girl found safe after multiagency search",
+        "generated_card_count": 0,
+        "elapsed_seconds": 47.397
       },
       {
         "category_key": "business",
@@ -3840,7 +3908,7 @@
               "source_locality:st lucie county",
               "source_locality:port st lucie"
             ],
-            "headline": "Amber Alert: Search underway for missing 11-year-old Port St. Lucie girl last seen in pajamas",
+            "headline": "Missing 11-year-old Port St. Lucie girl found after extensive search efforts",
             "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/search-underway-for-missing-11-year-old-port-st-lucie-girl-last-seen-in-pajamas"
           },
           {
@@ -3940,8 +4008,8 @@
             "action": "preserve_existing_canonical"
           }
         ],
-        "new_publication_stale_rejected_count": 0,
-        "elapsed_seconds": 40.504
+        "new_publication_stale_rejected_count": 1,
+        "elapsed_seconds": 32.129
       },
       {
         "category_key": "sports",
@@ -4014,7 +4082,7 @@
           "available_this_run": 2
         },
         "new_publication_stale_rejected_count": 0,
-        "elapsed_seconds": 31.217
+        "elapsed_seconds": 24.641
       },
       {
         "category_key": "things_to_do",
@@ -4079,28 +4147,21 @@
           }
         ],
         "new_publication_stale_rejected_count": 0,
-        "elapsed_seconds": 40.221
+        "elapsed_seconds": 29.754
       },
       {
         "category_key": "florida",
         "category_label": "Florida",
-        "status": "generated_live",
+        "status": "no_publishable_sources",
         "fetched_candidate_count": 24,
-        "fresh_candidate_count": 24,
-        "publishable_source_count": 1,
-        "selected_source_count": 1,
+        "fresh_candidate_count": 23,
+        "publishable_source_count": 0,
+        "selected_source_count": 0,
         "cache_hit": false,
-        "archive_recovery_requested": false,
-        "attempt_count": 1,
-        "attempts": [
-          {
-            "attempt": 1,
-            "timeout_seconds": 120.0,
-            "elapsed_seconds": 68.411,
-            "result": "success"
-          }
-        ],
-        "model_elapsed_seconds": 68.411,
+        "archive_recovery_requested": true,
+        "attempt_count": 0,
+        "attempts": [],
+        "model_elapsed_seconds": 0.0,
         "failure_code": "",
         "failure_summary": "",
         "sports_expired_event_preview_count": 0,
@@ -4111,24 +4172,47 @@
         "article_framing_rejections": [],
         "category_eligibility_mode": "observe_only",
         "category_eligibility_policy": "future_explicit_contract",
-        "category_eligibility_assessed_count": 1,
+        "category_eligibility_assessed_count": 0,
         "category_eligibility_rejection_count": 0,
         "category_eligibility_rejections": [],
-        "published_story_duplicate_suppression_count": 0,
-        "published_story_duplicate_suppressions": [],
+        "published_story_duplicate_suppression_count": 1,
+        "published_story_duplicate_suppressions": [
+          {
+            "category_key": "florida",
+            "source_headline": "Bags of cash, foreign trips and women: Florida Republican Rep. Cory Mills faces DOJ referral",
+            "source_url": "https://www.wptv.com/politics/congress/bags-of-cash-foreign-trips-and-women-republican-rep-cory-mills-faces-doj-referral",
+            "editorial_story_id": "story_035037",
+            "canonical_slug": "2026-12-19-house-ethics-committee-refers-florida-rep-cory-mills-to-doj-over-450000-in-cash",
+            "canonical_headline": "House Ethics Committee refers Florida Rep. Cory Mills to DOJ over $450,000 in cash deposits",
+            "basis": "exact_source_and_persistent_story_skip",
+            "reason": "registry_skip_story_already_published"
+          }
+        ],
         "story_aware_update_context_count": 0,
         "story_aware_update_context_bindings": [],
         "material_update_promotion_evaluation_count": 0,
         "material_update_promotion_count": 0,
         "material_update_promotion_cache_hit_count": 0,
         "material_update_promotion_model_call_count": 0,
-        "material_update_promotion_decisions": [],
+        "material_update_promotion_decisions": [
+          {
+            "category_key": "florida",
+            "source_headline": "Bags of cash, foreign trips and women: Florida Republican Rep. Cory Mills faces DOJ referral",
+            "source_url": "https://www.wptv.com/politics/congress/bags-of-cash-foreign-trips-and-women-republican-rep-cory-mills-faces-doj-referral",
+            "canonical_slug": "2026-12-19-house-ethics-committee-refers-florida-rep-cory-mills-to-doj-over-450000-in-cash",
+            "canonical_headline": "House Ethics Committee refers Florida Rep. Cory Mills to DOJ over $450,000 in cash deposits",
+            "canonical_is_custom": false,
+            "identity_basis": "exact_source_and_persistent_story_skip",
+            "eligibility_reason": "incoming_not_newer_than_canonical",
+            "evaluated": false,
+            "promoted": false,
+            "cache_hit": false,
+            "model_call": false,
+            "action": "preserve_existing_canonical"
+          }
+        ],
         "new_publication_stale_rejected_count": 0,
-        "generation_status": "success",
-        "budget_seconds": 180.0,
-        "live_hero_headline": "House Ethics Committee refers Florida Rep. Cory Mills to DOJ over $450,000 in cash deposits",
-        "generated_card_count": 0,
-        "elapsed_seconds": 101.821
+        "elapsed_seconds": 21.935
       },
       {
         "category_key": "martin",
@@ -4334,7 +4418,7 @@
           }
         ],
         "new_publication_stale_rejected_count": 0,
-        "elapsed_seconds": 32.131
+        "elapsed_seconds": 25.807
       },
       {
         "category_key": "st_lucie",
@@ -4351,11 +4435,11 @@
           {
             "attempt": 1,
             "timeout_seconds": 120.0,
-            "elapsed_seconds": 52.627,
+            "elapsed_seconds": 21.487,
             "result": "success"
           }
         ],
-        "model_elapsed_seconds": 52.627,
+        "model_elapsed_seconds": 21.488,
         "failure_code": "",
         "failure_summary": "",
         "sports_expired_event_preview_count": 0,
@@ -4367,7 +4451,7 @@
             "required": true,
             "passed": false,
             "story_form": "update",
-            "lead_word_count": 31,
+            "lead_word_count": 41,
             "baseline_anchor": "",
             "baseline_present": true,
             "baseline_anchor_present": true,
@@ -4379,7 +4463,6 @@
             "novelty_anchor": "disclosure",
             "novelty_present": false,
             "novelty_token_hits": [
-              "found",
               "human",
               "lucie",
               "remains",
@@ -4391,7 +4474,7 @@
               "new_development_missing"
             ],
             "source_title": "Update on human remains found in remote St. Lucie County - WPBF",
-            "headline": "Search for more human remains continues in northwest St. Lucie County"
+            "headline": "Search continues near St. Lucie County solar facility after human remains found"
           }
         ],
         "article_framing_rejection_count": 0,
@@ -4512,11 +4595,11 @@
             "semantic_action": "hold",
             "confidence": 0.99,
             "shared_anchors": [
-              "Both involve missing-person reports in Fort Pierce and mention the St. Lucie County Sheriff's Office."
+              "Both concern missing-person cases in Fort Pierce involving the St. Lucie County Sheriff's Office."
             ],
             "novel_facts": [
-              "The incoming article concerns Patrick Robert Michaels, an adult man last seen Dec. 13, with a missing-person alert issued Dec. 18.",
-              "Michaels is described as 5 feet 9 inches tall, approximately 130 pounds, with gray hair and brown eyes."
+              "The incoming report concerns Patrick Robert Michaels, an adult man last seen Dec. 13, with a missing-person alert issued Dec. 18.",
+              "Michaels is described as 5 feet 9 inches tall and approximately 130 pounds, with gray hair and brown eyes."
             ],
             "reason": "Model contradicted the already-proven canonical identity; preserve existing canonical and retry on a later run.",
             "validation_errors": [
@@ -4557,16 +4640,16 @@
         "new_publication_stale_rejected_count": 1,
         "generation_status": "success",
         "budget_seconds": 180.0,
-        "live_hero_headline": "Amber Alert issued for missing 11-year-old Brittney Ariel Miller in Port St. Lucie",
-        "generated_card_count": 1,
-        "elapsed_seconds": 105.333
+        "live_hero_headline": "Port St. Lucie girl, 11, found safe after Amber Alert",
+        "generated_card_count": 0,
+        "elapsed_seconds": 58.808
       },
       {
         "category_key": "indian_river",
         "category_label": "Indian River County",
         "status": "category_eligibility_archive_recovery",
-        "fetched_candidate_count": 27,
-        "fresh_candidate_count": 22,
+        "fetched_candidate_count": 28,
+        "fresh_candidate_count": 24,
         "publishable_source_count": 6,
         "selected_source_count": 0,
         "cache_hit": false,
@@ -4587,7 +4670,7 @@
         "category_eligibility_assessed_count": 6,
         "category_eligibility_rejection_count": 0,
         "category_eligibility_rejections": [],
-        "published_story_duplicate_suppression_count": 5,
+        "published_story_duplicate_suppression_count": 4,
         "published_story_duplicate_suppressions": [
           {
             "category_key": "indian_river",
@@ -4606,16 +4689,6 @@
             "editorial_story_id": "story_030813",
             "canonical_slug": "2026-11-30-indian-river-county-deputies-seek-help-finding-jnaya-voltaire-missing-since-sept",
             "canonical_headline": "J'Naya Voltaire found safe, Indian River County sheriff's office says",
-            "basis": "same_event_and_persistent_story_skip",
-            "reason": "registry_skip_story_already_published"
-          },
-          {
-            "category_key": "indian_river",
-            "source_headline": "Toddler found holding suspected vape pen during raid at Stuart drug house, sheriff says",
-            "source_url": "https://www.wptv.com/news/treasure-coast/region-martin-county/toddler-found-holding-suspected-vape-pen-during-raid-at-stuart-drug-house-mcso",
-            "editorial_story_id": "story_034843",
-            "canonical_slug": "2026-12-18-seven-children-removed-from-suspected-martin-county-drug-house-three-arrested",
-            "canonical_headline": "Seven children removed from suspected Martin County drug house; three arrested",
             "basis": "same_event_and_persistent_story_skip",
             "reason": "registry_skip_story_already_published"
           },
@@ -4642,9 +4715,9 @@
         ],
         "story_aware_update_context_count": 0,
         "story_aware_update_context_bindings": [],
-        "material_update_promotion_evaluation_count": 2,
+        "material_update_promotion_evaluation_count": 1,
         "material_update_promotion_count": 0,
-        "material_update_promotion_cache_hit_count": 2,
+        "material_update_promotion_cache_hit_count": 1,
         "material_update_promotion_model_call_count": 0,
         "material_update_promotion_decisions": [
           {
@@ -4676,36 +4749,6 @@
             "cache_hit": false,
             "model_call": false,
             "action": "preserve_existing_canonical"
-          },
-          {
-            "category_key": "indian_river",
-            "source_headline": "Toddler found holding suspected vape pen during raid at Stuart drug house, sheriff says",
-            "source_url": "https://www.wptv.com/news/treasure-coast/region-martin-county/toddler-found-holding-suspected-vape-pen-during-raid-at-stuart-drug-house-mcso",
-            "canonical_slug": "2026-12-18-seven-children-removed-from-suspected-martin-county-drug-house-three-arrested",
-            "canonical_headline": "Seven children removed from suspected Martin County drug house; three arrested",
-            "canonical_is_custom": false,
-            "identity_basis": "same_event_and_persistent_story_skip",
-            "eligibility_reason": "newer_source_requires_materiality_decision",
-            "evaluated": true,
-            "promoted": false,
-            "cache_hit": true,
-            "model_call": false,
-            "action": "preserve_existing_canonical",
-            "semantic_status": "validated",
-            "semantic_action": "duplicate_use_existing_canonical",
-            "confidence": 0.99,
-            "shared_anchors": [
-              "Same December 18 report of an MCSO SWAT raid at a suspected drug house on SE Katharine/Katherine Avenue.",
-              "Seven children, many toddlers, removed from unsanitary and dangerous conditions; one toddler held a suspected vape pen.",
-              "Same seized drugs, firearm and ammunition.",
-              "Three arrests, including Duane Lee Brown, 68, and Alesha Johnson, 46, with further arrests expected.",
-              "Florida Department of Children and Families contacted."
-            ],
-            "novel_facts": [
-              "Incoming specifies seven adults were present."
-            ],
-            "reason": "The location, children, distinctive vape-pen detail, seizures and arrests identify the same raid. The adult headcount is routine scene detail, not a material development. Differences in the spelling of the street and Luther Lamont's surname are not established corrections and do not indicate a separate event or substantive update.",
-            "validation_errors": []
           },
           {
             "category_key": "indian_river",
@@ -4751,7 +4794,7 @@
           }
         ],
         "new_publication_stale_rejected_count": 0,
-        "elapsed_seconds": 36.564
+        "elapsed_seconds": 29.193
       }
     ]
   }
