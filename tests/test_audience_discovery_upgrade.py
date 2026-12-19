@@ -339,3 +339,25 @@ def test_real_martin_highway_article_recommendations_have_reader_value():
     assert all(d.recommendation_kind(row) == "durable" for row in rows)
     assert any("transportation funding gap" in row["headline"].lower() for row in rows)
     assert any("bridge roads intersection" in row["headline"].lower() for row in rows)
+
+
+
+def test_reopening_inflections_and_pedestrian_safety_regression():
+    from datetime import datetime
+    now = datetime.fromisoformat("2026-12-18T10:00:00-05:00")
+    for verb in ("reopen", "reopens", "reopened"):
+        row = story("cleared", f"I-95 lanes {verb} after crash", "2026-12-18")
+        assert not d.recommendation_eligible({}, row, now), verb
+    planned = story("scheduled", "Road closed for construction; lanes will reopen Dec. 19",
+                    "2026-12-18", teaser="Road closure scheduled through Dec. 19")
+    assert d.recommendation_eligible({}, planned, now)
+    current = story("road", "Family seeks road safety improvements after teen killed")
+    for headline in ("Family questions walking safety after teen death",
+                     "Road safety improves after pedestrian collision"):
+        row = story("related", headline)
+        assert d.recommendation_kind(row) == "durable", headline
+        assert d.recommendation_expiry(row) is None
+        assert f._strong_related_match(current, row), headline
+    isolated = story("collision", "Pedestrian collision blocks lanes on I-95", "2026-12-17")
+    assert d.recommendation_kind(isolated) == "incident"
+    assert not f._strong_related_match(current, isolated)

@@ -261,10 +261,10 @@ _NON_ROAD_CRASH = re.compile(r"\b(?:aircraft|helicopter|plane|gyrocopter|stock m
 _VEHICLE_FIRE = re.compile(r"\b(?:vehicle|car|truck|bus|tractor[- ]trailer|semi[- ]truck|pickup|semi)\b.{0,35}\b(?:fire|flames|caught fire)\b|\b(?:fire|flames)\b.{0,35}\b(?:vehicle|truck|bus|tractor[- ]trailer)\b", re.I)
 _ROAD = re.compile(r"\b(?:lanes?|ramps?|roads?|highways?|interstate|i[- ]?95|turnpike|traffic|detours?|bridges?|roadway)\b", re.I)
 _DISRUPTION = re.compile(r"\b(?:clos(?:e[sd]?|ure[s]?|ing)|block(?:s|ed|ing|age)?|shut(?:s|ting)? down|reopen(?:s|ed|ing)?|snarl(?:s|ed)?|backup[s]?|backs? up|delays?|restrictions?|divert(?:s|ed|ing)?|detours?)\b", re.I)
-_RESOLVED = re.compile(r"\b(?:reopen(?:s|ed)|(?:lanes?|roads?|ramps?|traffic|scene|backup|closure|warning|watch|alert|advisory)\s+(?:(?:has|have|had|is|are|was|were|now|been)\s+)*(?:clear(?:s|ed)?|reopened|lifted|canceled|cancelled|expired|ended)|traffic (?:resumes|returns to normal)|all clear)\b", re.I)
-_FOLLOWUP = re.compile(r"\b(?:lawsuit|wrongful death|civil suit|pleads? guilty|sentenc(?:ed|ing)|convict(?:ed|ion)|trial|indict(?:ed|ment)|charg(?:ed|es)|arrest report|criminal investigation|safety (?:study|audit|review|recommendations?)|crash data|crash trends|dangerous intersection|safety improvements?|calls? for|press(?:es)? (?:fdot|officials|county)|(?:lighting|crosswalk|speed limits?)\b.{0,35}\b(?:proposal|plan|improvement|funding))\b", re.I)
+_RESOLVED = re.compile(r"\b(?:reopen(?:s|ed)?|(?:lanes?|roads?|ramps?|traffic|scene|backup|closure|warning|watch|alert|advisory)\s+(?:(?:has|have|had|is|are|was|were|now|been)\s+)*(?:clear(?:s|ed)?|reopened|lifted|canceled|cancelled|expired|ended)|traffic (?:resumes|returns to normal)|all clear)\b", re.I)
+_FOLLOWUP = re.compile(r"\b(?:lawsuit|wrongful death|civil suit|pleads? guilty|sentenc(?:ed|ing)|convict(?:ed|ion)|trial|indict(?:ed|ment)|charg(?:ed|es)|arrest report|criminal investigation|safety (?:study|audit|review|recommendations?)|crash data|crash trends|dangerous intersection|safety improvements?|(?:road|traffic|pedestrian|walking|crosswalk|cycling|bicycle) safety (?:improves?|improved|improvements?|measures?|concerns?|plans?|changes?)|calls? for|press(?:es)? (?:fdot|officials|county)|(?:lighting|crosswalk|speed limits?)\b.{0,35}\b(?:proposal|plan|improvement|funding))\b", re.I)
 _WEATHER = re.compile(r"\b(?:flood|tornado|hurricane|tropical storm|severe thunderstorm|heat|wind|coastal flood|rip current|surf|freeze|frost|weather|storm surge|red flag)\b.{0,45}\b(?:watch|warning|advisory|alert)\b|\b(?:watch|warning|advisory|alert)\b.{0,45}\b(?:flood|tornado|hurricane|tropical storm|severe thunderstorm|heat|wind|rip current|surf|freeze|weather)\b", re.I)
-_LONG_TRANSPORT = re.compile(r"\b(?:transportation (?:funding|proposal|plan|program|budget|project|infrastructure|study|needs|committee|advisory)|metropolitan planning organization|(?:road|highway|turnpike|interstate|bridge|corridor|intersection) (?:widening|expansion|extension|replacement|improvements?|restoration|construction project|safety improvements?|design|funding)|interchanges?|road safety|traffic safety|congestion (?:study|relief|plan)|(?:commute|commuters|rush.hour).{0,55}\b(?:daily|each day|every day|intersection)|(?:proposed|planned|direct)\b.{0,75}\b(?:turnpike|i[- ]?95|interstate|highway)\b.{0,30}\b(?:link|connection|connector)|(?:turnpike|i[- ]?95|interstate|highway)\b.{0,45}\b(?:link|connection|connector|widening|expansion))\b", re.I)
+_LONG_TRANSPORT = re.compile(r"\b(?:transportation (?:funding|proposal|plan|program|budget|project|infrastructure|study|needs|committee|advisory)|metropolitan planning organization|(?:road|highway|turnpike|interstate|bridge|corridor|intersection) (?:widening|expansion|extension|replacement|improvements?|restoration|construction project|safety improvements?|design|funding)|interchanges?|(?:road|traffic|pedestrian|walking|crosswalk|cycling|bicycle) safety|congestion (?:study|relief|plan)|(?:commute|commuters|rush.hour).{0,55}\b(?:daily|each day|every day|intersection)|(?:proposed|planned|direct)\b.{0,75}\b(?:turnpike|i[- ]?95|interstate|highway)\b.{0,30}\b(?:link|connection|connector)|(?:turnpike|i[- ]?95|interstate|highway)\b.{0,45}\b(?:link|connection|connector|widening|expansion))\b", re.I)
 _WEEKLY = re.compile(r"\b(?:weekly traffic report|traffic report)\b", re.I)
 _MONTH = r"Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?"
 _MONTHS = {s: i for i, s in enumerate(("jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"), 1)}
@@ -402,7 +402,12 @@ def recommendation_expiry(entry):
     text = title + " " + teaser
     published = _publication_time(entry)
     # Resolved incidents are not useful recommendations even on the same day.
-    if _RESOLVED.search(title) or (_RESOLVED.search(teaser) and not re.search(r"\b(?:expected|scheduled|planned|will|should|may|could)\s+(?:to\s+)?reopen", teaser, re.I)):
+    def confirmed_resolution(value):
+        # A notice that lanes WILL reopen is not a confirmed reopening.
+        return bool(_RESOLVED.search(value) and not re.search(
+            r"\b(?:expected|scheduled|planned|set|will|should|may|could)\s+(?:to\s+)?reopen\b"
+            r"|\breopen(?:s|ing)?\s+(?:tomorrow|next|on\b|at\b)", value, re.I))
+    if confirmed_resolution(title) or confirmed_resolution(teaser):
         return datetime.min.replace(tzinfo=timezone.utc)
     if not published:
         return datetime.min.replace(tzinfo=timezone.utc)
