@@ -361,3 +361,62 @@ def test_reopening_inflections_and_pedestrian_safety_regression():
     isolated = story("collision", "Pedestrian collision blocks lanes on I-95", "2026-12-17")
     assert d.recommendation_kind(isolated) == "incident"
     assert not f._strong_related_match(current, isolated)
+
+
+
+def test_election_results_expire_in_every_recommendation_pool():
+    from datetime import datetime
+    now = datetime.fromisoformat("2026-12-18T21:30:00-05:00")
+    source = story("grad", "Indian River County graduation rate reaches 98%, lifting district to fifth in Florida", "2026-12-18")
+    for headline, teaser in (
+        ("Brian Mast wins reelection in Florida's 21st Congressional District", "Republican Brian Mast won reelection Tuesday."),
+        ("Rick Meltzer wins open Port St. Lucie City Council District 1 seat", "Rick Meltzer won the open city council seat."),
+        ("Roberts wins reelection to Martin County School Board District 1 with 60.14%", ""),
+        ("Troy Ingersoll wins sixth term on St. Lucie County School Board, defeating Lisa Kessler", ""),
+        ("David Jolly wins St. Lucie County as turnout rises despite flooding", "Democrat David Jolly received approximately 51% of the county's vote for governor."),
+        ("Martin County election results: Live coverage of Florida midterm races", ""),
+        ("Giordano unseats Martin as Port St. Lucie mayor; voters reject extra trash pickup", ""),
+        ("Indian River County School Board District 2 candidates seek election", ""),
+        ("Indian River County early voting ends Saturday ahead of Tuesday election", ""),
+    ):
+        row = story("old-election", headline, "2026-11-03", teaser=teaser)
+        assert d.recommendation_kind(row).startswith("election-"), headline
+        assert not d.recommendation_eligible(source, row, now), headline
+        assert f._related_entries(source, [row], now=now)[1] == [], headline
+        assert not f._strong_related_match(source, row), headline
+
+
+def test_election_expiry_preserves_governance_and_unrelated_meanings():
+    from datetime import datetime
+    now = datetime.fromisoformat("2026-12-18T21:30:00-05:00")
+    for headline in (
+        "Florida Legislature Approves Property Tax Cut Plan for November Ballot",
+        "Fort Pierce commission votes not to renew city attorney's contract",
+        "Indian River County school board picks Jacobs as preferred superintendent candidate",
+        "New mayor announces city charter proposal",
+        "Orlando Health opens new primary care facility in Vero Beach",
+        "Fort Pierce boxing gym wins three state titles",
+        "Jensen Beach man wins lottery prize",
+        "Three lawsuits challenge Florida property tax amendment ballot language before November vote",
+    ):
+        assert d.recommendation_expiry(story("durable", headline)) is None, headline
+    old = story("result", "Brian Mast wins reelection in Florida's 21st Congressional District", "2026-11-03", editorial_event_key="race-21")
+    assert d.recommendation_eligible(story("followup", "Certification challenge filed in congressional race", editorial_event_key="race-21"), old, now)
+    assert not d.recommendation_eligible(story("other", "New school grades published", custom_series_key="election"), dict(old, custom_series_key="election"), now)
+
+
+def test_real_graduation_story_prioritizes_local_education_over_election_results():
+    import json
+    from pathlib import Path
+    from datetime import datetime
+    archive = json.loads((Path(__file__).resolve().parents[1] / "archive.json").read_text(encoding="utf-8"))
+    current = next(row for row in archive if row["slug"] == "2026-12-18-indian-river-county-graduation-rate-reaches-98-lifting-district-to-fifth-in-flor")
+    pool = sorted(archive, key=f._entry_date, reverse=True)[:300] + d.historical_candidates(current, d.historical_index(archive))
+    label, results = f._related_entries(current, pool, now=datetime.fromisoformat("2026-12-18T21:30:00-05:00"))
+    assert label == "Related Coverage"
+    assert all(not d.recommendation_kind(row).startswith("election-") for row in results)
+    assert all(d.education_background(row) for row in results[:3])
+    assert all("indian_river" in row.get("county_keys", []) for row in results[:3])
+    assert any("rating for fourth consecutive year" in row["headline"].lower() for row in results)
+    assert any("reading proficiency" in row["headline"].lower() for row in results)
+    assert not f._strong_related_match(current, story("fire", "St. Lucie County Fire District reverses firings in hazing case"))

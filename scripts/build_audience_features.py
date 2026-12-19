@@ -615,6 +615,8 @@ def _strong_related_match(entry: dict, candidate: dict) -> bool:
         return False
     if discovery.transport_background(entry):
         return discovery.transport_background(candidate) or story or series
+    if discovery.education_outcomes(entry):
+        return discovery.education_background(candidate) or story or series
     named = bool({s.casefold() for s in discovery.named_subjects(entry)} & {s.casefold() for s in discovery.named_subjects(candidate)})
     substantive = bool(discovery.recommendation_topics(entry) & discovery.recommendation_topics(candidate))
     specific_conflict = bool(_specific_recirculation_topics(entry) | _specific_recirculation_topics(candidate)) and not bool(_specific_recirculation_topics(entry) & _specific_recirculation_topics(candidate))
@@ -690,6 +692,9 @@ def _related_entries(entry: dict, candidates: list[dict], limit: int = 5, *, now
             if discovery.transport_background(entry) and discovery.transport_background(candidate):
                 strength += 450 if same_county else 100
                 strength += 150 if same_city else 0
+            if discovery.education_outcomes(entry) and discovery.education_background(candidate):
+                strength += 650 if same_county else 100
+                strength += 350 if discovery.education_outcomes(candidate) else 0
             # Prefer recent coverage when relevance is otherwise comparable.
             age = abs((current_dt - dt).days) if current_dt and dt else 0
             if not (same_story or same_series):
