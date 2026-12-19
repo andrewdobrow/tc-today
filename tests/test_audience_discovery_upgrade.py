@@ -146,3 +146,15 @@ def test_development_hub_displays_all_public_canonical_matches(tmp_path):
     assert all(f'/articles/local-project-{i}.html' in page for i in range(55))
     assert not any(f'/articles/{slug}.html' in page for slug in ("sponsored", "redirect", "not-published"))
     assert report["martin"]["displayed"] == 40
+
+
+def test_rio_marine_village_belongs_to_both_housing_and_development():
+    row = story(
+        "2026-11-16-rio-marine-village-breaks-ground-in-jensen-beach-with-342-apartments-and-marina",
+        "Rio Marine Village breaks ground in Jensen Beach with 342 apartments and marina",
+        date="2026-11-16",
+        category_key="martin",
+        teaser="Rio Marine Village, a 30-acre mixed-use development in Jensen Beach, broke ground after more than five years of planning.",
+    )
+    assert {"development", "housing"} <= d.hub_topic_keys(row)
+    assert row["category_key"] == "martin"
