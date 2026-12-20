@@ -12,6 +12,7 @@ import itertools
 import re
 from typing import Any, Iterable, Mapping, MutableMapping
 
+from .missing_person_identity import missing_person_story_contaminated
 from .incident_identity import (
     build_story_incident_signature,
     compare_incident_signatures,
@@ -322,6 +323,9 @@ def story_quarantine_reasons(story: Mapping[str, Any]) -> tuple[str, ...]:
 
     if _multi_family_catchall_story_is_incoherent(story):
         reasons.append("pathological_multi_family_catchall")
+
+    if missing_person_story_contaminated(_story_title_evidence(story)):
+        reasons.append("conflicting_missing_person_subjects")
 
     return tuple(reasons)
 
