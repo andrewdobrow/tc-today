@@ -227,3 +227,23 @@ def test_exact_source_backfill_cannot_reassign_distinct_missing_child():
     assert index.resolve({"url": "/articles/" + newer["slug"] + ".html",
                           "headline": newer["headline"]}) == ""
     assert index.resolve_source(dict(older, source_url=newer["source_url"])) == older["editorial_story_id"]
+
+
+
+def test_registry_repair_does_not_remerge_conflicting_missing_child_records():
+    from tct_engine.registry_repair import _duplicate_components, _source_identity_components
+
+    older = _spillway_canonical()
+    newer = _miller_canonical()
+    # Even an erroneously shared exact event key or URL cannot rejoin the
+    # separated identities on the next deterministic registry-repair pass.
+    stories = {
+        row["editorial_story_id"]: {
+            "canonical_title": row["headline"],
+            "titles": [row["headline"]],
+            "events": ["distinct-person-case-20261219-abc123"],
+            "sources": ["https://example.com/news/incorrect-shared-source"],
+        } for row in (older, newer)
+    }
+    assert _duplicate_components(stories) == []
+    assert _source_identity_components(stories) == []
