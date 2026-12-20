@@ -1,6 +1,6 @@
 {
   "schema_version": 7,
-  "generated_at": "2026-12-20T16:48:16Z",
+  "generated_at": "2026-12-20T19:50:40Z",
   "policy": {
     "mode": "fail_closed_archive_recovery",
     "model_call_timeout_seconds": 120.0,
@@ -16,26 +16,28 @@
     "category_count": 9,
     "final_publication_quality_rejection_count": 1,
     "statuses": {
-      "category_eligibility_archive_recovery": 6,
+      "category_eligibility_archive_recovery": 5,
       "generated_live": 1,
-      "no_publishable_sources": 2
+      "no_publishable_sources": 2,
+      "quality_gate_archive_recovery": 1
     },
     "failures": {
-      "no_category_eligible_sources": 6
+      "no_category_eligible_sources": 5,
+      "publication_quality_rejected": 1
     },
-    "model_attempt_count": 1,
-    "model_elapsed_seconds": 20.502,
+    "model_attempt_count": 2,
+    "model_elapsed_seconds": 13.864,
     "archive_recovery_requested_count": 8,
     "sports_expired_event_preview_count": 0,
     "contextual_update_lead_rejection_count": 0,
     "article_framing_rejection_count": 0,
     "category_eligibility_rejection_count": 0,
-    "published_story_duplicate_suppression_count": 44,
-    "story_aware_update_context_count": 4,
-    "material_update_promotion_evaluation_count": 16,
-    "material_update_promotion_count": 2,
+    "published_story_duplicate_suppression_count": 43,
+    "story_aware_update_context_count": 0,
+    "material_update_promotion_evaluation_count": 15,
+    "material_update_promotion_count": 0,
     "material_update_promotion_cache_hit_count": 14,
-    "material_update_promotion_model_call_count": 2
+    "material_update_promotion_model_call_count": 1
   },
   "categories": [
     {
@@ -44,7 +46,7 @@
       "status": "category_eligibility_archive_recovery",
       "fetched_candidate_count": 27,
       "fresh_candidate_count": 20,
-      "publishable_source_count": 4,
+      "publishable_source_count": 3,
       "selected_source_count": 0,
       "cache_hit": false,
       "archive_recovery_requested": true,
@@ -292,14 +294,14 @@
         }
       ],
       "new_publication_stale_rejected_count": 0,
-      "elapsed_seconds": 38.622
+      "elapsed_seconds": 41.825
     },
     {
       "category_key": "crime",
       "category_label": "Crime & Safety",
       "status": "category_eligibility_archive_recovery",
       "fetched_candidate_count": 28,
-      "fresh_candidate_count": 22,
+      "fresh_candidate_count": 21,
       "publishable_source_count": 2,
       "selected_source_count": 0,
       "cache_hit": false,
@@ -320,8 +322,18 @@
       "category_eligibility_assessed_count": 0,
       "category_eligibility_rejection_count": 0,
       "category_eligibility_rejections": [],
-      "published_story_duplicate_suppression_count": 6,
+      "published_story_duplicate_suppression_count": 7,
       "published_story_duplicate_suppressions": [
+        {
+          "category_key": "crime",
+          "source_headline": "'My Christmas definitely came early': Missing Port St. Lucie girl, 11, found safe - cw34.com",
+          "source_url": "https://cw34.com/news/missing-11-year-old-port-st-lucie-girl-brittney-ariel-miller-st-lucie-county-sheriffs-office-search-aerial-support-k9-unit-treasure-coast-florida-news-december-19-2026?teaserSource=trending",
+          "editorial_story_id": "story_035111",
+          "canonical_slug": "2026-12-19-port-st-lucie-girl-11-found-safe-after-amber-alert",
+          "canonical_headline": "Port St. Lucie girl, 11, found safe after Amber Alert",
+          "basis": "same_event_and_persistent_story_skip",
+          "reason": "registry_skip_story_already_published"
+        },
         {
           "category_key": "crime",
           "source_headline": "Florida AMBER Alert canceled for missing 11-year-old girl in Port St. Lucie - wtsp.com",
@@ -385,11 +397,40 @@
       ],
       "story_aware_update_context_count": 0,
       "story_aware_update_context_bindings": [],
-      "material_update_promotion_evaluation_count": 2,
+      "material_update_promotion_evaluation_count": 3,
       "material_update_promotion_count": 0,
       "material_update_promotion_cache_hit_count": 2,
-      "material_update_promotion_model_call_count": 0,
+      "material_update_promotion_model_call_count": 1,
       "material_update_promotion_decisions": [
+        {
+          "category_key": "crime",
+          "source_headline": "'My Christmas definitely came early': Missing Port St. Lucie girl, 11, found safe - cw34.com",
+          "source_url": "https://cw34.com/news/missing-11-year-old-port-st-lucie-girl-brittney-ariel-miller-st-lucie-county-sheriffs-office-search-aerial-support-k9-unit-treasure-coast-florida-news-december-19-2026?teaserSource=trending",
+          "canonical_slug": "2026-12-19-port-st-lucie-girl-11-found-safe-after-amber-alert",
+          "canonical_headline": "Port St. Lucie girl, 11, found safe after Amber Alert",
+          "canonical_is_custom": false,
+          "identity_basis": "same_event_and_persistent_story_skip",
+          "eligibility_reason": "newer_source_requires_materiality_decision",
+          "evaluated": true,
+          "promoted": false,
+          "cache_hit": false,
+          "model_call": true,
+          "action": "preserve_existing_canonical",
+          "semantic_status": "validated",
+          "semantic_action": "duplicate_use_existing_canonical",
+          "confidence": 0.99,
+          "shared_anchors": [
+            "Brittney Ariel Miller, 11, found safe Saturday afternoon in Port St. Lucie after a community tip identified her hiding in bushes.",
+            "Last seen leaving her Northeast Solida Drive home at 10:57 p.m. Friday after a disagreement with her mother.",
+            "Sheriff Richard Del Toro said she was healthy but hungry and thirsty and described hugging her as an early Christmas gift.",
+            "The same assisting agencies and subsequent community thank-you are described."
+          ],
+          "novel_facts": [
+            "The incoming article specifies that law enforcement began searching around 11 p.m. Friday."
+          ],
+          "reason": "The canonical already reports the safe recovery, circumstances of departure, condition, detective involvement, assisting agencies and sheriff's remarks. The added search-start time is routine chronology, not a material development or an independently newsworthy follow-up.",
+          "validation_errors": []
+        },
         {
           "category_key": "crime",
           "source_headline": "Florida AMBER Alert canceled for missing 11-year-old girl in Port St. Lucie - wtsp.com",
@@ -513,7 +554,7 @@
         }
       ],
       "new_publication_stale_rejected_count": 0,
-      "elapsed_seconds": 27.774
+      "elapsed_seconds": 52.514
     },
     {
       "category_key": "business",
@@ -521,7 +562,7 @@
       "status": "category_eligibility_archive_recovery",
       "fetched_candidate_count": 24,
       "fresh_candidate_count": 20,
-      "publishable_source_count": 6,
+      "publishable_source_count": 5,
       "selected_source_count": 0,
       "cache_hit": false,
       "archive_recovery_requested": true,
@@ -666,8 +707,8 @@
           "action": "preserve_existing_canonical"
         }
       ],
-      "new_publication_stale_rejected_count": 6,
-      "elapsed_seconds": 34.081
+      "new_publication_stale_rejected_count": 8,
+      "elapsed_seconds": 50.025
     },
     {
       "category_key": "sports",
@@ -741,14 +782,14 @@
       },
       "new_publication_stale_rejected_count": 0,
       "sports_editorial_source_rejections": [],
-      "elapsed_seconds": 22.94
+      "elapsed_seconds": 37.016
     },
     {
       "category_key": "things_to_do",
       "category_label": "Things To Do",
       "status": "category_eligibility_archive_recovery",
       "fetched_candidate_count": 24,
-      "fresh_candidate_count": 22,
+      "fresh_candidate_count": 21,
       "publishable_source_count": 7,
       "selected_source_count": 0,
       "cache_hit": false,
@@ -806,14 +847,14 @@
         }
       ],
       "new_publication_stale_rejected_count": 0,
-      "elapsed_seconds": 31.526
+      "elapsed_seconds": 47.412
     },
     {
       "category_key": "florida",
       "category_label": "Florida",
       "status": "no_publishable_sources",
       "fetched_candidate_count": 24,
-      "fresh_candidate_count": 23,
+      "fresh_candidate_count": 24,
       "publishable_source_count": 0,
       "selected_source_count": 0,
       "cache_hit": false,
@@ -834,58 +875,38 @@
       "category_eligibility_assessed_count": 0,
       "category_eligibility_rejection_count": 0,
       "category_eligibility_rejections": [],
-      "published_story_duplicate_suppression_count": 1,
-      "published_story_duplicate_suppressions": [
-        {
-          "category_key": "florida",
-          "source_headline": "Bags of cash, foreign trips and women: Florida Republican Rep. Cory Mills faces DOJ referral",
-          "source_url": "https://www.wptv.com/politics/congress/bags-of-cash-foreign-trips-and-women-republican-rep-cory-mills-faces-doj-referral",
-          "editorial_story_id": "story_035037",
-          "canonical_slug": "2026-12-19-house-ethics-committee-refers-florida-rep-cory-mills-to-doj-over-450000-in-cash",
-          "canonical_headline": "House Ethics Committee refers Florida Rep. Cory Mills to DOJ over $450,000 in cash deposits",
-          "basis": "exact_source_and_persistent_story_skip",
-          "reason": "registry_skip_story_already_published"
-        }
-      ],
+      "published_story_duplicate_suppression_count": 0,
+      "published_story_duplicate_suppressions": [],
       "story_aware_update_context_count": 0,
       "story_aware_update_context_bindings": [],
       "material_update_promotion_evaluation_count": 0,
       "material_update_promotion_count": 0,
       "material_update_promotion_cache_hit_count": 0,
       "material_update_promotion_model_call_count": 0,
-      "material_update_promotion_decisions": [
-        {
-          "category_key": "florida",
-          "source_headline": "Bags of cash, foreign trips and women: Florida Republican Rep. Cory Mills faces DOJ referral",
-          "source_url": "https://www.wptv.com/politics/congress/bags-of-cash-foreign-trips-and-women-republican-rep-cory-mills-faces-doj-referral",
-          "canonical_slug": "2026-12-19-house-ethics-committee-refers-florida-rep-cory-mills-to-doj-over-450000-in-cash",
-          "canonical_headline": "House Ethics Committee refers Florida Rep. Cory Mills to DOJ over $450,000 in cash deposits",
-          "canonical_is_custom": false,
-          "identity_basis": "exact_source_and_persistent_story_skip",
-          "eligibility_reason": "incoming_not_newer_than_canonical",
-          "evaluated": false,
-          "promoted": false,
-          "cache_hit": false,
-          "model_call": false,
-          "action": "preserve_existing_canonical"
-        }
-      ],
+      "material_update_promotion_decisions": [],
       "new_publication_stale_rejected_count": 0,
-      "elapsed_seconds": 26.391
+      "elapsed_seconds": 37.852
     },
     {
       "category_key": "martin",
       "category_label": "Martin County",
-      "status": "no_publishable_sources",
-      "fetched_candidate_count": 28,
+      "status": "generated_live",
+      "fetched_candidate_count": 27,
       "fresh_candidate_count": 24,
-      "publishable_source_count": 0,
-      "selected_source_count": 0,
+      "publishable_source_count": 1,
+      "selected_source_count": 1,
       "cache_hit": false,
-      "archive_recovery_requested": true,
-      "attempt_count": 0,
-      "attempts": [],
-      "model_elapsed_seconds": 0.0,
+      "archive_recovery_requested": false,
+      "attempt_count": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "timeout_seconds": 120.0,
+          "elapsed_seconds": 7.831,
+          "result": "success"
+        }
+      ],
+      "model_elapsed_seconds": 7.831,
       "failure_code": "",
       "failure_summary": "",
       "sports_expired_event_preview_count": 0,
@@ -896,10 +917,10 @@
       "article_framing_rejections": [],
       "category_eligibility_mode": "existing_geographic_enforce",
       "category_eligibility_policy": "county_locality",
-      "category_eligibility_assessed_count": 0,
+      "category_eligibility_assessed_count": 1,
       "category_eligibility_rejection_count": 0,
       "category_eligibility_rejections": [],
-      "published_story_duplicate_suppression_count": 4,
+      "published_story_duplicate_suppression_count": 3,
       "published_story_duplicate_suppressions": [
         {
           "category_key": "martin",
@@ -928,16 +949,6 @@
           "editorial_story_id": "story_034777",
           "canonical_slug": "2026-12-18-desantis-orders-florida-to-review-scholarship-funded-private-schools-charities-a",
           "canonical_headline": "DeSantis orders Florida to review scholarship-funded private schools, charities and state contracts for terrorist ties",
-          "basis": "exact_source_and_persistent_story_skip",
-          "reason": "registry_skip_story_already_published"
-        },
-        {
-          "category_key": "martin",
-          "source_headline": "Seven children rescued from suspected Martin County drug house, deputies say - WPEC",
-          "source_url": "https://cbs12.com/news/local/seven-children-rescued-from-suspected-martin-county-drug-house-deputies-say-florida-news-local-news-florida-crime-local-crime",
-          "editorial_story_id": "story_034843",
-          "canonical_slug": "2026-12-18-seven-children-removed-from-suspected-martin-county-drug-house-three-arrested",
-          "canonical_headline": "Seven children removed from suspected Port Salerno drug house; three arrested",
           "basis": "exact_source_and_persistent_story_skip",
           "reason": "registry_skip_story_already_published"
         }
@@ -1036,48 +1047,37 @@
           "novel_facts": [],
           "reason": "The incoming article repeats the same executive order, announcement and substantive details already present in the canonical body. The additional DeSantis quotation supplies rhetoric rather than a new policy provision or consequential development. The later publication date does not establish a separate event or material update.",
           "validation_errors": []
-        },
-        {
-          "category_key": "martin",
-          "source_headline": "Seven children rescued from suspected Martin County drug house, deputies say - WPEC",
-          "source_url": "https://cbs12.com/news/local/seven-children-rescued-from-suspected-martin-county-drug-house-deputies-say-florida-news-local-news-florida-crime-local-crime",
-          "canonical_slug": "2026-12-18-seven-children-removed-from-suspected-martin-county-drug-house-three-arrested",
-          "canonical_headline": "Seven children removed from suspected Port Salerno drug house; three arrested",
-          "canonical_is_custom": false,
-          "identity_basis": "exact_source_and_persistent_story_skip",
-          "eligibility_reason": "incoming_not_newer_than_canonical",
-          "evaluated": false,
-          "promoted": false,
-          "cache_hit": false,
-          "model_call": false,
-          "action": "preserve_existing_canonical"
         }
       ],
       "new_publication_stale_rejected_count": 0,
-      "elapsed_seconds": 27.07
+      "generation_status": "success",
+      "budget_seconds": 180.0,
+      "live_hero_headline": "Martin County Lt. David Rosko earns Hobe Sound law enforcement honor",
+      "generated_card_count": 0,
+      "elapsed_seconds": 66.607
     },
     {
       "category_key": "st_lucie",
       "category_label": "St. Lucie County",
-      "status": "generated_live",
+      "status": "quality_gate_archive_recovery",
       "fetched_candidate_count": 29,
-      "fresh_candidate_count": 13,
-      "publishable_source_count": 5,
-      "selected_source_count": 5,
+      "fresh_candidate_count": 12,
+      "publishable_source_count": 1,
+      "selected_source_count": 1,
       "cache_hit": false,
-      "archive_recovery_requested": false,
+      "archive_recovery_requested": true,
       "attempt_count": 1,
       "attempts": [
         {
           "attempt": 1,
           "timeout_seconds": 120.0,
-          "elapsed_seconds": 20.502,
+          "elapsed_seconds": 6.033,
           "result": "success"
         }
       ],
-      "model_elapsed_seconds": 20.502,
-      "failure_code": "",
-      "failure_summary": "",
+      "model_elapsed_seconds": 6.033,
+      "failure_code": "publication_quality_rejected",
+      "failure_summary": "Generated content did not pass final publication quality gates",
       "sports_expired_event_preview_count": 0,
       "sports_expired_event_previews": [],
       "contextual_update_lead_rejection_count": 0,
@@ -1086,11 +1086,31 @@
       "article_framing_rejections": [],
       "category_eligibility_mode": "existing_geographic_enforce",
       "category_eligibility_policy": "county_locality",
-      "category_eligibility_assessed_count": 5,
+      "category_eligibility_assessed_count": 1,
       "category_eligibility_rejection_count": 0,
       "category_eligibility_rejections": [],
-      "published_story_duplicate_suppression_count": 16,
+      "published_story_duplicate_suppression_count": 17,
       "published_story_duplicate_suppressions": [
+        {
+          "category_key": "st_lucie",
+          "source_headline": "Fort Pierce police searching for missing 13-year-old AA'Niya Wilson - cw34.com",
+          "source_url": "https://cw34.com/news/missing-13-year-old-fort-pierce-girl-aan-iya-wilson-missing-juvenile-alert-north-12th-street-fort-pierce-police-department-st-lucie-county-florida-news-december-19-2026",
+          "editorial_story_id": "story_035117",
+          "canonical_slug": "2026-12-19-fort-pierce-police-search-for-missing-13-year-old-aaniya-wilson",
+          "canonical_headline": "Fort Pierce police confirm missing 13-year-old AA'Niya Wilson found safe",
+          "basis": "same_event_and_persistent_story_skip",
+          "reason": "registry_skip_story_already_published"
+        },
+        {
+          "category_key": "st_lucie",
+          "source_headline": "Fort Pierce police searching for missing 13-year-old AA'Niya Wilson - WPEC",
+          "source_url": "https://cbs12.com/news/local/missing-13-year-old-fort-pierce-girl-aan-iya-wilson-missing-juvenile-alert-north-12th-street-fort-pierce-police-department-st-lucie-county-florida-news-december-19-2026",
+          "editorial_story_id": "story_035117",
+          "canonical_slug": "2026-12-19-fort-pierce-police-search-for-missing-13-year-old-aaniya-wilson",
+          "canonical_headline": "Fort Pierce police confirm missing 13-year-old AA'Niya Wilson found safe",
+          "basis": "same_event_and_persistent_story_skip",
+          "reason": "registry_skip_story_already_published"
+        },
         {
           "category_key": "st_lucie",
           "source_headline": "Girl, 11, found safe in Port St. Lucie after Amber Alert issued - WPBF",
@@ -1193,7 +1213,7 @@
         },
         {
           "category_key": "st_lucie",
-          "source_headline": "Missing 11-year-old Port St. Lucie girl found after extensive search efforts - WPTV",
+          "source_headline": "Missing 11-year-old Port St. Lucie girl found after extensive search efforts",
           "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/search-underway-for-missing-11-year-old-port-st-lucie-girl-last-seen-in-pajamas",
           "editorial_story_id": "story_035111",
           "canonical_slug": "2026-12-19-port-st-lucie-girl-11-found-safe-after-amber-alert",
@@ -1203,7 +1223,7 @@
         },
         {
           "category_key": "st_lucie",
-          "source_headline": "Missing 11-year-old Port St. Lucie girl found after extensive search efforts",
+          "source_headline": "Missing 11-year-old Port St. Lucie girl found after extensive search efforts - WPTV",
           "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/search-underway-for-missing-11-year-old-port-st-lucie-girl-last-seen-in-pajamas",
           "editorial_story_id": "story_035111",
           "canonical_slug": "2026-12-19-port-st-lucie-girl-11-found-safe-after-amber-alert",
@@ -1223,22 +1243,12 @@
         },
         {
           "category_key": "st_lucie",
-          "source_headline": "11-year-old girl in Florida missing after fight with mother - Bradenton Herald",
-          "source_url": "https://news.google.com/rss/articles/CBMidEFVX3lxTFB2ZXhTc1c3OXduZy1QNDBoby1RZ2tpQ29xT05QSzUtWkFwbGJNUXdVVm82ZC10UmN5alNyV09SVUt1djNDenFPWFkyTVViaWhuYmdSbVBOeFJvUGZ4Z2pocGFGVllLbHFUcUU0cTlyQlg5R0NK",
-          "editorial_story_id": "story_035111",
-          "canonical_slug": "2026-12-19-port-st-lucie-girl-11-found-safe-after-amber-alert",
-          "canonical_headline": "Port St. Lucie girl, 11, found safe after Amber Alert",
-          "basis": "registry_same_event_and_persistent_story_skip",
-          "reason": "registry_skip_story_already_published"
-        },
-        {
-          "category_key": "st_lucie",
           "source_headline": "FHP sergeant named Trooper of the Year after surviving St. Lucie County gunfire - WPEC",
-          "source_url": "https://cbs12.com/news/good-news/florida-highway-patrol-sergeant-julio-torres-named-trooper-of-the-year-st-lucie-county-shooting-tommy-leal-attempted-murder-law-enforcement-officer-florida-cabinet-florida-news-december-18-2026",
+          "source_url": "https://cbs12.com/news/local/florida-highway-patrol-sergeant-julio-torres-named-trooper-of-the-year-st-lucie-county-shooting-tommy-leal-attempted-murder-law-enforcement-officer-florida-cabinet-florida-news-december-18-2026",
           "editorial_story_id": "story_034865",
           "canonical_slug": "2026-12-18-sgt-julio-torres-named-trooper-of-the-year-after-st-lucie-county-gunfire",
           "canonical_headline": "Sgt. Julio Torres named Trooper of the Year after St. Lucie County gunfire",
-          "basis": "registry_same_event_and_persistent_story_skip",
+          "basis": "exact_source_and_persistent_story_skip",
           "reason": "registry_skip_story_already_published"
         },
         {
@@ -1252,182 +1262,42 @@
           "reason": "registry_skip_story_already_published"
         }
       ],
-      "story_aware_update_context_count": 4,
-      "story_aware_update_context_bindings": [
-        {
-          "source_headline": "Fort Pierce police searching for missing 13-year-old AA'Niya Wilson - cw34.com",
-          "source_url": "https://cw34.com/news/missing-13-year-old-fort-pierce-girl-aan-iya-wilson-missing-juvenile-alert-north-12th-street-fort-pierce-police-department-st-lucie-county-florida-news-december-19-2026",
-          "publisher": "cw34.com",
-          "canonical_slug": "2026-12-19-fort-pierce-police-search-for-missing-13-year-old-aaniya-wilson",
-          "canonical_headline": "Fort Pierce police search for missing 13-year-old AA'Niya Wilson",
-          "basis": "exact_structured_incident_key",
-          "identity_keys": [
-            "incident:missing-person:aa-niya-wilson",
-            "story:story_035117"
-          ],
-          "match_confidence": 0.99,
-          "evidence_dimensions": [
-            "incident",
-            "story"
-          ],
-          "decision_trace": [
-            "deterministic_identity_keys=incident:missing-person:aa-niya-wilson,story:story_035117",
-            "write_authorized=True"
-          ],
-          "relationship": "same_event_verified",
-          "final_publication_action": "canonical_bound_before_generation"
-        },
-        {
-          "source_headline": "Fort Pierce police searching for missing 13-year-old AA'Niya Wilson - WPEC",
-          "source_url": "https://cbs12.com/news/local/missing-13-year-old-fort-pierce-girl-aan-iya-wilson-missing-juvenile-alert-north-12th-street-fort-pierce-police-department-st-lucie-county-florida-news-december-19-2026",
-          "publisher": "cbs12.com",
-          "canonical_slug": "2026-12-19-fort-pierce-police-search-for-missing-13-year-old-aaniya-wilson",
-          "canonical_headline": "Fort Pierce police search for missing 13-year-old AA'Niya Wilson",
-          "basis": "exact_structured_incident_key",
-          "identity_keys": [
-            "incident:missing-person:aa-niya-wilson",
-            "story:story_035117"
-          ],
-          "match_confidence": 0.99,
-          "evidence_dimensions": [
-            "incident",
-            "story"
-          ],
-          "decision_trace": [
-            "deterministic_identity_keys=incident:missing-person:aa-niya-wilson,story:story_035117",
-            "write_authorized=True"
-          ],
-          "relationship": "same_event_verified",
-          "final_publication_action": "canonical_bound_before_generation"
-        },
-        {
-          "source_headline": "Fort Pierce police locate missing girl, 13 - WPBF",
-          "source_url": "https://www.wpbf.com/article/fort-pierce-police-search-missing-girl-13/74750794",
-          "publisher": "www.wpbf.com",
-          "canonical_slug": "2026-12-19-fort-pierce-police-search-for-missing-13-year-old-aaniya-wilson",
-          "canonical_headline": "Fort Pierce police search for missing 13-year-old AA'Niya Wilson",
-          "basis": "exact_source_url",
-          "identity_keys": [
-            "incident:missing-person:aa-niya-wilson",
-            "story:story_035117",
-            "source:https://www.wpbf.com/article/fort-pierce-police-search-missing-girl-13/74750794"
-          ],
-          "match_confidence": 0.99,
-          "evidence_dimensions": [
-            "incident",
-            "story",
-            "source"
-          ],
-          "decision_trace": [
-            "deterministic_identity_keys=incident:missing-person:aa-niya-wilson,story:story_035117,source:https://www.wpbf.com/article/fort-pierce-police-search-missing-girl-13/74750794",
-            "write_authorized=True"
-          ],
-          "relationship": "same_event_verified",
-          "final_publication_action": "canonical_bound_before_generation"
-        },
-        {
-          "source_headline": "'My Christmas definitely came early': Missing Port St. Lucie girl, 11, found safe - cw34.com",
-          "source_url": "https://cw34.com/news/missing-11-year-old-port-st-lucie-girl-brittney-ariel-miller-st-lucie-county-sheriffs-office-search-aerial-support-k9-unit-treasure-coast-florida-news-december-19-2026?teaserSource=trending",
-          "publisher": "cw34.com",
-          "canonical_slug": "2026-12-19-port-st-lucie-girl-11-found-safe-after-amber-alert",
-          "canonical_headline": "Port St. Lucie girl, 11, found safe after Amber Alert",
-          "basis": "event-identity-authority:precise_location_plus_distinctive_facts",
-          "identity_keys": [
-            "story:story_035111",
-            "source:https://cw34.com/news/missing-11-year-old-port-st-lucie-girl-brittney-ariel-miller-st-lucie-county-sheriffs-office-search-aerial-support-k9-unit-treasure-coast-florida-news-december-19-2026?teaserSource=trending"
-          ],
-          "match_confidence": 0.95,
-          "evidence_dimensions": [
-            "bounded_time_window",
-            "shared_locality",
-            "shared_event_family",
-            "shared_precise_location",
-            "shared_agency",
-            "shared_headline_topic",
-            "distinctive_fact_overlap"
-          ],
-          "decision_trace": [
-            "left_identity_origin=source_derived",
-            "right_identity_origin=source_derived",
-            "publication_gap_days=1",
-            "shared_locality=['indian-river', 'indian-river-county', 'port-st-lucie', 'st-lucie']",
-            "shared_event_families=['missing-person']",
-            "shared_named_people=[]",
-            "shared_precise_locations=['northeast-solida-drive']",
-            "shared_agencies=['indian-river-county-sheriff', 'port-st-lucie-police']",
-            "shared_subject_phrases=[]",
-            "shared_headline_topic_core=['found', 'safe']",
-            "shared_distinctive_token_count=74",
-            "identity_outcome=same_event_verified",
-            "evidence_tier=hard_composite_identity",
-            "write_authorized=True"
-          ],
-          "relationship": "same_event_verified",
-          "final_publication_action": "canonical_bound_before_generation"
-        }
-      ],
-      "material_update_promotion_evaluation_count": 7,
-      "material_update_promotion_count": 2,
-      "material_update_promotion_cache_hit_count": 5,
-      "material_update_promotion_model_call_count": 2,
+      "story_aware_update_context_count": 0,
+      "story_aware_update_context_bindings": [],
+      "material_update_promotion_evaluation_count": 4,
+      "material_update_promotion_count": 0,
+      "material_update_promotion_cache_hit_count": 4,
+      "material_update_promotion_model_call_count": 0,
       "material_update_promotion_decisions": [
         {
           "category_key": "st_lucie",
           "source_headline": "Fort Pierce police searching for missing 13-year-old AA'Niya Wilson - cw34.com",
           "source_url": "https://cw34.com/news/missing-13-year-old-fort-pierce-girl-aan-iya-wilson-missing-juvenile-alert-north-12th-street-fort-pierce-police-department-st-lucie-county-florida-news-december-19-2026",
           "canonical_slug": "2026-12-19-fort-pierce-police-search-for-missing-13-year-old-aaniya-wilson",
-          "canonical_headline": "Fort Pierce police search for missing 13-year-old AA'Niya Wilson",
+          "canonical_headline": "Fort Pierce police confirm missing 13-year-old AA'Niya Wilson found safe",
           "canonical_is_custom": false,
           "identity_basis": "same_event_and_persistent_story_skip",
-          "eligibility_reason": "newer_source_requires_materiality_decision",
-          "evaluated": true,
-          "promoted": true,
+          "eligibility_reason": "material_update_source_already_absorbed",
+          "evaluated": false,
+          "promoted": false,
           "cache_hit": false,
-          "model_call": true,
-          "action": "update_existing_canonical",
-          "semantic_status": "validated",
-          "semantic_action": "update_existing_canonical",
-          "confidence": 0.99,
-          "shared_anchors": [
-            "Missing 13-year-old AA'Niya Wilson in Fort Pierce",
-            "Last seen Saturday at 10:37 a.m. near North 12th Street",
-            "Fort Pierce Police Department issued the missing-person alert",
-            "Matching physical description and clothing"
-          ],
-          "novel_facts": [
-            "Fort Pierce police announced on Facebook that Wilson had been located safe at 9:50 p.m. Saturday."
-          ],
-          "reason": "The incoming article covers the same disappearance but adds police confirmation that Wilson was found safe, resolving the active search described in the canonical. This is a material update for the existing page, not an independently newsworthy follow-up requiring a new URL.",
-          "validation_errors": []
+          "model_call": false,
+          "action": "preserve_existing_canonical"
         },
         {
           "category_key": "st_lucie",
           "source_headline": "Fort Pierce police searching for missing 13-year-old AA'Niya Wilson - WPEC",
           "source_url": "https://cbs12.com/news/local/missing-13-year-old-fort-pierce-girl-aan-iya-wilson-missing-juvenile-alert-north-12th-street-fort-pierce-police-department-st-lucie-county-florida-news-december-19-2026",
           "canonical_slug": "2026-12-19-fort-pierce-police-search-for-missing-13-year-old-aaniya-wilson",
-          "canonical_headline": "Fort Pierce police search for missing 13-year-old AA'Niya Wilson",
+          "canonical_headline": "Fort Pierce police confirm missing 13-year-old AA'Niya Wilson found safe",
           "canonical_is_custom": false,
           "identity_basis": "same_event_and_persistent_story_skip",
-          "eligibility_reason": "newer_source_requires_materiality_decision",
-          "evaluated": true,
-          "promoted": true,
+          "eligibility_reason": "incoming_not_newer_than_canonical",
+          "evaluated": false,
+          "promoted": false,
           "cache_hit": false,
-          "model_call": true,
-          "action": "update_existing_canonical",
-          "semantic_status": "validated",
-          "semantic_action": "update_existing_canonical",
-          "confidence": 1.0,
-          "shared_anchors": [
-            "Missing 13-year-old AA'Niya Wilson in Fort Pierce",
-            "Last seen Saturday at 10:37 a.m. near North 12th Street",
-            "Same physical description and clothing",
-            "Fort Pierce Police Department issued the missing-person alert"
-          ],
-          "novel_facts": [
-            "Fort Pierce police announced on Facebook that Wilson had been located safe at 9:50 p.m. Saturday."
-          ],
-          "reason": "The incoming article covers the same missing-person case and adds police confirmation that Wilson was found safe, resolving the active search described in the canonical. This material outcome belongs in the existing article, not a separate permalink.",
-          "validation_errors": []
+          "model_call": false,
+          "action": "preserve_existing_canonical"
         },
         {
           "category_key": "st_lucie",
@@ -1611,7 +1481,7 @@
         },
         {
           "category_key": "st_lucie",
-          "source_headline": "Missing 11-year-old Port St. Lucie girl found after extensive search efforts - WPTV",
+          "source_headline": "Missing 11-year-old Port St. Lucie girl found after extensive search efforts",
           "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/search-underway-for-missing-11-year-old-port-st-lucie-girl-last-seen-in-pajamas",
           "canonical_slug": "2026-12-19-port-st-lucie-girl-11-found-safe-after-amber-alert",
           "canonical_headline": "Port St. Lucie girl, 11, found safe after Amber Alert",
@@ -1626,7 +1496,7 @@
         },
         {
           "category_key": "st_lucie",
-          "source_headline": "Missing 11-year-old Port St. Lucie girl found after extensive search efforts",
+          "source_headline": "Missing 11-year-old Port St. Lucie girl found after extensive search efforts - WPTV",
           "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/search-underway-for-missing-11-year-old-port-st-lucie-girl-last-seen-in-pajamas",
           "canonical_slug": "2026-12-19-port-st-lucie-girl-11-found-safe-after-amber-alert",
           "canonical_headline": "Port St. Lucie girl, 11, found safe after Amber Alert",
@@ -1669,46 +1539,18 @@
         },
         {
           "category_key": "st_lucie",
-          "source_headline": "11-year-old girl in Florida missing after fight with mother - Bradenton Herald",
-          "source_url": "https://news.google.com/rss/articles/CBMidEFVX3lxTFB2ZXhTc1c3OXduZy1QNDBoby1RZ2tpQ29xT05QSzUtWkFwbGJNUXdVVm82ZC10UmN5alNyV09SVUt1djNDenFPWFkyTVViaWhuYmdSbVBOeFJvUGZ4Z2pocGFGVllLbHFUcUU0cTlyQlg5R0NK",
-          "canonical_slug": "2026-12-19-port-st-lucie-girl-11-found-safe-after-amber-alert",
-          "canonical_headline": "Port St. Lucie girl, 11, found safe after Amber Alert",
+          "source_headline": "FHP sergeant named Trooper of the Year after surviving St. Lucie County gunfire - WPEC",
+          "source_url": "https://cbs12.com/news/local/florida-highway-patrol-sergeant-julio-torres-named-trooper-of-the-year-st-lucie-county-shooting-tommy-leal-attempted-murder-law-enforcement-officer-florida-cabinet-florida-news-december-18-2026",
+          "canonical_slug": "2026-12-18-sgt-julio-torres-named-trooper-of-the-year-after-st-lucie-county-gunfire",
+          "canonical_headline": "Sgt. Julio Torres named Trooper of the Year after St. Lucie County gunfire",
           "canonical_is_custom": false,
-          "identity_basis": "registry_same_event_and_persistent_story_skip",
-          "eligibility_reason": "insufficient_source_depth",
+          "identity_basis": "exact_source_and_persistent_story_skip",
+          "eligibility_reason": "incoming_not_newer_than_canonical",
           "evaluated": false,
           "promoted": false,
           "cache_hit": false,
           "model_call": false,
           "action": "preserve_existing_canonical"
-        },
-        {
-          "category_key": "st_lucie",
-          "source_headline": "FHP sergeant named Trooper of the Year after surviving St. Lucie County gunfire - WPEC",
-          "source_url": "https://cbs12.com/news/good-news/florida-highway-patrol-sergeant-julio-torres-named-trooper-of-the-year-st-lucie-county-shooting-tommy-leal-attempted-murder-law-enforcement-officer-florida-cabinet-florida-news-december-18-2026",
-          "canonical_slug": "2026-12-18-sgt-julio-torres-named-trooper-of-the-year-after-st-lucie-county-gunfire",
-          "canonical_headline": "Sgt. Julio Torres named Trooper of the Year after St. Lucie County gunfire",
-          "canonical_is_custom": false,
-          "identity_basis": "registry_same_event_and_persistent_story_skip",
-          "eligibility_reason": "newer_source_requires_materiality_decision",
-          "evaluated": true,
-          "promoted": false,
-          "cache_hit": true,
-          "model_call": false,
-          "action": "preserve_existing_canonical",
-          "semantic_status": "validated",
-          "semantic_action": "duplicate_use_existing_canonical",
-          "confidence": 1.0,
-          "shared_anchors": [
-            "FHP and the Florida Cabinet named Sgt. Julio Torres Trooper of the Year.",
-            "The recognition concerns the June 8, 2025, pursuit and gunfire in St. Lucie County involving a vehicle wanted out of Hillsborough County.",
-            "Tommy Leal was apprehended with drone assistance and possessed multiple firearms and ammunition.",
-            "Both articles report the same remaining charges and the same three dropped charges.",
-            "Both describe Torres addressing new recruits Wednesday about the dangers of patrol work."
-          ],
-          "novel_facts": [],
-          "reason": "The incoming article repeats the same award announcement, underlying pursuit, charging status and FHP remarks already present in the canonical body. The different publication date and source URL section do not establish a new event or material update.",
-          "validation_errors": []
         },
         {
           "category_key": "st_lucie",
@@ -1746,34 +1588,32 @@
       "budget_seconds": 180.0,
       "final_publication_quality_rejections": [
         {
-          "surface": "card",
-          "headline": "Sheriff issued alert for Patrick Robert Michaels, last seen in Fort Pierce",
-          "source_url": "https://cbs12.com/news/local/missing-man-patrick-robert-michaels-last-seen-fort-pierce-st-lucie-county-sheriffs-office-missing-person-alert-treasure-coast-florida-news-december-18-2026",
+          "surface": "hero",
+          "headline": "Deputies seek help finding Patrick Robert Michaels, last seen in Fort Pierce",
+          "source_url": "https://cw34.com/newsletter-daily/missing-man-patrick-robert-michaels-last-seen-fort-pierce-st-lucie-county-sheriffs-office-missing-person-alert-treasure-coast-florida-news-december-18-2026",
           "canonical_slug": "",
           "material_update_authorized": false,
           "reason": "independent_prose_review_hold",
           "review_unavailable": false
         }
       ],
-      "live_hero_headline": "Fort Pierce police confirm missing 13-year-old AA'Niya Wilson found safe",
-      "generated_card_count": 0,
-      "elapsed_seconds": 82.941
+      "elapsed_seconds": 50.386
     },
     {
       "category_key": "indian_river",
       "category_label": "Indian River County",
-      "status": "category_eligibility_archive_recovery",
+      "status": "no_publishable_sources",
       "fetched_candidate_count": 29,
-      "fresh_candidate_count": 25,
-      "publishable_source_count": 1,
+      "fresh_candidate_count": 26,
+      "publishable_source_count": 0,
       "selected_source_count": 0,
       "cache_hit": false,
       "archive_recovery_requested": true,
       "attempt_count": 0,
       "attempts": [],
       "model_elapsed_seconds": 0.0,
-      "failure_code": "no_category_eligible_sources",
-      "failure_summary": "No source passed Indian River County category eligibility contract",
+      "failure_code": "",
+      "failure_summary": "",
       "sports_expired_event_preview_count": 0,
       "sports_expired_event_previews": [],
       "contextual_update_lead_rejection_count": 0,
@@ -1782,19 +1622,19 @@
       "article_framing_rejections": [],
       "category_eligibility_mode": "existing_geographic_enforce",
       "category_eligibility_policy": "county_locality",
-      "category_eligibility_assessed_count": 1,
+      "category_eligibility_assessed_count": 0,
       "category_eligibility_rejection_count": 0,
       "category_eligibility_rejections": [],
-      "published_story_duplicate_suppression_count": 4,
+      "published_story_duplicate_suppression_count": 3,
       "published_story_duplicate_suppressions": [
         {
           "category_key": "indian_river",
-          "source_headline": "Missing 11-year-old Port St. Lucie girl found after extensive search efforts",
-          "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/search-underway-for-missing-11-year-old-port-st-lucie-girl-last-seen-in-pajamas",
+          "source_headline": "Girl, 11, found safe in Port St. Lucie after Amber Alert issued - WPBF",
+          "source_url": "https://www.wpbf.com/article/st-lucie-sheriffs-office-searching-missing-11-year-old-girl/74749371",
           "editorial_story_id": "story_035111",
           "canonical_slug": "2026-12-19-port-st-lucie-girl-11-found-safe-after-amber-alert",
           "canonical_headline": "Port St. Lucie girl, 11, found safe after Amber Alert",
-          "basis": "registry_same_event_and_persistent_story_skip",
+          "basis": "exact_source_and_persistent_story_skip",
           "reason": "registry_skip_story_already_published"
         },
         {
@@ -1816,39 +1656,44 @@
           "canonical_headline": "Indian River County graduation rate reaches 98%, lifting district to fifth in Florida",
           "basis": "exact_source_and_persistent_story_skip",
           "reason": "registry_skip_story_already_published"
-        },
-        {
-          "category_key": "indian_river",
-          "source_headline": "1.2 million gallons of contaminated liquid pumped from Indian River County landfill - WPEC",
-          "source_url": "https://cbs12.com/news/local/indian-river-county-landfill-emergency-750000-record-rainfall-1-million-gallons-contaminated-liquid-leachate-flooding-republic-services-environmental-concerns-treasure-coast-florida-news-december-18-2026",
-          "editorial_story_id": "story_034806",
-          "canonical_slug": "2026-12-18-indian-river-county-approves-up-to-750000-for-emergency-landfill-work",
-          "canonical_headline": "Indian River County approves up to $750,000 for emergency landfill work",
-          "basis": "same_event_and_persistent_story_skip",
-          "reason": "registry_skip_story_already_published"
         }
       ],
       "story_aware_update_context_count": 0,
       "story_aware_update_context_bindings": [],
-      "material_update_promotion_evaluation_count": 0,
+      "material_update_promotion_evaluation_count": 1,
       "material_update_promotion_count": 0,
-      "material_update_promotion_cache_hit_count": 0,
+      "material_update_promotion_cache_hit_count": 1,
       "material_update_promotion_model_call_count": 0,
       "material_update_promotion_decisions": [
         {
           "category_key": "indian_river",
-          "source_headline": "Missing 11-year-old Port St. Lucie girl found after extensive search efforts",
-          "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/search-underway-for-missing-11-year-old-port-st-lucie-girl-last-seen-in-pajamas",
+          "source_headline": "Girl, 11, found safe in Port St. Lucie after Amber Alert issued - WPBF",
+          "source_url": "https://www.wpbf.com/article/st-lucie-sheriffs-office-searching-missing-11-year-old-girl/74749371",
           "canonical_slug": "2026-12-19-port-st-lucie-girl-11-found-safe-after-amber-alert",
           "canonical_headline": "Port St. Lucie girl, 11, found safe after Amber Alert",
           "canonical_is_custom": false,
-          "identity_basis": "registry_same_event_and_persistent_story_skip",
-          "eligibility_reason": "incoming_not_newer_than_canonical",
-          "evaluated": false,
+          "identity_basis": "exact_source_and_persistent_story_skip",
+          "eligibility_reason": "newer_source_requires_materiality_decision",
+          "evaluated": true,
           "promoted": false,
-          "cache_hit": false,
+          "cache_hit": true,
           "model_call": false,
-          "action": "preserve_existing_canonical"
+          "action": "preserve_existing_canonical",
+          "semantic_status": "validated",
+          "semantic_action": "duplicate_use_existing_canonical",
+          "confidence": 1.0,
+          "shared_anchors": [
+            "Brittney Ariel Miller, 11, found safe Saturday afternoon following an Amber Alert",
+            "Last seen at 10:57 p.m. Friday leaving her home in the 200 block of Northeast Solida Drive",
+            "Community tip located her hiding in bushes about a half mile from home",
+            "Sheriff Richard Del Toro reported she was safe, hungry and thirsty, and speaking with detectives",
+            "Identical WPBF source URL"
+          ],
+          "novel_facts": [
+            "The incoming article retains the original missing-person description, including her height, weight, pajamas, hair beads and lack of shoes."
+          ],
+          "reason": "The canonical already reports the recovery, circumstances of disappearance, community tip, condition and assisting agencies. The additional pre-recovery identifying details and expanded thank-you quotations do not materially change readers' understanding or provide a new development.",
+          "validation_errors": []
         },
         {
           "category_key": "indian_river",
@@ -1879,25 +1724,10 @@
           "cache_hit": false,
           "model_call": false,
           "action": "preserve_existing_canonical"
-        },
-        {
-          "category_key": "indian_river",
-          "source_headline": "1.2 million gallons of contaminated liquid pumped from Indian River County landfill - WPEC",
-          "source_url": "https://cbs12.com/news/local/indian-river-county-landfill-emergency-750000-record-rainfall-1-million-gallons-contaminated-liquid-leachate-flooding-republic-services-environmental-concerns-treasure-coast-florida-news-december-18-2026",
-          "canonical_slug": "2026-12-18-indian-river-county-approves-up-to-750000-for-emergency-landfill-work",
-          "canonical_headline": "Indian River County approves up to $750,000 for emergency landfill work",
-          "canonical_is_custom": false,
-          "identity_basis": "same_event_and_persistent_story_skip",
-          "eligibility_reason": "incoming_not_newer_than_canonical",
-          "evaluated": false,
-          "promoted": false,
-          "cache_hit": false,
-          "model_call": false,
-          "action": "preserve_existing_canonical"
         }
       ],
       "new_publication_stale_rejected_count": 0,
-      "elapsed_seconds": 27.364
+      "elapsed_seconds": 39.397
     }
   ]
 }
