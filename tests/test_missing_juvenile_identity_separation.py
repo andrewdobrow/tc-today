@@ -202,3 +202,49 @@ def test_genuine_missing_child_followup_not_rejected_by_subject_guard():
         "Missing 11-year-old girl in Port St. Lucie",
         "Port St. Lucie girl, 11, found safe after Amber Alert",
     )
+
+
+
+def test_exact_source_backfill_cannot_reassign_distinct_missing_child():
+    from tct_engine.publication_identity import build_publication_identity_index
+
+    older = _spillway_canonical()
+    newer = _miller_canonical()
+    newer["source_url"] = "https://www.wpbf.com/article/brittney-miller-found-safe/74750794"
+    # Simulate the corrupted registry having the new source and permalink
+    # associated with the old case but no new headline in its title history.
+    index = build_publication_identity_index({"stories": {
+        older["editorial_story_id"]: {
+            "canonical_title": older["headline"],
+            "titles": [older["headline"]],
+            "sources": [newer["source_url"]],
+            "article_slugs": [newer["slug"]],
+            "events": [],
+        },
+    }})
+    assert older["editorial_story_id"] in index.safe_story_ids
+    assert index.resolve_source(newer) == ""
+    assert index.resolve(newer) == ""
+    assert index.resolve({"url": "/articles/" + newer["slug"] + ".html",
+                          "headline": newer["headline"]}) == ""
+    assert index.resolve_source(dict(older, source_url=newer["source_url"])) == older["editorial_story_id"]
+
+
+
+def test_registry_repair_does_not_remerge_conflicting_missing_child_records():
+    from tct_engine.registry_repair import _duplicate_components, _source_identity_components
+
+    older = _spillway_canonical()
+    newer = _miller_canonical()
+    # Even an erroneously shared exact event key or URL cannot rejoin the
+    # separated identities on the next deterministic registry-repair pass.
+    stories = {
+        row["editorial_story_id"]: {
+            "canonical_title": row["headline"],
+            "titles": [row["headline"]],
+            "events": ["distinct-person-case-20261219-abc123"],
+            "sources": ["https://www.wpbf.com/article/incorrect-shared-source/74750794"],
+        } for row in (older, newer)
+    }
+    assert _duplicate_components(stories) == []
+    assert _source_identity_components(stories) == []

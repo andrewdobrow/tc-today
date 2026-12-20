@@ -12,6 +12,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, Mapping, Iterable
 
+from .missing_person_identity import missing_person_story_conflicts
 from .registry_repair import normalize_identity_title, is_broad_event_class_key, story_quarantine_reasons
 from .source_identity import (
     normalize_source_identity_url,
@@ -35,9 +36,20 @@ class PublicationIdentityIndex:
     story_titles: Mapping[str, tuple[str, ...]]
 
 
+    def _subject_supported(self, item: Mapping[str, Any], story_id: str) -> bool:
+        # A precise source URL or permalink is not authority to overwrite an
+        # explicitly different missing person's publication identity.
+        existing_titles = self.story_titles.get(story_id, ())
+        return not any(
+            missing_person_story_conflicts(item.get(key), existing_titles)
+            for key in ("source_headline", "headline", "title")
+        )
+
     def _source_title_supported(
         self, item: Mapping[str, Any], story_id: str, raw_url: object
     ) -> bool:
+        if not self._subject_supported(item, story_id):
+            return False
         title = (
             item.get("source_headline")
             or item.get("headline")
@@ -92,20 +104,20 @@ class PublicationIdentityIndex:
                 if slug.endswith(".html"):
                     slug = slug[:-5]
                 story_id = self.slug_to_story.get(slug.strip(), "")
-                if story_id and story_id in self.safe_story_ids:
+                if story_id and story_id in self.safe_story_ids and self._subject_supported(item, story_id):
                     return story_id
 
         for key in ("_archived_slug", "slug", "canonical_slug"):
             slug = str(item.get(key) or "").strip()
             story_id = self.slug_to_story.get(slug, "") if slug else ""
-            if story_id and story_id in self.safe_story_ids:
+            if story_id and story_id in self.safe_story_ids and self._subject_supported(item, story_id):
                 return story_id
 
         identity_title = normalize_identity_title(
             item.get("source_headline") or item.get("headline") or item.get("title")
         )
         story_id = self.title_to_story.get(identity_title, "") if identity_title else ""
-        return story_id if story_id in self.safe_story_ids else ""
+        return story_id if story_id in self.safe_story_ids and self._subject_supported(item, story_id) else ""
 
 
 def _story_items(payload: Mapping[str, Any] | None) -> Iterable[tuple[str, Mapping[str, Any]]]:

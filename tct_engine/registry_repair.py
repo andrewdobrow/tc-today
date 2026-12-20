@@ -661,6 +661,39 @@ class RegistryRepairReport:
         }
 
 
+def _subject_compatible_components(
+    components: Iterable[set[str]], stories: Mapping[str, Mapping[str, Any]],
+) -> list[set[str]]:
+    """Do not let any repair layer re-merge explicitly different persons.
+
+    Check accumulated title evidence, not just individual pairs, to prevent a
+    generic headline from bridging two contradictory missing-person incidents.
+    """
+    result: list[set[str]] = []
+    for component in components:
+        if len(component) < 2:
+            continue
+        groups: list[tuple[set[str], tuple[str, ...]]] = []
+        for story_id in sorted(component, key=lambda value: (_story_number(value), value)):
+            titles = _story_title_evidence(stories[story_id])
+            if missing_person_story_contaminated(titles):
+                continue
+            for index, (members, evidence) in enumerate(groups):
+                combined = (*evidence, *titles)
+                if not missing_person_story_contaminated(combined):
+                    members.add(story_id)
+                    groups[index] = (members, combined)
+                    break
+            else:
+                groups.append(({story_id}, titles))
+        result.extend(members for members, _ in groups if len(members) > 1)
+    return result
+
+
+def _safe_unified_incident_components(stories):
+    return _subject_compatible_components(unified_incident_components(stories), stories)
+
+
 def _duplicate_components(stories: Mapping[str, Mapping[str, Any]]) -> list[set[str]]:
     parent = {story_id: story_id for story_id in stories}
     lineages = {
@@ -698,7 +731,7 @@ def _duplicate_components(stories: Mapping[str, Mapping[str, Any]]) -> list[set[
     components: dict[str, set[str]] = {}
     for story_id in stories:
         components.setdefault(find(story_id), set()).add(story_id)
-    return [component for component in components.values() if len(component) > 1]
+    return _subject_compatible_components(components.values(), stories)
 
 
 def _incident_components(stories: Mapping[str, Mapping[str, Any]]) -> list[set[str]]:
@@ -741,7 +774,7 @@ def _incident_components(stories: Mapping[str, Mapping[str, Any]]) -> list[set[s
     components: dict[str, set[str]] = {}
     for story_id in story_ids:
         components.setdefault(find(story_id), set()).add(story_id)
-    return [component for component in components.values() if len(component) > 1]
+    return _subject_compatible_components(components.values(), stories)
 
 
 
@@ -1336,7 +1369,7 @@ def _source_identity_components(stories: Mapping[str, Mapping[str, Any]]) -> lis
     components: dict[str, set[str]] = {}
     for story_id in stories:
         components.setdefault(find(story_id), set()).add(story_id)
-    return [component for component in components.values() if len(component) > 1]
+    return _subject_compatible_components(components.values(), stories)
 
 
 def _count_incident_identity_groups(stories: Mapping[str, Mapping[str, Any]]) -> int:
@@ -1377,7 +1410,10 @@ def _count_mergeable_index_groups(
 
         for left, right in itertools.combinations(active, 2):
             _lineage_safe_union(left, right, parent=parent, lineages=lineages)
-        if any(len({story_id for story_id in active if find(story_id) == root}) > 1 for root in {find(story_id) for story_id in active}):
+        if _subject_compatible_components(
+            ({story_id for story_id in active if find(story_id) == root}
+             for root in {find(story_id) for story_id in active}), stories
+        ):
             groups += 1
     return groups
 
@@ -1747,7 +1783,7 @@ def repair_registry_payload(payload: MutableMapping[str, Any]) -> RegistryRepair
     # concrete source facts. This is intentionally stricter than semantic title
     # similarity and is the general repair path for headline drift such as the
     # Martin County road-rage PIT-maneuver incident.
-    unified_groups_before = len(unified_incident_components(stories))
+    unified_groups_before = len(_safe_unified_incident_components(stories))
     unified_removed = 0
     unified_groups_merged = 0
     # Merging two verified fragments can expose another fragment that only shares
@@ -1755,7 +1791,7 @@ def repair_registry_payload(payload: MutableMapping[str, Any]) -> RegistryRepair
     # one incident cannot remain split merely because the graph was discovered in
     # stages. Each pass strictly removes records, so the loop is bounded.
     while True:
-        unified_components = unified_incident_components(stories)
+        unified_components = _safe_unified_incident_components(stories)
         if not unified_components:
             break
         unified_groups_merged += len(unified_components)
@@ -1817,7 +1853,7 @@ def repair_registry_payload(payload: MutableMapping[str, Any]) -> RegistryRepair
         removed_this_pass += removed_now
 
         groups, removed_now = _merge_component_batch(
-            stories, aliases, unified_incident_components(stories), merged_story_ids
+            stories, aliases, _safe_unified_incident_components(stories), merged_story_ids
         )
         late_unified_groups += groups
         unified_removed += removed_now
@@ -1885,7 +1921,7 @@ def repair_registry_payload(payload: MutableMapping[str, Any]) -> RegistryRepair
     remaining_source_groups = _count_source_identity_groups(stories)
     remaining_incident_groups = _count_incident_identity_groups(stories)
     remaining_timeline_violations = registry_timeline_coherence_violations(stories)
-    remaining_unified_groups = len(unified_incident_components(stories))
+    remaining_unified_groups = len(_safe_unified_incident_components(stories))
     report = RegistryRepairReport(
         repair_version=REPAIR_VERSION,
         changed=bool(
