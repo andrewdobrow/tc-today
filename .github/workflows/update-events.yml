@@ -152,6 +152,9 @@ jobs:
           python -m playwright install chromium
           python scripts/test_design_v8_browser.py
 
+      - name: Enforce final rendered homepage publication integrity
+        run: python scripts/validate_final_homepage.py
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
