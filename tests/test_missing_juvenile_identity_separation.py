@@ -126,3 +126,79 @@ def test_matching_subject_age_is_not_automatically_rejected():
     }
     assert g._cross_source_missing_alert_subject(left)[0] == 13
     assert g._cross_source_missing_alert_subject(right)[0] == 13
+
+
+def _spillway_canonical():
+    return {
+        "slug": "2026-12-07-search-continues-for-boy-pulled-into-drainage-system-near-rosarita-road-in-st-lu",
+        "headline": "Body believed to be missing 14-year-old boy recovered at St. Lucie County spillway",
+        "source_headline": "Body believed to be missing 14-year-old boy recovered at St. Lucie County spillway",
+        "date": "2026-12-07",
+        "editorial_story_id": "story_032662",
+        "ranking_eligible": True,
+        "legacy_identity_status": "identified",
+    }
+
+
+def test_registry_same_event_confidence_cannot_suppress_distinct_missing_child():
+    g = _load_generate()
+    for incoming in (_wilson_report(), _miller_canonical()):
+        incoming.update({
+            "_editorial_route": "skip",
+            "_editorial_relationship": "same_event",
+            "_editorial_relationship_confidence": 1.0,
+            "editorial_story_id": "story_032662",
+        })
+        target, basis = g._published_skip_canonical(incoming, [_spillway_canonical()])
+        assert target is None, basis
+        kept, suppressed = g._filter_published_skip_candidates([incoming], [_spillway_canonical()])
+        assert kept == [incoming]
+        assert not suppressed
+
+
+def test_corrupt_persistent_id_cannot_replace_fresh_direct_hero(tmp_path):
+    g = _load_generate()
+    old = _spillway_canonical()
+    fresh = _miller_canonical()
+    fresh["editorial_story_id"] = old["editorial_story_id"]
+    index = types.SimpleNamespace(safe_story_ids={old["editorial_story_id"]})
+    context = g._build_final_canonical_surface_context(
+        [old, fresh], tmp_path, identity_index=index, redirect_map={}
+    )
+    item = dict(fresh, _archived_slug=fresh["slug"])
+    identity = g._final_canonical_surface_identity(
+        item, g._canonical_article_permalink(fresh["slug"]), context
+    )
+    assert identity["canonical_slug"] == fresh["slug"], identity
+    assert identity["identity_key"] != "story:story_032662"
+    g._apply_final_canonical_surface_identity(item, identity)
+    assert item["headline"] == fresh["headline"]
+    assert item["_archived_slug"] == fresh["slug"]
+
+
+def test_registry_cannot_attach_conflicting_alert_to_even_exact_event_key(tmp_path):
+    from tct_engine.story_registry import StoryRegistry
+
+    registry = StoryRegistry(tmp_path / "registry.json")
+    kwargs = dict(event_key="distinct-person-case-20261219-abc123", facts=("police search",),
+                  locations=("St. Lucie County",), event_types=("missing person",))
+    older = registry.resolve_article(title=_spillway_canonical()["headline"], **kwargs)
+    newer = registry.resolve_article(title=_miller_canonical()["headline"], **kwargs)
+    assert older != newer
+
+
+def test_persisted_contaminated_registry_record_is_not_publication_authority():
+    from tct_engine.registry_repair import story_quarantine_reasons
+
+    story = {"canonical_title": _spillway_canonical()["headline"],
+             "titles": [_spillway_canonical()["headline"], _miller_canonical()["headline"]],
+             "events": [], "timeline": []}
+    assert "conflicting_missing_person_subjects" in story_quarantine_reasons(story)
+
+
+def test_genuine_missing_child_followup_not_rejected_by_subject_guard():
+    from tct_engine.missing_person_identity import missing_person_headlines_conflict
+    assert not missing_person_headlines_conflict(
+        "Missing 11-year-old girl in Port St. Lucie",
+        "Port St. Lucie girl, 11, found safe after Amber Alert",
+    )

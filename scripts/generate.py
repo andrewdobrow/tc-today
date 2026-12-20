@@ -37,6 +37,8 @@ from scripts.sanitize_generation_cache import sanitize_cache_payload
 from scripts.compact_editorial_audit import compact_editorial_audit_log
 from scripts.sync_search_identity import publisher as search_publisher, site_schema_tags
 from tct_engine.model_usage import ModelUsageTracker, instrument_anthropic_client
+from tct_engine.missing_person_identity import missing_person_headlines_conflict
+from scripts.validate_final_homepage import validate_final_homepage
 from tct_engine.model_bakeoff import write_bakeoff_artifacts
 from tct_engine.assignment_editor_shadow import normalize_assignment_plan, write_assignment_editor_artifacts
 from tct_engine.article_prose_policy import sanitize_article_text, sanitize_article_body_html
@@ -15478,6 +15480,22 @@ def _final_canonical_surface_identity(item, permalink, context):
     preferred_slug, preferred_redirects = _follow_canonical_redirect_slug(
         preferred_slug or canonical_slug, context.get("redirect_map", {})
     )
+    if (
+        raw_entry is not None and preferred_slug and preferred_slug != raw_slug
+        and _conflicting_missing_alert_subjects(
+            raw_entry, archive_by_slug.get(preferred_slug) or {}
+        )
+    ):
+        # The two direct published records describe different people. A stale
+        # registry ID, redirect or incident grouping cannot donate their URLs.
+        preferred_slug = raw_slug
+        preferred_redirects = []
+        redirect_sources = []
+        identity_key = f"slug:{raw_slug}"
+        identity_basis = "explicit_subject_conflict_direct_publication"
+        story_id_safe = False
+        incident_anchor = ""
+        event_key = ""
     if preferred_slug:
         canonical_slug = preferred_slug
         canonical_entry = archive_by_slug.get(canonical_slug) or canonical_entry
@@ -15516,6 +15534,12 @@ def _apply_final_canonical_surface_identity(item, identity):
         changed = True
 
     story_id = identity.get("story_id") or canonical_entry.get("editorial_story_id") or ""
+    if identity.get("identity_basis") == "explicit_subject_conflict_direct_publication":
+        story_id = ""
+        for key in ("editorial_story_id", "_editorial_story_id"):
+            if key in item:
+                del item[key]
+                changed = True
     if story_id:
         for key in ("editorial_story_id", "_editorial_story_id"):
             if item.get(key) != story_id:
@@ -15540,6 +15564,7 @@ def _apply_final_canonical_surface_identity(item, identity):
                 # Its live placement must also adopt its OWN published headline
                 # and copy, not an alternate incoming candidate headline.
                 "separate_publication_outside_incident_window",
+                "explicit_subject_conflict_direct_publication",
                 "editor_locked_publication",
             }
         )
@@ -33071,6 +33096,30 @@ def _cross_source_missing_alert_subject(item):
     return age, names
 
 
+def _conflicting_missing_alert_subjects(left, right):
+    """A direct subject contradiction vetoes any later identity authority."""
+    if not isinstance(left, dict) or not isinstance(right, dict):
+        return False
+    def titles(item):
+        return [str(item[key]) for key in ("source_headline", "source_title", "headline", "title") if item.get(key)]
+    if any(missing_person_headlines_conflict(a, b)
+           for a in titles(left) for b in titles(right)):
+        return True
+    left_missing_age, left_missing_names = _cross_source_missing_alert_subject(left)
+    right_missing_age, right_missing_names = _cross_source_missing_alert_subject(right)
+    return bool(
+        (left_missing_age is not None or left_missing_names)
+        and (right_missing_age is not None or right_missing_names)
+        and (
+            (left_missing_age is not None and right_missing_age is not None
+             and left_missing_age != right_missing_age
+             and not (left_missing_names & right_missing_names))
+            or (left_missing_names and right_missing_names
+                and not (left_missing_names & right_missing_names))
+        )
+    )
+
+
 def _cross_source_same_event_evidence(
     left, right, *, left_features=None, right_features=None, allow_custom=False
 ):
@@ -33207,33 +33256,7 @@ def _cross_source_same_event_evidence(
     left_known = str(left_features.get("known_event_key") or "")
     right_known = str(right_features.get("known_event_key") or "")
 
-    # Two simultaneous missing-child reports are not one event merely because
-    # they share a county, generic case vocabulary, or a publisher's related links.
-    # The December 19 Fort Pierce 13-year-old / Port St. Lucie 11-year-old
-    # collision is a production regression case.
-    left_missing_age, left_missing_names = _cross_source_missing_alert_subject(left)
-    right_missing_age, right_missing_names = _cross_source_missing_alert_subject(right)
-    # The headline subject, rather than event-family extraction from the body,
-    # must drive this conflict check: a "found safe" headline may never contain
-    # the word "missing", and publishers frequently mention a second child.
-    # Matching full names may explain a corrected age; disjoint names may not.
-    conflicting_missing_subject = (
-        (left_missing_age is not None or left_missing_names)
-        and (right_missing_age is not None or right_missing_names)
-        and (
-            (
-                left_missing_age is not None
-                and right_missing_age is not None
-                and left_missing_age != right_missing_age
-                and not (left_missing_names & right_missing_names)
-            )
-            or (
-                left_missing_names
-                and right_missing_names
-                and not (left_missing_names & right_missing_names)
-            )
-        )
-    )
+    conflicting_missing_subject = _conflicting_missing_alert_subjects(left, right)
 
     conflict_reason = ""
     if conflicting_missing_subject:
@@ -34206,6 +34229,7 @@ def _canonical_publication_ledger_target(item, ledger, identity_index=None):
         ledger.get("by_slug", {}).get(slug)
         for slug in slugs
         if ledger.get("by_slug", {}).get(slug)
+        and not _conflicting_missing_alert_subjects(item, ledger["by_slug"][slug])
     ]
     if candidates:
         canonical = min(candidates, key=_publication_canonical_key)
@@ -37607,7 +37631,7 @@ def _find_forward_publication_target(item, archive, story_id=""):
     # Exact source identity is independent of the persistent registry and therefore
     # outranks a story ID that may have been assigned by an earlier broad-key merge.
     exact_source = _find_exact_archive_source_entry(item, archive)
-    if exact_source is not None:
+    if exact_source is not None and not _conflicting_missing_alert_subjects(item, exact_source):
         existing_id = str(exact_source.get("editorial_story_id") or "").strip()
         if not story_id or not existing_id or existing_id == story_id:
             return exact_source, "exact_source_url"
@@ -37618,6 +37642,7 @@ def _find_forward_publication_target(item, archive, story_id=""):
             entry for entry in archive or []
             if str(entry.get("editorial_story_id") or "").strip() == story_id
             and _archive_entry_live_identity_safe(entry)
+            and not _conflicting_missing_alert_subjects(item, entry)
         ]
         if matches:
             return min(matches, key=_publication_canonical_key), "persistent_story_id"
@@ -37686,6 +37711,8 @@ def _forward_publication_target_valid(item, entry, story_id, basis, now=None):
         return False, "verified_canonical_destination_mismatch"
     if entry is None:
         return True, "new_publication"
+    if _conflicting_missing_alert_subjects(item, entry):
+        return False, "conflicting_missing_person_subject"
     if item.get("is_custom") or item.get("authoritative_custom"):
         return True, "explicit_custom_target"
     if not _archive_entry_live_identity_safe(entry):
@@ -41109,6 +41136,9 @@ def _published_skip_canonical(item, archive):
     )
     corroborated = []
     for entry in candidates:
+        # Registry confidence is not an override for explicit subject conflicts.
+        if _conflicting_missing_alert_subjects(item, entry):
+            continue
         existing_source = _normalized_external_source_url(
             entry.get("source_url") or entry.get("original_url") or entry.get("link")
         )
@@ -41124,6 +41154,13 @@ def _published_skip_canonical(item, archive):
         # a different-source public-policy development without independent proof.
         # In particular, shared disaster context cannot establish the same action.
         pair_evidence = _cross_source_same_event_evidence(item, entry, allow_custom=True)
+        if pair_evidence.get("reason") in {
+            "conflicting_missing_person_subject",
+            "contradictory_named_transport_projects",
+            "structured_incident_anchor_conflict",
+            "known_event_key_conflict",
+        }:
+            continue
         policy_pair = (
             "public-policy" in set(_cross_source_feature_bundle(item).get("event_families") or ())
             and "public-policy" in set(_cross_source_feature_bundle(entry).get("event_families") or ())
@@ -45403,6 +45440,9 @@ def main():
     # Late archive rebinding can invalidate a previously fresh live selection.
     top_cat = enforce_final_homepage_hero_feed_parity(top_cat, OUTPUT_DIR)
     _write_front_page_hero_audit(OUTPUT_DIR)
+    # Snapshot the verified selection before rendering; render_index and the
+    # rendered canonical projection may otherwise mutate top_cat in place.
+    _expected_final_hero_slug = _top_story_archive_slug((top_cat or {}).get("hero"))
     index_html = render_index(all_categories, top_cat)
     if _desk_report is not None:
         _desk_report["published_hero"] = _top_story_archive_slug((top_cat or {}).get("hero"))
@@ -45422,6 +45462,8 @@ def main():
     # The final URL-only projection may rewrite a link after in-memory repairs;
     # inspect the actual hero headline + href together before publishing HTML.
     validate_rendered_homepage_hero_headline_permalink(index_html, OUTPUT_DIR)
+    validate_final_homepage(index_html, OUTPUT_DIR, expected_slug=_expected_final_hero_slug,
+                            max_age_hours=CANONICAL_HERO_FALLBACK_MAX_AGE_HOURS)
     validate_rendered_county_sections(index_html, OUTPUT_DIR)
     (OUTPUT_DIR / "index.html").write_text(index_html, encoding="utf-8")
 

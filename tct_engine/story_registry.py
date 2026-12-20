@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any, Iterable, Mapping
 
 from .story_importance import StoryImportance, StoryImportanceEngine, ImportanceLevel
+from .missing_person_identity import missing_person_subject, missing_person_story_conflicts
 from .story_resolver import StoryResolution, StoryResolver
 from .story_relationship import (
     StoryRelationship,
@@ -830,6 +831,22 @@ class StoryRegistry:
             if is_broad_event_class_key(event_key)
             else self.data["event_to_story"].get(event_key)
         )
+        # A persistent event mapping, matching source, exact title, or high fuzzy
+        # score cannot override explicit conflicting headline subjects.
+        incoming_missing = missing_person_subject(title)
+
+        def compatible(story):
+            if not incoming_missing or not story:
+                return True
+            return not missing_person_story_conflicts(
+                title, (story.get("canonical_title", ""), *(story.get("titles") or ()))
+            )
+
+        def compatible_stories():
+            return tuple(story for story in self.iter_stories() if compatible(story))
+
+        if mapped and not compatible(self.get_story(self._canonical_story_id(mapped))):
+            mapped = None
         if mapped:
             story_id = self._canonical_story_id(mapped)
             mapped_story = self.get_story(story_id)
@@ -923,7 +940,7 @@ class StoryRegistry:
             return story_id
 
         exact_title_story = self._find_exact_title_story(title)
-        if exact_title_story:
+        if exact_title_story and compatible(self.get_story(self._canonical_story_id(exact_title_story))):
             story_id = self._canonical_story_id(exact_title_story)
             self.attach_event(story_id, event_key, save=False)
             trace = [
@@ -975,7 +992,7 @@ class StoryRegistry:
             return story_id
 
         source_match = find_matching_source_story(
-            source, self.iter_stories(), title=title
+            source, compatible_stories(), title=title
         )
         if source_match.matched and source_match.story_id:
             story_id = self._canonical_story_id(source_match.story_id)
@@ -1076,7 +1093,7 @@ class StoryRegistry:
             event_types=event_types,
             entities=entities,
             published_at=published_at,
-            stories=self.iter_stories(),
+            stories=compatible_stories(),
         )
         if incident_match.matched and incident_match.story_id:
             story_id = self._canonical_story_id(incident_match.story_id)
@@ -1176,7 +1193,7 @@ class StoryRegistry:
         if unified_incident_evidence:
             unified_match = find_matching_unified_incident_story(
                 evidence_from_mapping(unified_incident_evidence),
-                self.iter_stories(),
+                compatible_stories(),
             )
         if unified_match is not None and unified_match.matched and unified_match.story_id:
             story_id = self._canonical_story_id(unified_match.story_id)
@@ -1276,7 +1293,7 @@ class StoryRegistry:
                 event_types=event_types,
                 entities=entities,
                 published_at=published_at,
-                stories=self.iter_stories(),
+                stories=compatible_stories(),
             )
 
         # Evaluate follow-up relationships even when Resolver v2 finds a
@@ -1291,7 +1308,7 @@ class StoryRegistry:
                 agencies=agencies,
                 event_types=event_types,
                 entities=entities,
-                stories=self.iter_stories(),
+                stories=compatible_stories(),
             )
             advisory_reason_codes = tuple(
                 advisory_relationship.candidate_reason_codes
@@ -1359,7 +1376,7 @@ class StoryRegistry:
                 agencies=agencies,
                 event_types=event_types,
                 entities=entities,
-                stories=self.iter_stories(),
+                stories=compatible_stories(),
             )
         relationship_won = bool(
             relationship.attaches_to_story and relationship.story_id
