@@ -29354,7 +29354,11 @@ def _cross_source_person_names(item):
         " ", text, flags=re.I,
     )
 
-    name_word = r"[A-Z][a-z'’-]+"
+    # Keep participant-name capture case-sensitive even when surrounding role
+    # expressions use re.I. Without (?-i:...), a phrase like "the girl was"
+    # becomes a bogus named person and authorizes unrelated missing-child merges.
+    # Include names such as AA'Niya and O'Donnell.
+    name_word = r"(?-i:[A-Z](?:[a-z]+|[A-Z]+)(?:['’\\-][A-Z]?[a-z]+)?)"
     name_rx = rf"{name_word}(?:\s+(?:[A-Z]\.?|{name_word}))?\s+{name_word}"
     candidates = set()
 
@@ -33035,6 +33039,38 @@ def _cross_source_candidate_slugs(features, ledger):
     return candidates
 
 
+def _cross_source_missing_alert_subject(item):
+    """Identify the *headline subject* of a missing-person report.
+
+    Do not use the whole article body for this: a news outlet may mention another
+    missing child in a related-story paragraph. The subject's age or name in the
+    headline is authoritative conflict evidence, not a license to merge.
+    """
+    if not isinstance(item, dict):
+        return None, set()
+    headline = str(
+        item.get("source_headline")
+        or item.get("source_title")
+        or item.get("headline")
+        or item.get("title")
+        or ""
+    )
+    if not re.search(
+        r"\b(?:missing|found safe|located safe|amber alert|search(?:ing)? for)\b",
+        headline, re.I,
+    ):
+        return None, set()
+    age_match = re.search(r"\b(\d{1,2})[- ]year[- ]old\b", headline, re.I)
+    if not age_match:
+        age_match = re.search(
+            r"\b(?:girl|boy|child|juvenile|teen|teenager|student)\s*,?\s*(\d{1,2})\b",
+            headline, re.I,
+        )
+    age = int(age_match.group(1)) if age_match else None
+    names = _cross_source_person_names({"headline": headline})
+    return age, names
+
+
 def _cross_source_same_event_evidence(
     left, right, *, left_features=None, right_features=None, allow_custom=False
 ):
@@ -33171,8 +33207,29 @@ def _cross_source_same_event_evidence(
     left_known = str(left_features.get("known_event_key") or "")
     right_known = str(right_features.get("known_event_key") or "")
 
+    # Two simultaneous missing-child reports are not one event merely because
+    # they share a county, generic case vocabulary, or a publisher's related links.
+    # The December 19 Fort Pierce 13-year-old / Port St. Lucie 11-year-old
+    # collision is a production regression case.
+    left_missing_age, left_missing_names = _cross_source_missing_alert_subject(left)
+    right_missing_age, right_missing_names = _cross_source_missing_alert_subject(right)
+    conflicting_missing_subject = "missing-person" in shared_families and (
+        (
+            left_missing_age is not None
+            and right_missing_age is not None
+            and left_missing_age != right_missing_age
+        )
+        or (
+            left_missing_names
+            and right_missing_names
+            and not (left_missing_names & right_missing_names)
+        )
+    )
+
     conflict_reason = ""
-    if day_gap is not None and day_gap > 45:
+    if conflicting_missing_subject:
+        conflict_reason = "conflicting_missing_person_subject"
+    elif day_gap is not None and day_gap > 45:
         conflict_reason = "outside_45_day_identity_window"
     elif left_jurisdictions and right_jurisdictions and not shared_jurisdictions:
         conflict_reason = "conflicting_locality"
