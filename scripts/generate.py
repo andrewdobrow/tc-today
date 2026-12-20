@@ -33213,16 +33213,25 @@ def _cross_source_same_event_evidence(
     # collision is a production regression case.
     left_missing_age, left_missing_names = _cross_source_missing_alert_subject(left)
     right_missing_age, right_missing_names = _cross_source_missing_alert_subject(right)
-    conflicting_missing_subject = "missing-person" in shared_families and (
-        (
-            left_missing_age is not None
-            and right_missing_age is not None
-            and left_missing_age != right_missing_age
-        )
-        or (
-            left_missing_names
-            and right_missing_names
-            and not (left_missing_names & right_missing_names)
+    # The headline subject, rather than event-family extraction from the body,
+    # must drive this conflict check: a "found safe" headline may never contain
+    # the word "missing", and publishers frequently mention a second child.
+    # Matching full names may explain a corrected age; disjoint names may not.
+    conflicting_missing_subject = (
+        (left_missing_age is not None or left_missing_names)
+        and (right_missing_age is not None or right_missing_names)
+        and (
+            (
+                left_missing_age is not None
+                and right_missing_age is not None
+                and left_missing_age != right_missing_age
+                and not (left_missing_names & right_missing_names)
+            )
+            or (
+                left_missing_names
+                and right_missing_names
+                and not (left_missing_names & right_missing_names)
+            )
         )
     )
 
