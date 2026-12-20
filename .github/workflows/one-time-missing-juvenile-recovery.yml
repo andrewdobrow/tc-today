@@ -1,0 +1,19 @@
+name: One-time missing juvenile discovery recovery (corrected)
+on:
+  push:
+    paths:
+      - ".github/workflows/one-time-missing-juvenile-recovery.yml"
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  publish:
+    uses: ./.github/workflows/update.yml
+    with:
+      custom_only: false
+      deploy_only: false
+      model_bakeoff: false
+    secrets: inherit
