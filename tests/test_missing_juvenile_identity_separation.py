@@ -202,3 +202,28 @@ def test_genuine_missing_child_followup_not_rejected_by_subject_guard():
         "Missing 11-year-old girl in Port St. Lucie",
         "Port St. Lucie girl, 11, found safe after Amber Alert",
     )
+
+
+
+def test_exact_source_backfill_cannot_reassign_distinct_missing_child():
+    from tct_engine.publication_identity import build_publication_identity_index
+
+    older = _spillway_canonical()
+    newer = _miller_canonical()
+    # Simulate the corrupted registry having the new source and permalink
+    # associated with the old case but no new headline in its title history.
+    index = build_publication_identity_index({"stories": {
+        older["editorial_story_id"]: {
+            "canonical_title": older["headline"],
+            "titles": [older["headline"]],
+            "sources": [newer["source_url"]],
+            "article_slugs": [newer["slug"]],
+            "events": [],
+        },
+    }})
+    assert older["editorial_story_id"] in index.safe_story_ids
+    assert index.resolve_source(newer) == ""
+    assert index.resolve(newer) == ""
+    assert index.resolve({"url": "/articles/" + newer["slug"] + ".html",
+                          "headline": newer["headline"]}) == ""
+    assert index.resolve_source(dict(older, source_url=newer["source_url"])) == older["editorial_story_id"]
