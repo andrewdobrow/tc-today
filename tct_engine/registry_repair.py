@@ -671,6 +671,8 @@ def _subject_compatible_components(
     """
     result: list[set[str]] = []
     for component in components:
+        if len(component) < 2:
+            continue
         groups: list[tuple[set[str], tuple[str, ...]]] = []
         for story_id in sorted(component, key=lambda value: (_story_number(value), value)):
             titles = _story_title_evidence(stories[story_id])

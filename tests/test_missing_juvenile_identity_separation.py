@@ -210,6 +210,7 @@ def test_exact_source_backfill_cannot_reassign_distinct_missing_child():
 
     older = _spillway_canonical()
     newer = _miller_canonical()
+    newer["source_url"] = "https://www.wpbf.com/article/brittney-miller-found-safe/74750794"
     # Simulate the corrupted registry having the new source and permalink
     # associated with the old case but no new headline in its title history.
     index = build_publication_identity_index({"stories": {
@@ -242,7 +243,7 @@ def test_registry_repair_does_not_remerge_conflicting_missing_child_records():
             "canonical_title": row["headline"],
             "titles": [row["headline"]],
             "events": ["distinct-person-case-20261219-abc123"],
-            "sources": ["https://example.com/news/incorrect-shared-source"],
+            "sources": ["https://www.wpbf.com/article/incorrect-shared-source/74750794"],
         } for row in (older, newer)
     }
     assert _duplicate_components(stories) == []
