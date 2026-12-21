@@ -7,9 +7,9 @@
     "resolver_version": "3.0",
     "relationship_engine_version": "1.5"
   },
-  "generated_at": "2026-12-21T11:52:51Z",
+  "generated_at": "2026-12-21T13:52:16Z",
   "mode": "enforce",
-  "publication_behavior_changed": true,
+  "publication_behavior_changed": false,
   "activation": {
     "activation_version": "1.1",
     "requested_mode": "enforce",
@@ -19,72 +19,16 @@
     "kill_switch": false,
     "maximum_actions_per_run": 8,
     "minimum_confidence": 1.0,
-    "recommendation_count": 1,
-    "enforceable_recommendation_count": 1,
-    "applied_action_count": 1,
+    "recommendation_count": 0,
+    "enforceable_recommendation_count": 0,
+    "applied_action_count": 0,
     "circuit_breaker_tripped": false,
-    "placements_before": 5,
-    "placements_after": 4,
-    "publication_behavior_changed": true,
+    "placements_before": 1,
+    "placements_after": 1,
+    "publication_behavior_changed": false,
     "current_regression_gate_passed": true,
-    "recommendations": [
-      {
-        "action": "suppress_duplicate",
-        "enforceable": true,
-        "evidence": "guarded_same_story_stage_95",
-        "confidence": 0.98,
-        "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/deputies-search-for-armed-and-dangerous-man-accused-of-setting-woman-on-fire-slcso",
-        "headline": "Search underway in St. Lucie County for man accused of setting girlfriend on fire",
-        "source_title_key": "search underway in st lucie county for man accused of setting girlfriend on fire",
-        "incoming_article_id": "",
-        "target_article_id": "",
-        "story_id": "story-21000-about-according-accused-active-ffccd1e6",
-        "canonical_is_custom": false,
-        "canonical_title": "St. Lucie County deputies search for man accused of setting girlfriend on fire",
-        "canonical_source": "",
-        "canonical_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/deputies-search-for-armed-and-dangerous-man-accused-of-setting-woman-on-fire-slcso",
-        "reason": "Same story and safe normalized stage 'investigation' at 98% confidence.",
-        "category": "st_lucie",
-        "placement": "hero"
-      }
-    ],
-    "applied_actions": [
-      {
-        "action": "suppress_duplicate",
-        "enforceable": true,
-        "evidence": "guarded_same_story_stage_95",
-        "confidence": 0.98,
-        "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/deputies-search-for-armed-and-dangerous-man-accused-of-setting-woman-on-fire-slcso",
-        "headline": "Search underway in St. Lucie County for man accused of setting girlfriend on fire",
-        "source_title_key": "search underway in st lucie county for man accused of setting girlfriend on fire",
-        "incoming_article_id": "",
-        "target_article_id": "",
-        "story_id": "story-21000-about-according-accused-active-ffccd1e6",
-        "canonical_is_custom": false,
-        "canonical_title": "St. Lucie County deputies search for man accused of setting girlfriend on fire",
-        "canonical_source": "",
-        "canonical_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/deputies-search-for-armed-and-dangerous-man-accused-of-setting-woman-on-fire-slcso",
-        "reason": "Same story and safe normalized stage 'investigation' at 98% confidence.",
-        "category": "st_lucie",
-        "placement": "hero",
-        "slug": "",
-        "source_title": "Search underway in St. Lucie County for man accused of setting girlfriend on fire",
-        "date": "A few minutes ago",
-        "category_key": "st_lucie",
-        "is_custom": false,
-        "story_stage": "investigation",
-        "decision": "SUPPRESSED_DUPLICATE",
-        "action_taken": true,
-        "eligible_for_activation": true,
-        "match_confidence": 98,
-        "matched_prior_slug": "",
-        "matched_prior_headline": "St. Lucie County deputies search for man accused of setting girlfriend on fire",
-        "matched_prior_source": "",
-        "matched_prior_source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/deputies-search-for-armed-and-dangerous-man-accused-of-setting-woman-on-fire-slcso",
-        "matched_prior_is_custom": false,
-        "activation_managed": true
-      }
-    ],
+    "recommendations": [],
+    "applied_actions": [],
     "enforcement_allowlist": [
       "custom_canonical_protection",
       "exact_normalized_title_identity",
@@ -105,19 +49,19 @@
   },
   "registry_path": "data/editorial_story_registry.json",
   "audit": {
-    "candidates_processed": 207,
+    "candidates_processed": 208,
     "routes": {
-      "generate_new": 67,
-      "skip": 140
+      "generate_new": 30,
+      "skip": 178
     },
     "eligibility": {
-      "low_value": 155,
-      "publishable": 52
+      "low_value": 153,
+      "publishable": 55
     },
     "source_classes": {
-      "aggregator": 155,
-      "local_news": 35,
-      "regional_news": 15,
+      "aggregator": 153,
+      "local_news": 36,
+      "regional_news": 17,
       "unknown": 2
     },
     "rejected_count": 0,
@@ -125,14 +69,41 @@
   },
   "relationships": {
     "counts": {
-      "new_story": 56,
-      "same_event": 151
+      "new_story": 23,
+      "same_event": 185
     },
     "examples": [
       {
         "story_id": "story_035302",
         "title": "Deputies search for armed and dangerous man accused of setting woman on fire: SLCSO",
         "event_key": "fire-8411b85efc-8411b85efc",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "reason": "Exact event key already belongs to this story",
+        "decision_trace": [
+          "Relationship: same_event",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
+          "Confidence: 1.00"
+        ]
+      },
+      {
+        "story_id": "story_035239",
+        "title": "Florida home sales tumble as South Florida prices continue to climb - cw34.com",
+        "event_key": "unknown-event-2f8cf6a1d7",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "reason": "Exact normalized title already belongs to this story",
+        "decision_trace": [
+          "Relationship: same_event",
+          "Exact normalized title match: true",
+          "Confidence: 1.00"
+        ]
+      },
+      {
+        "story_id": "story_035358",
+        "title": "Is there school today in Florida? Christmas break begins for most students - Tallahassee Democrat",
+        "event_key": "unknown-event-ed622e9851",
         "relationship": "new_story",
         "confidence": 0.0,
         "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
@@ -145,18 +116,20 @@
         "story_id": "story_035303",
         "title": "Is there school today in Florida? Christmas break begins for most students - Daytona Beach News-Journal",
         "event_key": "unknown-event-f4726fcf1e",
-        "relationship": "new_story",
-        "confidence": 0.0,
-        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "reason": "Exact event key already belongs to this story",
         "decision_trace": [
-          "Sparse event-key resolver guard: true",
-          "Resolver same-event merge bypassed: true"
+          "Relationship: same_event",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
+          "Confidence: 1.00"
         ]
       },
       {
-        "story_id": "story_035295",
-        "title": "Unanimous vote undoes Matthew Theobald’s termination more than a year later - WPEC",
-        "event_key": "unknown-event-893484215e",
+        "story_id": "story_035303",
+        "title": "Is there school today in Florida? Christmas break begins for most students - Palm Beach Daily News",
+        "event_key": "unknown-event-11a67793b8",
         "relationship": "same_event",
         "confidence": 1.0,
         "reason": "Exact normalized title already belongs to this story",
@@ -167,15 +140,31 @@
         ]
       },
       {
+        "story_id": "story_035295",
+        "title": "Unanimous vote undoes Matthew Theobald’s termination more than a year later - WPEC",
+        "event_key": "unknown-event-893484215e",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "reason": "Exact event key already belongs to this story",
+        "decision_trace": [
+          "Relationship: same_event",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
+          "Confidence: 1.00"
+        ]
+      },
+      {
         "story_id": "story_035304",
         "title": "How Florida local journalism by TCPalm impacted Treasure Coast in 2026 - Treasure Coast News",
         "event_key": "unknown-event-35a6d44d79",
-        "relationship": "new_story",
-        "confidence": 0.0,
-        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "reason": "Exact event key already belongs to this story",
         "decision_trace": [
-          "Sparse event-key resolver guard: true",
-          "Resolver same-event merge bypassed: true"
+          "Relationship: same_event",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
+          "Confidence: 1.00"
         ]
       },
       {
@@ -193,9 +182,9 @@
         ]
       },
       {
-        "story_id": "story_035239",
-        "title": "Florida home sales tumble as South Florida prices continue to climb - WPEC",
-        "event_key": "unknown-event-231cc1117c",
+        "story_id": "story_035273",
+        "title": "St. Lucie, Martin County schools to release students early Tuesday ahead of heavy rain - WPEC",
+        "event_key": "unknown-event-9862f0a369",
         "relationship": "same_event",
         "confidence": 1.0,
         "reason": "Exact event key already belongs to this story",
@@ -203,19 +192,6 @@
           "Relationship: same_event",
           "Exact event-key mapping: true",
           "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_035273",
-        "title": "St. Lucie, Martin County schools to release students early Tuesday ahead of heavy rain - WPEC",
-        "event_key": "unknown-event-9862f0a369",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "reason": "Exact normalized title already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact normalized title match: true",
           "Confidence: 1.00"
         ]
       },
@@ -237,12 +213,14 @@
         "story_id": "story_035305",
         "title": "St. Lucie, Indian River County schools to remain closed Friday - WPEC",
         "event_key": "unknown-event-11c734c1dd",
-        "relationship": "new_story",
-        "confidence": 0.0,
-        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "reason": "Exact event key already belongs to this story",
         "decision_trace": [
-          "Sparse event-key resolver guard: true",
-          "Resolver same-event merge bypassed: true"
+          "Relationship: same_event",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
+          "Confidence: 1.00"
         ]
       },
       {
@@ -274,27 +252,17 @@
         ]
       },
       {
-        "story_id": "story_035306",
-        "title": "Broward missing person alert: Tyrone Boyd, 68, last seen in Pompano Beach - cw34.com",
-        "event_key": "missing-person-1c25bc112f-1c25bc112f",
-        "relationship": "new_story",
-        "confidence": 0.0,
-        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
-        "decision_trace": [
-          "Sparse event-key resolver guard: true",
-          "Resolver same-event merge bypassed: true"
-        ]
-      },
-      {
         "story_id": "story_035307",
         "title": "Fort Pierce rejects settlement offer in Little Jim Bait and Tackle lawsuit - cw34.com",
         "event_key": "unknown-event-7c659406c9",
-        "relationship": "new_story",
-        "confidence": 0.0,
-        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "reason": "Exact event key already belongs to this story",
         "decision_trace": [
-          "Sparse event-key resolver guard: true",
-          "Resolver same-event merge bypassed: true"
+          "Relationship: same_event",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
+          "Confidence: 1.00"
         ]
       },
       {
@@ -317,10 +285,11 @@
         "event_key": "unknown-event-a9c3c407c2",
         "relationship": "same_event",
         "confidence": 1.0,
-        "reason": "Exact normalized title already belongs to this story",
+        "reason": "Exact event key already belongs to this story",
         "decision_trace": [
           "Relationship: same_event",
-          "Exact normalized title match: true",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
           "Confidence: 1.00"
         ]
       },
@@ -370,20 +339,6 @@
         "story_id": "story_035136",
         "title": "Indian River Shores looking for a new Town Council member - Treasure Coast News",
         "event_key": "unknown-event-733c9a83de",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_035137",
-        "title": "Indian River County streamlines the way large developments are approved - Treasure Coast News",
-        "event_key": "unknown-event-bb09b7c8e7",
         "relationship": "same_event",
         "confidence": 1.0,
         "reason": "Exact event key already belongs to this story",
@@ -400,6 +355,35 @@
         "story_id": "story_035302",
         "title": "Deputies search for armed and dangerous man accused of setting woman on fire: SLCSO",
         "event_key": "fire-8411b85efc-8411b85efc",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "matched_existing": true,
+        "reason": "Exact event key already belongs to this story",
+        "decision_trace": [
+          "Relationship: same_event",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
+          "Confidence: 1.00"
+        ]
+      },
+      {
+        "story_id": "story_035239",
+        "title": "Florida home sales tumble as South Florida prices continue to climb - cw34.com",
+        "event_key": "unknown-event-2f8cf6a1d7",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "matched_existing": true,
+        "reason": "Exact normalized title already belongs to this story",
+        "decision_trace": [
+          "Relationship: same_event",
+          "Exact normalized title match: true",
+          "Confidence: 1.00"
+        ]
+      },
+      {
+        "story_id": "story_035358",
+        "title": "Is there school today in Florida? Christmas break begins for most students - Tallahassee Democrat",
+        "event_key": "unknown-event-ed622e9851",
         "relationship": "new_story",
         "confidence": 0.0,
         "matched_existing": false,
@@ -413,19 +397,21 @@
         "story_id": "story_035303",
         "title": "Is there school today in Florida? Christmas break begins for most students - Daytona Beach News-Journal",
         "event_key": "unknown-event-f4726fcf1e",
-        "relationship": "new_story",
-        "confidence": 0.0,
-        "matched_existing": false,
-        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "matched_existing": true,
+        "reason": "Exact event key already belongs to this story",
         "decision_trace": [
-          "Sparse event-key resolver guard: true",
-          "Resolver same-event merge bypassed: true"
+          "Relationship: same_event",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
+          "Confidence: 1.00"
         ]
       },
       {
-        "story_id": "story_035295",
-        "title": "Unanimous vote undoes Matthew Theobald’s termination more than a year later - WPEC",
-        "event_key": "unknown-event-893484215e",
+        "story_id": "story_035303",
+        "title": "Is there school today in Florida? Christmas break begins for most students - Palm Beach Daily News",
+        "event_key": "unknown-event-11a67793b8",
         "relationship": "same_event",
         "confidence": 1.0,
         "matched_existing": true,
@@ -437,16 +423,33 @@
         ]
       },
       {
+        "story_id": "story_035295",
+        "title": "Unanimous vote undoes Matthew Theobald’s termination more than a year later - WPEC",
+        "event_key": "unknown-event-893484215e",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "matched_existing": true,
+        "reason": "Exact event key already belongs to this story",
+        "decision_trace": [
+          "Relationship: same_event",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
+          "Confidence: 1.00"
+        ]
+      },
+      {
         "story_id": "story_035304",
         "title": "How Florida local journalism by TCPalm impacted Treasure Coast in 2026 - Treasure Coast News",
         "event_key": "unknown-event-35a6d44d79",
-        "relationship": "new_story",
-        "confidence": 0.0,
-        "matched_existing": false,
-        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "matched_existing": true,
+        "reason": "Exact event key already belongs to this story",
         "decision_trace": [
-          "Sparse event-key resolver guard: true",
-          "Resolver same-event merge bypassed: true"
+          "Relationship: same_event",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
+          "Confidence: 1.00"
         ]
       },
       {
@@ -465,9 +468,9 @@
         ]
       },
       {
-        "story_id": "story_035239",
-        "title": "Florida home sales tumble as South Florida prices continue to climb - WPEC",
-        "event_key": "unknown-event-231cc1117c",
+        "story_id": "story_035273",
+        "title": "St. Lucie, Martin County schools to release students early Tuesday ahead of heavy rain - WPEC",
+        "event_key": "unknown-event-9862f0a369",
         "relationship": "same_event",
         "confidence": 1.0,
         "matched_existing": true,
@@ -476,20 +479,6 @@
           "Relationship: same_event",
           "Exact event-key mapping: true",
           "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_035273",
-        "title": "St. Lucie, Martin County schools to release students early Tuesday ahead of heavy rain - WPEC",
-        "event_key": "unknown-event-9862f0a369",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "matched_existing": true,
-        "reason": "Exact normalized title already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact normalized title match: true",
           "Confidence: 1.00"
         ]
       },
@@ -512,13 +501,15 @@
         "story_id": "story_035305",
         "title": "St. Lucie, Indian River County schools to remain closed Friday - WPEC",
         "event_key": "unknown-event-11c734c1dd",
-        "relationship": "new_story",
-        "confidence": 0.0,
-        "matched_existing": false,
-        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "matched_existing": true,
+        "reason": "Exact event key already belongs to this story",
         "decision_trace": [
-          "Sparse event-key resolver guard: true",
-          "Resolver same-event merge bypassed: true"
+          "Relationship: same_event",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
+          "Confidence: 1.00"
         ]
       },
       {
@@ -552,29 +543,18 @@
         ]
       },
       {
-        "story_id": "story_035306",
-        "title": "Broward missing person alert: Tyrone Boyd, 68, last seen in Pompano Beach - cw34.com",
-        "event_key": "missing-person-1c25bc112f-1c25bc112f",
-        "relationship": "new_story",
-        "confidence": 0.0,
-        "matched_existing": false,
-        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
-        "decision_trace": [
-          "Sparse event-key resolver guard: true",
-          "Resolver same-event merge bypassed: true"
-        ]
-      },
-      {
         "story_id": "story_035307",
         "title": "Fort Pierce rejects settlement offer in Little Jim Bait and Tackle lawsuit - cw34.com",
         "event_key": "unknown-event-7c659406c9",
-        "relationship": "new_story",
-        "confidence": 0.0,
-        "matched_existing": false,
-        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "matched_existing": true,
+        "reason": "Exact event key already belongs to this story",
         "decision_trace": [
-          "Sparse event-key resolver guard: true",
-          "Resolver same-event merge bypassed: true"
+          "Relationship: same_event",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
+          "Confidence: 1.00"
         ]
       },
       {
@@ -599,10 +579,11 @@
         "relationship": "same_event",
         "confidence": 1.0,
         "matched_existing": true,
-        "reason": "Exact normalized title already belongs to this story",
+        "reason": "Exact event key already belongs to this story",
         "decision_trace": [
           "Relationship: same_event",
-          "Exact normalized title match: true",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
           "Confidence: 1.00"
         ]
       },
@@ -665,58 +646,38 @@
           "No novel follow-up milestone: true",
           "Confidence: 1.00"
         ]
-      },
-      {
-        "story_id": "story_035137",
-        "title": "Indian River County streamlines the way large developments are approved - Treasure Coast News",
-        "event_key": "unknown-event-bb09b7c8e7",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "matched_existing": true,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
       }
     ]
   },
   "follow_up_detection": {
     "mode": "observe_only",
     "publication_behavior_changed": false,
-    "candidate_count": 3,
-    "high_confidence_candidate_count": 1,
+    "candidate_count": 1,
+    "high_confidence_candidate_count": 0,
     "unanchored_candidate_suppressed_count": 0,
     "current_relationships": {
-      "new_story": 3
+      "new_story": 1
     },
     "milestones": {
-      "arrest": 2,
-      "court_action": 1,
-      "rejection": 1
+      "opening": 1
     },
     "reason_codes": {
-      "agency_match": 2,
-      "entity_match": 3,
-      "event_type_match": 1,
-      "identity_anchor_qualified": 3,
-      "location_match": 3,
-      "novel_milestone": 3,
-      "title_continuity": 3
+      "entity_match": 1,
+      "identity_anchor_qualified": 1,
+      "location_match": 1,
+      "novel_milestone": 1,
+      "title_continuity": 1
     },
     "examples": [
       {
-        "headline": "Fort Pierce rejects settlement offer in Little Jim Bait and Tackle lawsuit - cw34.com",
-        "event_key": "unknown-event-7c659406c9",
-        "current_story_id": "story_035307",
+        "headline": "The Jon Sterling Team Launches Probate Real Estate Division in Vero Beach, Florida -- Foxtown Marketing - PRLog",
+        "event_key": "unknown-event-c524ca3809",
+        "current_story_id": "story_035378",
         "current_relationship": "new_story",
-        "candidate_story_id": "story_034960",
-        "candidate_confidence": 0.636364,
+        "candidate_story_id": "story_032969",
+        "candidate_confidence": 0.64,
         "candidate_milestones": [
-          "court_action",
-          "rejection"
+          "opening"
         ],
         "candidate_reason_codes": [
           "novel_milestone",
@@ -727,11 +688,11 @@
         ],
         "candidate_trace": [
           "Follow-up candidate mode: observe_only",
-          "Candidate story: story_034960",
-          "Novel milestones: court_action, rejection",
+          "Candidate story: story_032969",
+          "Novel milestones: opening",
           "Exact event-key anchor: False",
           "Facts overlap: 0.00",
-          "Title overlap: 0.36",
+          "Title overlap: 0.40",
           "Location match: True",
           "Agency match: False",
           "Event type match: False",
@@ -739,75 +700,6 @@
           "Agency conflict: False",
           "Event type conflict: False",
           "Candidate confidence: 0.64"
-        ]
-      },
-      {
-        "headline": "St. Lucie County firefighters plan memorial run to honor fallen brothers, push for change - WPEC",
-        "event_key": "fire-port-st-lucie-c85183c961",
-        "current_story_id": "story_035350",
-        "current_relationship": "new_story",
-        "candidate_story_id": "story_034717",
-        "candidate_confidence": 0.835556,
-        "candidate_milestones": [
-          "arrest"
-        ],
-        "candidate_reason_codes": [
-          "novel_milestone",
-          "location_match",
-          "agency_match",
-          "event_type_match",
-          "entity_match",
-          "title_continuity",
-          "identity_anchor_qualified"
-        ],
-        "candidate_trace": [
-          "Follow-up candidate mode: observe_only",
-          "Candidate story: story_034717",
-          "Novel milestones: arrest",
-          "Exact event-key anchor: False",
-          "Facts overlap: 0.00",
-          "Title overlap: 0.56",
-          "Location match: True",
-          "Agency match: True",
-          "Event type match: True",
-          "Entity match: True",
-          "Agency conflict: False",
-          "Event type conflict: False",
-          "Candidate confidence: 0.84"
-        ]
-      },
-      {
-        "headline": "Fort Pierce police tighten Flock camera rules after former officer arrested for misuse - cw34.com",
-        "event_key": "unknown-event-97063d3437",
-        "current_story_id": "story_035352",
-        "current_relationship": "new_story",
-        "candidate_story_id": "story_034711",
-        "candidate_confidence": 0.738462,
-        "candidate_milestones": [
-          "arrest"
-        ],
-        "candidate_reason_codes": [
-          "novel_milestone",
-          "location_match",
-          "agency_match",
-          "entity_match",
-          "title_continuity",
-          "identity_anchor_qualified"
-        ],
-        "candidate_trace": [
-          "Follow-up candidate mode: observe_only",
-          "Candidate story: story_034711",
-          "Novel milestones: arrest",
-          "Exact event-key anchor: False",
-          "Facts overlap: 0.00",
-          "Title overlap: 0.38",
-          "Location match: True",
-          "Agency match: True",
-          "Event type match: False",
-          "Entity match: True",
-          "Agency conflict: False",
-          "Event type conflict: False",
-          "Candidate confidence: 0.74"
         ]
       }
     ],
@@ -817,9 +709,9 @@
     "retrospective": {
       "mode": "retrospective_observe_only",
       "publication_behavior_changed": false,
-      "stories_with_timelines": 383,
-      "timeline_entries_examined": 1137,
-      "transitions_examined": 707,
+      "stories_with_timelines": 389,
+      "timeline_entries_examined": 1150,
+      "transitions_examined": 713,
       "candidate_scope": "distinct_article_transitions",
       "candidate_count": 11,
       "high_confidence_candidate_count": 4,
@@ -1213,9 +1105,9 @@
         "same_timestamp_order_uncertain": 4,
         "timeline_identity_unanchored": 5
       },
-      "excluded_entry_count": 54,
+      "excluded_entry_count": 56,
       "exclusion_reasons": {
-        "insufficient_title_detail": 19,
+        "insufficient_title_detail": 21,
         "low_value_title": 9,
         "social_source": 26
       },
@@ -2040,27 +1932,27 @@
   },
   "local_relevance": {
     "scopes": {
-      "florida": 742,
-      "treasure_coast_local": 626,
-      "treasure_coast_region": 138,
-      "unknown": 1567
+      "florida": 745,
+      "treasure_coast_local": 633,
+      "treasure_coast_region": 139,
+      "unknown": 1578
     },
-    "average_score": 58.18
+    "average_score": 58.21
   },
   "editorial_proximity": {
     "scopes": {
-      "florida": 742,
-      "treasure_coast_local": 626,
-      "treasure_coast_region": 138,
-      "unknown": 1567
+      "florida": 745,
+      "treasure_coast_local": 633,
+      "treasure_coast_region": 139,
+      "unknown": 1578
     },
     "average_priority": 2.43
   },
   "story_lifecycle": {
     "counts": {
-      "active": 1827,
-      "developing": 82,
-      "ongoing": 1162,
+      "active": 1880,
+      "developing": 83,
+      "ongoing": 1130,
       "resolved": 2
     }
   },
@@ -2100,18 +1992,18 @@
     "remaining_unified_incident_groups": 0,
     "generated_at": "2026-12-20T21:41:49Z",
     "quarantined_story_records_retained": 5309,
-    "active_story_count": 3073
+    "active_story_count": 3095
   },
   "stories": {
-    "total": 3073,
+    "total": 3095,
     "importance_levels": {
       "breaking": 2,
       "high": 37,
-      "normal": 334,
-      "low": 2700,
+      "normal": 336,
+      "low": 2720,
       "archived": 0
     },
-    "average_importance": 5.52,
+    "average_importance": 5.53,
     "top": [
       {
         "story_id": "story_033349",
@@ -2126,7 +2018,7 @@
           "freshness_multiplier": 0.7,
           "source_multiplier": 1.135,
           "source_trust": 95,
-          "age_hours": 163.0
+          "age_hours": 165.0
         },
         "level": "breaking",
         "importance_reasons": [
@@ -2175,7 +2067,7 @@
           "state": "ongoing",
           "reason": "Established multi-event story has not updated in the past 72 hours",
           "last_updated": "2026-12-14T16:43:10.041859+00:00",
-          "hours_since_update": 163.0,
+          "hours_since_update": 165.0,
           "event_count": 4,
           "timeline_entries": 4
         }
@@ -2193,7 +2085,7 @@
           "freshness_multiplier": 0.85,
           "source_multiplier": 1.12,
           "source_trust": 90,
-          "age_hours": 39.99
+          "age_hours": 41.99
         },
         "level": "high",
         "importance_reasons": [
@@ -2232,7 +2124,7 @@
           "state": "active",
           "reason": "Single-event story is current",
           "last_updated": "2026-12-19T19:43:51.497614+00:00",
-          "hours_since_update": 39.99,
+          "hours_since_update": 41.99,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -2250,7 +2142,7 @@
           "freshness_multiplier": 1.0,
           "source_multiplier": 1.135,
           "source_trust": 95,
-          "age_hours": 0.07
+          "age_hours": 2.07
         },
         "level": "high",
         "importance_reasons": [
@@ -2299,7 +2191,7 @@
           "state": "resolved",
           "reason": "Explicit resolution language appears in the story record",
           "last_updated": "2026-12-21T11:43:14.852393+00:00",
-          "hours_since_update": 0.07,
+          "hours_since_update": 2.07,
           "event_count": 28,
           "timeline_entries": 28
         }
@@ -2317,7 +2209,7 @@
           "freshness_multiplier": 0.7,
           "source_multiplier": 1.12,
           "source_trust": 90,
-          "age_hours": 112.0
+          "age_hours": 114.0
         },
         "level": "high",
         "importance_reasons": [
@@ -2360,7 +2252,7 @@
           "state": "ongoing",
           "reason": "Established multi-event story has not updated in the past 72 hours",
           "last_updated": "2026-12-16T19:43:08.788966+00:00",
-          "hours_since_update": 112.0,
+          "hours_since_update": 114.0,
           "event_count": 4,
           "timeline_entries": 4
         }
@@ -2378,7 +2270,7 @@
           "freshness_multiplier": 0.85,
           "source_multiplier": 1.135,
           "source_trust": 95,
-          "age_hours": 33.01
+          "age_hours": 35.0
         },
         "level": "high",
         "importance_reasons": [
@@ -2427,7 +2319,7 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-20T02:42:52.111565+00:00",
-          "hours_since_update": 33.01,
+          "hours_since_update": 35.0,
           "event_count": 9,
           "timeline_entries": 9
         }
@@ -2445,7 +2337,7 @@
           "freshness_multiplier": 0.7,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 159.99
+          "age_hours": 161.99
         },
         "level": "high",
         "importance_reasons": [
@@ -2490,9 +2382,63 @@
           "state": "ongoing",
           "reason": "Established multi-event story has not updated in the past 72 hours",
           "last_updated": "2026-12-14T19:43:36.980707+00:00",
-          "hours_since_update": 159.99,
+          "hours_since_update": 161.99,
           "event_count": 40,
           "timeline_entries": 40
+        }
+      },
+      {
+        "story_id": "story_035345",
+        "title": "New video, report detail 100 mph chase and foot arrest off Martin County 'death trap' road - cw34.com",
+        "score": 50,
+        "editorial_priority": 49,
+        "editorial_score": 49,
+        "score_breakdown": {
+          "score": 49,
+          "importance": 50,
+          "proximity_multiplier": 1.0,
+          "freshness_multiplier": 1.0,
+          "source_multiplier": 0.985,
+          "source_trust": 45,
+          "age_hours": 0.07
+        },
+        "level": "normal",
+        "importance_reasons": [
+          {
+            "code": "fatality",
+            "label": "Fatality reported",
+            "points": 40
+          },
+          {
+            "code": "follow_up",
+            "label": "Story has follow-up coverage",
+            "points": 10
+          }
+        ],
+        "local_relevance": {
+          "scope": "treasure_coast_local",
+          "score": 100,
+          "counties": [
+            "Martin County"
+          ],
+          "places": []
+        },
+        "editorial_proximity": {
+          "score": 100,
+          "scope": "treasure_coast_local",
+          "reason": "Directly affects a Treasure Coast county or municipality"
+        },
+        "event_count": 2,
+        "timeline_entries": 2,
+        "relationship_decisions": 0,
+        "canonical_source_candidates": 2,
+        "lifecycle": {
+          "state": "developing",
+          "reason": "Multiple events or follow-up decisions show the story is evolving",
+          "last_updated": "2026-12-21T13:43:03.514546+00:00",
+          "hours_since_update": 0.07,
+          "event_count": 2,
+          "timeline_entries": 2
         }
       },
       {
@@ -2508,7 +2454,7 @@
           "freshness_multiplier": 0.95,
           "source_multiplier": 1.126,
           "source_trust": 92,
-          "age_hours": 19.03
+          "age_hours": 21.02
         },
         "level": "normal",
         "importance_reasons": [
@@ -2552,7 +2498,7 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-20T16:42:41.766374+00:00",
-          "hours_since_update": 19.03,
+          "hours_since_update": 21.02,
           "event_count": 4,
           "timeline_entries": 4
         }
@@ -2570,7 +2516,7 @@
           "freshness_multiplier": 0.55,
           "source_multiplier": 1.135,
           "source_trust": 95,
-          "age_hours": 254.16
+          "age_hours": 256.16
         },
         "level": "high",
         "importance_reasons": [
@@ -2611,7 +2557,7 @@
           "state": "active",
           "reason": "Multi-event story remains open but is no longer rapidly developing",
           "last_updated": "2026-12-10T21:33:37.100110+00:00",
-          "hours_since_update": 254.16,
+          "hours_since_update": 256.16,
           "event_count": 4,
           "timeline_entries": 4
         }
@@ -2629,7 +2575,7 @@
           "freshness_multiplier": 0.55,
           "source_multiplier": 1.12,
           "source_trust": 90,
-          "age_hours": 257.61
+          "age_hours": 259.61
         },
         "level": "high",
         "importance_reasons": [
@@ -2670,7 +2616,7 @@
           "state": "active",
           "reason": "Multi-event story remains open but is no longer rapidly developing",
           "last_updated": "2026-12-10T18:06:24.381498+00:00",
-          "hours_since_update": 257.61,
+          "hours_since_update": 259.61,
           "event_count": 5,
           "timeline_entries": 5
         }
@@ -2688,7 +2634,7 @@
           "freshness_multiplier": 0.55,
           "source_multiplier": 1.126,
           "source_trust": 92,
-          "age_hours": 283.0
+          "age_hours": 285.0
         },
         "level": "high",
         "importance_reasons": [
@@ -2729,7 +2675,7 @@
           "state": "active",
           "reason": "Multi-event story remains open but is no longer rapidly developing",
           "last_updated": "2026-12-09T16:43:09.856448+00:00",
-          "hours_since_update": 283.0,
+          "hours_since_update": 285.0,
           "event_count": 2,
           "timeline_entries": 2
         }
@@ -2747,7 +2693,7 @@
           "freshness_multiplier": 0.7,
           "source_multiplier": 1.12,
           "source_trust": 90,
-          "age_hours": 83.99
+          "age_hours": 85.99
         },
         "level": "high",
         "importance_reasons": [
@@ -2796,7 +2742,7 @@
           "state": "ongoing",
           "reason": "Established multi-event story has not updated in the past 72 hours",
           "last_updated": "2026-12-17T23:43:40.675481+00:00",
-          "hours_since_update": 83.99,
+          "hours_since_update": 85.99,
           "event_count": 5,
           "timeline_entries": 5
         }
@@ -2814,7 +2760,7 @@
           "freshness_multiplier": 0.55,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 256.0
+          "age_hours": 258.0
         },
         "level": "high",
         "importance_reasons": [
@@ -2855,7 +2801,7 @@
           "state": "active",
           "reason": "Multi-event story remains open but is no longer rapidly developing",
           "last_updated": "2026-12-10T19:43:13.256176+00:00",
-          "hours_since_update": 256.0,
+          "hours_since_update": 258.0,
           "event_count": 2,
           "timeline_entries": 2
         }
@@ -2873,7 +2819,7 @@
           "freshness_multiplier": 0.55,
           "source_multiplier": 1.126,
           "source_trust": 92,
-          "age_hours": 252.01
+          "age_hours": 254.0
         },
         "level": "high",
         "importance_reasons": [
@@ -2909,9 +2855,65 @@
           "state": "active",
           "reason": "Story remains open pending a resolution or archival threshold",
           "last_updated": "2026-12-10T23:42:50.330057+00:00",
-          "hours_since_update": 252.01,
+          "hours_since_update": 254.0,
           "event_count": 1,
           "timeline_entries": 1
+        }
+      },
+      {
+        "story_id": "story_034717",
+        "title": "St. Lucie County firefighters honor fallen brothers by supporting family at milestones",
+        "score": 35,
+        "editorial_priority": 40,
+        "editorial_score": 40,
+        "score_breakdown": {
+          "score": 40,
+          "importance": 35,
+          "proximity_multiplier": 1.0,
+          "freshness_multiplier": 1.0,
+          "source_multiplier": 1.135,
+          "source_trust": 95,
+          "age_hours": 2.07
+        },
+        "level": "normal",
+        "importance_reasons": [
+          {
+            "code": "public_safety",
+            "label": "Public-safety event",
+            "points": 25
+          },
+          {
+            "code": "follow_up",
+            "label": "Story has follow-up coverage",
+            "points": 10
+          }
+        ],
+        "local_relevance": {
+          "scope": "treasure_coast_local",
+          "score": 100,
+          "counties": [
+            "St. Lucie County"
+          ],
+          "places": [
+            "Port St. Lucie"
+          ]
+        },
+        "editorial_proximity": {
+          "score": 100,
+          "scope": "treasure_coast_local",
+          "reason": "Directly affects a Treasure Coast county or municipality"
+        },
+        "event_count": 2,
+        "timeline_entries": 2,
+        "relationship_decisions": 0,
+        "canonical_source_candidates": 2,
+        "lifecycle": {
+          "state": "developing",
+          "reason": "Multiple events or follow-up decisions show the story is evolving",
+          "last_updated": "2026-12-21T11:43:14.852393+00:00",
+          "hours_since_update": 2.07,
+          "event_count": 2,
+          "timeline_entries": 2
         }
       },
       {
@@ -2927,7 +2929,7 @@
           "freshness_multiplier": 0.95,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 16.02
+          "age_hours": 18.01
         },
         "level": "high",
         "importance_reasons": [
@@ -2966,7 +2968,7 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-20T19:43:20.016909+00:00",
-          "hours_since_update": 16.02,
+          "hours_since_update": 18.01,
           "event_count": 2,
           "timeline_entries": 2
         }
@@ -2984,7 +2986,7 @@
           "freshness_multiplier": 0.7,
           "source_multiplier": 1.12,
           "source_trust": 90,
-          "age_hours": 84.06
+          "age_hours": 86.07
         },
         "level": "normal",
         "importance_reasons": [
@@ -3020,58 +3022,9 @@
           "state": "ongoing",
           "reason": "Established multi-event story has not updated in the past 72 hours",
           "last_updated": "2026-12-17T23:43:40.675481+00:00",
-          "hours_since_update": 84.06,
+          "hours_since_update": 86.07,
           "event_count": 3,
           "timeline_entries": 3
-        }
-      },
-      {
-        "story_id": "story_035345",
-        "title": "New video, report detail 100 mph chase and foot arrest off Martin County 'death trap' road - WPEC",
-        "score": 40,
-        "editorial_priority": 39,
-        "editorial_score": 39,
-        "score_breakdown": {
-          "score": 39,
-          "importance": 40,
-          "proximity_multiplier": 1.0,
-          "freshness_multiplier": 1.0,
-          "source_multiplier": 0.985,
-          "source_trust": 45,
-          "age_hours": 0.06
-        },
-        "level": "normal",
-        "importance_reasons": [
-          {
-            "code": "fatality",
-            "label": "Fatality reported",
-            "points": 40
-          }
-        ],
-        "local_relevance": {
-          "scope": "treasure_coast_local",
-          "score": 100,
-          "counties": [
-            "Martin County"
-          ],
-          "places": []
-        },
-        "editorial_proximity": {
-          "score": 100,
-          "scope": "treasure_coast_local",
-          "reason": "Directly affects a Treasure Coast county or municipality"
-        },
-        "event_count": 1,
-        "timeline_entries": 1,
-        "relationship_decisions": 1,
-        "canonical_source_candidates": 1,
-        "lifecycle": {
-          "state": "active",
-          "reason": "Single-event story is current",
-          "last_updated": "2026-12-21T11:43:14.852393+00:00",
-          "hours_since_update": 0.06,
-          "event_count": 1,
-          "timeline_entries": 1
         }
       },
       {
@@ -3087,7 +3040,7 @@
           "freshness_multiplier": 1.0,
           "source_multiplier": 1.12,
           "source_trust": 90,
-          "age_hours": 0.09
+          "age_hours": 2.09
         },
         "level": "normal",
         "importance_reasons": [
@@ -3125,9 +3078,65 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-21T11:43:14.852393+00:00",
-          "hours_since_update": 0.09,
+          "hours_since_update": 2.09,
           "event_count": 4,
           "timeline_entries": 4
+        }
+      },
+      {
+        "story_id": "story_035359",
+        "title": "St. Lucie County deputies search for armed, dangerous man accused of setting girlfriend on fire - WPBF",
+        "score": 35,
+        "editorial_priority": 39,
+        "editorial_score": 39,
+        "score_breakdown": {
+          "score": 39,
+          "importance": 35,
+          "proximity_multiplier": 1.0,
+          "freshness_multiplier": 1.0,
+          "source_multiplier": 1.126,
+          "source_trust": 92,
+          "age_hours": 0.02
+        },
+        "level": "normal",
+        "importance_reasons": [
+          {
+            "code": "public_safety",
+            "label": "Public-safety event",
+            "points": 25
+          },
+          {
+            "code": "multi_agency",
+            "label": "Multiple agencies involved",
+            "points": 10
+          }
+        ],
+        "local_relevance": {
+          "scope": "treasure_coast_local",
+          "score": 100,
+          "counties": [
+            "St. Lucie County"
+          ],
+          "places": [
+            "Port St. Lucie"
+          ]
+        },
+        "editorial_proximity": {
+          "score": 100,
+          "scope": "treasure_coast_local",
+          "reason": "Directly affects a Treasure Coast county or municipality"
+        },
+        "event_count": 1,
+        "timeline_entries": 1,
+        "relationship_decisions": 1,
+        "canonical_source_candidates": 1,
+        "lifecycle": {
+          "state": "active",
+          "reason": "Single-event story is current",
+          "last_updated": "2026-12-21T13:43:03.514546+00:00",
+          "hours_since_update": 0.02,
+          "event_count": 1,
+          "timeline_entries": 1
         }
       },
       {
@@ -3143,7 +3152,7 @@
           "freshness_multiplier": 0.95,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 9.07
+          "age_hours": 11.07
         },
         "level": "normal",
         "importance_reasons": [
@@ -3176,119 +3185,9 @@
           "state": "active",
           "reason": "Single-event story is current",
           "last_updated": "2026-12-21T02:43:19.040302+00:00",
-          "hours_since_update": 9.07,
+          "hours_since_update": 11.07,
           "event_count": 1,
           "timeline_entries": 1
-        }
-      },
-      {
-        "story_id": "story_034588",
-        "title": "Man struck and killed by Brightline train near Fort Pierce, Florida - Treasure Coast News",
-        "score": 50,
-        "editorial_priority": 34,
-        "editorial_score": 34,
-        "score_breakdown": {
-          "score": 34,
-          "importance": 50,
-          "proximity_multiplier": 1.0,
-          "freshness_multiplier": 0.7,
-          "source_multiplier": 0.985,
-          "source_trust": 45,
-          "age_hours": 81.0
-        },
-        "level": "normal",
-        "importance_reasons": [
-          {
-            "code": "fatality",
-            "label": "Fatality reported",
-            "points": 40
-          },
-          {
-            "code": "follow_up",
-            "label": "Story has follow-up coverage",
-            "points": 10
-          }
-        ],
-        "local_relevance": {
-          "scope": "treasure_coast_local",
-          "score": 100,
-          "counties": [
-            "St. Lucie County"
-          ],
-          "places": [
-            "Fort Pierce"
-          ]
-        },
-        "editorial_proximity": {
-          "score": 100,
-          "scope": "treasure_coast_local",
-          "reason": "Directly affects a Treasure Coast county or municipality"
-        },
-        "event_count": 2,
-        "timeline_entries": 2,
-        "relationship_decisions": 0,
-        "canonical_source_candidates": 2,
-        "lifecycle": {
-          "state": "ongoing",
-          "reason": "Established multi-event story has not updated in the past 72 hours",
-          "last_updated": "2026-12-18T02:43:02.009888+00:00",
-          "hours_since_update": 81.0,
-          "event_count": 2,
-          "timeline_entries": 2
-        }
-      },
-      {
-        "story_id": "story_034921",
-        "title": "Indian River County deputies search for missing girl last seen in September - WPEC",
-        "score": 35,
-        "editorial_priority": 34,
-        "editorial_score": 34,
-        "score_breakdown": {
-          "score": 34,
-          "importance": 35,
-          "proximity_multiplier": 1.0,
-          "freshness_multiplier": 1.0,
-          "source_multiplier": 0.985,
-          "source_trust": 45,
-          "age_hours": 0.09
-        },
-        "level": "normal",
-        "importance_reasons": [
-          {
-            "code": "public_safety",
-            "label": "Public-safety event",
-            "points": 25
-          },
-          {
-            "code": "follow_up",
-            "label": "Story has follow-up coverage",
-            "points": 10
-          }
-        ],
-        "local_relevance": {
-          "scope": "treasure_coast_local",
-          "score": 100,
-          "counties": [
-            "Indian River County"
-          ],
-          "places": []
-        },
-        "editorial_proximity": {
-          "score": 100,
-          "scope": "treasure_coast_local",
-          "reason": "Directly affects a Treasure Coast county or municipality"
-        },
-        "event_count": 2,
-        "timeline_entries": 2,
-        "relationship_decisions": 0,
-        "canonical_source_candidates": 2,
-        "lifecycle": {
-          "state": "developing",
-          "reason": "Multiple events or follow-up decisions show the story is evolving",
-          "last_updated": "2026-12-21T11:43:14.852393+00:00",
-          "hours_since_update": 0.09,
-          "event_count": 2,
-          "timeline_entries": 2
         }
       }
     ]
@@ -3296,7 +3195,7 @@
   "status": "healthy",
   "category_generation": {
     "schema_version": 7,
-    "generated_at": "2026-12-21T11:49:10Z",
+    "generated_at": "2026-12-21T13:49:10Z",
     "policy": {
       "mode": "fail_closed_archive_recovery",
       "model_call_timeout_seconds": 120.0,
@@ -3310,23 +3209,24 @@
     },
     "summary": {
       "category_count": 9,
-      "final_publication_quality_rejection_count": 0,
+      "final_publication_quality_rejection_count": 2,
       "statuses": {
         "category_eligibility_archive_recovery": 5,
-        "generated_live": 2,
-        "no_publishable_sources": 2
+        "no_publishable_sources": 2,
+        "quality_gate_archive_recovery": 2
       },
       "failures": {
-        "no_category_eligible_sources": 5
+        "no_category_eligible_sources": 5,
+        "publication_quality_rejected": 2
       },
       "model_attempt_count": 2,
-      "model_elapsed_seconds": 51.488,
-      "archive_recovery_requested_count": 7,
+      "model_elapsed_seconds": 50.131,
+      "archive_recovery_requested_count": 9,
       "sports_expired_event_preview_count": 0,
       "contextual_update_lead_rejection_count": 0,
       "article_framing_rejection_count": 0,
-      "category_eligibility_rejection_count": 4,
-      "published_story_duplicate_suppression_count": 25,
+      "category_eligibility_rejection_count": 0,
+      "published_story_duplicate_suppression_count": 32,
       "story_aware_update_context_count": 0,
       "material_update_promotion_evaluation_count": 8,
       "material_update_promotion_count": 0,
@@ -3339,8 +3239,8 @@
         "category_label": "Local Government",
         "status": "category_eligibility_archive_recovery",
         "fetched_candidate_count": 28,
-        "fresh_candidate_count": 23,
-        "publishable_source_count": 3,
+        "fresh_candidate_count": 21,
+        "publishable_source_count": 1,
         "selected_source_count": 0,
         "cache_hit": false,
         "archive_recovery_requested": true,
@@ -3357,42 +3257,31 @@
         "article_framing_rejections": [],
         "category_eligibility_mode": "enforce",
         "category_eligibility_policy": "central_government_action_required",
-        "category_eligibility_assessed_count": 2,
-        "category_eligibility_rejection_count": 2,
-        "category_eligibility_rejections": [
+        "category_eligibility_assessed_count": 0,
+        "category_eligibility_rejection_count": 0,
+        "category_eligibility_rejections": [],
+        "published_story_duplicate_suppression_count": 7,
+        "published_story_duplicate_suppressions": [
           {
-            "contract_version": "1.0-local-government-central-action",
             "category_key": "local_gov",
-            "mode": "enforce",
-            "policy": "central_government_action_required",
-            "eligible": false,
-            "would_reject": true,
-            "reason": "competing_story_form_without_government_action",
-            "positive_signals": [],
-            "competing_signals": [
-              "crime_incident:suspect"
-            ],
-            "local_nexus_signals": [],
-            "headline": "Deputies search for armed and dangerous man accused of setting woman on fire: SLCSO",
-            "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/deputies-search-for-armed-and-dangerous-man-accused-of-setting-woman-on-fire-slcso"
+            "source_headline": "Deputies search for armed and dangerous man accused of setting woman on fire: SLCSO",
+            "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/deputies-search-for-armed-and-dangerous-man-accused-of-setting-woman-on-fire-slcso",
+            "editorial_story_id": "story_035302",
+            "canonical_slug": "2026-12-21-st-lucie-county-deputies-search-for-man-accused-of-setting-girlfriend-on-fire",
+            "canonical_headline": "St. Lucie County deputies search for man accused of setting girlfriend on fire",
+            "basis": "exact_source_and_persistent_story_skip",
+            "reason": "registry_skip_story_already_published"
           },
           {
-            "contract_version": "1.0-local-government-central-action",
             "category_key": "local_gov",
-            "mode": "enforce",
-            "policy": "central_government_action_required",
-            "eligible": false,
-            "would_reject": true,
-            "reason": "missing_central_government_action",
-            "positive_signals": [],
-            "competing_signals": [],
-            "local_nexus_signals": [],
-            "headline": "Martin County Sheriff's Office lieutenant takes home Hobe Sound Hero Award - cw34.com",
-            "source_url": "https://cw34.com/news/martin-county-sheriffs-office-lieutenant-david-rosko-hobe-sound-hero-award-law-enforcement-professional-of-the-year-chamber-of-commerce-viper-crime-suppression-unit-florida-news-december-20-2026"
-          }
-        ],
-        "published_story_duplicate_suppression_count": 5,
-        "published_story_duplicate_suppressions": [
+            "source_headline": "Martin County Sheriff's Office lieutenant takes home Hobe Sound Hero Award - cw34.com",
+            "source_url": "https://cw34.com/news/martin-county-sheriffs-office-lieutenant-david-rosko-hobe-sound-hero-award-law-enforcement-professional-of-the-year-chamber-of-commerce-viper-crime-suppression-unit-florida-news-december-20-2026",
+            "editorial_story_id": "story_035235",
+            "canonical_slug": "2026-12-20-martin-county-lt-david-rosko-earns-hobe-sound-law-enforcement-honor",
+            "canonical_headline": "Martin County Lt. David Rosko earns Hobe Sound law enforcement honor",
+            "basis": "registry_same_event_and_persistent_story_skip",
+            "reason": "registry_skip_story_already_published"
+          },
           {
             "category_key": "local_gov",
             "source_headline": "'My Christmas definitely came early': Missing Port St. Lucie girl, 11, found safe - WPEC",
@@ -3451,6 +3340,36 @@
         "material_update_promotion_cache_hit_count": 3,
         "material_update_promotion_model_call_count": 0,
         "material_update_promotion_decisions": [
+          {
+            "category_key": "local_gov",
+            "source_headline": "Deputies search for armed and dangerous man accused of setting woman on fire: SLCSO",
+            "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/deputies-search-for-armed-and-dangerous-man-accused-of-setting-woman-on-fire-slcso",
+            "canonical_slug": "2026-12-21-st-lucie-county-deputies-search-for-man-accused-of-setting-girlfriend-on-fire",
+            "canonical_headline": "St. Lucie County deputies search for man accused of setting girlfriend on fire",
+            "canonical_is_custom": false,
+            "identity_basis": "exact_source_and_persistent_story_skip",
+            "eligibility_reason": "incoming_not_newer_than_canonical",
+            "evaluated": false,
+            "promoted": false,
+            "cache_hit": false,
+            "model_call": false,
+            "action": "preserve_existing_canonical"
+          },
+          {
+            "category_key": "local_gov",
+            "source_headline": "Martin County Sheriff's Office lieutenant takes home Hobe Sound Hero Award - cw34.com",
+            "source_url": "https://cw34.com/news/martin-county-sheriffs-office-lieutenant-david-rosko-hobe-sound-hero-award-law-enforcement-professional-of-the-year-chamber-of-commerce-viper-crime-suppression-unit-florida-news-december-20-2026",
+            "canonical_slug": "2026-12-20-martin-county-lt-david-rosko-earns-hobe-sound-law-enforcement-honor",
+            "canonical_headline": "Martin County Lt. David Rosko earns Hobe Sound law enforcement honor",
+            "canonical_is_custom": false,
+            "identity_basis": "registry_same_event_and_persistent_story_skip",
+            "eligibility_reason": "incoming_not_newer_than_canonical",
+            "evaluated": false,
+            "promoted": false,
+            "cache_hit": false,
+            "model_call": false,
+            "action": "preserve_existing_canonical"
+          },
           {
             "category_key": "local_gov",
             "source_headline": "'My Christmas definitely came early': Missing Port St. Lucie girl, 11, found safe - WPEC",
@@ -3571,30 +3490,30 @@
           }
         ],
         "new_publication_stale_rejected_count": 0,
-        "elapsed_seconds": 36.7
+        "elapsed_seconds": 39.459
       },
       {
         "category_key": "crime",
         "category_label": "Crime & Safety",
-        "status": "generated_live",
-        "fetched_candidate_count": 27,
-        "fresh_candidate_count": 23,
+        "status": "quality_gate_archive_recovery",
+        "fetched_candidate_count": 29,
+        "fresh_candidate_count": 24,
         "publishable_source_count": 2,
         "selected_source_count": 1,
         "cache_hit": false,
-        "archive_recovery_requested": false,
+        "archive_recovery_requested": true,
         "attempt_count": 1,
         "attempts": [
           {
             "attempt": 1,
             "timeout_seconds": 120.0,
-            "elapsed_seconds": 11.931,
+            "elapsed_seconds": 22.577,
             "result": "success"
           }
         ],
-        "model_elapsed_seconds": 11.931,
-        "failure_code": "",
-        "failure_summary": "",
+        "model_elapsed_seconds": 22.577,
+        "failure_code": "publication_quality_rejected",
+        "failure_summary": "Generated content did not pass final publication quality gates",
         "sports_expired_event_preview_count": 0,
         "sports_expired_event_previews": [],
         "contextual_update_lead_rejection_count": 0,
@@ -3606,8 +3525,18 @@
         "category_eligibility_assessed_count": 1,
         "category_eligibility_rejection_count": 0,
         "category_eligibility_rejections": [],
-        "published_story_duplicate_suppression_count": 4,
+        "published_story_duplicate_suppression_count": 5,
         "published_story_duplicate_suppressions": [
+          {
+            "category_key": "crime",
+            "source_headline": "Deputies search for armed and dangerous man accused of setting woman on fire: SLCSO",
+            "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/deputies-search-for-armed-and-dangerous-man-accused-of-setting-woman-on-fire-slcso",
+            "editorial_story_id": "story_035302",
+            "canonical_slug": "2026-12-21-st-lucie-county-deputies-search-for-man-accused-of-setting-girlfriend-on-fire",
+            "canonical_headline": "St. Lucie County deputies search for man accused of setting girlfriend on fire",
+            "basis": "exact_source_and_persistent_story_skip",
+            "reason": "registry_skip_story_already_published"
+          },
           {
             "category_key": "crime",
             "source_headline": "Martin County Sheriff's Office lieutenant takes home Hobe Sound Hero Award - WPEC",
@@ -3656,6 +3585,21 @@
         "material_update_promotion_cache_hit_count": 1,
         "material_update_promotion_model_call_count": 0,
         "material_update_promotion_decisions": [
+          {
+            "category_key": "crime",
+            "source_headline": "Deputies search for armed and dangerous man accused of setting woman on fire: SLCSO",
+            "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/deputies-search-for-armed-and-dangerous-man-accused-of-setting-woman-on-fire-slcso",
+            "canonical_slug": "2026-12-21-st-lucie-county-deputies-search-for-man-accused-of-setting-girlfriend-on-fire",
+            "canonical_headline": "St. Lucie County deputies search for man accused of setting girlfriend on fire",
+            "canonical_is_custom": false,
+            "identity_basis": "exact_source_and_persistent_story_skip",
+            "eligibility_reason": "incoming_not_newer_than_canonical",
+            "evaluated": false,
+            "promoted": false,
+            "cache_hit": false,
+            "model_call": false,
+            "action": "preserve_existing_canonical"
+          },
           {
             "category_key": "crime",
             "source_headline": "Martin County Sheriff's Office lieutenant takes home Hobe Sound Hero Award - WPEC",
@@ -3734,17 +3678,28 @@
         "new_publication_stale_rejected_count": 0,
         "generation_status": "success",
         "budget_seconds": 180.0,
-        "live_hero_headline": "St. Lucie County deputies search for man accused of setting girlfriend on fire",
-        "generated_card_count": 0,
-        "elapsed_seconds": 43.877
+        "final_publication_quality_rejections": [
+          {
+            "surface": "hero",
+            "headline": "St. Lucie County deputies seek man accused of setting girlfriend on fire",
+            "source_url": "https://www.wpbf.com/article/st-lucie-county-deputies-search-armed-man/74757825",
+            "canonical_slug": "",
+            "material_update_authorized": false,
+            "reason": "deterministic_copydesk",
+            "issue_codes": [
+              "chained_and"
+            ]
+          }
+        ],
+        "elapsed_seconds": 56.031
       },
       {
         "category_key": "business",
         "category_label": "Business & Development",
         "status": "category_eligibility_archive_recovery",
         "fetched_candidate_count": 24,
-        "fresh_candidate_count": 21,
-        "publishable_source_count": 5,
+        "fresh_candidate_count": 19,
+        "publishable_source_count": 3,
         "selected_source_count": 0,
         "cache_hit": false,
         "archive_recovery_requested": true,
@@ -3761,46 +3716,31 @@
         "article_framing_rejections": [],
         "category_eligibility_mode": "enforce",
         "category_eligibility_policy": "primary_business_development_focus_required",
-        "category_eligibility_assessed_count": 2,
-        "category_eligibility_rejection_count": 2,
-        "category_eligibility_rejections": [
+        "category_eligibility_assessed_count": 0,
+        "category_eligibility_rejection_count": 0,
+        "category_eligibility_rejections": [],
+        "published_story_duplicate_suppression_count": 5,
+        "published_story_duplicate_suppressions": [
           {
-            "contract_version": "1.0-business-development-primary-focus",
             "category_key": "business",
-            "mode": "enforce",
-            "policy": "primary_business_development_focus_required",
-            "eligible": false,
-            "would_reject": true,
-            "reason": "missing_primary_business_development_focus",
-            "positive_signals": [],
-            "competing_signals": [],
-            "local_nexus_signals": [
-              "source_locality:treasure coast",
-              "source_locality:st lucie county"
-            ],
-            "headline": "Deputies search for armed and dangerous man accused of setting woman on fire: SLCSO",
-            "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/deputies-search-for-armed-and-dangerous-man-accused-of-setting-woman-on-fire-slcso"
+            "source_headline": "Deputies search for armed and dangerous man accused of setting woman on fire: SLCSO",
+            "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/deputies-search-for-armed-and-dangerous-man-accused-of-setting-woman-on-fire-slcso",
+            "editorial_story_id": "story_035302",
+            "canonical_slug": "2026-12-21-st-lucie-county-deputies-search-for-man-accused-of-setting-girlfriend-on-fire",
+            "canonical_headline": "St. Lucie County deputies search for man accused of setting girlfriend on fire",
+            "basis": "exact_source_and_persistent_story_skip",
+            "reason": "registry_skip_story_already_published"
           },
           {
-            "contract_version": "1.0-business-development-primary-focus",
             "category_key": "business",
-            "mode": "enforce",
-            "policy": "primary_business_development_focus_required",
-            "eligible": false,
-            "would_reject": true,
-            "reason": "missing_primary_business_development_focus",
-            "positive_signals": [],
-            "competing_signals": [],
-            "local_nexus_signals": [
-              "source_locality:st lucie county",
-              "source_locality:port st lucie"
-            ],
-            "headline": "Missing 11-year-old Port St. Lucie girl found safe after Amber Alert",
-            "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/search-underway-for-missing-11-year-old-port-st-lucie-girl-last-seen-in-pajamas"
-          }
-        ],
-        "published_story_duplicate_suppression_count": 3,
-        "published_story_duplicate_suppressions": [
+            "source_headline": "Missing 11-year-old Port St. Lucie girl found safe after Amber Alert",
+            "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/search-underway-for-missing-11-year-old-port-st-lucie-girl-last-seen-in-pajamas",
+            "editorial_story_id": "story_035111",
+            "canonical_slug": "2026-12-19-port-st-lucie-girl-11-found-safe-after-amber-alert",
+            "canonical_headline": "Port St. Lucie girl, 11, found safe after Amber Alert",
+            "basis": "registry_same_event_and_persistent_story_skip",
+            "reason": "registry_skip_story_already_published"
+          },
           {
             "category_key": "business",
             "source_headline": "Toddler found holding suspected vape pen during raid at Stuart drug house, sheriff says",
@@ -3817,7 +3757,7 @@
             "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/st-lucie-county-firefighters-honor-fallen-brothers-by-supporting-family-at-milestones",
             "editorial_story_id": "story_034717",
             "canonical_slug": "2026-12-18-st-lucie-county-firefighters-fulfill-austin-hodges-graduation-promise-to-sister",
-            "canonical_headline": "St. Lucie County firefighters fulfill Austin Hodge’s graduation promise to sister",
+            "canonical_headline": "St. Lucie County firefighters seek $7,500 for Hodge brothers memorial run to Tallahassee",
             "basis": "exact_source_and_persistent_story_skip",
             "reason": "registry_skip_story_already_published"
           },
@@ -3839,6 +3779,36 @@
         "material_update_promotion_cache_hit_count": 1,
         "material_update_promotion_model_call_count": 0,
         "material_update_promotion_decisions": [
+          {
+            "category_key": "business",
+            "source_headline": "Deputies search for armed and dangerous man accused of setting woman on fire: SLCSO",
+            "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/deputies-search-for-armed-and-dangerous-man-accused-of-setting-woman-on-fire-slcso",
+            "canonical_slug": "2026-12-21-st-lucie-county-deputies-search-for-man-accused-of-setting-girlfriend-on-fire",
+            "canonical_headline": "St. Lucie County deputies search for man accused of setting girlfriend on fire",
+            "canonical_is_custom": false,
+            "identity_basis": "exact_source_and_persistent_story_skip",
+            "eligibility_reason": "incoming_not_newer_than_canonical",
+            "evaluated": false,
+            "promoted": false,
+            "cache_hit": false,
+            "model_call": false,
+            "action": "preserve_existing_canonical"
+          },
+          {
+            "category_key": "business",
+            "source_headline": "Missing 11-year-old Port St. Lucie girl found safe after Amber Alert",
+            "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/search-underway-for-missing-11-year-old-port-st-lucie-girl-last-seen-in-pajamas",
+            "canonical_slug": "2026-12-19-port-st-lucie-girl-11-found-safe-after-amber-alert",
+            "canonical_headline": "Port St. Lucie girl, 11, found safe after Amber Alert",
+            "canonical_is_custom": false,
+            "identity_basis": "registry_same_event_and_persistent_story_skip",
+            "eligibility_reason": "incoming_not_newer_than_canonical",
+            "evaluated": false,
+            "promoted": false,
+            "cache_hit": false,
+            "model_call": false,
+            "action": "preserve_existing_canonical"
+          },
           {
             "category_key": "business",
             "source_headline": "Toddler found holding suspected vape pen during raid at Stuart drug house, sheriff says",
@@ -3873,7 +3843,7 @@
             "source_headline": "St. Lucie County firefighters honor fallen brothers by supporting family at milestones",
             "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/st-lucie-county-firefighters-honor-fallen-brothers-by-supporting-family-at-milestones",
             "canonical_slug": "2026-12-18-st-lucie-county-firefighters-fulfill-austin-hodges-graduation-promise-to-sister",
-            "canonical_headline": "St. Lucie County firefighters fulfill Austin Hodge’s graduation promise to sister",
+            "canonical_headline": "St. Lucie County firefighters seek $7,500 for Hodge brothers memorial run to Tallahassee",
             "canonical_is_custom": false,
             "identity_basis": "exact_source_and_persistent_story_skip",
             "eligibility_reason": "incoming_not_newer_than_canonical",
@@ -3900,7 +3870,7 @@
           }
         ],
         "new_publication_stale_rejected_count": 12,
-        "elapsed_seconds": 32.67
+        "elapsed_seconds": 38.868
       },
       {
         "category_key": "sports",
@@ -3947,15 +3917,15 @@
         },
         "new_publication_stale_rejected_count": 0,
         "sports_editorial_source_rejections": [],
-        "elapsed_seconds": 31.353
+        "elapsed_seconds": 29.592
       },
       {
         "category_key": "things_to_do",
         "category_label": "Things To Do",
         "status": "category_eligibility_archive_recovery",
         "fetched_candidate_count": 24,
-        "fresh_candidate_count": 19,
-        "publishable_source_count": 7,
+        "fresh_candidate_count": 16,
+        "publishable_source_count": 5,
         "selected_source_count": 0,
         "cache_hit": false,
         "archive_recovery_requested": true,
@@ -4012,7 +3982,7 @@
           }
         ],
         "new_publication_stale_rejected_count": 0,
-        "elapsed_seconds": 31.709
+        "elapsed_seconds": 41.103
       },
       {
         "category_key": "florida",
@@ -4050,7 +4020,7 @@
         "material_update_promotion_model_call_count": 0,
         "material_update_promotion_decisions": [],
         "new_publication_stale_rejected_count": 0,
-        "elapsed_seconds": 22.592
+        "elapsed_seconds": 29.251
       },
       {
         "category_key": "martin",
@@ -4115,30 +4085,30 @@
           }
         ],
         "new_publication_stale_rejected_count": 0,
-        "elapsed_seconds": 28.12
+        "elapsed_seconds": 24.354
       },
       {
         "category_key": "st_lucie",
         "category_label": "St. Lucie County",
-        "status": "generated_live",
+        "status": "quality_gate_archive_recovery",
         "fetched_candidate_count": 30,
-        "fresh_candidate_count": 19,
-        "publishable_source_count": 4,
-        "selected_source_count": 4,
+        "fresh_candidate_count": 18,
+        "publishable_source_count": 3,
+        "selected_source_count": 3,
         "cache_hit": false,
-        "archive_recovery_requested": false,
+        "archive_recovery_requested": true,
         "attempt_count": 1,
         "attempts": [
           {
             "attempt": 1,
             "timeout_seconds": 120.0,
-            "elapsed_seconds": 39.557,
+            "elapsed_seconds": 27.554,
             "result": "success"
           }
         ],
-        "model_elapsed_seconds": 39.557,
-        "failure_code": "",
-        "failure_summary": "",
+        "model_elapsed_seconds": 27.554,
+        "failure_code": "publication_quality_rejected",
+        "failure_summary": "Generated content did not pass final publication quality gates",
         "sports_expired_event_preview_count": 0,
         "sports_expired_event_previews": [],
         "contextual_update_lead_rejection_count": 0,
@@ -4147,11 +4117,41 @@
         "article_framing_rejections": [],
         "category_eligibility_mode": "existing_geographic_enforce",
         "category_eligibility_policy": "county_locality",
-        "category_eligibility_assessed_count": 4,
+        "category_eligibility_assessed_count": 3,
         "category_eligibility_rejection_count": 0,
         "category_eligibility_rejections": [],
-        "published_story_duplicate_suppression_count": 11,
+        "published_story_duplicate_suppression_count": 12,
         "published_story_duplicate_suppressions": [
+          {
+            "category_key": "st_lucie",
+            "source_headline": "Deputies search for armed and dangerous man accused of setting woman on fire: SLCSO",
+            "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/deputies-search-for-armed-and-dangerous-man-accused-of-setting-woman-on-fire-slcso",
+            "editorial_story_id": "story_035302",
+            "canonical_slug": "2026-12-21-st-lucie-county-deputies-search-for-man-accused-of-setting-girlfriend-on-fire",
+            "canonical_headline": "St. Lucie County deputies search for man accused of setting girlfriend on fire",
+            "basis": "exact_source_and_persistent_story_skip",
+            "reason": "registry_skip_story_already_published"
+          },
+          {
+            "category_key": "st_lucie",
+            "source_headline": "St. Lucie County firefighters plan memorial run to honor fallen brothers, push for change - WPEC",
+            "source_url": "https://cbs12.com/news/local/st-lucie-county-firefighters-plan-memorial-run-to-honor-fallen-brothers-push-for-change",
+            "editorial_story_id": "story_034717",
+            "canonical_slug": "2026-12-18-st-lucie-county-firefighters-fulfill-austin-hodges-graduation-promise-to-sister",
+            "canonical_headline": "St. Lucie County firefighters seek $7,500 for Hodge brothers memorial run to Tallahassee",
+            "basis": "registry_same_event_and_persistent_story_skip",
+            "reason": "registry_skip_story_already_published"
+          },
+          {
+            "category_key": "st_lucie",
+            "source_headline": "St. Lucie County commissioners to consider Port of Fort Pierce master plan Dec. 1 - WPEC",
+            "source_url": "https://news.google.com/rss/articles/CBMi0gJBVV95cUxPdW5paVA5YXJUdFhKZnI4YXpTMzNSUXBGZkJOekVRSkE1ejdPUVczNlhIeDNTRHk1anE5anluajBZblA4Qi1SUmdwNThlQWR2anUxTkEyUmcwNGhIWFh3a2VKcnVNWXp2dTRRcEdRQTRwNDEzWVExMHR1RTR4ekFQNi1MaFJ6VFVIOTd5NTdJZTEyMngwc0tZcF9uQkk4U2EzcWhoU3U3TWswQklYMFhsbjU5eG5TaHd0NHNtOUk3bFRHNGMxcWNIS0JubUpCWGhkaktITkdLWmxCWkFUMGFucGFCRGY0Q250MDhBRWVXMGdCb1JLVWUwRHhaWFBPTkdyVXJ3eGtpNEFoMEFjUjY3Z2djV28wVzdNbU81SXh5U0NRT3FoSTE1VmI0OFl3eHMwQ053cjkyZmFrbFdaeE9aMFlmdDR4aGFtNXRUOFR5T19jUQ",
+            "editorial_story_id": "story_029393",
+            "canonical_slug": "2026-11-23-st-lucie-county-to-consider-port-of-fort-pierce-master-plan-dec-1",
+            "canonical_headline": "St. Lucie County set to vote Dec. 1 on Port of Fort Pierce plan for marina, space hub",
+            "basis": "same_event_and_persistent_story_skip",
+            "reason": "registry_skip_story_already_published"
+          },
           {
             "category_key": "st_lucie",
             "source_headline": "Girl, 11, found safe in Port St. Lucie after Amber Alert issued - WPBF",
@@ -4184,16 +4184,6 @@
           },
           {
             "category_key": "st_lucie",
-            "source_headline": "Amber Alert issued for 11-year-old girl last seen in Port St. Lucie - WPLG Local 10",
-            "source_url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxOYjZkUW1aRk5uLTBOaDFlUm45V09PQjJlUDhpaWxXSVZnS09WbG1nRW1ZS3RkYjZXMW56WENwYmwxU3FHY0h2STFoRHRVQVRhamNJUjdIVmNoYUR1UHo1NHN3Mmd4dnd0NTNfazQzcVlhLV9ibzhCNm85aWg2LUJhQ0pfYk5mdzVoRHBXYW1ST0hFQmRFRTlxSDFTWUplSTk1bmRmSl9JVjFMeTA",
-            "editorial_story_id": "story_035111",
-            "canonical_slug": "2026-12-19-port-st-lucie-girl-11-found-safe-after-amber-alert",
-            "canonical_headline": "Port St. Lucie girl, 11, found safe after Amber Alert",
-            "basis": "registry_same_event_and_persistent_story_skip",
-            "reason": "registry_skip_story_already_published"
-          },
-          {
-            "category_key": "st_lucie",
             "source_headline": "Missing 11-year old girl in Port St. Lucie found safe after Amber Alert - NBC 6 South Florida",
             "source_url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxPOFgxY1FncnA1VzV2emRZZ0Y0WFFhQ2dPYURRVTdOcGxmNzZlaVhoU0RLVEtmZVdCZUtfZWdsdkNENlczeVJnejU0bVRrbXR5VUphX0F4UTBmZXI0SGcxLUdLNUZQUnZWZXlMaGJJT2dhalRSZWl4ZUljWU4zb1gydy1vSzJjNHpwMjRsUl95RWFUYjFBR1dSLTdndW9kZ1d3ZTBJQndRTlRSRTFrRWfSAbYBQVVfeXFMTWFudEZVNG5XTlpiUmI1YzhxMlo2V2FHTExUS2djN1VveGxPUGhNamZNSHNvYUQ2dUVDQURtS2F0RXFtaTIzSy1YbXNwSmJLUVdIZnA1TXJLSExQWmhfYUltQmtpR2VlUmMzUnA5SnJaZUdDdXk0X2VudDFueVprb2wza2RYMjdjQ3pLSUFXSy1IMmlRYjl2YjNFejF3bkN5QnZhS1JmV1RhVWZBbWRGLUpyallOQ0E",
             "editorial_story_id": "story_035111",
@@ -4214,18 +4204,8 @@
           },
           {
             "category_key": "st_lucie",
-            "source_headline": "Amber Alert issued for 11-year-old girl last seen in Port St. Lucie - WFTV",
-            "source_url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxOQTdGWktkTzg1YTJjemNWczJtUng5dV9vWjNqUEl6dVRheGcxTVAxdmxBOEhsczNNaGtoMWRCa29MV2dEemZmX0M3c2MtZHdrVkJiaFY4WVpJX1FwRmFGdTlvNmprSHJmZ2FxRXkycnVGVkVMekNYb2RpWmstYzRpa1V1WlhHYWF3bEpQQ1pIQ1V3cllMb1hfSFJENjEzb1lRSElOVTRGdkRhYjVLM24tQ1ZYbm1SWkhESlZz",
-            "editorial_story_id": "story_035111",
-            "canonical_slug": "2026-12-19-port-st-lucie-girl-11-found-safe-after-amber-alert",
-            "canonical_headline": "Port St. Lucie girl, 11, found safe after Amber Alert",
-            "basis": "registry_same_event_and_persistent_story_skip",
-            "reason": "registry_skip_story_already_published"
-          },
-          {
-            "category_key": "st_lucie",
-            "source_headline": "Florida AMBER Alert canceled for missing 11-year-old girl in Port St. Lucie - wtsp.com",
-            "source_url": "https://news.google.com/rss/articles/CBMi5wFBVV95cUxOX01oaTZwdkE1V1NkakRkTkFBWVF3aGJORkt3X0wtU0FDYTl2QUtfRTllbXZWTVVoSTVEYmRYRmxmQ0ZvV1AwcXRmRmFBMGwzSDVNTkphZkxBQ3BuZlE0WDk5Y0NCNDVadFgyZEM5d0gtREFfSEN1d0RrZGlQaGFKUzVFbWtUR04yTHgwTno2WDRnTkRSTlBIamg2WDQwLVRJOHpGc21DS3VscFp0S1R1dlVZQTBfY2F1c0M1NDF5M0hwN0N0X2dlZWtKNGxHMUZVb2pOeGhxeW9TMTFVaTJZRW8tZ0pMQ2c",
+            "source_headline": "Missing 11-year-old Port St. Lucie girl found after extensive search efforts - WPTV",
+            "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/search-underway-for-missing-11-year-old-port-st-lucie-girl-last-seen-in-pajamas",
             "editorial_story_id": "story_035111",
             "canonical_slug": "2026-12-19-port-st-lucie-girl-11-found-safe-after-amber-alert",
             "canonical_headline": "Port St. Lucie girl, 11, found safe after Amber Alert",
@@ -4270,6 +4250,51 @@
         "material_update_promotion_cache_hit_count": 3,
         "material_update_promotion_model_call_count": 0,
         "material_update_promotion_decisions": [
+          {
+            "category_key": "st_lucie",
+            "source_headline": "Deputies search for armed and dangerous man accused of setting woman on fire: SLCSO",
+            "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/deputies-search-for-armed-and-dangerous-man-accused-of-setting-woman-on-fire-slcso",
+            "canonical_slug": "2026-12-21-st-lucie-county-deputies-search-for-man-accused-of-setting-girlfriend-on-fire",
+            "canonical_headline": "St. Lucie County deputies search for man accused of setting girlfriend on fire",
+            "canonical_is_custom": false,
+            "identity_basis": "exact_source_and_persistent_story_skip",
+            "eligibility_reason": "incoming_not_newer_than_canonical",
+            "evaluated": false,
+            "promoted": false,
+            "cache_hit": false,
+            "model_call": false,
+            "action": "preserve_existing_canonical"
+          },
+          {
+            "category_key": "st_lucie",
+            "source_headline": "St. Lucie County firefighters plan memorial run to honor fallen brothers, push for change - WPEC",
+            "source_url": "https://cbs12.com/news/local/st-lucie-county-firefighters-plan-memorial-run-to-honor-fallen-brothers-push-for-change",
+            "canonical_slug": "2026-12-18-st-lucie-county-firefighters-fulfill-austin-hodges-graduation-promise-to-sister",
+            "canonical_headline": "St. Lucie County firefighters seek $7,500 for Hodge brothers memorial run to Tallahassee",
+            "canonical_is_custom": false,
+            "identity_basis": "registry_same_event_and_persistent_story_skip",
+            "eligibility_reason": "material_update_source_already_absorbed",
+            "evaluated": false,
+            "promoted": false,
+            "cache_hit": false,
+            "model_call": false,
+            "action": "preserve_existing_canonical"
+          },
+          {
+            "category_key": "st_lucie",
+            "source_headline": "St. Lucie County commissioners to consider Port of Fort Pierce master plan Dec. 1 - WPEC",
+            "source_url": "https://news.google.com/rss/articles/CBMi0gJBVV95cUxPdW5paVA5YXJUdFhKZnI4YXpTMzNSUXBGZkJOekVRSkE1ejdPUVczNlhIeDNTRHk1anE5anluajBZblA4Qi1SUmdwNThlQWR2anUxTkEyUmcwNGhIWFh3a2VKcnVNWXp2dTRRcEdRQTRwNDEzWVExMHR1RTR4ekFQNi1MaFJ6VFVIOTd5NTdJZTEyMngwc0tZcF9uQkk4U2EzcWhoU3U3TWswQklYMFhsbjU5eG5TaHd0NHNtOUk3bFRHNGMxcWNIS0JubUpCWGhkaktITkdLWmxCWkFUMGFucGFCRGY0Q250MDhBRWVXMGdCb1JLVWUwRHhaWFBPTkdyVXJ3eGtpNEFoMEFjUjY3Z2djV28wVzdNbU81SXh5U0NRT3FoSTE1VmI0OFl3eHMwQ053cjkyZmFrbFdaeE9aMFlmdDR4aGFtNXRUOFR5T19jUQ",
+            "canonical_slug": "2026-11-23-st-lucie-county-to-consider-port-of-fort-pierce-master-plan-dec-1",
+            "canonical_headline": "St. Lucie County set to vote Dec. 1 on Port of Fort Pierce plan for marina, space hub",
+            "canonical_is_custom": false,
+            "identity_basis": "pre_generation_ledger:event-identity-authority:governing_body_plus_policy_subject",
+            "eligibility_reason": "insufficient_source_depth",
+            "evaluated": false,
+            "promoted": false,
+            "cache_hit": false,
+            "model_call": false,
+            "action": "preserve_existing_canonical"
+          },
           {
             "category_key": "st_lucie",
             "source_headline": "Girl, 11, found safe in Port St. Lucie after Amber Alert issued - WPBF",
@@ -4347,21 +4372,6 @@
           },
           {
             "category_key": "st_lucie",
-            "source_headline": "Amber Alert issued for 11-year-old girl last seen in Port St. Lucie - WPLG Local 10",
-            "source_url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxOYjZkUW1aRk5uLTBOaDFlUm45V09PQjJlUDhpaWxXSVZnS09WbG1nRW1ZS3RkYjZXMW56WENwYmwxU3FHY0h2STFoRHRVQVRhamNJUjdIVmNoYUR1UHo1NHN3Mmd4dnd0NTNfazQzcVlhLV9ibzhCNm85aWg2LUJhQ0pfYk5mdzVoRHBXYW1ST0hFQmRFRTlxSDFTWUplSTk1bmRmSl9JVjFMeTA",
-            "canonical_slug": "2026-12-19-port-st-lucie-girl-11-found-safe-after-amber-alert",
-            "canonical_headline": "Port St. Lucie girl, 11, found safe after Amber Alert",
-            "canonical_is_custom": false,
-            "identity_basis": "registry_same_event_and_persistent_story_skip",
-            "eligibility_reason": "insufficient_source_depth",
-            "evaluated": false,
-            "promoted": false,
-            "cache_hit": false,
-            "model_call": false,
-            "action": "preserve_existing_canonical"
-          },
-          {
-            "category_key": "st_lucie",
             "source_headline": "Missing 11-year old girl in Port St. Lucie found safe after Amber Alert - NBC 6 South Florida",
             "source_url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxPOFgxY1FncnA1VzV2emRZZ0Y0WFFhQ2dPYURRVTdOcGxmNzZlaVhoU0RLVEtmZVdCZUtfZWdsdkNENlczeVJnejU0bVRrbXR5VUphX0F4UTBmZXI0SGcxLUdLNUZQUnZWZXlMaGJJT2dhalRSZWl4ZUljWU4zb1gydy1vSzJjNHpwMjRsUl95RWFUYjFBR1dSLTdndW9kZ1d3ZTBJQndRTlRSRTFrRWfSAbYBQVVfeXFMTWFudEZVNG5XTlpiUmI1YzhxMlo2V2FHTExUS2djN1VveGxPUGhNamZNSHNvYUQ2dUVDQURtS2F0RXFtaTIzSy1YbXNwSmJLUVdIZnA1TXJLSExQWmhfYUltQmtpR2VlUmMzUnA5SnJaZUdDdXk0X2VudDFueVprb2wza2RYMjdjQ3pLSUFXSy1IMmlRYjl2YjNFejF3bkN5QnZhS1JmV1RhVWZBbWRGLUpyallOQ0E",
             "canonical_slug": "2026-12-19-port-st-lucie-girl-11-found-safe-after-amber-alert",
@@ -4392,28 +4402,13 @@
           },
           {
             "category_key": "st_lucie",
-            "source_headline": "Amber Alert issued for 11-year-old girl last seen in Port St. Lucie - WFTV",
-            "source_url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxOQTdGWktkTzg1YTJjemNWczJtUng5dV9vWjNqUEl6dVRheGcxTVAxdmxBOEhsczNNaGtoMWRCa29MV2dEemZmX0M3c2MtZHdrVkJiaFY4WVpJX1FwRmFGdTlvNmprSHJmZ2FxRXkycnVGVkVMekNYb2RpWmstYzRpa1V1WlhHYWF3bEpQQ1pIQ1V3cllMb1hfSFJENjEzb1lRSElOVTRGdkRhYjVLM24tQ1ZYbm1SWkhESlZz",
+            "source_headline": "Missing 11-year-old Port St. Lucie girl found after extensive search efforts - WPTV",
+            "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/search-underway-for-missing-11-year-old-port-st-lucie-girl-last-seen-in-pajamas",
             "canonical_slug": "2026-12-19-port-st-lucie-girl-11-found-safe-after-amber-alert",
             "canonical_headline": "Port St. Lucie girl, 11, found safe after Amber Alert",
             "canonical_is_custom": false,
             "identity_basis": "registry_same_event_and_persistent_story_skip",
-            "eligibility_reason": "insufficient_source_depth",
-            "evaluated": false,
-            "promoted": false,
-            "cache_hit": false,
-            "model_call": false,
-            "action": "preserve_existing_canonical"
-          },
-          {
-            "category_key": "st_lucie",
-            "source_headline": "Florida AMBER Alert canceled for missing 11-year-old girl in Port St. Lucie - wtsp.com",
-            "source_url": "https://news.google.com/rss/articles/CBMi5wFBVV95cUxOX01oaTZwdkE1V1NkakRkTkFBWVF3aGJORkt3X0wtU0FDYTl2QUtfRTllbXZWTVVoSTVEYmRYRmxmQ0ZvV1AwcXRmRmFBMGwzSDVNTkphZkxBQ3BuZlE0WDk5Y0NCNDVadFgyZEM5d0gtREFfSEN1d0RrZGlQaGFKUzVFbWtUR04yTHgwTno2WDRnTkRSTlBIamg2WDQwLVRJOHpGc21DS3VscFp0S1R1dlVZQTBfY2F1c0M1NDF5M0hwN0N0X2dlZWtKNGxHMUZVb2pOeGhxeW9TMTFVaTJZRW8tZ0pMQ2c",
-            "canonical_slug": "2026-12-19-port-st-lucie-girl-11-found-safe-after-amber-alert",
-            "canonical_headline": "Port St. Lucie girl, 11, found safe after Amber Alert",
-            "canonical_is_custom": false,
-            "identity_basis": "registry_same_event_and_persistent_story_skip",
-            "eligibility_reason": "insufficient_source_depth",
+            "eligibility_reason": "incoming_not_newer_than_canonical",
             "evaluated": false,
             "promoted": false,
             "cache_hit": false,
@@ -4482,17 +4477,28 @@
         "new_publication_stale_rejected_count": 2,
         "generation_status": "success",
         "budget_seconds": 180.0,
-        "live_hero_headline": "Search underway in St. Lucie County for man accused of setting girlfriend on fire",
-        "generated_card_count": 2,
-        "elapsed_seconds": 80.895
+        "final_publication_quality_rejections": [
+          {
+            "surface": "hero",
+            "headline": "St. Lucie County deputies seek man accused of setting girlfriend on fire",
+            "source_url": "https://www.wpbf.com/article/st-lucie-county-deputies-search-armed-man/74757825",
+            "canonical_slug": "",
+            "material_update_authorized": false,
+            "reason": "deterministic_copydesk",
+            "issue_codes": [
+              "chained_and"
+            ]
+          }
+        ],
+        "elapsed_seconds": 63.253
       },
       {
         "category_key": "indian_river",
         "category_label": "Indian River County",
         "status": "category_eligibility_archive_recovery",
         "fetched_candidate_count": 26,
-        "fresh_candidate_count": 26,
-        "publishable_source_count": 2,
+        "fresh_candidate_count": 25,
+        "publishable_source_count": 1,
         "selected_source_count": 0,
         "cache_hit": false,
         "archive_recovery_requested": true,
@@ -4509,20 +4515,47 @@
         "article_framing_rejections": [],
         "category_eligibility_mode": "existing_geographic_enforce",
         "category_eligibility_policy": "county_locality",
-        "category_eligibility_assessed_count": 2,
+        "category_eligibility_assessed_count": 1,
         "category_eligibility_rejection_count": 0,
         "category_eligibility_rejections": [],
-        "published_story_duplicate_suppression_count": 0,
-        "published_story_duplicate_suppressions": [],
+        "published_story_duplicate_suppression_count": 1,
+        "published_story_duplicate_suppressions": [
+          {
+            "category_key": "indian_river",
+            "source_headline": "Deputies search for armed and dangerous man accused of setting woman on fire: SLCSO",
+            "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/deputies-search-for-armed-and-dangerous-man-accused-of-setting-woman-on-fire-slcso",
+            "editorial_story_id": "story_035302",
+            "canonical_slug": "2026-12-21-st-lucie-county-deputies-search-for-man-accused-of-setting-girlfriend-on-fire",
+            "canonical_headline": "St. Lucie County deputies search for man accused of setting girlfriend on fire",
+            "basis": "exact_source_and_persistent_story_skip",
+            "reason": "registry_skip_story_already_published"
+          }
+        ],
         "story_aware_update_context_count": 0,
         "story_aware_update_context_bindings": [],
         "material_update_promotion_evaluation_count": 0,
         "material_update_promotion_count": 0,
         "material_update_promotion_cache_hit_count": 0,
         "material_update_promotion_model_call_count": 0,
-        "material_update_promotion_decisions": [],
+        "material_update_promotion_decisions": [
+          {
+            "category_key": "indian_river",
+            "source_headline": "Deputies search for armed and dangerous man accused of setting woman on fire: SLCSO",
+            "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/deputies-search-for-armed-and-dangerous-man-accused-of-setting-woman-on-fire-slcso",
+            "canonical_slug": "2026-12-21-st-lucie-county-deputies-search-for-man-accused-of-setting-girlfriend-on-fire",
+            "canonical_headline": "St. Lucie County deputies search for man accused of setting girlfriend on fire",
+            "canonical_is_custom": false,
+            "identity_basis": "exact_source_and_persistent_story_skip",
+            "eligibility_reason": "incoming_not_newer_than_canonical",
+            "evaluated": false,
+            "promoted": false,
+            "cache_hit": false,
+            "model_call": false,
+            "action": "preserve_existing_canonical"
+          }
+        ],
         "new_publication_stale_rejected_count": 0,
-        "elapsed_seconds": 22.989
+        "elapsed_seconds": 27.908
       }
     ]
   }
