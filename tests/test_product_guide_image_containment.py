@@ -1,3 +1,6 @@
+import ast
+import hashlib
+import json
 from pathlib import Path
 
 
@@ -57,4 +60,31 @@ def test_quick_pick_thumbnails_remain_contained_and_unchanged():
 
 
 def test_template_version_forces_existing_guides_to_republish():
-    assert 'PRODUCT_GUIDE_TEMPLATE_VERSION = "1.7-compact-auto-sized-product-media"' in _source()
+    # Test cache invalidation behavior rather than freezing a historical version.
+    tree = ast.parse(_source())
+    version = next(
+        node for node in tree.body
+        if isinstance(node, ast.Assign)
+        and any(isinstance(t, ast.Name) and t.id == "PRODUCT_GUIDE_TEMPLATE_VERSION"
+                for t in node.targets)
+    )
+    function = next(node for node in tree.body
+                    if isinstance(node, ast.FunctionDef) and node.name == "_product_guide_hash")
+    scope = {"json": json, "hashlib": hashlib}
+    exec(compile(ast.Module(body=[version, function], type_ignores=[]),
+                 "<product-guide-signature>", "exec"), scope)
+    guide = {"article_type": "product_guide", "products": [{"name": "Example"}]}
+    original = scope["_product_guide_hash"](guide)
+    assert original and scope["_product_guide_hash"](guide) == original
+    scope["PRODUCT_GUIDE_TEMPLATE_VERSION"] += "-next"
+    assert scope["_product_guide_hash"](guide) != original
+
+
+def test_v8_product_images_preserve_aspect_ratio_in_white_media_frame():
+    css = (Path(__file__).resolve().parents[1] / "tct-v8.css").read_text(encoding="utf-8")
+    assert ".product-guide .pg-product-image {\n  background:#fff;" in css
+    assert "grid-template:minmax(0,1fr) / minmax(0,1fr)" in css
+    assert (".product-guide .pg-product-image img {\n"
+            "  width:100%!important;\n"
+            "  height:100%!important;\n"
+            "  object-fit:contain!important;") in css

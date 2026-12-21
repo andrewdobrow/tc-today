@@ -190,7 +190,21 @@ def test_current_custom_queue_contains_only_one_new_editorial_request():
         assert article["custom_id"]
         assert article["slug"]
         assert article["headline"]
-        assert article["body"]
+        if article.get("article_type") == "product_guide":
+            # Structured guides intentionally derive their body from the approved
+            # intro, product records and closing. Validate the same contract the
+            # publication workflow uses, rather than requiring duplicate copy.
+            assert str(article.get("intro") or article.get("body") or "").strip()
+            assert article["products"]
+            normalized = _engine()._normalize_product_guide(dict(article))
+            assert normalized["body"]
+            assert normalized["product_count"] == len(article["products"])
+            for product in normalized["products"]:
+                assert product["name"] in normalized["body"]
+                assert product["image_url"].startswith(("https://", "http://"))
+                assert product["affiliate_url"].startswith(("https://", "http://"))
+        else:
+            assert article["body"]
         assert article["publish_on"]
         assert article["sponsored"] is False
         if article["custom_id"] == "indian-river-2050-transportation-plan-amendment-2026-11-28":

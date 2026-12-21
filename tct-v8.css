@@ -662,3 +662,21 @@ html[data-tct-design=v8] .article-wrap .article-body .product-guide .pg-closing 
   html[data-tct-design=v8] .product-guide .pg-amazon-button {width:100%}
   html[data-tct-design=v8] .product-guide .pg-comparison table {min-width:500px}
 }
+
+/* Mixed transparent and opaque guide images share a white, contained media frame. */
+html[data-tct-design=v8] .product-guide .pg-product-image {
+  background:#fff;
+  grid-template:minmax(0,1fr) / minmax(0,1fr);
+}
+html[data-tct-design=v8] .product-guide .pg-product-image img {
+  width:100%!important;
+  height:100%!important;
+  object-fit:contain!important;
+}
+html[data-tct-design=v8] .product-guide .pg-quick-picks img {background:#fff}
+html[data-tct-design=v8] .product-guide .pg-comparison.pg-comparison-compact table {
+  min-width:0;
+  table-layout:fixed;
+}
+html[data-tct-design=v8] .product-guide .pg-comparison.pg-comparison-compact th:nth-child(n) {width:50%}
+html[data-tct-design=v8] .product-guide .pg-product-copy h2 + .pg-label {margin-bottom:12px}
