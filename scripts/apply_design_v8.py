@@ -320,6 +320,23 @@ def normalize_shared_masthead(page, relative, homepage):
     return page
 
 
+def enable_large_article_previews(h, relative):
+    """Opt indexable editorial articles into large search/Discover previews."""
+    if not relative.startswith('articles/') or not ARTICLE_HEADLINE.search(h):
+        return h
+    head = re.search(r'<head\b[^>]*>[\s\S]*?</head>', h, re.I)
+    if not head:
+        return h
+    tags = re.findall(r'<meta\b[^>]*>', head.group(), re.I)
+    robot_tags = [tag for tag in tags if re.search(r'\bname\s*=\s*["\'](?:robots|googlebot)["\']', tag, re.I)]
+    # Respect explicit indexing/preview restrictions and never alter redirects.
+    if any(re.search(r'\b(?:noindex|none)\b|max-image-preview\s*:', tag, re.I) for tag in robot_tags):
+        return h
+    if re.search(r'<meta\b[^>]*\bhttp-equiv\s*=\s*["\']refresh["\']', head.group(), re.I):
+        return h
+    return h[:head.end() - len('</head>')] + '<meta name="robots" content="max-image-preview:large">\n' + h[head.end() - len('</head>'):]
+
+
 def run(root=ROOT):
     assert (root / 'images/andrew-dobrow.png').is_file(), 'Author portrait missing'
     for name in ('tct-v8.css', 'tct-v8.js', 'tct-article-headline.js'):
@@ -355,6 +372,8 @@ def run(root=ROOT):
         assert normalize_shared_masthead(after, relative, homepage) == after, ('Non-idempotent masthead', relative)
         # Keep normal presentation invariants intact, then apply the explicit
         # paid-content exception before uploading the Pages artifact.
+        after = enable_large_article_previews(after, relative)
+        assert enable_large_article_previews(after, relative) == after, ('Non-idempotent robots preview', relative)
         after = refresh_article_main_script(after, relative)
         assert refresh_article_main_script(after, relative) == after, ('Non-idempotent main.js version', relative)
         after = enforce_sponsored_ad_free(after, relative, sponsored_slugs)

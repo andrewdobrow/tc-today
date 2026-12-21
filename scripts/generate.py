@@ -18961,6 +18961,11 @@ def _normalize_product_guide(item):
             raise ValueError(f"product_guide product {index} why_we_chose_it must be a list")
         product["name"] = name
         product["image_url"] = image_url
+        thumbnail_url = str(product.get("thumbnail_url") or "").strip()
+        if thumbnail_url:
+            if not thumbnail_url.startswith(("https://", "http://")):
+                raise ValueError(f"product_guide product {index} has an invalid thumbnail_url")
+            product["thumbnail_url"] = thumbnail_url
         product["affiliate_url"] = affiliate_url
         product["why_we_chose_it"] = [str(value).strip() for value in bullets if str(value).strip()]
         product["button_text"] = str(product.get("button_text") or "View on Amazon").strip()
@@ -18999,6 +19004,7 @@ def _render_product_guide_body(item):
     for index, product in enumerate(products, start=1):
         name = _html.escape(str(product.get("name") or ""))
         image_url = _html.escape(str(product.get("image_url") or ""), quote=True)
+        thumbnail_url = _html.escape(str(product.get("thumbnail_url") or product.get("image_url") or ""), quote=True)
         affiliate_url = _html.escape(str(product.get("affiliate_url") or ""), quote=True)
         image_alt = _html.escape(str(product.get("image_alt") or product.get("name") or ""), quote=True)
         label = _html.escape(str(product.get("label") or ""))
@@ -19010,14 +19016,14 @@ def _render_product_guide_body(item):
             for value in product.get("why_we_chose_it") or []
         )
         quick_items.append(
-            f'<li><span class="pg-rank">{index}</span><img src="{image_url}" alt="" loading="lazy">'
+            f'<li><span class="pg-rank">{index}</span><img src="{thumbnail_url}" alt="" loading="lazy" decoding="async">'
             f'<a href="{affiliate_url}" target="_blank" rel="sponsored nofollow noopener noreferrer">{name}</a></li>'
         )
         heading = f"{index}. {name}" if compact_comparison else name
         label_html = f'<span class="pg-label">{label}</span>' if label else ""
         cards.append(f"""
         <section class="pg-product-card" id="product-{index}">
-          <div class="pg-product-image"><img src="{image_url}" alt="{image_alt}" loading="lazy"></div>
+          <div class="pg-product-image"><img src="{image_url}" alt="{image_alt}" loading="lazy" decoding="async"></div>
           <div class="pg-product-copy">
             {label_html if not compact_comparison else ""}
             <h2>{heading}</h2>
@@ -19118,6 +19124,8 @@ def validate_product_guide_fidelity(item, page_html):
             f"product_{index}_image": _html.escape(str(product.get("image_url") or ""), quote=True),
             f"product_{index}_affiliate_url": _html.escape(str(product.get("affiliate_url") or ""), quote=True),
         }
+        if product.get("thumbnail_url"):
+            checks[f"product_{index}_thumbnail"] = _html.escape(str(product["thumbnail_url"]), quote=True)
         for label, value in checks.items():
             if not value or value not in page:
                 missing.append(label)
@@ -26319,13 +26327,14 @@ def _page_head(title, description, canonical_path="", structured_data=None, imag
         )
     else:
         og_article_tags = '  <meta property="og:type" content="website">\n'
+    robots_preview = '  <meta name="robots" content="max-image-preview:large">\n' if article_meta else ""
     og_dimensions = "" if _is_social_editorial_photo(og_image) else '  <meta property="og:image:width" content="1200">\n  <meta property="og:image:height" content="630">\n'
     return f"""  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{title}</title>
   <meta name="description" content="{description}">
   <link rel="canonical" href="{canonical}">
-  <meta property="og:title" content="{title}">
+{robots_preview}  <meta property="og:title" content="{title}">
   <meta property="og:description" content="{description}">
   <meta property="og:url" content="{canonical}">
   <meta property="og:site_name" content="{SITE_NAME}">
