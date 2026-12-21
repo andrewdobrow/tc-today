@@ -337,6 +337,29 @@ def enable_large_article_previews(h, relative):
     return h[:head.end() - len('</head>')] + '<meta name="robots" content="max-image-preview:large">\n' + h[head.end() - len('</head>'):]
 
 
+def add_buying_guide_navigation(page):
+    """Link the guide hub from secondary menus and the footer, not primary tabs."""
+    surfaces = (
+        (r'<nav\b(?=[^>]*\bid=["\']tct-mobile-nav["\'])[^>]*>[\s\S]*?</nav>',
+         '<a href="/archive.html" class="mobile-nav-link">Archive</a>',
+         '<a href="/buying-guides/" class="mobile-nav-link">Buying Guides</a>'),
+        (r'<nav\b(?=[^>]*\bclass=["\'][^"\']*\bcategory-nav\b)[^>]*>[\s\S]*?</nav>',
+         '<a href="/archive.html" class="nav-section-link">Archive</a>',
+         '<a href="/buying-guides/" class="nav-section-link">Buying Guides</a>'),
+        (r'<footer\b[^>]*>[\s\S]*?</footer>',
+         '<a href="/archive.html">Archive</a>',
+         '<a href="/buying-guides/">Buying Guides</a>'),
+    )
+    for pattern, anchor, link in surfaces:
+        def add(match):
+            section = match.group()
+            if re.search(r'\bhref=["\']/buying-guides/["\']', section, re.I):
+                return section
+            return section.replace(anchor, link + '\n          ' + anchor, 1)
+        page = re.sub(pattern, add, page, count=1, flags=re.I)
+    return page
+
+
 def run(root=ROOT):
     assert (root / 'images/andrew-dobrow.png').is_file(), 'Author portrait missing'
     for name in ('tct-v8.css', 'tct-v8.js', 'tct-article-headline.js'):
@@ -344,6 +367,9 @@ def run(root=ROOT):
     updated = 0
     sponsored_slugs = sponsored_article_slugs(root)
     homepage = transform((root / 'index.html').read_text(encoding='utf-8'), 'index.html')
+    buying_guides_live = (root / 'buying-guides' / 'index.html').is_file()
+    if buying_guides_live:
+        homepage = add_buying_guide_navigation(homepage)
     ad_free = 0
     for path in root.rglob('*.html'):
         relative = path.relative_to(root).as_posix()
@@ -370,6 +396,9 @@ def run(root=ROOT):
         # Use one approved masthead and matching CSS on all publication paths.
         after = normalize_shared_masthead(after, relative, homepage)
         assert normalize_shared_masthead(after, relative, homepage) == after, ('Non-idempotent masthead', relative)
+        if buying_guides_live:
+            after = add_buying_guide_navigation(after)
+            assert add_buying_guide_navigation(after) == after, ('Non-idempotent buying guide navigation', relative)
         # Keep normal presentation invariants intact, then apply the explicit
         # paid-content exception before uploading the Pages artifact.
         after = enable_large_article_previews(after, relative)

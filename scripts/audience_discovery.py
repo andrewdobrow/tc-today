@@ -17,6 +17,8 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 TOPICS = {
+    "buying-guides": ("Buying Guides", r"(?!)",
+        "Explore Treasure Coast Today’s buying guides, from Florida backyard birdwatching and reading picks to hurricane preparedness and everyday essentials. We may earn a commission from qualifying purchases, at no additional cost to you."),
     "development": ("Treasure Coast Development News", r"\b(?:mixed.use|rezon(?:ing|ed)|site plan|development|developer|subdivision|land use|apartments?|townhouses?|industrial park|commerce center)\b",
         "Latest Treasure Coast development news: proposed and approved developments, rezonings, construction projects and land-use decisions in Martin, St. Lucie and Indian River counties. Reports distinguish proposals, approvals and construction progress."),
     "traffic": ("Treasure Coast Traffic News & Roadwork", r"\b(?:roadwork|road work|road widening|roadway|traffic report|lane closure|ramp closure|road closure|intersection|turnpike|i-95|bridge replacement|culvert|road repairs?)\b",
@@ -188,9 +190,16 @@ def housing_coverage(entry):
     return False
 
 
+def is_buying_guide(entry):
+    """Use the publisher-declared product guide type, not headline keywords."""
+    return str(entry.get("article_type") or "").strip() == "product_guide"
+
+
 def hub_topic_keys(entry):
     """Topic directory membership; do not change recommendation ranking."""
     keys = set(topic_keys(entry))
+    if is_buying_guide(entry):
+        keys.add("buying-guides")
     keys.difference_update(("development", "housing"))
     if development_coverage(entry):
         keys.add("development")
@@ -683,7 +692,7 @@ def render_hubs(root, archive, *, page_head, page_header, page_footer, story_car
         specs.append((slug, title, description, [r for r in rows if slug in hub_topic_keys(r)]))
     report = {}
     for slug, title, desc, matches in specs:
-        if len(matches) < 3:
+        if len(matches) < (1 if slug == "buying-guides" else 3):
             path = root / slug / "index.html"
             if path.is_file() and "<!-- TCT_DISCOVERY_HUB -->" in path.read_text(encoding="utf-8"):
                 path.unlink()
@@ -691,16 +700,17 @@ def render_hubs(root, archive, *, page_head, page_header, page_footer, story_car
             continue
         url = "https://treasurecoast.today/" + slug + "/"
         # Development and Housing are cumulative reporting resources, not 40-story feeds.
-        latest = matches if slug in {"development", "housing"} else matches[:40]
+        latest = matches if slug in {"development", "housing", "buying-guides"} else matches[:40]
         schema = {"@context": "https://schema.org", "@type": "CollectionPage", "name": title, "description": desc, "url": url,
                   "mainEntity": {"@type": "ItemList", "itemListElement": [
                       {"@type": "ListItem", "position": i, "url": "https://treasurecoast.today/articles/" + slug_for(r) + ".html", "name": r["headline"]}
                       for i, r in enumerate(latest, 1)]}}
         cards = "\n".join(story_card(r) for r in latest)
+        listing_heading = "All buying guides" if slug == "buying-guides" else "Latest news"
         page = ('<!DOCTYPE html><!-- TCT_DISCOVERY_HUB --><html lang="en"><head>' + page_head(title + " | Treasure Coast Today", desc, "/" + slug + "/", structured_data=schema)
                 + '</head><body>' + page_header(active="") + '<main class="city-page"><nav class="tct-breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><span aria-current="page">' + html.escape(title)
                 + '</span></nav><header class="city-page-hero"><span class="city-page-eyebrow">Treasure Coast Today</span><h1>' + html.escape(title) + '</h1><p>' + html.escape(desc)
-                + '</p></header><h2>Latest news</h2><div class="city-page-grid">' + cards + '</div><p><a href="/archive.html">Explore the complete news archive</a></p></main>' + page_footer() + '</body></html>')
+                + '</p></header><h2>' + listing_heading + '</h2><div class="city-page-grid">' + cards + '</div><p><a href="/archive.html">Explore the complete news archive</a></p></main>' + page_footer() + '</body></html>')
         path = root / slug / "index.html"
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(page, encoding="utf-8")
