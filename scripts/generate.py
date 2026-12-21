@@ -876,7 +876,7 @@ DEFAULT_AFFILIATE_DISCLOSURE = (
 # Product-guide output embeds component CSS in each permanent article page. Include
 # this version in the publication signature so presentation fixes republish existing
 # guides even when their editorial copy and product data are unchanged.
-PRODUCT_GUIDE_TEMPLATE_VERSION = "1.7-compact-auto-sized-product-media"
+PRODUCT_GUIDE_TEMPLATE_VERSION = "1.8-optional-editor-comparison"
 
 # Category generation is the largest remaining runtime risk. Bound each model call
 # and the combined retry window so one malformed or stalled response cannot hold the
@@ -18984,6 +18984,15 @@ def _render_product_guide_body(item):
     disclosure = _html.escape(str(item.get("affiliate_disclosure") or DEFAULT_AFFILIATE_DISCLOSURE))
     intro = make_paragraphs(str(item.get("intro") or ""), preserve_all=True)
     products = item.get("products") or []
+    # An explicit short comparison on every product preserves an editor-approved
+    # two-column table; legacy product guides retain their four-column layout.
+    compact_comparison = bool(products) and all(
+        p.get("comparison_name") and p.get("comparison_best_for") for p in products
+    )
+    comparison_class = "pg-comparison pg-comparison-compact" if compact_comparison else "pg-comparison"
+    comparison_headers = "<th>Product</th><th>Best for</th>" + (
+        "" if compact_comparison else "<th>Key feature</th><th>Price</th>"
+    )
     quick_items = []
     cards = []
     comparison_rows = []
@@ -19004,26 +19013,37 @@ def _render_product_guide_body(item):
             f'<li><span class="pg-rank">{index}</span><img src="{image_url}" alt="" loading="lazy">'
             f'<a href="{affiliate_url}" target="_blank" rel="sponsored nofollow noopener noreferrer">{name}</a></li>'
         )
+        heading = f"{index}. {name}" if compact_comparison else name
+        label_html = f'<span class="pg-label">{label}</span>' if label else ""
         cards.append(f"""
         <section class="pg-product-card" id="product-{index}">
           <div class="pg-product-image"><img src="{image_url}" alt="{image_alt}" loading="lazy"></div>
           <div class="pg-product-copy">
-            {f'<span class="pg-label">{label}</span>' if label else ''}
-            <h2>{name}</h2>
+            {label_html if not compact_comparison else ""}
+            <h2>{heading}</h2>
+            {label_html if compact_comparison else ""}
             {summary}
             {f'<p class="pg-best-for"><strong>Best for:</strong> {best_for}</p>' if best_for else ''}
             {f'<ul class="pg-reasons">{bullets}</ul>' if bullets else ''}
             <a class="pg-amazon-button" href="{affiliate_url}" target="_blank" rel="sponsored nofollow noopener noreferrer">{button_text}</a>
           </div>
         </section>""")
-        comparison_rows.append(
-            '<tr>'
-            f'<td>{name}</td>'
-            f'<td>{best_for or "—"}</td>'
-            f'<td>{_html.escape(str(product.get("key_feature") or "—"))}</td>'
-            f'<td>{_html.escape(str(product.get("price_note") or "Check current price"))}</td>'
-            '</tr>'
-        )
+        if compact_comparison:
+            comparison_rows.append(
+                '<tr>'
+                f'<td>{_html.escape(str(product["comparison_name"]))}</td>'
+                f'<td>{_html.escape(str(product["comparison_best_for"]))}</td>'
+                '</tr>'
+            )
+        else:
+            comparison_rows.append(
+                '<tr>'
+                f'<td>{name}</td>'
+                f'<td>{best_for or "—"}</td>'
+                f'<td>{_html.escape(str(product.get("key_feature") or "—"))}</td>'
+                f'<td>{_html.escape(str(product.get("price_note") or "Check current price"))}</td>'
+                '</tr>'
+            )
     closing = make_paragraphs(str(item.get("closing") or ""), preserve_all=True)
     return f"""
 <style class="product-guide-styles">
@@ -19078,7 +19098,7 @@ def _render_product_guide_body(item):
   <div class="pg-intro">{intro}</div>
   <nav class="pg-quick-picks" aria-label="Quick product picks"><h2>Quick Picks</h2><ol>{''.join(quick_items)}</ol></nav>
   {''.join(cards)}
-  <section class="pg-comparison"><h2>At a glance: how they compare</h2><table><thead><tr><th>Product</th><th>Best for</th><th>Key feature</th><th>Price</th></tr></thead><tbody>{''.join(comparison_rows)}</tbody></table></section>
+  <section class="{comparison_class}"><h2>At a glance: how they compare</h2><table><thead><tr>{comparison_headers}</tr></thead><tbody>{''.join(comparison_rows)}</tbody></table></section>
   {f'<section class="pg-closing">{closing}</section>' if closing else ''}
 </div>"""
 
@@ -20691,7 +20711,9 @@ def render_article_page(hero, category_label, category_key, pub_date, slug, rela
     _sponsor_url = str(hero.get("sponsor_url") or "").strip()
     _guest_author = str(hero.get("author_name") or "").strip() if _is_sponsored else ""
     _guest_byline = str(hero.get("byline") or "").strip() if _is_sponsored else ""
-    _guest_subhead = str(hero.get("subhead") or "").strip() if _is_sponsored else ""
+    _guest_subhead = str(hero.get("subhead") or "").strip() if (
+        _is_sponsored or str(hero.get("article_type") or "") == "product_guide"
+    ) else ""
     _guest_bio = str(hero.get("author_bio") or "").strip() if _is_sponsored else ""
     _guest_headshot_url = str(hero.get("author_headshot_url") or "").strip() if _is_sponsored else ""
     _article_seo_title = str(hero.get("seo_title") or f"{hero['headline']} | Treasure Coast Today")
@@ -22689,6 +22711,7 @@ def _product_guide_hash(item):
         "affiliate_disclosure": item.get("affiliate_disclosure", ""),
         "intro": item.get("intro", ""),
         "closing": item.get("closing", ""),
+        "subhead": item.get("subhead", ""),
         "products": item.get("products", []),
     }
     raw = json.dumps(payload, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
@@ -23391,6 +23414,7 @@ def _bind_live_item_to_archive(item, entry, current_customs=None, replace_with_c
             "image_credit", "published", "published_raw", "feed_url", "event_url",
             "event_link_text", "category", "category_key", "category_label",
             "article_type", "products", "product_count", "has_affiliate_links",
+            "intro", "closing", "affiliate_disclosure",
             "custom_body_hash", "custom_headline_key", "custom_id",
             "custom_publication_key", "custom_series_key", "custom_edition_key",
             "sponsored", "sponsor_name", "sponsor_url", "carousel_images",
