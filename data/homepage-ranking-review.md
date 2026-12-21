@@ -4,7 +4,7 @@
 
 ## Hero
 
-- Current: **Palm City skydiving instructor loses more than $30,000 in bank impersonation scam**
+- Current: **Fort Pierce, Vero Beach men arrested in alleged $24,000 scam targeting 80-year-old woman**
 - Recommended: **Fort Pierce police confirm missing 13-year-old AA'Niya Wilson found safe**
 - Recommendation: CHANGE (not enforced)
 
@@ -12,33 +12,31 @@
 
 | Rank | Current | Recommended | Score | Why |
 | ---: | --- | --- | ---: | --- |
-| 1 | Indian River County approves up to $750,000 for emergency landfill work | Fort Pierce police confirm missing 13-year-old AA'Niya Wilson found safe | 64 | importance 0; freshness 88.95; urgency 8/10; validated material update |
-| 2 | Martin County revises flood mitigation and road restoration plans for eight Palm City neighborhoods | Fort Pierce, Vero Beach men arrested in alleged $24,000 scam targeting 80-year-old woman | 54 | importance 0; freshness 80.73; urgency 7/10 |
-| 3 | Seven children removed from suspected Port Salerno drug house; three arrested | Port St. Lucie girl, 11, found safe after Amber Alert | 53 | importance 0; freshness 57.3; urgency 9/10 |
-| 4 | DeSantis orders Florida to review scholarship-funded private schools, charities and state contracts for terrorist ties | Martin County Lt. David Rosko earns Hobe Sound law enforcement honor | 46 | importance 0; freshness 94.03; urgency 2/10 |
-| 5 | 159-acre industrial park proposed west of Kings Highway in St. Lucie County | House Ethics Committee refers Florida Rep. Cory Mills to DOJ over $450,000 in cash deposits | 46 | importance 0; freshness 54.09; urgency 8/10 |
-| 6 | Fort Pierce to consider 181-townhome development off Sunrise Boulevard | Martin County revises flood mitigation and road restoration plans for eight Palm City neighborhoods | 42 | importance 0; freshness 54.09; urgency 6/10 |
-| 7 | Port St. Lucie girl, 11, found safe after Amber Alert | Indian River County graduation rate reaches 98%, lifting district to fifth in Florida | 40 | importance 0; freshness 20.78; urgency 7/10 |
-| 8 | Fort Pierce police confirm missing 13-year-old AA'Niya Wilson found safe | DeSantis orders Florida to review scholarship-funded private schools, charities and state contracts for terrorist ties | 40 | importance 0; freshness 20.76; urgency 7/10 |
-| 9 | Indian River County graduation rate reaches 98%, lifting district to fifth in Florida | Indian River County approves up to $750,000 for emergency landfill work | 40 | importance 0; freshness 14.18; urgency 8/10; -4 county saturation |
-| 10 | Port St. Lucie extends Tradition Regional Park construction deadline to April 2027 | Seven children removed from suspected Port Salerno drug house; three arrested | 43 | importance 0; freshness 17.66; urgency 9/10; -6 category saturation; -4 county saturation |
-| 11 | Fort Pierce, Vero Beach men arrested in alleged $24,000 scam targeting 80-year-old woman | 159-acre industrial park proposed west of Kings Highway in St. Lucie County | 41 | importance 0; freshness 49.08; urgency 6/10; -6 category saturation; -4 county saturation |
-| 12 | House Ethics Committee refers Florida Rep. Cory Mills to DOJ over $450,000 in cash deposits | Fort Pierce to consider 181-townhome development off Sunrise Boulevard | 40 | importance 0; freshness 44.01; urgency 6/10; -12 category saturation; -8 county saturation |
+| 1 | Indian River County approves up to $750,000 for emergency landfill work | Fort Pierce police confirm missing 13-year-old AA'Niya Wilson found safe | 63 | importance 0; freshness 84.7; urgency 8/10; validated material update |
+| 2 | Martin County revises flood mitigation and road restoration plans for eight Palm City neighborhoods | Palm City skydiving instructor loses more than $30,000 in bank impersonation scam | 52 | importance 0; freshness 94.88; urgency 6/10 |
+| 3 | 159-acre industrial park proposed west of Kings Highway in St. Lucie County | Port St. Lucie girl, 11, found safe after Amber Alert | 52 | importance 0; freshness 53.05; urgency 9/10 |
+| 4 | Port St. Lucie girl, 11, found safe after Amber Alert | Martin County Lt. David Rosko earns Hobe Sound law enforcement honor | 45 | importance 0; freshness 89.78; urgency 2/10 |
+| 5 | Seven children removed from suspected Port Salerno drug house; three arrested | House Ethics Committee refers Florida Rep. Cory Mills to DOJ over $450,000 in cash deposits | 45 | importance 0; freshness 49.84; urgency 8/10 |
+| 6 | Fort Pierce to consider 181-townhome development off Sunrise Boulevard | 10 best bird feeders and birdwatching accessories for Treasure Coast backyards | 42 | importance 0; freshness 99.97; urgency 1/10 |
+| 7 | Fort Pierce police confirm missing 13-year-old AA'Niya Wilson found safe | Seven children removed from suspected Port Salerno drug house; three arrested | 42 | importance 0; freshness 13.41; urgency 9/10 |
+| 8 | Palm City skydiving instructor loses more than $30,000 in bank impersonation scam | Indian River County approves up to $750,000 for emergency landfill work | 39 | importance 0; freshness 9.93; urgency 8/10 |
+| 9 | House Ethics Committee refers Florida Rep. Cory Mills to DOJ over $450,000 in cash deposits | Martin County revises flood mitigation and road restoration plans for eight Palm City neighborhoods | 41 | importance 0; freshness 49.84; urgency 6/10; -4 county saturation |
+| 10 | Martin County Lt. David Rosko earns Hobe Sound law enforcement honor | 159-acre industrial park proposed west of Kings Highway in St. Lucie County | 40 | importance 0; freshness 44.83; urgency 6/10; -6 category saturation |
+| 11 | 10 best bird feeders and birdwatching accessories for Treasure Coast backyards | Fort Pierce to consider 181-townhome development off Sunrise Boulevard | 39 | importance 0; freshness 39.76; urgency 6/10; -12 category saturation; -4 county saturation |
 
 ## Recommended moves
 
-- **Martin County Lt. David Rosko earns Hobe Sound law enforcement honor**: 60 → 4 — importance 0; freshness 94.03; urgency 2/10
-- **Fort Pierce, Vero Beach men arrested in alleged $24,000 scam targeting 80-year-old woman**: 11 → 2 — importance 0; freshness 80.73; urgency 7/10
-- **Indian River County approves up to $750,000 for emergency landfill work**: 1 → 9 — importance 0; freshness 14.18; urgency 8/10; -4 county saturation
-- **Fort Pierce police confirm missing 13-year-old AA'Niya Wilson found safe**: 8 → 1 — importance 0; freshness 88.95; urgency 8/10; validated material update
-- **House Ethics Committee refers Florida Rep. Cory Mills to DOJ over $450,000 in cash deposits**: 12 → 5 — importance 0; freshness 54.09; urgency 8/10
-- **Seven children removed from suspected Port Salerno drug house; three arrested**: 3 → 10 — importance 0; freshness 17.66; urgency 9/10; -6 category saturation; -4 county saturation
-- **159-acre industrial park proposed west of Kings Highway in St. Lucie County**: 5 → 11 — importance 0; freshness 49.08; urgency 6/10; -6 category saturation; -4 county saturation
-- **Fort Pierce to consider 181-townhome development off Sunrise Boulevard**: 6 → 12 — importance 0; freshness 44.01; urgency 6/10; -12 category saturation; -8 county saturation
-- **Port St. Lucie girl, 11, found safe after Amber Alert**: 7 → 3 — importance 0; freshness 57.3; urgency 9/10
-- **Martin County revises flood mitigation and road restoration plans for eight Palm City neighborhoods**: 2 → 6 — importance 0; freshness 54.09; urgency 6/10
-- **DeSantis orders Florida to review scholarship-funded private schools, charities and state contracts for terrorist ties**: 4 → 8 — importance 0; freshness 20.76; urgency 7/10
-- **Port St. Lucie extends Tradition Regional Park construction deadline to April 2027**: 10 → 13 — importance 0; freshness 21.31; urgency 6/10
+- **Martin County revises flood mitigation and road restoration plans for eight Palm City neighborhoods**: 2 → 9 — importance 0; freshness 49.84; urgency 6/10; -4 county saturation
+- **159-acre industrial park proposed west of Kings Highway in St. Lucie County**: 3 → 10 — importance 0; freshness 44.83; urgency 6/10; -6 category saturation
+- **Indian River County approves up to $750,000 for emergency landfill work**: 1 → 8 — importance 0; freshness 9.93; urgency 8/10
+- **Fort Pierce police confirm missing 13-year-old AA'Niya Wilson found safe**: 7 → 1 — importance 0; freshness 84.7; urgency 8/10; validated material update
+- **Palm City skydiving instructor loses more than $30,000 in bank impersonation scam**: 8 → 2 — importance 0; freshness 94.88; urgency 6/10
+- **Martin County Lt. David Rosko earns Hobe Sound law enforcement honor**: 10 → 4 — importance 0; freshness 89.78; urgency 2/10
+- **10 best bird feeders and birdwatching accessories for Treasure Coast backyards**: 11 → 6 — importance 0; freshness 99.97; urgency 1/10
+- **Fort Pierce to consider 181-townhome development off Sunrise Boulevard**: 6 → 11 — importance 0; freshness 39.76; urgency 6/10; -12 category saturation; -4 county saturation
+- **House Ethics Committee refers Florida Rep. Cory Mills to DOJ over $450,000 in cash deposits**: 9 → 5 — importance 0; freshness 49.84; urgency 8/10
+- **Seven children removed from suspected Port Salerno drug house; three arrested**: 5 → 7 — importance 0; freshness 13.41; urgency 9/10
+- **Port St. Lucie girl, 11, found safe after Amber Alert**: 4 → 3 — importance 0; freshness 53.05; urgency 9/10
 
 ## Guardrails
 
