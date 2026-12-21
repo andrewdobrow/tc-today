@@ -1,6 +1,6 @@
 {
   "schema_version": 7,
-  "generated_at": "2026-12-21T13:49:10Z",
+  "generated_at": "2026-12-21T16:52:01Z",
   "policy": {
     "mode": "fail_closed_archive_recovery",
     "model_call_timeout_seconds": 120.0,
@@ -17,25 +17,26 @@
     "final_publication_quality_rejection_count": 2,
     "statuses": {
       "category_eligibility_archive_recovery": 5,
+      "generated_live": 1,
       "no_publishable_sources": 2,
-      "quality_gate_archive_recovery": 2
+      "quality_gate_archive_recovery": 1
     },
     "failures": {
       "no_category_eligible_sources": 5,
-      "publication_quality_rejected": 2
+      "publication_quality_rejected": 1
     },
     "model_attempt_count": 2,
-    "model_elapsed_seconds": 50.131,
-    "archive_recovery_requested_count": 9,
+    "model_elapsed_seconds": 105.868,
+    "archive_recovery_requested_count": 8,
     "sports_expired_event_preview_count": 0,
     "contextual_update_lead_rejection_count": 0,
     "article_framing_rejection_count": 0,
-    "category_eligibility_rejection_count": 0,
-    "published_story_duplicate_suppression_count": 32,
-    "story_aware_update_context_count": 0,
-    "material_update_promotion_evaluation_count": 8,
+    "category_eligibility_rejection_count": 3,
+    "published_story_duplicate_suppression_count": 20,
+    "story_aware_update_context_count": 7,
+    "material_update_promotion_evaluation_count": 7,
     "material_update_promotion_count": 0,
-    "material_update_promotion_cache_hit_count": 8,
+    "material_update_promotion_cache_hit_count": 7,
     "material_update_promotion_model_call_count": 0
   },
   "categories": [
@@ -43,9 +44,9 @@
       "category_key": "local_gov",
       "category_label": "Local Government",
       "status": "category_eligibility_archive_recovery",
-      "fetched_candidate_count": 28,
-      "fresh_candidate_count": 21,
-      "publishable_source_count": 1,
+      "fetched_candidate_count": 29,
+      "fresh_candidate_count": 23,
+      "publishable_source_count": 3,
       "selected_source_count": 0,
       "cache_hit": false,
       "archive_recovery_requested": true,
@@ -62,21 +63,42 @@
       "article_framing_rejections": [],
       "category_eligibility_mode": "enforce",
       "category_eligibility_policy": "central_government_action_required",
-      "category_eligibility_assessed_count": 0,
-      "category_eligibility_rejection_count": 0,
-      "category_eligibility_rejections": [],
-      "published_story_duplicate_suppression_count": 7,
-      "published_story_duplicate_suppressions": [
+      "category_eligibility_assessed_count": 2,
+      "category_eligibility_rejection_count": 2,
+      "category_eligibility_rejections": [
         {
+          "contract_version": "1.0-local-government-central-action",
           "category_key": "local_gov",
-          "source_headline": "Deputies search for armed and dangerous man accused of setting woman on fire: SLCSO",
-          "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/deputies-search-for-armed-and-dangerous-man-accused-of-setting-woman-on-fire-slcso",
-          "editorial_story_id": "story_035302",
-          "canonical_slug": "2026-12-21-st-lucie-county-deputies-search-for-man-accused-of-setting-girlfriend-on-fire",
-          "canonical_headline": "St. Lucie County deputies search for man accused of setting girlfriend on fire",
-          "basis": "exact_source_and_persistent_story_skip",
-          "reason": "registry_skip_story_already_published"
+          "mode": "enforce",
+          "policy": "central_government_action_required",
+          "eligible": false,
+          "would_reject": true,
+          "reason": "missing_central_government_action",
+          "positive_signals": [],
+          "competing_signals": [],
+          "local_nexus_signals": [],
+          "headline": "St. Lucie County deputies search for armed, dangerous man accused of setting girlfriend on fire - WPBF",
+          "source_url": "https://www.wpbf.com/article/st-lucie-county-deputies-search-armed-man/74757825"
         },
+        {
+          "contract_version": "1.0-local-government-central-action",
+          "category_key": "local_gov",
+          "mode": "enforce",
+          "policy": "central_government_action_required",
+          "eligible": false,
+          "would_reject": true,
+          "reason": "competing_story_form_without_government_action",
+          "positive_signals": [],
+          "competing_signals": [
+            "crime_incident:homicide"
+          ],
+          "local_nexus_signals": [],
+          "headline": "St. Lucie County deputies search for armed, dangerous man accused of setting girlfriend on fire",
+          "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/deputies-search-for-armed-and-dangerous-man-accused-of-setting-woman-on-fire-slcso"
+        }
+      ],
+      "published_story_duplicate_suppression_count": 6,
+      "published_story_duplicate_suppressions": [
         {
           "category_key": "local_gov",
           "source_headline": "Martin County Sheriff's Office lieutenant takes home Hobe Sound Hero Award - cw34.com",
@@ -138,28 +160,36 @@
           "reason": "registry_skip_story_already_published"
         }
       ],
-      "story_aware_update_context_count": 0,
-      "story_aware_update_context_bindings": [],
+      "story_aware_update_context_count": 1,
+      "story_aware_update_context_bindings": [
+        {
+          "source_headline": "St. Lucie County deputies search for armed, dangerous man accused of setting girlfriend on fire",
+          "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/deputies-search-for-armed-and-dangerous-man-accused-of-setting-woman-on-fire-slcso",
+          "publisher": "www.wptv.com",
+          "canonical_slug": "2026-12-21-st-lucie-county-deputies-search-for-man-accused-of-setting-girlfriend-on-fire",
+          "canonical_headline": "St. Lucie County deputies search for man accused of setting girlfriend on fire",
+          "basis": "exact_source_url",
+          "identity_keys": [
+            "story:story_035359",
+            "source:https://www.wptv.com/news/treasure-coast/region-st-lucie-county/deputies-search-for-armed-and-dangerous-man-accused-of-setting-woman-on-fire-slcso"
+          ],
+          "match_confidence": 0.99,
+          "evidence_dimensions": [
+            "source"
+          ],
+          "decision_trace": [
+            "deterministic_identity_keys=source:https://www.wptv.com/news/treasure-coast/region-st-lucie-county/deputies-search-for-armed-and-dangerous-man-accused-of-setting-woman-on-fire-slcso",
+            "write_authorized=True"
+          ],
+          "relationship": "same_event_verified",
+          "final_publication_action": "canonical_bound_before_generation"
+        }
+      ],
       "material_update_promotion_evaluation_count": 3,
       "material_update_promotion_count": 0,
       "material_update_promotion_cache_hit_count": 3,
       "material_update_promotion_model_call_count": 0,
       "material_update_promotion_decisions": [
-        {
-          "category_key": "local_gov",
-          "source_headline": "Deputies search for armed and dangerous man accused of setting woman on fire: SLCSO",
-          "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/deputies-search-for-armed-and-dangerous-man-accused-of-setting-woman-on-fire-slcso",
-          "canonical_slug": "2026-12-21-st-lucie-county-deputies-search-for-man-accused-of-setting-girlfriend-on-fire",
-          "canonical_headline": "St. Lucie County deputies search for man accused of setting girlfriend on fire",
-          "canonical_is_custom": false,
-          "identity_basis": "exact_source_and_persistent_story_skip",
-          "eligibility_reason": "incoming_not_newer_than_canonical",
-          "evaluated": false,
-          "promoted": false,
-          "cache_hit": false,
-          "model_call": false,
-          "action": "preserve_existing_canonical"
-        },
         {
           "category_key": "local_gov",
           "source_headline": "Martin County Sheriff's Office lieutenant takes home Hobe Sound Hero Award - cw34.com",
@@ -295,16 +325,16 @@
         }
       ],
       "new_publication_stale_rejected_count": 0,
-      "elapsed_seconds": 39.459
+      "elapsed_seconds": 48.524
     },
     {
       "category_key": "crime",
       "category_label": "Crime & Safety",
       "status": "quality_gate_archive_recovery",
-      "fetched_candidate_count": 29,
-      "fresh_candidate_count": 24,
-      "publishable_source_count": 2,
-      "selected_source_count": 1,
+      "fetched_candidate_count": 30,
+      "fresh_candidate_count": 28,
+      "publishable_source_count": 4,
+      "selected_source_count": 3,
       "cache_hit": false,
       "archive_recovery_requested": true,
       "attempt_count": 1,
@@ -312,11 +342,11 @@
         {
           "attempt": 1,
           "timeout_seconds": 120.0,
-          "elapsed_seconds": 22.577,
+          "elapsed_seconds": 49.067,
           "result": "success"
         }
       ],
-      "model_elapsed_seconds": 22.577,
+      "model_elapsed_seconds": 49.067,
       "failure_code": "publication_quality_rejected",
       "failure_summary": "Generated content did not pass final publication quality gates",
       "sports_expired_event_preview_count": 0,
@@ -327,21 +357,11 @@
       "article_framing_rejections": [],
       "category_eligibility_mode": "enforce",
       "category_eligibility_policy": "primary_crime_safety_focus_required",
-      "category_eligibility_assessed_count": 1,
+      "category_eligibility_assessed_count": 3,
       "category_eligibility_rejection_count": 0,
       "category_eligibility_rejections": [],
-      "published_story_duplicate_suppression_count": 5,
+      "published_story_duplicate_suppression_count": 2,
       "published_story_duplicate_suppressions": [
-        {
-          "category_key": "crime",
-          "source_headline": "Deputies search for armed and dangerous man accused of setting woman on fire: SLCSO",
-          "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/deputies-search-for-armed-and-dangerous-man-accused-of-setting-woman-on-fire-slcso",
-          "editorial_story_id": "story_035302",
-          "canonical_slug": "2026-12-21-st-lucie-county-deputies-search-for-man-accused-of-setting-girlfriend-on-fire",
-          "canonical_headline": "St. Lucie County deputies search for man accused of setting girlfriend on fire",
-          "basis": "exact_source_and_persistent_story_skip",
-          "reason": "registry_skip_story_already_published"
-        },
         {
           "category_key": "crime",
           "source_headline": "Martin County Sheriff's Office lieutenant takes home Hobe Sound Hero Award - WPEC",
@@ -354,16 +374,6 @@
         },
         {
           "category_key": "crime",
-          "source_headline": "'My Christmas definitely came early': Missing Port St. Lucie girl, 11, found safe - cw34.com",
-          "source_url": "https://cw34.com/news/missing-11-year-old-port-st-lucie-girl-brittney-ariel-miller-st-lucie-county-sheriffs-office-search-aerial-support-k9-unit-treasure-coast-florida-news-december-19-2026?teaserSource=trending",
-          "editorial_story_id": "story_035111",
-          "canonical_slug": "2026-12-19-port-st-lucie-girl-11-found-safe-after-amber-alert",
-          "canonical_headline": "Port St. Lucie girl, 11, found safe after Amber Alert",
-          "basis": "same_event_and_persistent_story_skip",
-          "reason": "registry_skip_story_already_published"
-        },
-        {
-          "category_key": "crime",
           "source_headline": "Fort Pierce police searching for missing 13-year-old AA'Niya Wilson - WPEC",
           "source_url": "https://cbs12.com/news/local/missing-13-year-old-fort-pierce-girl-aan-iya-wilson-missing-juvenile-alert-north-12th-street-fort-pierce-police-department-st-lucie-county-florida-news-december-19-2026",
           "editorial_story_id": "story_035117",
@@ -371,40 +381,80 @@
           "canonical_headline": "Fort Pierce police confirm missing 13-year-old AA'Niya Wilson found safe",
           "basis": "same_event_and_persistent_story_skip",
           "reason": "registry_skip_story_already_published"
-        },
-        {
-          "category_key": "crime",
-          "source_headline": "Treasure Coast duo accused in scam that swindled 80-year-old out of $24K, jewelry - WPEC",
-          "source_url": "https://cbs12.com/news/local/treasure-coast-duo-accused-in-scam-that-swindled-80-year-old-out-of-24k-jewelry-elderly-exploitation-elderly-scam-financial-fraud-phone-scam-ftc-impersonation-federal-trade-commission-grand-theft-organized-scheme-to-defraud-sunny-isles-beach",
-          "editorial_story_id": "story_035139",
-          "canonical_slug": "2026-12-20-fort-pierce-vero-beach-men-arrested-in-alleged-24000-scam-targeting-80-year-old",
-          "canonical_headline": "Fort Pierce, Vero Beach men arrested in alleged $24,000 scam targeting 80-year-old woman",
-          "basis": "exact_source_and_persistent_story_skip",
-          "reason": "registry_skip_story_already_published"
         }
       ],
-      "story_aware_update_context_count": 0,
-      "story_aware_update_context_bindings": [],
-      "material_update_promotion_evaluation_count": 1,
-      "material_update_promotion_count": 0,
-      "material_update_promotion_cache_hit_count": 1,
-      "material_update_promotion_model_call_count": 0,
-      "material_update_promotion_decisions": [
+      "story_aware_update_context_count": 2,
+      "story_aware_update_context_bindings": [
         {
-          "category_key": "crime",
-          "source_headline": "Deputies search for armed and dangerous man accused of setting woman on fire: SLCSO",
+          "source_headline": "St. Lucie County deputies search for armed, dangerous man accused of setting girlfriend on fire",
           "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/deputies-search-for-armed-and-dangerous-man-accused-of-setting-woman-on-fire-slcso",
+          "publisher": "www.wptv.com",
           "canonical_slug": "2026-12-21-st-lucie-county-deputies-search-for-man-accused-of-setting-girlfriend-on-fire",
           "canonical_headline": "St. Lucie County deputies search for man accused of setting girlfriend on fire",
-          "canonical_is_custom": false,
-          "identity_basis": "exact_source_and_persistent_story_skip",
-          "eligibility_reason": "incoming_not_newer_than_canonical",
-          "evaluated": false,
-          "promoted": false,
-          "cache_hit": false,
-          "model_call": false,
-          "action": "preserve_existing_canonical"
+          "basis": "exact_source_url",
+          "identity_keys": [
+            "story:story_035302",
+            "source:https://www.wptv.com/news/treasure-coast/region-st-lucie-county/deputies-search-for-armed-and-dangerous-man-accused-of-setting-woman-on-fire-slcso"
+          ],
+          "match_confidence": 0.99,
+          "evidence_dimensions": [
+            "story",
+            "source"
+          ],
+          "decision_trace": [
+            "deterministic_identity_keys=story:story_035302,source:https://www.wptv.com/news/treasure-coast/region-st-lucie-county/deputies-search-for-armed-and-dangerous-man-accused-of-setting-woman-on-fire-slcso",
+            "write_authorized=True"
+          ],
+          "relationship": "same_event_verified",
+          "final_publication_action": "canonical_bound_before_generation"
         },
+        {
+          "source_headline": "Treasure Coast duo accused in scam that swindled 80-year-old out of $24K, jewelry - cw34.com",
+          "source_url": "https://cw34.com/news/local/treasure-coast-duo-accused-in-scam-that-swindled-80-year-old-out-of-24k-jewelry-elderly-exploitation-elderly-scam-financial-fraud-phone-scam-ftc-impersonation-federal-trade-commission-grand-theft-organized-scheme-to-defraud-sunny-isles-beach?teaserSource=trending",
+          "publisher": "cw34.com",
+          "canonical_slug": "2026-12-20-fort-pierce-vero-beach-men-arrested-in-alleged-24000-scam-targeting-80-year-old",
+          "canonical_headline": "Fort Pierce, Vero Beach men arrested in alleged $24,000 scam targeting 80-year-old woman",
+          "basis": "event-identity-authority:participant_plus_precise_location",
+          "identity_keys": [
+            "story:story_035139",
+            "source:https://cw34.com/news/local/treasure-coast-duo-accused-in-scam-that-swindled-80-year-old-out-of-24k-jewelry-elderly-exploitation-elderly-scam-financial-fraud-phone-scam-ftc-impersonation-federal-trade-commission-grand-theft-organized-scheme-to-defraud-sunny-isles-beach?teaserSource=trending"
+          ],
+          "match_confidence": 0.95,
+          "evidence_dimensions": [
+            "bounded_time_window",
+            "shared_locality",
+            "shared_event_family",
+            "shared_named_people",
+            "shared_precise_location",
+            "shared_subject_phrase",
+            "shared_headline_topic",
+            "distinctive_fact_overlap"
+          ],
+          "decision_trace": [
+            "left_identity_origin=source_derived",
+            "right_identity_origin=source_derived",
+            "publication_gap_days=1",
+            "shared_locality=['fort-pierce', 'miami-dade', 'vero-beach']",
+            "shared_event_families=['crash', 'public-policy']",
+            "shared_named_people=['amilcar lamour', 'ricky williams']",
+            "shared_precise_locations=['collins-avenue']",
+            "shared_agencies=[]",
+            "shared_subject_phrases=['accus-scam-swindl', 'accus-scam-swindl-old', 'duo-accus-scam', 'duo-accus-scam-swindl', 'old-out-24k', 'old-out-24k-jewelry', 'out-24k-jewelry', 'scam-swindl-old', 'scam-swindl-old-out', 'swindl-old-out', 'swindl-old-out-24k']",
+            "shared_headline_topic_core=['24k', 'accus', 'duo', 'jewelry', 'old', 'out', 'scam', 'swindl']",
+            "shared_distinctive_token_count=186",
+            "identity_outcome=same_event_verified",
+            "evidence_tier=hard_composite_identity",
+            "write_authorized=True"
+          ],
+          "relationship": "same_event_verified",
+          "final_publication_action": "canonical_bound_before_generation"
+        }
+      ],
+      "material_update_promotion_evaluation_count": 0,
+      "material_update_promotion_count": 0,
+      "material_update_promotion_cache_hit_count": 0,
+      "material_update_promotion_model_call_count": 0,
+      "material_update_promotion_decisions": [
         {
           "category_key": "crime",
           "source_headline": "Martin County Sheriff's Office lieutenant takes home Hobe Sound Hero Award - WPEC",
@@ -422,56 +472,12 @@
         },
         {
           "category_key": "crime",
-          "source_headline": "'My Christmas definitely came early': Missing Port St. Lucie girl, 11, found safe - cw34.com",
-          "source_url": "https://cw34.com/news/missing-11-year-old-port-st-lucie-girl-brittney-ariel-miller-st-lucie-county-sheriffs-office-search-aerial-support-k9-unit-treasure-coast-florida-news-december-19-2026?teaserSource=trending",
-          "canonical_slug": "2026-12-19-port-st-lucie-girl-11-found-safe-after-amber-alert",
-          "canonical_headline": "Port St. Lucie girl, 11, found safe after Amber Alert",
-          "canonical_is_custom": false,
-          "identity_basis": "same_event_and_persistent_story_skip",
-          "eligibility_reason": "newer_source_requires_materiality_decision",
-          "evaluated": true,
-          "promoted": false,
-          "cache_hit": true,
-          "model_call": false,
-          "action": "preserve_existing_canonical",
-          "semantic_status": "validated",
-          "semantic_action": "duplicate_use_existing_canonical",
-          "confidence": 0.99,
-          "shared_anchors": [
-            "Brittney Ariel Miller, 11, found safe Saturday afternoon in Port St. Lucie after a community tip identified her hiding in bushes.",
-            "Last seen leaving her Northeast Solida Drive home at 10:57 p.m. Friday after a disagreement with her mother.",
-            "Sheriff Richard Del Toro said she was healthy but hungry and thirsty and described hugging her as an early Christmas gift.",
-            "The same assisting agencies and subsequent community thank-you are described."
-          ],
-          "novel_facts": [
-            "The incoming article specifies that law enforcement began searching around 11 p.m. Friday."
-          ],
-          "reason": "The canonical already reports the safe recovery, circumstances of departure, condition, detective involvement, assisting agencies and sheriff's remarks. The added search-start time is routine chronology, not a material development or an independently newsworthy follow-up.",
-          "validation_errors": []
-        },
-        {
-          "category_key": "crime",
           "source_headline": "Fort Pierce police searching for missing 13-year-old AA'Niya Wilson - WPEC",
           "source_url": "https://cbs12.com/news/local/missing-13-year-old-fort-pierce-girl-aan-iya-wilson-missing-juvenile-alert-north-12th-street-fort-pierce-police-department-st-lucie-county-florida-news-december-19-2026",
           "canonical_slug": "2026-12-19-fort-pierce-police-search-for-missing-13-year-old-aaniya-wilson",
           "canonical_headline": "Fort Pierce police confirm missing 13-year-old AA'Niya Wilson found safe",
           "canonical_is_custom": false,
           "identity_basis": "same_event_and_persistent_story_skip",
-          "eligibility_reason": "incoming_not_newer_than_canonical",
-          "evaluated": false,
-          "promoted": false,
-          "cache_hit": false,
-          "model_call": false,
-          "action": "preserve_existing_canonical"
-        },
-        {
-          "category_key": "crime",
-          "source_headline": "Treasure Coast duo accused in scam that swindled 80-year-old out of $24K, jewelry - WPEC",
-          "source_url": "https://cbs12.com/news/local/treasure-coast-duo-accused-in-scam-that-swindled-80-year-old-out-of-24k-jewelry-elderly-exploitation-elderly-scam-financial-fraud-phone-scam-ftc-impersonation-federal-trade-commission-grand-theft-organized-scheme-to-defraud-sunny-isles-beach",
-          "canonical_slug": "2026-12-20-fort-pierce-vero-beach-men-arrested-in-alleged-24000-scam-targeting-80-year-old",
-          "canonical_headline": "Fort Pierce, Vero Beach men arrested in alleged $24,000 scam targeting 80-year-old woman",
-          "canonical_is_custom": false,
-          "identity_basis": "exact_source_and_persistent_story_skip",
           "eligibility_reason": "incoming_not_newer_than_canonical",
           "evaluated": false,
           "promoted": false,
@@ -486,9 +492,9 @@
       "final_publication_quality_rejections": [
         {
           "surface": "hero",
-          "headline": "St. Lucie County deputies seek man accused of setting girlfriend on fire",
-          "source_url": "https://www.wpbf.com/article/st-lucie-county-deputies-search-armed-man/74757825",
-          "canonical_slug": "",
+          "headline": "St. Lucie County burn victim expected to survive as search for armed suspect continues",
+          "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/deputies-search-for-armed-and-dangerous-man-accused-of-setting-woman-on-fire-slcso",
+          "canonical_slug": "2026-12-21-st-lucie-county-deputies-search-for-man-accused-of-setting-girlfriend-on-fire",
           "material_update_authorized": false,
           "reason": "deterministic_copydesk",
           "issue_codes": [
@@ -496,14 +502,14 @@
           ]
         }
       ],
-      "elapsed_seconds": 56.031
+      "elapsed_seconds": 92.391
     },
     {
       "category_key": "business",
       "category_label": "Business & Development",
       "status": "category_eligibility_archive_recovery",
       "fetched_candidate_count": 24,
-      "fresh_candidate_count": 19,
+      "fresh_candidate_count": 21,
       "publishable_source_count": 3,
       "selected_source_count": 0,
       "cache_hit": false,
@@ -521,21 +527,32 @@
       "article_framing_rejections": [],
       "category_eligibility_mode": "enforce",
       "category_eligibility_policy": "primary_business_development_focus_required",
-      "category_eligibility_assessed_count": 0,
-      "category_eligibility_rejection_count": 0,
-      "category_eligibility_rejections": [],
-      "published_story_duplicate_suppression_count": 5,
-      "published_story_duplicate_suppressions": [
+      "category_eligibility_assessed_count": 1,
+      "category_eligibility_rejection_count": 1,
+      "category_eligibility_rejections": [
         {
+          "contract_version": "1.0-business-development-primary-focus",
           "category_key": "business",
-          "source_headline": "Deputies search for armed and dangerous man accused of setting woman on fire: SLCSO",
-          "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/deputies-search-for-armed-and-dangerous-man-accused-of-setting-woman-on-fire-slcso",
-          "editorial_story_id": "story_035302",
-          "canonical_slug": "2026-12-21-st-lucie-county-deputies-search-for-man-accused-of-setting-girlfriend-on-fire",
-          "canonical_headline": "St. Lucie County deputies search for man accused of setting girlfriend on fire",
-          "basis": "exact_source_and_persistent_story_skip",
-          "reason": "registry_skip_story_already_published"
-        },
+          "mode": "enforce",
+          "policy": "primary_business_development_focus_required",
+          "eligible": false,
+          "would_reject": true,
+          "reason": "competing_story_form_without_business_development_focus",
+          "positive_signals": [],
+          "competing_signals": [
+            "crime_public_safety:homicide"
+          ],
+          "local_nexus_signals": [
+            "source_locality:treasure coast",
+            "source_locality:st lucie county",
+            "source_locality:port st lucie"
+          ],
+          "headline": "St. Lucie County deputies search for armed, dangerous man accused of setting girlfriend on fire",
+          "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/deputies-search-for-armed-and-dangerous-man-accused-of-setting-woman-on-fire-slcso"
+        }
+      ],
+      "published_story_duplicate_suppression_count": 3,
+      "published_story_duplicate_suppressions": [
         {
           "category_key": "business",
           "source_headline": "Missing 11-year-old Port St. Lucie girl found safe after Amber Alert",
@@ -565,40 +582,39 @@
           "canonical_headline": "St. Lucie County firefighters seek $7,500 for Hodge brothers memorial run to Tallahassee",
           "basis": "exact_source_and_persistent_story_skip",
           "reason": "registry_skip_story_already_published"
-        },
-        {
-          "category_key": "business",
-          "source_headline": "Port St. Lucie mother raises safety concerns over school bus delays",
-          "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/port-st-lucie-mother-raises-safety-concerns-over-school-bus-delays",
-          "editorial_story_id": "story_034481",
-          "canonical_slug": "2026-12-17-st-lucie-public-schools-reviews-delayed-tradition-lakes-k-8-bus-routes",
-          "canonical_headline": "St. Lucie Public Schools reviews delayed Tradition Lakes K-8 bus routes",
-          "basis": "exact_source_and_persistent_story_skip",
-          "reason": "registry_skip_story_already_published"
         }
       ],
-      "story_aware_update_context_count": 0,
-      "story_aware_update_context_bindings": [],
+      "story_aware_update_context_count": 1,
+      "story_aware_update_context_bindings": [
+        {
+          "source_headline": "St. Lucie County deputies search for armed, dangerous man accused of setting girlfriend on fire",
+          "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/deputies-search-for-armed-and-dangerous-man-accused-of-setting-woman-on-fire-slcso",
+          "publisher": "www.wptv.com",
+          "canonical_slug": "2026-12-21-st-lucie-county-deputies-search-for-man-accused-of-setting-girlfriend-on-fire",
+          "canonical_headline": "St. Lucie County deputies search for man accused of setting girlfriend on fire",
+          "basis": "exact_source_url",
+          "identity_keys": [
+            "story:story_035302",
+            "source:https://www.wptv.com/news/treasure-coast/region-st-lucie-county/deputies-search-for-armed-and-dangerous-man-accused-of-setting-woman-on-fire-slcso"
+          ],
+          "match_confidence": 0.99,
+          "evidence_dimensions": [
+            "story",
+            "source"
+          ],
+          "decision_trace": [
+            "deterministic_identity_keys=story:story_035302,source:https://www.wptv.com/news/treasure-coast/region-st-lucie-county/deputies-search-for-armed-and-dangerous-man-accused-of-setting-woman-on-fire-slcso",
+            "write_authorized=True"
+          ],
+          "relationship": "same_event_verified",
+          "final_publication_action": "canonical_bound_before_generation"
+        }
+      ],
       "material_update_promotion_evaluation_count": 1,
       "material_update_promotion_count": 0,
       "material_update_promotion_cache_hit_count": 1,
       "material_update_promotion_model_call_count": 0,
       "material_update_promotion_decisions": [
-        {
-          "category_key": "business",
-          "source_headline": "Deputies search for armed and dangerous man accused of setting woman on fire: SLCSO",
-          "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/deputies-search-for-armed-and-dangerous-man-accused-of-setting-woman-on-fire-slcso",
-          "canonical_slug": "2026-12-21-st-lucie-county-deputies-search-for-man-accused-of-setting-girlfriend-on-fire",
-          "canonical_headline": "St. Lucie County deputies search for man accused of setting girlfriend on fire",
-          "canonical_is_custom": false,
-          "identity_basis": "exact_source_and_persistent_story_skip",
-          "eligibility_reason": "incoming_not_newer_than_canonical",
-          "evaluated": false,
-          "promoted": false,
-          "cache_hit": false,
-          "model_call": false,
-          "action": "preserve_existing_canonical"
-        },
         {
           "category_key": "business",
           "source_headline": "Missing 11-year-old Port St. Lucie girl found safe after Amber Alert",
@@ -657,25 +673,10 @@
           "cache_hit": false,
           "model_call": false,
           "action": "preserve_existing_canonical"
-        },
-        {
-          "category_key": "business",
-          "source_headline": "Port St. Lucie mother raises safety concerns over school bus delays",
-          "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/port-st-lucie-mother-raises-safety-concerns-over-school-bus-delays",
-          "canonical_slug": "2026-12-17-st-lucie-public-schools-reviews-delayed-tradition-lakes-k-8-bus-routes",
-          "canonical_headline": "St. Lucie Public Schools reviews delayed Tradition Lakes K-8 bus routes",
-          "canonical_is_custom": false,
-          "identity_basis": "exact_source_and_persistent_story_skip",
-          "eligibility_reason": "incoming_not_newer_than_canonical",
-          "evaluated": false,
-          "promoted": false,
-          "cache_hit": false,
-          "model_call": false,
-          "action": "preserve_existing_canonical"
         }
       ],
-      "new_publication_stale_rejected_count": 12,
-      "elapsed_seconds": 38.868
+      "new_publication_stale_rejected_count": 10,
+      "elapsed_seconds": 44.702
     },
     {
       "category_key": "sports",
@@ -683,7 +684,7 @@
       "status": "category_eligibility_archive_recovery",
       "fetched_candidate_count": 24,
       "fresh_candidate_count": 24,
-      "publishable_source_count": 3,
+      "publishable_source_count": 2,
       "selected_source_count": 0,
       "cache_hit": false,
       "archive_recovery_requested": true,
@@ -722,7 +723,7 @@
       },
       "new_publication_stale_rejected_count": 0,
       "sports_editorial_source_rejections": [],
-      "elapsed_seconds": 29.592
+      "elapsed_seconds": 35.955
     },
     {
       "category_key": "things_to_do",
@@ -787,7 +788,7 @@
         }
       ],
       "new_publication_stale_rejected_count": 0,
-      "elapsed_seconds": 41.103
+      "elapsed_seconds": 51.226
     },
     {
       "category_key": "florida",
@@ -825,14 +826,14 @@
       "material_update_promotion_model_call_count": 0,
       "material_update_promotion_decisions": [],
       "new_publication_stale_rejected_count": 0,
-      "elapsed_seconds": 29.251
+      "elapsed_seconds": 38.425
     },
     {
       "category_key": "martin",
       "category_label": "Martin County",
       "status": "no_publishable_sources",
-      "fetched_candidate_count": 25,
-      "fresh_candidate_count": 24,
+      "fetched_candidate_count": 30,
+      "fresh_candidate_count": 29,
       "publishable_source_count": 0,
       "selected_source_count": 0,
       "cache_hit": false,
@@ -890,30 +891,30 @@
         }
       ],
       "new_publication_stale_rejected_count": 0,
-      "elapsed_seconds": 24.354
+      "elapsed_seconds": 52.605
     },
     {
       "category_key": "st_lucie",
       "category_label": "St. Lucie County",
-      "status": "quality_gate_archive_recovery",
-      "fetched_candidate_count": 30,
-      "fresh_candidate_count": 18,
-      "publishable_source_count": 3,
-      "selected_source_count": 3,
+      "status": "generated_live",
+      "fetched_candidate_count": 29,
+      "fresh_candidate_count": 22,
+      "publishable_source_count": 5,
+      "selected_source_count": 5,
       "cache_hit": false,
-      "archive_recovery_requested": true,
+      "archive_recovery_requested": false,
       "attempt_count": 1,
       "attempts": [
         {
           "attempt": 1,
           "timeout_seconds": 120.0,
-          "elapsed_seconds": 27.554,
+          "elapsed_seconds": 56.801,
           "result": "success"
         }
       ],
-      "model_elapsed_seconds": 27.554,
-      "failure_code": "publication_quality_rejected",
-      "failure_summary": "Generated content did not pass final publication quality gates",
+      "model_elapsed_seconds": 56.801,
+      "failure_code": "",
+      "failure_summary": "",
       "sports_expired_event_preview_count": 0,
       "sports_expired_event_previews": [],
       "contextual_update_lead_rejection_count": 0,
@@ -922,21 +923,11 @@
       "article_framing_rejections": [],
       "category_eligibility_mode": "existing_geographic_enforce",
       "category_eligibility_policy": "county_locality",
-      "category_eligibility_assessed_count": 3,
+      "category_eligibility_assessed_count": 5,
       "category_eligibility_rejection_count": 0,
       "category_eligibility_rejections": [],
-      "published_story_duplicate_suppression_count": 12,
+      "published_story_duplicate_suppression_count": 7,
       "published_story_duplicate_suppressions": [
-        {
-          "category_key": "st_lucie",
-          "source_headline": "Deputies search for armed and dangerous man accused of setting woman on fire: SLCSO",
-          "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/deputies-search-for-armed-and-dangerous-man-accused-of-setting-woman-on-fire-slcso",
-          "editorial_story_id": "story_035302",
-          "canonical_slug": "2026-12-21-st-lucie-county-deputies-search-for-man-accused-of-setting-girlfriend-on-fire",
-          "canonical_headline": "St. Lucie County deputies search for man accused of setting girlfriend on fire",
-          "basis": "exact_source_and_persistent_story_skip",
-          "reason": "registry_skip_story_already_published"
-        },
         {
           "category_key": "st_lucie",
           "source_headline": "St. Lucie County firefighters plan memorial run to honor fallen brothers, push for change - WPEC",
@@ -945,16 +936,6 @@
           "canonical_slug": "2026-12-18-st-lucie-county-firefighters-fulfill-austin-hodges-graduation-promise-to-sister",
           "canonical_headline": "St. Lucie County firefighters seek $7,500 for Hodge brothers memorial run to Tallahassee",
           "basis": "registry_same_event_and_persistent_story_skip",
-          "reason": "registry_skip_story_already_published"
-        },
-        {
-          "category_key": "st_lucie",
-          "source_headline": "St. Lucie County commissioners to consider Port of Fort Pierce master plan Dec. 1 - WPEC",
-          "source_url": "https://news.google.com/rss/articles/CBMi0gJBVV95cUxPdW5paVA5YXJUdFhKZnI4YXpTMzNSUXBGZkJOekVRSkE1ejdPUVczNlhIeDNTRHk1anE5anluajBZblA4Qi1SUmdwNThlQWR2anUxTkEyUmcwNGhIWFh3a2VKcnVNWXp2dTRRcEdRQTRwNDEzWVExMHR1RTR4ekFQNi1MaFJ6VFVIOTd5NTdJZTEyMngwc0tZcF9uQkk4U2EzcWhoU3U3TWswQklYMFhsbjU5eG5TaHd0NHNtOUk3bFRHNGMxcWNIS0JubUpCWGhkaktITkdLWmxCWkFUMGFucGFCRGY0Q250MDhBRWVXMGdCb1JLVWUwRHhaWFBPTkdyVXJ3eGtpNEFoMEFjUjY3Z2djV28wVzdNbU81SXh5U0NRT3FoSTE1VmI0OFl3eHMwQ053cjkyZmFrbFdaeE9aMFlmdDR4aGFtNXRUOFR5T19jUQ",
-          "editorial_story_id": "story_029393",
-          "canonical_slug": "2026-11-23-st-lucie-county-to-consider-port-of-fort-pierce-master-plan-dec-1",
-          "canonical_headline": "St. Lucie County set to vote Dec. 1 on Port of Fort Pierce plan for marina, space hub",
-          "basis": "same_event_and_persistent_story_skip",
           "reason": "registry_skip_story_already_published"
         },
         {
@@ -989,42 +970,12 @@
         },
         {
           "category_key": "st_lucie",
-          "source_headline": "Missing 11-year old girl in Port St. Lucie found safe after Amber Alert - NBC 6 South Florida",
-          "source_url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxPOFgxY1FncnA1VzV2emRZZ0Y0WFFhQ2dPYURRVTdOcGxmNzZlaVhoU0RLVEtmZVdCZUtfZWdsdkNENlczeVJnejU0bVRrbXR5VUphX0F4UTBmZXI0SGcxLUdLNUZQUnZWZXlMaGJJT2dhalRSZWl4ZUljWU4zb1gydy1vSzJjNHpwMjRsUl95RWFUYjFBR1dSLTdndW9kZ1d3ZTBJQndRTlRSRTFrRWfSAbYBQVVfeXFMTWFudEZVNG5XTlpiUmI1YzhxMlo2V2FHTExUS2djN1VveGxPUGhNamZNSHNvYUQ2dUVDQURtS2F0RXFtaTIzSy1YbXNwSmJLUVdIZnA1TXJLSExQWmhfYUltQmtpR2VlUmMzUnA5SnJaZUdDdXk0X2VudDFueVprb2wza2RYMjdjQ3pLSUFXSy1IMmlRYjl2YjNFejF3bkN5QnZhS1JmV1RhVWZBbWRGLUpyallOQ0E",
-          "editorial_story_id": "story_035111",
-          "canonical_slug": "2026-12-19-port-st-lucie-girl-11-found-safe-after-amber-alert",
-          "canonical_headline": "Port St. Lucie girl, 11, found safe after Amber Alert",
-          "basis": "registry_same_event_and_persistent_story_skip",
-          "reason": "registry_skip_story_already_published"
-        },
-        {
-          "category_key": "st_lucie",
-          "source_headline": "11-year-old girl missing from Port St. Lucie found safe: FDLE - FOX 13 Tampa Bay",
-          "source_url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxQdUY3d1NXR1FUS1VpbThfOVJ2b0x2NFhuZ1F3aXVqSFBseEVHQjQtY1k1RmhUUGljZnlvQWFFSHpvTDk2VTFtdWQ5TV9FUHp6WWhKdzdNa3pmcjBSSk53VHkwQk5lYVpHTWZwWVlHT0NVQXkwc0RTcmljaWpLYy1uMk9kT2RndjZxeGlWWnQ5cnpFdjdDa3R1a3NR0gGfAUFVX3lxTFBlXzh4OGNMWlQtMmlVU3BrazBsdW5LYmpfQllFZzMwNmMyaTVsajlnSXFEQ1ZERGQyUkNDX3V5ekJZMjVVRWRJQ2c4RzAyVURJREllMFV3QUFCZEdvckZJcXZLSzNBT1VLS0ZvV2hldVRhQ0Z1UTRLRFlEUzczV3RCU0lpX2hxNEJWSWYtV2Y2b1I0UDY5ZGQyYVgyN2luOA",
-          "editorial_story_id": "story_035111",
-          "canonical_slug": "2026-12-19-port-st-lucie-girl-11-found-safe-after-amber-alert",
-          "canonical_headline": "Port St. Lucie girl, 11, found safe after Amber Alert",
-          "basis": "registry_same_event_and_persistent_story_skip",
-          "reason": "registry_skip_story_already_published"
-        },
-        {
-          "category_key": "st_lucie",
           "source_headline": "Missing 11-year-old Port St. Lucie girl found after extensive search efforts - WPTV",
           "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/search-underway-for-missing-11-year-old-port-st-lucie-girl-last-seen-in-pajamas",
           "editorial_story_id": "story_035111",
           "canonical_slug": "2026-12-19-port-st-lucie-girl-11-found-safe-after-amber-alert",
           "canonical_headline": "Port St. Lucie girl, 11, found safe after Amber Alert",
           "basis": "registry_same_event_and_persistent_story_skip",
-          "reason": "registry_skip_story_already_published"
-        },
-        {
-          "category_key": "st_lucie",
-          "source_headline": "Fort Pierce chimp becomes first to get a pacemaker - WPBF",
-          "source_url": "https://www.wpbf.com/article/florida-chimpanzee-lifesaving-pacemaker/74745314",
-          "editorial_story_id": "story_034831",
-          "canonical_slug": "2026-12-18-fort-pierce-chimp-first-to-receive-a-pacemaker-has-normal-heart-reading",
-          "canonical_headline": "Fort Pierce chimp, first to receive a pacemaker, has normal heart reading",
-          "basis": "exact_source_and_persistent_story_skip",
           "reason": "registry_skip_story_already_published"
         },
         {
@@ -1039,37 +990,69 @@
         },
         {
           "category_key": "st_lucie",
-          "source_headline": "Man dies after being struck by Brightline train in St. Lucie County, sheriff says - WPEC",
-          "source_url": "https://cbs12.com/news/local/man-dies-struck-by-brightline-train-st-lucie-county-sheriffs-office-richard-del-toro-hunt-avenue-north-old-dixie-highway-brightline-investigation-train-struck-him-florida-news",
-          "editorial_story_id": "story_034589",
-          "canonical_slug": "2026-12-17-man-dies-after-being-struck-by-brightline-train-in-st-lucie-county",
-          "canonical_headline": "Man dies after being struck by Brightline train in St. Lucie County",
+          "source_headline": "Port St. Lucie teacher arrested on 8 counts of possessing child pornography - WPEC",
+          "source_url": "https://cbs12.com/news/local/st-lucie-county-teacher-arrested-eight-counts-child-pornography-possession-bayshore-elementary-port-st-lucie-st-martin-county-sheriff-lucie-county-florida-news",
+          "editorial_story_id": "story_034407",
+          "canonical_slug": "2026-12-16-bayshore-elementary-teacher-arrested-on-8-child-sexual-abuse-image-charges",
+          "canonical_headline": "Bayshore Elementary teacher arrested on 8 child sexual abuse image charges",
           "basis": "exact_source_and_persistent_story_skip",
           "reason": "registry_skip_story_already_published"
         }
       ],
-      "story_aware_update_context_count": 0,
-      "story_aware_update_context_bindings": [],
+      "story_aware_update_context_count": 2,
+      "story_aware_update_context_bindings": [
+        {
+          "source_headline": "St. Lucie County deputies search for armed, dangerous man accused of setting girlfriend on fire",
+          "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/deputies-search-for-armed-and-dangerous-man-accused-of-setting-woman-on-fire-slcso",
+          "publisher": "www.wptv.com",
+          "canonical_slug": "2026-12-21-st-lucie-county-deputies-search-for-man-accused-of-setting-girlfriend-on-fire",
+          "canonical_headline": "St. Lucie County deputies search for man accused of setting girlfriend on fire",
+          "basis": "exact_source_url",
+          "identity_keys": [
+            "story:story_035302",
+            "source:https://www.wptv.com/news/treasure-coast/region-st-lucie-county/deputies-search-for-armed-and-dangerous-man-accused-of-setting-woman-on-fire-slcso"
+          ],
+          "match_confidence": 0.99,
+          "evidence_dimensions": [
+            "story",
+            "source"
+          ],
+          "decision_trace": [
+            "deterministic_identity_keys=story:story_035302,source:https://www.wptv.com/news/treasure-coast/region-st-lucie-county/deputies-search-for-armed-and-dangerous-man-accused-of-setting-woman-on-fire-slcso",
+            "write_authorized=True"
+          ],
+          "relationship": "same_event_verified",
+          "final_publication_action": "canonical_bound_before_generation"
+        },
+        {
+          "source_headline": "St. Lucie County deputies search for armed, dangerous man accused of setting girlfriend on fire - WPTV",
+          "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/deputies-search-for-armed-and-dangerous-man-accused-of-setting-woman-on-fire-slcso",
+          "publisher": "www.wptv.com",
+          "canonical_slug": "2026-12-21-st-lucie-county-deputies-search-for-man-accused-of-setting-girlfriend-on-fire",
+          "canonical_headline": "St. Lucie County deputies search for man accused of setting girlfriend on fire",
+          "basis": "exact_source_url",
+          "identity_keys": [
+            "story:story_035302",
+            "source:https://www.wptv.com/news/treasure-coast/region-st-lucie-county/deputies-search-for-armed-and-dangerous-man-accused-of-setting-woman-on-fire-slcso"
+          ],
+          "match_confidence": 0.99,
+          "evidence_dimensions": [
+            "story",
+            "source"
+          ],
+          "decision_trace": [
+            "deterministic_identity_keys=story:story_035302,source:https://www.wptv.com/news/treasure-coast/region-st-lucie-county/deputies-search-for-armed-and-dangerous-man-accused-of-setting-woman-on-fire-slcso",
+            "write_authorized=True"
+          ],
+          "relationship": "same_event_verified",
+          "final_publication_action": "canonical_bound_before_generation"
+        }
+      ],
       "material_update_promotion_evaluation_count": 3,
       "material_update_promotion_count": 0,
       "material_update_promotion_cache_hit_count": 3,
       "material_update_promotion_model_call_count": 0,
       "material_update_promotion_decisions": [
-        {
-          "category_key": "st_lucie",
-          "source_headline": "Deputies search for armed and dangerous man accused of setting woman on fire: SLCSO",
-          "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/deputies-search-for-armed-and-dangerous-man-accused-of-setting-woman-on-fire-slcso",
-          "canonical_slug": "2026-12-21-st-lucie-county-deputies-search-for-man-accused-of-setting-girlfriend-on-fire",
-          "canonical_headline": "St. Lucie County deputies search for man accused of setting girlfriend on fire",
-          "canonical_is_custom": false,
-          "identity_basis": "exact_source_and_persistent_story_skip",
-          "eligibility_reason": "incoming_not_newer_than_canonical",
-          "evaluated": false,
-          "promoted": false,
-          "cache_hit": false,
-          "model_call": false,
-          "action": "preserve_existing_canonical"
-        },
         {
           "category_key": "st_lucie",
           "source_headline": "St. Lucie County firefighters plan memorial run to honor fallen brothers, push for change - WPEC",
@@ -1079,21 +1062,6 @@
           "canonical_is_custom": false,
           "identity_basis": "registry_same_event_and_persistent_story_skip",
           "eligibility_reason": "material_update_source_already_absorbed",
-          "evaluated": false,
-          "promoted": false,
-          "cache_hit": false,
-          "model_call": false,
-          "action": "preserve_existing_canonical"
-        },
-        {
-          "category_key": "st_lucie",
-          "source_headline": "St. Lucie County commissioners to consider Port of Fort Pierce master plan Dec. 1 - WPEC",
-          "source_url": "https://news.google.com/rss/articles/CBMi0gJBVV95cUxPdW5paVA5YXJUdFhKZnI4YXpTMzNSUXBGZkJOekVRSkE1ejdPUVczNlhIeDNTRHk1anE5anluajBZblA4Qi1SUmdwNThlQWR2anUxTkEyUmcwNGhIWFh3a2VKcnVNWXp2dTRRcEdRQTRwNDEzWVExMHR1RTR4ekFQNi1MaFJ6VFVIOTd5NTdJZTEyMngwc0tZcF9uQkk4U2EzcWhoU3U3TWswQklYMFhsbjU5eG5TaHd0NHNtOUk3bFRHNGMxcWNIS0JubUpCWGhkaktITkdLWmxCWkFUMGFucGFCRGY0Q250MDhBRWVXMGdCb1JLVWUwRHhaWFBPTkdyVXJ3eGtpNEFoMEFjUjY3Z2djV28wVzdNbU81SXh5U0NRT3FoSTE1VmI0OFl3eHMwQ053cjkyZmFrbFdaeE9aMFlmdDR4aGFtNXRUOFR5T19jUQ",
-          "canonical_slug": "2026-11-23-st-lucie-county-to-consider-port-of-fort-pierce-master-plan-dec-1",
-          "canonical_headline": "St. Lucie County set to vote Dec. 1 on Port of Fort Pierce plan for marina, space hub",
-          "canonical_is_custom": false,
-          "identity_basis": "pre_generation_ledger:event-identity-authority:governing_body_plus_policy_subject",
-          "eligibility_reason": "insufficient_source_depth",
           "evaluated": false,
           "promoted": false,
           "cache_hit": false,
@@ -1177,36 +1145,6 @@
         },
         {
           "category_key": "st_lucie",
-          "source_headline": "Missing 11-year old girl in Port St. Lucie found safe after Amber Alert - NBC 6 South Florida",
-          "source_url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxPOFgxY1FncnA1VzV2emRZZ0Y0WFFhQ2dPYURRVTdOcGxmNzZlaVhoU0RLVEtmZVdCZUtfZWdsdkNENlczeVJnejU0bVRrbXR5VUphX0F4UTBmZXI0SGcxLUdLNUZQUnZWZXlMaGJJT2dhalRSZWl4ZUljWU4zb1gydy1vSzJjNHpwMjRsUl95RWFUYjFBR1dSLTdndW9kZ1d3ZTBJQndRTlRSRTFrRWfSAbYBQVVfeXFMTWFudEZVNG5XTlpiUmI1YzhxMlo2V2FHTExUS2djN1VveGxPUGhNamZNSHNvYUQ2dUVDQURtS2F0RXFtaTIzSy1YbXNwSmJLUVdIZnA1TXJLSExQWmhfYUltQmtpR2VlUmMzUnA5SnJaZUdDdXk0X2VudDFueVprb2wza2RYMjdjQ3pLSUFXSy1IMmlRYjl2YjNFejF3bkN5QnZhS1JmV1RhVWZBbWRGLUpyallOQ0E",
-          "canonical_slug": "2026-12-19-port-st-lucie-girl-11-found-safe-after-amber-alert",
-          "canonical_headline": "Port St. Lucie girl, 11, found safe after Amber Alert",
-          "canonical_is_custom": false,
-          "identity_basis": "registry_same_event_and_persistent_story_skip",
-          "eligibility_reason": "insufficient_source_depth",
-          "evaluated": false,
-          "promoted": false,
-          "cache_hit": false,
-          "model_call": false,
-          "action": "preserve_existing_canonical"
-        },
-        {
-          "category_key": "st_lucie",
-          "source_headline": "11-year-old girl missing from Port St. Lucie found safe: FDLE - FOX 13 Tampa Bay",
-          "source_url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxQdUY3d1NXR1FUS1VpbThfOVJ2b0x2NFhuZ1F3aXVqSFBseEVHQjQtY1k1RmhUUGljZnlvQWFFSHpvTDk2VTFtdWQ5TV9FUHp6WWhKdzdNa3pmcjBSSk53VHkwQk5lYVpHTWZwWVlHT0NVQXkwc0RTcmljaWpLYy1uMk9kT2RndjZxeGlWWnQ5cnpFdjdDa3R1a3NR0gGfAUFVX3lxTFBlXzh4OGNMWlQtMmlVU3BrazBsdW5LYmpfQllFZzMwNmMyaTVsajlnSXFEQ1ZERGQyUkNDX3V5ekJZMjVVRWRJQ2c4RzAyVURJREllMFV3QUFCZEdvckZJcXZLSzNBT1VLS0ZvV2hldVRhQ0Z1UTRLRFlEUzczV3RCU0lpX2hxNEJWSWYtV2Y2b1I0UDY5ZGQyYVgyN2luOA",
-          "canonical_slug": "2026-12-19-port-st-lucie-girl-11-found-safe-after-amber-alert",
-          "canonical_headline": "Port St. Lucie girl, 11, found safe after Amber Alert",
-          "canonical_is_custom": false,
-          "identity_basis": "registry_same_event_and_persistent_story_skip",
-          "eligibility_reason": "insufficient_source_depth",
-          "evaluated": false,
-          "promoted": false,
-          "cache_hit": false,
-          "model_call": false,
-          "action": "preserve_existing_canonical"
-        },
-        {
-          "category_key": "st_lucie",
           "source_headline": "Missing 11-year-old Port St. Lucie girl found after extensive search efforts - WPTV",
           "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/search-underway-for-missing-11-year-old-port-st-lucie-girl-last-seen-in-pajamas",
           "canonical_slug": "2026-12-19-port-st-lucie-girl-11-found-safe-after-amber-alert",
@@ -1219,34 +1157,6 @@
           "cache_hit": false,
           "model_call": false,
           "action": "preserve_existing_canonical"
-        },
-        {
-          "category_key": "st_lucie",
-          "source_headline": "Fort Pierce chimp becomes first to get a pacemaker - WPBF",
-          "source_url": "https://www.wpbf.com/article/florida-chimpanzee-lifesaving-pacemaker/74745314",
-          "canonical_slug": "2026-12-18-fort-pierce-chimp-first-to-receive-a-pacemaker-has-normal-heart-reading",
-          "canonical_headline": "Fort Pierce chimp, first to receive a pacemaker, has normal heart reading",
-          "canonical_is_custom": false,
-          "identity_basis": "exact_source_and_persistent_story_skip",
-          "eligibility_reason": "newer_source_requires_materiality_decision",
-          "evaluated": true,
-          "promoted": false,
-          "cache_hit": true,
-          "model_call": false,
-          "action": "preserve_existing_canonical",
-          "semantic_status": "validated",
-          "semantic_action": "duplicate_use_existing_canonical",
-          "confidence": 1.0,
-          "shared_anchors": [
-            "Roger, a 35-year-old chimpanzee at Save the Chimps in Fort Pierce",
-            "August pacemaker procedure following a diagnosis of complete heart block",
-            "Procedure at Sawgrass Veterinary Cardiology using a Medtronic-donated wireless pacemaker",
-            "Recovery after a week of indoor monitoring and a normal latest heart reading",
-            "Identical WPBF source URL"
-          ],
-          "novel_facts": [],
-          "reason": "The incoming article repeats the same procedure, diagnosis, device, recovery and latest heart reading already present in the canonical. The changed publication date adds no substantive development.",
-          "validation_errors": []
         },
         {
           "category_key": "st_lucie",
@@ -1265,18 +1175,33 @@
         },
         {
           "category_key": "st_lucie",
-          "source_headline": "Man dies after being struck by Brightline train in St. Lucie County, sheriff says - WPEC",
-          "source_url": "https://cbs12.com/news/local/man-dies-struck-by-brightline-train-st-lucie-county-sheriffs-office-richard-del-toro-hunt-avenue-north-old-dixie-highway-brightline-investigation-train-struck-him-florida-news",
-          "canonical_slug": "2026-12-17-man-dies-after-being-struck-by-brightline-train-in-st-lucie-county",
-          "canonical_headline": "Man dies after being struck by Brightline train in St. Lucie County",
+          "source_headline": "Port St. Lucie teacher arrested on 8 counts of possessing child pornography - WPEC",
+          "source_url": "https://cbs12.com/news/local/st-lucie-county-teacher-arrested-eight-counts-child-pornography-possession-bayshore-elementary-port-st-lucie-st-martin-county-sheriff-lucie-county-florida-news",
+          "canonical_slug": "2026-12-16-bayshore-elementary-teacher-arrested-on-8-child-sexual-abuse-image-charges",
+          "canonical_headline": "Bayshore Elementary teacher arrested on 8 child sexual abuse image charges",
           "canonical_is_custom": false,
           "identity_basis": "exact_source_and_persistent_story_skip",
-          "eligibility_reason": "incoming_not_newer_than_canonical",
-          "evaluated": false,
+          "eligibility_reason": "newer_source_requires_materiality_decision",
+          "evaluated": true,
           "promoted": false,
-          "cache_hit": false,
+          "cache_hit": true,
           "model_call": false,
-          "action": "preserve_existing_canonical"
+          "action": "preserve_existing_canonical",
+          "semantic_status": "validated",
+          "semantic_action": "duplicate_use_existing_canonical",
+          "confidence": 1.0,
+          "shared_anchors": [
+            "Jason Scott Rosenberg, 31, arrested while heading to Bayshore Elementary School on eight child sexual abuse image possession charges",
+            "Martin County investigation began with a June Internet Crimes Against Children Task Force tip",
+            "Reported confession, ongoing review of additional devices and possible further charges",
+            "St. Lucie Public Schools terminating his employment",
+            "Booking into Martin County Jail on a $200,000 bond"
+          ],
+          "novel_facts": [
+            "Incoming article describes footage of Rosenberg leaving the sheriff’s office in handcuffs."
+          ],
+          "reason": "The incoming article repeats the same arrest and all substantive investigative, employment and public-service facts already in the canonical body. Footage description and additional quotation add routine scene detail and rhetoric, not a material development.",
+          "validation_errors": []
         }
       ],
       "new_publication_stale_rejected_count": 2,
@@ -1285,9 +1210,9 @@
       "final_publication_quality_rejections": [
         {
           "surface": "hero",
-          "headline": "St. Lucie County deputies seek man accused of setting girlfriend on fire",
-          "source_url": "https://www.wpbf.com/article/st-lucie-county-deputies-search-armed-man/74757825",
-          "canonical_slug": "",
+          "headline": "St. Lucie County search continues for armed man accused of setting girlfriend on fire",
+          "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/deputies-search-for-armed-and-dangerous-man-accused-of-setting-woman-on-fire-slcso",
+          "canonical_slug": "2026-12-21-st-lucie-county-deputies-search-for-man-accused-of-setting-girlfriend-on-fire",
           "material_update_authorized": false,
           "reason": "deterministic_copydesk",
           "issue_codes": [
@@ -1295,15 +1220,17 @@
           ]
         }
       ],
-      "elapsed_seconds": 63.253
+      "live_hero_headline": "3-month-old dies after being found in toilet at Fort Pierce home",
+      "generated_card_count": 0,
+      "elapsed_seconds": 101.719
     },
     {
       "category_key": "indian_river",
       "category_label": "Indian River County",
       "status": "category_eligibility_archive_recovery",
-      "fetched_candidate_count": 26,
+      "fetched_candidate_count": 25,
       "fresh_candidate_count": 25,
-      "publishable_source_count": 1,
+      "publishable_source_count": 2,
       "selected_source_count": 0,
       "cache_hit": false,
       "archive_recovery_requested": true,
@@ -1320,47 +1247,44 @@
       "article_framing_rejections": [],
       "category_eligibility_mode": "existing_geographic_enforce",
       "category_eligibility_policy": "county_locality",
-      "category_eligibility_assessed_count": 1,
+      "category_eligibility_assessed_count": 2,
       "category_eligibility_rejection_count": 0,
       "category_eligibility_rejections": [],
-      "published_story_duplicate_suppression_count": 1,
-      "published_story_duplicate_suppressions": [
+      "published_story_duplicate_suppression_count": 0,
+      "published_story_duplicate_suppressions": [],
+      "story_aware_update_context_count": 1,
+      "story_aware_update_context_bindings": [
         {
-          "category_key": "indian_river",
-          "source_headline": "Deputies search for armed and dangerous man accused of setting woman on fire: SLCSO",
+          "source_headline": "St. Lucie County deputies search for armed, dangerous man accused of setting girlfriend on fire",
           "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/deputies-search-for-armed-and-dangerous-man-accused-of-setting-woman-on-fire-slcso",
-          "editorial_story_id": "story_035302",
+          "publisher": "www.wptv.com",
           "canonical_slug": "2026-12-21-st-lucie-county-deputies-search-for-man-accused-of-setting-girlfriend-on-fire",
           "canonical_headline": "St. Lucie County deputies search for man accused of setting girlfriend on fire",
-          "basis": "exact_source_and_persistent_story_skip",
-          "reason": "registry_skip_story_already_published"
+          "basis": "exact_source_url",
+          "identity_keys": [
+            "story:story_035302",
+            "source:https://www.wptv.com/news/treasure-coast/region-st-lucie-county/deputies-search-for-armed-and-dangerous-man-accused-of-setting-woman-on-fire-slcso"
+          ],
+          "match_confidence": 0.99,
+          "evidence_dimensions": [
+            "story",
+            "source"
+          ],
+          "decision_trace": [
+            "deterministic_identity_keys=story:story_035302,source:https://www.wptv.com/news/treasure-coast/region-st-lucie-county/deputies-search-for-armed-and-dangerous-man-accused-of-setting-woman-on-fire-slcso",
+            "write_authorized=True"
+          ],
+          "relationship": "same_event_verified",
+          "final_publication_action": "canonical_bound_before_generation"
         }
       ],
-      "story_aware_update_context_count": 0,
-      "story_aware_update_context_bindings": [],
       "material_update_promotion_evaluation_count": 0,
       "material_update_promotion_count": 0,
       "material_update_promotion_cache_hit_count": 0,
       "material_update_promotion_model_call_count": 0,
-      "material_update_promotion_decisions": [
-        {
-          "category_key": "indian_river",
-          "source_headline": "Deputies search for armed and dangerous man accused of setting woman on fire: SLCSO",
-          "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/deputies-search-for-armed-and-dangerous-man-accused-of-setting-woman-on-fire-slcso",
-          "canonical_slug": "2026-12-21-st-lucie-county-deputies-search-for-man-accused-of-setting-girlfriend-on-fire",
-          "canonical_headline": "St. Lucie County deputies search for man accused of setting girlfriend on fire",
-          "canonical_is_custom": false,
-          "identity_basis": "exact_source_and_persistent_story_skip",
-          "eligibility_reason": "incoming_not_newer_than_canonical",
-          "evaluated": false,
-          "promoted": false,
-          "cache_hit": false,
-          "model_call": false,
-          "action": "preserve_existing_canonical"
-        }
-      ],
+      "material_update_promotion_decisions": [],
       "new_publication_stale_rejected_count": 0,
-      "elapsed_seconds": 27.908
+      "elapsed_seconds": 32.42
     }
   ]
 }
