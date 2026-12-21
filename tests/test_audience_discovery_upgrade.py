@@ -213,7 +213,7 @@ def test_housing_excludes_conservation_and_isolated_property_damage():
 
 
 def test_topic_hub_news_titles_are_consistent_across_search_and_navigation(tmp_path, monkeypatch):
-    """Every public topic hub must identify itself as local news, without URL changes."""
+    """News hubs keep their news titles; buying guides retain distinct shopping branding."""
     import json
     from html import escape
     import re
@@ -224,6 +224,7 @@ def test_topic_hub_news_titles_are_consistent_across_search_and_navigation(tmp_p
         "housing": "Treasure Coast Housing News",
         "property-taxes": "Treasure Coast Property Tax News",
         "hurricane-guide": "Treasure Coast Hurricane News & Preparedness",
+        "buying-guides": "Buying Guides",
     }
     assert set(d.TOPICS) == set(expected)
     rows = [story(f"{key}-{i}", f"Story {i}", topic=key) for key in expected for i in range(3)]
@@ -246,7 +247,11 @@ def test_topic_hub_news_titles_are_consistent_across_search_and_navigation(tmp_p
         assert f"<title>{full_title}</title>" in page
         assert f'<meta property="og:title" content="{full_title}">' in page
         description = escape(d.TOPICS[slug][2], quote=True)
-        assert "news" in description.lower()
+        if slug == "buying-guides":
+            assert "at no additional cost to you" in description
+            assert "news" not in title.lower()
+        else:
+            assert "news" in description.lower()
         assert f'<meta name="description" content="{description}">' in page
         assert f'<meta property="og:description" content="{description}">' in page
         canonical = f"https://treasurecoast.today/{slug}/"
@@ -254,7 +259,8 @@ def test_topic_hub_news_titles_are_consistent_across_search_and_navigation(tmp_p
         schema = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', page).group(1))
         assert schema["name"] == title and schema["url"] == canonical
         assert schema["description"] == d.TOPICS[slug][2]
-        assert "<h2>Latest news</h2>" in page
+        listing_heading = "All buying guides" if slug == "buying-guides" else "Latest news"
+        assert f"<h2>{listing_heading}</h2>" in page
         assert f'<a href="/{slug}/">{label}</a>' in home
         article = d.article_topic_links("<!-- TCT_ARTICLE_RECIRCULATION_END -->", rows[list(expected).index(slug) * 3], tmp_path)
         assert f'<a href="/{slug}/">{label}</a>' in article
