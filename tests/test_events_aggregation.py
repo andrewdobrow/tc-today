@@ -393,7 +393,10 @@ def test_launch_artifacts_validate_without_network():
 def test_events_workflow_is_independent_scheduled_and_serialized_with_pages_deploy():
     path = ROOT / ".github" / "workflows" / "update-events.yml"
     text = path.read_text(encoding="utf-8")
-    assert "cron: '17 10,22 * * *'" in text
+    # Exactly one scheduled refresh, retaining the existing evening UTC slot.
+    cron_lines = [line.strip() for line in text.splitlines() if line.strip().startswith("- cron:")]
+    assert cron_lines == ["- cron: '17 22 * * *'"]
+    assert "workflow_dispatch:" in text
     assert 'group: "pages"' in text
     assert "python -u scripts/update_events.py" in text
     assert "python -u scripts/build_audience_features.py --events-only" in text
