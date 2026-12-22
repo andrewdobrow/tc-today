@@ -317,6 +317,23 @@ jobs:
           BUNNY_STORAGE_API_HOST: ${{ vars.BUNNY_STORAGE_API_HOST || '' }}
           BUNNY_CDN_BASE_URL: ${{ vars.BUNNY_CDN_BASE_URL || '' }}
 
+      # Read-only trial: reuse validated generated copy without creating public URLs.
+      # Turn off immediately with repository variable TCT_FOLLOWUP_TRIAL_MODE=off.
+      - name: Preview standalone follow-up candidates
+        if: ${{ !inputs.custom_only && (vars.TCT_FOLLOWUP_TRIAL_MODE == '' || vars.TCT_FOLLOWUP_TRIAL_MODE == 'shadow') }}
+        continue-on-error: true
+        run: python scripts/followup_publishing_trial.py --out "$RUNNER_TEMP/tct-followup-trial"
+
+      - name: Upload follow-up trial review
+        if: ${{ !inputs.custom_only && (vars.TCT_FOLLOWUP_TRIAL_MODE == '' || vars.TCT_FOLLOWUP_TRIAL_MODE == 'shadow') }}
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: tct-followup-trial-${{ github.run_id }}
+          path: ${{ runner.temp }}/tct-followup-trial/
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: Save generation cache even when generation fails
         if: always()
         uses: actions/cache/save@v4
