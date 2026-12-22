@@ -1,6 +1,6 @@
 {
   "schema_version": 7,
-  "generated_at": "2026-12-22T02:52:49Z",
+  "generated_at": "2026-12-22T11:55:08Z",
   "policy": {
     "mode": "fail_closed_archive_recovery",
     "model_call_timeout_seconds": 120.0,
@@ -26,18 +26,18 @@
       "no_category_eligible_sources": 5
     },
     "model_attempt_count": 4,
-    "model_elapsed_seconds": 244.851,
+    "model_elapsed_seconds": 235.643,
     "archive_recovery_requested_count": 7,
     "sports_expired_event_preview_count": 0,
     "contextual_update_lead_rejection_count": 0,
     "article_framing_rejection_count": 2,
-    "category_eligibility_rejection_count": 3,
-    "published_story_duplicate_suppression_count": 22,
-    "story_aware_update_context_count": 2,
-    "material_update_promotion_evaluation_count": 7,
-    "material_update_promotion_count": 2,
-    "material_update_promotion_cache_hit_count": 5,
-    "material_update_promotion_model_call_count": 2
+    "category_eligibility_rejection_count": 5,
+    "published_story_duplicate_suppression_count": 19,
+    "story_aware_update_context_count": 10,
+    "material_update_promotion_evaluation_count": 8,
+    "material_update_promotion_count": 5,
+    "material_update_promotion_cache_hit_count": 4,
+    "material_update_promotion_model_call_count": 4
   },
   "categories": [
     {
@@ -46,7 +46,7 @@
       "status": "category_eligibility_archive_recovery",
       "fetched_candidate_count": 30,
       "fresh_candidate_count": 26,
-      "publishable_source_count": 6,
+      "publishable_source_count": 9,
       "selected_source_count": 0,
       "cache_hit": false,
       "archive_recovery_requested": true,
@@ -63,9 +63,25 @@
       "article_framing_rejections": [],
       "category_eligibility_mode": "enforce",
       "category_eligibility_policy": "central_government_action_required",
-      "category_eligibility_assessed_count": 1,
-      "category_eligibility_rejection_count": 1,
+      "category_eligibility_assessed_count": 2,
+      "category_eligibility_rejection_count": 2,
       "category_eligibility_rejections": [
+        {
+          "contract_version": "1.0-local-government-central-action",
+          "category_key": "local_gov",
+          "mode": "enforce",
+          "policy": "central_government_action_required",
+          "eligible": false,
+          "would_reject": true,
+          "reason": "competing_story_form_without_government_action",
+          "positive_signals": [],
+          "competing_signals": [
+            "crime_incident:arrested"
+          ],
+          "local_nexus_signals": [],
+          "headline": "Fort Pierce mother arrested after 3-month-old baby found dead in toilet",
+          "source_url": "https://www.wptv.com/news/local-news/our-community/fort-pierce/fort-pierce-mother-arrested-after-3-month-old-baby-found-dead-in-toilet"
+        },
         {
           "contract_version": "1.0-local-government-central-action",
           "category_key": "local_gov",
@@ -101,7 +117,7 @@
           "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/deputies-search-for-armed-and-dangerous-man-accused-of-setting-woman-on-fire-slcso",
           "editorial_story_id": "story_035302",
           "canonical_slug": "2026-12-21-st-lucie-county-deputies-search-for-man-accused-of-setting-girlfriend-on-fire",
-          "canonical_headline": "St. Lucie County deputies search for man accused of setting girlfriend on fire",
+          "canonical_headline": "Man accused of setting girlfriend on fire in St. Lucie County captured, faces attempted homicide charge",
           "basis": "exact_source_and_persistent_story_skip",
           "reason": "registry_skip_story_already_published"
         },
@@ -126,13 +142,89 @@
           "reason": "registry_skip_story_already_published"
         }
       ],
-      "story_aware_update_context_count": 0,
-      "story_aware_update_context_bindings": [],
-      "material_update_promotion_evaluation_count": 1,
-      "material_update_promotion_count": 1,
-      "material_update_promotion_cache_hit_count": 0,
+      "story_aware_update_context_count": 1,
+      "story_aware_update_context_bindings": [
+        {
+          "source_headline": "Fort Pierce mother arrested after 3-month-old baby found dead in toilet",
+          "source_url": "https://www.wptv.com/news/local-news/our-community/fort-pierce/fort-pierce-mother-arrested-after-3-month-old-baby-found-dead-in-toilet",
+          "publisher": "www.wptv.com",
+          "canonical_slug": "2026-12-21-3-month-old-dies-after-being-found-in-toilet-at-fort-pierce-home",
+          "canonical_headline": "3-month-old dies after being found in toilet at Fort Pierce home",
+          "basis": "event-identity-authority:precise_location_plus_distinctive_facts",
+          "identity_keys": [
+            "incident:named-person-death:anteeshia-almore",
+            "story:story_035422",
+            "source:https://www.wptv.com/news/local-news/our-community/fort-pierce/fort-pierce-mother-arrested-after-3-month-old-baby-found-dead-in-toilet"
+          ],
+          "match_confidence": 0.95,
+          "evidence_dimensions": [
+            "bounded_time_window",
+            "shared_locality",
+            "shared_event_family",
+            "shared_precise_location",
+            "shared_agency",
+            "shared_subject_phrase",
+            "shared_headline_topic",
+            "distinctive_fact_overlap"
+          ],
+          "decision_trace": [
+            "left_identity_origin=source_derived",
+            "right_identity_origin=source_derived",
+            "publication_gap_days=1",
+            "shared_locality=['fort-pierce']",
+            "shared_event_families=['child-death']",
+            "shared_named_people=[]",
+            "shared_precise_locations=['1200-block-of-avenue']",
+            "shared_agencies=['fort-pierce-police']",
+            "shared_subject_phrases=['month-old-baby']",
+            "shared_headline_topic_core=['baby', 'fort', 'found', 'month', 'old', 'toilet']",
+            "shared_distinctive_token_count=37",
+            "identity_outcome=same_event_verified",
+            "evidence_tier=hard_composite_identity",
+            "write_authorized=True"
+          ],
+          "relationship": "same_event_verified",
+          "final_publication_action": "canonical_bound_before_generation"
+        }
+      ],
+      "material_update_promotion_evaluation_count": 2,
+      "material_update_promotion_count": 2,
+      "material_update_promotion_cache_hit_count": 1,
       "material_update_promotion_model_call_count": 1,
       "material_update_promotion_decisions": [
+        {
+          "category_key": "local_gov",
+          "source_headline": "Fort Pierce mother arrested after 3-month-old baby found dead in toilet",
+          "source_url": "https://www.wptv.com/news/local-news/our-community/fort-pierce/fort-pierce-mother-arrested-after-3-month-old-baby-found-dead-in-toilet",
+          "canonical_slug": "2026-12-21-3-month-old-dies-after-being-found-in-toilet-at-fort-pierce-home",
+          "canonical_headline": "3-month-old dies after being found in toilet at Fort Pierce home",
+          "canonical_is_custom": false,
+          "identity_basis": "same_event_and_persistent_story_skip",
+          "eligibility_reason": "newer_source_requires_materiality_decision",
+          "evaluated": true,
+          "promoted": true,
+          "cache_hit": false,
+          "model_call": true,
+          "action": "update_existing_canonical",
+          "semantic_status": "validated",
+          "semantic_action": "update_existing_canonical",
+          "confidence": 0.99,
+          "shared_anchors": [
+            "A 3-month-old infant was found unresponsive inside a toilet at a home on the 1200 block of Avenue O in Fort Pierce.",
+            "Family members were holding the infant when first responders arrived.",
+            "The infant died after being transported to Lawnwood hospital.",
+            "Fort Pierce police are investigating the death."
+          ],
+          "novel_facts": [
+            "Police arrested the infant's mother, 20-year-old Anteeshia Almore, on one count of child neglect; she is being held at the St. Lucie County Jail.",
+            "Investigators say Almore left the infant unattended while she went drinking and had not asked anyone to supervise him.",
+            "Police identified the baby's uncle as the person who discovered him and began CPR.",
+            "Police say they have not determined how the infant entered the toilet or his cause and manner of death; medical examiner findings are pending.",
+            "Maj. Mike Santiago said investigators do not believe the infant possessed the motor skills to reach and enter the toilet independently."
+          ],
+          "reason": "The location, infant's age, distinctive discovery circumstances and hospital death establish the same incident. The mother's arrest and neglect charge are material developments absent from the canonical, and the attributed investigative findings meaningfully clarify what police know and what remains unresolved. These developments belong in the existing incident article rather than a separate follow-up URL.",
+          "validation_errors": []
+        },
         {
           "category_key": "local_gov",
           "source_headline": "Fort Pierce police investigate death of 3-month-old infant found in toilet; mother faces child neglect charge",
@@ -144,8 +236,8 @@
           "eligibility_reason": "newer_source_requires_materiality_decision",
           "evaluated": true,
           "promoted": true,
-          "cache_hit": false,
-          "model_call": true,
+          "cache_hit": true,
+          "model_call": false,
           "action": "update_existing_canonical",
           "semantic_status": "validated",
           "semantic_action": "update_existing_canonical",
@@ -184,7 +276,7 @@
           "source_headline": "Man accused of setting girlfriend on fire in St. Lucie County arrested after hours-long manhunt",
           "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/deputies-search-for-armed-and-dangerous-man-accused-of-setting-woman-on-fire-slcso",
           "canonical_slug": "2026-12-21-st-lucie-county-deputies-search-for-man-accused-of-setting-girlfriend-on-fire",
-          "canonical_headline": "St. Lucie County deputies search for man accused of setting girlfriend on fire",
+          "canonical_headline": "Man accused of setting girlfriend on fire in St. Lucie County captured, faces attempted homicide charge",
           "canonical_is_custom": false,
           "identity_basis": "exact_source_and_persistent_story_skip",
           "eligibility_reason": "incoming_not_newer_than_canonical",
@@ -226,13 +318,13 @@
         }
       ],
       "new_publication_stale_rejected_count": 0,
-      "elapsed_seconds": 50.187
+      "elapsed_seconds": 56.241
     },
     {
       "category_key": "crime",
       "category_label": "Crime & Safety",
       "status": "generated_live",
-      "fetched_candidate_count": 29,
+      "fetched_candidate_count": 30,
       "fresh_candidate_count": 26,
       "publishable_source_count": 11,
       "selected_source_count": 6,
@@ -243,11 +335,11 @@
         {
           "attempt": 1,
           "timeout_seconds": 120.0,
-          "elapsed_seconds": 39.112,
+          "elapsed_seconds": 37.858,
           "result": "success"
         }
       ],
-      "model_elapsed_seconds": 39.112,
+      "model_elapsed_seconds": 37.858,
       "failure_code": "",
       "failure_summary": "",
       "sports_expired_event_preview_count": 0,
@@ -273,44 +365,96 @@
           "competing_signals": [],
           "local_nexus_signals": [],
           "headline": "Alleged Target shoplifting lands Port St. Lucie woman a felony child abuse charge - WPEC",
-          "source_url": "https://cbs12.com/news/crime/alleged-target-shoplifting-lands-port-st-lucie-woman-a-felony-child-abuse-charge-exposing-minor-circumstances-possible-apprehension-florida-crime-news"
+          "source_url": "https://cbs12.com/news/local/alleged-target-shoplifting-lands-port-st-lucie-woman-a-felony-child-abuse-charge-exposing-minor-circumstances-possible-apprehension-florida-crime-news"
         }
       ],
-      "published_story_duplicate_suppression_count": 3,
+      "published_story_duplicate_suppression_count": 4,
       "published_story_duplicate_suppressions": [
+        {
+          "category_key": "crime",
+          "source_headline": "Man accused of setting girlfriend on fire in St. Lucie County arrested after hours-long manhunt - WFLX",
+          "source_url": "https://www.wflx.com/2026/12/21/man-accused-setting-girlfriend-fire-st-lucie-county-arrested-after-hours-long-manhunt",
+          "editorial_story_id": "story_035302",
+          "canonical_slug": "2026-12-21-st-lucie-county-deputies-search-for-man-accused-of-setting-girlfriend-on-fire",
+          "canonical_headline": "Man accused of setting girlfriend on fire in St. Lucie County captured, faces attempted homicide charge",
+          "basis": "registry_same_event_and_persistent_story_skip",
+          "reason": "registry_skip_story_already_published"
+        },
+        {
+          "category_key": "crime",
+          "source_headline": "St. Lucie County deputies apprehend man accused of setting girlfriend on fire - WPBF",
+          "source_url": "https://www.wpbf.com/article/st-lucie-county-deputies-search-armed-man/74757825",
+          "editorial_story_id": "story_035302",
+          "canonical_slug": "2026-12-21-st-lucie-county-deputies-search-for-man-accused-of-setting-girlfriend-on-fire",
+          "canonical_headline": "Man accused of setting girlfriend on fire in St. Lucie County captured, faces attempted homicide charge",
+          "basis": "registry_same_event_and_persistent_story_skip",
+          "reason": "registry_skip_story_already_published"
+        },
+        {
+          "category_key": "crime",
+          "source_headline": "Human remains found at St. Lucie County solar farm identified as missing Davie man - WPEC",
+          "source_url": "https://cbs12.com/news/local/human-skeletal-remains-found-st-lucie-county-solar-farm-identified-missing-davie-man-stephen-warren-gibbs-ii-abandoned-vehicle-florida-turnpike-richard-del-toro-treasure-coast-florida-news-december-21-2026",
+          "editorial_story_id": "story_034452",
+          "canonical_slug": "2026-12-16-skeletal-human-remains-found-at-minute-maid-road-solar-farm-in-st-lucie-county",
+          "canonical_headline": "Remains found at St. Lucie County solar farm identified as 30-year-old Davie man",
+          "basis": "registry_same_event_and_persistent_story_skip",
+          "reason": "registry_skip_story_already_published"
+        },
         {
           "category_key": "crime",
           "source_headline": "Man accused of setting girlfriend on fire in St. Lucie County arrested after hours-long manhunt - WPTV",
           "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/deputies-search-for-armed-and-dangerous-man-accused-of-setting-woman-on-fire-slcso",
           "editorial_story_id": "story_035302",
           "canonical_slug": "2026-12-21-st-lucie-county-deputies-search-for-man-accused-of-setting-girlfriend-on-fire",
-          "canonical_headline": "St. Lucie County deputies search for man accused of setting girlfriend on fire",
+          "canonical_headline": "Man accused of setting girlfriend on fire in St. Lucie County captured, faces attempted homicide charge",
           "basis": "exact_source_and_persistent_story_skip",
-          "reason": "registry_skip_story_already_published"
-        },
-        {
-          "category_key": "crime",
-          "source_headline": "Martin County Sheriff's Office lieutenant takes home Hobe Sound Hero Award - WPEC",
-          "source_url": "https://cbs12.com/news/local/martin-county-sheriffs-office-lieutenant-david-rosko-hobe-sound-hero-award-law-enforcement-professional-of-the-year-chamber-of-commerce-viper-crime-suppression-unit-florida-news-december-20-2026",
-          "editorial_story_id": "story_035235",
-          "canonical_slug": "2026-12-20-martin-county-lt-david-rosko-earns-hobe-sound-law-enforcement-honor",
-          "canonical_headline": "Martin County Lt. David Rosko earns Hobe Sound law enforcement honor",
-          "basis": "exact_source_and_persistent_story_skip",
-          "reason": "registry_skip_story_already_published"
-        },
-        {
-          "category_key": "crime",
-          "source_headline": "Fort Pierce police searching for missing 13-year-old AA'Niya Wilson - WPEC",
-          "source_url": "https://cbs12.com/newsletter-daily/missing-13-year-old-fort-pierce-girl-aan-iya-wilson-missing-juvenile-alert-north-12th-street-fort-pierce-police-department-st-lucie-county-florida-news-december-19-2026",
-          "editorial_story_id": "story_035117",
-          "canonical_slug": "2026-12-19-fort-pierce-police-search-for-missing-13-year-old-aaniya-wilson",
-          "canonical_headline": "Fort Pierce police confirm missing 13-year-old AA'Niya Wilson found safe",
-          "basis": "same_event_and_persistent_story_skip",
           "reason": "registry_skip_story_already_published"
         }
       ],
-      "story_aware_update_context_count": 1,
+      "story_aware_update_context_count": 4,
       "story_aware_update_context_bindings": [
+        {
+          "source_headline": "Fort Pierce mother arrested after 3-month-old baby found dead in toilet",
+          "source_url": "https://www.wptv.com/news/local-news/our-community/fort-pierce/fort-pierce-mother-arrested-after-3-month-old-baby-found-dead-in-toilet",
+          "publisher": "www.wptv.com",
+          "canonical_slug": "2026-12-21-3-month-old-dies-after-being-found-in-toilet-at-fort-pierce-home",
+          "canonical_headline": "3-month-old dies after being found in toilet at Fort Pierce home",
+          "basis": "event-identity-authority:precise_location_plus_distinctive_facts",
+          "identity_keys": [
+            "incident:named-person-death:anteeshia-almore",
+            "story:story_035422",
+            "source:https://www.wptv.com/news/local-news/our-community/fort-pierce/fort-pierce-mother-arrested-after-3-month-old-baby-found-dead-in-toilet"
+          ],
+          "match_confidence": 0.95,
+          "evidence_dimensions": [
+            "bounded_time_window",
+            "shared_locality",
+            "shared_event_family",
+            "shared_precise_location",
+            "shared_agency",
+            "shared_subject_phrase",
+            "shared_headline_topic",
+            "distinctive_fact_overlap"
+          ],
+          "decision_trace": [
+            "left_identity_origin=source_derived",
+            "right_identity_origin=source_derived",
+            "publication_gap_days=1",
+            "shared_locality=['fort-pierce']",
+            "shared_event_families=['child-death']",
+            "shared_named_people=[]",
+            "shared_precise_locations=['1200-block-of-avenue']",
+            "shared_agencies=['fort-pierce-police']",
+            "shared_subject_phrases=['month-old-baby']",
+            "shared_headline_topic_core=['baby', 'fort', 'found', 'month', 'old', 'toilet']",
+            "shared_distinctive_token_count=37",
+            "identity_outcome=same_event_verified",
+            "evidence_tier=hard_composite_identity",
+            "write_authorized=True"
+          ],
+          "relationship": "same_event_verified",
+          "final_publication_action": "canonical_bound_before_generation"
+        },
         {
           "source_headline": "Fort Pierce mother arrested after 3-month-old child found unresponsive in toilet - WPBF",
           "source_url": "https://www.wpbf.com/article/fort-pierce-baby-dies-toilet/74758829",
@@ -334,19 +478,181 @@
           ],
           "relationship": "same_event_verified",
           "final_publication_action": "canonical_bound_before_generation"
+        },
+        {
+          "source_headline": "Fort Pierce mother arrested after 3-month-old baby found dead in toilet - WFLX",
+          "source_url": "https://www.wflx.com/2026/12/22/fort-pierce-mother-arrested-after-3-month-old-baby-found-dead-toilet",
+          "publisher": "www.wflx.com",
+          "canonical_slug": "2026-12-21-3-month-old-dies-after-being-found-in-toilet-at-fort-pierce-home",
+          "canonical_headline": "3-month-old dies after being found in toilet at Fort Pierce home",
+          "basis": "event-identity-authority:precise_location_plus_distinctive_facts",
+          "identity_keys": [
+            "incident:named-person-death:anteeshia-almore",
+            "story:story_035422",
+            "source:https://www.wflx.com/2026/12/22/fort-pierce-mother-arrested-after-3-month-old-baby-found-dead-toilet"
+          ],
+          "match_confidence": 0.95,
+          "evidence_dimensions": [
+            "bounded_time_window",
+            "shared_locality",
+            "shared_event_family",
+            "shared_precise_location",
+            "shared_agency",
+            "shared_subject_phrase",
+            "shared_headline_topic",
+            "distinctive_fact_overlap"
+          ],
+          "decision_trace": [
+            "left_identity_origin=source_derived",
+            "right_identity_origin=source_derived",
+            "publication_gap_days=1",
+            "shared_locality=['fort-pierce']",
+            "shared_event_families=['child-death']",
+            "shared_named_people=[]",
+            "shared_precise_locations=['1200-block-of-avenue']",
+            "shared_agencies=['fort-pierce-police']",
+            "shared_subject_phrases=['month-old-baby']",
+            "shared_headline_topic_core=['baby', 'fort', 'found', 'month', 'old', 'toilet']",
+            "shared_distinctive_token_count=37",
+            "identity_outcome=same_event_verified",
+            "evidence_tier=hard_composite_identity",
+            "write_authorized=True"
+          ],
+          "relationship": "same_event_verified",
+          "final_publication_action": "canonical_bound_before_generation"
+        },
+        {
+          "source_headline": "Fort Pierce mother arrested after 3-month-old baby found dead in toilet - WPTV",
+          "source_url": "https://www.wptv.com/news/local-news/our-community/fort-pierce/fort-pierce-mother-arrested-after-3-month-old-baby-found-dead-in-toilet",
+          "publisher": "www.wptv.com",
+          "canonical_slug": "2026-12-21-3-month-old-dies-after-being-found-in-toilet-at-fort-pierce-home",
+          "canonical_headline": "3-month-old dies after being found in toilet at Fort Pierce home",
+          "basis": "event-identity-authority:precise_location_plus_distinctive_facts",
+          "identity_keys": [
+            "incident:named-person-death:anteeshia-almore",
+            "story:story_035422",
+            "source:https://www.wptv.com/news/local-news/our-community/fort-pierce/fort-pierce-mother-arrested-after-3-month-old-baby-found-dead-in-toilet"
+          ],
+          "match_confidence": 0.95,
+          "evidence_dimensions": [
+            "bounded_time_window",
+            "shared_locality",
+            "shared_event_family",
+            "shared_precise_location",
+            "shared_agency",
+            "shared_subject_phrase",
+            "shared_headline_topic",
+            "distinctive_fact_overlap"
+          ],
+          "decision_trace": [
+            "left_identity_origin=source_derived",
+            "right_identity_origin=source_derived",
+            "publication_gap_days=1",
+            "shared_locality=['fort-pierce']",
+            "shared_event_families=['child-death']",
+            "shared_named_people=[]",
+            "shared_precise_locations=['1200-block-of-avenue']",
+            "shared_agencies=['fort-pierce-police']",
+            "shared_subject_phrases=['month-old-baby']",
+            "shared_headline_topic_core=['baby', 'fort', 'found', 'month', 'old', 'toilet']",
+            "shared_distinctive_token_count=37",
+            "identity_outcome=same_event_verified",
+            "evidence_tier=hard_composite_identity",
+            "write_authorized=True"
+          ],
+          "relationship": "same_event_verified",
+          "final_publication_action": "canonical_bound_before_generation"
         }
       ],
-      "material_update_promotion_evaluation_count": 1,
-      "material_update_promotion_count": 1,
+      "material_update_promotion_evaluation_count": 3,
+      "material_update_promotion_count": 3,
       "material_update_promotion_cache_hit_count": 0,
-      "material_update_promotion_model_call_count": 1,
+      "material_update_promotion_model_call_count": 3,
       "material_update_promotion_decisions": [
+        {
+          "category_key": "crime",
+          "source_headline": "Fort Pierce mother arrested after 3-month-old child found unresponsive in toilet - WPBF",
+          "source_url": "https://www.wpbf.com/article/fort-pierce-baby-dies-toilet/74758829",
+          "canonical_slug": "2026-12-21-3-month-old-dies-after-being-found-in-toilet-at-fort-pierce-home",
+          "canonical_headline": "3-month-old dies after being found in toilet at Fort Pierce home",
+          "canonical_is_custom": false,
+          "identity_basis": "exact_source_and_persistent_story_skip",
+          "eligibility_reason": "newer_source_requires_materiality_decision",
+          "evaluated": true,
+          "promoted": true,
+          "cache_hit": false,
+          "model_call": true,
+          "action": "update_existing_canonical",
+          "semantic_status": "validated",
+          "semantic_action": "update_existing_canonical",
+          "confidence": 0.99,
+          "shared_anchors": [
+            "A 3-month-old infant found unresponsive in a toilet at a Fort Pierce home died at the hospital.",
+            "The incident occurred in the 1200 block of Avenue O, with police called shortly after midnight Monday.",
+            "Both articles use the same WPBF source URL and cite Fort Pierce police."
+          ],
+          "novel_facts": [
+            "The infant is identified as Denzell Pride.",
+            "His mother, 20-year-old Anteeshia Almoore, was arrested and charged with felony child neglect for allegedly leaving him unattended; she is not charged with killing him.",
+            "Police say Almoore left the infant on a mattress around 11:30 p.m. Sunday to go drinking with friends.",
+            "Police report no obvious signs of trauma and say the cause of death and how the infant entered the toilet remain undetermined, but he could not have gotten there himself.",
+            "Police say additional charges are possible pending investigative and medical examiner findings."
+          ],
+          "reason": "The location, timing, infant's age, distinctive circumstances and identical source URL establish the same incident. The identification, mother's arrest and neglect charge, and newly disclosed investigative findings materially advance the brief canonical death report. They belong in that existing article rather than a separate follow-up permalink.",
+          "validation_errors": []
+        },
         {
           "category_key": "crime",
           "source_headline": "Man accused of setting girlfriend on fire in St. Lucie County arrested after hours-long manhunt - WFLX",
           "source_url": "https://www.wflx.com/2026/12/21/man-accused-setting-girlfriend-fire-st-lucie-county-arrested-after-hours-long-manhunt",
           "canonical_slug": "2026-12-21-st-lucie-county-deputies-search-for-man-accused-of-setting-girlfriend-on-fire",
-          "canonical_headline": "St. Lucie County deputies search for man accused of setting girlfriend on fire",
+          "canonical_headline": "Man accused of setting girlfriend on fire in St. Lucie County captured, faces attempted homicide charge",
+          "canonical_is_custom": false,
+          "identity_basis": "registry_same_event_and_persistent_story_skip",
+          "eligibility_reason": "incoming_not_newer_than_canonical",
+          "evaluated": false,
+          "promoted": false,
+          "cache_hit": false,
+          "model_call": false,
+          "action": "preserve_existing_canonical"
+        },
+        {
+          "category_key": "crime",
+          "source_headline": "Fort Pierce mother arrested after 3-month-old baby found dead in toilet - WFLX",
+          "source_url": "https://www.wflx.com/2026/12/22/fort-pierce-mother-arrested-after-3-month-old-baby-found-dead-toilet",
+          "canonical_slug": "2026-12-21-3-month-old-dies-after-being-found-in-toilet-at-fort-pierce-home",
+          "canonical_headline": "3-month-old dies after being found in toilet at Fort Pierce home",
+          "canonical_is_custom": false,
+          "identity_basis": "same_event_and_persistent_story_skip",
+          "eligibility_reason": "newer_source_requires_materiality_decision",
+          "evaluated": true,
+          "promoted": true,
+          "cache_hit": false,
+          "model_call": true,
+          "action": "update_existing_canonical",
+          "semantic_status": "validated",
+          "semantic_action": "update_existing_canonical",
+          "confidence": 0.99,
+          "shared_anchors": [
+            "A 3-month-old infant was found unresponsive inside a toilet at a home in the 1200 block of Avenue O in Fort Pierce.",
+            "Family members were holding the infant when first responders arrived.",
+            "The infant died after being transported to Lawnwood hospital, and Fort Pierce police are investigating."
+          ],
+          "novel_facts": [
+            "Police arrested the baby's mother, 20-year-old Anteeshia Almore, on one count of child neglect; she is being held at the St. Lucie County Jail.",
+            "Investigators say Almore left the baby unattended to go drinking and had not asked anyone to watch him.",
+            "Police identified the baby's uncle as the person who discovered him and began CPR.",
+            "Police say they have not determined how the infant entered the toilet, observed no obvious trauma, and are awaiting medical examiner findings on the cause and manner of death."
+          ],
+          "reason": "The location, infant's age, unusual discovery circumstances and hospital death establish the same incident. The mother's arrest and newly disclosed investigative findings materially advance the canonical's initial death report. They belong in that existing article, with clear attribution and without suggesting the neglect charge establishes how the baby died.",
+          "validation_errors": []
+        },
+        {
+          "category_key": "crime",
+          "source_headline": "Fort Pierce police investigate death of 3-month-old infant found in toilet; mother faces child neglect charge - WFLX",
+          "source_url": "https://www.wflx.com/2026/12/21/fort-pierce-police-investigate-death-3-month-old-baby-who-reportedly-fell-into-toilet",
+          "canonical_slug": "2026-12-21-3-month-old-dies-after-being-found-in-toilet-at-fort-pierce-home",
+          "canonical_headline": "3-month-old dies after being found in toilet at Fort Pierce home",
           "canonical_is_custom": false,
           "identity_basis": "registry_same_event_and_persistent_story_skip",
           "eligibility_reason": "newer_source_requires_materiality_decision",
@@ -359,58 +665,56 @@
           "semantic_action": "update_existing_canonical",
           "confidence": 0.99,
           "shared_anchors": [
-            "George Luttrell, 47, accused of setting his girlfriend on fire Sunday night.",
-            "Incident at a home in the 21000 block of Glades Cut Off Road around 10 p.m.",
-            "Victim suffered severe leg burns and was taken to a Miami hospital.",
-            "Two children witnessed the incident, and authorities searched for Luttrell after reports he had a rifle."
+            "A 3-month-old infant found inside a toilet at a home in the 1200 block of Avenue O in Fort Pierce.",
+            "Emergency calls shortly after midnight Monday and the infant's subsequent death at Lawnwood hospital.",
+            "An ongoing investigation by the Fort Pierce Police Department."
           ],
           "novel_facts": [
-            "Sheriff Richard Del Toro announced Luttrell was arrested around 3:30 p.m. Monday after emerging from woods near the residence.",
-            "No weapon was found on Luttrell at arrest; investigators continued searching for the firearm.",
-            "The sheriff said Luttrell faces an attempted homicide charge.",
-            "The victim was awaiting surgery Monday evening and was expected to survive; the children had been placed with relatives."
+            "Police say the infant's mother is in custody and charged with child neglect.",
+            "Police allege the mother left the infant unattended to go out drinking and that an uncle living at the home found the child in the toilet about an hour later.",
+            "Investigators report conflicting accounts and say they do not know exactly what happened; Maj. Mike Santiago explicitly disputes that a 3-month-old could independently crawl into the toilet."
           ],
-          "reason": "The incoming report directly updates the same attack and manhunt. The arrest materially supersedes the canonical's at-large status and public warning, while the reported charge and victim prognosis add consequential developments. These belong in the existing incident article rather than a separate follow-up URL.",
+          "reason": "The location, infant's age, timing and circumstances establish the same death investigation. The mother's custody and child neglect charge are material developments absent from the canonical. The police account and explicit uncertainty also meaningfully deepen understanding and should be attributed carefully without asserting how the infant entered the toilet. These developments belong in the existing incident article, not a separate follow-up permalink.",
           "validation_errors": []
+        },
+        {
+          "category_key": "crime",
+          "source_headline": "St. Lucie County deputies apprehend man accused of setting girlfriend on fire - WPBF",
+          "source_url": "https://www.wpbf.com/article/st-lucie-county-deputies-search-armed-man/74757825",
+          "canonical_slug": "2026-12-21-st-lucie-county-deputies-search-for-man-accused-of-setting-girlfriend-on-fire",
+          "canonical_headline": "Man accused of setting girlfriend on fire in St. Lucie County captured, faces attempted homicide charge",
+          "canonical_is_custom": false,
+          "identity_basis": "registry_same_event_and_persistent_story_skip",
+          "eligibility_reason": "material_update_source_already_absorbed",
+          "evaluated": false,
+          "promoted": false,
+          "cache_hit": false,
+          "model_call": false,
+          "action": "preserve_existing_canonical"
+        },
+        {
+          "category_key": "crime",
+          "source_headline": "Human remains found at St. Lucie County solar farm identified as missing Davie man - WPEC",
+          "source_url": "https://cbs12.com/news/local/human-skeletal-remains-found-st-lucie-county-solar-farm-identified-missing-davie-man-stephen-warren-gibbs-ii-abandoned-vehicle-florida-turnpike-richard-del-toro-treasure-coast-florida-news-december-21-2026",
+          "canonical_slug": "2026-12-16-skeletal-human-remains-found-at-minute-maid-road-solar-farm-in-st-lucie-county",
+          "canonical_headline": "Remains found at St. Lucie County solar farm identified as 30-year-old Davie man",
+          "canonical_is_custom": false,
+          "identity_basis": "registry_same_event_and_persistent_story_skip",
+          "eligibility_reason": "incoming_not_newer_than_canonical",
+          "evaluated": false,
+          "promoted": false,
+          "cache_hit": false,
+          "model_call": false,
+          "action": "preserve_existing_canonical"
         },
         {
           "category_key": "crime",
           "source_headline": "Man accused of setting girlfriend on fire in St. Lucie County arrested after hours-long manhunt - WPTV",
           "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/deputies-search-for-armed-and-dangerous-man-accused-of-setting-woman-on-fire-slcso",
           "canonical_slug": "2026-12-21-st-lucie-county-deputies-search-for-man-accused-of-setting-girlfriend-on-fire",
-          "canonical_headline": "St. Lucie County deputies search for man accused of setting girlfriend on fire",
+          "canonical_headline": "Man accused of setting girlfriend on fire in St. Lucie County captured, faces attempted homicide charge",
           "canonical_is_custom": false,
           "identity_basis": "exact_source_and_persistent_story_skip",
-          "eligibility_reason": "incoming_not_newer_than_canonical",
-          "evaluated": false,
-          "promoted": false,
-          "cache_hit": false,
-          "model_call": false,
-          "action": "preserve_existing_canonical"
-        },
-        {
-          "category_key": "crime",
-          "source_headline": "Martin County Sheriff's Office lieutenant takes home Hobe Sound Hero Award - WPEC",
-          "source_url": "https://cbs12.com/news/local/martin-county-sheriffs-office-lieutenant-david-rosko-hobe-sound-hero-award-law-enforcement-professional-of-the-year-chamber-of-commerce-viper-crime-suppression-unit-florida-news-december-20-2026",
-          "canonical_slug": "2026-12-20-martin-county-lt-david-rosko-earns-hobe-sound-law-enforcement-honor",
-          "canonical_headline": "Martin County Lt. David Rosko earns Hobe Sound law enforcement honor",
-          "canonical_is_custom": false,
-          "identity_basis": "exact_source_and_persistent_story_skip",
-          "eligibility_reason": "incoming_not_newer_than_canonical",
-          "evaluated": false,
-          "promoted": false,
-          "cache_hit": false,
-          "model_call": false,
-          "action": "preserve_existing_canonical"
-        },
-        {
-          "category_key": "crime",
-          "source_headline": "Fort Pierce police searching for missing 13-year-old AA'Niya Wilson - WPEC",
-          "source_url": "https://cbs12.com/newsletter-daily/missing-13-year-old-fort-pierce-girl-aan-iya-wilson-missing-juvenile-alert-north-12th-street-fort-pierce-police-department-st-lucie-county-florida-news-december-19-2026",
-          "canonical_slug": "2026-12-19-fort-pierce-police-search-for-missing-13-year-old-aaniya-wilson",
-          "canonical_headline": "Fort Pierce police confirm missing 13-year-old AA'Niya Wilson found safe",
-          "canonical_is_custom": false,
-          "identity_basis": "same_event_and_persistent_story_skip",
           "eligibility_reason": "incoming_not_newer_than_canonical",
           "evaluated": false,
           "promoted": false,
@@ -422,17 +726,17 @@
       "new_publication_stale_rejected_count": 0,
       "generation_status": "success",
       "budget_seconds": 180.0,
-      "live_hero_headline": "Fort Pierce mother charged with neglect after infant found in toilet dies",
+      "live_hero_headline": "Fort Pierce mother charged with child neglect after infant found in toilet dies",
       "generated_card_count": 1,
-      "elapsed_seconds": 92.877
+      "elapsed_seconds": 120.029
     },
     {
       "category_key": "business",
       "category_label": "Business & Development",
       "status": "category_eligibility_archive_recovery",
       "fetched_candidate_count": 24,
-      "fresh_candidate_count": 20,
-      "publishable_source_count": 7,
+      "fresh_candidate_count": 22,
+      "publishable_source_count": 9,
       "selected_source_count": 0,
       "cache_hit": false,
       "archive_recovery_requested": true,
@@ -449,9 +753,28 @@
       "article_framing_rejections": [],
       "category_eligibility_mode": "enforce",
       "category_eligibility_policy": "primary_business_development_focus_required",
-      "category_eligibility_assessed_count": 1,
-      "category_eligibility_rejection_count": 1,
+      "category_eligibility_assessed_count": 2,
+      "category_eligibility_rejection_count": 2,
       "category_eligibility_rejections": [
+        {
+          "contract_version": "1.0-business-development-primary-focus",
+          "category_key": "business",
+          "mode": "enforce",
+          "policy": "primary_business_development_focus_required",
+          "eligible": false,
+          "would_reject": true,
+          "reason": "competing_story_form_without_business_development_focus",
+          "positive_signals": [],
+          "competing_signals": [
+            "crime_public_safety:arrested"
+          ],
+          "local_nexus_signals": [
+            "source_locality:st lucie county",
+            "source_locality:fort pierce"
+          ],
+          "headline": "Fort Pierce mother arrested after 3-month-old baby found dead in toilet",
+          "source_url": "https://www.wptv.com/news/local-news/our-community/fort-pierce/fort-pierce-mother-arrested-after-3-month-old-baby-found-dead-in-toilet"
+        },
         {
           "contract_version": "1.0-business-development-primary-focus",
           "category_key": "business",
@@ -471,7 +794,7 @@
           "source_url": "https://www.wptv.com/news/local-news/our-community/fort-pierce/fort-pierce-police-investigate-death-of-3-month-old-baby-reportedly-found-in-toilet"
         }
       ],
-      "published_story_duplicate_suppression_count": 4,
+      "published_story_duplicate_suppression_count": 2,
       "published_story_duplicate_suppressions": [
         {
           "category_key": "business",
@@ -489,36 +812,59 @@
           "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/deputies-search-for-armed-and-dangerous-man-accused-of-setting-woman-on-fire-slcso",
           "editorial_story_id": "story_035302",
           "canonical_slug": "2026-12-21-st-lucie-county-deputies-search-for-man-accused-of-setting-girlfriend-on-fire",
-          "canonical_headline": "St. Lucie County deputies search for man accused of setting girlfriend on fire",
+          "canonical_headline": "Man accused of setting girlfriend on fire in St. Lucie County captured, faces attempted homicide charge",
           "basis": "exact_source_and_persistent_story_skip",
-          "reason": "registry_skip_story_already_published"
-        },
-        {
-          "category_key": "business",
-          "source_headline": "Missing 11-year-old Port St. Lucie girl found safe after Amber Alert",
-          "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/search-underway-for-missing-11-year-old-port-st-lucie-girl-last-seen-in-pajamas",
-          "editorial_story_id": "story_035111",
-          "canonical_slug": "2026-12-19-port-st-lucie-girl-11-found-safe-after-amber-alert",
-          "canonical_headline": "Port St. Lucie girl, 11, found safe after Amber Alert",
-          "basis": "registry_same_event_and_persistent_story_skip",
-          "reason": "registry_skip_story_already_published"
-        },
-        {
-          "category_key": "business",
-          "source_headline": "Toddler found holding suspected vape pen during raid at Stuart drug house, sheriff says",
-          "source_url": "https://www.wptv.com/news/treasure-coast/region-martin-county/toddler-found-holding-suspected-vape-pen-during-raid-at-stuart-drug-house-mcso",
-          "editorial_story_id": "story_034843",
-          "canonical_slug": "2026-12-18-seven-children-removed-from-suspected-martin-county-drug-house-three-arrested",
-          "canonical_headline": "Seven children removed from suspected Port Salerno drug house; three arrested",
-          "basis": "same_event_and_persistent_story_skip",
           "reason": "registry_skip_story_already_published"
         }
       ],
-      "story_aware_update_context_count": 0,
-      "story_aware_update_context_bindings": [],
-      "material_update_promotion_evaluation_count": 1,
+      "story_aware_update_context_count": 1,
+      "story_aware_update_context_bindings": [
+        {
+          "source_headline": "Fort Pierce mother arrested after 3-month-old baby found dead in toilet",
+          "source_url": "https://www.wptv.com/news/local-news/our-community/fort-pierce/fort-pierce-mother-arrested-after-3-month-old-baby-found-dead-in-toilet",
+          "publisher": "www.wptv.com",
+          "canonical_slug": "2026-12-21-3-month-old-dies-after-being-found-in-toilet-at-fort-pierce-home",
+          "canonical_headline": "3-month-old dies after being found in toilet at Fort Pierce home",
+          "basis": "event-identity-authority:precise_location_plus_distinctive_facts",
+          "identity_keys": [
+            "incident:named-person-death:anteeshia-almore",
+            "story:story_035422",
+            "source:https://www.wptv.com/news/local-news/our-community/fort-pierce/fort-pierce-mother-arrested-after-3-month-old-baby-found-dead-in-toilet"
+          ],
+          "match_confidence": 0.95,
+          "evidence_dimensions": [
+            "bounded_time_window",
+            "shared_locality",
+            "shared_event_family",
+            "shared_precise_location",
+            "shared_agency",
+            "shared_subject_phrase",
+            "shared_headline_topic",
+            "distinctive_fact_overlap"
+          ],
+          "decision_trace": [
+            "left_identity_origin=source_derived",
+            "right_identity_origin=source_derived",
+            "publication_gap_days=1",
+            "shared_locality=['fort-pierce']",
+            "shared_event_families=['child-death']",
+            "shared_named_people=[]",
+            "shared_precise_locations=['1200-block-of-avenue']",
+            "shared_agencies=['fort-pierce-police']",
+            "shared_subject_phrases=['month-old-baby']",
+            "shared_headline_topic_core=['baby', 'fort', 'found', 'month', 'old', 'toilet']",
+            "shared_distinctive_token_count=37",
+            "identity_outcome=same_event_verified",
+            "evidence_tier=hard_composite_identity",
+            "write_authorized=True"
+          ],
+          "relationship": "same_event_verified",
+          "final_publication_action": "canonical_bound_before_generation"
+        }
+      ],
+      "material_update_promotion_evaluation_count": 0,
       "material_update_promotion_count": 0,
-      "material_update_promotion_cache_hit_count": 1,
+      "material_update_promotion_cache_hit_count": 0,
       "material_update_promotion_model_call_count": 0,
       "material_update_promotion_decisions": [
         {
@@ -541,7 +887,7 @@
           "source_headline": "Man accused of setting girlfriend on fire in St. Lucie County arrested after hours-long manhunt",
           "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/deputies-search-for-armed-and-dangerous-man-accused-of-setting-woman-on-fire-slcso",
           "canonical_slug": "2026-12-21-st-lucie-county-deputies-search-for-man-accused-of-setting-girlfriend-on-fire",
-          "canonical_headline": "St. Lucie County deputies search for man accused of setting girlfriend on fire",
+          "canonical_headline": "Man accused of setting girlfriend on fire in St. Lucie County captured, faces attempted homicide charge",
           "canonical_is_custom": false,
           "identity_basis": "exact_source_and_persistent_story_skip",
           "eligibility_reason": "incoming_not_newer_than_canonical",
@@ -550,54 +896,10 @@
           "cache_hit": false,
           "model_call": false,
           "action": "preserve_existing_canonical"
-        },
-        {
-          "category_key": "business",
-          "source_headline": "Missing 11-year-old Port St. Lucie girl found safe after Amber Alert",
-          "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/search-underway-for-missing-11-year-old-port-st-lucie-girl-last-seen-in-pajamas",
-          "canonical_slug": "2026-12-19-port-st-lucie-girl-11-found-safe-after-amber-alert",
-          "canonical_headline": "Port St. Lucie girl, 11, found safe after Amber Alert",
-          "canonical_is_custom": false,
-          "identity_basis": "registry_same_event_and_persistent_story_skip",
-          "eligibility_reason": "incoming_not_newer_than_canonical",
-          "evaluated": false,
-          "promoted": false,
-          "cache_hit": false,
-          "model_call": false,
-          "action": "preserve_existing_canonical"
-        },
-        {
-          "category_key": "business",
-          "source_headline": "Toddler found holding suspected vape pen during raid at Stuart drug house, sheriff says",
-          "source_url": "https://www.wptv.com/news/treasure-coast/region-martin-county/toddler-found-holding-suspected-vape-pen-during-raid-at-stuart-drug-house-mcso",
-          "canonical_slug": "2026-12-18-seven-children-removed-from-suspected-martin-county-drug-house-three-arrested",
-          "canonical_headline": "Seven children removed from suspected Port Salerno drug house; three arrested",
-          "canonical_is_custom": false,
-          "identity_basis": "pre_generation_ledger:event-identity-authority:participant_plus_distinctive_incident_facts",
-          "eligibility_reason": "newer_source_requires_materiality_decision",
-          "evaluated": true,
-          "promoted": false,
-          "cache_hit": true,
-          "model_call": false,
-          "action": "preserve_existing_canonical",
-          "semantic_status": "validated",
-          "semantic_action": "duplicate_use_existing_canonical",
-          "confidence": 0.99,
-          "shared_anchors": [
-            "MCSO raid at a suspected drug house on SE Katharine Avenue",
-            "Seven children, many toddlers, removed from unsanitary and dangerous conditions",
-            "Toddler found holding what appeared to be a vape pen",
-            "Arrests of Duane Lee Brown, 68, and Alesha Johnson, 46",
-            "Identical list of seized drugs, firearm and ammunition",
-            "Florida Department of Children and Families contacted"
-          ],
-          "novel_facts": [],
-          "reason": "The distinctive raid details establish the same incident, and the canonical already contains the toddler/vape detail and all substantive developments in the incoming report. Stuart versus Port Salerno and Miley versus Wiley are location-label and surname discrepancies, not established corrections or material updates.",
-          "validation_errors": []
         }
       ],
-      "new_publication_stale_rejected_count": 4,
-      "elapsed_seconds": 32.145
+      "new_publication_stale_rejected_count": 0,
+      "elapsed_seconds": 41.739
     },
     {
       "category_key": "sports",
@@ -605,7 +907,7 @@
       "status": "category_eligibility_archive_recovery",
       "fetched_candidate_count": 24,
       "fresh_candidate_count": 24,
-      "publishable_source_count": 3,
+      "publishable_source_count": 1,
       "selected_source_count": 0,
       "cache_hit": false,
       "archive_recovery_requested": true,
@@ -644,14 +946,14 @@
       },
       "new_publication_stale_rejected_count": 0,
       "sports_editorial_source_rejections": [],
-      "elapsed_seconds": 26.95
+      "elapsed_seconds": 42.008
     },
     {
       "category_key": "things_to_do",
       "category_label": "Things To Do",
       "status": "category_eligibility_archive_recovery",
       "fetched_candidate_count": 24,
-      "fresh_candidate_count": 13,
+      "fresh_candidate_count": 17,
       "publishable_source_count": 5,
       "selected_source_count": 0,
       "cache_hit": false,
@@ -709,7 +1011,7 @@
         }
       ],
       "new_publication_stale_rejected_count": 0,
-      "elapsed_seconds": 40.823
+      "elapsed_seconds": 40.546
     },
     {
       "category_key": "florida",
@@ -726,23 +1028,23 @@
         {
           "attempt": 1,
           "timeout_seconds": 120.0,
-          "elapsed_seconds": 74.272,
+          "elapsed_seconds": 88.829,
           "result": "article_framing_integrity",
           "error_type": "ArticleFramingIntegrityError",
-          "error_summary": "Article framing integrity failed for hero: named_measure_undefined_in_lead — Florida’s Jan. 1 laws change voter citizenship checks, accepted IDs and bill payments"
+          "error_summary": "Article framing integrity failed for hero: named_measure_undefined_in_lead — Florida’s Jan. 1 laws change voting rules, crypto kiosks and local government payments"
         },
         {
           "attempt": 2,
-          "timeout_seconds": 105.7,
-          "elapsed_seconds": 92.95,
+          "timeout_seconds": 91.2,
+          "elapsed_seconds": 75.986,
           "result": "article_framing_integrity",
           "error_type": "ArticleFramingIntegrityError",
-          "error_summary": "Article framing integrity failed for hero: named_measure_undefined_in_lead — Florida’s Jan. 1 laws change voting rules, crypto kiosks and government payments"
+          "error_summary": "Article framing integrity failed for hero: named_measure_undefined_in_lead — Florida’s Jan. 1 laws change voter checks, government payments and budget disclosures"
         }
       ],
-      "model_elapsed_seconds": 167.222,
+      "model_elapsed_seconds": 164.815,
       "failure_code": "article_framing_integrity",
-      "failure_summary": "Article framing integrity failed for hero: named_measure_undefined_in_lead — Florida’s Jan. 1 laws change voting rules, crypto kiosks and government payments",
+      "failure_summary": "Article framing integrity failed for hero: named_measure_undefined_in_lead — Florida’s Jan. 1 laws change voter checks, government payments and budget disclosures",
       "sports_expired_event_preview_count": 0,
       "sports_expired_event_previews": [],
       "contextual_update_lead_rejection_count": 0,
@@ -766,14 +1068,14 @@
       "new_publication_stale_rejected_count": 0,
       "generation_status": "failed",
       "budget_seconds": 180.0,
-      "elapsed_seconds": 190.192
+      "elapsed_seconds": 200.721
     },
     {
       "category_key": "martin",
       "category_label": "Martin County",
       "status": "no_publishable_sources",
-      "fetched_candidate_count": 30,
-      "fresh_candidate_count": 30,
+      "fetched_candidate_count": 25,
+      "fresh_candidate_count": 24,
       "publishable_source_count": 0,
       "selected_source_count": 0,
       "cache_hit": false,
@@ -794,26 +1096,53 @@
       "category_eligibility_assessed_count": 0,
       "category_eligibility_rejection_count": 0,
       "category_eligibility_rejections": [],
-      "published_story_duplicate_suppression_count": 0,
-      "published_story_duplicate_suppressions": [],
+      "published_story_duplicate_suppression_count": 1,
+      "published_story_duplicate_suppressions": [
+        {
+          "category_key": "martin",
+          "source_headline": "Martin County Sheriff's Office lieutenant takes home Hobe Sound Hero Award - WPEC",
+          "source_url": "https://cbs12.com/news/local/martin-county-sheriffs-office-lieutenant-david-rosko-hobe-sound-hero-award-law-enforcement-professional-of-the-year-chamber-of-commerce-viper-crime-suppression-unit-florida-news-december-20-2026",
+          "editorial_story_id": "story_035235",
+          "canonical_slug": "2026-12-20-martin-county-lt-david-rosko-earns-hobe-sound-law-enforcement-honor",
+          "canonical_headline": "Martin County Lt. David Rosko earns Hobe Sound law enforcement honor",
+          "basis": "exact_source_and_persistent_story_skip",
+          "reason": "registry_skip_story_already_published"
+        }
+      ],
       "story_aware_update_context_count": 0,
       "story_aware_update_context_bindings": [],
       "material_update_promotion_evaluation_count": 0,
       "material_update_promotion_count": 0,
       "material_update_promotion_cache_hit_count": 0,
       "material_update_promotion_model_call_count": 0,
-      "material_update_promotion_decisions": [],
+      "material_update_promotion_decisions": [
+        {
+          "category_key": "martin",
+          "source_headline": "Martin County Sheriff's Office lieutenant takes home Hobe Sound Hero Award - WPEC",
+          "source_url": "https://cbs12.com/news/local/martin-county-sheriffs-office-lieutenant-david-rosko-hobe-sound-hero-award-law-enforcement-professional-of-the-year-chamber-of-commerce-viper-crime-suppression-unit-florida-news-december-20-2026",
+          "canonical_slug": "2026-12-20-martin-county-lt-david-rosko-earns-hobe-sound-law-enforcement-honor",
+          "canonical_headline": "Martin County Lt. David Rosko earns Hobe Sound law enforcement honor",
+          "canonical_is_custom": false,
+          "identity_basis": "exact_source_and_persistent_story_skip",
+          "eligibility_reason": "incoming_not_newer_than_canonical",
+          "evaluated": false,
+          "promoted": false,
+          "cache_hit": false,
+          "model_call": false,
+          "action": "preserve_existing_canonical"
+        }
+      ],
       "new_publication_stale_rejected_count": 0,
-      "elapsed_seconds": 26.716
+      "elapsed_seconds": 35.148
     },
     {
       "category_key": "st_lucie",
       "category_label": "St. Lucie County",
       "status": "generated_live",
       "fetched_candidate_count": 30,
-      "fresh_candidate_count": 22,
-      "publishable_source_count": 8,
-      "selected_source_count": 8,
+      "fresh_candidate_count": 24,
+      "publishable_source_count": 9,
+      "selected_source_count": 9,
       "cache_hit": false,
       "archive_recovery_requested": false,
       "attempt_count": 1,
@@ -821,11 +1150,11 @@
         {
           "attempt": 1,
           "timeout_seconds": 120.0,
-          "elapsed_seconds": 38.517,
+          "elapsed_seconds": 32.97,
           "result": "success"
         }
       ],
-      "model_elapsed_seconds": 38.517,
+      "model_elapsed_seconds": 32.97,
       "failure_code": "",
       "failure_summary": "",
       "sports_expired_event_preview_count": 0,
@@ -836,11 +1165,21 @@
       "article_framing_rejections": [],
       "category_eligibility_mode": "existing_geographic_enforce",
       "category_eligibility_policy": "county_locality",
-      "category_eligibility_assessed_count": 8,
+      "category_eligibility_assessed_count": 9,
       "category_eligibility_rejection_count": 0,
       "category_eligibility_rejections": [],
-      "published_story_duplicate_suppression_count": 8,
+      "published_story_duplicate_suppression_count": 6,
       "published_story_duplicate_suppressions": [
+        {
+          "category_key": "st_lucie",
+          "source_headline": "St. Lucie County deputies apprehend man accused of setting girlfriend on fire - WPBF",
+          "source_url": "https://www.wpbf.com/article/st-lucie-county-deputies-search-armed-man/74757825",
+          "editorial_story_id": "story_035302",
+          "canonical_slug": "2026-12-21-st-lucie-county-deputies-search-for-man-accused-of-setting-girlfriend-on-fire",
+          "canonical_headline": "Man accused of setting girlfriend on fire in St. Lucie County captured, faces attempted homicide charge",
+          "basis": "registry_same_event_and_persistent_story_skip",
+          "reason": "registry_skip_story_already_published"
+        },
         {
           "category_key": "st_lucie",
           "source_headline": "Fort Pierce chimpanzee Roger becomes first known to receive a pacemaker - WPEC",
@@ -848,16 +1187,6 @@
           "editorial_story_id": "story_034831",
           "canonical_slug": "2026-12-18-fort-pierce-chimp-first-to-receive-a-pacemaker-has-normal-heart-reading",
           "canonical_headline": "Fort Pierce chimp, first to receive a pacemaker, has normal heart reading",
-          "basis": "registry_same_event_and_persistent_story_skip",
-          "reason": "registry_skip_story_already_published"
-        },
-        {
-          "category_key": "st_lucie",
-          "source_headline": "Skeletal remains found at St. Lucie County solar farm identified as 30-year-old Davie man",
-          "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/skeletal-remains-found-at-st-lucie-county-solar-farm-identified-as-30-year-old-davie-man",
-          "editorial_story_id": "story_034452",
-          "canonical_slug": "2026-12-16-skeletal-human-remains-found-at-minute-maid-road-solar-farm-in-st-lucie-county",
-          "canonical_headline": "Remains found at St. Lucie County solar farm identified as 30-year-old Davie man",
           "basis": "registry_same_event_and_persistent_story_skip",
           "reason": "registry_skip_story_already_published"
         },
@@ -877,28 +1206,8 @@
           "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/deputies-search-for-armed-and-dangerous-man-accused-of-setting-woman-on-fire-slcso",
           "editorial_story_id": "story_035302",
           "canonical_slug": "2026-12-21-st-lucie-county-deputies-search-for-man-accused-of-setting-girlfriend-on-fire",
-          "canonical_headline": "St. Lucie County deputies search for man accused of setting girlfriend on fire",
+          "canonical_headline": "Man accused of setting girlfriend on fire in St. Lucie County captured, faces attempted homicide charge",
           "basis": "exact_source_and_persistent_story_skip",
-          "reason": "registry_skip_story_already_published"
-        },
-        {
-          "category_key": "st_lucie",
-          "source_headline": "Missing 11-year-old girl found safe in Port St. Lucie - WPTV",
-          "source_url": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxNQjRPWWMtM3BiWWY2NGhOTnZ0WktwZUhCRGRLQlB3VUFsZ2NCeVU1TERUQ1M0RUcyeXdha0FPS21yXzV0WXZ5NWhUVUhQMWF5QXhBdjRDUk9TSzZLVjRrVXdwd21QbTNkSVI2R1Z2T0JmU0lMamFXcDdXREd4Zk9qQ1ZHcE5FM1pyWWlPMnJJUFpvRGRkMTlJZmFyS2hBRnhtNFp3Ykw0WkFlTDJ6Qnd3cl9GS1VCd1A2NW9jUWxEYnA3UQ",
-          "editorial_story_id": "story_035111",
-          "canonical_slug": "2026-12-19-port-st-lucie-girl-11-found-safe-after-amber-alert",
-          "canonical_headline": "Port St. Lucie girl, 11, found safe after Amber Alert",
-          "basis": "registry_same_event_and_persistent_story_skip",
-          "reason": "registry_skip_story_already_published"
-        },
-        {
-          "category_key": "st_lucie",
-          "source_headline": "'My Christmas definitely came early': Missing Port St. Lucie girl, 11, found safe - cw34.com",
-          "source_url": "https://cw34.com/news/missing-11-year-old-port-st-lucie-girl-brittney-ariel-miller-st-lucie-county-sheriffs-office-search-aerial-support-k9-unit-treasure-coast-florida-news-december-19-2026",
-          "editorial_story_id": "story_035111",
-          "canonical_slug": "2026-12-19-port-st-lucie-girl-11-found-safe-after-amber-alert",
-          "canonical_headline": "Port St. Lucie girl, 11, found safe after Amber Alert",
-          "basis": "same_event_and_persistent_story_skip",
           "reason": "registry_skip_story_already_published"
         },
         {
@@ -922,8 +1231,50 @@
           "reason": "registry_skip_story_already_published"
         }
       ],
-      "story_aware_update_context_count": 1,
+      "story_aware_update_context_count": 3,
       "story_aware_update_context_bindings": [
+        {
+          "source_headline": "Fort Pierce mother arrested after 3-month-old baby found dead in toilet",
+          "source_url": "https://www.wptv.com/news/local-news/our-community/fort-pierce/fort-pierce-mother-arrested-after-3-month-old-baby-found-dead-in-toilet",
+          "publisher": "www.wptv.com",
+          "canonical_slug": "2026-12-21-3-month-old-dies-after-being-found-in-toilet-at-fort-pierce-home",
+          "canonical_headline": "3-month-old dies after being found in toilet at Fort Pierce home",
+          "basis": "event-identity-authority:precise_location_plus_distinctive_facts",
+          "identity_keys": [
+            "incident:named-person-death:anteeshia-almore",
+            "story:story_035422",
+            "source:https://www.wptv.com/news/local-news/our-community/fort-pierce/fort-pierce-mother-arrested-after-3-month-old-baby-found-dead-in-toilet"
+          ],
+          "match_confidence": 0.95,
+          "evidence_dimensions": [
+            "bounded_time_window",
+            "shared_locality",
+            "shared_event_family",
+            "shared_precise_location",
+            "shared_agency",
+            "shared_subject_phrase",
+            "shared_headline_topic",
+            "distinctive_fact_overlap"
+          ],
+          "decision_trace": [
+            "left_identity_origin=source_derived",
+            "right_identity_origin=source_derived",
+            "publication_gap_days=1",
+            "shared_locality=['fort-pierce']",
+            "shared_event_families=['child-death']",
+            "shared_named_people=[]",
+            "shared_precise_locations=['1200-block-of-avenue']",
+            "shared_agencies=['fort-pierce-police']",
+            "shared_subject_phrases=['month-old-baby']",
+            "shared_headline_topic_core=['baby', 'fort', 'found', 'month', 'old', 'toilet']",
+            "shared_distinctive_token_count=37",
+            "identity_outcome=same_event_verified",
+            "evidence_tier=hard_composite_identity",
+            "write_authorized=True"
+          ],
+          "relationship": "same_event_verified",
+          "final_publication_action": "canonical_bound_before_generation"
+        },
         {
           "source_headline": "Fort Pierce mother arrested after 3-month-old child found unresponsive in toilet - WPBF",
           "source_url": "https://www.wpbf.com/article/fort-pierce-baby-dies-toilet/74758829",
@@ -947,13 +1298,70 @@
           ],
           "relationship": "same_event_verified",
           "final_publication_action": "canonical_bound_before_generation"
+        },
+        {
+          "source_headline": "Fort Pierce mother arrested after 3-month-old baby found dead in toilet - WPTV",
+          "source_url": "https://www.wptv.com/news/local-news/our-community/fort-pierce/fort-pierce-mother-arrested-after-3-month-old-baby-found-dead-in-toilet",
+          "publisher": "www.wptv.com",
+          "canonical_slug": "2026-12-21-3-month-old-dies-after-being-found-in-toilet-at-fort-pierce-home",
+          "canonical_headline": "3-month-old dies after being found in toilet at Fort Pierce home",
+          "basis": "event-identity-authority:precise_location_plus_distinctive_facts",
+          "identity_keys": [
+            "incident:named-person-death:anteeshia-almore",
+            "story:story_035422",
+            "source:https://www.wptv.com/news/local-news/our-community/fort-pierce/fort-pierce-mother-arrested-after-3-month-old-baby-found-dead-in-toilet"
+          ],
+          "match_confidence": 0.95,
+          "evidence_dimensions": [
+            "bounded_time_window",
+            "shared_locality",
+            "shared_event_family",
+            "shared_precise_location",
+            "shared_agency",
+            "shared_subject_phrase",
+            "shared_headline_topic",
+            "distinctive_fact_overlap"
+          ],
+          "decision_trace": [
+            "left_identity_origin=source_derived",
+            "right_identity_origin=source_derived",
+            "publication_gap_days=1",
+            "shared_locality=['fort-pierce']",
+            "shared_event_families=['child-death']",
+            "shared_named_people=[]",
+            "shared_precise_locations=['1200-block-of-avenue']",
+            "shared_agencies=['fort-pierce-police']",
+            "shared_subject_phrases=['month-old-baby']",
+            "shared_headline_topic_core=['baby', 'fort', 'found', 'month', 'old', 'toilet']",
+            "shared_distinctive_token_count=37",
+            "identity_outcome=same_event_verified",
+            "evidence_tier=hard_composite_identity",
+            "write_authorized=True"
+          ],
+          "relationship": "same_event_verified",
+          "final_publication_action": "canonical_bound_before_generation"
         }
       ],
-      "material_update_promotion_evaluation_count": 4,
+      "material_update_promotion_evaluation_count": 3,
       "material_update_promotion_count": 0,
-      "material_update_promotion_cache_hit_count": 4,
+      "material_update_promotion_cache_hit_count": 3,
       "material_update_promotion_model_call_count": 0,
       "material_update_promotion_decisions": [
+        {
+          "category_key": "st_lucie",
+          "source_headline": "St. Lucie County deputies apprehend man accused of setting girlfriend on fire - WPBF",
+          "source_url": "https://www.wpbf.com/article/st-lucie-county-deputies-search-armed-man/74757825",
+          "canonical_slug": "2026-12-21-st-lucie-county-deputies-search-for-man-accused-of-setting-girlfriend-on-fire",
+          "canonical_headline": "Man accused of setting girlfriend on fire in St. Lucie County captured, faces attempted homicide charge",
+          "canonical_is_custom": false,
+          "identity_basis": "registry_same_event_and_persistent_story_skip",
+          "eligibility_reason": "material_update_source_already_absorbed",
+          "evaluated": false,
+          "promoted": false,
+          "cache_hit": false,
+          "model_call": false,
+          "action": "preserve_existing_canonical"
+        },
         {
           "category_key": "st_lucie",
           "source_headline": "Fort Pierce chimpanzee Roger becomes first known to receive a pacemaker - WPEC",
@@ -988,21 +1396,6 @@
         },
         {
           "category_key": "st_lucie",
-          "source_headline": "Skeletal remains found at St. Lucie County solar farm identified as 30-year-old Davie man",
-          "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/skeletal-remains-found-at-st-lucie-county-solar-farm-identified-as-30-year-old-davie-man",
-          "canonical_slug": "2026-12-16-skeletal-human-remains-found-at-minute-maid-road-solar-farm-in-st-lucie-county",
-          "canonical_headline": "Remains found at St. Lucie County solar farm identified as 30-year-old Davie man",
-          "canonical_is_custom": false,
-          "identity_basis": "registry_same_event_and_persistent_story_skip",
-          "eligibility_reason": "material_update_source_already_absorbed",
-          "evaluated": false,
-          "promoted": false,
-          "cache_hit": false,
-          "model_call": false,
-          "action": "preserve_existing_canonical"
-        },
-        {
-          "category_key": "st_lucie",
           "source_headline": "Skeletal remains found at St. Lucie County solar farm identified as 30-year-old Davie man - WPTV",
           "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/skeletal-remains-found-at-st-lucie-county-solar-farm-identified-as-30-year-old-davie-man",
           "canonical_slug": "2026-12-16-skeletal-human-remains-found-at-minute-maid-road-solar-farm-in-st-lucie-county",
@@ -1021,7 +1414,7 @@
           "source_headline": "Man accused of setting girlfriend on fire in St. Lucie County arrested after hours-long manhunt - WPTV",
           "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/deputies-search-for-armed-and-dangerous-man-accused-of-setting-woman-on-fire-slcso",
           "canonical_slug": "2026-12-21-st-lucie-county-deputies-search-for-man-accused-of-setting-girlfriend-on-fire",
-          "canonical_headline": "St. Lucie County deputies search for man accused of setting girlfriend on fire",
+          "canonical_headline": "Man accused of setting girlfriend on fire in St. Lucie County captured, faces attempted homicide charge",
           "canonical_is_custom": false,
           "identity_basis": "exact_source_and_persistent_story_skip",
           "eligibility_reason": "incoming_not_newer_than_canonical",
@@ -1030,49 +1423,6 @@
           "cache_hit": false,
           "model_call": false,
           "action": "preserve_existing_canonical"
-        },
-        {
-          "category_key": "st_lucie",
-          "source_headline": "Missing 11-year-old girl found safe in Port St. Lucie - WPTV",
-          "source_url": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxNQjRPWWMtM3BiWWY2NGhOTnZ0WktwZUhCRGRLQlB3VUFsZ2NCeVU1TERUQ1M0RUcyeXdha0FPS21yXzV0WXZ5NWhUVUhQMWF5QXhBdjRDUk9TSzZLVjRrVXdwd21QbTNkSVI2R1Z2T0JmU0lMamFXcDdXREd4Zk9qQ1ZHcE5FM1pyWWlPMnJJUFpvRGRkMTlJZmFyS2hBRnhtNFp3Ykw0WkFlTDJ6Qnd3cl9GS1VCd1A2NW9jUWxEYnA3UQ",
-          "canonical_slug": "2026-12-19-port-st-lucie-girl-11-found-safe-after-amber-alert",
-          "canonical_headline": "Port St. Lucie girl, 11, found safe after Amber Alert",
-          "canonical_is_custom": false,
-          "identity_basis": "registry_same_event_and_persistent_story_skip",
-          "eligibility_reason": "insufficient_source_depth",
-          "evaluated": false,
-          "promoted": false,
-          "cache_hit": false,
-          "model_call": false,
-          "action": "preserve_existing_canonical"
-        },
-        {
-          "category_key": "st_lucie",
-          "source_headline": "'My Christmas definitely came early': Missing Port St. Lucie girl, 11, found safe - cw34.com",
-          "source_url": "https://cw34.com/news/missing-11-year-old-port-st-lucie-girl-brittney-ariel-miller-st-lucie-county-sheriffs-office-search-aerial-support-k9-unit-treasure-coast-florida-news-december-19-2026",
-          "canonical_slug": "2026-12-19-port-st-lucie-girl-11-found-safe-after-amber-alert",
-          "canonical_headline": "Port St. Lucie girl, 11, found safe after Amber Alert",
-          "canonical_is_custom": false,
-          "identity_basis": "same_event_and_persistent_story_skip",
-          "eligibility_reason": "newer_source_requires_materiality_decision",
-          "evaluated": true,
-          "promoted": false,
-          "cache_hit": true,
-          "model_call": false,
-          "action": "preserve_existing_canonical",
-          "semantic_status": "validated",
-          "semantic_action": "duplicate_use_existing_canonical",
-          "confidence": 0.99,
-          "shared_anchors": [
-            "Brittney Ariel Miller, 11, found safe Saturday afternoon in Port St. Lucie",
-            "Last seen leaving her Northeast Solida Drive home at 10:57 p.m. Friday after a disagreement with her mother",
-            "A community tip led authorities to her hiding in bushes",
-            "Sheriff Richard Del Toro reported she was healthy but hungry and thirsty and described hugging her",
-            "The Department of Corrections, Port St. Lucie Police Department and Indian River County Sheriff's Office assisted in the search"
-          ],
-          "novel_facts": [],
-          "reason": "The canonical already reports the disappearance, successful search, circumstances of discovery, condition, detective involvement and sheriff's community thanks. The incoming article repeats those facts with minor timing and quotation variations, without a material investigative development or distinct follow-up.",
-          "validation_errors": []
         },
         {
           "category_key": "st_lucie",
@@ -1135,20 +1485,20 @@
           "validation_errors": []
         }
       ],
-      "new_publication_stale_rejected_count": 0,
+      "new_publication_stale_rejected_count": 1,
       "generation_status": "success",
       "budget_seconds": 180.0,
-      "live_hero_headline": "Fort Pierce mother charged with neglect after infant found in toilet dies",
-      "generated_card_count": 2,
-      "elapsed_seconds": 77.886
+      "live_hero_headline": "Fort Pierce mother arrested on neglect charge after infant found in toilet dies",
+      "generated_card_count": 1,
+      "elapsed_seconds": 78.523
     },
     {
       "category_key": "indian_river",
       "category_label": "Indian River County",
       "status": "category_eligibility_archive_recovery",
-      "fetched_candidate_count": 27,
-      "fresh_candidate_count": 25,
-      "publishable_source_count": 7,
+      "fetched_candidate_count": 30,
+      "fresh_candidate_count": 29,
+      "publishable_source_count": 9,
       "selected_source_count": 0,
       "cache_hit": false,
       "archive_recovery_requested": true,
@@ -1165,10 +1515,10 @@
       "article_framing_rejections": [],
       "category_eligibility_mode": "existing_geographic_enforce",
       "category_eligibility_policy": "county_locality",
-      "category_eligibility_assessed_count": 7,
+      "category_eligibility_assessed_count": 9,
       "category_eligibility_rejection_count": 0,
       "category_eligibility_rejections": [],
-      "published_story_duplicate_suppression_count": 2,
+      "published_story_duplicate_suppression_count": 1,
       "published_story_duplicate_suppressions": [
         {
           "category_key": "indian_river",
@@ -1179,20 +1529,53 @@
           "canonical_headline": "Remains found at St. Lucie County solar farm identified as 30-year-old Davie man",
           "basis": "registry_same_event_and_persistent_story_skip",
           "reason": "registry_skip_story_already_published"
-        },
-        {
-          "category_key": "indian_river",
-          "source_headline": "Man accused of setting girlfriend on fire in St. Lucie County arrested after hours-long manhunt",
-          "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/deputies-search-for-armed-and-dangerous-man-accused-of-setting-woman-on-fire-slcso",
-          "editorial_story_id": "story_035302",
-          "canonical_slug": "2026-12-21-st-lucie-county-deputies-search-for-man-accused-of-setting-girlfriend-on-fire",
-          "canonical_headline": "St. Lucie County deputies search for man accused of setting girlfriend on fire",
-          "basis": "exact_source_and_persistent_story_skip",
-          "reason": "registry_skip_story_already_published"
         }
       ],
-      "story_aware_update_context_count": 0,
-      "story_aware_update_context_bindings": [],
+      "story_aware_update_context_count": 1,
+      "story_aware_update_context_bindings": [
+        {
+          "source_headline": "Fort Pierce mother arrested after 3-month-old baby found dead in toilet",
+          "source_url": "https://www.wptv.com/news/local-news/our-community/fort-pierce/fort-pierce-mother-arrested-after-3-month-old-baby-found-dead-in-toilet",
+          "publisher": "www.wptv.com",
+          "canonical_slug": "2026-12-21-3-month-old-dies-after-being-found-in-toilet-at-fort-pierce-home",
+          "canonical_headline": "3-month-old dies after being found in toilet at Fort Pierce home",
+          "basis": "event-identity-authority:precise_location_plus_distinctive_facts",
+          "identity_keys": [
+            "incident:named-person-death:anteeshia-almore",
+            "story:story_035422",
+            "source:https://www.wptv.com/news/local-news/our-community/fort-pierce/fort-pierce-mother-arrested-after-3-month-old-baby-found-dead-in-toilet"
+          ],
+          "match_confidence": 0.95,
+          "evidence_dimensions": [
+            "bounded_time_window",
+            "shared_locality",
+            "shared_event_family",
+            "shared_precise_location",
+            "shared_agency",
+            "shared_subject_phrase",
+            "shared_headline_topic",
+            "distinctive_fact_overlap"
+          ],
+          "decision_trace": [
+            "left_identity_origin=source_derived",
+            "right_identity_origin=source_derived",
+            "publication_gap_days=1",
+            "shared_locality=['fort-pierce']",
+            "shared_event_families=['child-death']",
+            "shared_named_people=[]",
+            "shared_precise_locations=['1200-block-of-avenue']",
+            "shared_agencies=['fort-pierce-police']",
+            "shared_subject_phrases=['month-old-baby']",
+            "shared_headline_topic_core=['baby', 'fort', 'found', 'month', 'old', 'toilet']",
+            "shared_distinctive_token_count=37",
+            "identity_outcome=same_event_verified",
+            "evidence_tier=hard_composite_identity",
+            "write_authorized=True"
+          ],
+          "relationship": "same_event_verified",
+          "final_publication_action": "canonical_bound_before_generation"
+        }
+      ],
       "material_update_promotion_evaluation_count": 0,
       "material_update_promotion_count": 0,
       "material_update_promotion_cache_hit_count": 0,
@@ -1212,25 +1595,10 @@
           "cache_hit": false,
           "model_call": false,
           "action": "preserve_existing_canonical"
-        },
-        {
-          "category_key": "indian_river",
-          "source_headline": "Man accused of setting girlfriend on fire in St. Lucie County arrested after hours-long manhunt",
-          "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/deputies-search-for-armed-and-dangerous-man-accused-of-setting-woman-on-fire-slcso",
-          "canonical_slug": "2026-12-21-st-lucie-county-deputies-search-for-man-accused-of-setting-girlfriend-on-fire",
-          "canonical_headline": "St. Lucie County deputies search for man accused of setting girlfriend on fire",
-          "canonical_is_custom": false,
-          "identity_basis": "exact_source_and_persistent_story_skip",
-          "eligibility_reason": "incoming_not_newer_than_canonical",
-          "evaluated": false,
-          "promoted": false,
-          "cache_hit": false,
-          "model_call": false,
-          "action": "preserve_existing_canonical"
         }
       ],
       "new_publication_stale_rejected_count": 0,
-      "elapsed_seconds": 33.716
+      "elapsed_seconds": 40.434
     }
   ]
 }
