@@ -681,9 +681,12 @@ def insert_directory(page, block):
     return page[:match.start()] + block + page[match.start():]
 
 
-def render_hubs(root, archive, *, page_head, page_header, page_footer, story_card, county_keys, cities, entry_date, entry_cities):
+def render_hubs(root, archive, *, page_head, page_header, page_footer, story_card, county_keys, cities, entry_date, entry_cities, activity_sort_key=None):
     targets = public_targets(root, archive)
-    rows = sorted(targets.values(), key=lambda r: (entry_date(r), slug_for(r)), reverse=True)
+    # The production caller shares the archive's verified material-update chronology.
+    # Retain the original-date callback for legacy standalone callers.
+    sort_key = activity_sort_key or (lambda r: (entry_date(r), slug_for(r)))
+    rows = sorted(targets.values(), key=sort_key, reverse=True)
     specs = []
     for key, (title, slug, places) in COUNTIES.items():
         desc = f"Independent local reporting for {places}. Follow local government, public safety, business, development and community news, with links to our original coverage."
