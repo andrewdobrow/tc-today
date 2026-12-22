@@ -2362,14 +2362,14 @@ def test_ledger_selected_bond_update_recovers_exact_validated_alternate_source(m
         "headline": "Fort Pierce mother charged with child neglect after infant dies",
         "date": "2026-12-21",
         "lastmod": "2026-12-21",
-        "source_url": "https://example.com/original",
+        "source_url": "https://example.com/news/original",
     }
     source = {
         **_incoming(),
         "title": "$50K bond set for Fort Pierce mother charged after infant dies",
         "headline": "$50K bond set for Fort Pierce mother charged after infant dies",
-        "link": "https://example.com/bond-wptv",
-        "source_url": "https://example.com/bond-wptv",
+        "link": "https://example.com/news/bond-wptv",
+        "source_url": "https://example.com/news/bond-wptv",
         "article_text": " ".join(["The court set bond at $50,000 after the infant died."] * 30),
         "source_quality": "full",
         "published": "Tue, 22 Dec 2026 15:00:00 GMT",
@@ -2378,15 +2378,15 @@ def test_ledger_selected_bond_update_recovers_exact_validated_alternate_source(m
         **source,
         "title": "Fort Pierce police identify infant who died",
         "headline": "Fort Pierce police identify infant who died",
-        "link": "https://example.com/identification",
-        "source_url": "https://example.com/identification",
+        "link": "https://example.com/news/identification",
+        "source_url": "https://example.com/news/identification",
     }
     selected = {
         **_incoming(),
         "title": "Fort Pierce mother held on $50,000 bond after infant dies",
         "headline": "Fort Pierce mother held on $50,000 bond after infant dies",
-        "source_url": "https://example.com/bond-cbs",
-        "link": "https://example.com/bond-cbs",
+        "source_url": "https://example.com/news/bond-cbs",
+        "link": "https://example.com/news/bond-cbs",
     }
     monkeypatch.setattr(g, "_published_skip_canonical", lambda *_: (canonical, "verified"))
     monkeypatch.setattr(g, "_source_candidate_publishable", lambda *_: True)
@@ -2396,7 +2396,8 @@ def test_ledger_selected_bond_update_recovers_exact_validated_alternate_source(m
                             _material_update_decision(canonical["slug"],
                                 "A judge set bond at $50,000" if "bond" in item["title"] else "Police identified the infant"),
                             [], True, False))
-    g._promote_published_skip_material_updates([source, unrelated], [canonical], "crime")
+    result = g._promote_published_skip_material_updates([source, unrelated], [canonical], "crime")
+    assert result["promoted_count"] == 2, result["decisions"]
     assert len(g.CURRENT_RUN_PREGEN_MATERIAL_UPDATE_SOURCES[canonical["slug"]]) == 2
 
     def recompose(item, target, basis, cache, report):
