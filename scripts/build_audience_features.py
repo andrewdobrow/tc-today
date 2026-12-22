@@ -285,10 +285,19 @@ def _render_story_card(entry: dict, *, compact: bool = False) -> str:
     image = str(entry.get("image_url") or "").strip()
     image_html = f'<img src="{esc(image, quote=True)}" alt="" loading="lazy">' if image else ""
     cls = "city-story-card city-story-card--compact" if compact else "city-story-card"
+    activity_at, updated = _archive_editorial_activity(entry)
+    original_date = _entry_date(entry)
+    if updated and activity_at is not None:
+        activity_date = activity_at.astimezone(ZoneInfo("America/New_York")).date().isoformat()
+        date_html = (f'<time datetime="{esc(activity_date, quote=True)}" '
+                     f'title="Originally published {esc(_date_label(original_date), quote=True)}">'
+                     f'Updated {esc(_date_label(activity_date))}</time>')
+    else:
+        date_html = f"<time>{esc(_date_label(original_date))}</time>"
     return f'''<article class="{cls}">
   <a class="city-story-link" href="{esc(_entry_url(entry), quote=True)}">
     <div class="city-story-image">{image_html}</div>
-    <div class="city-story-copy"><span class="city-story-category">{esc(str(entry.get("category_label") or "Local News"))}</span><h2>{esc(str(entry.get("headline") or ""))}</h2><p>{esc(_clean_text(entry.get("teaser")))}</p><time>{esc(_date_label(_entry_date(entry)))}</time></div>
+    <div class="city-story-copy"><span class="city-story-category">{esc(str(entry.get("category_label") or "Local News"))}</span><h2>{esc(str(entry.get("headline") or ""))}</h2><p>{esc(_clean_text(entry.get("teaser")))}</p>{date_html}</div>
   </a>
 </article>'''
 
@@ -299,7 +308,7 @@ def render_city_pages(archive: list[dict]) -> dict:
     counts = {}
     for city in CITY_CONFIG:
         matches = [e for e in archive if city["slug"] in {c["slug"] for c in _entry_cities(e)} and str(e.get("slug") or "")]
-        matches.sort(key=lambda e: (_entry_date(e), str(e.get("lastmod") or "")), reverse=True)
+        matches.sort(key=_archive_activity_sort_key, reverse=True)
         counts[city["slug"]] = len(matches)
         if len(matches) < 3:
             skipped += 1
@@ -2534,7 +2543,8 @@ def validate_features(archive: list[dict]) -> dict:
 
 def render_discovery_hubs(archive: list[dict]) -> dict:
     return discovery.render_hubs(ROOT, archive, page_head=_page_head, page_header=_page_header, page_footer=_page_footer,
-                                 story_card=_render_story_card, county_keys=_entry_county_keys, cities=CITY_CONFIG, entry_date=_entry_date, entry_cities=_entry_cities)
+                                 story_card=_render_story_card, county_keys=_entry_county_keys, cities=CITY_CONFIG, entry_date=_entry_date, entry_cities=_entry_cities,
+                                 activity_sort_key=_archive_activity_sort_key)
 
 
 def build() -> dict:
