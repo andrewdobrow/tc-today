@@ -182,6 +182,43 @@ def test_one_editorial_batch_rejects_inconsistent_entries(change):
         _assert_single_editorial_batch(entries)
 
 
+def _assert_sponsor_metadata(article):
+    """Both ordinary editorial copy and explicitly sponsored releases may queue."""
+    assert isinstance(article.get("sponsored"), bool), "sponsored must be an explicit boolean"
+    if article["sponsored"]:
+        name = article.get("sponsor_name")
+        assert isinstance(name, str) and name.strip(), "sponsored article requires sponsor_name"
+        # A website is optional, but a supplied URL must be a real HTTP(S) link.
+        sponsor_url = article.get("sponsor_url")
+        if sponsor_url is not None:
+            assert isinstance(sponsor_url, str) and sponsor_url.strip()
+            from urllib.parse import urlsplit
+            url = urlsplit(sponsor_url)
+            assert url.scheme in ("https", "http") and url.hostname, "invalid sponsor_url"
+
+
+@pytest.mark.parametrize("article", [
+    {"sponsored": False},
+    {"sponsored": True, "sponsor_name": "Example Sponsor"},
+    {"sponsored": True, "sponsor_name": "Example Sponsor", "sponsor_url": "https://example.com/"},
+])
+def test_custom_queue_accepts_editorial_and_sponsored_releases(article):
+    _assert_sponsor_metadata(article)
+
+
+@pytest.mark.parametrize("article", [
+    {},
+    {"sponsored": "false"},
+    {"sponsored": True},
+    {"sponsored": True, "sponsor_name": " "},
+    {"sponsored": True, "sponsor_name": "Example Sponsor", "sponsor_url": "not-a-url"},
+    {"sponsored": True, "sponsor_name": "Example Sponsor", "sponsor_url": "https://"},
+])
+def test_custom_queue_rejects_invalid_sponsorship_metadata(article):
+    with pytest.raises(AssertionError):
+        _assert_sponsor_metadata(article)
+
+
 def test_current_custom_queue_contains_only_one_new_editorial_request():
     """All active stories belong to one editor-approved release."""
     entries = _items()
@@ -206,7 +243,7 @@ def test_current_custom_queue_contains_only_one_new_editorial_request():
         else:
             assert article["body"]
         assert article["publish_on"]
-        assert article["sponsored"] is False
+        _assert_sponsor_metadata(article)
         if article["custom_id"] == "indian-river-2050-transportation-plan-amendment-2026-11-28":
             assert article["image_url"] == "https://treasurecoast.today/images/CR512.webp"
             assert (ROOT / "images/CR512.webp").is_file()
