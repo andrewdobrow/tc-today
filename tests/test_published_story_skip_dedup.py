@@ -2281,7 +2281,7 @@ def _authorized_bond_recovery_fixture(g):
     item = {
         "headline": "Fort Pierce mother held on $50,000 bond after infant found dead in toilet",
         "source_headline": "$50K bond set for Fort Pierce mother charged after baby found dead in toilet",
-        "source_url": "https://example.com/almore-bond",
+        "source_url": "https://example.com/news/almore-bond",
         "article_text": good_lead,
         "body": "Fort Pierce mother Anteeshia Almore was charged with child neglect after her infant son was found in a toilet and later died.",
         "story_form": "update", "_semantic_material_update": True,
@@ -2347,6 +2347,7 @@ def test_final_context_repair_never_retargets_or_waives_noncontext_failure(monke
         (canonical, dict(item, _canonical_write_authorization={}), ["new_development_missing"]),
         (canonical, item, ["rabies_human_exposure_guidance_missing"]),
         (canonical, dict(item, article_text=""), ["new_development_missing"]),
+        (canonical, dict(item, source_url="https://example.com/almore-bond"), ["new_development_missing"]),
     ]:
         merged, result = g._recover_verified_update_context(candidate, target, {"missing": missing}, {})
         assert merged is None
