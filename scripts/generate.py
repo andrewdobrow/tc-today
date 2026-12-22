@@ -7909,7 +7909,7 @@ _UPDATE_SOURCE_PATTERNS = (
 )
 
 _UPDATE_BASELINE_ANCHORS = (
-    ("fatality", re.compile(r"\b(?:death|died|dead|deadly|kill(?:ed|ing|s)?|fatal(?:ity|ities)?|homicide|murder(?:ed|ing|s)?)\b", re.IGNORECASE)),
+    ("fatality", re.compile(r"\b(?:death|died|dies|dead|deadly|kill(?:ed|ing|s)?|fatal(?:ity|ities)?|homicide|murder(?:ed|ing|s)?)\b", re.IGNORECASE)),
     ("shooting", re.compile(r"\b(?:shooting|shot|gunfire)\b", re.IGNORECASE)),
     ("crash", re.compile(r"\b(?:crash|collision|wreck)\b", re.IGNORECASE)),
     ("fire", re.compile(r"\b(?:fire|blaze|burned|burning)\b", re.IGNORECASE)),
@@ -8019,12 +8019,29 @@ _UPDATE_CONTEXT_STOP_WORDS = {
 }
 
 
+def _without_attempted_fatality_terms(text):
+    """An attempted homicide/murder charge is not evidence that someone died."""
+    return re.sub(
+        r"\battempt(?:ed|ing)?\s+(?:(?:first|second|third)[ -]degree\s+|"
+        r"felony\s+|premeditated\s+)*(?:homicide|murder|manslaughter)\b",
+        "attempted criminal offense",
+        str(text or ""),
+        flags=re.IGNORECASE,
+    )
+
+
 def _update_context_tokens(text):
     # Preserve material numeric facts such as 95,000 properties or a $364 credit.
     # The older tokenizer split comma-formatted numbers into tiny fragments (``95``
     # and ``000``), making a genuinely new quantified development invisible to the
     # deterministic update-lead validator.
     value = re.sub(r"(?<=\d),(?=\d)", "", str(text or "").lower())
+    # Currency abbreviations and full amounts represent the same verified fact.
+    value = re.sub(
+        r"\$(\d+)(?:\.(\d{1,3}))?\s*k\b",
+        lambda match: str(int(match.group(1)) * 1000 + int((match.group(2) or "").ljust(3, "0"))),
+        value,
+    )
     return {
         token
         for token in re.findall(r"[a-z0-9]+", value)
@@ -8083,10 +8100,11 @@ def _update_lead_diagnostics(item, source=None):
     baseline_text = canonical_headline or _first_body_paragraph(canonical_body) or source_title
 
     baseline_name, baseline_pattern = _first_matching_anchor(
-        baseline_text, _UPDATE_BASELINE_ANCHORS
+        _without_attempted_fatality_terms(baseline_text), _UPDATE_BASELINE_ANCHORS
     )
+    anchor_lead = _without_attempted_fatality_terms(lead) if baseline_name == "fatality" else lead
     baseline_anchor_present = bool(
-        not baseline_pattern or baseline_pattern.search(lead)
+        not baseline_pattern or baseline_pattern.search(anchor_lead)
     )
 
     canonical_tokens = _update_context_tokens(canonical_headline)
@@ -34554,6 +34572,72 @@ def _update_replacement_diagnostics(item, canonical):
     return diagnostics
 
 
+def _recover_verified_update_context(item, canonical, diagnostics, report):
+    """One bounded late rewrite for a source already authorized for this permalink.
+
+    Do not waive identity, materiality, context, source framing, or copy quality;
+    do not replace a rejected draft unless all independent checks pass.
+    """
+    missing = set(diagnostics.get("missing") or [])
+    repairable = {
+        "original_event_context_missing", "original_event_details_missing",
+        "new_development_missing", "lead_too_short_for_context", "lead_missing",
+    }
+    if (
+        not missing or not missing.issubset(repairable)
+        or item.get("is_custom") or item.get("authoritative_custom")
+        or item.get("_canonical_destination_conflict")
+        or not _has_self_consistent_pre_generation_material_update_authority(item)
+        or not _has_target_bound_pre_generation_material_update_authority(item, canonical)
+    ):
+        return None, {"status": "not_eligible_for_context_recovery"}
+    source_body = str(item.get("article_text") or item.get("source_summary") or "").strip()
+    if not source_body or not _normalized_external_source_url(item.get("source_url") or item.get("_source_url")):
+        return None, {"status": "missing_source_text_for_context_recovery"}
+    decision = copy.deepcopy(item["_semantic_material_update_decision"])
+    if not decision.get("novel_facts"):
+        return None, {"status": "missing_verified_novel_facts"}
+    working = copy.deepcopy(item)
+    working["body"] = source_body
+    working["headline"] = item.get("source_headline") or item.get("source_title") or item.get("headline", "")
+    decision["reason"] = (
+        str(decision.get("reason") or "") +
+        " The generated draft failed the final canonical context check: " +
+        ", ".join(sorted(missing)) +
+        ". Rewrite the article from the verified source and canonical reporting. "
+        "State the specific verified new fact (including exact amounts where applicable) "
+        "and explicitly identify the original incident together in the opening paragraph. "
+        "Preserve allegations, uncertainty, and all material context."
+    )
+    summary = report.setdefault("summary", {})
+    summary["late_context_recovery_attempts"] = int(summary.get("late_context_recovery_attempts", 0)) + 1
+    merged, composition = _semantic_material_update_composition(
+        canonical, working, decision, report,
+        phase="forward_publication", _context_retry=True,
+    )
+    if merged is None:
+        return None, composition
+    final_context = _update_replacement_diagnostics(merged, canonical)
+    framing = _article_framing_diagnostics(merged, working)
+    if (
+        not final_context.get("passed") or not framing.get("passed")
+        or not _publishable_article(merged)
+        or not _canonical_write_authorized(merged, canonical)
+        or merged.get("_canonical_destination_conflict")
+        or _normalized_external_source_url(merged.get("source_url") or merged.get("_source_url"))
+           != _normalized_external_source_url(item.get("source_url") or item.get("_source_url"))
+    ):
+        return None, {
+            "status": "late_context_recovery_revalidation_failed",
+            "context_missing": list(final_context.get("missing") or []),
+            "framing_missing": list(framing.get("missing") or []),
+        }
+    merged["_semantic_material_update_decision"] = copy.deepcopy(item["_semantic_material_update_decision"])
+    merged["_semantic_material_update_composition"] = composition
+    summary["late_context_recovery_successes"] = int(summary.get("late_context_recovery_successes", 0)) + 1
+    return merged, {"status": "validated", "context_diagnostics": final_context}
+
+
 def _reconcile_canonical_publication_ledger(archive, identity_index, output_root):
     """Collapse connected duplicate publication records before new writing begins.
 
@@ -39466,10 +39550,26 @@ def write_archives(all_categories, top_cat):
                 and not (hero.get("is_custom") or hero.get("authoritative_custom"))
             ):
                 hero["story_form"] = "update"
-                hero["story_form"] = "update"
                 _context_diagnostics = _update_replacement_diagnostics(
                     hero, existing
                 )
+                if not _context_diagnostics.get("passed", False):
+                    _repaired, _recovery = _recover_verified_update_context(
+                        hero, existing, _context_diagnostics, _semantic_gate_report
+                    )
+                    _forward_identity_report["canonical_publication_ledger"].setdefault(
+                        "update_context_recoveries", []
+                    ).append({
+                        "canonical_slug": slug,
+                        "headline": headline,
+                        "missing": _context_diagnostics.get("missing", []),
+                        **_recovery,
+                    })
+                    if _repaired is not None:
+                        _replace_publication_payload_preserving_authority(hero, _repaired)
+                        headline = str(hero.get("headline") or headline)
+                        _context_diagnostics = _update_replacement_diagnostics(hero, existing)
+                        print(f"  UPDATE CONTEXT REPAIR: recomposed '{slug}' from verified source")
                 if not _context_diagnostics.get("passed", False):
                     _finalize_cross_source_identity_observation(
                         hero, "preserve_existing_page_contextless_update_rejected"

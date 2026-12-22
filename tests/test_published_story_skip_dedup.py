@@ -2228,3 +2228,126 @@ def test_explicit_recomposition_quality_hold_is_source_bound_and_never_absorbs(m
     import pytest
     with pytest.raises(RuntimeError, match="MATERIAL UPDATE PUBLICATION INVARIANT FAILED"):
         g._validate_promoted_material_updates_committed(tmp_path)
+
+
+def test_attempted_homicide_charge_is_not_a_fatality_anchor():
+    g = _load_generate()
+    canonical = {
+        "headline": "Man accused of setting girlfriend on fire in St. Lucie County captured, faces attempted homicide charge",
+    }
+    item = {
+        "headline": "$750,000 bond set for man accused of setting girlfriend on fire in St. Lucie County",
+        "body": "A judge set bond at $750,000 Tuesday for a St. Lucie County man accused of setting his girlfriend on fire, following his capture after a manhunt.",
+        "story_form": "update",
+        "_canonical_context_headline": canonical["headline"],
+        "_semantic_material_update_decision": {"novel_facts": ["A judge set bond at $750,000."]},
+    }
+    diagnostics = g._update_lead_diagnostics(item, item)
+    assert diagnostics["baseline_anchor"] == "fire"
+    assert diagnostics["passed"] is True
+    # An actual death must still be preserved, even if an attempted murder
+    # charge appears elsewhere in the original or replacement lead.
+    item["_canonical_context_headline"] += "; victim died"
+    item["body"] += " He faces attempted first-degree murder charges."
+    diagnostics = g._update_lead_diagnostics(item, item)
+    assert diagnostics["baseline_anchor"] == "fatality"
+    assert "original_event_context_missing" in diagnostics["missing"]
+
+
+def test_verified_bond_amount_shorthand_and_full_amount_have_same_token():
+    g = _load_generate()
+    assert "50000" in g._update_context_tokens("$50K bond")
+    assert "50000" in g._update_context_tokens("$50,000 bond")
+    assert "750500" in g._update_context_tokens("$750.5K bond")
+    assert "50000" not in g._update_context_tokens("$5K bond")
+
+
+def _authorized_bond_recovery_fixture(g):
+    canonical = {
+        "slug": "test-almore-canonical",
+        "headline": "Fort Pierce mother charged with child neglect after infant found in toilet dies",
+        "body": "Police arrested Anteeshia Almore on a charge of child neglect after her infant was found in a toilet and died.",
+        "first_published": "2026-12-21",
+    }
+    good_lead = (
+        "A judge set a $50,000 bond Tuesday for Fort Pierce mother Anteeshia Almore, "
+        "who faces a child neglect charge after her infant son was found in a toilet and died."
+    )
+    decision = {
+        "status": "validated", "action": g.SEMANTIC_ACTION_UPDATE,
+        "selected_candidate_slug": canonical["slug"], "same_real_world_event": True,
+        "material_new_update": True, "novel_facts": ["A judge set Almore's bond at $50,000."],
+    }
+    item = {
+        "headline": "Fort Pierce mother held on $50,000 bond after infant found dead in toilet",
+        "source_headline": "$50K bond set for Fort Pierce mother charged after baby found dead in toilet",
+        "source_url": "https://example.com/news/almore-bond",
+        "article_text": good_lead,
+        "body": "Fort Pierce mother Anteeshia Almore was charged with child neglect after her infant son was found in a toilet and later died.",
+        "story_form": "update", "_semantic_material_update": True,
+        "_semantic_material_update_decision": decision,
+        "_pre_generation_material_update_promotion": True,
+        "_pre_generation_material_update_canonical_slug": canonical["slug"],
+    }
+    g._stamp_canonical_write_authorization(
+        item, canonical,
+        {"outcome": g.IDENTITY_OUTCOME_VERIFIED, "identity_outcome": g.IDENTITY_OUTCOME_VERIFIED,
+         "write_authorized": True, "proof_type": "published_skip_canonical_plus_semantic_materiality",
+         "reason_codes": ["semantic_material_update_validated"]},
+        basis="pre_generation_material_update_promotion",
+    )
+    return canonical, item, good_lead
+
+
+def test_final_context_hold_recomposes_verified_bond_update_once(monkeypatch):
+    g = _load_generate()
+    canonical, item, good_lead = _authorized_bond_recovery_fixture(g)
+    monkeypatch.setattr(g, "_canonical_update_context_excerpt", lambda row: row["body"])
+    before = json.dumps(item, sort_keys=True)
+    diagnostics = g._update_replacement_diagnostics(item, canonical)
+    assert diagnostics["missing"] == ["new_development_missing"]
+    calls = []
+
+    def compose(target, incoming, decision, report, **kwargs):
+        assert target == canonical
+        assert incoming["body"] == item["article_text"]
+        assert "new_development_missing" in decision["reason"]
+        assert kwargs["_context_retry"] is True
+        calls.append(kwargs)
+        return dict(incoming, body=good_lead), {"status": "validated"}
+
+    monkeypatch.setattr(g, "_semantic_material_update_composition", compose)
+    monkeypatch.setattr(g, "_article_framing_diagnostics", lambda *args: {"passed": True})
+    monkeypatch.setattr(g, "_publishable_article", lambda *args: True)
+    report = {}
+    merged, result = g._recover_verified_update_context(item, canonical, diagnostics, report)
+    assert result["status"] == "validated"
+    assert merged["body"] == good_lead
+    assert len(calls) == 1
+    assert report["summary"]["late_context_recovery_successes"] == 1
+    assert json.dumps(item, sort_keys=True) == before
+    assert g._canonical_write_authorized(merged, canonical)
+
+    # The very same recovery must still fail closed on rejected final copy.
+    monkeypatch.setattr(g, "_article_framing_diagnostics", lambda *args: {"passed": False, "missing": ["source_conflict"]})
+    merged, result = g._recover_verified_update_context(item, canonical, diagnostics, {})
+    assert merged is None
+    assert result["status"] == "late_context_recovery_revalidation_failed"
+    assert json.dumps(item, sort_keys=True) == before
+
+
+def test_final_context_repair_never_retargets_or_waives_noncontext_failure(monkeypatch):
+    g = _load_generate()
+    canonical, item, _ = _authorized_bond_recovery_fixture(g)
+    def unexpected(*args, **kwargs):
+        raise AssertionError("Unverified update must not reach composer")
+    monkeypatch.setattr(g, "_semantic_material_update_composition", unexpected)
+    for target, candidate, missing in [
+        (dict(canonical, slug="unrelated"), item, ["new_development_missing"]),
+        (canonical, dict(item, _canonical_write_authorization={}), ["new_development_missing"]),
+        (canonical, item, ["rabies_human_exposure_guidance_missing"]),
+        (canonical, dict(item, article_text=""), ["new_development_missing"]),
+        (canonical, dict(item, source_url="https://example.com/almore-bond"), ["new_development_missing"]),
+    ]:
+        merged, result = g._recover_verified_update_context(candidate, target, {"missing": missing}, {})
+        assert merged is None
