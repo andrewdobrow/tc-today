@@ -2351,3 +2351,104 @@ def test_final_context_repair_never_retargets_or_waives_noncontext_failure(monke
     ]:
         merged, result = g._recover_verified_update_context(candidate, target, {"missing": missing}, {})
         assert merged is None
+
+
+def test_ledger_selected_bond_update_recovers_exact_validated_alternate_source(monkeypatch, tmp_path):
+    """A cached publisher variant must not erase the already validated development."""
+    g = _load_generate()
+    canonical = {
+        **_canonical(),
+        "slug": "2026-12-21-fort-pierce-mother-charged-with-child-neglect",
+        "headline": "Fort Pierce mother charged with child neglect after infant dies",
+        "date": "2026-12-21",
+        "lastmod": "2026-12-21",
+        "source_url": "https://example.com/news/original",
+    }
+    source = {
+        **_incoming(),
+        "title": "$50K bond set for Fort Pierce mother charged after infant dies",
+        "headline": "$50K bond set for Fort Pierce mother charged after infant dies",
+        "link": "https://example.com/news/bond-wptv",
+        "source_url": "https://example.com/news/bond-wptv",
+        "article_text": " ".join(["The court set bond at $50,000 after the infant died."] * 30),
+        "source_quality": "full",
+        "published": "Tue, 22 Dec 2026 15:00:00 GMT",
+    }
+    unrelated = {
+        **source,
+        "title": "Fort Pierce police identify infant who died",
+        "headline": "Fort Pierce police identify infant who died",
+        "link": "https://example.com/news/identification",
+        "source_url": "https://example.com/news/identification",
+    }
+    selected = {
+        **_incoming(),
+        "title": "Fort Pierce mother held on $50,000 bond after infant dies",
+        "headline": "Fort Pierce mother held on $50,000 bond after infant dies",
+        "source_url": "https://example.com/news/bond-cbs",
+        "link": "https://example.com/news/bond-cbs",
+    }
+    monkeypatch.setattr(g, "_published_skip_canonical", lambda *_: (canonical, "verified"))
+    monkeypatch.setattr(g, "_source_candidate_publishable", lambda *_: True)
+    monkeypatch.setattr(g, "_build_canonical_publication_ledger", lambda *_: {})
+    monkeypatch.setattr(g, "_run_known_canonical_materiality_gate",
+                        lambda item, *_args, **_kwargs: (
+                            _material_update_decision(canonical["slug"],
+                                "A judge set bond at $50,000" if "bond" in item["title"] else "Police identified the infant"),
+                            [], True, False))
+    result = g._promote_published_skip_material_updates([source, unrelated], [canonical], "crime")
+    assert result["promoted_count"] == 2, result["decisions"]
+    assert len(g.CURRENT_RUN_PREGEN_MATERIAL_UPDATE_SOURCES[canonical["slug"]]) == 2
+
+    def recompose(item, target, basis, cache, report):
+        assert item["source_url"] == source["source_url"]
+        assert item["_force_semantic_material_update_recomposition"]
+        assert g._canonical_write_authorized(item, target)
+        assert item["_semantic_material_update_decision"]["novel_facts"] == ["A judge set bond at $50,000"]
+        return {**item, "headline": selected["headline"], "body": "Validated full-context composition",
+                "_editorial_route": "update_existing"}, {"promoted": True, "canonical_slug": target["slug"]}
+
+    monkeypatch.setattr(g, "_late_published_skip_material_update_promotion", recompose)
+    merged, receipt = g._resolve_selected_skip_material_update(
+        selected, canonical, "canonical_publication_ledger:exact_structured_incident_key",
+        {}, {"summary": {}},
+    )
+    assert merged["source_url"] == source["source_url"]
+    assert receipt["selected_placement_source_url"] == selected["source_url"]
+    assert receipt["recovered_validated_source_url"] == source["source_url"]
+    assert selected["_editorial_route"] == "skip"
+    assert g.CURRENT_RUN_SELECTED_MATERIAL_UPDATE_TARGETS[canonical["slug"]]["source_urls"] == [source["source_url"]]
+    # A valid selected source without a committed receipt must not yield a green run.
+    import pytest
+    with pytest.raises(RuntimeError, match="MATERIAL UPDATE PUBLICATION INVARIANT FAILED"):
+        g._validate_promoted_material_updates_committed(tmp_path)
+
+
+def test_ledger_skip_has_no_early_preservation_before_shared_materiality_gate():
+    import inspect
+    g = _load_generate()
+    writer = inspect.getsource(g.write_archives)
+    ledger = writer.index("# AUTHORITATIVE WRITE BARRIER")
+    final_gate = writer.index("_resolve_selected_skip_material_update(", ledger)
+    assert "CANONICAL LEDGER SKIP" not in writer[ledger:final_gate]
+    assert 'and _target_basis.startswith("canonical_publication_ledger:")' in writer[ledger:final_gate]
+
+
+def test_ledger_recovery_does_not_reuse_authorization_for_unrelated_target(monkeypatch):
+    g = _load_generate()
+    canonical = _canonical()
+    item = _incoming()
+    g.CURRENT_RUN_PREGEN_MATERIAL_UPDATE_SOURCES["unrelated-canonical"] = {
+        item["source_url"]: item
+    }
+    calls = []
+    def late(incoming, target, *_):
+        calls.append((incoming, target))
+        return None, {"promoted": False}
+    monkeypatch.setattr(g, "_late_published_skip_material_update_promotion", late)
+    merged, receipt = g._resolve_selected_skip_material_update(
+        item, canonical, "canonical_publication_ledger:exact", {}, {"summary": {}}
+    )
+    assert merged is None and receipt["promoted"] is False
+    assert calls == [(item, canonical)]
+    assert not g.CURRENT_RUN_SELECTED_MATERIAL_UPDATE_TARGETS

@@ -848,6 +848,8 @@ CROSS_SOURCE_IDENTITY_OBSERVATIONS = []
 CURRENT_RUN_QUARANTINED_STORY_IDS = set()
 CURRENT_RUN_TIMELINE_INCOHERENT_STORY_IDS = set()
 CURRENT_RUN_PREGEN_MATERIAL_UPDATE_DECISIONS = []
+# Source-bound validated inputs, retained only for the current run.
+CURRENT_RUN_PREGEN_MATERIAL_UPDATE_SOURCES = {}
 CURRENT_RUN_PREGEN_MATERIAL_UPDATE_MODEL_CALLS = 0
 # Canonical targets that the LIVE category writer actually selected from a source
 # carrying validated pre-generation material-update authority. This is narrower than
@@ -38745,45 +38747,9 @@ def write_archives(all_categories, top_cat):
                     hero["_publication_route_repaired"] = (
                         "generate_new_to_update_existing_by_ledger"
                     )
-                if str(hero.get("_editorial_route") or "").lower() == "skip":
-                    _bind_live_item_to_archive(
-                        hero,
-                        existing,
-                        current_customs=_current_customs,
-                        replace_with_custom=bool(
-                            existing.get("is_custom")
-                            or existing.get("authoritative_custom")
-                        ),
-                    )
-                    _finalize_cross_source_identity_observation(
-                        hero, "preserve_existing_page_no_rewrite"
-                    )
-                    _ledger_skip_record = {
-                        "headline": headline,
-                        "source_url": normalized_source_url,
-                        "editorial_story_id": _editorial_story_id,
-                        "canonical_slug": existing.get("slug", ""),
-                        "canonical_headline": existing.get("headline", ""),
-                        "identity_keys": list(_ledger_keys),
-                        "basis": f"canonical_publication_ledger:{_ledger_basis}",
-                        "cross_source_identity": dict(
-                            hero.get("_cross_source_identity_match") or {}
-                        ),
-                        "action": "preserve_existing_page_no_rewrite",
-                    }
-                    _forward_identity_report["canonical_publication_ledger"][
-                        "write_barrier_holds"
-                    ].append(dict(_ledger_skip_record))
-                    # Keep the established audit surface populated while the
-                    # canonical ledger becomes the authoritative write barrier.
-                    _forward_identity_report.setdefault(
-                        "published_skip_preservations", []
-                    ).append(dict(_ledger_skip_record))
-                    print(
-                        "  CANONICAL LEDGER SKIP: preserved "
-                        f"'{existing.get('slug','')}' for '{headline[:60]}'"
-                    )
-                    continue
+                # Exact event identity does not establish that the report has no
+                # new facts. Defer every ledger-bound skip to the common materiality
+                # barrier below, before preserving the existing public copy.
 
         # If a prior model run left this story under a URL that states a different
         # jurisdiction and monetary claim, rebind the same canonical archive row
@@ -38845,13 +38811,19 @@ def write_archives(all_categories, top_cat):
                 continue
 
         _skip_canonical, _skip_basis = _published_skip_canonical(hero, archive)
+        if (
+            not (hero.get("is_custom") or hero.get("authoritative_custom"))
+            and existing is not None
+            and _target_basis.startswith("canonical_publication_ledger:")
+            and str(hero.get("_editorial_route") or "").lower() == "skip"
+        ):
+            # Prefer the stronger ledger identity even when the registry skip
+            # lookup cannot independently recover the canonical.
+            _skip_canonical, _skip_basis = existing, _target_basis
         if _skip_canonical is not None:
-            _late_update, _late_materiality = _late_published_skip_material_update_promotion(
-                hero,
-                _skip_canonical,
-                _skip_basis,
-                _semantic_gate_cache,
-                _semantic_gate_report,
+            _late_update, _late_materiality = _resolve_selected_skip_material_update(
+                hero, _skip_canonical, _skip_basis,
+                _semantic_gate_cache, _semantic_gate_report,
             )
             if _late_materiality is not None:
                 _semantic_gate_report.setdefault(
@@ -38870,6 +38842,9 @@ def write_archives(all_categories, top_cat):
             if _late_update is not None:
                 _replace_publication_payload_preserving_authority(hero, _late_update)
                 headline = str(hero.get("headline") or headline)
+                normalized_source_url = _normalized_external_source_url(
+                    hero.get("source_url") or hero.get("_source_url") or hero.get("link")
+                )
                 existing = _skip_canonical
                 _editorial_story_id = str(
                     existing.get("editorial_story_id") or _editorial_story_id or ""
@@ -38905,6 +38880,10 @@ def write_archives(all_categories, top_cat):
                     "action": "preserve_existing_page_no_rewrite",
                     "late_materiality": copy.deepcopy(_late_materiality or {}),
                 })
+                if _skip_basis.startswith("canonical_publication_ledger:"):
+                    _forward_identity_report["canonical_publication_ledger"][
+                        "write_barrier_holds"
+                    ].append(copy.deepcopy(_forward_identity_report["published_skip_preservations"][-1]))
                 print(
                     "  PUBLISHED STORY SKIP: preserved canonical page "
                     f"'{_skip_canonical.get('slug','')}' for '{headline[:60]}'"
@@ -41691,6 +41670,15 @@ def _promote_published_skip_material_updates(
                         "canonical_context_meaningful_update_basis": str(item.get("_canonical_context_meaningful_update_basis") or ""),
                         "canonical_context_basis": str(item.get("_canonical_context_basis") or basis),
                     })
+                if source_key:
+                    CURRENT_RUN_PREGEN_MATERIAL_UPDATE_SOURCES.setdefault(
+                        str(canonical.get("slug") or ""), {}
+                    )[source_key] = {
+                        **copy.deepcopy(item),
+                        "_material_update_recovery_baseline_time": str(
+                            _material_update_reference_datetime(canonical, canonical=True) or ""
+                        ),
+                    }
                 row["promoted"] = True
                 row["action"] = "update_existing_canonical"
                 promoted += 1
@@ -41894,12 +41882,25 @@ def _remember_selected_material_update_target(item, selection_surface=""):
     Keeping it on the target receipt makes the terminal invariant auditable without
     treating provisional generation attempts as committed selections.
     """
-    if not _has_self_consistent_pre_generation_material_update_authority(item):
+    decision = item.get("_semantic_material_update_decision") or {}
+    late_slug = str(item.get("_late_published_skip_material_update_canonical_slug") or "").strip()
+    late_validated = bool(
+        item.get("_late_published_skip_material_update_promotion")
+        and item.get("_semantic_material_update")
+        and late_slug
+        and decision.get("status") == "validated"
+        and decision.get("action") == SEMANTIC_ACTION_UPDATE
+        and decision.get("same_real_world_event") is True
+        and decision.get("material_new_update") is True
+        and str(decision.get("selected_candidate_slug") or "") == late_slug
+        and authorization_matches_target is not None
+        and authorization_matches_target(item.get("_canonical_write_authorization"), late_slug)
+    )
+    if not (_has_self_consistent_pre_generation_material_update_authority(item) or late_validated):
         return False
-    slug = str(item.get("_pre_generation_material_update_canonical_slug") or "").strip()
+    slug = str(item.get("_pre_generation_material_update_canonical_slug") or late_slug).strip()
     if not slug:
         return False
-    decision = item.get("_semantic_material_update_decision") or {}
     row = CURRENT_RUN_SELECTED_MATERIAL_UPDATE_TARGETS.setdefault(slug, {
         "canonical_slug": slug,
         "canonical_headline": str(item.get("_canonical_context_headline") or "").strip(),
@@ -42463,6 +42464,98 @@ def _late_published_skip_material_update_promotion(
     row["promoted"] = True
     row["action"] = "update_existing_canonical"
     return merged, row
+
+def _resolve_selected_skip_material_update(item, canonical, basis, cache, report):
+    """Reconcile a selected ledger skip with the current run's validated sources.
+
+    The selected publisher may differ from the publisher whose raw source already
+    passed materiality. Never assign its decision to the selected publisher: use
+    the original verified payload and its exact canonical authorization instead.
+    A same-event match alone is not enough; recover only the selected development
+    (headline terms absent from the canonical), against an unchanged baseline.
+    """
+    slug = str(canonical.get("slug") or "")
+    selected_url = _normalized_external_source_url(
+        item.get("source_url") or item.get("_source_url") or item.get("link")
+    )
+    def headline_terms(value):
+        value = re.sub(r"(?<=\d),(?=\d)", "", str(value or "").lower())
+        value = re.sub(r"\b(\d+)k\b", lambda m: str(int(m.group(1)) * 1000), value)
+        return set(re.findall(r"[a-z0-9]+", value))
+    baseline = headline_terms(canonical.get("headline"))
+    selected = headline_terms(item.get("headline") or item.get("title"))
+    selected_delta = selected - baseline
+    candidates = []
+    for url, source in CURRENT_RUN_PREGEN_MATERIAL_UPDATE_SOURCES.get(slug, {}).items():
+        if not _has_self_consistent_pre_generation_material_update_authority(source):
+            continue
+        if str(source.get("_canonical_context_headline") or "") != str(canonical.get("headline") or ""):
+            continue
+        if str(source.get("_material_update_recovery_baseline_time") or "") != str(
+            _material_update_reference_datetime(canonical, canonical=True) or ""
+        ):
+            continue
+        if not _published_skip_material_update_candidate(source, canonical)[0]:
+            continue
+        source_title = source.get("title") or source.get("source_headline") or source.get("headline")
+        source_delta = headline_terms(source_title) - baseline
+        overlap = selected_delta & source_delta
+        # Different sources can corroborate a selected development, but unrelated
+        # updates on the same case must not inherit a different source's authority.
+        meaningful_overlap = {t for t in overlap if len(t) >= 4 and t not in {
+            "after", "before", "about", "following", "with", "from", "that", "this",
+            "says", "said", "news", "held", "charged", "county", "police",
+        }}
+        if url != selected_url and not meaningful_overlap:
+            continue
+        candidates.append((url == selected_url, len(meaningful_overlap), url, source))
+    if candidates and (
+        not _has_target_bound_pre_generation_material_update_authority(item, canonical)
+        or str(item.get("_editorial_route") or "").lower() == "skip"
+    ):
+        _, _, _, source = max(candidates, key=lambda entry: entry[:3])
+        recovery = copy.deepcopy(source)
+        recovery["headline"] = str(source.get("title") or source.get("source_headline") or source.get("headline") or "")
+        recovery["source_headline"] = recovery["headline"]
+        recovery["source_url"] = _normalized_external_source_url(
+            source.get("source_url") or source.get("link")
+        )
+        recovery["_source_candidate_publishable_verified"] = True
+        recovery["_protected_material_update"] = True
+        recovery["_force_semantic_material_update_recomposition"] = True
+        recovery["enriched"] = True
+        for key in ("image_url", "image_credit", "image_source", "urgency_score",
+                    "category_key", "category_label", "category_memberships", "_is_hero_copy"):
+            if key in item:
+                recovery[key] = copy.deepcopy(item[key])
+        _remember_selected_material_update_target(recovery, "ledger_selected_validated_source_recovery")
+        merged, receipt = _late_published_skip_material_update_promotion(
+            recovery, canonical, basis, cache, report
+        )
+        receipt = dict(receipt or {})
+        receipt["selected_placement_source_url"] = selected_url
+        receipt["recovered_validated_source_url"] = recovery["source_url"]
+        if merged is None:
+            _record_selected_material_update_recomposition_hold(recovery, canonical, receipt)
+        return merged, receipt
+    working = item
+    if _has_target_bound_pre_generation_material_update_authority(item, canonical) and str(
+        item.get("_editorial_route") or ""
+    ).lower() == "skip":
+        working = copy.deepcopy(item)
+        working["_editorial_route"] = "update_existing"
+        working["editorial_route"] = "update_existing"
+        working["story_form"] = "update"
+        working["_protected_material_update"] = True
+        working["_force_semantic_material_update_recomposition"] = True
+        _remember_selected_material_update_target(working, "ledger_selected_authorized_skip")
+    merged, receipt = _late_published_skip_material_update_promotion(working, canonical, basis, cache, report)
+    if merged is None and working is not item:
+        _record_selected_material_update_recomposition_hold(working, canonical, receipt or {})
+    if merged is not None:
+        _remember_selected_material_update_target(merged, "ledger_late_materiality")
+    return merged, receipt
+
 
 def _authorized_custom_material_update(item, canonical):
     """Permit only a target-bound validated material update to modify a custom canonical.
@@ -43999,6 +44092,7 @@ def main():
     global CURRENT_RUN_TIMELINE_INCOHERENT_STORY_IDS
     global CURRENT_RUN_PREGEN_MATERIAL_UPDATE_DECISIONS
     global CURRENT_RUN_PREGEN_MATERIAL_UPDATE_MODEL_CALLS
+    global CURRENT_RUN_PREGEN_MATERIAL_UPDATE_SOURCES
     global CURRENT_RUN_SELECTED_MATERIAL_UPDATE_TARGETS
     global CURRENT_RUN_MATERIAL_UPDATE_WAIVERS
     global CURRENT_RUN_SELECTED_MATERIAL_UPDATE_ITEMS
@@ -44011,6 +44105,7 @@ def main():
     CURRENT_RUN_QUARANTINED_STORY_IDS = set()
     CURRENT_RUN_TIMELINE_INCOHERENT_STORY_IDS = set()
     CURRENT_RUN_PREGEN_MATERIAL_UPDATE_DECISIONS = []
+    CURRENT_RUN_PREGEN_MATERIAL_UPDATE_SOURCES = {}
     CURRENT_RUN_PREGEN_MATERIAL_UPDATE_MODEL_CALLS = 0
     CURRENT_RUN_SELECTED_MATERIAL_UPDATE_TARGETS = {}
     CURRENT_RUN_MATERIAL_UPDATE_WAIVERS = {}
