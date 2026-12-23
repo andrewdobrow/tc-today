@@ -25,6 +25,7 @@ from newsroom import (get_article, latest, source_gallery, draft_gallery, saniti
                       plain_html, normalize_gallery, DEFAULT_DB)
 from publish_plan import scan_surfaces, audit_gate, checkout_identity, safe_path
 from media_store import verified_asset, inspect_image
+from public_reference_projection import INDEXES, project_index
 
 STAGE_ORIGIN = "https://newsroom-staging.invalid"
 OVERRIDES = "data/article-image-overrides.json"
@@ -589,6 +590,9 @@ def stage_media(db,root,audit_path,slug,revision,dest,alternate="",credit=""):
                 obj=json.loads(raw)
                 n=patch_data_cards(obj,row,[row]+[r for r in rows if r.get("slug")!=slug],new)
                 if n: save(rel,raw,json_bytes(obj),"Homepage/category data",n)
+        elif rel in INDEXES:
+            project_index(rel,json.loads(raw),row,{})
+            diagnostic.append({"path":rel,"reason":"Verified public copy-only index; no media fields"})
         elif rel==APP:
             app=json.loads(raw)
             for obj in [app.get("hero"),*app.get("top_stories",[]),*app.get("more_news",[])]:

@@ -22,6 +22,7 @@ from content_contract import (ArticlePage,SITE,canonical_json,declared_sponsored
                               datetime_value,editorially_quarantined,sha,valid_slug)
 from newsroom import DEFAULT_DB,text_from_html
 from publish_plan import scan_surfaces,safe_path
+from public_reference_projection import INDEXES, project_index
 from stage_copy import (CONTENT_LEDGER,normalized,patch_article_copy,patch_copy_cards,BodyPolicy)
 from stage_publish import (verify_stage,json_bytes,route,FIGURE,attr,opener,esc,ITEM,
                            OVERRIDES,AUTHORITY,APP,PROTECTED,sponsored_stage_transform,
@@ -436,6 +437,9 @@ def replay(root,db,output,*,allow_simulated=False,public_presentation=False):
                         if matches[0].get("image_url") not in image_aliases:raise ValueError("Conflicting generated RSS/social authority")
                         if matches[0]["image_url"]!=feature["image_url"]:
                             matches[0]["image_url"]=feature["image_url"];save(path,json_bytes(doc))
+                elif path in INDEXES:
+                    doc=json.loads(raw);updated=project_index(path,doc,row,locks)
+                    if updated!=doc:save(path,json_bytes(updated))
                 elif path==APP:
                     app=json.loads(raw)
                     for item in [app.get("hero"),*app.get("top_stories",[]),*app.get("more_news",[])]:

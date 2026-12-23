@@ -75,3 +75,9 @@ The observation found **4,801 visible tracked paths**, including **522 implement
 
 **Next implementation:** establish a deliberately staged public artifact boundary with exact manifest validation and an offline equivalence/readback rehearsal; reconcile the four source-route blockers with evidence and close legacy write paths before isolated staging activation.
 
+
+## Phase 21 integrity follow-up
+
+See [EDITORIAL_INTEGRITY.md](EDITORIAL_INTEGRITY.md) for the historical
+publication migration, exact public index projection, legacy read-only
+workflow changes, and outstanding production cutover gates.

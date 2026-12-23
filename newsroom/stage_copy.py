@@ -16,6 +16,7 @@ from content_contract import (ArticlePage,SITE,sha,valid_slug,declared_sponsored
 from newsroom import (get_article,latest,source_gallery,draft_gallery,sanitize,
                       plain_html,text_from_html,safe_link,RichParser)
 from publish_plan import scan_surfaces,audit_gate,checkout_identity,safe_path
+from public_reference_projection import INDEXES, project_index
 from stage_publish import (META,LD,ITEM,ANCHOR,APP,PROTECTED,OVERRIDES,AUTHORITY,esc,attr,
                            opener,set_attr,route,json_bytes,read_checked,sponsor_stage_eligible,
                            sponsored_stage_transform,write_private_stage)
@@ -393,6 +394,11 @@ def stage_copy(db,root,audit_path,slug,revision,dest):
         elif rel=="data.json":
             doc=json.loads(raw);n=patch_data_copy(doc,row,[row]+[r for r in rows if r.get("slug")!=slug],new,old_plain,new_plain,body_changed)
             if n:save(rel,raw,json_bytes(doc),"Homepage/category copy",n)
+        elif rel in INDEXES:
+            doc=json.loads(raw)
+            locks={k:{"accepted":[row[k],new[k]],"desired":new[k]} for k in ("headline","teaser") if row[k]!=new[k]}
+            updated=project_index(rel,doc,row,locks)
+            if updated!=doc:save(rel,raw,json_bytes(updated),"Public search/ranking copy",1)
         elif rel==APP:
             app=json.loads(raw)
             for item in [app.get("hero"),*app.get("top_stories",[]),*app.get("more_news",[])]:
@@ -442,3 +448,4 @@ def verify_copy_package(dest,m,seen):
         if key not in ("description","og:title","twitter:title","og:description","twitter:description") and original["meta"].get(key)!=page["meta"].get(key):
             raise ValueError("Copy package changed non-copy metadata")
     if m["sponsored"] and not sponsored_render_check(rendered,m["slug"])["passed"]:raise ValueError("Copy package failed sponsored ad exclusion")
+
