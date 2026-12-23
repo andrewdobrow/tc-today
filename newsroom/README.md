@@ -152,3 +152,23 @@ The same **Review saved draft for publication → Create private stage** flow ac
 Supported editorial formatting includes paragraphs, headings, emphasis, lists, blockquotes and safe links. Original body embeds, unrecognized attributes, conflicting source link policies and existing copy overrides fail closed rather than being silently discarded. Retained links preserve approved destination and policy; the sponsored path also enforces outbound sponsored/nofollow link treatment and the existing V8 ad-exclusion transform. An unchanged article body remains byte-exact.
 
 See [COPY_STAGING_REPORT.md](COPY_STAGING_REPORT.md). Copy-only packages use version 3 manifests and the same verify/rollback commands as earlier media packages. Mixed media and copy revisions are explicitly gated for now. The stage is intentionally not durable engine authority and preserves the existing content-override/custom-source manifests: before enabling public publish, reconcile durable editorial revision authority so tomorrow's generation or deployment cannot undo an approved edit. There is no live publish, image transfer, engine run or Cloudflare cutover in this phase.
+
+
+## Phase 10: durable private editorial authority
+
+The private SQLite approval ledger is separate from the draft database, the website checkout, and public artifacts. Local approval requires an explicitly inspected, verified private stage manifest SHA-256 and the expected latest ledger head; the append-only sequence records each approved revision, prior approval, source digest, canonical publication identity and material-update baseline. It survives editor restart. The local sequence is checksummed and concurrency-checked, not an authenticated remote signature or permission to publish.
+
+The replay adapter reads regenerated files and creates a private, checksummed before/rendered overlay. It enforces approved headline, teaser and rich body fields and existing retained-lead gallery order/captions; known prior variants converge to the approved value, and unrelated fields remain untouched. Conflicting content, newer material reporting on the same canonical route, quarantined/retired/redirected publications, duplicate identities and older production editorial locks stop replay with no partial output. A distinct new follow-up retains its own identity. Previously approved fields remain protected across successive stages; release is explicit and removes protection without reverting an article. New uploads and featured-image changes remain ineligible for authority until verified immutable public delivery exists.
+
+Local CLI (PowerShell syntax; use actual private paths, revision hashes and IDs printed by the command):
+
+```powershell
+py newsroom/editorial_authority.py inspect-stage "PATH_TO_PRIVATE_STAGE"
+py newsroom/editorial_authority.py list
+py newsroom/editorial_authority.py approve "PATH_TO_PRIVATE_STAGE" --expected-head "LEDGER_HEAD" --confirm "STAGE_DIGEST"
+py newsroom/editorial_authority.py replay --root "PATH_TO_REGENERATED_CHECKOUT" --output "NEW_PRIVATE_REPLAY_DIRECTORY"
+py newsroom/editorial_authority.py verify-replay "PRIVATE_REPLAY_DIRECTORY"
+py newsroom/editorial_authority.py release --publication-id "PUBLICATION_ID" --expected-head "LEDGER_HEAD" --confirm "ACTIVE_APPROVAL_ID"
+```
+
+The initial head is 64 zeroes (shown by list). The default ledger lives beside the local editor DB, and the CLI rejects a ledger inside a website/worktree. Do not copy the ledger or private overlay into a public checkout. Approval is explicit but still local-only; it is **not** production authorization. See [AUTHORITY_REPORT.md](AUTHORITY_REPORT.md). No live generator hooks, publishing, network transfer or DNS changes were enabled.
