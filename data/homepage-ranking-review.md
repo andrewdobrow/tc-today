@@ -4,29 +4,31 @@
 
 ## Hero
 
-- Current: **Woman charged with murder in death of infant found in Fort Pierce toilet**
-- Recommended: **Woman charged with murder in death of infant found in Fort Pierce toilet**
+- Current: **Woman charged with murder in Fort Pierce infant’s death gets $510,000 bond**
+- Recommended: **Woman charged with murder in Fort Pierce infant’s death gets $510,000 bond**
 - Recommendation: KEEP (not enforced)
 
 ## Top Stories deck
 
 | Rank | Current | Recommended | Score | Why |
 | ---: | --- | --- | ---: | --- |
-| 1 | Man arrested in Martin County after allegedly grabbing 14-year-old in car | $750,000 bond set for St. Lucie County man accused of setting girlfriend on fire | 61 | importance 0; freshness 73.25; urgency 8/10; validated material update |
-| 2 | St. Lucie County sheriff warns of jury duty payment scam | St. Lucie County sheriff warns of jury duty payment scam | 58 | importance 0; freshness 96.7; urgency 7/10 |
-| 3 | $750,000 bond set for St. Lucie County man accused of setting girlfriend on fire | Man arrested in Martin County after allegedly grabbing 14-year-old in car | 56 | importance 0; freshness 81.62; urgency 8/10 |
-| 4 | Looking for something to do this weekend? Here are the Top 5 local events for Dec. 25–27 | Looking for something to do this weekend? Here are the Top 5 local events for Dec. 25–27 | 47 | importance 0; freshness 73.25; urgency 6/10 |
-| 5 | Creative Arts Academy of St. Lucie names Hailey Baccaray Outstanding First-Year Teacher | Creative Arts Academy of St. Lucie names Hailey Baccaray Outstanding First-Year Teacher | 49 | importance 0; freshness 96.71; urgency 3/10; -4 county saturation |
-| 6 | Real Infusions brings a more comfortable approach to infusion therapy to Stuart | Real Infusions brings a more comfortable approach to infusion therapy to Stuart | 43 | importance 0; freshness 74.0; urgency 4/10 |
-| 7 | Fort Pierce revises 20-year growth plan following state objections | Remains found at St. Lucie County solar farm identified as 30-year-old Davie man | 46 | importance 0; freshness 29.99; urgency 6/10; validated material update; -6 category saturation; -8 county saturation |
-| 8 | Remains found at St. Lucie County solar farm identified as 30-year-old Davie man | Fort Pierce revises 20-year growth plan following state objections | 39 | importance 0; freshness 40.22; urgency 6/10; -12 category saturation; -12 county saturation |
+| 1 | Fort Pierce revises 20-year growth plan following state objections | St. Lucie County sheriff warns of jury duty payment scam | 57 | importance 0; freshness 91.72; urgency 7/10 |
+| 2 | $750,000 bond set for St. Lucie County man accused of setting girlfriend on fire | $750,000 bond set for St. Lucie County man accused of setting girlfriend on fire | 57 | importance 0; freshness 68.28; urgency 7/10; validated material update |
+| 3 | Man arrested in Martin County after allegedly grabbing 14-year-old in car | Man arrested in Martin County after allegedly grabbing 14-year-old in car | 55 | importance 0; freshness 76.65; urgency 8/10 |
+| 4 | Remains found at St. Lucie County solar farm identified as 30-year-old Davie man | Looking for something to do this weekend? Here are the Top 5 local events for Dec. 25–27 | 46 | importance 0; freshness 68.28; urgency 6/10 |
+| 5 | St. Lucie County sheriff warns of jury duty payment scam | Creative Arts Academy of St. Lucie names Hailey Baccaray Outstanding First-Year Teacher | 48 | importance 0; freshness 91.73; urgency 3/10; -4 county saturation |
+| 6 | Looking for something to do this weekend? Here are the Top 5 local events for Dec. 25–27 | Real Infusions brings a more comfortable approach to infusion therapy to Stuart | 41 | importance 0; freshness 69.03; urgency 4/10 |
+| 7 | Creative Arts Academy of St. Lucie names Hailey Baccaray Outstanding First-Year Teacher | Remains found at St. Lucie County solar farm identified as 30-year-old Davie man | 45 | importance 0; freshness 25.02; urgency 6/10; validated material update; -6 category saturation; -8 county saturation |
+| 8 | Real Infusions brings a more comfortable approach to infusion therapy to Stuart | Fort Pierce revises 20-year growth plan following state objections | 38 | importance 0; freshness 35.25; urgency 6/10; -12 category saturation; -12 county saturation |
 
 ## Recommended moves
 
-- **$750,000 bond set for St. Lucie County man accused of setting girlfriend on fire**: 3 → 1 — importance 0; freshness 73.25; urgency 8/10; validated material update
-- **Man arrested in Martin County after allegedly grabbing 14-year-old in car**: 1 → 3 — importance 0; freshness 81.62; urgency 8/10
-- **Remains found at St. Lucie County solar farm identified as 30-year-old Davie man**: 8 → 7 — importance 0; freshness 29.99; urgency 6/10; validated material update; -6 category saturation; -8 county saturation
-- **Fort Pierce revises 20-year growth plan following state objections**: 7 → 8 — importance 0; freshness 40.22; urgency 6/10; -12 category saturation; -12 county saturation
+- **Fort Pierce revises 20-year growth plan following state objections**: 1 → 8 — importance 0; freshness 35.25; urgency 6/10; -12 category saturation; -12 county saturation
+- **St. Lucie County sheriff warns of jury duty payment scam**: 5 → 1 — importance 0; freshness 91.72; urgency 7/10
+- **Remains found at St. Lucie County solar farm identified as 30-year-old Davie man**: 4 → 7 — importance 0; freshness 25.02; urgency 6/10; validated material update; -6 category saturation; -8 county saturation
+- **Creative Arts Academy of St. Lucie names Hailey Baccaray Outstanding First-Year Teacher**: 7 → 5 — importance 0; freshness 91.73; urgency 3/10; -4 county saturation
+- **Looking for something to do this weekend? Here are the Top 5 local events for Dec. 25–27**: 6 → 4 — importance 0; freshness 68.28; urgency 6/10
+- **Real Infusions brings a more comfortable approach to infusion therapy to Stuart**: 8 → 6 — importance 0; freshness 69.03; urgency 4/10
 
 ## Guardrails
 
