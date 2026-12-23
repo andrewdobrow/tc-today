@@ -8,7 +8,7 @@ import secrets
 import sqlite3
 from datetime import datetime, timezone
 from html.parser import HTMLParser
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlencode, urlsplit
 
@@ -78,6 +78,9 @@ def connect(path):
             PRIMARY KEY(slug,revision),
             FOREIGN KEY(slug,source_digest) REFERENCES snapshots(slug,digest));
     """)
+    if "body_html" not in {row[1] for row in db.execute("PRAGMA table_info(drafts)")}:
+        db.execute("ALTER TABLE drafts ADD COLUMN body_html TEXT")
+        db.commit()
     return db
 
 
@@ -136,7 +139,7 @@ def import_archive(db, root):
 
 
 def get_article(db, slug):
-    return db.execute("""SELECT catalog.*, snapshots.body, snapshots.metadata
+    return db.execute("""SELECT catalog.*, snapshots.body, snapshots.metadata, snapshots.source_html
                          FROM catalog JOIN snapshots USING(slug,digest)
                          WHERE slug=?""", (slug,)).fetchone()
 
@@ -150,6 +153,15 @@ def save_draft(db, slug, expected_revision, source_digest, values):
         raise ValueError("All draft fields must be text")
     if not values["headline"].strip() or not values["body"].strip():
         raise ValueError("Headline and article body are required")
+    rich = values.get("body_html")
+    if rich is not None:
+        if not isinstance(rich, str):
+            raise ValueError("Formatted body must be text")
+        rich = sanitize(rich)
+        plain = text_from_html(rich)
+        if not plain.strip():
+            raise ValueError("Article body is required")
+        values = dict(values, body=plain)
     with db:
         db.execute("BEGIN IMMEDIATE")
         article = get_article(db, slug)
@@ -160,130 +172,377 @@ def save_draft(db, slug, expected_revision, source_digest, values):
             raise ValueError("Older draft is based on an outdated source; keep it for manual reconciliation")
         if expected_revision != (current["revision"] if current else 0):
             raise ValueError("Draft changed since you opened it; reload to avoid overwriting")
-        db.execute("INSERT INTO drafts VALUES (?,?,?,?,?,?,?,?)",
+        db.execute("""INSERT INTO drafts (slug,revision,source_digest,headline,teaser,body,image_url,saved_at,body_html) VALUES (?,?,?,?,?,?,?,?,?)""",
                    (slug, expected_revision + 1, source_digest, *(values[key] for key in FIELDS),
-                    datetime.now(timezone.utc).isoformat()))
+                    datetime.now(timezone.utc).isoformat(), rich))
 
 
 def esc(value):
     return html.escape(str(value), quote=True)
 
 
-STYLE = """body{font:15px system-ui;color:#252d32;margin:0;background:#f6f5f2}
-header{background:#243748;color:white;padding:18px 5%;display:flex;align-items:center;gap:20px}
-header a{color:white;font:700 20px Georgia;text-decoration:none}main{max-width:1100px;margin:32px auto;padding:0 20px}
-small,.muted{color:#626e75}header small{color:#dfebf2}a{color:#275775}
-h1{font:700 30px Georgia;margin:12px 0}form{margin:18px 0}input,textarea{width:100%;box-sizing:border-box;border:1px solid #a5adb0;border-radius:5px;padding:10px;font:inherit;background:white}
-textarea{resize:vertical}label{display:block;font-weight:600;margin:15px 0 6px}button{background:#2d536b;color:white;border:0;border-radius:5px;padding:10px 16px;font:600 14px system-ui;cursor:pointer}
-article{background:white;border:1px solid #deded9;border-radius:6px;padding:14px 18px;margin:8px 0}article a{font-weight:600;text-decoration:none}
-.notice{background:#fff1d8;border:1px solid #e2c490;padding:12px;border-radius:5px}nav{display:flex;gap:18px;margin-top:18px}
-.search{display:flex;gap:8px} .search input{flex:1} .search button{flex:none}"""
+class RichParser(HTMLParser):
+    """Allow only editorial markup; never copy event handlers, styles or scripts."""
+    allowed = {"p", "div", "br", "h2", "h3", "h4", "strong", "b", "em", "i", "u", "s",
+               "blockquote", "ul", "ol", "li", "a", "hr", "sub", "sup", "code", "pre"}
+    dangerous = {"script", "style", "iframe", "object", "template", "svg", "math", "noscript"}
+    void = {"br", "hr"}
 
-def page(title, body):
-    return '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>'+esc(title)+'</title><style>'+STYLE+'</style><header><a href="/">TCT Newsroom</a><small>Local draft workspace · No live publishing</small></header><main>'+body+'</main></html>'
+    def __init__(self, extract=False):
+        super().__init__(convert_charrefs=True)
+        self.extract = extract
+        self.depth = 0
+        self.found = False
+        self.skip = []
+        self.stack = []
+        self.output = []
+
+    def handle_starttag(self, tag, attrs):
+        props = dict(attrs)
+        if self.extract:
+            if not self.found and tag == "div" and "article-body" in (props.get("class") or "").split():
+                self.found = True
+                self.depth = 1
+                return
+            if not self.depth:
+                return
+            if tag == "div":
+                self.depth += 1
+        if self.skip or tag in self.dangerous:
+            if tag in self.dangerous:
+                self.skip.append(tag)
+            return
+        if tag not in self.allowed:
+            return
+        name = tag
+        if tag == "p":
+            classes = (props.get("class") or "").split()
+            if "article-section" in classes:
+                name = "h2"
+            elif "article-subhead" in classes:
+                name = "h3"
+        attr = ""
+        if tag == "a":
+            href = safe_link(props.get("href") or "")
+            if href:
+                attr = ' href="'+esc(href)+'" rel="noopener noreferrer"'
+        self.output.append("<"+name+attr+">")
+        if name not in self.void:
+            self.stack.append((tag, name))
+
+    def handle_startendtag(self, tag, attrs):
+        self.handle_starttag(tag, attrs)
+        if tag not in self.void:
+            self.handle_endtag(tag)
+
+    def handle_endtag(self, tag):
+        if self.extract:
+            if not self.depth:
+                return
+            if tag == "div":
+                self.depth -= 1
+                if not self.depth:
+                    self.close_stack()
+                    return
+        if self.skip:
+            if tag == self.skip[-1]:
+                self.skip.pop()
+            return
+        for index in range(len(self.stack)-1, -1, -1):
+            if self.stack[index][0] == tag:
+                while len(self.stack) > index:
+                    self.output.append("</"+self.stack.pop()[1]+">")
+                break
+
+    def handle_data(self, data):
+        if (not self.extract or self.depth) and not self.skip:
+            self.output.append(esc(data))
+
+    def close_stack(self):
+        while self.stack:
+            self.output.append("</"+self.stack.pop()[1]+">")
+
+    def result(self):
+        self.close()
+        self.close_stack()
+        return "".join(self.output)
 
 
-def run_server(db, port):
-    token = secrets.token_urlsafe(32)
-    origin = f"http://127.0.0.1:{port}"
+def safe_link(href):
+    href = href.strip()
+    if any(ord(ch) < 32 or ord(ch) == 127 for ch in href) or "\\" in href:
+        return ""
+    try:
+        parts = urlsplit(href)
+    except ValueError:
+        return ""
+    if parts.scheme in ("http", "https") and parts.hostname:
+        return href
+    if parts.scheme == "mailto" and parts.path:
+        return href
+    if href.startswith("/") and not href.startswith("//"):
+        return "https://treasurecoast.today"+href
+    if href.startswith("#"):
+        return href
+    return ""
+
+
+def sanitize(markup, extract=False):
+    parser = RichParser(extract)
+    parser.feed(markup)
+    return parser.result()
+
+
+def text_from_html(markup):
+    parser = BodyParser()
+    parser.feed('<div class="article-body">'+markup+'</div>')
+    parser.close()
+    return parser.body
+
+
+def plain_html(body):
+    return "".join("<p>"+esc(part).replace("\n","<br>")+"</p>" for part in body.split("\n\n") if part.strip())
+
+
+STYLE = """
+:root{color-scheme:light;--ink:#202c39;--nav:#223649;--blue:#284e69;--muted:#667584;--line:#e0e5e9;--bg:#f4f6f8;--white:#fff;--coral:#b95445}
+*{box-sizing:border-box}body{margin:0;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg)}
+a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}button,input,textarea{font:inherit}button{cursor:pointer}
+.shell{display:grid;grid-template-columns:238px minmax(0,1fr);min-height:100vh}.sidebar{background:var(--nav);color:#e5edf4;padding:25px 16px;position:sticky;top:0;height:100vh}
+.brand{font:bold 25px/1.08 Georgia,serif;color:#fff;display:block;padding:0 12px 24px;border-bottom:1px solid #ffffff28}.brand span{font:500 12px system-ui;color:#c2d0dd;display:block;margin-top:7px;letter-spacing:.08em;text-transform:uppercase}
+.nav-label{color:#b5c3cf;text-transform:uppercase;font-size:10px;letter-spacing:.12em;margin:26px 12px 8px}.nav-item{display:flex;gap:12px;align-items:center;padding:12px;border-radius:6px;color:#e8eef4;margin:3px 0;font-weight:550}.nav-item:hover,.nav-item.active{background:#36546b;text-decoration:none}.nav-icon{font-size:18px;width:22px;text-align:center}.sidebar-note{position:absolute;bottom:22px;left:28px;right:20px;font-size:12px;color:#cad6df;line-height:1.6}.sidebar-note strong{color:white;display:block}
+.workspace{min-width:0}.topbar{height:66px;background:#fff;border-bottom:1px solid var(--line);padding:0 30px;display:flex;align-items:center;justify-content:space-between;gap:16px}.topbar .crumb{font-weight:650}.local{background:#fff4e6;color:#835a26;padding:5px 10px;border-radius:4px;font-size:12px;font-weight:650}
+main{padding:28px 30px;max-width:1420px;margin:auto}h1{font:700 32px/1.15 Georgia,serif;margin:0 0 8px}h2{font:700 22px Georgia,serif;margin:0 0 14px}h3{font:700 16px system-ui;margin:0 0 12px}.muted,small{color:var(--muted)}.heading{display:flex;justify-content:space-between;align-items:end;gap:15px;margin-bottom:24px}.heading p{margin:0}.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:25px}.card,.panel{background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 2px 7px #15233408}.card{padding:20px}.card .number{font:700 32px Georgia,serif;margin:8px 0}.card .label{font-weight:600;color:var(--muted)}.panel{padding:20px;margin-bottom:18px}
+.overview-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:18px}.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.section-head h2{margin:0}.article-row{display:block;border-top:1px solid var(--line);padding:12px 0}.article-row strong{font-weight:650;display:block}.article-row small{display:block;margin-top:4px}
+.table-wrap{overflow:auto;background:#fff;border:1px solid var(--line);border-radius:8px}.table{width:100%;border-collapse:collapse;text-align:left}.table th{background:#f9fafb;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.025em;padding:12px 16px;border-bottom:1px solid var(--line)}.table td{padding:14px 16px;border-bottom:1px solid var(--line);vertical-align:middle}.table tr:last-child td{border-bottom:0}.table tr:hover td{background:#f7fafc}.headline{font-weight:650;color:var(--ink)}.headline:hover{color:var(--blue)}.nowrap{white-space:nowrap}.badge{display:inline-block;background:#e7f3eb;color:#25613e;font-size:11px;font-weight:650;padding:4px 8px;border-radius:4px;white-space:nowrap}.badge.draft{background:#e8eef8;color:#35567a}.badge.warn{background:#fef0dd;color:#8e5b1c}
+.search{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.search input{flex:1;min-width:180px}.input,input,textarea{box-sizing:border-box;border:1px solid #cbd3da;border-radius:5px;padding:10px 12px;background:#fff;color:var(--ink);font:inherit}.input:focus,input:focus,textarea:focus{outline:2px solid #7297b5;outline-offset:1px}.button,button{border:1px solid var(--blue);background:var(--blue);color:#fff;border-radius:5px;padding:10px 16px;font-weight:600;display:inline-block;text-decoration:none}.button:hover,button:hover{background:#1d4059;text-decoration:none}.secondary{color:var(--blue);background:white;border:1px solid #cbd3da}.secondary:hover{background:#eaf0f4}.pagination{display:flex;justify-content:flex-end;gap:12px;align-items:center;margin-top:15px}.empty{padding:26px;color:var(--muted)}
+.editor-grid{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:20px;align-items:start}.editor-card{background:white;border:1px solid var(--line);border-radius:8px;overflow:hidden}.editor-field{padding:20px 24px;border-bottom:1px solid var(--line)}label{display:block;font-weight:650;margin-bottom:8px;font-size:13px}.editor-field input,.editor-field textarea,.metadata input{width:100%;resize:vertical}.headline-input{font:700 29px/1.2 Georgia,serif;border:0;background:#fff;width:100%;padding:5px 0}.toolbar{position:sticky;top:0;display:flex;flex-wrap:wrap;gap:3px;padding:8px 14px;background:#f8fafb;border-top:1px solid var(--line);border-bottom:1px solid var(--line);z-index:1}.toolbar button{color:var(--ink);background:transparent;border:1px solid transparent;padding:5px 8px;min-width:30px;border-radius:4px;font-size:14px;line-height:1.4}.toolbar button:hover{background:#e8eef4;border-color:#ced9e2}.toolbar button[aria-pressed=true]{background:#dbe8f3;border-color:#a1bdd2}.toolbar .sep{width:1px;background:#d4dce2;margin:4px}.rich-editor{min-height:420px;outline:none;padding:24px 30px 40px;font:18px/1.7 Georgia,serif;overflow-wrap:anywhere;color:#263446}.rich-editor:focus{box-shadow:inset 0 0 0 2px #90b0c8}.rich-editor h2{font:700 25px/1.35 Georgia,serif;margin:1.5em 0 .6em}.rich-editor h3{font:700 21px Georgia,serif;margin:1.2em 0 .5em}.rich-editor h4{font:700 18px Georgia,serif}.rich-editor p{margin:0 0 1em}.rich-editor blockquote{border-left:3px solid var(--coral);padding-left:18px;margin:1em 0;color:#46576a}.rich-editor a{text-decoration:underline}.rich-editor ul,.rich-editor ol{padding-left:26px}.rich-editor[contenteditable=false]{background:#fafafa}.metadata label{margin-top:16px}.metadata .detail{padding:9px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.meta-label{font-size:12px;color:var(--muted);display:block}.revision{padding:10px 0;border-bottom:1px solid var(--line)}.revision:last-child{border-bottom:0}.notice{padding:10px 12px;background:#fff4e6;color:#76501e;border:1px solid #f0dfc5;border-radius:5px;margin:12px 0}.notice.success{background:#edf6ef;color:#285b38;border-color:#d5e5d9}.editor-actions{display:flex;gap:8px;align-items:center}.editor-actions button:disabled{opacity:.55;cursor:not-allowed}.category-row{display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)}.media-url{font-size:12px;word-break:break-all}.media-url a{text-decoration:underline}
+@media(max-width:1000px){.shell{grid-template-columns:190px minmax(0,1fr)}.editor-grid,.overview-grid{grid-template-columns:1fr}.sidebar{padding:20px 12px}main{padding:22px}.topbar{padding:0 22px}.cards{gap:9px}.card{padding:14px}}
+@media(max-width:700px){.shell{display:block}.sidebar{height:auto;position:static;padding:12px}.brand{padding:0 8px 10px;font-size:21px}.nav-label,.sidebar-note{display:none}.nav-list{display:flex;overflow:auto}.nav-item{white-space:nowrap;padding:8px;gap:4px}.nav-icon{display:none}.topbar{height:50px;padding:0 14px}main{padding:18px 12px}.heading{align-items:start;flex-direction:column}.cards{grid-template-columns:1fr}.editor-field{padding:16px}.rich-editor{padding:18px}.table th,.table td{padding:9px}.editor-actions{flex-wrap:wrap}}
+"""
+EDITOR_JS = """(() => {
+ const editor=document.querySelector('#rich-editor'); if(!editor)return;
+ const form=document.querySelector('#article-form'), htmlField=document.querySelector('#body_html'), textField=document.querySelector('#body'), toolbar=document.querySelector('#toolbar'), status=document.querySelector('#edit-status'), preview=document.querySelector('#preview');
+ const editable=editor.dataset.editable==='true'; let previewing=false, dirty=false;
+ const update=()=>{htmlField.value=editor.innerHTML;textField.value=editor.innerText;};
+ const change=()=>{update();dirty=true;status.textContent='Unsaved changes';};
+ editor.addEventListener('input',change);
+ form.querySelectorAll('input:not([type=hidden]),textarea').forEach(el=>el.addEventListener('input',change));
+ document.addEventListener('selectionchange',()=>{if(!editor.contains(document.getSelection()?.anchorNode))return; toolbar.querySelectorAll('[data-toggle]').forEach(b=>b.setAttribute('aria-pressed',document.queryCommandState(b.dataset.command)?'true':'false'));});
+ toolbar.addEventListener('mousedown',e=>{if(e.target.closest('button'))e.preventDefault();});
+ toolbar.addEventListener('click',e=>{const b=e.target.closest('button[data-command]');if(!b||!editable||previewing)return; editor.focus();let val=b.dataset.value||null; if(b.dataset.command==='createLink'){val=window.prompt('Link URL (https://, http://, mailto: or /...)');if(!val||!(/^(https?:\\/\\/|mailto:|\\/(?!\\/))/i.test(val.trim())))return;} document.execCommand(b.dataset.command,false,val);change();});
+ editor.addEventListener('paste',e=>{if(!editable||previewing)return;e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain'));change();});
+ editor.addEventListener('click',e=>{if(e.target.closest('a'))e.preventDefault();});
+ preview.addEventListener('click',()=>{previewing=!previewing;editor.contentEditable=String(editable&&!previewing);toolbar.hidden=previewing;toolbar.style.display=previewing?'none':'';preview.textContent=previewing?'Return to editor':'Preview body';});
+ form.addEventListener('submit',()=>{update();dirty=false;});
+ window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
+ update();
+})();"""
+
+
+def page(title, body, active="articles", crumb=None):
+    nav = [("overview", "/", "◫", "Overview"), ("articles", "/articles", "▤", "Articles"),
+           ("drafts", "/drafts", "✎", "Drafts"), ("media", "/media", "▧", "Media references")]
+    links = "".join('<a class="nav-item'+(" active" if key==active else "")+'" href="'+url+'"><span class="nav-icon" aria-hidden="true">'+icon+'</span>'+label+'</a>' for key,url,icon,label in nav)
+    return ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(title)+' | TCT Newsroom</title><style>'+STYLE+'</style><script src="/editor.js" defer></script></head><body><div class="shell"><aside class="sidebar"><a class="brand" href="/">Treasure Coast<br>Today<span>Newsroom</span></a><div class="nav-label">Editorial</div><nav class="nav-list">'+links+'</nav><div class="sidebar-note"><strong>Local workspace</strong>Drafts are saved on this computer. No edits are published.</div></aside><div class="workspace"><header class="topbar"><span class="crumb">'+esc(crumb or title)+'</span><span class="local">Local only</span></header><main>'+body+'</main></div></div></body></html>')
+
+
+def article_link(slug):
+    return "/article?"+urlencode({"slug":slug})
+
+
+def status_badge(row):
+    if not row["present"]:
+        return '<span class="badge warn">Source removed</span>'
+    if row["revision"] is not None:
+        return '<span class="badge draft">Local draft</span>'
+    return '<span class="badge">Archived</span>'
+
+
+def article_query(db, route, q="", offset=0):
+    term = "%" + q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
+    where = " WHERE (c.headline LIKE ? ESCAPE '\\' OR c.category LIKE ? ESCAPE '\\' OR d.headline LIKE ? ESCAPE '\\')"
+    where += " AND d.revision IS NOT NULL" if route=="drafts" else " AND c.present=1"
+    joins = " FROM catalog c LEFT JOIN drafts d ON d.slug=c.slug AND d.revision=(SELECT MAX(revision) FROM drafts WHERE slug=c.slug)"
+    count = db.execute("SELECT COUNT(*)"+joins+where,(term,term,term)).fetchone()[0]
+    order = "d.saved_at DESC" if route=="drafts" else "c.published DESC,c.slug DESC"
+    rows = db.execute("SELECT c.*,d.revision,d.headline AS draft_headline,d.saved_at,d.source_digest"+joins+where+" ORDER BY "+order+" LIMIT 40 OFFSET ?",(term,term,term,offset)).fetchall()
+    return count,rows
+
+
+def listing(db, route, params):
+    q = params.get("q",[""])[0][:200]
+    try:
+        offset=max(0,min(int(params.get("offset",["0"])[0]),100000))
+    except ValueError:
+        offset=0
+    count,rows=article_query(db,route,q,offset)
+    title="Drafts" if route=="drafts" else "Articles"
+    body='<div class="heading"><div><h1>'+title+'</h1><p class="muted">'+str(count)+' '+("local drafts" if route=="drafts" else "imported archive articles")+'</p></div></div>'
+    body+='<form class="search" action="/'+route+'"><input aria-label="Search articles" name="q" placeholder="Search titles or categories" value="'+esc(q)+'"><button>Search</button></form>'
+    if not rows:
+        return body+'<div class="panel empty">No matching '+title.lower()+'.</div>'
+    body+='<div class="table-wrap"><table class="table"><thead><tr><th>Headline</th><th>Category</th><th>Published</th><th>Status</th><th></th></tr></thead><tbody>'
+    for r in rows:
+        link=esc(article_link(r["slug"]))
+        title=esc(r["draft_headline"] or r["headline"])
+        body+='<tr><td><a class="headline" href="'+link+'">'+title+'</a></td><td>'+esc(r["category"])+'</td><td class="nowrap">'+esc(r["published"])+'</td><td>'+status_badge(r)+'</td><td><a href="'+link+'" aria-label="Edit '+title+'">Edit →</a></td></tr>'
+    body+='</tbody></table></div><div class="pagination">'
+    if offset:
+        body+='<a class="button secondary" href="/'+route+'?'+esc(urlencode({"q":q,"offset":max(0,offset-40)}))+'">Previous</a>'
+    body+='<span class="muted">'+str(offset+1)+'–'+str(min(offset+40,count))+' of '+str(count)+'</span>'
+    if offset+40<count:
+        body+='<a class="button secondary" href="/'+route+'?'+esc(urlencode({"q":q,"offset":offset+40}))+'">Next</a>'
+    return body+'</div>'
+
+
+def overview(db):
+    count=db.execute("SELECT COUNT(*) FROM catalog WHERE present=1").fetchone()[0]
+    drafts=db.execute("SELECT COUNT(DISTINCT slug) FROM drafts").fetchone()[0]
+    categories=db.execute("SELECT category,COUNT(*) AS n FROM catalog WHERE present=1 GROUP BY category ORDER BY n DESC").fetchall()
+    body='<div class="heading"><div><h1>Editorial overview</h1><p class="muted">Manage your imported archive and local editorial drafts.</p></div><a class="button" href="/articles">Browse articles</a></div><div class="cards">'
+    for label,n,link,detail in [("Archived articles",count,"/articles","Browse the imported archive"),("Local drafts",drafts,"/drafts","Continue editing"),("Article categories",len(categories),"/articles","Search by category")]:
+        body+='<a class="card" href="'+link+'"><div class="label">'+label+'</div><div class="number">'+f"{n:,}"+'</div><small>'+detail+' →</small></a>'
+    body+='</div><div class="overview-grid"><div><section class="panel"><div class="section-head"><h2>Latest articles</h2><a href="/articles">View all →</a></div>'
+    for r in db.execute("SELECT slug,headline,category,published FROM catalog WHERE present=1 ORDER BY published DESC,slug DESC LIMIT 8"):
+        body+='<a class="article-row" href="'+esc(article_link(r["slug"]))+'"><strong>'+esc(r["headline"])+'</strong><small>'+esc(r["category"])+' · '+esc(r["published"])+'</small></a>'
+    body+='</section><section class="panel"><div class="section-head"><h2>Recent drafts</h2><a href="/drafts">View all →</a></div>'
+    _,rows=article_query(db,"drafts")
+    for r in rows[:5]:
+        body+='<a class="article-row" href="'+esc(article_link(r["slug"]))+'"><strong>'+esc(r["draft_headline"])+'</strong><small>Revision '+str(r["revision"])+' · '+esc(r["saved_at"][:10])+'</small></a>'
+    if not rows:
+        body+='<p class="muted">No local revisions yet. Open an article to start editing.</p>'
+    body+='</section></div><section class="panel"><h2>Categories</h2>'
+    for r in categories:
+        body+='<a class="category-row" href="/articles?'+esc(urlencode({"q":r["category"]}))+'"><span>'+esc(r["category"] or "Uncategorized")+'</span><strong>'+str(r["n"])+'</strong></a>'
+    return body+'</section></div>'
+
+
+def media_listing(db, params):
+    q=params.get("q",[""])[0][:200]
+    rows=db.execute("SELECT image_url,COUNT(*) AS n,MAX(published) AS recent FROM catalog WHERE present=1 AND image_url!='' AND instr(lower(image_url),lower(?))>0 GROUP BY image_url ORDER BY recent DESC LIMIT 80",(q,)).fetchall()
+    body='<div class="heading"><div><h1>Media references</h1><p class="muted">Existing article image URLs. Images are not uploaded or changed in this prototype.</p></div></div><form class="search"><input name="q" aria-label="Search image references" placeholder="Search image URL" value="'+esc(q)+'"><button>Search</button></form><div class="table-wrap"><table class="table"><thead><tr><th>Image reference</th><th>Articles</th><th>Latest use</th></tr></thead><tbody>'
+    for r in rows:
+        href=safe_link(r["image_url"])
+        label=esc(r["image_url"])
+        if href:
+            label='<a href="'+esc(href)+'" target="_blank" rel="noopener noreferrer">'+label+'</a>'
+        body+='<tr><td class="media-url">'+label+'</td><td>'+str(r["n"])+'</td><td>'+esc(r["recent"])+'</td></tr>'
+    return body+'</tbody></table></div><p class="muted">Showing up to 80 most recently used matching references.</p>'
+
+
+def editor_page(db, slug, token, saved=False):
+    article=get_article(db,slug)
+    if not article:
+        return None
+    draft=latest(db,slug)
+    stale=not article["present"] or (draft and draft["source_digest"]!=article["digest"])
+    values=draft or article
+    rich=(sanitize(draft["body_html"]) if draft and draft["body_html"] is not None else plain_html(draft["body"])) if draft else sanitize(article["source_html"],extract=True)
+    if not rich.strip():
+        rich=plain_html(values["body"])
+    body='<div class="heading"><div><a href="/articles">← All articles</a><h1 style="margin-top:7px">Edit article</h1><p class="muted">'+esc(article["category"])+' · '+esc(article["published"])+'</p></div><div class="editor-actions"><button id="preview" type="button" class="secondary">Preview body</button><button form="article-form"'+(" disabled" if stale else "")+'>Save draft</button></div></div>'
+    if stale:
+        body+='<p class="notice">Source changed or disappeared. Saving is blocked until the draft is reconciled.</p>'
+    if saved:
+        body+='<p class="notice success">Local draft saved. The live article has not changed.</p>'
+    body+='<form id="article-form" action="/draft" method="post"><div class="editor-grid"><div class="editor-card">'
+    for key,value in (("slug",slug),("token",token),("digest",article["digest"]),("revision",draft["revision"] if draft else 0),("body_html",rich),("body",values["body"])):
+        body+='<input type="hidden" id="'+key+'" name="'+key+'" value="'+esc(value)+'">'
+    body+='<div class="editor-field"><label for="headline">Headline</label><textarea rows="2" class="headline-input" id="headline" name="headline" required>'+esc(values["headline"])+'</textarea></div><div class="editor-field"><label for="teaser">Teaser</label><textarea rows="3" id="teaser" name="teaser">'+esc(values["teaser"])+'</textarea></div><div class="editor-field" style="padding-bottom:10px"><label style="margin:0">Article body</label></div><div class="toolbar" id="toolbar" role="toolbar" aria-label="Formatting tools">'
+    tools=[("formatBlock","p","P","Paragraph"),("formatBlock","h2","H2","Section heading"),("formatBlock","h3","H3","Subheading"),None,("bold","","<b>B</b>","Bold"),("italic","","<i>I</i>","Italic"),("underline","","<u>U</u>","Underline"),None,("insertUnorderedList","","• List","Bulleted list"),("insertOrderedList","","1. List","Numbered list"),("formatBlock","blockquote","❝","Quote"),None,("createLink","","Link","Insert link"),("unlink","","Unlink","Remove link"),("removeFormat","","Clear","Clear formatting"),("undo","","↶","Undo"),("redo","","↷","Redo")]
+    for tool in tools:
+        if tool is None:
+            body+='<span class="sep" aria-hidden="true"></span>'
+            continue
+        command,value,label,tooltip=tool
+        toggle=' data-toggle="true" aria-pressed="false"' if command in ("bold","italic","underline","insertUnorderedList","insertOrderedList") else ""
+        body+='<button type="button" data-command="'+command+'" data-value="'+value+'" title="'+tooltip+'" aria-label="'+tooltip+'"'+toggle+'> '+label+' </button>'
+    body+='</div><div id="rich-editor" class="rich-editor" role="textbox" aria-label="Article body" aria-multiline="true" contenteditable="'+("false" if stale else "true")+'" data-editable="'+("false" if stale else "true")+'">'+rich+'</div></div><aside><section class="panel metadata"><h3>Publication details</h3><div class="detail"><span class="meta-label">Status</span>'+('<span class="badge draft">Local draft</span>' if draft else '<span class="badge">Archived</span>')+'</div><div class="detail"><span class="meta-label">Category</span>'+esc(article["category"])+'</div><div class="detail"><span class="meta-label">Published</span>'+esc(article["published"])+'</div><div class="detail"><span class="meta-label">Public article</span><a href="https://treasurecoast.today/articles/'+esc(slug)+'.html" target="_blank" rel="noopener noreferrer">Open live article ↗</a></div><label for="image_url">Featured image URL</label><input id="image_url" name="image_url" value="'+esc(values["image_url"])+'"><p class="muted">Original image and source metadata stay intact.</p></section><section class="panel"><h3>Revision history</h3>'
+    revisions=db.execute("SELECT revision,saved_at FROM drafts WHERE slug=? ORDER BY revision DESC",(slug,)).fetchall()
+    for r in revisions:
+        body+='<div class="revision"><strong>Revision '+str(r["revision"])+'</strong><br><small>'+esc(r["saved_at"][:19].replace("T"," "))+' UTC</small></div>'
+    if not revisions:
+        body+='<p class="muted">No local revisions yet.</p>'
+    return body+'</section><section class="panel"><h3>Draft safety</h3><p id="edit-status" class="muted">'+("Local revision "+str(draft["revision"]) if draft else "No local edits")+'</p><p class="muted">Save changes locally. Publishing and image uploads are not enabled.</p></section></aside></div></form>'
+
+
+def run_server(db_path,port):
+    token=secrets.token_urlsafe(32)
+    origin=f"http://127.0.0.1:{port}"
 
     class Handler(BaseHTTPRequestHandler):
-        def send_page(self, body, status=200):
-            payload = page("TCT Newsroom", body).encode("utf-8")
+        timeout=20
+        def setup(self):
+            super().setup()
+            self.db=sqlite3.connect(db_path,timeout=15)
+            self.db.row_factory=sqlite3.Row
+            self.db.execute("PRAGMA foreign_keys=ON")
+        def finish(self):
+            try:
+                super().finish()
+            finally:
+                self.db.close()
+        def response(self,payload,kind,status=200):
             self.send_response(status)
-            self.send_header("Content-Type", "text/html; charset=utf-8")
-            self.send_header("Content-Length", str(len(payload)))
-            self.send_header("Cache-Control", "no-store")
-            self.send_header("X-Content-Type-Options", "nosniff")
-            self.send_header("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'")
+            self.send_header("Content-Type",kind)
+            self.send_header("Content-Length",str(len(payload)))
+            self.send_header("Cache-Control","no-store")
+            self.send_header("X-Content-Type-Options","nosniff")
+            self.send_header("Content-Security-Policy","default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'")
             self.end_headers()
             self.wfile.write(payload)
-
+        def send_page(self,title,body,active="articles",status=200):
+            self.response(page(title,body,active).encode("utf-8"),"text/html; charset=utf-8",status)
         def valid_host(self):
-            return self.headers.get("Host") == f"127.0.0.1:{port}"
-
+            return self.headers.get("Host")==f"127.0.0.1:{port}"
         def do_GET(self):
             if not self.valid_host():
                 self.send_error(403)
                 return
-            path = urlsplit(self.path)
-            params = parse_qs(path.query)
-            if path.path == "/":
-                q = params.get("q", [""])[0][:200]
-                try:
-                    offset = max(0, min(int(params.get("offset", ["0"])[0]), 100000))
-                except ValueError:
-                    offset = 0
-                term = "%" + q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
-                base = " FROM catalog WHERE present=1 AND (headline LIKE ? ESCAPE '\\' OR category LIKE ? ESCAPE '\\')"
-                count = db.execute("SELECT COUNT(*)"+base, (term, term)).fetchone()[0]
-                rows = db.execute("SELECT *"+base+" ORDER BY published DESC,slug DESC LIMIT 40 OFFSET ?", (term, term, offset)).fetchall()
-                body = '<h1>Articles</h1><p class="muted">'+str(count)+' archived articles matching your search</p><form class="search"><input aria-label="Search articles" name="q" placeholder="Search headline or category" value="'+esc(q)+'"><button>Search</button></form>'
-                for row in rows:
-                    rev = latest(db, row["slug"])
-                    link = "/article?" + urlencode({"slug": row["slug"]})
-                    body += '<article><a href="'+esc(link)+'">'+esc(row["headline"])+'</a><br><small>'+esc(row["category"])+' · '+esc(row["published"])+(' · Draft revision '+str(rev["revision"]) if rev else '')+'</small></article>'
-                body += "<nav>"
-                if offset:
-                    body += '<a href="?'+esc(urlencode({"q":q,"offset":max(0,offset-40)}))+'">Previous</a>'
-                if offset+40 < count:
-                    body += '<a href="?'+esc(urlencode({"q":q,"offset":offset+40}))+'">Next</a>'
-                self.send_page(body+"</nav>")
-                return
-            if path.path != "/article":
-                self.send_error(404)
-                return
-            slug = params.get("slug", [""])[0]
-            article = get_article(db, slug)
-            if not article:
-                self.send_error(404)
-                return
-            draft = latest(db, slug)
-            stale = not article["present"] or (draft and draft["source_digest"] != article["digest"])
-            values = draft or article
-            body = '<a href="/">← All articles</a><h1>'+esc(article["headline"])+'</h1><p class="muted">'+esc(article["category"])+' · '+esc(article["published"])+'</p>'
-            body += '<p><a href="https://treasurecoast.today/articles/'+esc(slug)+'.html" target="_blank" rel="noopener noreferrer">View current public URL</a></p>'
-            body += '<p class="notice">This is a local draft only. Body editing uses plain text; original HTML and metadata remain preserved in the snapshot. No changes will go live.</p>'
-            if stale:
-                body += '<p class="notice">Source changed or disappeared. Editing is blocked until the draft is reconciled.</p>'
-            body += '<form method="post" action="/draft">'
-            for key, value in (("slug",slug),("token",token),("digest",article["digest"]),("revision",draft["revision"] if draft else 0)):
-                body += '<input type="hidden" name="'+key+'" value="'+esc(value)+'">'
-            for key in FIELDS:
-                label = {"headline":"Headline","teaser":"Teaser","body":"Article body (draft text)","image_url":"Image URL"}[key]
-                body += '<label for="'+key+'">'+label+'</label>'
-                if key in ("body","teaser"):
-                    body += '<textarea id="'+key+'" name="'+key+'" rows="'+("20" if key=="body" else "3")+'">'+esc(values[key])+'</textarea>'
+            path=urlsplit(self.path)
+            params=parse_qs(path.query)
+            if path.path=="/editor.js":
+                self.response(EDITOR_JS.encode("utf-8"),"text/javascript; charset=utf-8")
+            elif path.path=="/":
+                self.send_page("Overview",overview(self.db),"overview")
+            elif path.path in ("/articles","/drafts"):
+                route=path.path[1:]
+                self.send_page(route.title(),listing(self.db,route,params),route)
+            elif path.path=="/media":
+                self.send_page("Media references",media_listing(self.db,params),"media")
+            elif path.path=="/article":
+                body=editor_page(self.db,params.get("slug",[""])[0],token,params.get("saved")==["1"])
+                if body is None:
+                    self.send_error(404)
                 else:
-                    body += '<input id="'+key+'" name="'+key+'" value="'+esc(values[key])+'">'
-            body += '<p><button'+(" disabled" if stale else "")+'>Save local draft</button></p></form>'
-            revisions = db.execute("SELECT revision,saved_at FROM drafts WHERE slug=? ORDER BY revision DESC",(slug,)).fetchall()
-            body += '<h2>Revision history</h2>'+("".join('<p class="muted">Revision '+str(r["revision"])+' · '+esc(r["saved_at"])+'</p>' for r in revisions) or '<p>No draft revisions yet.</p>')
-            self.send_page(body)
-
+                    self.send_page("Edit article",body)
+            else:
+                self.send_error(404)
         def do_POST(self):
-            if not self.valid_host() or self.headers.get("Origin") != origin or self.path != "/draft":
+            if not self.valid_host() or self.headers.get("Origin")!=origin or self.path!="/draft":
                 self.send_error(403)
                 return
             try:
-                size = int(self.headers.get("Content-Length", "0"))
-                if not 0 < size <= LIMIT:
+                size=int(self.headers.get("Content-Length","0"))
+                if not 0<size<=LIMIT:
                     raise ValueError("Draft request exceeds size limit")
-                params = parse_qs(self.rfile.read(size).decode("utf-8"), keep_blank_values=True)
-                if not secrets.compare_digest(params.get("token", [""])[0], token):
+                params=parse_qs(self.rfile.read(size).decode("utf-8"),keep_blank_values=True)
+                if not secrets.compare_digest(params.get("token",[""])[0],token):
                     self.send_error(403)
                     return
-                slug = params["slug"][0]
-                save_draft(db, slug, int(params["revision"][0]), params["digest"][0], {k:params[k][0] for k in FIELDS})
-            except (KeyError, ValueError) as err:
-                self.send_page('<h1>Draft not saved</h1><p>'+esc(err)+'</p><p>Use your browser back button to recover your input.</p>', 409)
+                slug=params["slug"][0]
+                values={k:params[k][0] for k in FIELDS}
+                values["body_html"]=params["body_html"][0]
+                save_draft(self.db,slug,int(params["revision"][0]),params["digest"][0],values)
+            except (KeyError,ValueError,sqlite3.Error) as err:
+                self.send_page("Draft not saved",'<h1>Draft not saved</h1><p>'+esc(err)+'</p><p>Use your browser back button to recover your input.</p>',status=409)
                 return
             self.send_response(303)
-            self.send_header("Location", "/article?"+urlencode({"slug":slug}))
+            self.send_header("Location",article_link(slug)+"&saved=1")
             self.end_headers()
-
-    print("Local draft workspace:", origin, flush=True)
-    with HTTPServer(("127.0.0.1", port), Handler) as server:
+    print("Local draft workspace:",origin,flush=True)
+    with ThreadingHTTPServer(("127.0.0.1",port),Handler) as server:
         server.serve_forever()
 
 
@@ -310,10 +569,11 @@ def main():
             for slug, reason in skipped:
                 print(f"SKIPPED {slug}: {reason}")
         else:
-            run_server(db, args.port)
+            run_server(path, args.port)
     finally:
         db.close()
 
 
 if __name__ == "__main__":
     main()
+
