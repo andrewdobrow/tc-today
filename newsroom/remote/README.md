@@ -240,3 +240,10 @@ not a replacement for the Phase 17 publication fence or branch protection.
    isolated local Git origin. Actual gateway testing, protected all-writer
    paths, artifact/public readback, audit cleanup, disaster recovery and
    Cloudflare migration remain separate cutover gates.
+
+## Phase 19 — production-readiness observation
+
+See [the measured readiness report](../PRODUCTION_READINESS.md) for the latest
+full archive and offline final-render evidence, writer inventory, artifact exposure
+candidates and cutover gates. All live enablement remains off. The readiness
+observation is intentionally separate from a publication acceptance decision.
