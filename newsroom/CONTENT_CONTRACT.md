@@ -33,6 +33,8 @@ Media observations record publisher-controlled URLs independently. A difference 
 
 The audit also compares the complete ordered archive gallery against rendered hero images. Count, order or URL disagreements block acceptance; the recorded original/hosted pair is accepted only for the first photo. Explicit carousel alt-text discrepancies and rendered galleries with no archive list require review. This does not inspect original image bytes or validate all caption markup, card displays, uploads or downstream publishing.
 
+The editor's private media store uses content-addressed local original references; these are never eligible as public image URLs. Publication preflight separately checks the saved revision's source digest, local original digests, exact checkout references, headline-only data diagnostics, and audit source hashes. Even when these checks pass, it reports a candidate only: authenticated staging, authoritative dependency graph, remote immutable assets, concurrency, publication adapter, render/verification and rollback gates remain mandatory.
+
 ## Run the full snapshot audit locally
 
 From the branch checkout, stop the Phase 1 server first, then:

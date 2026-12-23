@@ -1,4 +1,4 @@
-# TCT newsroom — shadow editor, content integrity and draft media
+# TCT newsroom — shadow editor, integrity, local media and publication preflight
 
 ## Scope
 
@@ -50,6 +50,38 @@ py newsroom/content_contract.py --root "$env:USERPROFILE\tct-audit-main" audit
 The worktree command is needed only once; if the directory already exists, use that stable checkout instead of overwriting it. The audit prints a compact summary with counts (not article bodies); detailed results are shown under Content integrity once you restart the editor. Do not share the raw SQLite database.
 
 Verification: 25 automated Python tests pass, including gallery order, legacy migration, revisions, invalid URLs, explicit lead consistency, source immutability, and gallery integrity mismatches. The actual Real Infusions archive row and rendered page were paired in an isolated local sample: all five photos matched in order; an unrelated save retained its Bunny mirror; moving the fifth photo first saved a new local draft revision via the token-protected HTTP endpoint without changing the source. JavaScript syntax passed; an end-to-end visual browser test remains outstanding.
+
+## Phase 4 (private original uploads and publishing preflight)
+
+From your existing newsroom checkout, stop the local server, then:
+
+```powershell
+git pull --ff-only
+py -m pip install -r newsroom/requirements.txt
+py newsroom/newsroom.py serve
+```
+
+In an article, select **Choose or upload image** beside the featured image or an individual carousel photo. Choose a previously uploaded original or select a still JPEG, PNG or WebP from your computer. Uploading validates file structure and full pixel decoding, limits each file to 16 MB and 40 megapixels, and creates a small metadata-free local preview. The original is retained exactly once in the private editor SQLite database by SHA-256 (a 1 GB original-byte library limit applies). A local media identifier is deliberately not a public URL. The upload route requires the existing loopback host, same origin, and session form token. Original image bytes are never served as the thumbnail or sent to an external service. The thumbnail endpoint returns the local WebP preview.
+
+The media picker is searchable and the Media library now includes local assets and archived references. Choosing a local asset in the first slide or featured slot synchronizes the two draft references; selecting another carousel slide leaves the featured image alone. The editor checks that referenced local media exists before saving. Save the draft and select **Review saved draft for publication**. The read-only preflight compares the draft to its imported source, verifies the original asset digest, inventories exact article route/publication-ID matches in generated files, and labels exact headline-only JSON matches as diagnostic (some TCT cards have no slug). It distinguishes media-only changes from editorial content edits, checks the integrity audit against the scanned source hashes, and exposes all unresolved gates. The local scan is bounded to 20,000 candidate files/1 GB and aborts readiness if incomplete or unstable. It may take time on the full checkout; reference hits are candidates, not a complete authoritative rebuild manifest.
+
+There is **no Publish button**, remote Bunny connection, deployment, cache purge, credential handling, role-based auth or production mutation at this stage. New local originals have to be reviewed for rights and credits, transferred to an approved immutable remote asset with valid variants, and verified before any future publishing. Public metadata and variants must strip sensitive original metadata; the exact local original stays private. No media is deliberately deleted by this stage. Keep the draft database private and backed up; it now contains uploaded originals.
+
+### Required full-current-source gate
+
+Use a single stable, up-to-date source checkout for the editor import, integrity audit and preflight. A draft branch's older snapshot cannot establish that current main is ready. If you already created the separate worktree described above, update it to a new detached commit only while the server is stopped and after preserving any local changes. For a first-time separate checkout:
+
+```powershell
+git fetch origin main:refs/remotes/origin/main
+git worktree add --detach "$env:USERPROFILE\tct-audit-main" origin/main
+py newsroom/newsroom.py --root "$env:USERPROFILE\tct-audit-main" import
+py newsroom/content_contract.py --root "$env:USERPROFILE\tct-audit-main" audit
+py newsroom/newsroom.py --root "$env:USERPROFILE\tct-audit-main" serve
+```
+
+Use the worktree command only once. Re-importing detects drafts based on changed source revisions and blocks their saving; it never overwrites historical drafts. The audit summary reports actual counts and must be reviewed before staging publication. No automatic production changes or AI calls result from any of these commands.
+
+32 automated Python regression tests passed with Pillow installed, plus JavaScript and Python syntax checks. A token-protected HTTP smoke test used the actual Real Infusions archive row, article page, homepage, Stuart hub, RSS, app and editorial data snapshots: a test PNG uploaded locally, generated a thumbnail, was searchable, was saved as the new proposed first photo/featured image, and yielded a blocked media-only preflight with the affected references, including a headline-only data.json hit. Source hashes were unchanged. This was a partial source fixture, not a complete audit, staging or visual browser test.
 
 ## Proposed sequencing and production acceptance gates
 

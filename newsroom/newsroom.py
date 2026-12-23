@@ -10,7 +10,8 @@ from datetime import datetime, timezone
 from html.parser import HTMLParser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import parse_qs, urlencode, urlsplit
+from urllib.parse import parse_qs, unquote, urlencode, urlsplit
+import media_store
 
 SLUG = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,250}\Z")
 FIELDS = ("headline", "teaser", "body", "image_url")
@@ -85,6 +86,7 @@ def connect(path):
     if "carousel_json" not in {row[1] for row in db.execute("PRAGMA table_info(drafts)")}:
         db.execute("ALTER TABLE drafts ADD COLUMN carousel_json TEXT")
         db.commit()
+    media_store.initialize(db)
     return db
 
 
@@ -158,6 +160,10 @@ def image_reference(value):
         raise ValueError("Enter a complete image URL (HTTP or HTTPS)")
     if any(ord(ch) < 33 or ord(ch) == 127 for ch in value) or "\\" in value:
         raise ValueError("Image URL contains an invalid character")
+    if value.startswith("tct-media:"):
+        if not media_store.digest_of_reference(value):
+            raise ValueError("Choose a valid local media asset")
+        return value
     if value.startswith("/images/"):
         value = "https://treasurecoast.today" + value
     try:
@@ -275,6 +281,8 @@ def save_draft(db, slug, expected_revision, source_digest, values):
             if existing:
                 raise ValueError("Use the gallery editor to change the featured photo of a carousel")
             values = dict(values, image_url=image_reference(values["image_url"]) if values["image_url"] else "")
+        media_store.require_references(db,[values["image_url"],*(
+            [photo["url"] for photo in json.loads(gallery_json)] if gallery_json is not None else [])])
         db.execute("""INSERT INTO drafts (slug,revision,source_digest,headline,teaser,body,image_url,saved_at,body_html,carousel_json) VALUES (?,?,?,?,?,?,?,?,?,?)""",
                    (slug, expected_revision + 1, source_digest, *(values[key] for key in FIELDS),
                     datetime.now(timezone.utc).isoformat(), rich, gallery_json))
@@ -427,6 +435,9 @@ STYLE += """
 .media-editor{background:#f9fbfc}.media-heading{display:flex;justify-content:space-between;align-items:start;gap:12px;margin-bottom:14px}.media-heading h3{margin:0 0 3px}.media-heading p{margin:0}.media-featured,.slide-content{display:grid;grid-template-columns:124px minmax(0,1fr);gap:12px;align-items:start}.media-thumb{width:124px;aspect-ratio:4/3;background:#e9eef2;border:1px solid var(--line);border-radius:6px;display:grid;place-items:center;text-align:center;color:var(--muted);font-size:11px;overflow:hidden}.media-thumb img{width:100%;height:100%;object-fit:cover}.media-editor input{font-size:13px}.media-editor input[readonly]{background:#f3f5f7}.media-helper{font-size:12px;margin:6px 0 0;color:var(--muted);overflow-wrap:anywhere}.media-divider{border-top:1px solid var(--line);margin:18px 0 14px}.media-slides{display:grid;gap:10px}.media-slide{padding:12px;background:#fff;border:1px solid var(--line);border-radius:7px}.slide-header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}.slide-name{font-weight:700}.slide-actions{display:flex;flex-wrap:wrap;gap:4px}.slide-actions button,.media-heading button{font-size:12px;padding:5px 8px}.slide-actions button:disabled{opacity:.45;cursor:default}.slide-actions .remove{color:#9e4036}.slide-fields details{margin-top:8px;color:var(--blue);font-size:12px}.slide-fields summary{cursor:pointer;font-weight:600}.slide-fields details label{margin:10px 0 4px;font-size:12px}.slide-fields details textarea{font-size:13px}.media-featured label,.slide-fields>label{margin:0 0 5px}.media-warning{border-left:3px solid #bb8a4c;padding-left:9px;margin:10px 0;color:#735229;font-size:12px}.media-empty{padding:12px;border:1px dashed #cad3db;border-radius:6px;color:var(--muted);background:#fff}
 @media(max-width:540px){.media-featured,.slide-content{grid-template-columns:88px minmax(0,1fr)}.media-thumb{width:88px}.slide-header,.media-heading{flex-wrap:wrap}.slide-actions button{padding:5px 6px}}
 """
+STYLE += """
+.choose-image{margin-top:7px;font-size:12px;padding:5px 10px}.asset-picker{width:min(720px,calc(100vw - 24px));max-height:88vh;border:1px solid var(--line);border-radius:12px;padding:22px;box-shadow:0 12px 50px #182a3c44;color:var(--ink)}.asset-picker::backdrop{background:#20344690}.asset-picker .heading{margin-bottom:18px;align-items:center}.asset-picker h2{margin:0}.upload-panel{padding:16px;border:1px dashed #a7b8c4;background:#f7fafb;border-radius:8px;margin-bottom:15px}.upload-panel input{max-width:100%;background:white;margin:8px 0}.upload-panel p{margin:5px 0;font-size:12px}.picker-grid,.local-assets{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}.asset-option{display:flex;flex-direction:column;align-items:stretch;text-align:left;border:1px solid var(--line);border-radius:6px;padding:0;overflow:hidden;background:white;color:var(--ink);font-size:12px;overflow-wrap:anywhere}.asset-option:hover{background:#eaf2f6;color:var(--ink)}.asset-option img,.local-asset img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:#e9eef2}.asset-option span,.local-asset .asset-copy{padding:8px}.local-asset{border:1px solid var(--line);border-radius:7px;overflow:hidden;background:#fff}.local-asset .asset-copy{font-size:12px;overflow-wrap:anywhere}.local-asset .asset-ref{font-size:10px}.picker-status{color:var(--muted);font-size:13px;margin:8px 0;min-height:1.5em}.plan-group details{border-top:1px solid var(--line);padding:8px 0}.plan-group summary{cursor:pointer;font-weight:650}.plan-path{font-size:12px;overflow-wrap:anywhere;margin:4px 0}.plan-link{display:block;text-align:center;margin:13px 0 0}.plan-summary{display:flex;gap:12px;flex-wrap:wrap}.plan-summary .badge{white-space:normal}
+"""
 EDITOR_JS = """(() => {
  const editor=document.querySelector('#rich-editor'); if(!editor)return;
  const form=document.querySelector('#article-form'), htmlField=document.querySelector('#body_html'), textField=document.querySelector('#body'), toolbar=document.querySelector('#toolbar'), status=document.querySelector('#edit-status'), preview=document.querySelector('#preview');
@@ -457,16 +468,18 @@ EDITOR_JS += r"""
  let items=JSON.parse(field.value);
  const make=(tag,cls,text)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(text)el.textContent=text;return el;};
  const normalized=value=>{let v=value.trim();if(v.startsWith('/images/'))v='https://treasurecoast.today'+v;return v;};
+ const localRef=/^tct-media:sha256:([a-f0-9]{64})$/;
  function preview(target,raw){
    target.replaceChildren();
+   const local=localRef.exec(raw);
    let url;
    try{url=new URL(normalized(raw));}catch{}
-   if(!url||url.protocol!=='https:'||url.username||url.password||!['treasurecoast.today','images.treasurecoast.today'].includes(url.hostname)){
+   if(!local&&(!url||url.protocol!=='https:'||url.username||url.password||!['treasurecoast.today','images.treasurecoast.today'].includes(url.hostname))){
      target.textContent=raw?'Preview unavailable':'No image';return;
    }
    const img=make('img');img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';
    img.addEventListener('error',()=>{target.textContent='Image unavailable';},{once:true});
-   img.src=url.href;target.append(img);
+   img.src=local?'/media/asset/'+local[1]:url.href;target.append(img);
  }
  function sync(){
    field.value=JSON.stringify(items);
@@ -486,6 +499,62 @@ EDITOR_JS += r"""
  function button(text,action,disabled,label,cls='secondary'){
    const b=make('button',cls,text);b.type='button';b.disabled=!editable||disabled;
    b.setAttribute('aria-label',label);b.addEventListener('click',action);return b;
+ }
+ const picker=document.querySelector('#image-picker'), pickerGrid=document.querySelector('#picker-grid');
+ const pickerStatus=document.querySelector('#picker-status'), fileInput=document.querySelector('#picker-file');
+ const uploadButton=document.querySelector('#picker-upload'), search=document.querySelector('#picker-search');
+ const token=document.querySelector('#token')?.value;
+ let choose=null,pickerVersion=0;
+ function selected(item,version){
+   if(version!==pickerVersion||!choose||!picker.open||!localRef.test(item.reference))return;
+   const callback=choose;choose=null;picker.close();callback(item.reference);
+ }
+ async function loadLibrary(version){
+   try{
+     const response=await fetch('/media/assets?q='+encodeURIComponent(search.value),{credentials:'same-origin'});
+     if(!response.ok)throw Error('Could not load the local library');
+     const data=await response.json();if(version!==pickerVersion||!picker.open)return;
+     pickerGrid.replaceChildren();
+     for(const item of data.assets){
+       if(!localRef.test(item.reference))continue;
+       const option=make('button','asset-option');option.type='button';
+       const img=make('img');img.alt='';img.loading='lazy';img.src='/media/asset/'+localRef.exec(item.reference)[1];
+       option.append(img,make('span','',item.filename+' · '+item.width+'×'+item.height));
+       option.addEventListener('click',()=>selected(item,version));pickerGrid.append(option);
+     }
+     pickerStatus.textContent=data.assets.length?'Select a local upload or add a new one.':'No matching local images. Upload a new one above.';
+   }catch(err){if(version===pickerVersion)pickerStatus.textContent=err.message;}
+ }
+ function openPicker(callback){
+   if(!editable||!picker||!token)return;
+   choose=callback;pickerVersion++;search.value='';fileInput.value='';pickerGrid.replaceChildren();
+   uploadButton.disabled=true;fileInput.disabled=false;pickerStatus.textContent='Loading local library…';
+   picker.showModal();loadLibrary(pickerVersion);
+ }
+ if(picker){
+   picker.querySelector('#picker-close').addEventListener('click',()=>picker.close());
+   picker.addEventListener('close',()=>{pickerVersion++;choose=null;});
+   picker.querySelector('#picker-filter').addEventListener('click',()=>loadLibrary(pickerVersion));
+   search.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();loadLibrary(pickerVersion);}});
+   fileInput.addEventListener('change',()=>{uploadButton.disabled=!fileInput.files.length;});
+   uploadButton.addEventListener('click',async()=>{
+     const file=fileInput.files[0], version=pickerVersion;if(!file)return;
+     if(file.size>16*1024*1024||!file.size){pickerStatus.textContent='Choose an image up to 16 MB.';return;}
+     uploadButton.disabled=true;fileInput.disabled=true;pickerStatus.textContent='Validating and saving local original…';
+     try{
+       const response=await fetch('/media/upload',{method:'POST',credentials:'same-origin',
+         headers:{'Content-Type':'application/octet-stream','X-TCT-Token':token,'X-TCT-Filename':encodeURIComponent(file.name)},body:file});
+       const data=await response.json();if(!response.ok)throw Error(data.error||'Upload failed');
+       selected(data.asset,version);
+     }catch(err){
+       if(version===pickerVersion&&picker.open){pickerStatus.textContent=err.message;fileInput.disabled=false;uploadButton.disabled=false;}
+     }
+   });
+   document.querySelector('#choose-featured').addEventListener('click',()=>openPicker(ref=>{
+     featured.value=ref;
+     if(items.length){replaceUrl(items[0],ref);render();}
+     preview(featurePreview,ref);changed();
+   }));
  }
  function fieldFor(parent,photo,key,idx,label,multiline=false){
    const id='slide-'+(idx+1)+'-'+key, labelEl=make('label','',label);
@@ -519,7 +588,11 @@ EDITOR_JS += r"""
      slide.append(head);
      const content=make('div','slide-content'), thumb=make('div','media-thumb'), fields=make('div','slide-fields');
      preview(thumb,photo.url);content.append(thumb,fields);slide.append(content);
-     const url=fieldFor(fields,photo,'url',i,'Image URL');
+     const url=fieldFor(fields,photo,'url',i,'Image reference');
+     const chooseButton=button('Choose or upload image',()=>openPicker(ref=>{
+       replaceUrl(photo,ref);if(i===0)setFirst();render(i);changed();
+     }),false,'Choose or upload photo '+(i+1),'secondary choose-image');
+     fields.append(chooseButton);
      const details=make('details');details.append(make('summary','','Alt text, caption and credit'));
      for(const [key,label,multiline] of [['alt','Alternative text',false],['caption','Caption',true],['credit','Photo credit',false]]){
        const input=fieldFor(details,photo,key,i,label,multiline);
@@ -560,7 +633,7 @@ EDITOR_JS += r"""
 
 def page(title, body, active="articles", crumb=None):
     nav = [("overview", "/", "◫", "Overview"), ("articles", "/articles", "▤", "Articles"),
-           ("drafts", "/drafts", "✎", "Drafts"), ("media", "/media", "▧", "Media references"), ("integrity", "/integrity", "✓", "Content integrity")]
+           ("drafts", "/drafts", "✎", "Drafts"), ("media", "/media", "▧", "Media library"), ("integrity", "/integrity", "✓", "Content integrity")]
     links = "".join('<a class="nav-item'+(" active" if key==active else "")+'" href="'+url+'"><span class="nav-icon" aria-hidden="true">'+icon+'</span>'+label+'</a>' for key,url,icon,label in nav)
     return ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(title)+' | TCT Newsroom</title><style>'+STYLE+'</style><script src="/editor.js" defer></script></head><body><div class="shell"><aside class="sidebar"><a class="brand" href="/">Treasure Coast<br>Today<span>Newsroom</span></a><div class="nav-label">Editorial</div><nav class="nav-list">'+links+'</nav><div class="sidebar-note"><strong>Local workspace</strong>Drafts are saved on this computer. No edits are published.</div></aside><div class="workspace"><header class="topbar"><span class="crumb">'+esc(crumb or title)+'</span><span class="local">Local only</span></header><main>'+body+'</main></div></div></body></html>')
 
@@ -649,7 +722,16 @@ def media_listing(db, params):
     ) SELECT image_url,COUNT(*) AS n,MAX(published) AS recent FROM media
     WHERE typeof(image_url)='text' AND image_url!='' AND instr(lower(image_url),lower(?))>0
     GROUP BY image_url ORDER BY recent DESC,image_url LIMIT 80""",(q,)).fetchall()
-    body='<div class="heading"><div><h1>Media references</h1><p class="muted">Featured images and individual archived carousel photos. Direct uploads and publishing are not enabled yet.</p></div></div><form class="search"><input name="q" aria-label="Search image references" placeholder="Search image URL" value="'+esc(q)+'"><button>Search</button></form><div class="table-wrap"><table class="table"><thead><tr><th>Image reference</th><th>Articles</th><th>Latest use</th></tr></thead><tbody>'
+    body='<div class="heading"><div><h1>Media library</h1><p class="muted">Local originals plus published article references. Upload or choose images directly in the article editor.</p></div></div><form class="search"><input name="q" aria-label="Search image references and local filenames" placeholder="Search filename or image URL" value="'+esc(q)+'"><button>Search</button></form><section class="panel"><h2>Local uploads</h2>'
+    assets=media_store.listing(db,q)
+    if not assets:
+        body+='<p class="muted">No matching local uploads. Choose or upload an image in any article editor.</p>'
+    else:
+        body+='<div class="local-assets">'
+        for asset in assets:
+            body+='<div class="local-asset"><img loading="lazy" alt="" src="'+esc(asset["preview"])+'"><div class="asset-copy"><strong>'+esc(asset["filename"])+'</strong><br><small>'+str(asset["width"])+'×'+str(asset["height"])+' · Local only</small><div class="asset-ref">'+esc(asset["reference"])+'</div></div></div>'
+        body+='</div>'
+    body+='</section><h2>Published image references</h2><div class="table-wrap"><table class="table"><thead><tr><th>Image reference</th><th>Articles</th><th>Latest use</th></tr></thead><tbody>'
     for r in rows:
         href=safe_link(r["image_url"])
         label=esc(r["image_url"])
@@ -679,7 +761,8 @@ def media_editor(article, draft, stale):
     body = ('<section class="editor-field media-editor" aria-label="Article media"><div class="media-heading"><div><h3>Article media</h3>'
             '<p class="muted">Featured image and ordered photo carousel</p></div></div>'
             '<div class="media-featured"><div class="media-thumb" id="featured-preview">No preview</div><div>'
-            '<label for="image_url">Featured image URL</label><input id="image_url" name="image_url"'+readonly+' value="'+esc(value)+'" placeholder="https://… or /images/…">'
+            '<label for="image_url">Featured image reference</label><input id="image_url" name="image_url"'+readonly+' value="'+esc(value)+'" placeholder="https://… or /images/…">'
+            '<button class="secondary choose-image" id="choose-featured" type="button"'+(" disabled" if stale else "")+'>Choose or upload image</button>'
             '<p class="media-helper">Used for the proposed article cover and downstream cards. A new first slide becomes the featured image.</p></div></div>')
     if meta.get("image_credit"):
         body += '<p class="media-helper">Original image credit: '+esc(meta["image_credit"])+'</p>'
@@ -689,7 +772,12 @@ def media_editor(article, draft, stale):
              '<div class="media-divider"></div><div class="media-heading"><div><h3>Photo carousel</h3><p class="muted" id="carousel-count">'+str(len(gallery))+' photos</p></div>'
              '<button class="secondary" id="add-slide" type="button"'+(" disabled" if stale else "")+'>+ Add photo</button></div>'
              '<div id="carousel-list" class="media-slides"></div>'
-             '<p class="media-helper">Paste image references or TCT image paths, and review alt text, captions and credits after a replacement. Only TCT-hosted previews load automatically. Saving changes the local draft, not the published story.</p>'
+             '<p class="media-helper">Choose a local upload or paste an image reference. Review alt text, captions and credits after replacement. Local originals and TCT-hosted previews load automatically; external references do not. Saving changes the draft, not the website.</p>'
+             '<dialog id="image-picker" class="asset-picker" aria-labelledby="picker-title"><div class="heading"><h2 id="picker-title">Choose an image</h2><button class="secondary" type="button" id="picker-close" aria-label="Close image picker">Close</button></div>'
+             '<div class="upload-panel"><label for="picker-file">Upload from this computer</label><input type="file" id="picker-file" accept="image/jpeg,image/png,image/webp"><button type="button" id="picker-upload" disabled>Upload and select</button>'
+             '<p class="muted">Still JPEG, PNG or WebP; up to 16 MB. Original is retained privately, with a small preview. Nothing is sent to Bunny or published.</p></div>'
+             '<div class="search"><input id="picker-search" aria-label="Search local uploads" placeholder="Search local uploads"><button class="secondary" type="button" id="picker-filter">Search</button></div>'
+             '<p id="picker-status" class="picker-status" role="status"></p><div id="picker-grid" class="picker-grid"></div></dialog>'
              '<noscript><p class="media-warning">Enable JavaScript to edit photo order.</p></noscript></section>')
     return body
 
@@ -727,7 +815,68 @@ def editor_page(db, slug, token, saved=False):
         body+='<div class="revision"><strong>Revision '+str(r["revision"])+'</strong><br><small>'+esc(r["saved_at"][:19].replace("T"," "))+' UTC</small></div>'
     if not revisions:
         body+='<p class="muted">No local revisions yet.</p>'
-    return body+'</section><section class="panel"><h3>Draft safety</h3><p id="edit-status" class="muted">'+("Local revision "+str(draft["revision"]) if draft else "No local edits")+'</p><p class="muted">Save changes locally. Publishing and image uploads are not enabled.</p></section></aside></div></form>'
+    plan_link=('<a class="button secondary plan-link" href="/preflight?'+esc(urlencode({"slug":slug,"revision":draft["revision"]}))+'">Review saved draft for publication</a>' if draft else '')
+    return body+'</section><section class="panel"><h3>Draft safety</h3><p id="edit-status" class="muted">'+("Local revision "+str(draft["revision"]) if draft else "No local edits")+'</p><p class="muted">Images and edits remain local. Production publishing is disabled.</p>'+plan_link+'</section></aside></div></form>'
+
+
+def preflight_page(db, root, audit_path, slug, revision):
+    from publish_plan import build_plan
+    article=get_article(db,slug)
+    draft=latest(db,slug)
+    if not article or not draft:
+        return '<h1>No saved draft</h1><p>Save an article draft before reviewing publication.</p>'
+    back='<a href="'+esc(article_link(slug))+'">← Back to article</a>'
+    if str(draft["revision"])!=str(revision):
+        return back+'<p class="notice">The saved draft revision changed. Open the latest revision and review again.</p>'
+    try:
+        original,_=source_gallery(article)
+        gallery,warning=draft_gallery(article,draft)
+        source_rich=sanitize(article["source_html"],extract=True) or plain_html(article["body"])
+        body_changed=(sanitize(draft["body_html"])!=source_rich
+                      if draft["body_html"] is not None else draft["body"]!=article["body"])
+        plan=build_plan(db,root,audit_path,article,draft,original,gallery,body_changed,warning)
+    except (ValueError,TypeError,OSError,sqlite3.Error) as err:
+        return back+'<h1>Preflight unavailable</h1><p class="notice">'+esc(str(err))+'</p><p>No changes were published.</p>'
+    body=(back+'<div class="heading"><div><h1 style="margin-top:10px">Publication preflight</h1><p class="muted">'+esc(draft["headline"])+'</p></div>'
+          '<span class="badge warn">Publishing disabled</span></div>'
+          '<div class="cards"><div class="card"><div class="label">Saved revision</div><div class="number">'+str(plan["revision"])+'</div></div>'
+          '<div class="card"><div class="label">Candidate files referencing this article</div><div class="number">'+str(sum(len(v) for v in plan["references"].values()))+'</div></div>'
+          '<div class="card"><div class="label">Files scanned</div><div class="number">'+f'{plan["files_scanned"]:,}'+'</div></div></div>'
+          '<div class="overview-grid"><div><section class="panel"><h2>Proposed change</h2><p><strong>'+esc(plan["operation"])+'</strong></p><ul>')
+    for item in plan["changes"]:
+        body+='<li>'+esc(item)+'</li>'
+    if not plan["changes"]:
+        body+='<li>No changed editable fields</li>'
+    body+='</ul><p class="muted">The existing publication ID, canonical URL, publication date and ranking authority are retained. No AI run or publication is triggered by this review.</p></section>'
+    body+='<section class="panel plan-group"><h2>Discovered checkout references</h2><p class="muted">These files contain the canonical route or publication identifier. They are dependency candidates, not proof every file needs a change or that all downstream consumers are covered.</p>'
+    for group,paths in plan["references"].items():
+        body+='<details><summary>'+esc(group)+' · '+str(len(paths))+'</summary>'
+        for path in paths[:100]:
+            body+='<p class="plan-path">'+esc(path)+'</p>'
+        if len(paths)>100:
+            body+='<p class="muted">Showing first 100 references.</p>'
+        body+='</details>'
+    if not plan["references"]:
+        body+='<p class="muted">No candidate references were discovered.</p>'
+    if plan["scan_error_count"] or plan["scan_truncated"]:
+        body+='<p class="notice">Scan incomplete; publication is blocked.</p>'
+    body+='</section><section class="panel"><h2>Required downstream verification</h2><ul>'
+    for item in plan["required_surfaces"]:
+        body+='<li>'+esc(item)+'</li>'
+    body+='</ul></section></div><div><section class="panel"><h2>Publication gates</h2><p><span class="badge warn">'+esc(plan["audit"]["state"].replace("_"," "))+'</span></p>'
+    for item in plan["blockers"]:
+        body+='<p class="notice">'+esc(item)+'</p>'
+    if plan["warnings"]:
+        body+='<h3>Review</h3><ul>'
+        for item in plan["warnings"]:
+            body+='<li>'+esc(item)+'</li>'
+        body+='</ul>'
+    body+='</section><section class="panel"><h2>Local media</h2>'
+    for asset in plan["local_assets"]:
+        body+='<div class="local-asset"><img loading="lazy" src="'+esc(asset["preview"])+'" alt=""><div class="asset-copy"><strong>'+esc(asset["filename"])+'</strong><br><small>Verified local original · '+str(asset["width"])+'×'+str(asset["height"])+'</small></div></div>'
+    if not plan["local_assets"]:
+        body+='<p class="muted">No newly uploaded local originals in this revision.</p>'
+    return body+'</section></div></div>'
 
 
 def integrity_page(audit_path, params):
@@ -803,9 +952,11 @@ def integrity_page(audit_path, params):
     return body
 
 
-def run_server(db_path,port,audit_path=None):
+def run_server(db_path,port,audit_path=None,root=None):
     if audit_path is None:
         audit_path=DEFAULT_DB.with_name("content-contract.sqlite3")
+    if root is None:
+        root=Path(__file__).resolve().parents[1]
     token=secrets.token_urlsafe(32)
     origin=f"http://127.0.0.1:{port}"
 
@@ -827,11 +978,13 @@ def run_server(db_path,port,audit_path=None):
             self.send_header("Content-Length",str(len(payload)))
             self.send_header("Cache-Control","no-store")
             self.send_header("X-Content-Type-Options","nosniff")
-            self.send_header("Content-Security-Policy","default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src https://treasurecoast.today https://images.treasurecoast.today; form-action 'self'; frame-ancestors 'none'; base-uri 'none'")
+            self.send_header("Content-Security-Policy","default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self' https://treasurecoast.today https://images.treasurecoast.today; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'")
             self.end_headers()
             self.wfile.write(payload)
         def send_page(self,title,body,active="articles",status=200):
             self.response(page(title,body,active).encode("utf-8"),"text/html; charset=utf-8",status)
+        def send_json(self,payload,status=200):
+            self.response(json.dumps(payload,ensure_ascii=False).encode("utf-8"),"application/json; charset=utf-8",status)
         def valid_host(self):
             return self.headers.get("Host")==f"127.0.0.1:{port}"
         def do_GET(self):
@@ -848,7 +1001,18 @@ def run_server(db_path,port,audit_path=None):
                 route=path.path[1:]
                 self.send_page(route.title(),listing(self.db,route,params),route)
             elif path.path=="/media":
-                self.send_page("Media references",media_listing(self.db,params),"media")
+                self.send_page("Media library",media_listing(self.db,params),"media")
+            elif path.path=="/media/assets":
+                self.send_json({"assets":media_store.listing(self.db,params.get("q",[""])[0])})
+            elif path.path.startswith("/media/asset/"):
+                saved=media_store.thumbnail(self.db,path.path.removeprefix("/media/asset/"))
+                if saved is None:
+                    self.send_error(404)
+                else:
+                    self.response(saved,"image/webp")
+            elif path.path=="/preflight":
+                self.send_page("Publication preflight",preflight_page(self.db,root,audit_path,
+                    params.get("slug",[""])[0],params.get("revision",[""])[0]))
             elif path.path=="/integrity":
                 self.send_page("Content integrity",integrity_page(audit_path,params),"integrity")
             elif path.path=="/article":
@@ -860,8 +1024,28 @@ def run_server(db_path,port,audit_path=None):
             else:
                 self.send_error(404)
         def do_POST(self):
-            if not self.valid_host() or self.headers.get("Origin")!=origin or self.path!="/draft":
+            if not self.valid_host() or self.headers.get("Origin")!=origin or self.path not in ("/draft","/media/upload"):
                 self.send_error(403)
+                return
+            if self.path=="/media/upload":
+                supplied=self.headers.get("X-TCT-Token","")
+                if not secrets.compare_digest(supplied.encode("utf-8"),token.encode("utf-8")):
+                    self.send_json({"error":"Invalid local upload token"},403)
+                    return
+                try:
+                    if self.headers.get("Content-Type")!="application/octet-stream" or self.headers.get("Transfer-Encoding"):
+                        raise ValueError("Upload must contain a single raw image")
+                    lengths=self.headers.get_all("Content-Length",[])
+                    if len(lengths)!=1 or not 0<int(lengths[0])<=media_store.MAX_FILE_BYTES:
+                        raise ValueError("Choose an image no larger than 16 MB")
+                    length=int(lengths[0])
+                    data=self.rfile.read(length)
+                    if len(data)!=length:
+                        raise ValueError("Upload was incomplete")
+                    asset=media_store.upload(self.db,data,unquote(self.headers.get("X-TCT-Filename","")))
+                    self.send_json({"asset":asset},201)
+                except (ValueError,OSError,sqlite3.Error) as err:
+                    self.send_json({"error":str(err)},400)
                 return
             try:
                 size=int(self.headers.get("Content-Length","0"))
@@ -913,7 +1097,7 @@ def main():
             for slug, reason in skipped:
                 print(f"SKIPPED {slug}: {reason}")
         else:
-            run_server(path, args.port, audit_path)
+            run_server(path, args.port, audit_path, root)
     finally:
         db.close()
 
