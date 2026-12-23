@@ -108,6 +108,29 @@ class GuardTests(unittest.TestCase):
         (self.root/"feed.xml").write_bytes((self.f.f.dest/"rendered"/"feed.xml").read_bytes())
         finish(self.fence,self.directory,check_deploy(self.root,self.fence,self.directory,"hotfix",self.artifact))
         self.assertEqual(self.fence.finished,1);self.assertEqual(remote_main(self.root),self.f.tip)
+    def test_fence_rejects_rebuilt_artifact_with_changed_non_editorial_bytes(self):
+        from public_artifact import build as build_artifact
+        from engine_shadow import snapshot_fingerprint
+        # Add a tracked public CSS asset to the isolated local origin.
+        (self.f.root/"style.css").write_text("body { color: black; }")
+        source_git(self.f.root,"add","style.css")
+        source_git(self.f.root,"commit","-qm","Tracked public CSS fixture")
+        source_git(self.f.root,"push",str(self.remote),"HEAD:main")
+        source_git(self.root,"fetch","origin","main")
+        source_git(self.root,"reset","--hard","origin/main")
+        begin_deploy(self.root,self.reader,self.fence,self.directory,"news",self.artifact)
+        original=snapshot_fingerprint(self.root)[0]
+        # A new CSS version and a matching rebuilt manifest evade the older
+        # HTML/JSON/XML-only fingerprint but NOT the complete artifact fence.
+        (self.root/"style.css").write_text("body { color: red; }")
+        self.assertEqual(snapshot_fingerprint(self.root)[0],original)
+        alternate=self.base/"rebuilt-public-bundle"
+        build_artifact(self.root,alternate)
+        with self.assertRaises(GuardError):
+            check_deploy(self.root,self.fence,self.directory,"news",alternate)
+        self.assertIsNotNone(self.fence.record)
+        self.assertEqual(self.fence.finished,0)
+
     def test_approval_race_and_ambiguous_git_failure_never_fall_back(self):
         self.fence.head="b"*64
         with self.assertRaises(GuardError):push(self.root,self.reader,self.fence,self.directory,"news")

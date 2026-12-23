@@ -241,6 +241,11 @@ def check_deploy(root,client,directory,writer,artifact_bundle):
     if (local(root,"rev-parse","HEAD")!=r["candidate"] or remote_main(root)!=r["base"]
         or deploy_fingerprint(root,artifact_bundle)!=r["fingerprint"]):
         raise GuardError("Render/main changed after fence; publication blocked")
+    # Artifact verification can take time on the full archive. Recheck the
+    # Git tip after hashing, not only before. A privileged non-participant
+    # still requires the separate all-writer protection gate.
+    if local(root,"rev-parse","HEAD")!=r["candidate"] or remote_main(root)!=r["base"]:
+        raise GuardError("Main advanced during artifact verification")
     client.call("check",r)
     return r
 

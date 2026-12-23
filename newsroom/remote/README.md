@@ -247,3 +247,7 @@ See [the measured readiness report](../PRODUCTION_READINESS.md) for the latest
 full archive and offline final-render evidence, writer inventory, artifact exposure
 candidates and cutover gates. All live enablement remains off. The readiness
 observation is intentionally separate from a publication acceptance decision.
+
+## Phase 20 — isolated public deployment artifact
+
+See [the artifact report](../PUBLIC_ARTIFACT_REPORT.md) for the exact policy, real archive/browser readback evidence and remaining rollout gates. In the draft workflows, isolation is required even when remote authority is disabled; only the private run-specific bundle's `site/` is handed to Pages. The manifest is outside the site and the enabled fence binds its complete byte fingerprint. Do not merge/activate without the planned rollout review.
