@@ -59,3 +59,47 @@ def project_index(path, doc, row, locks):
                     raise ValueError("Conflicting " + path + " " + field)
                 item[field] = normalize(lock["desired"])
     return result
+
+
+
+def verify_index_delta(path, before, after, approvals):
+    """Independently confine the Git boundary to approved exact-route copy.
+
+    No authority to change scores, order, URLs, metadata or another record.
+    Reconstruct the only allowed after-image and require exact equality.
+    """
+    expected = deepcopy(before)
+    for approval in approvals:
+        slug = approval["slug"]
+        fields = set(approval["fields"])
+        if path == SEARCH:
+            old = expected.get("stories", {}).get(slug)
+            new = after.get("stories", {}).get(slug)
+            pairs = [(old, new)] if old is not None else []
+            copy_fields = ("headline", "teaser")
+        elif path == RANKING:
+            pairs = []
+            for key in ("selected", "excluded"):
+                for old in expected.get(key, []):
+                    if old.get("slug") == slug:
+                        matches = [r for r in after.get(key, []) if r.get("slug") == slug]
+                        if len(matches) != 1:
+                            raise ValueError("Public ranking identity changed")
+                        pairs.append((old, matches[0]))
+            copy_fields = ("headline",)
+        else:
+            raise ValueError("Unknown public index")
+        project_index(path, expected, {"slug": slug}, {})
+        project_index(path, after, {"slug": slug}, {})
+        for old, new in pairs:
+            if not isinstance(new, dict):
+                raise ValueError("Public index identity changed")
+            locks = {}
+            for field in copy_fields:
+                if field in fields and old[field] != new[field]:
+                    if not isinstance(new[field], str):
+                        raise ValueError("Invalid public copy value")
+                    locks[field] = {"accepted": [old[field]], "desired": new[field]}
+            expected = project_index(path, expected, {"slug": slug}, locks)
+    if expected != after:
+        raise ValueError("Public index changed outside approved route copy: " + path)

@@ -23,6 +23,7 @@ from content_contract import (ArticlePage,SITE,canonical_json,declared_sponsored
 from newsroom import DEFAULT_DB,text_from_html
 from publish_plan import scan_surfaces,safe_path
 from public_reference_projection import INDEXES, project_index
+from private_reference_policy import recognized_private_reference
 from stage_copy import (CONTENT_LEDGER,normalized,patch_article_copy,patch_copy_cards,BodyPolicy)
 from stage_publish import (verify_stage,json_bytes,route,FIGURE,attr,opener,esc,ITEM,
                            OVERRIDES,AUTHORITY,APP,PROTECTED,sponsored_stage_transform,
@@ -444,6 +445,8 @@ def replay(root,db,output,*,allow_simulated=False,public_presentation=False):
                     app=json.loads(raw)
                     for item in [app.get("hero"),*app.get("top_stories",[]),*app.get("more_news",[])]:
                         if isinstance(item,dict) and item.get("slug")==slug and set(item)!={"slug"}:raise ValueError("App ranking embeds copy")
+                elif recognized_private_reference(path,raw):
+                    pass  # Known private engine evidence must remain byte-for-byte unchanged.
                 elif path not in PROTECTED|{AUTHORITY,CONTENT_LEDGER} and not ("sitemap" in path and path.endswith(".xml")):
                     diagnostics.append({"slug":slug,"path":path,"reason":"Unmapped reference requires cutover review"})
         for k,v in new.items():
@@ -524,3 +527,4 @@ def main():
     print(json.dumps(result,ensure_ascii=False,indent=2))
 
 if __name__=="__main__":main()
+

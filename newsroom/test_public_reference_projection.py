@@ -43,3 +43,19 @@ class PublicIndexes(unittest.TestCase):
         self.rank["excluded"].append({k:v for k,v in self.rank["selected"][0].items() if k!="rank"})
         with self.assertRaises(ValueError):
             project_index(RANKING,self.rank,ROW,LOCKS)
+
+
+    def test_transaction_exact_copy_only(self):
+        from public_reference_projection import verify_index_delta
+        approvals=[{"slug":ROW["slug"],"fields":["headline","teaser"]}]
+        for path, old in ((SEARCH,self.search),(RANKING,self.rank)):
+            new=project_index(path,old,ROW,LOCKS)
+            verify_index_delta(path,old,new,approvals)
+            with self.assertRaises(ValueError):
+                verify_index_delta(path,old,new,[])
+            if path==SEARCH:
+                new["stories"]["unrelated"]["headline"]="tamper"
+            else:
+                new["selected"][0]["priority_score"]+=1
+            with self.assertRaises(ValueError):
+                verify_index_delta(path,old,new,approvals)

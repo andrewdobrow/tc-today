@@ -22,6 +22,7 @@ from content_contract import sha
 from editorial_authority import connect,state,replay,verify_replay,DEFAULT_LEDGER
 from publish_plan import SKIP,MAX_FILES,MAX_SCAN_BYTES,scan_surfaces,safe_path
 from stage_publish import AUTHORITY,PROTECTED,OVERRIDES,STAGE_ORIGIN,json_bytes
+from public_reference_projection import INDEXES, verify_index_delta
 from stage_copy import CONTENT_LEDGER
 
 REF="refs/heads/newsroom-preview"
@@ -31,7 +32,7 @@ VERSION=1
 OID=re.compile(r"[0-9a-f]{40}\Z")
 HASH=re.compile(r"[0-9a-f]{64}\Z")
 TXID=re.compile(r"[0-9a-f]{32}\Z")
-EXACT={"archive.json","data.json",AUTHORITY,"feed.xml","rss.xml"}
+EXACT={"archive.json","data.json",AUTHORITY,"feed.xml","rss.xml"} | INDEXES
 
 
 def private(path):
@@ -229,6 +230,8 @@ def project_tree(repo,candidate,snapshot,files,overlay,index):
         new=safe_path(overlay,"rendered/"+rel).read_bytes()
         if sha(old)!=item["before_sha256"] or STAGE_ORIGIN.encode() in new:
             raise ValueError("Invalid publication baseline or reserved stage URL: "+rel)
+        if rel in INDEXES:
+            verify_index_delta(rel,json.loads(old),json.loads(new),m["approvals"])
         mode,old_oid=files[rel];blob=oid(git_text(repo,"hash-object","-w","--no-filters","--stdin",data=new))
         if old_oid==blob:raise ValueError("Replay contains an unchanged file")
         records.append(f"{mode} {blob}\t{rel}\0".encode())
@@ -402,3 +405,4 @@ def main():
     print(json.dumps(r,ensure_ascii=False,indent=2))
 
 if __name__=="__main__":main()
+

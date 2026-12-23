@@ -17,6 +17,7 @@ from newsroom import (get_article,latest,source_gallery,draft_gallery,sanitize,
                       plain_html,text_from_html,safe_link,RichParser)
 from publish_plan import scan_surfaces,audit_gate,checkout_identity,safe_path
 from public_reference_projection import INDEXES, project_index
+from private_reference_policy import recognized_private_reference
 from stage_publish import (META,LD,ITEM,ANCHOR,APP,PROTECTED,OVERRIDES,AUTHORITY,esc,attr,
                            opener,set_attr,route,json_bytes,read_checked,sponsor_stage_eligible,
                            sponsored_stage_transform,write_private_stage)
@@ -404,6 +405,8 @@ def stage_copy(db,root,audit_path,slug,revision,dest):
             for item in [app.get("hero"),*app.get("top_stories",[]),*app.get("more_news",[])]:
                 if isinstance(item,dict) and item.get("slug")==slug and set(item)!={"slug"}:raise ValueError("App ranking embeds copy; needs a dedicated adapter")
             diagnostic.append({"path":rel,"reason":"Slug-only native app rank unchanged"})
+        elif recognized_private_reference(rel,raw):
+            diagnostic.append({"path":rel,"reason":"Verified private engine evidence; preserved unchanged"})
         elif rel in PROTECTED or rel in (OVERRIDES,AUTHORITY) or ("sitemap" in rel and rel.endswith(".xml")):
             diagnostic.append({"path":rel,"reason":"Preserved editorial authority, rank, media or URL manifest"})
         else:diagnostic.append({"path":rel,"reason":"Unmapped reference; requires review"})
@@ -448,4 +451,5 @@ def verify_copy_package(dest,m,seen):
         if key not in ("description","og:title","twitter:title","og:description","twitter:description") and original["meta"].get(key)!=page["meta"].get(key):
             raise ValueError("Copy package changed non-copy metadata")
     if m["sponsored"] and not sponsored_render_check(rendered,m["slug"])["passed"]:raise ValueError("Copy package failed sponsored ad exclusion")
+
 

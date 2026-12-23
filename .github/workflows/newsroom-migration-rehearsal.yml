@@ -6,6 +6,12 @@ on:
       - 'scripts/rehearse_newsroom_migration.py'
       - 'scripts/enforce_sponsored_source_policy.py'
       - 'newsroom/migration_compatibility.py'
+      - 'newsroom/private_release.py'
+      - 'newsroom/private_reference_policy.py'
+      - 'newsroom/publish_transaction.py'
+      - 'newsroom/public_reference_projection.py'
+      - 'scripts/repair_newsroom_legacy_references.py'
+      - 'scripts/rehearse_private_newsroom_release.py'
 permissions:
   contents: read
 concurrency:
@@ -14,7 +20,7 @@ concurrency:
 jobs:
   rehearsal:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 20
     env:
       TCT_NEWSROOM_ENFORCE: '0'
     steps:
@@ -69,6 +75,8 @@ jobs:
           python -c 'import json; from pathlib import Path; p=Path("data/article-image-overrides.json"); d=json.loads(p.read_text()); [v.pop("blocked_image_urls", None) for v in d["overrides"].values()]; p.write_text(json.dumps(d, indent=2)+"\n")'
           python scripts/validate_final_homepage.py
           python scripts/enforce_sponsored_source_policy.py
+      - name: Repair reviewed legacy links on disposable final render
+        run: python -B scripts/repair_newsroom_legacy_references.py --disposable-checkout
       - name: Audit final rendered source and build isolated artifact
         run: |
           python -B newsroom/production_readiness.py --root . --scratch "$RUNNER_TEMP/tct-migration-audit" --rendered | tee "$RUNNER_TEMP/tct-rendered.json"
@@ -93,3 +101,7 @@ jobs:
               print(name, "records",d["summary"]["summary"] if "summary" in d["summary"] else d["summary"].get("route_status"),"blockers",d["blocking_routes"],"sponsored",d["sponsored_render"])
               assert not d["blocking_routes"] and not d["sponsored_render"]["failures"],"Unresolved migration audit blockers"
           PY
+
+      - name: Rehearse real approval, private Git tree, release and exact rollback
+        run: |
+          python -B scripts/rehearse_private_newsroom_release.py --disposable-checkout --baseline "$TCT_PUBLIC_ARTIFACT_BUNDLE" --scratch "$RUNNER_TEMP/tct-private-release"

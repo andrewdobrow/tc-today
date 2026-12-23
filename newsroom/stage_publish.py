@@ -26,6 +26,7 @@ from newsroom import (get_article, latest, source_gallery, draft_gallery, saniti
 from publish_plan import scan_surfaces, audit_gate, checkout_identity, safe_path
 from media_store import verified_asset, inspect_image
 from public_reference_projection import INDEXES, project_index
+from private_reference_policy import recognized_private_reference
 
 STAGE_ORIGIN = "https://newsroom-staging.invalid"
 OVERRIDES = "data/article-image-overrides.json"
@@ -599,6 +600,8 @@ def stage_media(db,root,audit_path,slug,revision,dest,alternate="",credit=""):
                 if isinstance(obj,dict) and obj.get("slug")==slug and any("image" in k or "thumbnail" in k for k in obj):
                     raise ValueError("App feed embeds images; the slug-only adapter cannot verify it")
             diagnostic.append({"path":rel,"reason":"Slug-only app ranking unchanged; native photo uses archive.json"})
+        elif recognized_private_reference(rel,raw):
+            diagnostic.append({"path":rel,"reason":"Verified private engine evidence; preserved unchanged"})
         elif rel in PROTECTED or ("sitemap" in rel and rel.endswith(".xml")):
             # Do not rewrite identity, dates, editorial state, ranking or URL lists.
             reason="Preserved authority, rank or route-only manifest"
@@ -800,3 +803,4 @@ def main():
 
 if __name__=="__main__":
     main()
+

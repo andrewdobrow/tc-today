@@ -71,6 +71,31 @@ class TransactionTests(unittest.TestCase):
         self.assertEqual(self.finish(second)["status"],"no_change")
         self.assertEqual(current(self.repo),t["result"])
         self.assertEqual(source_git(self.root,"status","--porcelain"),"")
+    def test_search_and_ranking_are_committed_with_approved_copy(self):
+        from public_reference_projection import SEARCH,RANKING,RANK_FIELDS
+        row=json.loads((self.root/"archive.json").read_text())[0]
+        slug=self.f.slug
+        search={"schema_version":2,"stories":{slug:{"url":"/articles/"+slug+".html",
+            "headline":row["headline"],"teaser":row["teaser"],"category":"News",
+            "date":"2026-12-20","cities":[],"counties":[]}}}
+        item={k:None for k in RANK_FIELDS}
+        item.update(slug=slug,headline=row["headline"],rank=1,priority_score=17)
+        ranking={"schema_version":1,"selected":[item],"excluded":[]}
+        for rel,doc in ((SEARCH,search),(RANKING,ranking)):
+            f=self.root/rel;f.parent.mkdir(exist_ok=True);f.write_text(json.dumps(doc))
+        source_git(self.root,"add","-A")
+        source_git(self.root,"commit","-qm","Indexes consumed by readers")
+        self.tip=source_git(self.root,"rev-parse","HEAD")
+        self.repo=self.base/"indexed-preview.git"
+        initialize(self.repo,self.root,self.tip)
+        t=self.planned()
+        self.assertEqual(self.finish(t)["status"],"committed")
+        self.assertEqual(json.loads(self.show(SEARCH))["stories"][slug]["headline"],"Revised headline")
+        result=json.loads(self.show(RANKING))["selected"][0]
+        self.assertEqual(result["headline"],"Revised headline")
+        self.assertEqual(result["priority_score"],17)
+        self.assertEqual(result["rank"],1)
+        self.assertTrue(self.planned()["no_change"])
     def test_stale_confirmation_and_journal_tamper(self):
         t=self.planned()
         with self.assertRaisesRegex(ValueError,"Confirm"):commit(self.repo,self.ledger,t["id"],"0"*64)
@@ -179,3 +204,4 @@ class MediaTransactionTests(unittest.TestCase):
         preview=self.base/"published-preview";source_git(self.base,"clone","-q","--local",str(self.repo),str(preview))
         observation=inspect(preview,self.ledger,self.base/"shadow-reports","deploy","news",allow_simulated=True)
         self.assertEqual(observation["would_change_files"],0,observation)
+
