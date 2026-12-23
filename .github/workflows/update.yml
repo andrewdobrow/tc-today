@@ -322,7 +322,13 @@ jobs:
       - name: Preview standalone follow-up candidates
         if: ${{ !inputs.custom_only && (vars.TCT_FOLLOWUP_TRIAL_MODE == '' || vars.TCT_FOLLOWUP_TRIAL_MODE == 'shadow') }}
         continue-on-error: true
+        timeout-minutes: 4
         run: python scripts/followup_publishing_trial.py --out "$RUNNER_TEMP/tct-followup-trial"
+        env:
+          # Same provider as the newsroom; no fallback and no publication authority.
+          TCT_LLM_PROVIDER: ${{ vars.TCT_LLM_PROVIDER || 'anthropic' }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
 
       - name: Upload follow-up trial review
         if: ${{ !inputs.custom_only && (vars.TCT_FOLLOWUP_TRIAL_MODE == '' || vars.TCT_FOLLOWUP_TRIAL_MODE == 'shadow') }}
