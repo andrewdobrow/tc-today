@@ -130,6 +130,15 @@ class CopyTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"checksum"):
             verify_stage(self.dest)
 
+    def test_generated_description_drift_explicitly_synchronized(self):
+        self.target.write_text(self.target.read_text().replace('content="Teaser"','content="Generated lead excerpt"').replace('"description": "Teaser"','"description": "Generated lead excerpt"'))
+        self.f.db.close();self.f.db=connect(":memory:");import_archive(self.f.db,self.root)
+        self.article=get_article(self.f.db,self.slug);self.f.run_audit()
+        self.save();m=self.stage()
+        out=(self.dest/"rendered/articles"/(self.slug+".html")).read_text()
+        self.assertNotIn("Generated lead excerpt",out)
+        self.assertTrue(any("Generated description differed" in x["reason"] for x in m["diagnostics"]))
+
     def test_data_body_excerpt(self):
         row=self.r
         old="Opening with a long description. "*20

@@ -158,8 +158,13 @@ def patch_article_copy(markup,row,new,body_html=None):
             value=new["headline"] if previous==old_head else title
         elif key in ("description","og:description","twitter:description") and change_t:
             previous=attr(tag,"content")
-            if previous not in (old_teaser,expected_desc):raise ValueError("Social description has unexpected source value")
-            value=new["teaser"] if previous==old_teaser else desc
+            # Some generated article descriptions are a lead excerpt rather
+            # than the archive/RSS teaser. A deliberate teaser edit replaces
+            # those generated descriptions; a separately authored SEO value
+            # remains protected (and any third value needs reconciliation).
+            if row.get("meta_description") and previous not in (old_teaser,expected_desc):
+                raise ValueError("Explicit SEO description conflicts with source metadata")
+            value=desc if row.get("meta_description") and previous==expected_desc else new["teaser"]
         else:return tag
         seen[key]=seen.get(key,0)+1
         return set_attr(tag,"content",value)
@@ -178,8 +183,10 @@ def patch_article_copy(markup,row,new,body_html=None):
             if obj.get("headline")!=old_head or ("url" in obj and route(obj["url"])!=slug):raise ValueError("Article structured-data source mismatch")
             if change_h:obj["headline"]=new["headline"];changed=True
             if change_t:
-                if obj.get("description") not in (old_teaser,expected_desc):raise ValueError("Structured-data description differs from source")
-                obj["description"]=new["teaser"] if obj["description"]==old_teaser else desc;changed=True
+                previous=obj.get("description")
+                if row.get("meta_description") and previous not in (old_teaser,expected_desc):
+                    raise ValueError("Explicit SEO description conflicts with structured data")
+                obj["description"]=desc if row.get("meta_description") and previous==expected_desc else new["teaser"];changed=True
         if change_h and typ=="BreadcrumbList":
             for item in obj.get("itemListElement",[]):
                 if route(item.get("item"))==slug:
@@ -227,6 +234,19 @@ def patch_copy_cards(markup,slug,row,new,old_body,new_body,body_changed):
                 unresolved+=1
             return x.group()
         revised=SUMMARY.sub(summary,revised)
+        if new["headline"]!=row["headline"]:
+            def display_head(m2):
+                nonlocal unresolved
+                tag=opener(m2.group())
+                classes=(attr(tag,"class") or "").split()
+                parent=(attr(opener(frag),"class") or "").split()
+                if not (any(c in ("hero-v3-headline","grid-card-headline","tct-read-next-headline","article-card-headline","card-headline","also-headline","la-card-headline") for c in classes)
+                        or (m2.group().lower().startswith("<h3") and "latest-item" in parent)):
+                    return m2.group()
+                if "<" in m2.group()[len(tag):m2.group().rindex("<")]:
+                    unresolved+=1;return m2.group()
+                return with_text(m2.group(),new["headline"])
+            revised=re.sub(r'<(h[1-4]|strong|span)\b[^>]*>.*?</\1\s*>',display_head,revised,flags=re.I|re.S)
         def text(m2):
             raw=m2.group();value=html.unescape(raw).strip()
             for key in ("headline","teaser"):
@@ -325,6 +345,10 @@ def stage_copy(db,root,audit_path,slug,revision,dest):
     ledger=json.loads(read(CONTENT_LEDGER))
     if ledger.get("version")!=1 or not isinstance(ledger.get("overrides"),dict) or slug in ledger["overrides"]:raise ValueError("Existing editorial copy override or unsupported copy ledger; reconcile before staging")
     changes={};diagnostic=[]
+    if new["teaser"]!=row["teaser"] and not row.get("meta_description"):
+        source_meta=ArticlePage(article["source_html"]).evidence()["meta"]
+        if any(v!=row["teaser"] for k in ("description","og:description","twitter:description") for v in source_meta.get(k,[])):
+            diagnostic.append({"path":"articles/"+slug+".html","reason":"Generated description differed from archive teaser; explicitly synchronized to saved teaser"})
     def save(rel,old,newdata,kind,count):
         if old!=newdata or rel=="archive.json":changes[rel]=(old,newdata,kind,count)
     old_archive=read("archive.json");rows=json.loads(old_archive)
@@ -398,4 +422,12 @@ def verify_copy_package(dest,m,seen):
     for field in ("canonical_links","byline","hero_images","hero_carousel","captions","sponsored_markup"):
         if original[field]!=page[field]:raise ValueError("Copy package changed article identity or photos")
     if not m["body_changed"] and original["body_html"]!=page["body_html"]:raise ValueError("Headline-only copy changed body")
+    a=copy.deepcopy(original["article_schemas"]);b=copy.deepcopy(page["article_schemas"])
+    for obj in a+b:
+        obj.pop("headline",None);obj.pop("description",None)
+    if a!=b or len(page["article_schemas"])!=1 or page["article_schemas"][0].get("headline")!=m["headline"]:
+        raise ValueError("Copy package changed protected structured data")
+    for key in set(original["meta"])|set(page["meta"]):
+        if key not in ("description","og:title","twitter:title","og:description","twitter:description") and original["meta"].get(key)!=page["meta"].get(key):
+            raise ValueError("Copy package changed non-copy metadata")
     if m["sponsored"] and not sponsored_render_check(rendered,m["slug"])["passed"]:raise ValueError("Copy package failed sponsored ad exclusion")
