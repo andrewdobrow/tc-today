@@ -194,3 +194,28 @@ py newsroom/editorial_authority.py approve "PRIVATE_DELIVERY_DIRECTORY" --expect
 Version 4 packages preserve a verified copy of the original private stage, receipts for every new asset, a mapped set of publication surfaces, and byte-exact rollback originals. Approval re-verifies delivery remotely; simulated receipts are rejected by the ordinary CLI. Durable authority now protects delivered featured image metadata, structured data, hero content, gallery references and associated known card, RSS and app/archive surfaces. Replay never writes the existing production image-override ledger or changes input-source image provenance; new conflicting media or later material reporting stop it rather than being overwritten. Retained lead gallery edits need no delivery if they introduce no new originals.
 
 See [BUNNY_DELIVERY_REPORT.md](BUNNY_DELIVERY_REPORT.md) for the test scope and limitations. **The actual zone/credentials, live transfer, CDN propagation, production integration and authenticated transaction are not yet tested or enabled.** Do not copy a version 4 private package or ledger into the production repository. No change to Bunny hosting, Cloudflare, DNS, production workflows, or public content is required for this stage.
+
+
+## Phase 12: transactional private publication
+
+This implements the publication boundary as one compare-and-swap (CAS) of a dedicated **local bare Git preview repository** ref. It does not push to GitHub, touch the deployed branch, or trigger the existing publishing workflows. The local preview is separate from the website checkout, draft database and editorial ledger. Only an exact tracked Git snapshot is materialized; the private replay must pass all current approval checks, and the Git tree must differ from its input only at verified existing publication surfaces. The resulting commit and recovery journal remain private.
+
+There are two entry paths: publish an approved editorial revision against the current preview tip, or import an engine-generated candidate that is a single direct child of that tip and apply every active approval before advancing the same preview ref. The candidate remains invisible until the final transaction. The old commit and journal remain available. This protects unrelated candidate-generated output (for example calendar changes) while reapplying known approved variants; a material reporting conflict stops the whole transaction. A direct-child candidate is a locally trusted input; the future production adapter must independently enforce the exact generated-path/source-config authorization rules of each actual workflow.
+
+The review step records the source and candidate commits, expected ledger head, proposed tree, replay package checksum and exact proposed commit. Confirmation replays again from the immutable input while holding the existing SQLite approval write lock. It checks the result against the reviewed tree and before/after checksums, then moves only the preview ref using the exact expected tip. Competing transactions or stale approvals fail closed rather than rebasing automatically. An unchanged result does not create a new publication commit. Interruption before the CAS leaves the old snapshot visible; interruption after the CAS is recovered by checking the unique prepared commit against the current preview tip and its ancestry. This is process-interruption recovery, not an assertion about power-loss behavior for every filesystem or public CDN deployment. Do not manually reset the preview ref as a substitute for editorial release/review.
+
+PowerShell examples (replace paths and hashes with the actual output of the relevant commands; use a NEW local private repository path OUTSIDE the source checkout):
+
+```powershell
+git -C "PATH_TO_SOURCE_CHECKOUT" rev-parse HEAD
+py newsroom/publish_transaction.py init --repo "NEW_PRIVATE_PREVIEW_REPO" --source "PATH_TO_SOURCE_CHECKOUT" --commit "SOURCE_SHA"
+py newsroom/publish_transaction.py tip --repo "PRIVATE_PREVIEW_REPO"
+py newsroom/editorial_authority.py list
+py newsroom/publish_transaction.py prepare --repo "PRIVATE_PREVIEW_REPO" --expected-tip "CURRENT_TIP" --expected-head "LEDGER_HEAD"
+py newsroom/publish_transaction.py status --repo "PRIVATE_PREVIEW_REPO" --transaction "TRANSACTION_ID"
+py newsroom/publish_transaction.py commit --repo "PRIVATE_PREVIEW_REPO" --transaction "TRANSACTION_ID" --confirm "TRANSACTION_CONFIRMATION_SHA"
+```
+
+Optional engine-preview route: create a local candidate commit based on the current preview tip, import it with `import-candidate --repo ... --source LOCAL_CANDIDATE_CHECKOUT --commit CANDIDATE_SHA --expected-tip CURRENT_TIP`, and then pass `--candidate CANDIDATE_SHA` to prepare. There is no remote transport, no live deploy, no automatic rebase and no integration with the existing production engine yet. Simulated media is refused by normal CLI operations. The preview may need considerable disk space for the current Git snapshot, even though seeding is shallow; the full-source regression used a local fixture of actual materialized generated surfaces, not a full duplicated site history.
+
+See [TRANSACTION_REPORT.md](TRANSACTION_REPORT.md) for verification and the remaining production integration gates. Do not merge this draft expecting a live publish button; production publishing remains disabled.
