@@ -75,7 +75,7 @@ def run(root=ROOT):
     if root!=ROOT.resolve():
         raise ValueError("Use the script inside the disposable checkout (generator ROOT is checkout-bound)")
     sys.path.insert(0,str(root))
-    import generate as g
+    from scripts import generate as g
     from scripts import build_audience_features as audience
     archive_path=root/"archive.json"
     before=read_json(archive_path)
