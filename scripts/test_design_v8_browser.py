@@ -27,6 +27,10 @@ with sync_playwright() as p:
             assert gap >= 9, (width, gap)
     for width in (1440, 1024, 900, 430, 390, 320):
         page.set_viewport_size({'width':width,'height':900})
+        assert page.locator('.tct-v8-section-heading').count() == 0
+        assert page.locator('.homepage-v2 > .lead-layout:first-child').count() == 1
+        assert page.locator('h1:visible').count() == 1
+        assert page.locator('[data-cat-hero="all"] h1.hero-v3-headline').is_visible()
         assert_paragraph_gap(page.locator('.tct-v8-support > p'), width)
     page.set_viewport_size({'width':1440,'height':900})
     # The legacy hero fadeUp animation translates the hero by 10px before
@@ -87,6 +91,8 @@ with sync_playwright() as p:
         page.goto(origin+'/?cat='+key,wait_until='domcontentloaded')
         page.locator('.homepage-v2.tct-v8-ready').wait_for()
         assert page.locator('.tct-v8-section-heading h1').inner_text().endswith('News')
+        assert page.locator('h1:visible').count() == 1
+        assert page.locator('[data-cat-hero="'+key+'"] h2.hero-v3-headline').is_visible()
         assert page.locator('[data-cat-hero="'+key+'"]').is_visible()
         assert page.locator('[data-cat-hero="'+key+'"] .hero-v3-summary:visible').count() == 0
         assert not page.locator('.county-panels-grid').is_visible()
@@ -492,6 +498,11 @@ with sync_playwright() as p:
     page.locator('#tct-mobile-nav [data-cat="martin"]').click()
     page.wait_for_function("location.search === '?cat=martin' && document.querySelector('.tct-v8-section-heading h1').textContent === 'Martin County News'")
     assert_grid_ads()
+    page.locator('.mobile-nav-toggle-button').click()
+    page.locator('#tct-mobile-nav [data-cat="all"]').click()
+    page.wait_for_function("!document.querySelector('.tct-v8-section-heading') && document.querySelector('[data-cat-hero=all] h1.hero-v3-headline')")
+    assert page.locator('h1:visible').count() == 1
+    assert page.locator('[data-cat-hero="all"] h1.hero-v3-headline').is_visible()
     page.goto(origin+'/?cat=sports',wait_until='domcontentloaded')
     page.locator('.homepage-v2.tct-v8-ready').wait_for()
     assert page.locator('#articlesGrid > .mv-grid-ad').count()==0

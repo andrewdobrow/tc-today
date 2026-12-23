@@ -47,7 +47,7 @@
     const updated=el.querySelector('.tct-story-updated');if(updated)a.prepend(updated.cloneNode(true));
     a.append(make('small','',content(el,'.older-date')));return a;
   }
-  const sectionTitle=make('div','tct-v8-section-heading'); const heading=make('h1');const sub=make('p');sectionTitle.append(heading,sub);home.insertBefore(sectionTitle,leadLayout);
+  const sectionTitle=make('div','tct-v8-section-heading'); const heading=make('h1');const sub=make('p');sectionTitle.append(heading,sub);
   const rail=make('aside','tct-v8-rail');rail.setAttribute('aria-label','More editorial stories');leadLayout.append(rail);
   const countyGrid=home.querySelector('.county-panels-grid');const countyHeading=make('h2','tct-v8-county-heading','County coverage');
   if(countyGrid)countyGrid.before(countyHeading);
@@ -137,9 +137,17 @@
     grid.querySelectorAll('[data-support-card],.support-grid-card').forEach(x=>x.classList.toggle('tct-v8-promoted',!!ask));
     home.querySelector('.top-stories-v2')?.classList.toggle('tct-v8-hidden',!remaining.length);
     const title=home.querySelector('.top-stories-v2 .section-kicker h2');if(title)title.textContent='More top stories';
-    heading.textContent=labels[k];sub.textContent=desc[k];
-    // Keep a single visible H1; the section title is H1, ranked hero remains H2.
-    home.querySelectorAll('.hero-v3-headline').forEach(node=>{if(node.tagName==='H1'){const h=make('h2',node.className,node.textContent);for(const attr of node.attributes)if(attr.name!=='class')h.setAttribute(attr.name,attr.value);node.replaceWith(h)}});
+    // Top News opens directly with the lead story. Section headings remain on county/topic fronts.
+    if(k==='all')sectionTitle.remove();
+    else {heading.textContent=labels[k];sub.textContent=desc[k];home.insertBefore(sectionTitle,leadLayout)}
+    // Keep exactly one visible H1: the homepage lead or the active section's title.
+    home.querySelectorAll('.hero-v3-headline').forEach(node=>{
+      const tag=k==='all'&&hero.contains(node)?'h1':'h2';
+      if(node.tagName.toLowerCase()!==tag){
+        const h=make(tag,node.className);for(const attr of node.attributes)if(attr.name!=='class')h.setAttribute(attr.name,attr.value);
+        h.append(...node.childNodes);node.replaceWith(h);
+      }
+    });
     if(k!=='all')document.title=labels[k]+' — Treasure Coast Today';
     if(countyGrid){
       countyGrid.classList.toggle('tct-v8-hidden',k!=='all');countyHeading.classList.toggle('tct-v8-hidden',k!=='all');
