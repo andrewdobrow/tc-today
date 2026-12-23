@@ -819,7 +819,7 @@ def editor_page(db, slug, token, saved=False):
     return body+'</section><section class="panel"><h3>Draft safety</h3><p id="edit-status" class="muted">'+("Local revision "+str(draft["revision"]) if draft else "No local edits")+'</p><p class="muted">Images and edits remain local. Production publishing is disabled.</p>'+plan_link+'</section></aside></div></form>'
 
 
-def preflight_page(db, root, audit_path, slug, revision):
+def preflight_page(db, root, audit_path, slug, revision, token=None):
     from publish_plan import build_plan
     article=get_article(db,slug)
     draft=latest(db,slug)
@@ -876,7 +876,10 @@ def preflight_page(db, root, audit_path, slug, revision):
         body+='<div class="local-asset"><img loading="lazy" src="'+esc(asset["preview"])+'" alt=""><div class="asset-copy"><strong>'+esc(asset["filename"])+'</strong><br><small>Verified local original · '+str(asset["width"])+'×'+str(asset["height"])+'</small></div></div>'
     if not plan["local_assets"]:
         body+='<p class="muted">No newly uploaded local originals in this revision.</p>'
-    return body+'</section></div></div>'
+    body+='</section>'
+    if token and plan["changes"]==["Featured image"] and plan["local_assets"] and not original and not gallery and plan["audit"].get("article_status")=="candidate":
+        body+='<section class="panel"><h2>Private staging test</h2><p>Render this saved image edit in an isolated, non-deployable copy. No public upload or publishing takes place.</p><form action="/stage" method="post"><input type="hidden" name="token" value="'+esc(token)+'"><input type="hidden" name="slug" value="'+esc(slug)+'"><input type="hidden" name="revision" value="'+esc(revision)+'"><label>Image alt text<input name="alt" maxlength="600" required></label><label>Image credit (if applicable)<input name="credit" maxlength="500"></label><button class="button" type="submit">Create private stage</button></form></section>'
+    return body+'</div></div>'
 
 
 def integrity_page(audit_path, params):
@@ -1014,7 +1017,7 @@ def run_server(db_path,port,audit_path=None,root=None):
                     self.response(saved,"image/webp")
             elif path.path=="/preflight":
                 self.send_page("Publication preflight",preflight_page(self.db,root,audit_path,
-                    params.get("slug",[""])[0],params.get("revision",[""])[0]))
+                    params.get("slug",[""])[0],params.get("revision",[""])[0],token))
             elif path.path=="/integrity":
                 self.send_page("Content integrity",integrity_page(audit_path,params),"integrity")
             elif path.path=="/article":
@@ -1026,7 +1029,7 @@ def run_server(db_path,port,audit_path=None,root=None):
             else:
                 self.send_error(404)
         def do_POST(self):
-            if not self.valid_host() or self.headers.get("Origin")!=origin or self.path not in ("/draft","/media/upload"):
+            if not self.valid_host() or self.headers.get("Origin")!=origin or self.path not in ("/draft","/media/upload","/stage"):
                 self.send_error(403)
                 return
             if self.path=="/media/upload":
@@ -1058,12 +1061,25 @@ def run_server(db_path,port,audit_path=None,root=None):
                     self.send_error(403)
                     return
                 slug=params["slug"][0]
+                if self.path=="/stage":
+                    from stage_publish import stage_media
+                    revision=int(params["revision"][0])
+                    if not SLUG.fullmatch(slug) or revision<1:
+                        raise ValueError("Invalid stage revision")
+                    dest=Path(db_path).resolve().parent/"stages"/(slug+"-r"+str(revision)+"-"+secrets.token_hex(6))
+                    manifest=stage_media(self.db,root,audit_path,slug,revision,dest,params["alt"][0],params.get("credit",[""])[0])
+                    body='<h1>Private stage created</h1><p>No changes were published. The staged image uses a reserved, non-public URL.</p><div class="cards"><div class="card"><div class="label">Verified staged files</div><div class="number">'+str(len(manifest["files"]))+'</div></div><div class="card"><div class="label">Files scanned</div><div class="number">'+str(manifest["files_scanned"])+'</div></div></div><section class="panel"><h2>Stage directory</h2><p><code>'+esc(dest)+'</code></p><p>Original and rendered bytes, checksums and unresolved references are recorded in the manifest. Review the private files before any future production publication.</p><p>Rollback: <code>py newsroom/stage_publish.py rollback "'+esc(dest)+'"</code></p></section><a class="button secondary" href="'+esc(article_link(slug))+'">Return to article</a>'
+                    self.send_page("Private stage created",body)
+                    return
                 values={k:params[k][0] for k in FIELDS}
                 values["body_html"]=params["body_html"][0]
                 if "carousel_json" in params:
                     values["carousel"]=json.loads(params["carousel_json"][0])
                 save_draft(self.db,slug,int(params["revision"][0]),params["digest"][0],values)
-            except (KeyError,ValueError,sqlite3.Error) as err:
+            except (KeyError,ValueError,OSError,sqlite3.Error) as err:
+                if self.path=="/stage":
+                    self.send_page("Stage not created",'<h1>Stage not created</h1><p>'+esc(err)+'</p><p>No changes were published.</p>',status=409)
+                    return
                 self.send_page("Draft not saved",'<h1>Draft not saved</h1><p>'+esc(err)+'</p><p>Use your browser back button to recover your input.</p>',status=409)
                 return
             self.send_response(303)

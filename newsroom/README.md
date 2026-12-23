@@ -117,3 +117,18 @@ November 2026 usage report: TCT used 6,459 GitHub Actions Linux minutes, all dis
 
 A CMS is an authoring/content layer; it does not require abandoning cached or pre-rendered HTML. Our goal is editorial independence from code deployments while keeping the existing newsroom engine and editorial safeguards intact.
 
+
+## Phase 7: private staging publication adapter (single featured image)
+
+This is the first executable publication slice, not a live deploy. Pull the draft branch locally, stop and restart the editor, and use a stable up-to-date source checkout with a current policy-v2 audit. Choose an individually audited **candidate** with a single featured image (no carousel or sponsored presentation), upload a new local photo, select it and save the draft. Open **Review saved draft for publication**, provide alt text/credit, and choose **Create private stage**. The form appears for an eligible local image-only revision; the server revalidates the entire source scan and saved revision before creating a new stage.
+
+The stage is a private directory beside the editor database, containing `before/`, `rendered/` (only changed files and test asset), and a checksummed `manifest.json`. It is NOT a complete deployable website. Its test image URL uses the reserved `.invalid` domain; do not copy staged files into the publication repository or upload a stage. The adapter uses the actual archive/native app, override and RSS authority contracts, exact route-scoped HTML image cards, RSS item links, structured data, social image metadata, and corroborated unique-title data cards. A source hash change, ambiguous card, existing editor image lock, unsupported gallery, missing manifest, or non-candidate route fails closed. Unmapped references remain explicitly listed. Related article copy, publication IDs, original dates, app ranking and unrelated articles must remain unchanged. Unrelated row-level audit blockers still prohibit cutover but do not prohibit a safe offline candidate test.
+
+Verify or materialize the rollback overlay (outside the source repository):
+
+```powershell
+py newsroom/stage_publish.py verify "PATH_TO_PRIVATE_STAGE"
+py newsroom/stage_publish.py rollback "PATH_TO_PRIVATE_STAGE"
+```
+
+Rollback reconstructs exact original bytes for every changed file and omits the new test asset; it never writes the source checkout. The CLI also supports an exact saved draft revision using `stage --root PATH --slug SLUG --revision N --output NEW_PRIVATE_DIRECTORY --alt "Accurate description" --credit "Credit"`. The temporary overlay cannot be treated as proof of downstream delivery or permission to use a photo. Next steps: carousel/sponsored and formatted-copy staging, full final-render verification, authoritative dependency mapping, immutable Bunny upload, transactional write adapter and remote authenticated staging. Production publication remains disabled.
