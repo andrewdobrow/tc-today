@@ -174,6 +174,7 @@ git add -A
 
 if git diff --staged --quiet; then
   echo "No generated changes to commit."
+  bash scripts/newsroom_shadow_report.sh push news || true
   exit 0
 fi
 
@@ -185,6 +186,9 @@ git commit -m "Update: $(date -u '+%b %d %Y %H:%M UTC')"
 for attempt in 1 2 3; do
   echo "Push attempt ${attempt}/3: rebasing generated update onto latest main"
   rebase_onto_latest_main
+  # Observe the exact post-rebase candidate on every push attempt. Disabled
+  # unless explicitly provisioned with private authority and report storage.
+  bash scripts/newsroom_shadow_report.sh push news || true
   if git push origin HEAD:main; then
     exit 0
   fi

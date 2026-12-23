@@ -322,7 +322,7 @@ def check_exclusions(read,row,entry):
         if slug in load_json(read,OVERRIDES)["overrides"]:raise ValueError("Existing production image authority conflicts with newsroom approval")
 
 
-def replay(root,db,output,*,allow_simulated=False):
+def replay(root,db,output,*,allow_simulated=False,public_presentation=False):
     """Project all active approvals into a private overlay; fail before writing on conflict."""
     root=Path(root).resolve();output=Path(output).resolve()
     if output.exists() or output.is_relative_to(root) or root.is_relative_to(output):raise ValueError("Choose a new private replay directory outside source")
@@ -375,7 +375,11 @@ def replay(root,db,output,*,allow_simulated=False):
                 raise ValueError("Featured image approval has no verified immutable receipt")
         if "hero_html" in locks:
             if feature is None and row["image_url"]!=entry["lead_url"]:raise ValueError("Featured image changed since gallery approval")
-            f=hero(markup);desired=known(locks["hero_html"],f.group(),"rendered gallery/hero")
+            f=hero(markup)
+            if public_presentation:
+                from presentation_policy import hero_projection
+                desired=hero_projection(locks["hero_html"],f.group())
+            else:desired=known(locks["hero_html"],f.group(),"rendered gallery/hero")
             markup=markup[:f.start()]+desired+markup[f.end():]
         gallery=known(locks["carousel_images"],row.get("carousel_images") or [],"archive carousel") if "carousel_images" in locks else None
         if feature:

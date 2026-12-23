@@ -82,12 +82,14 @@ jobs:
             git add events.html sitemap.xml data/events.json data/events-source-cache.json data/events-source-status.json data/events-retention.json
             git add -A events/
             if git diff --staged --quiet; then
+              bash scripts/newsroom_shadow_report.sh push events || true
               echo "No event changes to publish."
               echo "committed=false" >> "$GITHUB_OUTPUT"
               exit 0
             fi
 
             git commit -m "Events: refresh $(date -u '+%b %d %Y %H:%M UTC')"
+            bash scripts/newsroom_shadow_report.sh push events || true
             if git push origin HEAD:main; then
               echo "committed=true" >> "$GITHUB_OUTPUT"
               exit 0
@@ -154,6 +156,9 @@ jobs:
 
       - name: Enforce final rendered homepage publication integrity
         run: python scripts/validate_final_homepage.py
+
+      - name: Observe final rendered CMS authority (disabled by default)
+        run: bash scripts/newsroom_shadow_report.sh deploy events || true
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3

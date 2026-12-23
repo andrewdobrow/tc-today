@@ -1,0 +1,148 @@
+name: One-time private newsroom actual engine shadow smoke
+on:
+  pull_request:
+    types: [synchronize]
+    paths:
+      - '.github/workflows/newsroom-engine-shadow-once.yml'
+permissions:
+  contents: read
+concurrency:
+  group: newsroom-engine-shadow-once
+  cancel-in-progress: true
+jobs:
+  shadow:
+    if: github.event.pull_request.number == 222 && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'newsroom/phase-1-shadow-editor'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            *.html
+            *.json
+            *.xml
+            /newsroom/
+            /scripts/
+            /images/andrew-dobrow.png
+            /tct-v8.css
+            /tct-v8.js
+            /tct-article-headline.js
+            /main.js
+            /style.css
+            /membership.css
+            /donation-model.css
+      - name: Run private actual push and render shadow regression
+        shell: bash
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+          PYTHONPATH: newsroom
+        run: |
+          set -euo pipefail
+          echo "SHADOW_SOURCE_SHA=$(git rev-parse HEAD)"
+          python -c 'import PIL' || python -m pip install -r newsroom/requirements.txt
+          python -m unittest discover -s newsroom -q
+          work=$(mktemp -d "$RUNNER_TEMP/tct-engine-shadow.XXXXXX")
+          trap 'rm -rf "$work"' EXIT
+          TCT_TEST_WORK="$work" python - <<'PY'
+          import os,json,pathlib,shutil,subprocess,sys,time,runpy
+          from content_contract import connect as audit_connect,audit,report,ArticlePage,sponsored_render_check
+          from newsroom import connect as editor_connect,import_archive,get_article,FIELDS,save_draft,source_gallery
+          from stage_publish import stage_revision
+          from editorial_authority import connect,approve,state,stage_hash,replay
+          from engine_shadow import inspect,public_summary
+          from presentation_policy import public_hero
+          from test_publish_transaction import seed_source,source_git
+          from test_engine_shadow import apply_overlay
+          from publish_transaction import git_text,git_env
+          root=pathlib.Path.cwd();work=pathlib.Path(os.environ["TCT_TEST_WORK"])
+          ap=work/"audit.sqlite3";a=audit_connect(ap);run=audit(root,a)
+          print("SHADOW_AUDIT",json.dumps(report(a,run)["route_status"]),flush=True);a.close()
+          d=editor_connect(work/"editor.sqlite3");import_archive(d,root)
+          lp=work/"authority.sqlite3";ledger=connect(lp,create=True)
+          normal="2026-12-22-man-arrested-in-martin-county-after-allegedly-grabbing-14-year-old-in-car"
+          real="2026-12-22-real-infusions-brings-a-more-comfortable-approach-to-infusion-therapy-to-stuart"
+          drafts={};original={}
+          for i,slug in enumerate((normal,real)):
+              article=get_article(d,slug);assert article
+              original[slug]=article["source_html"];draft={k:article[k] for k in FIELDS}
+              if slug==normal:
+                  draft["headline"]="PRIVATE SHADOW TEST — "+article["headline"]
+                  draft["teaser"]=article["teaser"]+" PRIVATE TEST."
+              else:
+                  photos,warning=source_gallery(article);assert len(photos)==5 and not warning
+                  draft["carousel"]=[photos[0],photos[4],photos[2],photos[1],photos[3]]
+              save_draft(d,slug,0,article["digest"],draft);drafts[slug]=draft
+              stage=work/("stage-"+str(i));stage_revision(d,root,ap,slug,1,stage)
+              head,_,_=state(ledger);approve(ledger,stage,head,stage_hash(stage))
+          head,_,_=state(ledger);d.close()
+          # Seed a separate local Git repository containing exactly the real
+          # materialized TCT website surfaces and the actual engine scripts.
+          fixture=work/"fixture";shutil.copytree(root,fixture,ignore=shutil.ignore_patterns(".git",".github","__pycache__"))
+          seed=seed_source(fixture);remote=work/"origin.git"
+          source_git(work,"clone","-q","--bare","--local",str(fixture),str(remote))
+          engine=work/"engine";source_git(work,"clone","-q","--local",str(remote),str(engine))
+          events=engine/"events.html";events.write_text(events.read_text()+"\n<!-- private independent calendar change -->\n")
+          reports=work/"reports";env=git_env()|{"TCT_NEWSROOM_SHADOW":"1","TCT_NEWSROOM_SHADOW_LEDGER":str(lp),
+              "TCT_NEWSROOM_SHADOW_REPORT_DIR":str(reports),"TCT_NEWSROOM_SHADOW_EXPECTED_HEAD":head}
+          start=time.monotonic()
+          process=subprocess.run(["bash","scripts/push_generated_update.sh"],cwd=engine,env=env,text=True,capture_output=True,timeout=180)
+          assert process.returncode==0,process.stderr[-500:]
+          receipt=json.loads(next(reports.glob("*.json")).read_bytes());tip=git_text(remote,"rev-parse","refs/heads/main")
+          assert receipt["candidate"]==tip and receipt["base"]==seed and receipt["status"]=="would_repair",public_summary(receipt)
+          assert receipt["candidate_review_paths"]==[] and receipt["approval_count"]==2
+          assert "private independent calendar change" in git_text(remote,"show",tip+":events.html")
+          assert "PRIVATE SHADOW TEST" not in git_text(remote,"show",tip+":feed.xml")
+          print("SHADOW_REAL_PUSH",json.dumps(public_summary(receipt)|{"seconds":round(time.monotonic()-start,2),"local_origin_only":True,"shadow_did_not_apply":True}),flush=True)
+          # The real renderer is exercised on an isolated approved snapshot,
+          # not on the repository or actual Pages artifact.
+          overlay=work/"approved-replay";replay(engine,ledger,overlay,public_presentation=True);apply_overlay(overlay,engine)
+          cleaner=runpy.run_path(str(engine/"scripts/clean_public_image_attributions.py"))
+          # Exact equivalence with the existing production cleaner for all
+          # current article pages, including source and staged gallery markup.
+          for p in (engine/"articles").glob("*.html"):
+              raw=p.read_text();assert public_hero(raw)==cleaner["remove_photo_credits"](raw)
+          start=time.monotonic()
+          # The following are existing offline final-render operations, not
+          # a generation run, external browser, CDN or real Pages deploy.
+          for argv in (["scripts/clean_public_image_attributions.py","--clean-and-check"],
+                       ["scripts/build_audience_features.py","--article-recirculation-only"],
+                       ["scripts/apply_design_v8.py"],
+                       ["scripts/sync_article_update_timestamps.py"]):
+              p=subprocess.run([sys.executable,"-B",*argv],cwd=engine,env=git_env(),text=True,capture_output=True,timeout=240)
+              assert p.returncode==0,(argv,p.stdout[-800:],p.stderr[-800:])
+              print("SHADOW_RENDER_OPERATION",argv[0],flush=True)
+          print("SHADOW_RENDER_SECONDS",round(time.monotonic()-start,2),flush=True)
+          final=inspect(engine,lp,reports,"deploy","news",expected_head=head)
+          print("SHADOW_FINAL_RENDER",json.dumps(public_summary(final)),flush=True)
+          # Exact rendered invariants regardless of outstanding shadow review:
+          # canonical identity, gallery order, body, and sponsored ad exclusion.
+          for slug in (normal,real):
+              raw=(engine/"articles"/(slug+".html")).read_text()
+              after=ArticlePage(raw).evidence();before=ArticlePage(original[slug]).evidence()
+              assert after["canonical_links"]==before["canonical_links"]
+              assert after["article_schemas"][0]["datePublished"]==before["article_schemas"][0]["datePublished"]
+              if slug==normal:assert after["headline"]==drafts[slug]["headline"]
+              else:
+                  assert [x["src"] for x in after["hero_images"]]==[p["url"] for p in drafts[slug]["carousel"]]
+                  assert sponsored_render_check(raw,slug)["passed"]
+          if final["status"]=="blocked":
+              raise AssertionError(("Final renderer compatibility requires reconciliation",final["reason"],final.get("private_detail","")[:230]))
+          # A stale syndicated copy regenerated after the final render must
+          # be independently visible to the actual final boundary.
+          (engine/"feed.xml").write_bytes((root/"feed.xml").read_bytes())
+          stale=inspect(engine,lp,reports,"deploy","news",expected_head=head)
+          assert stale["status"]=="would_repair" and "feed.xml" in stale["proposed_paths"],public_summary(stale)
+          print("SHADOW_STALE_FINAL",json.dumps(public_summary(stale)),flush=True)
+          # The observation stops recommending a repair for a newly material
+          # revision; it does not overwrite it or alter the local origin.
+          path=engine/"archive.json";rows=json.loads(path.read_bytes());next(x for x in rows if x["slug"]==normal)["canonical_last_material_update_at"]="2030-01-01T00:00:00Z";path.write_text(json.dumps(rows))
+          blocked=inspect(engine,lp,reports,"deploy","news",expected_head=head)
+          assert blocked["status"]=="blocked" and blocked["reason"]=="material_reporting_conflict"
+          assert git_text(remote,"rev-parse","refs/heads/main")==tip
+          print("SHADOW_MATERIAL_BLOCKED",json.dumps(public_summary(blocked)),flush=True)
+          ledger.close()
+          PY
+          git diff --exit-code
