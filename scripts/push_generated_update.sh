@@ -175,6 +175,10 @@ git add -A
 if git diff --staged --quiet; then
   echo "No generated changes to commit."
   bash scripts/newsroom_shadow_report.sh push news || true
+  if [[ "${TCT_NEWSROOM_ENFORCE:-0}" != "0" ]]; then
+    rebase_onto_latest_main
+    bash scripts/newsroom_publication_guard.sh push news
+  fi
   exit 0
 fi
 
@@ -189,6 +193,12 @@ for attempt in 1 2 3; do
   # Observe the exact post-rebase candidate on every push attempt. Disabled
   # unless explicitly provisioned with private authority and report storage.
   bash scripts/newsroom_shadow_report.sh push news || true
+  if [[ "${TCT_NEWSROOM_ENFORCE:-0}" != "0" ]]; then
+    # The fenced driver performs exact-base Git CAS itself. Do not retry an
+    # ambiguous external result or fall back to an unguarded push.
+    bash scripts/newsroom_publication_guard.sh push news
+    exit 0
+  fi
   if git push origin HEAD:main; then
     exit 0
   fi

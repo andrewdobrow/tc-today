@@ -98,6 +98,21 @@ jobs:
       - name: Observe final rendered CMS authority (disabled by default)
         run: bash scripts/newsroom_shadow_report.sh deploy hotfix || true
 
+      - name: Fence and reconcile the final publication
+        env:
+          TCT_NEWSROOM_ENFORCE: ${{ vars.TCT_NEWSROOM_ENFORCE || '0' }}
+          TCT_NEWSROOM_SUPABASE_URL: ${{ secrets.TCT_NEWSROOM_SUPABASE_URL }}
+          TCT_NEWSROOM_SUPABASE_PUBLIC_KEY: ${{ secrets.TCT_NEWSROOM_SUPABASE_PUBLIC_KEY }}
+          TCT_NEWSROOM_READ_KEY: ${{ secrets.TCT_NEWSROOM_READ_KEY }}
+          TCT_NEWSROOM_PUBLICATION_KEY: ${{ secrets.TCT_NEWSROOM_PUBLICATION_KEY }}
+          TCT_NEWSROOM_PUBLICATION_DIR: ${{ runner.temp }}/tct-publication-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}
+        run: |
+          bash scripts/newsroom_publication_guard.sh begin-deploy hotfix
+          if [[ "${TCT_NEWSROOM_ENFORCE:-0}" == "1" ]]; then
+            python scripts/validate_final_homepage.py
+            bash scripts/newsroom_publication_guard.sh check-deploy hotfix
+          fi
+
       - name: Upload unique-run Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
@@ -105,6 +120,16 @@ jobs:
 
       - name: Allow Pages artifact index to catch up
         run: sleep 30
+
+      - name: Recheck fenced artifact immediately before Pages deployment
+        env:
+          TCT_NEWSROOM_ENFORCE: ${{ vars.TCT_NEWSROOM_ENFORCE || '0' }}
+          TCT_NEWSROOM_SUPABASE_URL: ${{ secrets.TCT_NEWSROOM_SUPABASE_URL }}
+          TCT_NEWSROOM_SUPABASE_PUBLIC_KEY: ${{ secrets.TCT_NEWSROOM_SUPABASE_PUBLIC_KEY }}
+          TCT_NEWSROOM_READ_KEY: ${{ secrets.TCT_NEWSROOM_READ_KEY }}
+          TCT_NEWSROOM_PUBLICATION_KEY: ${{ secrets.TCT_NEWSROOM_PUBLICATION_KEY }}
+          TCT_NEWSROOM_PUBLICATION_DIR: ${{ runner.temp }}/tct-publication-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}
+        run: bash scripts/newsroom_publication_guard.sh check-deploy hotfix
 
       - name: Deploy attempt 1
         id: d1
@@ -114,27 +139,44 @@ jobs:
           timeout: 300000
 
       - name: Wait before retry 1
-        if: steps.d1.outcome == 'failure'
+        if: (vars.TCT_NEWSROOM_ENFORCE == '' || vars.TCT_NEWSROOM_ENFORCE == '0') && steps.d1.outcome == 'failure'
         run: sleep 50
 
       - name: Deploy attempt 2
         id: d2
-        if: steps.d1.outcome == 'failure'
+        if: (vars.TCT_NEWSROOM_ENFORCE == '' || vars.TCT_NEWSROOM_ENFORCE == '0') && steps.d1.outcome == 'failure'
         continue-on-error: true
         uses: actions/deploy-pages@v4
         with:
           timeout: 300000
 
       - name: Wait before retry 2
-        if: steps.d1.outcome == 'failure' && steps.d2.outcome == 'failure'
+        if: (vars.TCT_NEWSROOM_ENFORCE == '' || vars.TCT_NEWSROOM_ENFORCE == '0') && steps.d1.outcome == 'failure' && steps.d2.outcome == 'failure'
         run: sleep 90
 
       - name: Deploy attempt 3
         id: d3
-        if: steps.d1.outcome == 'failure' && steps.d2.outcome == 'failure'
+        if: (vars.TCT_NEWSROOM_ENFORCE == '' || vars.TCT_NEWSROOM_ENFORCE == '0') && steps.d1.outcome == 'failure' && steps.d2.outcome == 'failure'
         uses: actions/deploy-pages@v4
         with:
           timeout: 300000
+
+      - name: Complete fenced publication after confirmed Pages success
+        if: ${{ success() && steps.d1.outcome == 'success' }}
+        env:
+          TCT_NEWSROOM_ENFORCE: ${{ vars.TCT_NEWSROOM_ENFORCE || '0' }}
+          TCT_NEWSROOM_SUPABASE_URL: ${{ secrets.TCT_NEWSROOM_SUPABASE_URL }}
+          TCT_NEWSROOM_SUPABASE_PUBLIC_KEY: ${{ secrets.TCT_NEWSROOM_SUPABASE_PUBLIC_KEY }}
+          TCT_NEWSROOM_READ_KEY: ${{ secrets.TCT_NEWSROOM_READ_KEY }}
+          TCT_NEWSROOM_PUBLICATION_KEY: ${{ secrets.TCT_NEWSROOM_PUBLICATION_KEY }}
+          TCT_NEWSROOM_PUBLICATION_DIR: ${{ runner.temp }}/tct-publication-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}
+        run: bash scripts/newsroom_publication_guard.sh finish-deploy hotfix
+
+      - name: Require confirmed fenced Pages publication
+        if: ${{ always() && vars.TCT_NEWSROOM_ENFORCE != '' && vars.TCT_NEWSROOM_ENFORCE != '0' && steps.d1.outcome != 'success' }}
+        run: |
+          echo "::error::Fenced publication was not confirmed; reconcile the shared fence before retrying"
+          exit 1
 
       - name: Require successful Pages deployment
         if: ${{ always() }}

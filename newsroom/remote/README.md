@@ -61,3 +61,93 @@ The opt-in shared editor has the existing image picker, ordered gallery, preview
 - New image, carousel and retained-gallery edits use the existing targeted cross-surface adapter and its audit/identity gates (article, linked cards, archive/native app, RSS, social/JSON-LD). The existing mixed copy/media and already-locked image gates remain explicit; reconciliation and final publication enforcement are still pending. Third-party social previews may remain cached. No automatic fetch of arbitrary external images occurs.
 
 Tests use real PostgreSQL with disposable Storage tables/RLS and simulated Auth roles, test storage byte responses, a fake Bunny HTTP transport at the actual client boundary, and Chromium with a fake backend. None constitute live Supabase Storage or Bunny verification, and neither production keys nor live uploads should be used in CI.
+
+## Phase 17 — opt-in unified publication fence (not activated)
+
+The normal news push, Events push, and the final renderer for news/deploy-only,
+Events and safe hotfix share a DB-backed, non-expiring publication fence. The
+database approval head row is the serialization point. Ordinary saves remain
+available; a new approval or release cannot advance the head while an external
+publication is unresolved. The fence's monotonically increasing number, per-run
+secret, exact approval head, Git base/candidate, writer/phase and scanned-surface
+fingerprint are bound together. A late completion cannot unlock a newer run.
+No migration, key, repo variable, branch protection, or production operation is
+performed by the PR.
+
+### Exact publication boundaries
+
+- With `TCT_NEWSROOM_ENFORCE=0` (default), the existing automated publisher and
+  advisory shadow behave as before. If explicitly set to `1`, all configured
+  boundaries fail closed, including missing credentials, stale/unavailable
+  snapshots, uncertain Git/Pages results, unreviewed generated paths, material
+  reporting conflicts, existing legacy authority conflicts, or **any unmapped**
+  references. Invalid settings are errors, not a downgrade. No fallback to
+  legacy push or blind Pages retry is allowed in enforcement mode.
+- The news/events push compares the actual remote main tip to the observed
+  candidate base, checks direct-child ancestry and writer-specific delta, and
+  replays the verified shared approval chain into a private temporary snapshot.
+  A corrected commit is built with the exact old/new overlay hashes and no
+  other modifications. Only the verified direct child of the exact main tip is
+  eligible for the Git compare-and-swap push. A separate follow-up with its own
+  publication identity is not replaced by a lock on the earlier article.
+  Unknown material changes to the original require editorial review; no AI
+  rewriting or forcing the prior story over later facts. Even a no-change news
+  run can reconcile an outstanding approved revision when enforcement is on.
+- The final Pages job checks out current main and runs existing renderers. Then
+  it reapplies verified authority to the actual rendered worktree instead of
+  assuming the committed archive is enough. It verifies replay convergence,
+  runs the existing final homepage validator again, and checks the same
+  surface fingerprint and current main both before artifact upload and before
+  the first Pages attempt. The lease stays held across upload/deployment; only
+  the acknowledged success can complete it. Guard data never enters the
+  checkout/artifact or publicly printed logs.
+- The Git and Pages operations are still performed by GitHub, not a database
+  transaction. The fence protects participating writers, not direct human
+  pushes, administrative overrides, already-running older workflow versions,
+  or alternate deploy paths. The render fingerprint covers the existing
+  HTML/JSON/XML publication scanner, **not** a byte-for-byte tarball of all
+  assets or Pages' final public readback. Actual branch protection, tightly
+  scoped deploy credentials, all-writer inventory, artifact hash/readback,
+  rollback rehearsal, audit blocker/unmapped classification, and isolated
+  live gateway/CDN rehearsals remain cutover gates. Do not enable on main yet.
+
+### Private setup and recovery
+
+1. Apply migration `202612230004_newsroom_publication_fence.sql` only in the
+   previously described disposable rehearsal database. Generate a separate
+   random 32-byte hex publication key; store SHA-256 of its UTF-8 hex text in
+   `tct_newsroom_private.publication_backend`, enable that singleton only for
+   rehearsal. Keep the reader and editor validation keys separate. RPC is
+   granted only to the project anonymous role and requires the independent
+   key; no service-role credentials on runners. Treat the RPC request body as
+   secret and restrict logging. Test actual PostgREST publishable-key routing.
+2. Use the same scoped reader configuration and project URL; configure
+   `TCT_NEWSROOM_SUPABASE_URL`, `TCT_NEWSROOM_SUPABASE_PUBLIC_KEY`,
+   `TCT_NEWSROOM_READ_KEY`, `TCT_NEWSROOM_PUBLICATION_KEY` as protected GitHub
+   secrets in the **isolated fixture publisher**. Workflow steps set a private
+   external runner directory. All workflow-call callers must provide the
+   required secrets. Do not set the repo variable `TCT_NEWSROOM_ENFORCE=1`
+   in the production repository at this stage.
+3. Successful fence completion is idempotent for the matching fence/token.
+   A timeout, failed upload/deploy attempt, runner cancellation, lost response
+   or failed post-check leaves a pending fence. It does not expire, even if
+   days pass; disabling the key does not unlock it. This intentionally favors
+   preservation over availability. An administrator must first suspend all
+   publishers/deployers, identify the exact pending fence and Git ref/Pages
+   deployment from the private DB and Actions audit, prove no external
+   operation remains in flight, reconcile any already-applied output and
+   restore a verified publication state. Only then explicitly close the exact
+   pending fence as an administrator (compare its fence number and full
+   identity; never delete history or reset the sequence). Resume with a
+   fresh snapshot and new fence. Hosted runner temp journals are ephemeral;
+   the DB retains the non-secret operation identity and hashed token.
+4. Shared editorial source catalogs are still pinned to their generation.
+   After an engine advance, old preview processes must be replaced with a
+   fresh clean catalog and audit. Unchanged publication IDs and digest
+   references may be evaluated for safe draft transfer in the next phase;
+   never retarget stale drafts or release approval locks automatically.
+
+CI exercises actual local bare Git operations, exact replay after render,
+stale-source detection, unavailable authority, ambiguous push, and opt-out,
+plus real PostgreSQL permission / concurrency / rollback tests with disposable
+Auth/Storage fixtures. No live GitHub Pages deployment is attempted.

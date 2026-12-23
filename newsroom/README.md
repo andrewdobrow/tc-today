@@ -256,3 +256,12 @@ The browser preview now uses the existing newsroom interface with named reader/e
 ## Phase 16: private shared media
 
 The authenticated newsroom editor now supports a private shared media library, validated/deduplicated original and thumbnail uploads, gallery selection, exact-revision image staging and explicitly consented Bunny delivery/approval. The private Storage bucket and scoped machine account must be intentionally configured; Bunny delivery is independently disabled by default. Neither public images nor website publication changes on merge. See [the shared media design and setup](remote/README.md#phase-16--private-shared-media-and-explicitly-reviewed-bunny-delivery).
+
+## Phase 17: unified publication fence
+
+The opt-in publisher reconciles verified editorial authority at the existing Git
+push and final Pages renderer boundaries, with an exact-base Git CAS and a
+durable shared fence that prevents competing approvals. It stops rather than
+overwriting unknown material reporting or unmapped references. The production
+default is unchanged; no live keys, database or deployment have been enabled.
+See [setup, recovery and remaining cutover gates](remote/README.md#phase-17--opt-in-unified-publication-fence-not-activated).
