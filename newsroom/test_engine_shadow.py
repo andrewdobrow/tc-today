@@ -153,3 +153,30 @@ class PresentationPolicyTests(unittest.TestCase):
             self.assertEqual(r["reason"],"editorial_field_conflict")
             db.close()
         finally:f.tearDown()
+
+
+    def test_next_image_approval_can_start_from_exact_cleaned_public_hero(self):
+        from newsroom import connect as editor_connect,import_archive,get_article,FIELDS,save_draft
+        from media_store import upload
+        from test_media_publish import image_bytes
+        f=test_stage_publish.StageTests();f.setUp()
+        db=None
+        try:
+            f.stage();root=f.root;base=f.base;ledger=base/"ledger.sqlite3";db=connect(ledger,create=True)
+            client=fake_bunny();stage=base/"stage";dest=base/"delivered";deliver(stage,dest,client,stage_digest(stage))
+            first=approve(db,dest,GENESIS,stage_hash(dest),delivery_client=client,allow_simulated=True)
+            out=base/"first-preview";replay(root,db,out,allow_simulated=True,public_presentation=True)
+            apply_overlay(out,root);page=root/"articles"/(f.slug+".html")
+            self.assertNotIn('class="img-credit"',page.read_text())
+            f.db.close();f.db=editor_connect(":memory:");import_archive(f.db,root);f.a=get_article(f.db,f.slug)
+            asset=upload(f.db,image_bytes(color=(70,20,90)),"next.png")
+            v={k:f.a[k] for k in FIELDS};v["image_url"]=asset["reference"]
+            save_draft(f.db,f.slug,0,f.a["digest"],v);f.run_audit()
+            stage2=base/"stage2";f.stage(stage2);dest2=base/"delivered2";deliver(stage2,dest2,client,stage_digest(stage2))
+            second=approve(db,dest2,first["id"],stage_hash(dest2),delivery_client=client,allow_simulated=True)
+            self.assertEqual(second["prior_approval"],first["id"])
+            next_overlay=base/"second-preview";replay(root,db,next_overlay,allow_simulated=True,public_presentation=True)
+            self.assertNotIn('class="img-credit"',(next_overlay/"rendered"/"articles"/(f.slug+".html")).read_text())
+        finally:
+            if db is not None:db.close()
+            f.tearDown()

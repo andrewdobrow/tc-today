@@ -219,3 +219,28 @@ py newsroom/publish_transaction.py commit --repo "PRIVATE_PREVIEW_REPO" --transa
 Optional engine-preview route: create a local candidate commit based on the current preview tip, import it with `import-candidate --repo ... --source LOCAL_CANDIDATE_CHECKOUT --commit CANDIDATE_SHA --expected-tip CURRENT_TIP`, and then pass `--candidate CANDIDATE_SHA` to prepare. There is no remote transport, no live deploy, no automatic rebase and no integration with the existing production engine yet. Simulated media is refused by normal CLI operations. The preview may need considerable disk space for the current Git snapshot, even though seeding is shallow; the full-source regression used a local fixture of actual materialized generated surfaces, not a full duplicated site history.
 
 See [TRANSACTION_REPORT.md](TRANSACTION_REPORT.md) for verification and the remaining production integration gates. Do not merge this draft expecting a live publish button; production publishing remains disabled.
+
+
+## Phase 13: actual engine and final-render shadow integration
+
+The newsroom does not replace the news engine. The draft integration observes the **actual post-rebase Git candidate** immediately before each news/event push, and the **actual rendered working copy** immediately before Pages artifact upload on the update (including deploy-only), events and safe-hotfix paths. These are separate boundaries because final rendering can rewrite headline, related coverage, media, and other publication surfaces after Git commit. The old missing-person publishing workflow is retired and not activated. Separate manual generator-repair/source-only workflows and direct human pushes remain outside this shadow adapter.
+
+The shadow deliberately does not stage, commit, push, deploy, call Bunny, make an AI request, or modify the observed checkout. It uses the same approval ledger and deterministic projection as the transaction layer. Before a push, it reads the exact candidate Git tree, checks the locally observed `origin/main` base and a conservative generated-file delta policy, and records if replay would protect an approved field. Before artifact upload, it scans the actual rendered files rather than assuming the committed tree is what will be served. Unknown material reporting, competing legacy authority, unexpected source/config changes, stale approval head, ambiguous references and other conflicts are recorded as review findings. Unmapped references remain diagnostics and prevent this from being a cutover approval.
+
+The actual publisher removes public credit-only image markup while retaining archive provenance. The shared transaction/shadow projection admits only the exact original or exactly publisher-cleaned approved hero, and renders the publisher-cleaned form. Credit fields and descriptive gallery captions remain in authority; an unknown URL, alt text, caption, or hero structure still conflicts. Raw stage/replay packages remain usable for review; new private publication transactions use the public-presentation policy. Previously prepared, unconfirmed Phase 12 transactions may need to be prepared again because confirmation rechecks the exact transaction manifest and policy.
+
+### Opt-in locally
+
+The hook is deliberately disabled by default. It requires an explicit `TCT_NEWSROOM_SHADOW=1` and both paths below, on a machine with a trusted existing private authority ledger. The optional expected-head value pins that run to an exact inspected ledger revision. Do not set these values in source control, do not put the ledger or report directory anywhere in or above a site checkout, and do not upload the report directory as a GitHub or Pages artifact.
+
+```bash
+export TCT_NEWSROOM_SHADOW=1
+export TCT_NEWSROOM_SHADOW_LEDGER=/private/path/editorial-authority.sqlite3
+export TCT_NEWSROOM_SHADOW_REPORT_DIR=/private/path/shadow-reports
+# Optional: export TCT_NEWSROOM_SHADOW_EXPECTED_HEAD=ACTUAL_LEDGER_SHA256
+bash scripts/newsroom_shadow_report.sh deploy news
+```
+
+The shell wrapper is advisory (including timeout and failure); it emits only aggregate counts and a status/reason code. Private JSON receipts hold precise commit/snapshot hashes, approval head, reviewed paths and diagnostic references. Replay files are ephemeral outside the checkout and are removed. No active approvals is explicitly not a pass. A dry-run `blocked` or `would_repair` is a signal for investigation, not a claim the live engine prevented the change. No real shared remote ledger is provisioned and no actual scheduled production run receives these paths. The guarded shell call and workflow steps exist only on the draft until deliberate review/merge; changing the safe-hotfix workflow itself has a main-branch push deployment trigger, so do not merge without coordinated review.
+
+See [ENGINE_SHADOW_REPORT.md](ENGINE_SHADOW_REPORT.md). Remaining before enforcement: one authenticated private shared authority service/snapshot, all writers and deployers using one final guard, exact generated-path authorization (including new engine artifacts), transactional publication and deployment receipts, actual Bunny readback and complete downstream/cutover checks.

@@ -220,7 +220,14 @@ def approve(db,stage,expected_head,confirm,*,delivery_client=None,allow_simulate
             # Successive approved edits must be based on the last applied
             # approved state, not a stale pre-approval draft.
             for k,prior in locks.items():
-                if v["source_state"][k]!=prior["desired"]:
+                expected=prior["desired"];observed=v["source_state"][k]
+                if k=="hero_html":
+                    from presentation_policy import public_hero
+                    # A prior published hero may have the exact known public
+                    # credit-only cleanup applied; never accept an older
+                    # editorial variant, altered image, alt text or caption.
+                    if observed==public_hero(expected):continue
+                if observed!=expected:
                     raise ValueError("New approval is based on stale protected "+k)
             if old.get("lead_url") and v["source_lead_url"]!=old["lead_url"]:
                 raise ValueError("Prior approved lead image no longer matches")
