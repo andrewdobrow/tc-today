@@ -5,11 +5,11 @@ import tempfile
 import unittest
 
 from content_contract import connect as audit_connect, audit
-from newsroom import connect, import_archive, get_article, save_draft, FIELDS, latest, preflight_page
+from newsroom import connect, import_archive, get_article, save_draft, FIELDS, latest, preflight_page, source_gallery
 from test_content_contract import row, page, SITE
 from test_media_publish import image_bytes, Image
 from media_store import upload
-from stage_publish import stage_media, verify_stage, rollback_stage, patch_cards, patch_article, patch_data_cards
+from stage_publish import stage_media, verify_stage, rollback_stage, patch_cards, patch_article, patch_data_cards, gallery_figure, sponsored_stage_transform
 
 @unittest.skipIf(Image is None,"Pillow required")
 class StageTests(unittest.TestCase):
@@ -62,6 +62,99 @@ class StageTests(unittest.TestCase):
         return stage_media(self.db,self.root,self.audit_path,self.slug,1,dest or self.base/"stage","Test image","TCT test")
     def tree(self):
         return {str(p.relative_to(self.root)):hashlib.sha256(p.read_bytes()).hexdigest() for p in self.root.rglob("*") if p.is_file()}
+
+    def make_gallery(self,sponsor=False,extra_block=False):
+        photos=[{"url":SITE+"/images/"+name+".webp","alt":"Photo "+name,"caption":"Caption "+name,"credit":"TCT"} for name in ("a","b","c")]
+        self.r.update(carousel_images=photos,sponsored=sponsor)
+        self.write("archive.json",[self.r,self.other])
+        markup=page(self.r,sponsor=sponsor,loader=sponsor,
+                    modified="2026-12-21T17:03:00Z" if extra_block else "2026-12-22T17:03:00Z")
+        start=markup.index('<figure class="article-hero-image">')
+        end=markup.index("</figure>",start)+len("</figure>")
+        (self.root/"articles"/(self.slug+".html")).write_text(markup[:start]+gallery_figure(photos)+markup[end:],encoding="utf-8")
+        self.db.close();self.db=connect(":memory:");import_archive(self.db,self.root)
+        self.a=get_article(self.db,self.slug)
+        self.asset=upload(self.db,image_bytes(),"stage-test.png")
+        self.run_audit()
+        return photos
+
+    def gallery_draft(self,photos,featured=None):
+        v={k:self.a[k] for k in FIELDS}
+        v.update(carousel=photos,image_url=featured or self.a["image_url"])
+        save_draft(self.db,self.slug,0,self.a["digest"],v)
+
+    def test_sponsored_gallery_primary_and_secondary_upload(self):
+        photos=self.make_gallery(sponsor=True)
+        second=upload(self.db,image_bytes(color=(80,30,150)),"second.png")
+        replacement={"url":self.asset["reference"],"alt":"New lead","caption":"New & approved","credit":"Owner"}
+        revision=[replacement,photos[2],{"url":second["reference"],"alt":"New interior","caption":"Room <two>"}]
+        self.gallery_draft(revision,replacement["url"])
+        before=self.tree()
+        self.assertIn("Create private stage",preflight_page(self.db,self.root,self.audit_path,self.slug,"1","token"))
+        m=self.stage();path=self.base/"stage";out=path/"rendered"
+        self.assertTrue(m["sponsored"]);self.assertTrue(m["sponsored_raw_loader_exception"])
+        self.assertTrue(m["featured_changed"]);self.assertEqual(m["gallery_count"],3);self.assertEqual(len(m["assets"]),2)
+        record=json.loads((out/"archive.json").read_bytes())[0]
+        self.assertEqual(record["carousel_images"][0]["url"],m["asset_url"])
+        self.assertEqual(record["carousel_images"][1],photos[2])
+        self.assertTrue(record["carousel_images"][2]["url"].startswith("https://newsroom-staging.invalid/"))
+        self.assertEqual(record["image_credit"],"Owner")
+        target=(out/"articles"/(self.slug+".html")).read_text()
+        self.assertIn("New &amp; approved — Photo: Owner",target)
+        self.assertIn("Room &lt;two&gt;",target)
+        self.assertIn("1 / 3",target)
+        self.assertNotIn("data-tct-mediavine-src",target)
+        self.assertIn("data-tct-sponsored-ad-free",target)
+        self.assertEqual(sponsored_stage_transform(target,self.slug),target)
+        self.assertIn(m["asset_url"],(out/"feed.xml").read_text())
+        self.assertEqual(verify_stage(path),m)
+        self.assertEqual(rollback_stage(path)["restored_files"],len(m["files"])-2)
+        self.assertEqual(self.tree(),before)
+
+    def test_secondary_only_gallery_keeps_lead_social_rss_ranking(self):
+        photos=self.make_gallery()
+        self.gallery_draft([photos[0],photos[2],dict(photos[1],caption="Changed")])
+        m=self.stage();path=self.base/"stage"
+        self.assertFalse(m["featured_changed"]);self.assertEqual(m["assets"],[])
+        self.assertEqual({f["path"] for f in m["files"]},{"archive.json","articles/"+self.slug+".html"})
+        record=json.loads((path/"rendered/archive.json").read_bytes())[0]
+        self.assertEqual(record["image_url"],self.r["image_url"])
+        self.assertEqual(record["carousel_images"][1],photos[2])
+        self.assertEqual(record["carousel_images"][2]["caption"],"Changed")
+        self.assertEqual(verify_stage(path),m)
+        self.assertEqual(rollback_stage(path)["restored_files"],2)
+
+    def test_promoted_existing_photo_uses_verified_local_original(self):
+        photos=self.make_gallery()
+        (self.root/"images").mkdir()
+        (self.root/"images/b.webp").write_bytes(image_bytes(fmt="WEBP",size=(900,500)))
+        self.gallery_draft([photos[1],photos[0]],photos[1]["url"])
+        m=self.stage()
+        self.assertTrue(m["featured_changed"]);self.assertEqual(len(m["assets"]),1)
+        self.assertEqual(m["assets"][0]["mime"],"image/webp")
+        self.assertEqual(m["assets"][0]["height"],500)
+
+    def test_unknown_remote_gallery_photo_blocked(self):
+        photos=self.make_gallery()
+        self.gallery_draft([photos[0],{"url":"https://example.com/unknown.jpg","alt":"Unverified photo"}])
+        with self.assertRaisesRegex(ValueError,"verified local upload"):
+            self.stage()
+
+    def test_original_caption_conflict_blocked(self):
+        photos=self.make_gallery()
+        target=self.root/"articles"/(self.slug+".html")
+        target.write_text(target.read_text().replace("Caption b — Photo: TCT","Unrecorded caption"))
+        self.db.close();self.db=connect(":memory:");import_archive(self.db,self.root)
+        self.a=get_article(self.db,self.slug);self.run_audit()
+        self.gallery_draft([photos[0],photos[2],photos[1]])
+        with self.assertRaisesRegex(ValueError,"caption disagrees"):
+            self.stage()
+
+    def test_sponsor_other_review_not_waived(self):
+        photos=self.make_gallery(sponsor=True,extra_block=True)
+        self.gallery_draft([photos[0],photos[2],photos[1]])
+        with self.assertRaisesRegex(ValueError,"fresh candidate"):
+            self.stage()
 
     def test_full_stage_and_rollback(self):
         before=self.tree()

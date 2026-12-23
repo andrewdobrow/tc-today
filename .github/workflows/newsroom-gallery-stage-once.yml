@@ -1,0 +1,108 @@
+name: One-time private newsroom gallery smoke
+on:
+  pull_request:
+    types: [synchronize]
+    paths:
+      - '.github/workflows/newsroom-gallery-stage-once.yml'
+permissions:
+  contents: read
+concurrency:
+  group: newsroom-gallery-stage-once
+  cancel-in-progress: true
+jobs:
+  stage:
+    if: github.event.pull_request.number == 222 && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'newsroom/phase-1-shadow-editor'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out source and generated publication surfaces
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            *.html
+            *.json
+            *.xml
+            /newsroom/
+            /scripts/apply_design_v8.py
+      - name: Run offline stage tests on actual publication surfaces
+        shell: bash
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+          PYTHONPATH: newsroom
+        run: |
+          set -euo pipefail
+          echo "STAGE_SOURCE_SHA=$(git rev-parse HEAD)"
+          python -c 'import PIL' || python -m pip install -r newsroom/requirements.txt
+          python -m unittest discover -s newsroom -q
+          work=$(mktemp -d "$RUNNER_TEMP/tct-private-stage.XXXXXX")
+          trap 'rm -rf "$work"' EXIT
+          TCT_PRIVATE_STAGE_WORK="$work" python - <<'PY'
+          import collections, io, json, os, pathlib, time, runpy
+          from PIL import Image
+          from content_contract import connect as audit_connect, audit, report, ArticlePage, sponsored_render_check
+          from newsroom import connect, import_archive, get_article, FIELDS, save_draft, source_gallery
+          from stage_publish import stage_media, verify_stage, rollback_stage, sponsored_stage_transform
+          from media_store import upload
+          root=pathlib.Path.cwd();work=pathlib.Path(os.environ["TCT_PRIVATE_STAGE_WORK"])
+          adb=work/"audit.sqlite3"
+          slug="2026-12-22-real-infusions-brings-a-more-comfortable-approach-to-infusion-therapy-to-stuart"
+          rel="articles/"+slug+".html"
+          a=audit_connect(adb)
+          run=audit(root,a,lambda n,t:print("STAGE_AUDIT_PROGRESS",n,t,flush=True))
+          print("STAGE_AUDIT_STATUS",json.dumps(report(a,run)["route_status"]),flush=True)
+          print("REAL_INFUSIONS_ISSUES",list(map(tuple,a.execute("SELECT severity,code FROM audit_issues WHERE run_id=? AND slug=?",(run,slug)))),flush=True)
+          a.close()
+          v8=runpy.run_path(str(root/"scripts/apply_design_v8.py"))["enforce_sponsored_ad_free"]
+          original=(root/rel).read_text()
+          assert sponsored_stage_transform(original,slug)==v8(original,rel,{slug})
+          for mode in ("lead","secondary"):
+              d=connect(work/(mode+".sqlite3"))
+              imported,skipped=import_archive(d,root)
+              print("STAGE_IMPORTED",imported,"SKIPPED",len(skipped),flush=True)
+              article=get_article(d,slug)
+              photos,warning=source_gallery(article)
+              assert len(photos)==5 and not warning
+              draft={k:article[k] for k in FIELDS}
+              if mode=="lead":
+                  refs=[]
+                  for i,color in enumerate(((38,89,138),(100,30,80))):
+                      b=io.BytesIO();Image.new("RGB",(1200,630),color).save(b,format="PNG")
+                      refs.append(upload(d,b.getvalue(),f"PRIVATE-SYNTHETIC-{i}.png")["reference"])
+                  draft.update(image_url=refs[0],carousel=[{"url":refs[0],"alt":"Synthetic test lead","caption":"Private test","credit":"TCT staging test"},photos[4],photos[2],{"url":refs[1],"alt":"Synthetic test slide"},photos[1]])
+              else:
+                  draft["carousel"]=[photos[0],photos[4],photos[1],photos[2],photos[3]]
+              save_draft(d,slug,0,article["digest"],draft)
+              path=work/("stage-"+mode)
+              start=time.monotonic();m=stage_media(d,root,adb,slug,1,path)
+              duration=time.monotonic()-start
+              verify_stage(path);rolled=rollback_stage(path)
+              assert m["production_enabled"] is False and m["cutover_allowed"] is False
+              assert m["sponsored"] and m["sponsored_raw_loader_exception"] and m["gallery_count"]==5
+              rendered=(path/"rendered"/rel).read_text()
+              assert sponsored_render_check(rendered,slug)["passed"] and v8(rendered,rel,{slug})==rendered
+              before=ArticlePage(original).evidence();after=ArticlePage(rendered).evidence()
+              assert before["body_html"]==after["body_html"] and before["canonical_links"]==after["canonical_links"]
+              archive=json.loads((path/"rendered/archive.json").read_bytes())
+              record=next(x for x in archive if x["slug"]==slug)
+              assert [x["src"] for x in after["hero_images"]]==[x["url"] for x in record["carousel_images"]]
+              if mode=="lead":
+                  assert m["featured_changed"] and len(m["assets"])==2 and record["image_url"]==m["asset_url"]
+                  assert after["meta"]["og:image"]==after["meta"]["twitter:image"]==[m["asset_url"]]
+                  assert record["carousel_images"][1]==photos[4]
+                  assert record["carousel_images"][4]==photos[1]
+                  assert any(x["path"]=="feed.xml" for x in m["files"]) 
+              else:
+                  assert not m["featured_changed"] and not m["assets"] and record["image_url"]==article["image_url"]
+                  assert {f["path"] for f in m["files"]}=={"archive.json",rel}
+                  assert before["meta"]==after["meta"]
+              assert rolled["restored_files"]==len(m["files"])-len(m["assets"])
+              for f in m["files"]:
+                  if f["before_sha256"]:
+                      assert (path/"rollback"/f["path"]).read_bytes()==(root/f["path"]).read_bytes()
+              print("GALLERY_STAGE_VERIFIED",json.dumps({"mode":mode,"slug":slug,"duration_seconds":round(duration,2),"files_scanned":m["files_scanned"],"files_changed":len(m["files"]),"gallery_count":m["gallery_count"],"assets":len(m["assets"]),"by_kind":dict(collections.Counter(f["kind"] for f in m["files"])),"unmapped":m["unmapped_reference_count"],"global_blocking_findings":m["global_blocking_findings"],"rollback":rolled,"matches_production_sponsor_policy":True}),flush=True)
+              d.close()
+          PY
+          git diff --exit-code

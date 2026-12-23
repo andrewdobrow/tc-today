@@ -1,4 +1,4 @@
-"""Offline, non-deployable first publishing adapter for a saved single-image edit.
+"""Offline, non-deployable publishing adapter for saved image and gallery edits.
 
 Uses existing publisher archive, image-authority and override contracts. The
 stage uses reserved .invalid URLs and verified local bytes; it is intentionally
@@ -16,12 +16,13 @@ import re
 import shutil
 import sqlite3
 import tempfile
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, unquote
 import xml.etree.ElementTree as ET
 
-from content_contract import ArticlePage, SITE, sha, local_slug, editorially_quarantined, declared_sponsored
+from content_contract import (ArticlePage, SITE, sha, local_slug, editorially_quarantined,
+                              declared_sponsored, sponsored_render_check, valid_slug)
 from newsroom import (get_article, latest, source_gallery, draft_gallery, sanitize,
-                      plain_html, DEFAULT_DB)
+                      plain_html, normalize_gallery, DEFAULT_DB)
 from publish_plan import scan_surfaces, audit_gate, checkout_identity, safe_path
 from media_store import verified_asset, inspect_image
 
@@ -29,7 +30,7 @@ STAGE_ORIGIN = "https://newsroom-staging.invalid"
 OVERRIDES = "data/article-image-overrides.json"
 AUTHORITY = "data/rss-social-image-authority.json"
 APP = "data/top-news-app-feed.json"
-VERSION = 1
+VERSION = 2
 IMG = re.compile(r"<img\b[^>]*>", re.I | re.S)
 ANCHOR = re.compile(r"<a\b[^>]*>.*?</a\s*>", re.I | re.S)
 FIGURE = re.compile(r"<figure\b[^>]*>.*?</figure\s*>", re.I | re.S)
@@ -106,28 +107,124 @@ def patch_cards(markup,slug,new):
     return ANCHOR.sub(replace,markup),count
 
 
-def patch_article(markup,slug,new,width,height,alternate,credit,mime="image/png"):
+# Matches the production V8 final paid-content exclusion. Kept as a pure
+# staging transform (never execute arbitrary code from a checkout); the
+# real-source regression compares this output with the actual V8 function.
+SPONSORED_LOADER=re.compile(
+    r'<script\b(?=[^>]*(?:\bdata-tct-mediavine-member-gate\b|'
+    r'\bdata-tct-mediavine-src\s*=|'
+    r'\bsrc\s*=\s*["\'](?:https?:)?//scripts\.mediavine\.com/|'
+    r'\bsrc\s*=\s*["\']/member-ad-gate\.js(?:[?"\'])))[^>]*>[\s\S]*?</script>', re.I)
+SPONSORED_STYLE=(
+    '<style data-tct-sponsored-ad-free>'
+    '.mv-headline-ad,.mv-leader,.mv_slot_target_desktop,.mv_slot_target_mobile,'
+    '.article-ad-banner,.article-banner-slot,.article-house-banner,.mv-grid-ad'
+    '{display:none!important;min-height:0!important;margin:0!important}'
+    '</style>'
+)
+
+
+def sponsored_stage_transform(markup,slug):
     before=ArticlePage(markup).evidence()
-    if before["canonical_links"]!=[SITE+"/articles/"+slug+".html"] or before["body_count"]!=1 or len(before["hero_images"])!=1:
-        raise ValueError("Stage supports an exact canonical article with one hero image")
-    if before["hero_carousel"]:
-        raise ValueError("Carousel publishing is not implemented by this first adapter")
+    if not before["sponsored_markup"] or before["canonical_links"]!=[SITE+"/articles/"+slug+".html"]:
+        raise ValueError("Sponsored stage requires the exact labeled canonical page")
+    revised=SPONSORED_LOADER.sub("",markup)
+    if "data-tct-sponsored-ad-free" not in revised:
+        revised,n=re.subn(r"</head>",lambda m:SPONSORED_STYLE+"\n"+m.group(),revised,count=1,flags=re.I)
+        if n!=1:
+            raise ValueError("Sponsored page has no head for ad-free policy")
+    if revised.count(SPONSORED_STYLE)!=1 or not sponsored_render_check(revised,slug)["passed"]:
+        raise ValueError("Sponsored stage failed the final ad-free policy assertion")
+    after=ArticlePage(revised).evidence()
+    for field in ("body_html","headline","byline","canonical_links","article_schemas","hero_images","captions","sponsored_markup"):
+        if before[field]!=after[field]:
+            raise ValueError("Sponsored ad exclusion changed publication content: "+field)
+    return revised
+
+
+def esc(value):
+    return html.escape(str(value),quote=True)
+
+
+def gallery_figure(photos):
+    if not 1<=len(photos)<=30:
+        raise ValueError("A staged carousel needs 1–30 photos")
+    def photo_caption(p):
+        caption=p.get("caption","").strip()
+        credit=p.get("credit","").strip()
+        return caption+(" — " if caption and credit else "")+("Photo: "+credit if credit else "")
+    if len(photos)==1:
+        p=photos[0]
+        cap=photo_caption(p)
+        return '<figure class="article-hero-image"><img src="'+esc(p["url"])+'" alt="'+esc(p.get("alt",""))+'" loading="eager">'+(
+            '<figcaption class="article-carousel-caption">'+esc(cap)+'</figcaption>' if cap else '')+'</figure>'
+    parts=['<figure class="article-hero-image article-image-carousel" data-tct-carousel tabindex="0" aria-label="Photo gallery, '+str(len(photos))+' images"><div class="article-carousel-track">']
+    for i,p in enumerate(photos):
+        parts.append('<div class="article-carousel-slide'+(' is-active' if i==0 else '')+'" data-carousel-slide="'+str(i)+'" aria-hidden="'+('false' if i==0 else 'true')+'"><img src="'+esc(p["url"])+'" alt="'+esc(p.get("alt",""))+'" loading="'+('eager' if i==0 else 'lazy')+'">')
+        caption=photo_caption(p)
+        if caption:
+            parts.append('<div class="article-carousel-caption">'+esc(caption)+'</div>')
+        parts.append('</div>')
+    parts.append('</div><button type="button" class="article-carousel-nav article-carousel-prev" data-carousel-prev aria-label="Previous image">&#8249;</button><button type="button" class="article-carousel-nav article-carousel-next" data-carousel-next aria-label="Next image">&#8250;</button><div class="article-carousel-counter" data-carousel-counter>1 / '+str(len(photos))+'</div><div class="article-carousel-dots">')
+    for i in range(len(photos)):
+        parts.append('<button type="button" class="article-carousel-dot'+(' is-active' if i==0 else '')+'" data-carousel-dot="'+str(i)+'" aria-label="Show image '+str(i+1)+' of '+str(len(photos))+'" aria-current="'+('true' if i==0 else 'false')+'"></button>')
+    parts.append('</div></figure>')
+    return "".join(parts)
+
+
+def check_original_gallery(markup,photos):
+    """Do not silently discard publisher caption or alt text not in the archive."""
+    figure=[m.group() for m in FIGURE.finditer(markup) if "article-hero-image" in (attr(opener(m.group()),"class") or "").split()]
+    if len(figure)!=1:
+        raise ValueError("Missing or ambiguous original gallery")
+    frag=figure[0]
+    slides=list(re.finditer(r'<div\b[^>]*\bdata-carousel-slide\s*=\s*["\'](\d+)["\'][^>]*>',frag,re.I))
+    images=IMG.findall(frag)
+    if len(images)!=len(photos) or len(slides)!=len(photos):
+        raise ValueError("Original gallery slide structure disagrees with archive")
+    for i,(image,photo,slide) in enumerate(zip(images,photos,slides)):
+        if attr(image,"src")!=photo["url"] or (attr(image,"alt") or "")!=photo.get("alt","") or int(slide.group(1))!=i:
+            raise ValueError("Original gallery alt text, image or order disagrees with archive")
+        chunk=frag[slide.end():slides[i+1].start() if i+1<len(slides) else len(frag)]
+        captions=re.findall(r'<div\b[^>]*class="[^"]*\barticle-carousel-caption\b[^"]*"[^>]*>(.*?)</div>',chunk,re.I|re.S)
+        if len(captions)>1 or re.search(r"<figcaption\b",chunk,re.I):
+            raise ValueError("Unsupported original gallery caption structure")
+        caption=photo.get("caption","").strip()
+        credit=photo.get("credit","").strip()
+        full=caption+(" — " if caption and credit else "")+("Photo: "+credit if credit else "")
+        if captions:
+            observed=" ".join(html.unescape(re.sub(r"<[^>]+>","",captions[0])).split())
+            if observed not in {" ".join(x.split()) for x in (caption,full)}:
+                raise ValueError("Original gallery caption disagrees with archive; reconcile before staging")
+
+
+def patch_article(markup,slug,new,width,height,alternate,credit,mime="image/png",*,gallery=None,feature_changed=True,sponsored=False):
+    before=ArticlePage(markup).evidence()
+    if before["canonical_links"]!=[SITE+"/articles/"+slug+".html"] or before["body_count"]!=1 or not before["hero_images"]:
+        raise ValueError("Stage supports an exact canonical article with a readable hero")
+    if gallery is None and (before["hero_carousel"] or len(before["hero_images"])!=1):
+        raise ValueError("Existing carousel requires an explicit ordered gallery revision")
     figure_spans=[m for m in FIGURE.finditer(markup) if "article-hero-image" in (attr(opener(m.group()),"class") or "").split()]
     if len(figure_spans)!=1:
         raise ValueError("Missing or ambiguous hero figure")
     f=figure_spans[0]
     frag=f.group()
-    if len(IMG.findall(frag))!=1 or re.search(r"<picture\b",frag,re.I):
-        raise ValueError("Unsupported article hero structure")
-    frag=IMG.sub(lambda m:patch_img(m.group(),new,alternate),frag,count=1)
-    # Captions on the former image must not misattribute the replacement.
-    # Refuse arbitrary caption markup; only the publisher's known credit is replaced.
-    caps=re.findall(r"<figcaption\b[^>]*>.*?</figcaption\s*>",frag,re.I|re.S)
-    if any("img-credit" not in (attr(opener(x),"class") or "").split() for x in caps) or len(caps)>1:
-        raise ValueError("Existing non-credit caption requires explicit editorial reconciliation")
-    frag=re.sub(r"<figcaption\b[^>]*>.*?</figcaption\s*>","",frag,flags=re.I|re.S)
-    if credit:
-        frag=re.sub(r"</figure\s*>",lambda m:'<figcaption class="img-credit">'+html.escape(credit)+'</figcaption>'+m.group(),frag,count=1,flags=re.I)
+    if re.search(r"<picture\b",frag,re.I) or any(any(attr(tag,k) is not None for k in ("srcset","data-src","data-srcset")) for tag in IMG.findall(frag)):
+        raise ValueError("Unsupported responsive hero structure")
+    if gallery is not None:
+        if not before["hero_carousel"] and len(before["hero_images"])>1:
+            raise ValueError("Multiple hero images without a publisher carousel need review")
+        frag=gallery_figure(gallery)
+    else:
+        if len(IMG.findall(frag))!=1:
+            raise ValueError("Unsupported article hero structure")
+        frag=IMG.sub(lambda m:patch_img(m.group(),new,alternate),frag,count=1)
+        caps=re.findall(r"<figcaption\b[^>]*>.*?</figcaption\s*>",frag,re.I|re.S)
+        if any("img-credit" not in (attr(opener(x),"class") or "").split() for x in caps) or len(caps)>1:
+            raise ValueError("Existing non-credit caption requires explicit editorial reconciliation")
+        frag=re.sub(r"<figcaption\b[^>]*>.*?</figcaption\s*>","",frag,flags=re.I|re.S)
+        if credit:
+            frag=re.sub(r"</figure\s*>",lambda m:'<figcaption class="img-credit">'+html.escape(credit)+'</figcaption>'+m.group(),frag,count=1,flags=re.I)
     out=markup[:f.start()]+frag+markup[f.end():]
     meta_counts={}
     def meta(m):
@@ -140,8 +237,9 @@ def patch_article(markup,slug,new,width,height,alternate,credit,mime="image/png"
             meta_counts[key]=meta_counts.get(key,0)+1
             return set_attr(tag,"content",new)
         return tag
-    out=META.sub(meta,out)
-    if meta_counts.get("og:image")!=1 or meta_counts.get("twitter:image")!=1 or any(n!=1 for n in meta_counts.values()):
+    if feature_changed:
+        out=META.sub(meta,out)
+    if feature_changed and (meta_counts.get("og:image")!=1 or meta_counts.get("twitter:image")!=1 or any(n!=1 for n in meta_counts.values())):
         raise ValueError("Missing or duplicate social image metadata")
     schemas=0
     def ld(m):
@@ -166,11 +264,14 @@ def patch_article(markup,slug,new,width,height,alternate,credit,mime="image/png"
             doc["image"]=new
         schemas+=1
         return m.group(1)+json.dumps(doc,ensure_ascii=False,separators=(",",":")).replace("<","\\u003c")+m.group(3)
-    out=LD.sub(ld,out)
-    if schemas!=1:
+    if feature_changed:
+        out=LD.sub(ld,out)
+    if feature_changed and schemas!=1:
         raise ValueError("Expected one supported article structured-data object")
     # Related story cards pointing back to the article may also be present.
-    out,cards=patch_cards(out,slug,new)
+    cards=0
+    if feature_changed:
+        out,cards=patch_cards(out,slug,new)
     after=ArticlePage(out).evidence()
     before_schema=copy.deepcopy(before["article_schemas"])
     after_schema=copy.deepcopy(after["article_schemas"])
@@ -181,13 +282,27 @@ def patch_article(markup,slug,new,width,height,alternate,credit,mime="image/png"
         or before_schema!=after_schema or before["sponsored_markup"]!=after["sponsored_markup"]
         or before["ad_loaders"]!=after["ad_loaders"]):
         raise ValueError("Non-media article content, identity or ad policy changed")
-    schema_image=after["article_schemas"][0].get("image") if len(after["article_schemas"])==1 else None
-    if ([x.get("src") for x in after["hero_images"]]!=[new] or after["meta"].get("og:image")!=[new]
-        or after["meta"].get("twitter:image")!=[new] or schema_image not in (new,[new])):
-        raise ValueError("Article image verification failed")
-    for key,expected in (("og:image:width",str(width)),("og:image:height",str(height))):
-        if key in after["meta"] and after["meta"][key]!=[expected]:
-            raise ValueError("Article social image dimensions disagree")
+    expected_photos=[p["url"] for p in gallery] if gallery is not None else [new]
+    if [x.get("src") for x in after["hero_images"]]!=expected_photos:
+        raise ValueError("Ordered gallery image verification failed")
+    if gallery is not None:
+        if ([x.get("alt","") for x in after["hero_images"]]!=[p.get("alt","") for p in gallery]
+            or after["hero_carousel"]!=(len(gallery)>1)):
+            raise ValueError("Gallery alt text or control layout mismatch")
+        # Verify the reconstructed figure including controls, captions and credit.
+        if gallery_figure(gallery) not in out:
+            raise ValueError("Gallery figure did not survive rendering")
+    if feature_changed:
+        schema_image=after["article_schemas"][0].get("image") if len(after["article_schemas"])==1 else None
+        if after["meta"].get("og:image")!=[new] or after["meta"].get("twitter:image")!=[new] or schema_image not in (new,[new]):
+            raise ValueError("Article social image verification failed")
+        for key,expected in (("og:image:width",str(width)),("og:image:height",str(height))):
+            if key in after["meta"] and after["meta"][key]!=[expected]:
+                raise ValueError("Article social image dimensions disagree")
+    elif before["meta"]!=after["meta"] or before["article_schemas"]!=after["article_schemas"]:
+        raise ValueError("Secondary gallery edit changed featured metadata")
+    if sponsored:
+        out=sponsored_stage_transform(out,slug)
     return out,1+cards
 
 
@@ -244,42 +359,147 @@ def read_checked(root,rel,scan):
     return raw
 
 
-def stage_media(db,root,audit_path,slug,revision,dest,alternate,credit):
+def sponsor_stage_eligible(audit_path,gate,slug):
+    """Narrow offline exception for the existing raw sponsored loader only."""
+    if gate.get("state")!="review_required" or gate.get("article_status")!="blocked":
+        return False
+    try:
+        with closing(sqlite3.connect(Path(audit_path).resolve().as_uri()+"?mode=ro",uri=True)) as aq:
+            issues=aq.execute("SELECT severity,code FROM audit_issues WHERE run_id=? AND slug=? AND severity IN ('block','review')",(gate["run"],slug)).fetchall()
+            return issues==[("block","sponsored_ad_loader_present")]
+    except (OSError,sqlite3.Error,ValueError,KeyError):
+        return False
+
+
+def prepare_media(db,root,article,draft,original,gallery,alternate,credit):
+    """Resolve local originals and retained gallery slides without a network call."""
+    feature_changed=draft["image_url"]!=article["image_url"]
+    if not (feature_changed or original!=gallery):
+        raise ValueError("No changed media fields")
+    if original or gallery:
+        gallery=normalize_gallery(gallery,validate=True)
+        if gallery and (feature_changed or not original or gallery[0]["url"]!=original[0]["url"]) and draft["image_url"]!=gallery[0]["url"]:
+            raise ValueError("First carousel photo must match the newly selected featured image")
+    assets={}
+    inputs={}
+    known={p["url"] for p in original}
+    def materialize(ref,allow_existing=False):
+        asset=verified_asset(db,ref)
+        if asset:
+            data=asset["original"];digest=asset["digest"]
+            mime,w,h,_=inspect_image(data)
+            if (mime,w,h)!=(asset["mime"],asset["width"],asset["height"]):
+                raise ValueError("Local asset metadata disagrees with actual image")
+        elif allow_existing and ref in known:
+            try:
+                u=urlsplit(ref)
+                rel=unquote(u.path).lstrip("/")
+            except ValueError:
+                raise ValueError("Invalid retained gallery asset") from None
+            if u.scheme!="https" or u.netloc!="treasurecoast.today" or u.query or u.fragment or not rel.startswith("images/") or ".." in Path(rel).parts or chr(92) in rel:
+                raise ValueError("To promote a retained gallery image, upload its original or use a verified local first-party image")
+            path=safe_path(root,rel)
+            if not path.is_file() or path.stat().st_size>16*1024*1024:
+                raise ValueError("Promoting a retained photo requires its local original; upload it or use a complete source checkout")
+            data=path.read_bytes();digest=sha(data);mime,w,h,_=inspect_image(data)
+            inputs[rel]=digest
+        else:
+            raise ValueError("New gallery/featured image must be a verified local upload")
+        ext={"image/jpeg":"jpg","image/png":"png","image/webp":"webp"}[mime]
+        rel="images/newsroom-stage/"+digest+"."+ext
+        assets[rel]=(data,{"path":rel,"digest":digest,"url":STAGE_ORIGIN+"/"+rel,"mime":mime,"width":w,"height":h})
+        return assets[rel][1]
+    featured=None
+    rendered_gallery=None
+    archive_gallery=None
+    if original or gallery:
+        archive_gallery=[]
+        for i,p in enumerate(gallery):
+            selected=dict(p)
+            ref=p["url"]
+            if ref in known and not (i==0 and feature_changed):
+                # Retain already published photo URLs and untouched metadata.
+                u=urlsplit(ref)
+                if u.scheme!="https" or not u.hostname or u.username or u.password:
+                    raise ValueError("Retained gallery contains an unsupported URL")
+            else:
+                if not str(p.get("alt","")).strip():
+                    raise ValueError("Provide alt text for each new or newly promoted gallery photo")
+                media=materialize(ref,allow_existing=(i==0))
+                # Local staged URL represents the verified bytes, not the old
+                # CDN metadata or provider-specific identifiers.
+                selected={k:v for k,v in selected.items() if k in ("alt","caption","credit")}
+                selected["url"]=media["url"]
+                if i==0:
+                    featured=media
+            archive_gallery.append(selected)
+        if archive_gallery:
+            rendered_gallery=archive_gallery
+            if feature_changed:
+                if not featured:
+                    raise ValueError("New first slide has no verified staged asset")
+                alternate=archive_gallery[0].get("alt","")
+                credit=archive_gallery[0].get("credit","")
+        else:
+            # Explicit gallery removal leaves one featured photo.
+            if feature_changed:
+                featured=materialize(draft["image_url"],allow_existing=True)
+                if not alternate.strip():
+                    raise ValueError("Provide alt text for the replacement featured photo")
+                rendered_gallery=[{"url":featured["url"],"alt":alternate,"credit":credit}]
+            elif original:
+                first=original[0]
+                rendered_gallery=[dict(first)]
+            else:
+                raise ValueError("No photo remains for this gallery")
+    elif feature_changed:
+        if not alternate.strip():
+            raise ValueError("Provide accurate image alt text")
+        featured=materialize(draft["image_url"])
+    if feature_changed and not featured:
+        raise ValueError("New featured image has no verified staged asset")
+    return {"feature_changed":feature_changed,"featured":featured,"gallery":rendered_gallery,
+            "archive_gallery":archive_gallery,"assets":assets,"asset_inputs":inputs,"alt":alternate,"credit":credit}
+
+
+def stage_media(db,root,audit_path,slug,revision,dest,alternate="",credit=""):
     root=Path(root).resolve(); dest=Path(dest).resolve()
     if dest.exists() or dest.is_relative_to(root) or root.is_relative_to(dest):
         raise ValueError("Choose a new private stage directory outside the source checkout")
-    if not alternate.strip() or len(alternate)>600 or len(credit)>500:
+    if not isinstance(alternate,str) or not isinstance(credit,str) or len(alternate)>600 or len(credit)>500:
         raise ValueError("Provide accurate image alt text and optional credit")
+    if not valid_slug(slug):
+        raise ValueError("Invalid stage article route")
     article=get_article(db,slug); draft=latest(db,slug)
     if not article or not draft or draft["revision"]!=revision or draft["source_digest"]!=article["digest"] or not article["present"]:
         raise ValueError("Saved revision is stale, missing, or not the latest")
     row=json.loads(article["metadata"])
     if row.get("canonical_slug")!=slug or not row.get("publication_id") or row.get("canonical_publication_id")!=row["publication_id"] or editorially_quarantined(row) or row.get("retired_custom"):
         raise ValueError("Article has no active coherent canonical identity")
-    if declared_sponsored(row):
-        raise ValueError("Sponsored output requires a separate final ad-exclusion and carousel staging gate")
+    sponsored=declared_sponsored(row)
     original,warning=source_gallery(article)
     gallery,_=draft_gallery(article,draft)
     source_rich=sanitize(article["source_html"],extract=True) or plain_html(article["body"])
     body_changed=(sanitize(draft["body_html"])!=source_rich if draft["body_html"] is not None else draft["body"]!=article["body"])
-    if original or gallery or warning or body_changed or any(draft[k]!=article[k] for k in ("headline","teaser")) or draft["image_url"]==article["image_url"]:
-        raise ValueError("This first stage requires a single featured-image edit only; keep body, headline, teaser and gallery unchanged")
-    asset=verified_asset(db,draft["image_url"])
-    if not asset:
-        raise ValueError("Select a verified local uploaded image for the offline staging proof")
-    mime,width,height,_=inspect_image(asset["original"])
-    if mime!=asset["mime"] or width!=asset["width"] or height!=asset["height"]:
-        raise ValueError("Local asset metadata disagrees with actual image")
-    ext={"image/jpeg":"jpg","image/png":"png","image/webp":"webp"}[mime]
-    asset_rel="images/newsroom-stage/"+asset["digest"]+"."+ext
-    new=STAGE_ORIGIN+"/"+asset_rel
+    if warning or body_changed or any(draft[k]!=article[k] for k in ("headline","teaser")):
+        raise ValueError("Stage requires an unambiguous media-only edit; keep headline, teaser, body and identity unchanged")
+    if gallery and not original and ("data-carousel-counter" not in article["source_html"] or ".article-carousel-slide" not in article["source_html"]):
+        raise ValueError("Source page lacks the publisher's gallery controls; adding a carousel requires a compatible renderer")
+    if original:
+        check_original_gallery(article["source_html"],original)
+    media=prepare_media(db,root,article,draft,original,gallery,alternate,credit)
+    feature_changed=media["feature_changed"]
+    featured=media["featured"]
+    new=featured["url"] if featured else article["image_url"]
+    alternate,credit=media["alt"],media["credit"]
     scan=scan_surfaces(root,slug,row["publication_id"],row["headline"])
     gate=audit_gate(audit_path,scan,slug)
-    # An individually verified candidate may be tested in a disposable stage
-    # despite unrelated row-level blockers. Global manifest integrity failures
-    # or stale audits still forbid staging. Production approvals remain false.
-    if gate.get("article_status")!="candidate" or gate["state"] not in ("candidate","review_required") or not checkout_identity(root,article,slug,scan):
-        raise ValueError("An exact fresh candidate audit and source revision are required: "+gate["message"])
+    sponsored_exception=sponsored and sponsor_stage_eligible(audit_path,gate,slug)
+    # Allow only an individually clean candidate or an explicitly sponsored
+    # page whose sole target-level blocker is the known raw-source loader.
+    if (not (gate.get("article_status")=="candidate" and gate["state"] in ("candidate","review_required") or sponsored_exception)
+        or not checkout_identity(root,article,slug,scan)):
+        raise ValueError("An exact fresh candidate audit (or isolated sponsored ad-loader check) is required: "+gate["message"])
     with closing(sqlite3.connect(Path(audit_path).resolve().as_uri()+"?mode=ro",uri=True)) as aq:
         if aq.execute("SELECT COUNT(*) FROM audit_issues WHERE run_id=? AND ordinal IS NULL AND severity='block'",(gate["run"],)).fetchone()[0]:
             raise ValueError("Global audit manifest/route blockers prevent staging")
@@ -299,38 +519,50 @@ def stage_media(db,root,audit_path,slug,revision,dest,alternate,credit):
     # Mirror/source fields remain provenance per existing sync_archive
     # contract; displayed and RSS URLs are explicitly pinned.
     record=matches[0]
-    record.update(image_url=new,rss_social_image_url=new,article_image_override=True,
-                  image_credit=credit,rss_social_image_source="manual_article_image_override",
-                  social_image_source="manual_article_image_override",social_image_is_source=False)
-    save("archive.json",old_archive,json_bytes(rows),"Archive/native app",1)
     old_ledger=read(OVERRIDES);ledger=json.loads(old_ledger)
     overrides=ledger["overrides"]
     if slug in overrides:
         raise ValueError("Existing editorial image lock requires separate authorized reconciliation")
-    overrides[slug]={"image_url":new,"reason":"newsroom_private_stage_only","stage_only":True}
-    save(OVERRIDES,old_ledger,json_bytes(ledger),"Editorial override",1)
-    old_authority=read(AUTHORITY);authority=json.loads(old_authority)
-    auth=[r for r in authority["items"] if r.get("slug")==slug]
-    if len(auth)>1:
-        raise ValueError("Duplicate image authority rows")
-    if auth:
-        auth[0]["image_url"]=new
-        save(AUTHORITY,old_authority,json_bytes(authority),"RSS/social authority",1)
-    old=read(target);out,n=patch_article(old.decode("utf-8"),slug,new,width,height,alternate,credit,mime)
-    save(target,old,out.encode("utf-8"),"Article hero + social + JSON-LD",n)
+    if feature_changed:
+        record.update(image_url=new,rss_social_image_url=new,article_image_override=True,
+                      image_credit=credit,rss_social_image_source="manual_article_image_override",
+                      social_image_source="manual_article_image_override",social_image_is_source=False)
+        overrides[slug]={"image_url":new,"reason":"newsroom_private_stage_only","stage_only":True}
+        save(OVERRIDES,old_ledger,json_bytes(ledger),"Editorial override",1)
+        old_authority=read(AUTHORITY);authority=json.loads(old_authority)
+        auth=[r for r in authority["items"] if r.get("slug")==slug]
+        if len(auth)>1:
+            raise ValueError("Duplicate image authority rows")
+        if auth:
+            auth[0]["image_url"]=new
+            save(AUTHORITY,old_authority,json_bytes(authority),"RSS/social authority",1)
+    if media["archive_gallery"] is not None:
+        record["carousel_images"]=media["archive_gallery"]
+    save("archive.json",old_archive,json_bytes(rows),"Archive/native app",1)
+    old=read(target)
+    out,n=patch_article(old.decode("utf-8"),slug,new,featured["width"] if featured else None,
+                       featured["height"] if featured else None,alternate,credit,
+                       featured["mime"] if featured else None,gallery=media["gallery"],
+                       feature_changed=feature_changed,sponsored=sponsored)
+    save(target,old,out.encode("utf-8"),"Article gallery/hero + social + JSON-LD" if feature_changed else "Article gallery only",n)
     diagnostic=[]
     for rel in sorted(refs-{target,"archive.json",OVERRIDES,AUTHORITY}):
         raw=read(rel)
         if rel.endswith(".html"):
-            out,n=patch_cards(raw.decode("utf-8"),slug,new)
-            save(rel,raw,out.encode("utf-8"),"Article-linked cards",n)
+            if feature_changed:
+                text=raw.decode("utf-8");out,n=patch_cards(text,slug,new)
+                if n and rel.startswith("articles/") and ArticlePage(text).evidence()["body_html"]!=ArticlePage(out).evidence()["body_html"]:
+                    raise ValueError("Linked image occurs inside another article's editorial body: "+rel)
+                save(rel,raw,out.encode("utf-8"),"Article-linked cards",n)
         elif rel=="feed.xml" or rel.endswith("/feed.xml") or rel=="rss.xml":
-            out,n=patch_rss(raw.decode("utf-8"),slug,new)
-            save(rel,raw,out.encode("utf-8"),"RSS media",n)
+            if feature_changed:
+                out,n=patch_rss(raw.decode("utf-8"),slug,new)
+                save(rel,raw,out.encode("utf-8"),"RSS media",n)
         elif rel=="data.json":
-            obj=json.loads(raw)
-            n=patch_data_cards(obj,row,[row]+[r for r in rows if r.get("slug")!=slug],new)
-            if n: save(rel,raw,json_bytes(obj),"Homepage/category data",n)
+            if feature_changed:
+                obj=json.loads(raw)
+                n=patch_data_cards(obj,row,[row]+[r for r in rows if r.get("slug")!=slug],new)
+                if n: save(rel,raw,json_bytes(obj),"Homepage/category data",n)
         elif rel==APP:
             app=json.loads(raw)
             for obj in [app.get("hero"),*app.get("top_stories",[]),*app.get("more_news",[])]:
@@ -349,9 +581,13 @@ def stage_media(db,root,audit_path,slug,revision,dest,alternate,credit):
     final_scan=scan_surfaces(root,slug,row["publication_id"],row["headline"])
     if final_scan["errors"] or final_scan["truncated"] or final_scan["hashes"]!=scan["hashes"]:
         raise ValueError("Source inventory changed during stage; retry from a stable checkout")
-    if (root/asset_rel).exists():
-        raise ValueError("Stage asset path collides with source")
-    changes[asset_rel]=(None,asset["original"],"Immutable local asset",1)
+    for rel,digest in media["asset_inputs"].items():
+        if sha(safe_path(root,rel).read_bytes())!=digest:
+            raise ValueError("Retained gallery asset changed during stage")
+    for asset_rel,(data,metadata) in media["assets"].items():
+        if (root/asset_rel).exists():
+            raise ValueError("Stage asset path collides with source")
+        changes[asset_rel]=(None,data,"Immutable local asset",1)
     dest.parent.mkdir(parents=True,exist_ok=True)
     temporary=Path(tempfile.mkdtemp(prefix=".tct-stage-",dir=dest.parent))
     try:
@@ -364,11 +600,15 @@ def stage_media(db,root,audit_path,slug,revision,dest,alternate,credit):
         manifest={"version":VERSION,"mode":"private_non_deployable_stage","production_enabled":False,"cutover_allowed":False,
                   "slug":slug,"publication_id":row["publication_id"],"revision":revision,"source_digest":article["digest"],
                   "audit_run":gate["run"],"global_blocking_findings":gate.get("blocks",0),
-                  "asset_url":new,"asset_digest":asset["digest"],"files":files,
+                  "stage_origin":STAGE_ORIGIN,"asset_url":new,"asset_digest":featured["digest"] if featured else None,
+                  "assets":[x[1] for x in media["assets"].values()],"featured_changed":feature_changed,
+                  "gallery_count":len(media["archive_gallery"] or []),"sponsored":sponsored,
+                  "sponsored_raw_loader_exception":bool(sponsored_exception),
+                  "files":files,
                   "files_scanned":scan["files_scanned"],"diagnostics":diagnostic,
                   "unmapped_reference_count":sum(x["reason"].startswith("Unmapped") for x in diagnostic),
-                  "limitations":["Only single featured-image edits using verified local uploads",
-                                 "Reserved .invalid asset URL; not an approved public image",
+                  "limitations":["Only media edits; new photos require verified local bytes. Previously published retained slides may retain their original URLs.",
+                                 "New assets use reserved .invalid URLs; not approved public images",
                                  "No live deploy, remote upload, external previews, or cache changes",
                                  "Unmapped references and final presentation output require separate review"]}
         (temporary/"manifest.json").write_bytes(json_bytes(manifest))
@@ -385,7 +625,11 @@ def stage_media(db,root,audit_path,slug,revision,dest,alternate,credit):
 def verify_stage(dest):
     dest=Path(dest).resolve()
     m=json.loads((dest/"manifest.json").read_bytes())
-    if m.get("version")!=VERSION or m.get("production_enabled") is not False or m.get("cutover_allowed") is not False or not m.get("asset_url","").startswith(STAGE_ORIGIN+"/"):
+    if m.get("version") not in (1,VERSION) or m.get("production_enabled") is not False or m.get("cutover_allowed") is not False or not valid_slug(m.get("slug","")):
+        raise ValueError("Not a private staging manifest")
+    if m["version"]==1 and not m.get("asset_url","").startswith(STAGE_ORIGIN+"/"):
+        raise ValueError("Not a private staging manifest")
+    if m["version"]==VERSION and m.get("stage_origin")!=STAGE_ORIGIN:
         raise ValueError("Not a private staging manifest")
     seen=set()
     expected={"before":set(),"rendered":set()}
@@ -405,10 +649,29 @@ def verify_stage(dest):
         actual={p.relative_to(dest/prefix).as_posix() for p in (dest/prefix).rglob("*") if p.is_file()}
         if actual!=paths:
             raise ValueError("Stage manifest file inventory mismatch")
-    asset_rel=m["asset_url"].removeprefix(STAGE_ORIGIN+"/")
-    required={"archive.json",OVERRIDES,"articles/"+m["slug"]+".html",asset_rel}
-    if not required.issubset(seen) or sha(safe_path(dest,"rendered/"+asset_rel).read_bytes())!=m["asset_digest"]:
-        raise ValueError("Stage mandatory outputs or asset identity missing")
+    required={"archive.json","articles/"+m["slug"]+".html"}
+    if m["version"]==1:
+        assets=[{"path":m["asset_url"].removeprefix(STAGE_ORIGIN+"/"),"digest":m["asset_digest"],"url":m["asset_url"]}]
+        required.add(OVERRIDES)
+    else:
+        assets=m["assets"]
+        if m["featured_changed"]:
+            if not any(a["url"]==m["asset_url"] and a["digest"]==m["asset_digest"] for a in assets):
+                raise ValueError("Featured stage asset is missing")
+            required.add(OVERRIDES)
+    for a in assets:
+        rel=a["path"]
+        if a["url"]!=STAGE_ORIGIN+"/"+rel or not re.fullmatch(r"images/newsroom-stage/[a-f0-9]{64}\.(?:jpg|png|webp)",rel):
+            raise ValueError("Invalid staged asset URL")
+        if not Path(rel).stem==a["digest"] or sha(safe_path(dest,"rendered/"+rel).read_bytes())!=a["digest"]:
+            raise ValueError("Stage asset identity missing")
+        required.add(rel)
+    if not required.issubset(seen):
+        raise ValueError("Stage mandatory outputs missing")
+    if m["version"]==VERSION and m.get("sponsored"):
+        article=safe_path(dest,"rendered/articles/"+m["slug"]+".html").read_text(encoding="utf-8")
+        if not sponsored_render_check(article,m["slug"])["passed"] or SPONSORED_STYLE not in article:
+            raise ValueError("Staged sponsored page fails ad-free verification")
     return m
 
 
@@ -443,7 +706,7 @@ def main():
     s.add_argument("--editor-db",type=Path,default=DEFAULT_DB)
     s.add_argument("--audit-db",type=Path,default=DEFAULT_DB.with_name("content-contract.sqlite3"))
     s.add_argument("--slug",required=True);s.add_argument("--revision",type=int,required=True)
-    s.add_argument("--output",type=Path,required=True);s.add_argument("--alt",required=True);s.add_argument("--credit",default="")
+    s.add_argument("--output",type=Path,required=True);s.add_argument("--alt",default="");s.add_argument("--credit",default="")
     for command in ("verify","rollback"):
         sub.add_parser(command).add_argument("output",type=Path)
     a=p.parse_args()
