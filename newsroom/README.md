@@ -15,15 +15,17 @@ python newsroom/newsroom.py import
 python newsroom/newsroom.py serve
 ```
 
-Open http://127.0.0.1:8765. Search published archive records, inspect the published URL, edit draft headline, teaser, body text or image reference, and save local draft revisions. No save can trigger GitHub Actions or change public articles. If the source changes after a new import, conflicting drafts are preserved and further saving is blocked. The UI lists revision metadata; historical revision comparison, reconciliation and rollback UI are later work.
+Open http://127.0.0.1:8765. Use the editorial overview, searchable articles table, local drafts table, media reference catalog, and formatted article editor. Edit headline, teaser, featured image reference, or article body with section headings, bold, italic, underline, lists, quotes, links, undo/redo and body preview; save local draft revisions. No save can trigger GitHub Actions or change public articles. If the source changes after a new import, conflicting drafts are preserved and further saving is blocked. The UI lists revision metadata; historical revision comparison, reconciliation and rollback UI are later work.
 
-The SQLite database defaults to `~/.local/share/tct-newsroom/editor.sqlite3`; use `--db PATH` before the command to override it. The database is explicitly rejected inside the source checkout because the existing Pages workflow packages the repository root. The local server is intentionally bound to 127.0.0.1 and checks its Host, Origin and form token. It has no online authentication; **do not publish it or use public Codespaces port forwarding**. Run import while the server is stopped and the checkout is stable. Import reports missing pages or missing body markup; duplicate or invalid slugs fail the import, rather than silently collapsing identities. Inspect the report for gaps before relying on the catalog. Original HTML and complete archive metadata are retained by digest, so formatting, links, media and identity metadata are not discarded from the snapshot; the editable body is plain text only and is not yet a production-safe rich-text representation.
+The SQLite database defaults to `~/.local/share/tct-newsroom/editor.sqlite3`; use `--db PATH` before the command to override it. The database is explicitly rejected inside the source checkout because the existing Pages workflow packages the repository root. The threaded local server is intentionally bound to 127.0.0.1 and checks its Host, Origin and form token. It has no online authentication; **do not publish it or use public Codespaces port forwarding**. Run import while the server is stopped and the checkout is stable. Import reports missing pages or missing body markup; duplicate or invalid slugs fail the import, rather than silently collapsing identities. Inspect the report for gaps before relying on the catalog. Original HTML and complete archive metadata are retained by digest. Existing source text formatting is extracted through an allowlisted sanitizer; formatted draft markup is saved alongside plain text. Old local databases are upgraded in place and prior plain-text drafts remain intact, displaying as paragraphs. Unsupported embeds, inline images and arbitrary styles are not editable yet; they remain preserved in the raw snapshot. The draft editor does not yet implement production publishing, new standalone drafts, image uploading, or revision restoration.
 
 Tests:
 
 ```sh
 python -m unittest discover -s newsroom -p 'test_*.py'
 ```
+
+To upgrade an existing clone of this branch, stop the local server (Ctrl+C), run `git pull --ff-only` on the branch, then run `py newsroom/newsroom.py serve` on Windows. There is no need to reimport to see the new dashboard; your existing database is migrated automatically.
 
 ## Proposed sequencing and production acceptance gates
 
