@@ -1,0 +1,60 @@
+name: One-time newsroom source audit
+
+on:
+  pull_request:
+    types: [synchronize]
+    paths:
+      - '.github/workflows/newsroom-shadow-audit-once.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: newsroom-shadow-audit-once
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    if: github.event.pull_request.number == 222 && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'newsroom/phase-1-shadow-editor'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the draft PR merge snapshot (read only)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: |
+            newsroom
+            articles
+            data
+      - name: Run the full offline integrity audit
+        shell: bash
+        env:
+          AUDIT_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          AUDIT_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          db="$RUNNER_TEMP/tct-shadow-audit.sqlite3"
+          trap 'rm -f "$db" "$db-journal" "$db-wal" "$db-shm"' EXIT
+          echo "AUDIT_BASE_SHA=$AUDIT_BASE_SHA"
+          echo "AUDIT_HEAD_SHA=$AUDIT_HEAD_SHA"
+          echo "AUDIT_CHECKOUT_SHA=$(git rev-parse HEAD)"
+          python --version
+          python newsroom/content_contract.py --db "$db" audit
+          # Print counts and a few route identifiers per issue; do not upload raw
+          # snapshots, queue data, article contents, credentials, or the database.
+          TCT_AUDIT_DB="$db" python - <<'PY'
+          import json, os, sqlite3
+          from pathlib import Path
+          p = Path(os.environ["TCT_AUDIT_DB"])
+          with sqlite3.connect(p.as_uri()+"?mode=ro", uri=True) as db:
+              db.row_factory=sqlite3.Row
+              run=db.execute("SELECT MAX(id) FROM audit_runs WHERE completed_at IS NOT NULL").fetchone()[0]
+              print("AUDIT_COMPLETE",run)
+              for row in db.execute("SELECT severity,code,COUNT(*) AS n FROM audit_issues WHERE run_id=? GROUP BY severity,code ORDER BY severity, n DESC, code",(run,)):
+                  if row["severity"]=="info":
+                      continue
+                  sample=[x[0] for x in db.execute("SELECT DISTINCT slug FROM audit_issues WHERE run_id=? AND severity=? AND code=? AND slug IS NOT NULL ORDER BY slug LIMIT 3",(run,row["severity"],row["code"]))]
+                  print("AUDIT_FINDING",json.dumps({"severity":row["severity"],"code":row["code"],"count":row["n"],"sample_routes":sample},ensure_ascii=False))
+          PY
