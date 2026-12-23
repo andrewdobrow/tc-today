@@ -1,0 +1,149 @@
+name: One-time private newsroom publication transaction smoke
+on:
+  pull_request:
+    types: [synchronize]
+    paths:
+      - '.github/workflows/newsroom-publication-transaction-once.yml'
+permissions:
+  contents: read
+concurrency:
+  group: newsroom-publication-transaction-once
+  cancel-in-progress: true
+jobs:
+  replay:
+    if: github.event.pull_request.number == 222 && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'newsroom/phase-1-shadow-editor'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out source and generated publication surfaces
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            *.html
+            *.json
+            *.xml
+            /newsroom/
+            /scripts/apply_design_v8.py
+      - name: Verify offline Git publication transaction and engine recovery
+        shell: bash
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+          PYTHONPATH: newsroom
+        run: |
+          set -euo pipefail
+          echo "TRANSACTION_SOURCE_SHA=$(git rev-parse HEAD)"
+          python -c 'import PIL' || python -m pip install -r newsroom/requirements.txt
+          python -m unittest discover -s newsroom -q
+          work=$(mktemp -d "$RUNNER_TEMP/tct-authority.XXXXXX")
+          trap 'rm -rf "$work"' EXIT
+          TCT_AUTHORITY_WORK="$work" python - <<'PY'
+          import json,os,pathlib,shutil,time,runpy
+          from content_contract import connect as audit_connect,audit,report,ArticlePage,sponsored_render_check
+          from newsroom import connect as editor_connect,import_archive,get_article,FIELDS,save_draft,source_gallery
+          from stage_publish import stage_revision
+          from media_store import upload
+          from test_media_publish import image_bytes
+          from test_bunny_delivery import fake_bunny
+          from bunny_delivery import deliver,stage_digest
+          from editorial_authority import connect,approve,state,stage_hash
+          from publish_transaction import initialize,current,prepare,commit,status,import_candidate,git,git_text,parents
+          from test_publish_transaction import seed_source,source_git
+          root=pathlib.Path.cwd();work=pathlib.Path(os.environ["TCT_AUTHORITY_WORK"])
+          ap=work/"audit.sqlite3";a=audit_connect(ap);run=audit(root,a)
+          print("TRANSACTION_AUDIT",json.dumps(report(a,run)["route_status"]),flush=True);a.close()
+          d=editor_connect(work/"editor.sqlite3");import_archive(d,root)
+          lp=work/"authority.sqlite3";ledger=connect(lp,create=True)
+          normal="2026-12-22-man-arrested-in-martin-county-after-allegedly-grabbing-14-year-old-in-car"
+          real="2026-12-22-real-infusions-brings-a-more-comfortable-approach-to-infusion-therapy-to-stuart"
+          originals={};drafts={};client=fake_bunny()
+          for i,slug in enumerate((normal,real)):
+              article=get_article(d,slug);assert article
+              originals[slug]=article["source_html"];draft={k:article[k] for k in FIELDS}
+              if slug==normal:
+                  draft["headline"]="PRIVATE TRANSACTION TEST — "+article["headline"]
+                  draft["teaser"]=article["teaser"]+" PRIVATE TEST."
+              else:
+                  photos,warning=source_gallery(article);assert len(photos)==5 and not warning
+                  lead=upload(d,image_bytes(color=(20,100,90)),"synthetic-lead.png")
+                  second=upload(d,image_bytes(color=(100,40,80)),"synthetic-gallery.png")
+                  draft["image_url"]=lead["reference"]
+                  draft["carousel"]=[{"url":lead["reference"],"alt":"Private test lead","credit":"Private test"},photos[4],photos[2],{"url":second["reference"],"alt":"Private test second"},photos[1]]
+              save_draft(d,slug,0,article["digest"],draft);drafts[slug]=draft
+              stage=work/("stage-"+str(i));stage_revision(d,root,ap,slug,1,stage,"Private test lead","Private test")
+              h,_,_=state(ledger)
+              if slug==real:
+                  dest=work/"delivery";delivery=deliver(stage,dest,client,stage_digest(stage))
+                  approve(ledger,dest,h,stage_hash(dest),delivery_client=client,allow_simulated=True)
+              else:approve(ledger,stage,h,stage_hash(stage))
+          head,_,_=state(ledger);d.close()
+          # Seed a local Git fixture with the actual checked-out generated
+          # surfaces, newsroom code and V8 transform. No production ref changes.
+          source=work/"fixture-source";shutil.copytree(root,source,ignore=shutil.ignore_patterns(".git",".github","__pycache__"))
+          seed=seed_source(source);repo=work/"preview.git";initialize(repo,source,seed)
+          start=time.monotonic();t=prepare(repo,ledger,seed,head,allow_simulated=True)
+          prepare_seconds=round(time.monotonic()-start,2)
+          assert current(repo)==seed and status(repo,t["id"])["status"]=="prepared"
+          print("TRANSACTION_PREPARED",json.dumps({"files":t["changed_files"],"scanned":t["scan_files"],"diagnostics":t["diagnostics"],"seconds":prepare_seconds,"tip_unchanged":True}),flush=True)
+          start=time.monotonic();result=commit(repo,lp,t["id"],t["confirmation"],allow_simulated=True)
+          assert result["status"]=="committed" and current(repo)==t["result"]
+          print("TRANSACTION_COMMITTED",json.dumps({"seconds":round(time.monotonic()-start,2),"status":result["status"]}),flush=True)
+          assert commit(repo,lp,t["id"],t["confirmation"],allow_simulated=True)["recovered"]
+          def show(rel):return git(repo,"show",current(repo)+":"+rel).decode()
+          rows=json.loads(show("archive.json"));oldrows=json.loads((root/"archive.json").read_bytes())
+          v8=runpy.run_path(str(root/"scripts/apply_design_v8.py"))["enforce_sponsored_ad_free"]
+          for slug in (normal,real):
+              rel="articles/"+slug+".html";raw=show(rel);after=ArticlePage(raw).evidence();before=ArticlePage(originals[slug]).evidence()
+              assert after["canonical_links"]==before["canonical_links"] and after["body_html"]==before["body_html"]
+              assert after["article_schemas"][0]["datePublished"]==before["article_schemas"][0]["datePublished"]
+              assert after["article_schemas"][0]["dateModified"]==before["article_schemas"][0]["dateModified"]
+              if slug==normal:
+                  assert after["headline"]==drafts[slug]["headline"] and drafts[slug]["headline"] in show("feed.xml")
+              else:
+                  row=next(x for x in rows if x["slug"]==slug);old=next(x for x in oldrows if x["slug"]==slug)
+                  url=delivery["asset_url"];assert row["image_url"]==url and url in show("feed.xml")
+                  assert after["meta"]["og:image"]==[url] and after["meta"]["twitter:image"]==[url]
+                  assert len(row["carousel_images"])==5 and [x["url"] for x in row["carousel_images"]]==[x["src"] for x in after["hero_images"]]
+                  for k in ("source_image_url","hosted_image_url","image_storage_key","image_storage_provider","image_sha256"):assert row.get(k)==old.get(k)
+                  assert sponsored_render_check(raw,slug)["passed"] and v8(raw,rel,{slug})==raw
+          assert show("newsroom/publish_transaction.py")== (root/"newsroom/publish_transaction.py").read_text()
+          assert show("scripts/apply_design_v8.py")== (root/"scripts/apply_design_v8.py").read_text()
+          assert show("data/article-image-overrides.json")== (root/"data/article-image-overrides.json").read_text()
+          repeat=prepare(repo,ledger,current(repo),head,allow_simulated=True)
+          assert repeat["no_change"] and repeat["changed_files"]==0
+          assert commit(repo,lp,repeat["id"],repeat["confirmation"],allow_simulated=True)["status"]=="no_change"
+          print("TRANSACTION_IDEMPOTENT",repeat["changed_files"],flush=True)
+          # Regenerate two old surfaces alongside unrelated calendar output in
+          # a local Git candidate based on the exact current publication.
+          clone=work/"engine";source_git(work,"clone","-q","--local",str(repo),str(clone))
+          for rel in ("feed.xml","index.html"):shutil.copy2(root/rel,clone/rel)
+          event=(clone/"events.html");event.write_text(event.read_text()+"\n<!-- private simulated independent calendar refresh -->\n")
+          source_git(clone,"add","-A");source_git(clone,"commit","-qm","Private generated candidate")
+          candidate=source_git(clone,"rev-parse","HEAD");base=current(repo)
+          import_candidate(repo,clone,candidate,base);assert current(repo)==base
+          start=time.monotonic();repair=prepare(repo,ledger,base,head,candidate=candidate,allow_simulated=True)
+          assert repair["changed_files"]==2
+          commit(repo,lp,repair["id"],repair["confirmation"],allow_simulated=True)
+          assert parents(repo,repair["result"])==[candidate]
+          assert "private simulated independent calendar refresh" in show("events.html")
+          assert drafts[normal]["headline"] in show("feed.xml") and delivery["asset_url"] in show("feed.xml")
+          assert status(repo,t["id"])["status"]=="committed_then_advanced"
+          print("TRANSACTION_ENGINE_REPAIR",json.dumps({"repaired":repair["changed_files"],"seconds":round(time.monotonic()-start,2),"calendar_preserved":True,"previous_commit_recoverable":True}),flush=True)
+          # A new material revision on the same canonical publication is not
+          # silently overwritten by the older editorial approval.
+          later=work/"later";source_git(work,"clone","-q","--local",str(repo),str(later))
+          p=later/"archive.json";rows=json.loads(p.read_bytes());next(r for r in rows if r["slug"]==normal)["canonical_last_material_update_at"]="2030-01-01T00:00:00Z";p.write_text(json.dumps(rows))
+          source_git(later,"add","-A");source_git(later,"commit","-qm","Private materially changed candidate")
+          base=current(repo);candidate=source_git(later,"rev-parse","HEAD");import_candidate(repo,later,candidate,base)
+          try:prepare(repo,ledger,base,head,candidate=candidate,allow_simulated=True)
+          except ValueError as e:
+              assert "Material reporting" in str(e),str(e);assert current(repo)==base
+              print("TRANSACTION_MATERIAL_CONFLICT_BLOCKED",str(e),flush=True)
+          else:raise AssertionError("Material update was overwritten")
+          assert source_git(source,"rev-parse","HEAD")==seed and not source_git(source,"status","--porcelain")
+          assert client.transport.puts==2
+          ledger.close()
+          PY
+          git diff --exit-code
