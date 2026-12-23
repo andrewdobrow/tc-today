@@ -643,6 +643,32 @@ def audit(root, db, progress=None):
             images=media_observations(row,page,override,feed.get(slug,[]),social.get(slug,[]),home.get(slug,[]))
             urls={i["url"] for i in images}
             declared_group=declared_media_group(row)
+            if status=="article" and page:
+                declared=row.get("carousel_images")
+                observed=page.get("hero_images",[])
+                if declared is not None and not isinstance(declared,list):
+                    flag("block","invalid_archive_gallery","Carousel is not an ordered list; raw metadata retained")
+                elif declared:
+                    photos=[item if isinstance(item,dict) else {"url":item} for item in declared]
+                    expected=[image_url(item.get("url")) for item in photos]
+                    actual=[image_url(item.get("src")) for item in observed]
+                    if any(not url for url in expected):
+                        flag("block","invalid_archive_gallery","One or more archived slides have no valid image URL")
+                    elif len(expected)!=len(actual) or any(
+                        a!=b and not (i==0 and a in declared_group and b in declared_group)
+                        for i,(a,b) in enumerate(zip(expected,actual))
+                    ):
+                        flag("block","gallery_order_or_url_disagreement",
+                             f"Archive describes {len(expected)} ordered photos; rendered hero has {len(actual)}. Review order and references.")
+                    elif len(expected)>1 and any(
+                        isinstance(photo.get("alt"),str) and photo["alt"].strip()
+                        and photo["alt"].strip()!=str(visible.get("alt") or "").strip()
+                        for photo,visible in zip(photos,observed)
+                    ):
+                        flag("review","gallery_alt_text_disagreement","Archive and rendered carousel alternative text differ")
+                elif len(observed)>1:
+                    flag("review","rendered_gallery_missing_archive_list",
+                         "Multiple rendered hero photos have no explicit ordered archive gallery")
             if len(urls)>1 and status=="article":
                 if urls.issubset(declared_group):
                     flag("info","declared_mirrored_image_variants","URLs match the declared source/hosted pair; bytes not independently verified")

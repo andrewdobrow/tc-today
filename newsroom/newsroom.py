@@ -15,6 +15,7 @@ from urllib.parse import parse_qs, urlencode, urlsplit
 SLUG = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,250}\Z")
 FIELDS = ("headline", "teaser", "body", "image_url")
 LIMIT = 512_000
+MAX_SLIDES = 30
 DEFAULT_DB = Path.home() / ".local/share/tct-newsroom/editor.sqlite3"
 
 
@@ -80,6 +81,9 @@ def connect(path):
     """)
     if "body_html" not in {row[1] for row in db.execute("PRAGMA table_info(drafts)")}:
         db.execute("ALTER TABLE drafts ADD COLUMN body_html TEXT")
+        db.commit()
+    if "carousel_json" not in {row[1] for row in db.execute("PRAGMA table_info(drafts)")}:
+        db.execute("ALTER TABLE drafts ADD COLUMN carousel_json TEXT")
         db.commit()
     return db
 
@@ -148,6 +152,83 @@ def latest(db, slug):
     return db.execute("SELECT * FROM drafts WHERE slug=? ORDER BY revision DESC LIMIT 1", (slug,)).fetchone()
 
 
+def image_reference(value):
+    """Validate a draft image reference, not its existence or publication rights."""
+    if not isinstance(value, str) or not value or len(value) > 4096:
+        raise ValueError("Enter a complete image URL (HTTP or HTTPS)")
+    if any(ord(ch) < 33 or ord(ch) == 127 for ch in value) or "\\" in value:
+        raise ValueError("Image URL contains an invalid character")
+    if value.startswith("/images/"):
+        value = "https://treasurecoast.today" + value
+    try:
+        parts = urlsplit(value)
+        if parts.scheme not in ("https", "http") or not parts.hostname or parts.username or parts.password:
+            raise ValueError
+        _ = parts.port
+    except ValueError:
+        raise ValueError("Enter an HTTP/HTTPS image URL or a TCT /images/ path") from None
+    return value
+
+
+def normalize_gallery(raw, validate=False):
+    """Keep order, caption, alt, credit and unrecognized source fields."""
+    if not isinstance(raw, list) or (validate and len(raw) > MAX_SLIDES):
+        raise ValueError(f"Carousel must contain a list of up to {MAX_SLIDES} photos")
+    result = []
+    for item in raw:
+        if isinstance(item, str):
+            item = {"url": item}
+        if not isinstance(item, dict) or not isinstance(item.get("url"), str) or not item["url"]:
+            raise ValueError("A carousel photo has an unsupported or missing URL")
+        photo = dict(item)
+        if validate:
+            photo["url"] = image_reference(photo["url"])
+            for field, limit in (("alt", 600), ("caption", 2000), ("credit", 500)):
+                if field in photo and (not isinstance(photo[field], str) or len(photo[field]) > limit):
+                    raise ValueError(f"Photo {field} exceeds its text limit")
+        result.append(photo)
+    return result
+
+
+def update_gallery(previous, requested):
+    """Retain server-observed metadata for the same asset, never transplant hashes."""
+    checked=normalize_gallery(requested, validate=True)
+    available=list(previous)
+    result=[]
+    for photo in checked:
+        # Prefer exact source objects when duplicate URLs have different captions.
+        index=next((i for i,old in enumerate(available) if old==photo), None)
+        if index is None:
+            index=next((i for i,old in enumerate(available) if old["url"]==photo["url"]),None)
+        prior=available.pop(index) if index is not None else {}
+        result.append({**prior, **{k:v for k,v in photo.items() if k in ("url","alt","caption","credit")}})
+    return result
+
+
+def source_gallery(article):
+    """Prefer the archive's explicit gallery, and also inspect the rendered page."""
+    from content_contract import ArticlePage
+    raw = json.loads(article["metadata"]).get("carousel_images")
+    observed = []
+    if 'data-tct-carousel' in article["source_html"]:
+        observed = [{"url": image["src"], **({"alt": image["alt"]} if "alt" in image else {})}
+                    for image in ArticlePage(article["source_html"]).hero_images if image.get("src")]
+    if raw is None or raw == []:
+        return observed, ("Gallery recovered from the rendered article; archive has no gallery list."
+                          if observed else "")
+    gallery = normalize_gallery(raw)
+    warning = ("Archive and rendered galleries differ. Review the photos before any future publication."
+               if observed and [p["url"] for p in gallery] != [p["url"] for p in observed] else "")
+    return gallery, warning
+
+
+def draft_gallery(article, draft):
+    gallery, warning = source_gallery(article)
+    if draft and draft["carousel_json"] is not None:
+        gallery = normalize_gallery(json.loads(draft["carousel_json"]))
+    return gallery, warning
+
+
 def save_draft(db, slug, expected_revision, source_digest, values):
     if not all(isinstance(values.get(key), str) for key in FIELDS):
         raise ValueError("All draft fields must be text")
@@ -172,9 +253,31 @@ def save_draft(db, slug, expected_revision, source_digest, values):
             raise ValueError("Older draft is based on an outdated source; keep it for manual reconciliation")
         if expected_revision != (current["revision"] if current else 0):
             raise ValueError("Draft changed since you opened it; reload to avoid overwriting")
-        db.execute("""INSERT INTO drafts (slug,revision,source_digest,headline,teaser,body,image_url,saved_at,body_html) VALUES (?,?,?,?,?,?,?,?,?)""",
+        previous_featured = (current or article)["image_url"]
+        gallery_json = current["carousel_json"] if current else None
+        if "carousel" in values:
+            previous_gallery, _ = draft_gallery(article, current)
+            requested = normalize_gallery(values["carousel"])
+            # Untouched legacy URLs, mirror pairs and metadata are preserved exactly.
+            gallery = update_gallery(previous_gallery,requested) if requested != previous_gallery else previous_gallery
+            featured = values["image_url"]
+            if featured != previous_featured:
+                featured = image_reference(featured) if featured else ""
+                values = dict(values, image_url=featured)
+            first = gallery[0]["url"] if gallery else ""
+            old_first = previous_gallery[0]["url"] if previous_gallery else ""
+            if gallery and (first != old_first or featured != previous_featured) and first != featured:
+                raise ValueError("The first carousel photo must match the newly selected featured image")
+            if gallery != previous_gallery:
+                gallery_json = json.dumps(gallery, ensure_ascii=False, separators=(",", ":"))
+        elif values["image_url"] != previous_featured:
+            existing, _ = draft_gallery(article, current)
+            if existing:
+                raise ValueError("Use the gallery editor to change the featured photo of a carousel")
+            values = dict(values, image_url=image_reference(values["image_url"]) if values["image_url"] else "")
+        db.execute("""INSERT INTO drafts (slug,revision,source_digest,headline,teaser,body,image_url,saved_at,body_html,carousel_json) VALUES (?,?,?,?,?,?,?,?,?,?)""",
                    (slug, expected_revision + 1, source_digest, *(values[key] for key in FIELDS),
-                    datetime.now(timezone.utc).isoformat(), rich))
+                    datetime.now(timezone.utc).isoformat(), rich, gallery_json))
 
 
 def esc(value):
@@ -320,6 +423,10 @@ main{padding:28px 30px;max-width:1420px;margin:auto}h1{font:700 32px/1.15 Georgi
 @media(max-width:1000px){.shell{grid-template-columns:190px minmax(0,1fr)}.editor-grid,.overview-grid{grid-template-columns:1fr}.sidebar{padding:20px 12px}main{padding:22px}.topbar{padding:0 22px}.cards{gap:9px}.card{padding:14px}}
 @media(max-width:700px){.shell{display:block}.sidebar{height:auto;position:static;padding:12px}.brand{padding:0 8px 10px;font-size:21px}.nav-label,.sidebar-note{display:none}.nav-list{display:flex;overflow:auto}.nav-item{white-space:nowrap;padding:8px;gap:4px}.nav-icon{display:none}.topbar{height:50px;padding:0 14px}main{padding:18px 12px}.heading{align-items:start;flex-direction:column}.cards{grid-template-columns:1fr}.editor-field{padding:16px}.rich-editor{padding:18px}.table th,.table td{padding:9px}.editor-actions{flex-wrap:wrap}}
 """
+STYLE += """
+.media-editor{background:#f9fbfc}.media-heading{display:flex;justify-content:space-between;align-items:start;gap:12px;margin-bottom:14px}.media-heading h3{margin:0 0 3px}.media-heading p{margin:0}.media-featured,.slide-content{display:grid;grid-template-columns:124px minmax(0,1fr);gap:12px;align-items:start}.media-thumb{width:124px;aspect-ratio:4/3;background:#e9eef2;border:1px solid var(--line);border-radius:6px;display:grid;place-items:center;text-align:center;color:var(--muted);font-size:11px;overflow:hidden}.media-thumb img{width:100%;height:100%;object-fit:cover}.media-editor input{font-size:13px}.media-editor input[readonly]{background:#f3f5f7}.media-helper{font-size:12px;margin:6px 0 0;color:var(--muted);overflow-wrap:anywhere}.media-divider{border-top:1px solid var(--line);margin:18px 0 14px}.media-slides{display:grid;gap:10px}.media-slide{padding:12px;background:#fff;border:1px solid var(--line);border-radius:7px}.slide-header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}.slide-name{font-weight:700}.slide-actions{display:flex;flex-wrap:wrap;gap:4px}.slide-actions button,.media-heading button{font-size:12px;padding:5px 8px}.slide-actions button:disabled{opacity:.45;cursor:default}.slide-actions .remove{color:#9e4036}.slide-fields details{margin-top:8px;color:var(--blue);font-size:12px}.slide-fields summary{cursor:pointer;font-weight:600}.slide-fields details label{margin:10px 0 4px;font-size:12px}.slide-fields details textarea{font-size:13px}.media-featured label,.slide-fields>label{margin:0 0 5px}.media-warning{border-left:3px solid #bb8a4c;padding-left:9px;margin:10px 0;color:#735229;font-size:12px}.media-empty{padding:12px;border:1px dashed #cad3db;border-radius:6px;color:var(--muted);background:#fff}
+@media(max-width:540px){.media-featured,.slide-content{grid-template-columns:88px minmax(0,1fr)}.media-thumb{width:88px}.slide-header,.media-heading{flex-wrap:wrap}.slide-actions button{padding:5px 6px}}
+"""
 EDITOR_JS = """(() => {
  const editor=document.querySelector('#rich-editor'); if(!editor)return;
  const form=document.querySelector('#article-form'), htmlField=document.querySelector('#body_html'), textField=document.querySelector('#body'), toolbar=document.querySelector('#toolbar'), status=document.querySelector('#edit-status'), preview=document.querySelector('#preview');
@@ -338,6 +445,117 @@ EDITOR_JS = """(() => {
  window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
  update();
 })();"""
+
+# Separate script: editorial controls preserve the raw gallery snapshot and mutate only draft state.
+EDITOR_JS += r"""
+(() => {
+ const field=document.querySelector('#carousel_json'), featured=document.querySelector('#image_url');
+ if(!field||!featured)return;
+ const list=document.querySelector('#carousel-list'), add=document.querySelector('#add-slide');
+ const count=document.querySelector('#carousel-count'), featurePreview=document.querySelector('#featured-preview');
+ const status=document.querySelector('#edit-status'), editable=field.dataset.editable==='true';
+ let items=JSON.parse(field.value);
+ const make=(tag,cls,text)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(text)el.textContent=text;return el;};
+ const normalized=value=>{let v=value.trim();if(v.startsWith('/images/'))v='https://treasurecoast.today'+v;return v;};
+ function preview(target,raw){
+   target.replaceChildren();
+   let url;
+   try{url=new URL(normalized(raw));}catch{}
+   if(!url||url.protocol!=='https:'||url.username||url.password||!['treasurecoast.today','images.treasurecoast.today'].includes(url.hostname)){
+     target.textContent=raw?'Preview unavailable':'No image';return;
+   }
+   const img=make('img');img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';
+   img.addEventListener('error',()=>{target.textContent='Image unavailable';},{once:true});
+   img.src=url.href;target.append(img);
+ }
+ function sync(){
+   field.value=JSON.stringify(items);
+   count.textContent=items.length?items.length+' '+(items.length===1?'photo':'photos'):'No carousel';
+   add.disabled=!editable||items.length>=30;
+ }
+ function changed(){sync();status.textContent='Unsaved changes';featured.dispatchEvent(new Event('input',{bubbles:true}));}
+ function setFirst(){
+   if(items.length)featured.value=items[0].url;
+   preview(featurePreview,featured.value);
+ }
+ function replaceUrl(photo,url){
+   // An asset-specific id, hash or mirror must not follow a replacement to a different URL.
+   if(photo.url!==url)for(const key of Object.keys(photo))if(!['url','alt','caption','credit'].includes(key))delete photo[key];
+   photo.url=url;
+ }
+ function button(text,action,disabled,label,cls='secondary'){
+   const b=make('button',cls,text);b.type='button';b.disabled=!editable||disabled;
+   b.setAttribute('aria-label',label);b.addEventListener('click',action);return b;
+ }
+ function fieldFor(parent,photo,key,idx,label,multiline=false){
+   const id='slide-'+(idx+1)+'-'+key, labelEl=make('label','',label);
+   labelEl.htmlFor=id;parent.append(labelEl);
+   const el=make(multiline?'textarea':'input');el.id=id;el.value=typeof photo[key]==='string'?photo[key]:'';
+   if(multiline)el.rows=2;else el.type='text';el.readOnly=!editable;
+   el.maxLength=key==='url'?4096:key==='caption'?2000:key==='alt'?600:500;
+   parent.append(el);return el;
+ }
+ function render(focusIndex=-1){
+   list.replaceChildren();
+   if(!items.length)list.append(make('div','media-empty','Add photos to create a carousel. The existing featured image will stay first.'));
+   items.forEach((photo,i)=>{
+     const slide=make('div','media-slide');slide.dataset.slide=String(i+1);
+     const head=make('div','slide-header'), actions=make('div','slide-actions');
+     head.append(make('span','slide-name',i===0?'Photo 1 · Lead photo':'Photo '+(i+1)),actions);
+     function move(to){
+       const first=items[0]?.url;
+       items.splice(to,0,items.splice(i,1)[0]);
+       if(items[0]?.url!==first)setFirst();
+       render(to);changed();
+     }
+     actions.append(button('↑',()=>move(i-1),i===0,'Move photo '+(i+1)+' earlier'),
+       button('↓',()=>move(i+1),i===items.length-1,'Move photo '+(i+1)+' later'),
+       button('Make first',()=>move(0),i===0,'Make photo '+(i+1)+' first'),
+       button('Remove',()=>{
+         items.splice(i,1);
+         if(i===0&&items.length)setFirst();
+         render(Math.min(i,items.length-1));changed();
+       },false,'Remove photo '+(i+1),'secondary remove'));
+     slide.append(head);
+     const content=make('div','slide-content'), thumb=make('div','media-thumb'), fields=make('div','slide-fields');
+     preview(thumb,photo.url);content.append(thumb,fields);slide.append(content);
+     const url=fieldFor(fields,photo,'url',i,'Image URL');
+     const details=make('details');details.append(make('summary','','Alt text, caption and credit'));
+     for(const [key,label,multiline] of [['alt','Alternative text',false],['caption','Caption',true],['credit','Photo credit',false]]){
+       const input=fieldFor(details,photo,key,i,label,multiline);
+       input.addEventListener('input',()=>{photo[key]=input.value;changed();});
+     }
+     fields.append(details);
+     url.addEventListener('input',()=>{
+       replaceUrl(photo,normalized(url.value));
+       if(i===0){featured.value=photo.url;}
+       changed();
+     });
+     url.addEventListener('change',()=>{
+       url.value=normalized(url.value);preview(thumb,photo.url);
+       if(i===0)preview(featurePreview,featured.value);
+     });
+     list.append(slide);
+   });
+   sync();
+   if(focusIndex>=0)list.querySelector('#slide-'+(focusIndex+1)+'-url')?.focus();
+ }
+ featured.addEventListener('change',()=>{
+   const value=normalized(featured.value);featured.value=value;
+   if(items.length){replaceUrl(items[0],value);render();}
+   preview(featurePreview,value);changed();
+ });
+ add.addEventListener('click',()=>{
+   if(!editable||items.length>=30)return;
+   if(!items.length&&featured.value.trim())items.push({url:normalized(featured.value)});
+   items.push({url:'',alt:'',caption:'',credit:''});
+   render(items.length-1);changed();
+ });
+ // The change event fires before submit normally; this also handles direct form submissions.
+ document.querySelector('#article-form').addEventListener('submit',()=>{sync();});
+ preview(featurePreview,featured.value);render();
+})();
+"""
 
 
 def page(title, body, active="articles", crumb=None):
@@ -420,8 +638,18 @@ def overview(db):
 
 def media_listing(db, params):
     q=params.get("q",[""])[0][:200]
-    rows=db.execute("SELECT image_url,COUNT(*) AS n,MAX(published) AS recent FROM catalog WHERE present=1 AND image_url!='' AND instr(lower(image_url),lower(?))>0 GROUP BY image_url ORDER BY recent DESC LIMIT 80",(q,)).fetchall()
-    body='<div class="heading"><div><h1>Media references</h1><p class="muted">Existing article image URLs. Images are not uploaded or changed in this prototype.</p></div></div><form class="search"><input name="q" aria-label="Search image references" placeholder="Search image URL" value="'+esc(q)+'"><button>Search</button></form><div class="table-wrap"><table class="table"><thead><tr><th>Image reference</th><th>Articles</th><th>Latest use</th></tr></thead><tbody>'
+    rows=db.execute("""WITH media AS (
+        SELECT slug,published,image_url FROM catalog WHERE present=1
+        UNION
+        SELECT c.slug,c.published,CASE WHEN j.type='object' THEN json_extract(j.value,'$.url')
+               WHEN j.type='text' THEN j.value END
+        FROM catalog c JOIN snapshots s USING(slug,digest)
+        JOIN json_each(s.metadata,'$.carousel_images') j
+        WHERE c.present=1 AND json_type(s.metadata,'$.carousel_images')='array'
+    ) SELECT image_url,COUNT(*) AS n,MAX(published) AS recent FROM media
+    WHERE typeof(image_url)='text' AND image_url!='' AND instr(lower(image_url),lower(?))>0
+    GROUP BY image_url ORDER BY recent DESC,image_url LIMIT 80""",(q,)).fetchall()
+    body='<div class="heading"><div><h1>Media references</h1><p class="muted">Featured images and individual archived carousel photos. Direct uploads and publishing are not enabled yet.</p></div></div><form class="search"><input name="q" aria-label="Search image references" placeholder="Search image URL" value="'+esc(q)+'"><button>Search</button></form><div class="table-wrap"><table class="table"><thead><tr><th>Image reference</th><th>Articles</th><th>Latest use</th></tr></thead><tbody>'
     for r in rows:
         href=safe_link(r["image_url"])
         label=esc(r["image_url"])
@@ -429,6 +657,41 @@ def media_listing(db, params):
             label='<a href="'+esc(href)+'" target="_blank" rel="noopener noreferrer">'+label+'</a>'
         body+='<tr><td class="media-url">'+label+'</td><td>'+str(r["n"])+'</td><td>'+esc(r["recent"])+'</td></tr>'
     return body+'</tbody></table></div><p class="muted">Showing up to 80 most recently used matching references.</p>'
+
+
+def media_editor(article, draft, stale):
+    value = (draft or article)["image_url"]
+    try:
+        gallery, warning = draft_gallery(article, draft)
+    except (ValueError, TypeError):
+        # A malformed legacy gallery is never silently discarded when saving text.
+        return ('<section class="editor-field media-editor"><h3>Article media</h3>'
+                '<label for="image_url">Featured image URL</label><input name="image_url" id="image_url" readonly value="'+esc(value)+'">'
+                '<p class="media-warning">This source has an unsupported gallery record. Media editing is disabled; source metadata is retained.</p></section>')
+    meta = json.loads(article["metadata"])
+    if gallery and value != gallery[0]["url"]:
+        variants = {x for x in (meta.get("source_image_url"), meta.get("hosted_image_url")) if isinstance(x,str)}
+        message = ("The featured image is a declared hosted/original variant of the first slide. Both references are preserved until you change the lead photo."
+                   if {value, gallery[0]["url"]} <= variants and meta.get("image_sha256")
+                   else "The current featured URL differs from the first gallery photo. Both are preserved until you choose a new lead photo.")
+        warning = (warning+" " if warning else "") + message
+    readonly = " readonly" if stale else ""
+    body = ('<section class="editor-field media-editor" aria-label="Article media"><div class="media-heading"><div><h3>Article media</h3>'
+            '<p class="muted">Featured image and ordered photo carousel</p></div></div>'
+            '<div class="media-featured"><div class="media-thumb" id="featured-preview">No preview</div><div>'
+            '<label for="image_url">Featured image URL</label><input id="image_url" name="image_url"'+readonly+' value="'+esc(value)+'" placeholder="https://… or /images/…">'
+            '<p class="media-helper">Used for the proposed article cover and downstream cards. A new first slide becomes the featured image.</p></div></div>')
+    if meta.get("image_credit"):
+        body += '<p class="media-helper">Original image credit: '+esc(meta["image_credit"])+'</p>'
+    if warning:
+        body += '<p class="media-warning">'+esc(warning)+'</p>'
+    body += ('<input type="hidden" name="carousel_json" id="carousel_json" data-editable="'+("false" if stale else "true")+'" value="'+esc(json.dumps(gallery,ensure_ascii=False))+'">'
+             '<div class="media-divider"></div><div class="media-heading"><div><h3>Photo carousel</h3><p class="muted" id="carousel-count">'+str(len(gallery))+' photos</p></div>'
+             '<button class="secondary" id="add-slide" type="button"'+(" disabled" if stale else "")+'>+ Add photo</button></div>'
+             '<div id="carousel-list" class="media-slides"></div>'
+             '<p class="media-helper">Paste image references or TCT image paths, and review alt text, captions and credits after a replacement. Only TCT-hosted previews load automatically. Saving changes the local draft, not the published story.</p>'
+             '<noscript><p class="media-warning">Enable JavaScript to edit photo order.</p></noscript></section>')
+    return body
 
 
 def editor_page(db, slug, token, saved=False):
@@ -449,7 +712,7 @@ def editor_page(db, slug, token, saved=False):
     body+='<form id="article-form" action="/draft" method="post"><div class="editor-grid"><div class="editor-card">'
     for key,value in (("slug",slug),("token",token),("digest",article["digest"]),("revision",draft["revision"] if draft else 0),("body_html",rich),("body",values["body"])):
         body+='<input type="hidden" id="'+key+'" name="'+key+'" value="'+esc(value)+'">'
-    body+='<div class="editor-field"><label for="headline">Headline</label><textarea rows="2" class="headline-input" id="headline" name="headline" required>'+esc(values["headline"])+'</textarea></div><div class="editor-field"><label for="teaser">Teaser</label><textarea rows="3" id="teaser" name="teaser">'+esc(values["teaser"])+'</textarea></div><div class="editor-field" style="padding-bottom:10px"><label style="margin:0">Article body</label></div><div class="toolbar" id="toolbar" role="toolbar" aria-label="Formatting tools">'
+    body+='<div class="editor-field"><label for="headline">Headline</label><textarea rows="2" class="headline-input" id="headline" name="headline" required>'+esc(values["headline"])+'</textarea></div><div class="editor-field"><label for="teaser">Teaser</label><textarea rows="3" id="teaser" name="teaser">'+esc(values["teaser"])+'</textarea></div>'+media_editor(article,draft,stale)+'<div class="editor-field" style="padding-bottom:10px"><label style="margin:0">Article body</label></div><div class="toolbar" id="toolbar" role="toolbar" aria-label="Formatting tools">'
     tools=[("formatBlock","p","P","Paragraph"),("formatBlock","h2","H2","Section heading"),("formatBlock","h3","H3","Subheading"),None,("bold","","<b>B</b>","Bold"),("italic","","<i>I</i>","Italic"),("underline","","<u>U</u>","Underline"),None,("insertUnorderedList","","• List","Bulleted list"),("insertOrderedList","","1. List","Numbered list"),("formatBlock","blockquote","❝","Quote"),None,("createLink","","Link","Insert link"),("unlink","","Unlink","Remove link"),("removeFormat","","Clear","Clear formatting"),("undo","","↶","Undo"),("redo","","↷","Redo")]
     for tool in tools:
         if tool is None:
@@ -458,7 +721,7 @@ def editor_page(db, slug, token, saved=False):
         command,value,label,tooltip=tool
         toggle=' data-toggle="true" aria-pressed="false"' if command in ("bold","italic","underline","insertUnorderedList","insertOrderedList") else ""
         body+='<button type="button" data-command="'+command+'" data-value="'+value+'" title="'+tooltip+'" aria-label="'+tooltip+'"'+toggle+'> '+label+' </button>'
-    body+='</div><div id="rich-editor" class="rich-editor" role="textbox" aria-label="Article body" aria-multiline="true" contenteditable="'+("false" if stale else "true")+'" data-editable="'+("false" if stale else "true")+'">'+rich+'</div></div><aside><section class="panel metadata"><h3>Publication details</h3><div class="detail"><span class="meta-label">Status</span>'+('<span class="badge draft">Local draft</span>' if draft else '<span class="badge">Archived</span>')+'</div><div class="detail"><span class="meta-label">Category</span>'+esc(article["category"])+'</div><div class="detail"><span class="meta-label">Published</span>'+esc(article["published"])+'</div><div class="detail"><span class="meta-label">Public article</span><a href="https://treasurecoast.today/articles/'+esc(slug)+'.html" target="_blank" rel="noopener noreferrer">Open live article ↗</a></div><label for="image_url">Featured image URL</label><input id="image_url" name="image_url" value="'+esc(values["image_url"])+'"><p class="muted">Original image and source metadata stay intact.</p></section><section class="panel"><h3>Revision history</h3>'
+    body+='</div><div id="rich-editor" class="rich-editor" role="textbox" aria-label="Article body" aria-multiline="true" contenteditable="'+("false" if stale else "true")+'" data-editable="'+("false" if stale else "true")+'">'+rich+'</div></div><aside><section class="panel metadata"><h3>Publication details</h3><div class="detail"><span class="meta-label">Status</span>'+('<span class="badge draft">Local draft</span>' if draft else '<span class="badge">Archived</span>')+'</div><div class="detail"><span class="meta-label">Category</span>'+esc(article["category"])+'</div><div class="detail"><span class="meta-label">Published</span>'+esc(article["published"])+'</div><div class="detail"><span class="meta-label">Public article</span><a href="https://treasurecoast.today/articles/'+esc(slug)+'.html" target="_blank" rel="noopener noreferrer">Open live article ↗</a></div></section><section class="panel"><h3>Revision history</h3>'
     revisions=db.execute("SELECT revision,saved_at FROM drafts WHERE slug=? ORDER BY revision DESC",(slug,)).fetchall()
     for r in revisions:
         body+='<div class="revision"><strong>Revision '+str(r["revision"])+'</strong><br><small>'+esc(r["saved_at"][:19].replace("T"," "))+' UTC</small></div>'
@@ -564,7 +827,7 @@ def run_server(db_path,port,audit_path=None):
             self.send_header("Content-Length",str(len(payload)))
             self.send_header("Cache-Control","no-store")
             self.send_header("X-Content-Type-Options","nosniff")
-            self.send_header("Content-Security-Policy","default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'")
+            self.send_header("Content-Security-Policy","default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src https://treasurecoast.today https://images.treasurecoast.today; form-action 'self'; frame-ancestors 'none'; base-uri 'none'")
             self.end_headers()
             self.wfile.write(payload)
         def send_page(self,title,body,active="articles",status=200):
@@ -611,6 +874,8 @@ def run_server(db_path,port,audit_path=None):
                 slug=params["slug"][0]
                 values={k:params[k][0] for k in FIELDS}
                 values["body_html"]=params["body_html"][0]
+                if "carousel_json" in params:
+                    values["carousel"]=json.loads(params["carousel_json"][0])
                 save_draft(self.db,slug,int(params["revision"][0]),params["digest"][0],values)
             except (KeyError,ValueError,sqlite3.Error) as err:
                 self.send_page("Draft not saved",'<h1>Draft not saved</h1><p>'+esc(err)+'</p><p>Use your browser back button to recover your input.</p>',status=409)

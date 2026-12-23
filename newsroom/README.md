@@ -1,4 +1,4 @@
-# TCT newsroom — Phase 1 shadow editor and Phase 2 content integrity
+# TCT newsroom — shadow editor, content integrity and draft media
 
 ## Scope
 
@@ -30,6 +30,26 @@ To upgrade an existing clone of this branch, stop the local server (Ctrl+C), run
 ## Phase 2: canonical content inventory
 
 The separate, offline versioned content database and integrity auditor are now implemented. See [CONTENT_CONTRACT.md](CONTENT_CONTRACT.md) for the real source inventory, schema, migration invariants, sample results and outstanding gates. After pulling this branch, stop the server and run `py newsroom/content_contract.py audit`, then restart the newsroom. Select **Content integrity** to inspect the read-only audit. Existing drafts remain separate. Full archive reconciliation and authenticated managed staging are still pending; the database is not a production publishing authority.
+
+## Phase 3 (local draft media)
+
+Open an existing article and use **Article media** above the body editor. The featured image reference and individual ordered gallery slides are editable. The Real Infusions article loads all five actual gallery references. Add a photo by pasting an HTTP(S) image URL or a TCT `/images/...` path. Use the up/down controls, **Make first**, or **Remove**, and expand **Alt text, caption and credit** for each photo. TCT-hosted HTTPS media thumbnails load directly from the two TCT-owned hostnames; third-party image URLs are not automatically loaded. This is a local reference editor, not a file uploader.
+
+Changing the first carousel photo or the featured image explicitly synchronizes the proposed first-slide and featured URLs. Changing only another slide, its caption, or the article text retains the existing featured URL, including declared original/Bunny mirrors. Removing the final slide leaves the featured image available as a single-image draft. Replacing a URL does not carry old asset-specific hashes or storage metadata into the replacement. Review alt text and captions when replacing an image. Unexplained archive/rendered differences are flagged; unsupported legacy gallery records remain preserved rather than silently discarded.
+
+The SQLite schema adds a nullable ordered carousel field to existing drafts without altering old revisions. Save changes as a new local revision; the published page, archive and image bytes are unchanged. The media references index includes archived carousel photos as well as featured images. The integrity auditor now flags missing, reordered or mismatched archived/rendered galleries, and reviews alternative-text discrepancies. A passing local edit is not confirmation of asset rights, availability, CDN mirroring or publication across any downstream surface.
+
+Upgrade as before: stop the local server, pull this branch, restart it. Your existing local draft database is upgraded automatically. If a newly published article is missing from the catalog, import from a newer stable source checkout after stopping the server. Full current archive audit and the authenticated publishing adapter remain pending. On Windows, if a separate up-to-date production checkout is not already available, from the newsroom branch:
+
+```powershell
+git fetch origin main:refs/remotes/origin/main
+git worktree add --detach "$env:USERPROFILE\tct-audit-main" origin/main
+py newsroom/content_contract.py --root "$env:USERPROFILE\tct-audit-main" audit
+```
+
+The worktree command is needed only once; if the directory already exists, use that stable checkout instead of overwriting it. The audit prints a compact summary with counts (not article bodies); detailed results are shown under Content integrity once you restart the editor. Do not share the raw SQLite database.
+
+Verification: 25 automated Python tests pass, including gallery order, legacy migration, revisions, invalid URLs, explicit lead consistency, source immutability, and gallery integrity mismatches. The actual Real Infusions archive row and rendered page were paired in an isolated local sample: all five photos matched in order; an unrelated save retained its Bunny mirror; moving the fifth photo first saved a new local draft revision via the token-protected HTTP endpoint without changing the source. JavaScript syntax passed; an end-to-end visual browser test remains outstanding.
 
 ## Proposed sequencing and production acceptance gates
 

@@ -151,6 +151,32 @@ class ContractTests(unittest.TestCase):
         self.assertIn("editor_approved_image_disagreement",self.codes(run))
         self.assertIsNone(self.evidence(run)["unambiguous_observed_image_url"])
 
+    def test_gallery_order_variants_and_alt_text_audit(self):
+        source=self.r["image_url"]
+        hosted="https://images.treasurecoast.today/articles/a/abc.webp"
+        second=SITE+"/images/b.webp"
+        self.r.update(source_image_url=source,hosted_image_url=hosted,image_sha256="a"*64,
+                      carousel_images=[{"url":source,"alt":"First"},{"url":second,"alt":"Second"}])
+        self.write_articles([self.r])
+        f=self.root/"articles"/(self.r["slug"]+".html")
+        original=f.read_text()
+        old='<img src="'+source+'" alt="A photo">'
+        gallery='<img src="'+hosted+'" alt="First"><img src="'+second+'" alt="Second">'
+        f.write_text(original.replace(old,gallery))
+        run=audit(self.root,self.db)
+        self.assertNotIn("gallery_order_or_url_disagreement",self.codes(run))
+        self.assertNotIn("gallery_alt_text_disagreement",self.codes(run))
+        f.write_text(original.replace(old,gallery.replace('alt="Second"','alt="Wrong"')))
+        self.assertIn("gallery_alt_text_disagreement",self.codes(audit(self.root,self.db)))
+        f.write_text(original.replace(old,'<img src="'+second+'" alt="Second"><img src="'+hosted+'" alt="First">'))
+        third=audit(self.root,self.db)
+        self.assertIn("gallery_order_or_url_disagreement",self.codes(third))
+        self.assertEqual(report(self.db,third)["route_status"],{"blocked":1})
+        f.write_text(original.replace(old,gallery))
+        del self.r["carousel_images"]
+        self.write_json("archive.json",[self.r])
+        self.assertIn("rendered_gallery_missing_archive_list",self.codes(audit(self.root,self.db)))
+
     def test_sponsored_ad_loader_blocks(self):
         self.r.update(sponsored=True,sponsor_name="A local business")
         self.write_articles([self.r])

@@ -31,6 +31,8 @@ The existing Supabase membership backend is evidence that PostgreSQL/Supabase sh
 
 Media observations record publisher-controlled URLs independently. A difference between the visible carousel's first image and OG/RSS can be a declared original/mirrored pair; do not assume all different URLs are different images. A declared source/hosted SHA mapping is not an independent file hash verification. A genuine unaccounted-for difference requires review, and divergence from an editor-approved selection beyond declared variants is blocking. Multiple deliberate carousel slides are not treated as inconsistent primary images.
 
+The audit also compares the complete ordered archive gallery against rendered hero images. Count, order or URL disagreements block acceptance; the recorded original/hosted pair is accepted only for the first photo. Explicit carousel alt-text discrepancies and rendered galleries with no archive list require review. This does not inspect original image bytes or validate all caption markup, card displays, uploads or downstream publishing.
+
 ## Run the full snapshot audit locally
 
 From the branch checkout, stop the Phase 1 server first, then:
