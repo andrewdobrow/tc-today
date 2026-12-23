@@ -12,7 +12,8 @@ no credentials and the workflow has read-only repository permission.
   byte-for-byte unchanged. An unknown path or changed shape stays unresolved,
   not silently whitelisted. This classification grants no editing authority.
 * The reviewed repair script runs against disposable final render: current
-  footer paths and favicon, verified legacy category/county navigation, two retired stubs,
+  footer paths and favicon, verified legacy category/county navigation (unavailable categories are explicitly
+  relabelled to browse the archive), two retired stubs,
   ten known expired event listing links, and the exact existing stadium
   filename. The obsolete generic Terms link has no verified equivalent;
   do not redirect it to the subscription-specific policy. Preserve event

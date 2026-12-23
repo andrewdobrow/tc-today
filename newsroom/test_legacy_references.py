@@ -17,6 +17,7 @@ class LegacyReferences(unittest.TestCase):
             old='''<p>Editorial copy <a href="https://treasurecoast.today/news.html">archive source</a>.</p>
 <a href="https://treasurecoast.today/news.html" class="article-back">&larr; Back to Plain</a>
 <a href="https://treasurecoast.today/news.html?cat=local_gov" class="article-more-link">More Local Government &rarr;</a>
+<a href="https://treasurecoast.today/news.html?cat=schools" class="article-more-link">More Schools &rarr;</a>
 <footer><a href="https://treasurecoast.today/terms.html">Terms</a><a href="/subscription-terms.html">Subscription terms</a><a href="about.html">About</a></footer>'''
             for event in (first,second):
                 old+=f'<a href="{ORIGIN}/events/{event}" target="_blank" rel="noopener">View event page</a>'
@@ -34,6 +35,8 @@ class LegacyReferences(unittest.TestCase):
             new=(root/"articles"/(slug+".html")).read_text()
             self.assertIn('<p>Editorial copy <a href="https://treasurecoast.today/news.html">archive source</a>.</p>',new)
             self.assertIn('href="/?cat=local_gov" class="article-more-link"',new)
+            self.assertIn('href="/archive.html" class="article-more-link">Browse the news archive &rarr;',new)
+            self.assertNotIn('news.html?cat=schools',new)
             self.assertIn('href="/" class="article-back"',new)
             self.assertNotIn('href="'+ORIGIN+'/terms.html"',new)
             self.assertIn('href="/subscription-terms.html"',new)

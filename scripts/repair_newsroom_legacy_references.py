@@ -65,14 +65,18 @@ def repair(root):
             new=FOOTER.sub(footer,new)
             new=new.replace('<link rel="icon" href="/favicon.ico">','<link rel="icon" href="/favicon.svg" type="image/svg+xml">')
             # Match the old navigation component, never generic story links.
-            # Each category must actually be available on the current homepage.
+            # Only use a category if the current homepage exposes it. For a
+            # retired category, explicitly relabel the link to the archive
+            # rather than pretending a different topic is its replacement.
             new=new.replace(f'<a href="{ORIGIN}/news.html" class="article-back">&larr; Back to Plain</a>','<a href="/" class="article-back">&larr; Back to Treasure Coast Today</a>')
             def category(m):
                 route="/?cat="+m[1]
-                if f'href="{route}"' not in homepage:
-                    raise ValueError("Unverified legacy category destination: "+route)
-                return f'href="{route}" class="article-more-link"'
-            new=re.sub(r'href="'+re.escape(ORIGIN)+r'/news\.html\?cat=([a-z_]+)" class="article-more-link"',category,new)
+                if f'href="{route}"' in homepage:
+                    return m[0].replace(f"{ORIGIN}/news.html?cat={m[1]}",route,1)
+                if not (root/"archive.html").is_file():
+                    raise ValueError("Missing verified archive destination")
+                return '<a href="/archive.html" class="article-more-link">Browse the news archive &rarr;</a>'
+            new=re.sub(r'<a href="'+re.escape(ORIGIN)+r'/news\.html\?cat=([a-z0-9_-]+)" class="article-more-link">[^<>]+</a>',category,new)
             if p.stem in RETIRED:
                 route,target=RETIRED[p.stem]
                 if ORIGIN+"/"+route in new:
