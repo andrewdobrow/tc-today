@@ -7,7 +7,7 @@ import os
 from pathlib import Path
 import sqlite3
 
-from content_contract import SOURCES, SourceReader, sha
+from content_contract import AUDIT_POLICY_VERSION, SOURCES, SourceReader, sha, declared_sponsored
 from media_store import metadata, verified_asset
 
 MAX_FILES = 20_000
@@ -100,9 +100,13 @@ def audit_gate(audit_path, scan, slug):
     try:
         with closing(sqlite3.connect(audit_path.resolve().as_uri()+"?mode=ro",uri=True)) as db:
             db.row_factory=sqlite3.Row
-            run=db.execute("SELECT id,completed_at FROM audit_runs WHERE completed_at IS NOT NULL ORDER BY id DESC LIMIT 1").fetchone()
+            if "policy_version" not in {r["name"] for r in db.execute("PRAGMA table_info(audit_runs)")}:
+                return {"state":"stale","message":"Audit uses an older integrity policy. Run a new full audit."}
+            run=db.execute("SELECT id,completed_at,policy_version FROM audit_runs WHERE completed_at IS NOT NULL ORDER BY id DESC LIMIT 1").fetchone()
             if not run:
                 return {"state":"not_run","message":"No completed content integrity audit exists."}
+            if run["policy_version"] != AUDIT_POLICY_VERSION:
+                return {"state":"stale","message":"Audit uses an older integrity policy. Run a new full audit."}
             files=db.execute("SELECT path,digest FROM run_files WHERE run_id=?",(run["id"],)).fetchall()
             rows=db.execute("SELECT status FROM article_observations WHERE run_id=? AND slug=?",(run["id"],slug)).fetchall()
             if not set(SOURCES).issubset({row["path"] for row in files}) or len(rows)!=1:
@@ -114,6 +118,9 @@ def audit_gate(audit_path, scan, slug):
             counts={row["severity"]:row["n"] for row in db.execute(
                 "SELECT severity,COUNT(*) n FROM audit_issues WHERE run_id=? GROUP BY severity",(run["id"],))}
             status=rows[0]["status"]
+            if status=="quarantined":
+                return {"state":"excluded","message":"This historical publication is quarantined. It is preserved but cannot enter the publishing pipeline.",
+                        "run":run["id"],"article_status":status,"blocks":counts.get("block",0)}
             if counts.get("block",0) or status!="candidate":
                 return {"state":"review_required","message":"Resolve integrity blockers or review findings before staging publication.",
                         "run":run["id"],"article_status":status,"blocks":counts.get("block",0),"review":counts.get("review",0)}
@@ -177,7 +184,7 @@ def build_plan(db, root, audit_path, article, draft, original_gallery, gallery, 
         warnings.append("No editable field differs from the imported source.")
     if gallery_warning:
         warnings.append(gallery_warning)
-    if meta.get("sponsored"):
+    if declared_sponsored(meta):
         warnings.append("Sponsor identity and ad-free treatment must remain unchanged; verify deployed ad exclusion.")
     assets=[]
     local_references=sorted({v for v in [draft["image_url"],*(p["url"] for p in gallery)] if isinstance(v,str) and v.startswith("tct-media:")})
@@ -209,3 +216,4 @@ def build_plan(db, root, audit_path, article, draft, original_gallery, gallery, 
             "audit":audit,"blockers":blockers,"warnings":warnings,"local_assets":assets,"required_surfaces":required,
             "references":scan["groups"],"files_scanned":scan["files_scanned"],
             "scan_truncated":scan["truncated"],"scan_errors":scan["errors"][:20], "scan_error_count":len(scan["errors"])}
+

@@ -188,6 +188,16 @@ class PreflightTests(unittest.TestCase):
         self.write("archive.json",[self.r])
         self.assertTrue(any("does not match" in x for x in self.plan()["blockers"]))
 
+    def test_older_audit_policy_cannot_authorize_preflight(self):
+        db=audit_connect(self.audit_path)
+        try:
+            run=audit(self.root,db)
+            db.execute("UPDATE audit_runs SET policy_version=1 WHERE id=?",(run,))
+            db.commit()
+        finally:
+            db.close()
+        self.assertEqual(self.plan()["audit"]["state"],"stale")
+
     def test_local_asset_requires_real_staging(self):
         if Image is None:
             self.skipTest("Pillow not available")
@@ -215,3 +225,4 @@ class PreflightTests(unittest.TestCase):
 
 if __name__=="__main__":
     unittest.main()
+

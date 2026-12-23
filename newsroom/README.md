@@ -91,6 +91,10 @@ Use the worktree command only once. Re-importing detects drafts based on changed
 4. **Parallel rendering:** generate cached public HTML from approved database revisions, initially on a separate preview environment with no indexing. Diff content, metadata, structured data, RSS, app payloads, lists, archive ordering, related links, ads.txt, sponsored article ad exclusion, newsletter, event pages and Mediavine behavior against the current production render. Keep images on Bunny. Test incremental updates and cache invalidation; benchmark publication duration, reader latency and operating cost. Ensure no drafts, private source data or credentials enter public assets.
 5. **Cutover only after explicit approval:** preserve host and paths, sitemap and redirects; reconcile all deltas and verify backups, restore tests and monitoring. Retain current publishing system as a tested rollback, including handling edits made after cutover. Do not change repository visibility, DNS, advertising integrations, or billing as part of Phase 1.
 
+## Phase 5–6: archive inventory and reconciliation
+
+The [full archive audit report](AUDIT_REPORT.md) records the dated production-source snapshot. The newer audit policy retains explicitly quarantined records as historical exclusions, not active migration candidates, while continuing to block genuine identity, file, date, commercial and media conflicts. Repeat the audit once after upgrading: earlier evidence stays readable but cannot authorize publication preflight. The sponsored-render check is a separate assertion on actual transformed HTML. No production publishing or cutover is enabled.
+
 ## Image publishing and synchronization — explicit acceptance requirement
 
 An image edit in the newsroom must be a real publishing operation, not merely a more convenient way to request a code change. Keep Bunny as TCT's media storage/delivery provider unless a measured benefit justifies changing it. Support selecting an existing asset or uploading a new one directly through a secure server-side upload endpoint (never expose Bunny credentials to a browser). Validate file type, dimensions, size and intended rights/credit, retain originals as appropriate, record alt text/credit/caption, and produce approved display/social variants. Use immutable/versioned asset URLs to avoid serving stale bytes after a replacement.
@@ -112,3 +116,4 @@ Benchmark a media-only update against the current workflow and make routine sing
 November 2026 usage report: TCT used 6,459 GitHub Actions Linux minutes, all discounted on the public repository. The main workflow used 4,354 minutes and editorial tests used 1,071 minutes. This gives an actual baseline, not a promised savings number. The local prototype has no new service subscription. Later infrastructure costs depend on database and hosting selection, traffic, backups and auth; benchmark before committing.
 
 A CMS is an authoring/content layer; it does not require abandoning cached or pre-rendered HTML. Our goal is editorial independence from code deployments while keeping the existing newsroom engine and editorial safeguards intact.
+

@@ -20,6 +20,7 @@ from urllib.parse import urljoin, urlsplit
 import xml.etree.ElementTree as ET
 
 VERSION = 1
+AUDIT_POLICY_VERSION = 2
 SITE = "https://treasurecoast.today"
 SLUG = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,250}\Z")
 DEFAULT_DB = Path.home() / ".local/share/tct-newsroom/content-contract.sqlite3"
@@ -42,7 +43,7 @@ SOURCES = {
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS audit_runs(
   id INTEGER PRIMARY KEY, schema_version INTEGER NOT NULL, root TEXT NOT NULL,
-  started_at TEXT NOT NULL, completed_at TEXT);
+  started_at TEXT NOT NULL, completed_at TEXT, policy_version INTEGER NOT NULL DEFAULT 1);
 CREATE TABLE IF NOT EXISTS source_blobs(
   digest TEXT PRIMARY KEY, bytes BLOB NOT NULL);
 CREATE TABLE IF NOT EXISTS run_files(
@@ -165,6 +166,7 @@ class ArticlePage(HTMLParser):
         self.byline = None
         self.byline_text = []
         self.sponsored_markup = False
+        self.sponsored_ad_free_marker = False
         self.ad_loaders = []
         self.canonicals = []
         self.meta = defaultdict(list)
@@ -208,10 +210,18 @@ class ArticlePage(HTMLParser):
             key = (a.get("property") or a.get("name") or "").lower()
             if key:
                 self.meta[key].append(a.get("content"))
+        if tag == "style" and "data-tct-sponsored-ad-free" in a:
+            self.sponsored_ad_free_marker = True
         if tag == "script":
-            for attribute in ("src","data-tct-mediavine-src"):
+            for attribute in ("src","data-tct-mediavine-src","data-tct-mediavine-member-gate"):
                 value=a.get(attribute) or ""
-                if "scripts.mediavine.com/tags/" in value:
+                try:
+                    url=urlsplit(urljoin(SITE+"/",value))
+                    is_mediavine=url.hostname=="scripts.mediavine.com"
+                    is_gate=url.hostname=="treasurecoast.today" and url.path=="/member-ad-gate.js"
+                except ValueError:
+                    is_mediavine=is_gate=False
+                if attribute in a and (attribute!="src" or is_mediavine or is_gate):
                     self.ad_loaders.append({"attribute":attribute,"url":value})
         if tag == "script" and (a.get("type") or "").lower() == "application/ld+json":
             self.ld = []
@@ -262,6 +272,7 @@ class ArticlePage(HTMLParser):
             "hero_images": self.hero_images,
             "captions": self.captions,
             "sponsored_markup": self.sponsored_markup,
+            "sponsored_ad_free_marker": self.sponsored_ad_free_marker,
             "ad_loaders": self.ad_loaders,
             "meta": {key:val for key,val in self.meta.items() if key.startswith(("og:","twitter:","article:")) or key=="description"},
             "article_schemas": self.schemas,
@@ -278,6 +289,10 @@ def connect(path):
         db.close()
         raise ValueError("Unsupported content-contract database version")
     db.executescript(SCHEMA)
+    if "policy_version" not in {r["name"] for r in db.execute("PRAGMA table_info(audit_runs)")}:
+        # Existing evidence remains readable; old runs must not authorize the
+        # new policy. New scans use the explicit current policy version.
+        db.execute("ALTER TABLE audit_runs ADD COLUMN policy_version INTEGER NOT NULL DEFAULT 1")
     db.execute(f"PRAGMA user_version={VERSION}")
     return db
 
@@ -467,14 +482,41 @@ def homepage_records(data, rows):
     return index
 
 
+def declared_sponsored(row):
+    return row.get("sponsored") is True or row.get("is_sponsored") is True
+
+
+def editorially_quarantined(row):
+    """Existing exclusions prohibit recovery/writes, not archival retention."""
+    return bool(row.get("identity_quarantine_reason") or row.get("identity_quarantine_persistent")
+                or row.get("exclude_from_live_recovery"))
+
+
+def sponsored_render_check(markup, slug):
+    """Check actual staged HTML; this is not a claim about live ad delivery."""
+    if not valid_slug(slug):
+        raise ValueError("Invalid sponsored route")
+    page=ArticlePage(markup).evidence()
+    errors=[]
+    if page["canonical_links"] != [SITE+"/articles/"+slug+".html"]:
+        errors.append("canonical_mismatch")
+    if not page["sponsored_markup"]:
+        errors.append("missing_sponsored_label")
+    if not page["sponsored_ad_free_marker"]:
+        errors.append("missing_ad_free_marker")
+    if page["ad_loaders"]:
+        errors.append("ad_loader_present")
+    return {"passed":not errors,"errors":errors}
+
+
 def audit(root, db, progress=None):
     root=Path(root).resolve()
     if not (root/"archive.json").is_file():
         raise ValueError("Source checkout has no archive.json")
     with db:
         db.execute("BEGIN IMMEDIATE")
-        run=db.execute("INSERT INTO audit_runs(schema_version,root,started_at) VALUES (?,?,?)",
-                       (VERSION,str(root),utcnow())).lastrowid
+        run=db.execute("INSERT INTO audit_runs(schema_version,root,started_at,policy_version) VALUES (?,?,?,?)",
+                       (VERSION,str(root),utcnow(),AUDIT_POLICY_VERSION)).lastrowid
         def issue(ordinal,slug,severity,code,detail):
             db.execute("INSERT INTO audit_issues VALUES (?,?,?,?,?,?)",(run,ordinal,slug,severity,code,str(detail)[:1500]))
         reader=SourceReader(db,run,root)
@@ -559,6 +601,8 @@ def audit(root, db, progress=None):
             canon_pub=string(row.get("canonical_publication_id"))
             canon_slug=string(row.get("canonical_slug"))
             story=string(row.get("editorial_story_id"))
+            quarantined=editorially_quarantined(row)
+            sponsored=declared_sponsored(row)
             local=[]
             def flag(severity,code,detail):
                 local.append((severity,code))
@@ -593,16 +637,24 @@ def audit(root, db, progress=None):
                     flag("review","redirect_page_canonical_disagreement","Ledger target and rendered canonical differ")
             else:
                 status="article"
+                if quarantined:
+                    flag("info","editorial_quarantine","Preserve original history and exclusion; never migrate as an active candidate")
                 if not pub or not canon_pub or not canon_slug:
-                    flag("block","missing_canonical_identity","Do not synthesize publication IDs or routes")
+                    if quarantined:
+                        flag("info","quarantined_identity_absent","Excluded historical record; do not manufacture a canonical identity")
+                    else:
+                        flag("block","missing_canonical_identity","Do not synthesize publication IDs or routes")
                 elif pub!=canon_pub or canon_slug!=slug:
                     flag("block","unresolved_alias","Archive points elsewhere without explicit redirect")
-                if row.get("identity_quarantine_reason") or row.get("identity_quarantine_persistent") or row.get("exclude_from_live_recovery"):
-                    flag("block","editorial_quarantine","Respect existing exclusion")
+                if quarantined and (feed.get(slug) or any(r["match_method"] != "unique_headline_diagnostic_only" for r in home.get(slug,[]))):
+                    flag("review","quarantined_active_surface_reference",
+                         "Excluded record still referenced by RSS or an explicit homepage card; preserve and reconcile, never revive automatically")
                 if row.get("legacy_identity_status")=="legacy_unresolved":
                     flag("review","legacy_identity_unresolved","Canonical identity kept; no automatic story matching")
                 if string(row.get("headline")) in retired_headlines:
                     flag("block","retired_headline_match","Requires editorial reconciliation, no automatic recovery")
+                if isinstance(row.get("sponsored"),bool) and isinstance(row.get("is_sponsored"),bool) and row["sponsored"]!=row["is_sponsored"]:
+                    flag("block","sponsorship_flags_conflict","Explicit sponsorship flags disagree; preserve ad-free policy until reconciled")
                 if page:
                     if page.get("body_count")!=1 or page.get("unclosed_body") or not (page.get("body_html") or "").strip():
                         flag("block","missing_or_ambiguous_body","Full original page preserved; no body guessed")
@@ -619,18 +671,18 @@ def audit(root, db, progress=None):
                         published=datetime_value(schema.get("datePublished"))
                         modified=datetime_value(schema.get("dateModified"))
                         if first and published and first!=published:
-                            flag("block","first_published_disagreement","Archive and structured data timestamps differ")
+                            flag("block","first_published_disagreement",f"Archive {first}; structured data {published}. Preserve original evidence.")
                         if published and modified and modified<published:
                             flag("block","modified_before_published","Article schema has invalid chronology")
                     archive_first=datetime_value(row.get("first_published"))
                     canonical_first=datetime_value(row.get("canonical_first_published_at"))
                     if archive_first and canonical_first and archive_first!=canonical_first:
                         flag("block","canonical_first_published_disagreement","Two archive publication timestamps disagree")
-                    if row.get("sponsored") is True and page.get("ad_loaders"):
-                        flag("block","sponsored_ad_loader_present","Sponsored page contains configured Mediavine loader; browser delivery not verified")
-                    if row.get("sponsored") is True and not page.get("sponsored_markup"):
+                    if sponsored and page.get("ad_loaders"):
+                        flag("block","sponsored_ad_loader_present","Raw source HTML contains a loader; require verified final rendered ad exclusion. This does not establish live ad delivery.")
+                    if sponsored and not page.get("sponsored_markup"):
                         flag("block","sponsorship_disagreement","Archive says sponsored but page lacks sponsored marker")
-                    if page.get("sponsored_markup") and row.get("sponsored") is not True:
+                    if page.get("sponsored_markup") and not sponsored:
                         flag("block","sponsorship_disagreement","Page says sponsored but archive does not assert it")
             parent=row.get("related_parent_slug")
             if parent and (not valid_slug(parent) or parent==slug):
@@ -688,7 +740,7 @@ def audit(root, db, progress=None):
                 existing=db.execute("SELECT publication_id,slug FROM observed_identities WHERE publication_id=? OR slug=?",(pub,slug)).fetchall()
                 if any(r["publication_id"]!=pub or r["slug"]!=slug for r in existing):
                     flag("block","historical_identity_conflict","Existing observed mapping retained; no automatic rebind")
-                elif not any(sev=="block" for sev,_ in local) and not existing:
+                elif not quarantined and not any(sev=="block" for sev,_ in local) and not existing:
                     db.execute("INSERT INTO observed_identities VALUES (?,?,?)",(pub,slug,run))
             # Keep revision candidate independent of placement/feed snapshots so
             # publishing another story does not create a content revision.
@@ -708,7 +760,7 @@ def audit(root, db, progress=None):
                 "taxonomy":{"primary":row.get("category_key"),"label":row.get("category_label"),
                             "categories":row.get("category_keys"),"counties":row.get("county_keys")},
                 "commercial":{"sponsored":row.get("sponsored"),"sponsor_name":row.get("sponsor_name"),"sponsor_url":row.get("sponsor_url"),"visible_sponsored_marker":page.get("sponsored_markup"),"observed_ad_loaders":page.get("ad_loaders",[]),
-                              "required_ad_policy":"no_ads" if row.get("sponsored") is True else "existing_policy"},
+                              "required_ad_policy":"no_ads" if sponsored else "existing_policy"},
                 "media":{"archive_image_url":row.get("image_url"),"image_credit":row.get("image_credit"),"archive_carousel":row.get("carousel_images"),
                          "rendered_gallery":page.get("hero_images",[]),"captions":page.get("captions",[]),"editor_override":override,
                          "archive_override_flag":row.get("article_image_override"),"source_image_url":row.get("source_image_url"),
@@ -723,7 +775,7 @@ def audit(root, db, progress=None):
                 "archive_row":raw,
             }
             revision=sha(canonical_json(normalized).encode("utf-8"))
-            if pub and slug and status=="article" and pub==canon_pub and slug==canon_slug:
+            if pub and slug and status=="article" and pub==canon_pub and slug==canon_slug and not quarantined:
                 # Retain even blocked candidate revisions for diagnosis, but do
                 # not mark them accepted/published or update an authoritative pointer.
                 db.execute("INSERT OR IGNORE INTO candidate_revisions VALUES (?,?,?,?)",(pub,revision,canonical_json(normalized),run))
@@ -732,7 +784,10 @@ def audit(root, db, progress=None):
                       "redirects":alias,"retirements":retired,"rss":feed.get(slug,[]),"social_ledger":social.get(slug,[]),
                       "sitemaps":sitemap.get(slug,[]),"homepage":home.get(slug,[]),"app":app.get(slug,[])}
             if status=="article":
-                status="blocked" if any(sev=="block" for sev,_ in local) else "review" if any(sev=="review" for sev,_ in local) else "candidate"
+                # Genuine conflicting evidence still blocks. Otherwise the
+                # existing quarantine is a separate non-publishable status,
+                # regardless of any advisory findings.
+                status="blocked" if any(sev=="block" for sev,_ in local) else "quarantined" if quarantined else "review" if any(sev=="review" for sev,_ in local) else "candidate"
             db.execute("INSERT INTO article_observations VALUES (?,?,?,?,?,?,?,?,?,?)",
                        (run,ordinal,slug,pub,canon_slug,canon_pub,story,status,revision,canonical_json(evidence)))
             if progress and ((ordinal+1)%250==0 or ordinal+1==len(rows)):
@@ -750,7 +805,10 @@ def report(db, run=None):
         raise ValueError("No completed audit")
     summary={r["status"]:r["n"] for r in db.execute("SELECT status,COUNT(*) AS n FROM article_observations WHERE run_id=? GROUP BY status",(run,))}
     issues=[dict(r) for r in db.execute("SELECT severity,code,COUNT(*) AS count FROM audit_issues WHERE run_id=? GROUP BY severity,code ORDER BY CASE severity WHEN 'block' THEN 0 WHEN 'review' THEN 1 ELSE 2 END,count DESC,code",(run,))]
-    return {"schema_version":VERSION,"run":run,"mode":"shadow_no_publication","archive_rows":sum(summary.values()),
+    policy=1
+    if "policy_version" in {r["name"] for r in db.execute("PRAGMA table_info(audit_runs)")}:
+        policy=db.execute("SELECT policy_version FROM audit_runs WHERE id=?",(run,)).fetchone()[0]
+    return {"schema_version":VERSION,"audit_policy_version":policy,"run":run,"mode":"shadow_no_publication","archive_rows":sum(summary.values()),
             "route_status":summary,"issues":issues,
             "blocks":sum(r["count"] for r in issues if r["severity"]=="block"),
             "files_snapshotted":db.execute("SELECT COUNT(*) FROM run_files WHERE run_id=? AND digest IS NOT NULL",(run,)).fetchone()[0],
@@ -796,3 +854,4 @@ def main():
 
 if __name__ == "__main__":
     raise SystemExit(main())
+

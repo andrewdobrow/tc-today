@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
-from content_contract import ArticlePage, SITE, audit, connect, report, canonical_json, sha
+from content_contract import ArticlePage, SITE, audit, connect, report, canonical_json, sha, sponsored_render_check, AUDIT_POLICY_VERSION
 
 
 def row(slug="2026-12-22-test", pub="publication:abc", **kw):
@@ -236,6 +236,68 @@ class ContractTests(unittest.TestCase):
         self.assertTrue({"unresolved_alias","app_article_not_eligible"}.issubset(self.codes(run)))
         self.assertEqual(report(self.db,run)["route_status"],{"blocked":1})
 
+    def test_quarantine_preserves_original_but_never_creates_candidate(self):
+        held=row("2026-06-03-held","publication:held",identity_quarantine_reason="Existing exclusion")
+        held.update(publication_id=None,canonical_publication_id=None,canonical_slug=None,ranking_eligible=False)
+        intact=row("2026-06-04-held","publication:intact",exclude_from_live_recovery=True)
+        self.write_articles([self.r,held,intact])
+        before=self.tree_hashes()
+        run=audit(self.root,self.db)
+        self.assertEqual(report(self.db,run)["route_status"],{"candidate":1,"quarantined":2})
+        self.assertEqual(report(self.db,run)["blocks"],0)
+        self.assertEqual(report(self.db,run)["audit_policy_version"],AUDIT_POLICY_VERSION)
+        self.assertIn("quarantined_identity_absent",self.codes(run))
+        self.assertNotIn("missing_canonical_identity",self.codes(run))
+        self.assertEqual(self.evidence(run,held["slug"])["normalized"]["archive_row"],held)
+        self.assertEqual([r[0] for r in self.db.execute("SELECT publication_id FROM candidate_revisions")],[self.r["publication_id"]])
+        self.assertEqual([r[0] for r in self.db.execute("SELECT publication_id FROM observed_identities")],[self.r["publication_id"]])
+        self.assertEqual(before,self.tree_hashes())
+
+    def test_quarantine_does_not_hide_real_blockers(self):
+        self.r.update(identity_quarantine_persistent=True)
+        self.write_articles([self.r])
+        run=audit(self.root,self.db)
+        self.assertIn("app_article_not_eligible",self.codes(run))
+        self.assertEqual(report(self.db,run)["route_status"],{"blocked":1})
+        self.assertEqual(self.db.execute("SELECT COUNT(*) FROM candidate_revisions").fetchone()[0],0)
+        self.write_json("data/top-news-app-feed.json",{"top_stories":[]})
+        (self.root/"articles"/(self.r["slug"]+".html")).unlink()
+        self.assertIn("missing_article_file",self.codes(audit(self.root,self.db)))
+
+    def test_active_missing_identity_still_blocks(self):
+        self.r.update(publication_id=None,canonical_publication_id=None,canonical_slug=None)
+        self.write_articles([self.r])
+        run=audit(self.root,self.db)
+        self.assertIn("missing_canonical_identity",self.codes(run))
+        self.assertEqual(report(self.db,run)["route_status"],{"blocked":1})
+
+    def test_legacy_sponsorship_flag_matches_deployment_policy(self):
+        self.r.pop("sponsored")
+        self.r["is_sponsored"]=True
+        self.write_articles([self.r])
+        f=self.root/"articles"/(self.r["slug"]+".html")
+        f.write_text(page(self.r,sponsor=True,loader=True),encoding="utf-8")
+        run=audit(self.root,self.db)
+        self.assertIn("sponsored_ad_loader_present",self.codes(run))
+        self.assertEqual(self.evidence(run)["normalized"]["commercial"]["required_ad_policy"],"no_ads")
+        self.r["sponsored"]=False
+        self.write_articles([self.r])
+        f.write_text(page(self.r,sponsor=True,loader=True),encoding="utf-8")
+        self.assertIn("sponsorship_flags_conflict",self.codes(audit(self.root,self.db)))
+
+    def test_sponsored_render_check_requires_marker_and_no_loader(self):
+        raw=page(self.r,sponsor=True,loader=False)
+        self.assertIn("missing_ad_free_marker",sponsored_render_check(raw,self.r["slug"])["errors"])
+        output=raw.replace("</head>",'<style data-tct-sponsored-ad-free></style></head>')
+        self.assertTrue(sponsored_render_check(output,self.r["slug"])["passed"])
+        for script in ('<script src="/member-ad-gate.js?v=2"></script>',
+                       '<script data-tct-mediavine-member-gate></script>',
+                       '<script src="https://scripts.mediavine.com/example.js"></script>',
+                       '<script data-tct-mediavine-src=""></script>'):
+            self.assertIn("ad_loader_present",sponsored_render_check(output.replace("</head>",script+"</head>"),self.r["slug"])["errors"])
+        self.assertFalse(sponsored_render_check(output,"wrong-route")["passed"])
+        self.assertFalse(sponsored_render_check(output.replace("article-sponsored-byline","normal-byline"),self.r["slug"])["passed"])
+
     def test_unusual_unicode_does_not_change_body_offsets(self):
         markup="<html>line\u2028separator\r\n"+'<div class="article-body"><p>Exact body.</p></div></html>'
         self.assertEqual(ArticlePage(markup).evidence()["body_html"],"<p>Exact body.</p>")
@@ -243,3 +305,4 @@ class ContractTests(unittest.TestCase):
 
 if __name__=="__main__":
     unittest.main()
+

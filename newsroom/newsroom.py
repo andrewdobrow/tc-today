@@ -915,13 +915,15 @@ def integrity_page(audit_path, params):
     except (sqlite3.Error,ValueError) as err:
         return body+'<section class="panel"><h2>Audit unavailable</h2><p>'+esc(err)+'</p><p>Run the content audit again after the source checkout is stable.</p></section>'
     states=result["route_status"]
+    if result.get("audit_policy_version")!=content_contract.AUDIT_POLICY_VERSION:
+        body+='<p class="notice">This scan uses an older integrity policy. Run a new audit before trusting preflight.</p>'
     body+='<p class="muted">Audit run '+str(run)+' · '+esc(stamp)+' · '+f"{result['files_snapshotted']:,} source files captured"+'</p><div class="cards">'
     for label,value,detail in [("Archive rows",result["archive_rows"],"Including aliases and retained records"),("Candidate articles",states.get("candidate",0),"Not yet approved for production"),("Blocking findings",result["blocks"],"Requires reconciliation")]:
         body+='<div class="card"><div class="label">'+label+'</div><div class="number">'+f"{value:,}"+'</div><small>'+detail+'</small></div>'
     body+='</div><section class="panel"><h2>Route classification</h2>'
-    for key in ("candidate","review","blocked","redirect","retired"):
+    for key in ("candidate","review","blocked","quarantined","redirect","retired"):
         body+='<div class="category-row"><span>'+esc(key.title())+'</span><strong>'+str(states.get(key,0))+'</strong></div>'
-    body+='</section><section class="panel"><h2>Finding groups</h2>'
+    body+='<p class="muted">Quarantined records retain their original history but cannot be recovered or published through the newsroom. Other blockers remain enforced.</p></section><section class="panel"><h2>Finding groups</h2>'
     if not result["issues"]:
         body+='<p class="muted">No findings from the checks implemented so far. Other migration gates still apply.</p>'
     for group in result["issues"]:
@@ -1104,4 +1106,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
 
