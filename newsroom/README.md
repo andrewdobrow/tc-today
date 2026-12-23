@@ -35,6 +35,22 @@ To upgrade an existing clone of this branch, stop the local server (Ctrl+C), run
 4. **Parallel rendering:** generate cached public HTML from approved database revisions, initially on a separate preview environment with no indexing. Diff content, metadata, structured data, RSS, app payloads, lists, archive ordering, related links, ads.txt, sponsored article ad exclusion, newsletter, event pages and Mediavine behavior against the current production render. Keep images on Bunny. Test incremental updates and cache invalidation; benchmark publication duration, reader latency and operating cost. Ensure no drafts, private source data or credentials enter public assets.
 5. **Cutover only after explicit approval:** preserve host and paths, sitemap and redirects; reconcile all deltas and verify backups, restore tests and monitoring. Retain current publishing system as a tested rollback, including handling edits made after cutover. Do not change repository visibility, DNS, advertising integrations, or billing as part of Phase 1.
 
+## Image publishing and synchronization — explicit acceptance requirement
+
+An image edit in the newsroom must be a real publishing operation, not merely a more convenient way to request a code change. Keep Bunny as TCT's media storage/delivery provider unless a measured benefit justifies changing it. Support selecting an existing asset or uploading a new one directly through a secure server-side upload endpoint (never expose Bunny credentials to a browser). Validate file type, dimensions, size and intended rights/credit, retain originals as appropriate, record alt text/credit/caption, and produce approved display/social variants. Use immutable/versioned asset URLs to avoid serving stale bytes after a replacement.
+
+Each publication revision must have one authoritative featured-image asset reference (and ordered carousel references, when applicable). A successful, deliberate image publish must propagate that same revision through all affected surfaces, including:
+
+- Published article hero image/carousel, captions, alt text and credits.
+- Homepage cards, county/town/topic pages, archive, related/read-next and internal discovery, including any generated indexes that hold image references.
+- RSS and any other syndicated feeds, API/app payloads and newsletter data.
+- Open Graph and Twitter/social share metadata, JSON-LD structured data, image sitemap or other search surfaces where present.
+- Any derived image/thumbnail generated from the featured image, including fallback and image licensing overrides.
+
+Enumerate actual image consumers from the existing repository before implementation; do not assume this list is exhaustive. Update only the affected surfaces where possible, avoid rerunning news discovery, article generation or unrelated AI calls for a media-only correction, and preserve publication IDs, URLs, original dates, editorial locks and ranking decisions unless an explicit editorial operation requests a change. Automated updates must not overwrite editor-selected images without explicit approval. Retain a previous image revision for rollback. Do not report success until affected publisher-controlled surfaces have been regenerated/published and checked for the intended image revision. If a downstream publication fails, report pending/failed status, retry idempotently, and avoid leaving mismatched image versions indefinitely. Invalidate relevant website/CDN caches; external platforms may independently cache link previews and already-published posts/newsletters cannot necessarily be changed retroactively. Provide a clear status and refresh instructions for those cases.
+
+Benchmark a media-only update against the current workflow and make routine single-image swaps measurably faster; target seconds for upload and local save, and seconds to a few minutes for synchronized publication rather than another full generation run. Validate with an actual article (including a sponsored carousel), public HTML, RSS, app payloads and social/search metadata before production cutover.
+
 ## Cost and operational context
 
 November 2026 usage report: TCT used 6,459 GitHub Actions Linux minutes, all discounted on the public repository. The main workflow used 4,354 minutes and editorial tests used 1,071 minutes. This gives an actual baseline, not a promised savings number. The local prototype has no new service subscription. Later infrastructure costs depend on database and hosting selection, traffic, backups and auth; benchmark before committing.
