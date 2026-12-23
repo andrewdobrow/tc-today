@@ -1,6 +1,6 @@
 {
   "schema_version": 7,
-  "generated_at": "2026-12-23T16:52:44Z",
+  "generated_at": "2026-12-23T19:54:39Z",
   "policy": {
     "mode": "fail_closed_archive_recovery",
     "model_call_timeout_seconds": 120.0,
@@ -16,26 +16,26 @@
     "category_count": 9,
     "final_publication_quality_rejection_count": 0,
     "statuses": {
-      "category_eligibility_archive_recovery": 5,
-      "generated_live": 3,
+      "category_eligibility_archive_recovery": 6,
+      "generated_live": 2,
       "no_publishable_sources": 1
     },
     "failures": {
-      "no_category_eligible_sources": 5
+      "no_category_eligible_sources": 6
     },
-    "model_attempt_count": 3,
-    "model_elapsed_seconds": 100.049,
-    "archive_recovery_requested_count": 6,
+    "model_attempt_count": 2,
+    "model_elapsed_seconds": 100.014,
+    "archive_recovery_requested_count": 7,
     "sports_expired_event_preview_count": 0,
     "contextual_update_lead_rejection_count": 0,
     "article_framing_rejection_count": 0,
-    "category_eligibility_rejection_count": 11,
-    "published_story_duplicate_suppression_count": 16,
-    "story_aware_update_context_count": 1,
-    "material_update_promotion_evaluation_count": 1,
+    "category_eligibility_rejection_count": 10,
+    "published_story_duplicate_suppression_count": 25,
+    "story_aware_update_context_count": 6,
+    "material_update_promotion_evaluation_count": 2,
     "material_update_promotion_count": 0,
     "material_update_promotion_cache_hit_count": 1,
-    "material_update_promotion_model_call_count": 0
+    "material_update_promotion_model_call_count": 1
   },
   "categories": [
     {
@@ -43,8 +43,8 @@
       "category_label": "Local Government",
       "status": "category_eligibility_archive_recovery",
       "fetched_candidate_count": 25,
-      "fresh_candidate_count": 24,
-      "publishable_source_count": 12,
+      "fresh_candidate_count": 23,
+      "publishable_source_count": 11,
       "selected_source_count": 0,
       "cache_hit": false,
       "archive_recovery_requested": true,
@@ -62,8 +62,24 @@
       "category_eligibility_mode": "enforce",
       "category_eligibility_policy": "central_government_action_required",
       "category_eligibility_assessed_count": 5,
-      "category_eligibility_rejection_count": 4,
+      "category_eligibility_rejection_count": 5,
       "category_eligibility_rejections": [
+        {
+          "contract_version": "1.0-local-government-central-action",
+          "category_key": "local_gov",
+          "mode": "enforce",
+          "policy": "central_government_action_required",
+          "eligible": false,
+          "would_reject": true,
+          "reason": "competing_story_form_without_government_action",
+          "positive_signals": [],
+          "competing_signals": [
+            "crime_incident:arrest"
+          ],
+          "local_nexus_signals": [],
+          "headline": "St. Lucie County chimpanzee becomes first to receive lifesaving pacemaker",
+          "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/st-lucie-county-chimpanzee-becomes-first-to-receive-lifesaving-pacemaker"
+        },
         {
           "contract_version": "1.0-local-government-central-action",
           "category_key": "local_gov",
@@ -129,8 +145,18 @@
           "source_url": "https://cbs12.com/news/local/fort-pierce-infant-dies-after-being-found-in-toilet-investigation-underway-florida-news-dead-baby-3-month-old"
         }
       ],
-      "published_story_duplicate_suppression_count": 1,
+      "published_story_duplicate_suppression_count": 2,
       "published_story_duplicate_suppressions": [
+        {
+          "category_key": "local_gov",
+          "source_headline": "$510K bond set for woman charged with murder in death of Fort Pierce baby found in toilet",
+          "source_url": "https://www.wptv.com/news/local-news/our-community/fort-pierce/510k-bond-set-for-woman-charged-with-murder-in-death-of-fort-pierce-baby-found-in-toilet",
+          "editorial_story_id": "story_035422",
+          "canonical_slug": "2026-12-21-3-month-old-dies-after-being-found-in-toilet-at-fort-pierce-home",
+          "canonical_headline": "Woman charged with murder in Fort Pierce infant’s death gets $510,000 bond",
+          "basis": "authorized_canonical_identity_skip",
+          "reason": "registry_skip_story_already_published"
+        },
         {
           "category_key": "local_gov",
           "source_headline": "Teacher Feature: St. Lucie County graduate returns home to teach second grade - WPEC",
@@ -142,13 +168,52 @@
           "reason": "registry_skip_story_already_published"
         }
       ],
-      "story_aware_update_context_count": 0,
-      "story_aware_update_context_bindings": [],
+      "story_aware_update_context_count": 1,
+      "story_aware_update_context_bindings": [
+        {
+          "source_headline": "Second suspect arrested, faces murder charge in death of 3-month-old Fort Pierce baby found in toilet",
+          "source_url": "https://www.wptv.com/news/local-news/our-community/fort-pierce/second-suspect-charged-with-murder-in-death-of-3-month-old-fort-pierce-baby-found-in-toilet",
+          "publisher": "www.wptv.com",
+          "canonical_slug": "2026-12-21-3-month-old-dies-after-being-found-in-toilet-at-fort-pierce-home",
+          "canonical_headline": "Woman charged with murder in Fort Pierce infant’s death gets $510,000 bond",
+          "basis": "exact_structured_incident_key",
+          "identity_keys": [
+            "incident:named-person-death:janayizha-jones",
+            "story:story_035620",
+            "source:https://www.wptv.com/news/local-news/our-community/fort-pierce/second-suspect-charged-with-murder-in-death-of-3-month-old-fort-pierce-baby-found-in-toilet"
+          ],
+          "match_confidence": 0.99,
+          "evidence_dimensions": [
+            "incident"
+          ],
+          "decision_trace": [
+            "deterministic_identity_keys=incident:named-person-death:janayizha-jones",
+            "write_authorized=True"
+          ],
+          "relationship": "same_event_verified",
+          "final_publication_action": "canonical_bound_before_generation"
+        }
+      ],
       "material_update_promotion_evaluation_count": 0,
       "material_update_promotion_count": 0,
       "material_update_promotion_cache_hit_count": 0,
       "material_update_promotion_model_call_count": 0,
       "material_update_promotion_decisions": [
+        {
+          "category_key": "local_gov",
+          "source_headline": "$510K bond set for woman charged with murder in death of Fort Pierce baby found in toilet",
+          "source_url": "https://www.wptv.com/news/local-news/our-community/fort-pierce/510k-bond-set-for-woman-charged-with-murder-in-death-of-fort-pierce-baby-found-in-toilet",
+          "canonical_slug": "2026-12-21-3-month-old-dies-after-being-found-in-toilet-at-fort-pierce-home",
+          "canonical_headline": "Woman charged with murder in Fort Pierce infant’s death gets $510,000 bond",
+          "canonical_is_custom": false,
+          "identity_basis": "pre_generation_ledger:exact_structured_incident_key",
+          "eligibility_reason": "material_update_source_already_absorbed",
+          "evaluated": false,
+          "promoted": false,
+          "cache_hit": false,
+          "model_call": false,
+          "action": "preserve_existing_canonical"
+        },
         {
           "category_key": "local_gov",
           "source_headline": "Teacher Feature: St. Lucie County graduate returns home to teach second grade - WPEC",
@@ -166,16 +231,16 @@
         }
       ],
       "new_publication_stale_rejected_count": 0,
-      "elapsed_seconds": 48.33
+      "elapsed_seconds": 55.907
     },
     {
       "category_key": "crime",
       "category_label": "Crime & Safety",
       "status": "generated_live",
-      "fetched_candidate_count": 30,
-      "fresh_candidate_count": 24,
-      "publishable_source_count": 12,
-      "selected_source_count": 5,
+      "fetched_candidate_count": 29,
+      "fresh_candidate_count": 20,
+      "publishable_source_count": 9,
+      "selected_source_count": 2,
       "cache_hit": false,
       "archive_recovery_requested": false,
       "attempt_count": 1,
@@ -183,11 +248,11 @@
         {
           "attempt": 1,
           "timeout_seconds": 120.0,
-          "elapsed_seconds": 48.245,
+          "elapsed_seconds": 22.081,
           "result": "success"
         }
       ],
-      "model_elapsed_seconds": 48.245,
+      "model_elapsed_seconds": 22.081,
       "failure_code": "",
       "failure_summary": "",
       "sports_expired_event_preview_count": 0,
@@ -198,23 +263,9 @@
       "article_framing_rejections": [],
       "category_eligibility_mode": "enforce",
       "category_eligibility_policy": "primary_crime_safety_focus_required",
-      "category_eligibility_assessed_count": 9,
-      "category_eligibility_rejection_count": 3,
+      "category_eligibility_assessed_count": 6,
+      "category_eligibility_rejection_count": 2,
       "category_eligibility_rejections": [
-        {
-          "contract_version": "1.0-primary-crime-safety-focus",
-          "category_key": "crime",
-          "mode": "enforce",
-          "policy": "primary_crime_safety_focus_required",
-          "eligible": false,
-          "would_reject": true,
-          "reason": "missing_primary_crime_safety_focus",
-          "positive_signals": [],
-          "competing_signals": [],
-          "local_nexus_signals": [],
-          "headline": "Judge sets bond for second suspect in Fort Pierce infant’s death - WPEC",
-          "source_url": "https://cbs12.com/news/local/fort-pierce-infant-death-fort-pierce-baby-death-janayizha-jones-anteeshia-almore-infant-found-in-toilet-second-degree-murder-charge-tampering-with-evidence-child-neglect-charge-st-lucie-county-fort-pierce-police-department-first-court-appearanc"
-        },
         {
           "contract_version": "1.0-primary-crime-safety-focus",
           "category_key": "crime",
@@ -244,8 +295,48 @@
           "source_url": "https://cw34.com/news/local/mother-of-baby-found-dead-in-fort-pierce-toilet-held-on-50000-bond-florida-crime-news"
         }
       ],
-      "published_story_duplicate_suppression_count": 6,
+      "published_story_duplicate_suppression_count": 9,
       "published_story_duplicate_suppressions": [
+        {
+          "category_key": "crime",
+          "source_headline": "Judge sets bond for second suspect in Fort Pierce infant’s death - WPEC",
+          "source_url": "https://cbs12.com/news/local/fort-pierce-infant-death-fort-pierce-baby-death-janayizha-jones-anteeshia-almore-infant-found-in-toilet-second-degree-murder-charge-tampering-with-evidence-child-neglect-charge-st-lucie-county-fort-pierce-police-department-first-court-appearanc",
+          "editorial_story_id": "story_035422",
+          "canonical_slug": "2026-12-21-3-month-old-dies-after-being-found-in-toilet-at-fort-pierce-home",
+          "canonical_headline": "Woman charged with murder in Fort Pierce infant’s death gets $510,000 bond",
+          "basis": "authorized_canonical_identity_skip",
+          "reason": "registry_skip_story_already_published"
+        },
+        {
+          "category_key": "crime",
+          "source_headline": "$510K bond set for woman charged with murder in death of Fort Pierce baby found in toilet",
+          "source_url": "https://www.wptv.com/news/local-news/our-community/fort-pierce/510k-bond-set-for-woman-charged-with-murder-in-death-of-fort-pierce-baby-found-in-toilet",
+          "editorial_story_id": "story_035422",
+          "canonical_slug": "2026-12-21-3-month-old-dies-after-being-found-in-toilet-at-fort-pierce-home",
+          "canonical_headline": "Woman charged with murder in Fort Pierce infant’s death gets $510,000 bond",
+          "basis": "authorized_canonical_identity_skip",
+          "reason": "registry_skip_story_already_published"
+        },
+        {
+          "category_key": "crime",
+          "source_headline": "Woman charged in infant’s toilet death due in St. Lucie County court today - cw34.com",
+          "source_url": "https://cw34.com/newsletter-daily/fort-pierce-infant-death-fort-pierce-baby-death-janayizha-jones-anteeshia-almore-infant-found-in-toilet-second-degree-murder-charge-tampering-with-evidence-child-neglect-charge-st-lucie-county-fort-pierce-police-department-first-court-appearanc",
+          "editorial_story_id": "story_035422",
+          "canonical_slug": "2026-12-21-3-month-old-dies-after-being-found-in-toilet-at-fort-pierce-home",
+          "canonical_headline": "Woman charged with murder in Fort Pierce infant’s death gets $510,000 bond",
+          "basis": "authorized_canonical_identity_skip",
+          "reason": "registry_skip_story_already_published"
+        },
+        {
+          "category_key": "crime",
+          "source_headline": "Psychologist shares help for new moms as police make arrest in Fort Pierce baby's death - cw34.com",
+          "source_url": "https://cw34.com/news/local/psychologist-shares-help-for-new-moms-as-police-make-arrest-in-fort-pierce-babys-death",
+          "editorial_story_id": "story_035422",
+          "canonical_slug": "2026-12-21-3-month-old-dies-after-being-found-in-toilet-at-fort-pierce-home",
+          "canonical_headline": "Woman charged with murder in Fort Pierce infant’s death gets $510,000 bond",
+          "basis": "authorized_canonical_identity_skip",
+          "reason": "registry_skip_story_already_published"
+        },
         {
           "category_key": "crime",
           "source_headline": "St. Lucie County sheriff warns of warrant scam after Georgia arrest - WPEC",
@@ -268,31 +359,11 @@
         },
         {
           "category_key": "crime",
-          "source_headline": "Fort Pierce police arrest second suspect in infant's toilet death case - WPEC",
-          "source_url": "https://cbs12.com/news/local/fort-pierce-police-arrest-second-suspect-in-infants-toilet-death-case",
-          "editorial_story_id": "story_035422",
-          "canonical_slug": "2026-12-21-3-month-old-dies-after-being-found-in-toilet-at-fort-pierce-home",
-          "canonical_headline": "Woman charged with murder in death of infant found in Fort Pierce toilet",
-          "basis": "registry_same_event_and_persistent_story_skip",
-          "reason": "registry_skip_story_already_published"
-        },
-        {
-          "category_key": "crime",
-          "source_headline": "Man accused of setting girlfriend on fire in St. Lucie County arrested after hours-long manhunt - WFLX",
-          "source_url": "https://www.wflx.com/2026/12/21/man-accused-setting-girlfriend-fire-st-lucie-county-arrested-after-hours-long-manhunt",
-          "editorial_story_id": "story_035302",
-          "canonical_slug": "2026-12-21-st-lucie-county-deputies-search-for-man-accused-of-setting-girlfriend-on-fire",
-          "canonical_headline": "$750,000 bond set for St. Lucie County man accused of setting girlfriend on fire",
-          "basis": "registry_same_event_and_persistent_story_skip",
-          "reason": "registry_skip_story_already_published"
-        },
-        {
-          "category_key": "crime",
           "source_headline": "Fort Pierce mother arrested after 3-month-old baby found dead in toilet - WPTV",
           "source_url": "https://www.wptv.com/news/local-news/our-community/fort-pierce/fort-pierce-mother-arrested-after-3-month-old-baby-found-dead-in-toilet",
           "editorial_story_id": "story_035422",
           "canonical_slug": "2026-12-21-3-month-old-dies-after-being-found-in-toilet-at-fort-pierce-home",
-          "canonical_headline": "Woman charged with murder in death of infant found in Fort Pierce toilet",
+          "canonical_headline": "Woman charged with murder in Fort Pierce infant’s death gets $510,000 bond",
           "basis": "same_event_and_persistent_story_skip",
           "reason": "registry_skip_story_already_published"
         },
@@ -302,18 +373,113 @@
           "source_url": "https://www.wpbf.com/article/fort-pierce-baby-dies-toilet/74758829",
           "editorial_story_id": "story_035422",
           "canonical_slug": "2026-12-21-3-month-old-dies-after-being-found-in-toilet-at-fort-pierce-home",
-          "canonical_headline": "Woman charged with murder in death of infant found in Fort Pierce toilet",
+          "canonical_headline": "Woman charged with murder in Fort Pierce infant’s death gets $510,000 bond",
           "basis": "exact_source_and_persistent_story_skip",
+          "reason": "registry_skip_story_already_published"
+        },
+        {
+          "category_key": "crime",
+          "source_headline": "Martin County mother, 14-year-old fight off man who opened car door, sheriff says - cw34.com",
+          "source_url": "https://cw34.com/newsletter-daily/martin-county-mother-14-year-old-fight-off-man-who-opened-car-door-sheriff-says-florida-news-local-news-florida-crime-local-crime",
+          "editorial_story_id": "story_035803",
+          "canonical_slug": "2026-12-22-man-arrested-in-martin-county-after-allegedly-grabbing-14-year-old-in-car",
+          "canonical_headline": "Man arrested in Martin County after allegedly grabbing 14-year-old in car",
+          "basis": "registry_same_event_and_persistent_story_skip",
           "reason": "registry_skip_story_already_published"
         }
       ],
-      "story_aware_update_context_count": 0,
-      "story_aware_update_context_bindings": [],
+      "story_aware_update_context_count": 1,
+      "story_aware_update_context_bindings": [
+        {
+          "source_headline": "Second suspect arrested, faces murder charge in death of 3-month-old Fort Pierce baby found in toilet - WPTV",
+          "source_url": "https://www.wptv.com/news/local-news/our-community/fort-pierce/second-suspect-charged-with-murder-in-death-of-3-month-old-fort-pierce-baby-found-in-toilet",
+          "publisher": "www.wptv.com",
+          "canonical_slug": "2026-12-21-3-month-old-dies-after-being-found-in-toilet-at-fort-pierce-home",
+          "canonical_headline": "Woman charged with murder in Fort Pierce infant’s death gets $510,000 bond",
+          "basis": "exact_structured_incident_key",
+          "identity_keys": [
+            "incident:named-person-death:janayizha-jones",
+            "story:story_035422",
+            "source:https://www.wptv.com/news/local-news/our-community/fort-pierce/second-suspect-charged-with-murder-in-death-of-3-month-old-fort-pierce-baby-found-in-toilet"
+          ],
+          "match_confidence": 0.99,
+          "evidence_dimensions": [
+            "incident",
+            "story"
+          ],
+          "decision_trace": [
+            "deterministic_identity_keys=incident:named-person-death:janayizha-jones,story:story_035422",
+            "write_authorized=True"
+          ],
+          "relationship": "same_event_verified",
+          "final_publication_action": "canonical_bound_before_generation"
+        }
+      ],
       "material_update_promotion_evaluation_count": 0,
       "material_update_promotion_count": 0,
       "material_update_promotion_cache_hit_count": 0,
       "material_update_promotion_model_call_count": 0,
       "material_update_promotion_decisions": [
+        {
+          "category_key": "crime",
+          "source_headline": "Judge sets bond for second suspect in Fort Pierce infant’s death - WPEC",
+          "source_url": "https://cbs12.com/news/local/fort-pierce-infant-death-fort-pierce-baby-death-janayizha-jones-anteeshia-almore-infant-found-in-toilet-second-degree-murder-charge-tampering-with-evidence-child-neglect-charge-st-lucie-county-fort-pierce-police-department-first-court-appearanc",
+          "canonical_slug": "2026-12-21-3-month-old-dies-after-being-found-in-toilet-at-fort-pierce-home",
+          "canonical_headline": "Woman charged with murder in Fort Pierce infant’s death gets $510,000 bond",
+          "canonical_is_custom": false,
+          "identity_basis": "pre_generation_ledger:exact_structured_incident_key",
+          "eligibility_reason": "incoming_not_newer_than_canonical",
+          "evaluated": false,
+          "promoted": false,
+          "cache_hit": false,
+          "model_call": false,
+          "action": "preserve_existing_canonical"
+        },
+        {
+          "category_key": "crime",
+          "source_headline": "$510K bond set for woman charged with murder in death of Fort Pierce baby found in toilet",
+          "source_url": "https://www.wptv.com/news/local-news/our-community/fort-pierce/510k-bond-set-for-woman-charged-with-murder-in-death-of-fort-pierce-baby-found-in-toilet",
+          "canonical_slug": "2026-12-21-3-month-old-dies-after-being-found-in-toilet-at-fort-pierce-home",
+          "canonical_headline": "Woman charged with murder in Fort Pierce infant’s death gets $510,000 bond",
+          "canonical_is_custom": false,
+          "identity_basis": "pre_generation_ledger:exact_structured_incident_key",
+          "eligibility_reason": "material_update_source_already_absorbed",
+          "evaluated": false,
+          "promoted": false,
+          "cache_hit": false,
+          "model_call": false,
+          "action": "preserve_existing_canonical"
+        },
+        {
+          "category_key": "crime",
+          "source_headline": "Woman charged in infant’s toilet death due in St. Lucie County court today - cw34.com",
+          "source_url": "https://cw34.com/newsletter-daily/fort-pierce-infant-death-fort-pierce-baby-death-janayizha-jones-anteeshia-almore-infant-found-in-toilet-second-degree-murder-charge-tampering-with-evidence-child-neglect-charge-st-lucie-county-fort-pierce-police-department-first-court-appearanc",
+          "canonical_slug": "2026-12-21-3-month-old-dies-after-being-found-in-toilet-at-fort-pierce-home",
+          "canonical_headline": "Woman charged with murder in Fort Pierce infant’s death gets $510,000 bond",
+          "canonical_is_custom": false,
+          "identity_basis": "pre_generation_ledger:exact_structured_incident_key",
+          "eligibility_reason": "incoming_not_newer_than_canonical",
+          "evaluated": false,
+          "promoted": false,
+          "cache_hit": false,
+          "model_call": false,
+          "action": "preserve_existing_canonical"
+        },
+        {
+          "category_key": "crime",
+          "source_headline": "Psychologist shares help for new moms as police make arrest in Fort Pierce baby's death - cw34.com",
+          "source_url": "https://cw34.com/news/local/psychologist-shares-help-for-new-moms-as-police-make-arrest-in-fort-pierce-babys-death",
+          "canonical_slug": "2026-12-21-3-month-old-dies-after-being-found-in-toilet-at-fort-pierce-home",
+          "canonical_headline": "Woman charged with murder in Fort Pierce infant’s death gets $510,000 bond",
+          "canonical_is_custom": false,
+          "identity_basis": "pre_generation_ledger:exact_structured_incident_key",
+          "eligibility_reason": "incoming_not_newer_than_canonical",
+          "evaluated": false,
+          "promoted": false,
+          "cache_hit": false,
+          "model_call": false,
+          "action": "preserve_existing_canonical"
+        },
         {
           "category_key": "crime",
           "source_headline": "St. Lucie County sheriff warns of warrant scam after Georgia arrest - WPEC",
@@ -346,40 +512,10 @@
         },
         {
           "category_key": "crime",
-          "source_headline": "Fort Pierce police arrest second suspect in infant's toilet death case - WPEC",
-          "source_url": "https://cbs12.com/news/local/fort-pierce-police-arrest-second-suspect-in-infants-toilet-death-case",
-          "canonical_slug": "2026-12-21-3-month-old-dies-after-being-found-in-toilet-at-fort-pierce-home",
-          "canonical_headline": "Woman charged with murder in death of infant found in Fort Pierce toilet",
-          "canonical_is_custom": false,
-          "identity_basis": "registry_same_event_and_persistent_story_skip",
-          "eligibility_reason": "incoming_not_newer_than_canonical",
-          "evaluated": false,
-          "promoted": false,
-          "cache_hit": false,
-          "model_call": false,
-          "action": "preserve_existing_canonical"
-        },
-        {
-          "category_key": "crime",
-          "source_headline": "Man accused of setting girlfriend on fire in St. Lucie County arrested after hours-long manhunt - WFLX",
-          "source_url": "https://www.wflx.com/2026/12/21/man-accused-setting-girlfriend-fire-st-lucie-county-arrested-after-hours-long-manhunt",
-          "canonical_slug": "2026-12-21-st-lucie-county-deputies-search-for-man-accused-of-setting-girlfriend-on-fire",
-          "canonical_headline": "$750,000 bond set for St. Lucie County man accused of setting girlfriend on fire",
-          "canonical_is_custom": false,
-          "identity_basis": "registry_same_event_and_persistent_story_skip",
-          "eligibility_reason": "incoming_not_newer_than_canonical",
-          "evaluated": false,
-          "promoted": false,
-          "cache_hit": false,
-          "model_call": false,
-          "action": "preserve_existing_canonical"
-        },
-        {
-          "category_key": "crime",
           "source_headline": "Fort Pierce mother arrested after 3-month-old baby found dead in toilet - WPTV",
           "source_url": "https://www.wptv.com/news/local-news/our-community/fort-pierce/fort-pierce-mother-arrested-after-3-month-old-baby-found-dead-in-toilet",
           "canonical_slug": "2026-12-21-3-month-old-dies-after-being-found-in-toilet-at-fort-pierce-home",
-          "canonical_headline": "Woman charged with murder in death of infant found in Fort Pierce toilet",
+          "canonical_headline": "Woman charged with murder in Fort Pierce infant’s death gets $510,000 bond",
           "canonical_is_custom": false,
           "identity_basis": "same_event_and_persistent_story_skip",
           "eligibility_reason": "material_update_source_already_absorbed",
@@ -394,9 +530,24 @@
           "source_headline": "Fort Pierce mother arrested after 3-month-old child found unresponsive in toilet - WPBF",
           "source_url": "https://www.wpbf.com/article/fort-pierce-baby-dies-toilet/74758829",
           "canonical_slug": "2026-12-21-3-month-old-dies-after-being-found-in-toilet-at-fort-pierce-home",
-          "canonical_headline": "Woman charged with murder in death of infant found in Fort Pierce toilet",
+          "canonical_headline": "Woman charged with murder in Fort Pierce infant’s death gets $510,000 bond",
           "canonical_is_custom": false,
           "identity_basis": "exact_source_and_persistent_story_skip",
+          "eligibility_reason": "incoming_not_newer_than_canonical",
+          "evaluated": false,
+          "promoted": false,
+          "cache_hit": false,
+          "model_call": false,
+          "action": "preserve_existing_canonical"
+        },
+        {
+          "category_key": "crime",
+          "source_headline": "Martin County mother, 14-year-old fight off man who opened car door, sheriff says - cw34.com",
+          "source_url": "https://cw34.com/newsletter-daily/martin-county-mother-14-year-old-fight-off-man-who-opened-car-door-sheriff-says-florida-news-local-news-florida-crime-local-crime",
+          "canonical_slug": "2026-12-22-man-arrested-in-martin-county-after-allegedly-grabbing-14-year-old-in-car",
+          "canonical_headline": "Man arrested in Martin County after allegedly grabbing 14-year-old in car",
+          "canonical_is_custom": false,
+          "identity_basis": "registry_same_event_and_persistent_story_skip",
           "eligibility_reason": "incoming_not_newer_than_canonical",
           "evaluated": false,
           "promoted": false,
@@ -408,17 +559,17 @@
       "new_publication_stale_rejected_count": 0,
       "generation_status": "success",
       "budget_seconds": 180.0,
-      "live_hero_headline": "$510,000 bond set for woman charged with murder in Fort Pierce infant’s death",
-      "generated_card_count": 1,
-      "elapsed_seconds": 108.097
+      "live_hero_headline": "Fort Pierce police arrest second suspect on murder charge in infant’s death",
+      "generated_card_count": 0,
+      "elapsed_seconds": 82.195
     },
     {
       "category_key": "business",
       "category_label": "Business & Development",
       "status": "category_eligibility_archive_recovery",
       "fetched_candidate_count": 24,
-      "fresh_candidate_count": 24,
-      "publishable_source_count": 13,
+      "fresh_candidate_count": 23,
+      "publishable_source_count": 12,
       "selected_source_count": 0,
       "cache_hit": false,
       "archive_recovery_requested": true,
@@ -435,9 +586,29 @@
       "article_framing_rejections": [],
       "category_eligibility_mode": "enforce",
       "category_eligibility_policy": "primary_business_development_focus_required",
-      "category_eligibility_assessed_count": 4,
-      "category_eligibility_rejection_count": 4,
+      "category_eligibility_assessed_count": 3,
+      "category_eligibility_rejection_count": 3,
       "category_eligibility_rejections": [
+        {
+          "contract_version": "1.0-business-development-primary-focus",
+          "category_key": "business",
+          "mode": "enforce",
+          "policy": "primary_business_development_focus_required",
+          "eligible": false,
+          "would_reject": true,
+          "reason": "competing_story_form_without_business_development_focus",
+          "positive_signals": [],
+          "competing_signals": [
+            "crime_public_safety:arrest"
+          ],
+          "local_nexus_signals": [
+            "source_locality:treasure coast",
+            "source_locality:st lucie county",
+            "source_locality:fort pierce"
+          ],
+          "headline": "St. Lucie County chimpanzee becomes first to receive lifesaving pacemaker",
+          "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/st-lucie-county-chimpanzee-becomes-first-to-receive-lifesaving-pacemaker"
+        },
         {
           "contract_version": "1.0-business-development-primary-focus",
           "category_key": "business",
@@ -471,58 +642,76 @@
             "crime_public_safety:arrested"
           ],
           "local_nexus_signals": [
-            "source_locality:fort pierce"
-          ],
-          "headline": "$510K bond set for woman charged with murder in death of Fort Pierce baby found in toilet",
-          "source_url": "https://www.wptv.com/news/local-news/our-community/fort-pierce/510k-bond-set-for-woman-charged-with-murder-in-death-of-fort-pierce-baby-found-in-toilet"
-        },
-        {
-          "contract_version": "1.0-business-development-primary-focus",
-          "category_key": "business",
-          "mode": "enforce",
-          "policy": "primary_business_development_focus_required",
-          "eligible": false,
-          "would_reject": true,
-          "reason": "competing_story_form_without_business_development_focus",
-          "positive_signals": [],
-          "competing_signals": [
-            "crime_public_safety:arrested"
-          ],
-          "local_nexus_signals": [
             "source_locality:st lucie county",
             "source_locality:fort pierce"
           ],
           "headline": "Second suspect arrested, faces murder charge in death of 3-month-old Fort Pierce baby found in toilet",
           "source_url": "https://www.wptv.com/news/local-news/our-community/fort-pierce/second-suspect-charged-with-murder-in-death-of-3-month-old-fort-pierce-baby-found-in-toilet"
-        },
-        {
-          "contract_version": "1.0-business-development-primary-focus",
-          "category_key": "business",
-          "mode": "enforce",
-          "policy": "primary_business_development_focus_required",
-          "eligible": false,
-          "would_reject": true,
-          "reason": "missing_primary_business_development_focus",
-          "positive_signals": [],
-          "competing_signals": [],
-          "local_nexus_signals": [
-            "source_locality:treasure coast"
-          ],
-          "headline": "When are the best and worst times to hit the roads over the Christmas holidays?",
-          "source_url": "https://www.wptv.com/traffic/when-are-the-best-and-worst-times-to-hit-the-roads-over-the-christmas-holidays"
         }
       ],
-      "published_story_duplicate_suppression_count": 0,
-      "published_story_duplicate_suppressions": [],
-      "story_aware_update_context_count": 0,
-      "story_aware_update_context_bindings": [],
+      "published_story_duplicate_suppression_count": 1,
+      "published_story_duplicate_suppressions": [
+        {
+          "category_key": "business",
+          "source_headline": "$510K bond set for woman charged with murder in death of Fort Pierce baby found in toilet",
+          "source_url": "https://www.wptv.com/news/local-news/our-community/fort-pierce/510k-bond-set-for-woman-charged-with-murder-in-death-of-fort-pierce-baby-found-in-toilet",
+          "editorial_story_id": "story_035422",
+          "canonical_slug": "2026-12-21-3-month-old-dies-after-being-found-in-toilet-at-fort-pierce-home",
+          "canonical_headline": "Woman charged with murder in Fort Pierce infant’s death gets $510,000 bond",
+          "basis": "authorized_canonical_identity_skip",
+          "reason": "registry_skip_story_already_published"
+        }
+      ],
+      "story_aware_update_context_count": 1,
+      "story_aware_update_context_bindings": [
+        {
+          "source_headline": "Second suspect arrested, faces murder charge in death of 3-month-old Fort Pierce baby found in toilet",
+          "source_url": "https://www.wptv.com/news/local-news/our-community/fort-pierce/second-suspect-charged-with-murder-in-death-of-3-month-old-fort-pierce-baby-found-in-toilet",
+          "publisher": "www.wptv.com",
+          "canonical_slug": "2026-12-21-3-month-old-dies-after-being-found-in-toilet-at-fort-pierce-home",
+          "canonical_headline": "Woman charged with murder in Fort Pierce infant’s death gets $510,000 bond",
+          "basis": "exact_structured_incident_key",
+          "identity_keys": [
+            "incident:named-person-death:janayizha-jones",
+            "story:story_035422",
+            "source:https://www.wptv.com/news/local-news/our-community/fort-pierce/second-suspect-charged-with-murder-in-death-of-3-month-old-fort-pierce-baby-found-in-toilet"
+          ],
+          "match_confidence": 0.99,
+          "evidence_dimensions": [
+            "incident",
+            "story"
+          ],
+          "decision_trace": [
+            "deterministic_identity_keys=incident:named-person-death:janayizha-jones,story:story_035422",
+            "write_authorized=True"
+          ],
+          "relationship": "same_event_verified",
+          "final_publication_action": "canonical_bound_before_generation"
+        }
+      ],
       "material_update_promotion_evaluation_count": 0,
       "material_update_promotion_count": 0,
       "material_update_promotion_cache_hit_count": 0,
       "material_update_promotion_model_call_count": 0,
-      "material_update_promotion_decisions": [],
+      "material_update_promotion_decisions": [
+        {
+          "category_key": "business",
+          "source_headline": "$510K bond set for woman charged with murder in death of Fort Pierce baby found in toilet",
+          "source_url": "https://www.wptv.com/news/local-news/our-community/fort-pierce/510k-bond-set-for-woman-charged-with-murder-in-death-of-fort-pierce-baby-found-in-toilet",
+          "canonical_slug": "2026-12-21-3-month-old-dies-after-being-found-in-toilet-at-fort-pierce-home",
+          "canonical_headline": "Woman charged with murder in Fort Pierce infant’s death gets $510,000 bond",
+          "canonical_is_custom": false,
+          "identity_basis": "pre_generation_ledger:exact_structured_incident_key",
+          "eligibility_reason": "material_update_source_already_absorbed",
+          "evaluated": false,
+          "promoted": false,
+          "cache_hit": false,
+          "model_call": false,
+          "action": "preserve_existing_canonical"
+        }
+      ],
       "new_publication_stale_rejected_count": 0,
-      "elapsed_seconds": 45.118
+      "elapsed_seconds": 50.62
     },
     {
       "category_key": "sports",
@@ -568,14 +757,14 @@
         "available_this_run": 2
       },
       "new_publication_stale_rejected_count": 0,
-      "elapsed_seconds": 27.454
+      "elapsed_seconds": 36.425
     },
     {
       "category_key": "things_to_do",
       "category_label": "Things To Do",
       "status": "category_eligibility_archive_recovery",
       "fetched_candidate_count": 24,
-      "fresh_candidate_count": 17,
+      "fresh_candidate_count": 18,
       "publishable_source_count": 5,
       "selected_source_count": 0,
       "cache_hit": false,
@@ -633,7 +822,7 @@
         }
       ],
       "new_publication_stale_rejected_count": 0,
-      "elapsed_seconds": 41.982
+      "elapsed_seconds": 50.641
     },
     {
       "category_key": "florida",
@@ -671,30 +860,23 @@
       "material_update_promotion_model_call_count": 0,
       "material_update_promotion_decisions": [],
       "new_publication_stale_rejected_count": 0,
-      "elapsed_seconds": 34.975
+      "elapsed_seconds": 35.221
     },
     {
       "category_key": "martin",
       "category_label": "Martin County",
-      "status": "generated_live",
-      "fetched_candidate_count": 25,
+      "status": "category_eligibility_archive_recovery",
+      "fetched_candidate_count": 26,
       "fresh_candidate_count": 24,
       "publishable_source_count": 2,
-      "selected_source_count": 1,
+      "selected_source_count": 0,
       "cache_hit": false,
-      "archive_recovery_requested": false,
-      "attempt_count": 1,
-      "attempts": [
-        {
-          "attempt": 1,
-          "timeout_seconds": 120.0,
-          "elapsed_seconds": 15.293,
-          "result": "success"
-        }
-      ],
-      "model_elapsed_seconds": 15.293,
-      "failure_code": "",
-      "failure_summary": "",
+      "archive_recovery_requested": true,
+      "attempt_count": 0,
+      "attempts": [],
+      "model_elapsed_seconds": 0.0,
+      "failure_code": "no_category_eligible_sources",
+      "failure_summary": "No source passed Martin County category eligibility contract",
       "sports_expired_event_preview_count": 0,
       "sports_expired_event_previews": [],
       "contextual_update_lead_rejection_count": 0,
@@ -706,8 +888,18 @@
       "category_eligibility_assessed_count": 2,
       "category_eligibility_rejection_count": 0,
       "category_eligibility_rejections": [],
-      "published_story_duplicate_suppression_count": 1,
+      "published_story_duplicate_suppression_count": 2,
       "published_story_duplicate_suppressions": [
+        {
+          "category_key": "martin",
+          "source_headline": "Mother and daughter safe after attempted attack in Martin County Walgreens parking lot - WPBF",
+          "source_url": "https://www.wpbf.com/article/florida-martin-county-walgreens-parking-lot-attack/74776600",
+          "editorial_story_id": "story_035803",
+          "canonical_slug": "2026-12-22-man-arrested-in-martin-county-after-allegedly-grabbing-14-year-old-in-car",
+          "canonical_headline": "Man arrested in Martin County after allegedly grabbing 14-year-old in car",
+          "basis": "registry_same_event_and_persistent_story_skip",
+          "reason": "registry_skip_story_already_published"
+        },
         {
           "category_key": "martin",
           "source_headline": "Martin County mother, 14-year-old fight off man who opened car door, sheriff says - WPEC",
@@ -721,11 +913,42 @@
       ],
       "story_aware_update_context_count": 0,
       "story_aware_update_context_bindings": [],
-      "material_update_promotion_evaluation_count": 0,
+      "material_update_promotion_evaluation_count": 1,
       "material_update_promotion_count": 0,
       "material_update_promotion_cache_hit_count": 0,
-      "material_update_promotion_model_call_count": 0,
+      "material_update_promotion_model_call_count": 1,
       "material_update_promotion_decisions": [
+        {
+          "category_key": "martin",
+          "source_headline": "Mother and daughter safe after attempted attack in Martin County Walgreens parking lot - WPBF",
+          "source_url": "https://www.wpbf.com/article/florida-martin-county-walgreens-parking-lot-attack/74776600",
+          "canonical_slug": "2026-12-22-man-arrested-in-martin-county-after-allegedly-grabbing-14-year-old-in-car",
+          "canonical_headline": "Man arrested in Martin County after allegedly grabbing 14-year-old in car",
+          "canonical_is_custom": false,
+          "identity_basis": "registry_same_event_and_persistent_story_skip",
+          "eligibility_reason": "newer_source_requires_materiality_decision",
+          "evaluated": true,
+          "promoted": false,
+          "cache_hit": false,
+          "model_call": true,
+          "action": "preserve_existing_canonical",
+          "semantic_status": "validated",
+          "semantic_action": "duplicate_use_existing_canonical",
+          "confidence": 0.99,
+          "shared_anchors": [
+            "Martin County suspect Roberto Carlos Mendoza, identified in the canonical as Roberto Carlos Mendoza-Mendoza, age 27",
+            "Suspect allegedly opened a vehicle's passenger door and grabbed a 14-year-old girl by the arm",
+            "Teen moved into the backseat and her mother threatened to use a firearm",
+            "Deputies found the suspect passed out in a pickup truck",
+            "Same charges: burglary with an assault or battery, battery and trespassing"
+          ],
+          "novel_facts": [
+            "Incoming identifies the incident location as the Walgreens parking lot on U.S. 1",
+            "Incoming includes the sheriff's office reminder to remain aware of surroundings and keep vehicle doors locked"
+          ],
+          "reason": "The distinctive encounter, suspect, escape sequence, arrest circumstances and charges establish the same incident. The added parking-lot location and routine safety advice do not materially change the reported allegations, outcome or public-service information. Preserve the existing canonical without rewriting it.",
+          "validation_errors": []
+        },
         {
           "category_key": "martin",
           "source_headline": "Martin County mother, 14-year-old fight off man who opened car door, sheriff says - WPEC",
@@ -743,18 +966,14 @@
         }
       ],
       "new_publication_stale_rejected_count": 0,
-      "generation_status": "success",
-      "budget_seconds": 180.0,
-      "live_hero_headline": "Man faces charges after teen grabbed at Martin County Walgreens",
-      "generated_card_count": 0,
-      "elapsed_seconds": 49.682
+      "elapsed_seconds": 49.777
     },
     {
       "category_key": "st_lucie",
       "category_label": "St. Lucie County",
       "status": "generated_live",
       "fetched_candidate_count": 30,
-      "fresh_candidate_count": 23,
+      "fresh_candidate_count": 21,
       "publishable_source_count": 10,
       "selected_source_count": 10,
       "cache_hit": false,
@@ -764,11 +983,11 @@
         {
           "attempt": 1,
           "timeout_seconds": 120.0,
-          "elapsed_seconds": 36.511,
+          "elapsed_seconds": 77.933,
           "result": "success"
         }
       ],
-      "model_elapsed_seconds": 36.511,
+      "model_elapsed_seconds": 77.933,
       "failure_code": "",
       "failure_summary": "",
       "sports_expired_event_preview_count": 0,
@@ -782,8 +1001,38 @@
       "category_eligibility_assessed_count": 10,
       "category_eligibility_rejection_count": 0,
       "category_eligibility_rejections": [],
-      "published_story_duplicate_suppression_count": 7,
+      "published_story_duplicate_suppression_count": 9,
       "published_story_duplicate_suppressions": [
+        {
+          "category_key": "st_lucie",
+          "source_headline": "Judge sets bond for second suspect in Fort Pierce infant’s death - WPEC",
+          "source_url": "https://cbs12.com/news/local/fort-pierce-infant-death-fort-pierce-baby-death-janayizha-jones-anteeshia-almore-infant-found-in-toilet-second-degree-murder-charge-tampering-with-evidence-child-neglect-charge-st-lucie-county-fort-pierce-police-department-first-court-appearanc",
+          "editorial_story_id": "story_035422",
+          "canonical_slug": "2026-12-21-3-month-old-dies-after-being-found-in-toilet-at-fort-pierce-home",
+          "canonical_headline": "Woman charged with murder in Fort Pierce infant’s death gets $510,000 bond",
+          "basis": "authorized_canonical_identity_skip",
+          "reason": "registry_skip_story_already_published"
+        },
+        {
+          "category_key": "st_lucie",
+          "source_headline": "$510K bond set for woman charged with murder in death of Fort Pierce baby found in toilet",
+          "source_url": "https://www.wptv.com/news/local-news/our-community/fort-pierce/510k-bond-set-for-woman-charged-with-murder-in-death-of-fort-pierce-baby-found-in-toilet",
+          "editorial_story_id": "story_035422",
+          "canonical_slug": "2026-12-21-3-month-old-dies-after-being-found-in-toilet-at-fort-pierce-home",
+          "canonical_headline": "Woman charged with murder in Fort Pierce infant’s death gets $510,000 bond",
+          "basis": "authorized_canonical_identity_skip",
+          "reason": "registry_skip_story_already_published"
+        },
+        {
+          "category_key": "st_lucie",
+          "source_headline": "$510K bond set for woman charged with murder in death of Fort Pierce baby found in toilet - WPTV",
+          "source_url": "https://www.wptv.com/news/local-news/our-community/fort-pierce/510k-bond-set-for-woman-charged-with-murder-in-death-of-fort-pierce-baby-found-in-toilet",
+          "editorial_story_id": "story_035422",
+          "canonical_slug": "2026-12-21-3-month-old-dies-after-being-found-in-toilet-at-fort-pierce-home",
+          "canonical_headline": "Woman charged with murder in Fort Pierce infant’s death gets $510,000 bond",
+          "basis": "authorized_canonical_identity_skip",
+          "reason": "registry_skip_story_already_published"
+        },
         {
           "category_key": "st_lucie",
           "source_headline": "Teacher Feature: St. Lucie County graduate returns home to teach second grade - WPEC",
@@ -800,18 +1049,18 @@
           "source_url": "https://www.wpbf.com/article/florida-fort-pierce-baby-infant-toilet-dead-arrest/74775365",
           "editorial_story_id": "story_035422",
           "canonical_slug": "2026-12-21-3-month-old-dies-after-being-found-in-toilet-at-fort-pierce-home",
-          "canonical_headline": "Woman charged with murder in death of infant found in Fort Pierce toilet",
+          "canonical_headline": "Woman charged with murder in Fort Pierce infant’s death gets $510,000 bond",
           "basis": "registry_same_event_and_persistent_story_skip",
           "reason": "registry_skip_story_already_published"
         },
         {
           "category_key": "st_lucie",
-          "source_headline": "Fort Pierce mother arrested after 3-month-old baby found dead in toilet - WPTV",
-          "source_url": "https://www.wptv.com/news/local-news/our-community/fort-pierce/fort-pierce-mother-arrested-after-3-month-old-baby-found-dead-in-toilet",
+          "source_headline": "Fort Pierce mother arrested after 3-month-old child found unresponsive in toilet - WPBF",
+          "source_url": "https://www.wpbf.com/article/fort-pierce-baby-dies-toilet/74758829",
           "editorial_story_id": "story_035422",
           "canonical_slug": "2026-12-21-3-month-old-dies-after-being-found-in-toilet-at-fort-pierce-home",
-          "canonical_headline": "Woman charged with murder in death of infant found in Fort Pierce toilet",
-          "basis": "same_event_and_persistent_story_skip",
+          "canonical_headline": "Woman charged with murder in Fort Pierce infant’s death gets $510,000 bond",
+          "basis": "exact_source_and_persistent_story_skip",
           "reason": "registry_skip_story_already_published"
         },
         {
@@ -843,38 +1092,53 @@
           "canonical_headline": "Remains found at St. Lucie County solar farm identified as 30-year-old Davie man",
           "basis": "registry_same_event_and_persistent_story_skip",
           "reason": "registry_skip_story_already_published"
-        },
-        {
-          "category_key": "st_lucie",
-          "source_headline": "Man accused of setting girlfriend on fire in St. Lucie County arrested after hours-long manhunt - WPTV",
-          "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/deputies-search-for-armed-and-dangerous-man-accused-of-setting-woman-on-fire-slcso",
-          "editorial_story_id": "story_035302",
-          "canonical_slug": "2026-12-21-st-lucie-county-deputies-search-for-man-accused-of-setting-girlfriend-on-fire",
-          "canonical_headline": "$750,000 bond set for St. Lucie County man accused of setting girlfriend on fire",
-          "basis": "exact_source_and_persistent_story_skip",
-          "reason": "registry_skip_story_already_published"
         }
       ],
-      "story_aware_update_context_count": 1,
+      "story_aware_update_context_count": 2,
       "story_aware_update_context_bindings": [
         {
-          "source_headline": "Judge sets $510,000 bond for Fort Pierce woman charged with murder in death of 3-month-old - WPBF",
-          "source_url": "https://www.wpbf.com/article/fort-pierce-woman-510000-bond-murder-baby-toilet-death-florida/74782831",
-          "publisher": "www.wpbf.com",
+          "source_headline": "Second suspect arrested, faces murder charge in death of 3-month-old Fort Pierce baby found in toilet",
+          "source_url": "https://www.wptv.com/news/local-news/our-community/fort-pierce/second-suspect-charged-with-murder-in-death-of-3-month-old-fort-pierce-baby-found-in-toilet",
+          "publisher": "www.wptv.com",
           "canonical_slug": "2026-12-21-3-month-old-dies-after-being-found-in-toilet-at-fort-pierce-home",
-          "canonical_headline": "Woman charged with murder in death of infant found in Fort Pierce toilet",
+          "canonical_headline": "Woman charged with murder in Fort Pierce infant’s death gets $510,000 bond",
           "basis": "exact_structured_incident_key",
           "identity_keys": [
-            "incident:named-person-death:denzell-pride",
-            "story:story_035943",
-            "source:https://www.wpbf.com/article/fort-pierce-woman-510000-bond-murder-baby-toilet-death-florida/74782831"
+            "incident:named-person-death:janayizha-jones",
+            "story:story_035422",
+            "source:https://www.wptv.com/news/local-news/our-community/fort-pierce/second-suspect-charged-with-murder-in-death-of-3-month-old-fort-pierce-baby-found-in-toilet"
           ],
           "match_confidence": 0.99,
           "evidence_dimensions": [
-            "incident"
+            "incident",
+            "story"
           ],
           "decision_trace": [
-            "deterministic_identity_keys=incident:named-person-death:denzell-pride",
+            "deterministic_identity_keys=incident:named-person-death:janayizha-jones,story:story_035422",
+            "write_authorized=True"
+          ],
+          "relationship": "same_event_verified",
+          "final_publication_action": "canonical_bound_before_generation"
+        },
+        {
+          "source_headline": "Second suspect arrested, faces murder charge in death of 3-month-old Fort Pierce baby found in toilet - WPTV",
+          "source_url": "https://www.wptv.com/news/local-news/our-community/fort-pierce/second-suspect-charged-with-murder-in-death-of-3-month-old-fort-pierce-baby-found-in-toilet",
+          "publisher": "www.wptv.com",
+          "canonical_slug": "2026-12-21-3-month-old-dies-after-being-found-in-toilet-at-fort-pierce-home",
+          "canonical_headline": "Woman charged with murder in Fort Pierce infant’s death gets $510,000 bond",
+          "basis": "exact_structured_incident_key",
+          "identity_keys": [
+            "incident:named-person-death:janayizha-jones",
+            "story:story_035422",
+            "source:https://www.wptv.com/news/local-news/our-community/fort-pierce/second-suspect-charged-with-murder-in-death-of-3-month-old-fort-pierce-baby-found-in-toilet"
+          ],
+          "match_confidence": 0.99,
+          "evidence_dimensions": [
+            "incident",
+            "story"
+          ],
+          "decision_trace": [
+            "deterministic_identity_keys=incident:named-person-death:janayizha-jones,story:story_035422",
             "write_authorized=True"
           ],
           "relationship": "same_event_verified",
@@ -886,6 +1150,51 @@
       "material_update_promotion_cache_hit_count": 1,
       "material_update_promotion_model_call_count": 0,
       "material_update_promotion_decisions": [
+        {
+          "category_key": "st_lucie",
+          "source_headline": "Judge sets bond for second suspect in Fort Pierce infant’s death - WPEC",
+          "source_url": "https://cbs12.com/news/local/fort-pierce-infant-death-fort-pierce-baby-death-janayizha-jones-anteeshia-almore-infant-found-in-toilet-second-degree-murder-charge-tampering-with-evidence-child-neglect-charge-st-lucie-county-fort-pierce-police-department-first-court-appearanc",
+          "canonical_slug": "2026-12-21-3-month-old-dies-after-being-found-in-toilet-at-fort-pierce-home",
+          "canonical_headline": "Woman charged with murder in Fort Pierce infant’s death gets $510,000 bond",
+          "canonical_is_custom": false,
+          "identity_basis": "pre_generation_ledger:exact_structured_incident_key",
+          "eligibility_reason": "incoming_not_newer_than_canonical",
+          "evaluated": false,
+          "promoted": false,
+          "cache_hit": false,
+          "model_call": false,
+          "action": "preserve_existing_canonical"
+        },
+        {
+          "category_key": "st_lucie",
+          "source_headline": "$510K bond set for woman charged with murder in death of Fort Pierce baby found in toilet",
+          "source_url": "https://www.wptv.com/news/local-news/our-community/fort-pierce/510k-bond-set-for-woman-charged-with-murder-in-death-of-fort-pierce-baby-found-in-toilet",
+          "canonical_slug": "2026-12-21-3-month-old-dies-after-being-found-in-toilet-at-fort-pierce-home",
+          "canonical_headline": "Woman charged with murder in Fort Pierce infant’s death gets $510,000 bond",
+          "canonical_is_custom": false,
+          "identity_basis": "pre_generation_ledger:exact_structured_incident_key",
+          "eligibility_reason": "material_update_source_already_absorbed",
+          "evaluated": false,
+          "promoted": false,
+          "cache_hit": false,
+          "model_call": false,
+          "action": "preserve_existing_canonical"
+        },
+        {
+          "category_key": "st_lucie",
+          "source_headline": "$510K bond set for woman charged with murder in death of Fort Pierce baby found in toilet - WPTV",
+          "source_url": "https://www.wptv.com/news/local-news/our-community/fort-pierce/510k-bond-set-for-woman-charged-with-murder-in-death-of-fort-pierce-baby-found-in-toilet",
+          "canonical_slug": "2026-12-21-3-month-old-dies-after-being-found-in-toilet-at-fort-pierce-home",
+          "canonical_headline": "Woman charged with murder in Fort Pierce infant’s death gets $510,000 bond",
+          "canonical_is_custom": false,
+          "identity_basis": "pre_generation_ledger:exact_structured_incident_key",
+          "eligibility_reason": "material_update_source_already_absorbed",
+          "evaluated": false,
+          "promoted": false,
+          "cache_hit": false,
+          "model_call": false,
+          "action": "preserve_existing_canonical"
+        },
         {
           "category_key": "st_lucie",
           "source_headline": "Teacher Feature: St. Lucie County graduate returns home to teach second grade - WPEC",
@@ -906,7 +1215,7 @@
           "source_headline": "Fort Pierce woman charged with murder in death of 3-month-old found face down in toilet - WPBF",
           "source_url": "https://www.wpbf.com/article/florida-fort-pierce-baby-infant-toilet-dead-arrest/74775365",
           "canonical_slug": "2026-12-21-3-month-old-dies-after-being-found-in-toilet-at-fort-pierce-home",
-          "canonical_headline": "Woman charged with murder in death of infant found in Fort Pierce toilet",
+          "canonical_headline": "Woman charged with murder in Fort Pierce infant’s death gets $510,000 bond",
           "canonical_is_custom": false,
           "identity_basis": "registry_same_event_and_persistent_story_skip",
           "eligibility_reason": "material_update_source_already_absorbed",
@@ -918,13 +1227,13 @@
         },
         {
           "category_key": "st_lucie",
-          "source_headline": "Fort Pierce mother arrested after 3-month-old baby found dead in toilet - WPTV",
-          "source_url": "https://www.wptv.com/news/local-news/our-community/fort-pierce/fort-pierce-mother-arrested-after-3-month-old-baby-found-dead-in-toilet",
+          "source_headline": "Fort Pierce mother arrested after 3-month-old child found unresponsive in toilet - WPBF",
+          "source_url": "https://www.wpbf.com/article/fort-pierce-baby-dies-toilet/74758829",
           "canonical_slug": "2026-12-21-3-month-old-dies-after-being-found-in-toilet-at-fort-pierce-home",
-          "canonical_headline": "Woman charged with murder in death of infant found in Fort Pierce toilet",
+          "canonical_headline": "Woman charged with murder in Fort Pierce infant’s death gets $510,000 bond",
           "canonical_is_custom": false,
-          "identity_basis": "same_event_and_persistent_story_skip",
-          "eligibility_reason": "material_update_source_already_absorbed",
+          "identity_basis": "exact_source_and_persistent_story_skip",
+          "eligibility_reason": "incoming_not_newer_than_canonical",
           "evaluated": false,
           "promoted": false,
           "cache_hit": false,
@@ -990,37 +1299,22 @@
           "cache_hit": false,
           "model_call": false,
           "action": "preserve_existing_canonical"
-        },
-        {
-          "category_key": "st_lucie",
-          "source_headline": "Man accused of setting girlfriend on fire in St. Lucie County arrested after hours-long manhunt - WPTV",
-          "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/deputies-search-for-armed-and-dangerous-man-accused-of-setting-woman-on-fire-slcso",
-          "canonical_slug": "2026-12-21-st-lucie-county-deputies-search-for-man-accused-of-setting-girlfriend-on-fire",
-          "canonical_headline": "$750,000 bond set for St. Lucie County man accused of setting girlfriend on fire",
-          "canonical_is_custom": false,
-          "identity_basis": "exact_source_and_persistent_story_skip",
-          "eligibility_reason": "incoming_not_newer_than_canonical",
-          "evaluated": false,
-          "promoted": false,
-          "cache_hit": false,
-          "model_call": false,
-          "action": "preserve_existing_canonical"
         }
       ],
       "new_publication_stale_rejected_count": 0,
       "generation_status": "success",
       "budget_seconds": 180.0,
-      "live_hero_headline": "Judge sets $510,000 bond for woman charged with murder in Fort Pierce infant’s death",
-      "generated_card_count": 1,
-      "elapsed_seconds": 87.505
+      "live_hero_headline": "Judge sets $510,000 bond for Fort Pierce woman charged in infant's death",
+      "generated_card_count": 3,
+      "elapsed_seconds": 194.722
     },
     {
       "category_key": "indian_river",
       "category_label": "Indian River County",
       "status": "category_eligibility_archive_recovery",
-      "fetched_candidate_count": 25,
+      "fetched_candidate_count": 26,
       "fresh_candidate_count": 25,
-      "publishable_source_count": 9,
+      "publishable_source_count": 6,
       "selected_source_count": 0,
       "cache_hit": false,
       "archive_recovery_requested": true,
@@ -1037,20 +1331,72 @@
       "article_framing_rejections": [],
       "category_eligibility_mode": "existing_geographic_enforce",
       "category_eligibility_policy": "county_locality",
-      "category_eligibility_assessed_count": 9,
+      "category_eligibility_assessed_count": 6,
       "category_eligibility_rejection_count": 0,
       "category_eligibility_rejections": [],
-      "published_story_duplicate_suppression_count": 0,
-      "published_story_duplicate_suppressions": [],
-      "story_aware_update_context_count": 0,
-      "story_aware_update_context_bindings": [],
+      "published_story_duplicate_suppression_count": 1,
+      "published_story_duplicate_suppressions": [
+        {
+          "category_key": "indian_river",
+          "source_headline": "$510K bond set for woman charged with murder in death of Fort Pierce baby found in toilet",
+          "source_url": "https://www.wptv.com/news/local-news/our-community/fort-pierce/510k-bond-set-for-woman-charged-with-murder-in-death-of-fort-pierce-baby-found-in-toilet",
+          "editorial_story_id": "story_035422",
+          "canonical_slug": "2026-12-21-3-month-old-dies-after-being-found-in-toilet-at-fort-pierce-home",
+          "canonical_headline": "Woman charged with murder in Fort Pierce infant’s death gets $510,000 bond",
+          "basis": "authorized_canonical_identity_skip",
+          "reason": "registry_skip_story_already_published"
+        }
+      ],
+      "story_aware_update_context_count": 1,
+      "story_aware_update_context_bindings": [
+        {
+          "source_headline": "Second suspect arrested, faces murder charge in death of 3-month-old Fort Pierce baby found in toilet",
+          "source_url": "https://www.wptv.com/news/local-news/our-community/fort-pierce/second-suspect-charged-with-murder-in-death-of-3-month-old-fort-pierce-baby-found-in-toilet",
+          "publisher": "www.wptv.com",
+          "canonical_slug": "2026-12-21-3-month-old-dies-after-being-found-in-toilet-at-fort-pierce-home",
+          "canonical_headline": "Woman charged with murder in Fort Pierce infant’s death gets $510,000 bond",
+          "basis": "exact_structured_incident_key",
+          "identity_keys": [
+            "incident:named-person-death:janayizha-jones",
+            "story:story_035422",
+            "source:https://www.wptv.com/news/local-news/our-community/fort-pierce/second-suspect-charged-with-murder-in-death-of-3-month-old-fort-pierce-baby-found-in-toilet"
+          ],
+          "match_confidence": 0.99,
+          "evidence_dimensions": [
+            "incident",
+            "story"
+          ],
+          "decision_trace": [
+            "deterministic_identity_keys=incident:named-person-death:janayizha-jones,story:story_035422",
+            "write_authorized=True"
+          ],
+          "relationship": "same_event_verified",
+          "final_publication_action": "canonical_bound_before_generation"
+        }
+      ],
       "material_update_promotion_evaluation_count": 0,
       "material_update_promotion_count": 0,
       "material_update_promotion_cache_hit_count": 0,
       "material_update_promotion_model_call_count": 0,
-      "material_update_promotion_decisions": [],
+      "material_update_promotion_decisions": [
+        {
+          "category_key": "indian_river",
+          "source_headline": "$510K bond set for woman charged with murder in death of Fort Pierce baby found in toilet",
+          "source_url": "https://www.wptv.com/news/local-news/our-community/fort-pierce/510k-bond-set-for-woman-charged-with-murder-in-death-of-fort-pierce-baby-found-in-toilet",
+          "canonical_slug": "2026-12-21-3-month-old-dies-after-being-found-in-toilet-at-fort-pierce-home",
+          "canonical_headline": "Woman charged with murder in Fort Pierce infant’s death gets $510,000 bond",
+          "canonical_is_custom": false,
+          "identity_basis": "pre_generation_ledger:exact_structured_incident_key",
+          "eligibility_reason": "material_update_source_already_absorbed",
+          "evaluated": false,
+          "promoted": false,
+          "cache_hit": false,
+          "model_call": false,
+          "action": "preserve_existing_canonical"
+        }
+      ],
       "new_publication_stale_rejected_count": 0,
-      "elapsed_seconds": 40.528
+      "elapsed_seconds": 46.078
     }
   ]
 }
