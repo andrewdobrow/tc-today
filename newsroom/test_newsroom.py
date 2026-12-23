@@ -2,7 +2,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from newsroom import connect, import_archive, get_article, latest, save_draft, FIELDS
+from newsroom import connect, import_archive, get_article, latest, save_draft, sanitize, plain_html, FIELDS
 
 class NewsroomTests(unittest.TestCase):
     def setUp(self):
@@ -59,6 +59,30 @@ class NewsroomTests(unittest.TestCase):
                 import_archive(self.db,self.root)
             self.assertEqual(get_article(self.db,"story")["present"],1)
 
+    def test_rich_draft_persists_and_sanitizes(self):
+        import_archive(self.db,self.root)
+        article=get_article(self.db,"story")
+        values={k:article[k] for k in FIELDS}
+        values["body_html"] = '<h2>Section</h2><p>Text <strong>bold</strong> <em>italic</em> <a onclick="evil()" href="https://example.com">link</a><a href="javascript:evil()">bad</a></p><script>evil()</script>'
+        save_draft(self.db,"story",0,article["digest"],values)
+        draft=latest(self.db,"story")
+        self.assertIn("<strong>bold</strong>",draft["body_html"])
+        self.assertIn("<em>italic</em>",draft["body_html"])
+        self.assertIn('href="https://example.com"',draft["body_html"])
+        self.assertNotIn("evil()",draft["body_html"])
+        self.assertNotIn("javascript:",draft["body_html"])
+        self.assertIn("Text bold italic linkbad",draft["body"])
+        self.assertEqual(get_article(self.db,"story")["body"],article["body"])
+
+    def test_source_formatting_extraction(self):
+        import_archive(self.db,self.root)
+        article=get_article(self.db,"story")
+        markup=sanitize(article["source_html"],extract=True)
+        self.assertIn("<strong>paragraph</strong>",markup)
+        self.assertNotIn("private()",markup)
+        self.assertNotIn("not body",markup)
+        self.assertEqual(plain_html("A < B\n\nSecond paragraph"),"<p>A &lt; B</p><p>Second paragraph</p>")
+
     def test_path_traversal_rejected(self):
         self.row["slug"]="../private"
         (self.root / "archive.json").write_text(json.dumps([self.row]))
@@ -67,3 +91,4 @@ class NewsroomTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
