@@ -248,3 +248,7 @@ See [ENGINE_SHADOW_REPORT.md](ENGINE_SHADOW_REPORT.md). Remaining before enforce
 ## Phase 14: shared authenticated editorial authority
 
 The proposed shared ledger uses the existing Supabase backend with a separate private schema, explicit newsroom operator access, serialized approval revisions and a dedicated read-only engine credential. Its deployment package is intentionally isolated; no live database, membership behavior, editor drafts, renderer or site deployment changes on merge. See [the shared authority setup and constraints](remote/README.md). Both local and remote shadow paths remain opt-in and advisory.
+
+## Phase 15: authenticated shared editor
+
+The browser preview now uses the existing newsroom interface with named reader/editor/publisher roles, private durable shared draft revisions, server-validated exact-revision review and atomic approval recording. It is a separate opt-in loopback application configured for a private HTTPS rehearsal. Local workspace behavior remains available; no shared uploads or production publication is enabled. See [shared editor configuration and safety boundaries](remote/README.md#phase-15--actual-shared-editor-preview).

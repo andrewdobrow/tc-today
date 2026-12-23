@@ -593,7 +593,7 @@ EDITOR_JS += r"""
      const chooseButton=button('Choose or upload image',()=>openPicker(ref=>{
        replaceUrl(photo,ref);if(i===0)setFirst();render(i);changed();
      }),false,'Choose or upload photo '+(i+1),'secondary choose-image');
-     fields.append(chooseButton);
+     if(picker)fields.append(chooseButton);
      const details=make('details');details.append(make('summary','','Alt text, caption and credit'));
      for(const [key,label,multiline] of [['alt','Alternative text',false],['caption','Caption',true],['credit','Photo credit',false]]){
        const input=fieldFor(details,photo,key,i,label,multiline);
@@ -632,22 +632,26 @@ EDITOR_JS += r"""
 """
 
 
-def page(title, body, active="articles", crumb=None):
+def page(title, body, active="articles", crumb=None, *, shared=False, session=None):
     nav = [("overview", "/", "◫", "Overview"), ("articles", "/articles", "▤", "Articles"),
            ("drafts", "/drafts", "✎", "Drafts"), ("media", "/media", "▧", "Media library"), ("integrity", "/integrity", "✓", "Content integrity")]
+    if shared:
+        nav=[item for item in nav if item[0] not in ("media","integrity")]
+    note=('<strong>Shared workspace</strong>Drafts are stored privately. No changes are published.' if shared else '<strong>Local workspace</strong>Drafts are saved on this computer. No edits are published.')
+    badge=('<span class="local">Shared preview · '+esc(session["role"].title())+'</span><form action="/logout" method="post" style="margin:0"><input type="hidden" name="token" value="'+esc(session["csrf"])+'"><button class="secondary">Sign out</button></form>' if shared and session else '<span class="local">Local only</span>')
     links = "".join('<a class="nav-item'+(" active" if key==active else "")+'" href="'+url+'"><span class="nav-icon" aria-hidden="true">'+icon+'</span>'+label+'</a>' for key,url,icon,label in nav)
-    return ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(title)+' | TCT Newsroom</title><style>'+STYLE+'</style><script src="/editor.js" defer></script></head><body><div class="shell"><aside class="sidebar"><a class="brand" href="/">Treasure Coast<br>Today<span>Newsroom</span></a><div class="nav-label">Editorial</div><nav class="nav-list">'+links+'</nav><div class="sidebar-note"><strong>Local workspace</strong>Drafts are saved on this computer. No edits are published.</div></aside><div class="workspace"><header class="topbar"><span class="crumb">'+esc(crumb or title)+'</span><span class="local">Local only</span></header><main>'+body+'</main></div></div></body></html>')
+    return ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(title)+' | TCT Newsroom</title><style>'+STYLE+'</style><script src="/editor.js" defer></script></head><body><div class="shell"><aside class="sidebar"><a class="brand" href="/">Treasure Coast<br>Today<span>Newsroom</span></a><div class="nav-label">Editorial</div><nav class="nav-list">'+links+'</nav><div class="sidebar-note">'+note+'</div></aside><div class="workspace"><header class="topbar"><span class="crumb">'+esc(crumb or title)+'</span>'+badge+'</header><main>'+body+'</main></div></div></body></html>')
 
 
 def article_link(slug):
     return "/article?"+urlencode({"slug":slug})
 
 
-def status_badge(row):
+def status_badge(row,shared=False):
     if not row["present"]:
         return '<span class="badge warn">Source removed</span>'
     if row["revision"] is not None:
-        return '<span class="badge draft">Local draft</span>'
+        return '<span class="badge draft">'+("Shared draft" if shared else "Local draft")+'</span>'
     return '<span class="badge">Archived</span>'
 
 
@@ -662,7 +666,7 @@ def article_query(db, route, q="", offset=0):
     return count,rows
 
 
-def listing(db, route, params):
+def listing(db, route, params, *, shared=False):
     q = params.get("q",[""])[0][:200]
     try:
         offset=max(0,min(int(params.get("offset",["0"])[0]),100000))
@@ -670,7 +674,7 @@ def listing(db, route, params):
         offset=0
     count,rows=article_query(db,route,q,offset)
     title="Drafts" if route=="drafts" else "Articles"
-    body='<div class="heading"><div><h1>'+title+'</h1><p class="muted">'+str(count)+' '+("local drafts" if route=="drafts" else "imported archive articles")+'</p></div></div>'
+    body='<div class="heading"><div><h1>'+title+'</h1><p class="muted">'+str(count)+' '+(("shared drafts" if shared else "local drafts") if route=="drafts" else "imported archive articles")+'</p></div></div>'
     body+='<form class="search" action="/'+route+'"><input aria-label="Search articles" name="q" placeholder="Search titles or categories" value="'+esc(q)+'"><button>Search</button></form>'
     if not rows:
         return body+'<div class="panel empty">No matching '+title.lower()+'.</div>'
@@ -678,7 +682,7 @@ def listing(db, route, params):
     for r in rows:
         link=esc(article_link(r["slug"]))
         title=esc(r["draft_headline"] or r["headline"])
-        body+='<tr><td><a class="headline" href="'+link+'">'+title+'</a></td><td>'+esc(r["category"])+'</td><td class="nowrap">'+esc(r["published"])+'</td><td>'+status_badge(r)+'</td><td><a href="'+link+'" aria-label="Edit '+title+'">Edit →</a></td></tr>'
+        body+='<tr><td><a class="headline" href="'+link+'">'+title+'</a></td><td>'+esc(r["category"])+'</td><td class="nowrap">'+esc(r["published"])+'</td><td>'+status_badge(r,shared)+'</td><td><a href="'+link+'" aria-label="Edit '+title+'">Edit →</a></td></tr>'
     body+='</tbody></table></div><div class="pagination">'
     if offset:
         body+='<a class="button secondary" href="/'+route+'?'+esc(urlencode({"q":q,"offset":max(0,offset-40)}))+'">Previous</a>'
@@ -688,12 +692,12 @@ def listing(db, route, params):
     return body+'</div>'
 
 
-def overview(db):
+def overview(db, *, shared=False):
     count=db.execute("SELECT COUNT(*) FROM catalog WHERE present=1").fetchone()[0]
     drafts=db.execute("SELECT COUNT(DISTINCT slug) FROM drafts").fetchone()[0]
     categories=db.execute("SELECT category,COUNT(*) AS n FROM catalog WHERE present=1 GROUP BY category ORDER BY n DESC").fetchall()
-    body='<div class="heading"><div><h1>Editorial overview</h1><p class="muted">Manage your imported archive and local editorial drafts.</p></div><a class="button" href="/articles">Browse articles</a></div><div class="cards">'
-    for label,n,link,detail in [("Archived articles",count,"/articles","Browse the imported archive"),("Local drafts",drafts,"/drafts","Continue editing"),("Article categories",len(categories),"/articles","Search by category")]:
+    body='<div class="heading"><div><h1>Editorial overview</h1><p class="muted">Manage your imported archive and '+("shared" if shared else "local")+' editorial drafts.</p></div><a class="button" href="/articles">Browse articles</a></div><div class="cards">'
+    for label,n,link,detail in [("Archived articles",count,"/articles","Browse the imported archive"),(("Shared drafts" if shared else "Local drafts"),drafts,"/drafts","Continue editing"),("Article categories",len(categories),"/articles","Search by category")]:
         body+='<a class="card" href="'+link+'"><div class="label">'+label+'</div><div class="number">'+f"{n:,}"+'</div><small>'+detail+' →</small></a>'
     body+='</div><div class="overview-grid"><div><section class="panel"><div class="section-head"><h2>Latest articles</h2><a href="/articles">View all →</a></div>'
     for r in db.execute("SELECT slug,headline,category,published FROM catalog WHERE present=1 ORDER BY published DESC,slug DESC LIMIT 8"):
@@ -703,7 +707,7 @@ def overview(db):
     for r in rows[:5]:
         body+='<a class="article-row" href="'+esc(article_link(r["slug"]))+'"><strong>'+esc(r["draft_headline"])+'</strong><small>Revision '+str(r["revision"])+' · '+esc(r["saved_at"][:10])+'</small></a>'
     if not rows:
-        body+='<p class="muted">No local revisions yet. Open an article to start editing.</p>'
+        body+='<p class="muted">No saved revisions yet. Open an article to start editing.</p>'
     body+='</section></div><section class="panel"><h2>Categories</h2>'
     for r in categories:
         body+='<a class="category-row" href="/articles?'+esc(urlencode({"q":r["category"]}))+'"><span>'+esc(r["category"] or "Uncategorized")+'</span><strong>'+str(r["n"])+'</strong></a>'
@@ -742,7 +746,7 @@ def media_listing(db, params):
     return body+'</tbody></table></div><p class="muted">Showing up to 80 most recently used matching references.</p>'
 
 
-def media_editor(article, draft, stale):
+def media_editor(article, draft, stale, *, shared=False):
     value = (draft or article)["image_url"]
     try:
         gallery, warning = draft_gallery(article, draft)
@@ -780,28 +784,37 @@ def media_editor(article, draft, stale):
              '<div class="search"><input id="picker-search" aria-label="Search local uploads" placeholder="Search local uploads"><button class="secondary" type="button" id="picker-filter">Search</button></div>'
              '<p id="picker-status" class="picker-status" role="status"></p><div id="picker-grid" class="picker-grid"></div></dialog>'
              '<noscript><p class="media-warning">Enable JavaScript to edit photo order.</p></noscript></section>')
+    if shared:
+        # The picker reads local SQLite assets; shared originals must have a
+        # dedicated private storage backend before they are enabled here.
+        body=re.sub(r'<button class="secondary choose-image"[^>]*>.*?</button>','',body,flags=re.S)
+        body=re.sub(r'<dialog id="image-picker".*?</dialog>','',body,flags=re.S)
+        body=body.replace("Choose a local upload or paste an image reference.","Paste an image reference. Shared uploads are not enabled yet.")
     return body
 
 
-def editor_page(db, slug, token, saved=False):
+def editor_page(db, slug, token, saved=False, *, shared=False, read_only=False, history=None):
     article=get_article(db,slug)
     if not article:
         return None
     draft=latest(db,slug)
-    stale=not article["present"] or (draft and draft["source_digest"]!=article["digest"])
+    source_stale=not article["present"] or (draft and draft["source_digest"]!=article["digest"])
+    stale=source_stale or read_only
     values=draft or article
     rich=(sanitize(draft["body_html"]) if draft and draft["body_html"] is not None else plain_html(draft["body"])) if draft else sanitize(article["source_html"],extract=True)
     if not rich.strip():
         rich=plain_html(values["body"])
     body='<div class="heading"><div><a href="/articles">← All articles</a><h1 style="margin-top:7px">Edit article</h1><p class="muted">'+esc(article["category"])+' · '+esc(article["published"])+'</p></div><div class="editor-actions"><button id="preview" type="button" class="secondary">Preview body</button><button form="article-form"'+(" disabled" if stale else "")+'>Save draft</button></div></div>'
-    if stale:
+    if read_only:
+        body+='<p class="notice">Your newsroom role is read-only.</p>'
+    if source_stale:
         body+='<p class="notice">Source changed or disappeared. Saving is blocked until the draft is reconciled.</p>'
     if saved:
-        body+='<p class="notice success">Local draft saved. The live article has not changed.</p>'
+        body+='<p class="notice success">'+("Shared draft" if shared else "Local draft")+' saved. The live article has not changed.</p>'
     body+='<form id="article-form" action="/draft" method="post"><div class="editor-grid"><div class="editor-card">'
     for key,value in (("slug",slug),("token",token),("digest",article["digest"]),("revision",draft["revision"] if draft else 0),("body_html",rich),("body",values["body"])):
         body+='<input type="hidden" id="'+key+'" name="'+key+'" value="'+esc(value)+'">'
-    body+='<div class="editor-field"><label for="headline">Headline</label><textarea rows="2" class="headline-input" id="headline" name="headline" required>'+esc(values["headline"])+'</textarea></div><div class="editor-field"><label for="teaser">Teaser</label><textarea rows="3" id="teaser" name="teaser">'+esc(values["teaser"])+'</textarea></div>'+media_editor(article,draft,stale)+'<div class="editor-field" style="padding-bottom:10px"><label style="margin:0">Article body</label></div><div class="toolbar" id="toolbar" role="toolbar" aria-label="Formatting tools">'
+    body+='<div class="editor-field"><label for="headline">Headline</label><textarea rows="2" class="headline-input" id="headline" name="headline" required'+(" readonly" if stale else "")+'>'+esc(values["headline"])+'</textarea></div><div class="editor-field"><label for="teaser">Teaser</label><textarea rows="3" id="teaser" name="teaser"'+(" readonly" if stale else "")+'>'+esc(values["teaser"])+'</textarea></div>'+media_editor(article,draft,stale,shared=shared)+'<div class="editor-field" style="padding-bottom:10px"><label style="margin:0">Article body</label></div><div class="toolbar" id="toolbar" role="toolbar" aria-label="Formatting tools">'
     tools=[("formatBlock","p","P","Paragraph"),("formatBlock","h2","H2","Section heading"),("formatBlock","h3","H3","Subheading"),None,("bold","","<b>B</b>","Bold"),("italic","","<i>I</i>","Italic"),("underline","","<u>U</u>","Underline"),None,("insertUnorderedList","","• List","Bulleted list"),("insertOrderedList","","1. List","Numbered list"),("formatBlock","blockquote","❝","Quote"),None,("createLink","","Link","Insert link"),("unlink","","Unlink","Remove link"),("removeFormat","","Clear","Clear formatting"),("undo","","↶","Undo"),("redo","","↷","Redo")]
     for tool in tools:
         if tool is None:
@@ -810,14 +823,14 @@ def editor_page(db, slug, token, saved=False):
         command,value,label,tooltip=tool
         toggle=' data-toggle="true" aria-pressed="false"' if command in ("bold","italic","underline","insertUnorderedList","insertOrderedList") else ""
         body+='<button type="button" data-command="'+command+'" data-value="'+value+'" title="'+tooltip+'" aria-label="'+tooltip+'"'+toggle+'> '+label+' </button>'
-    body+='</div><div id="rich-editor" class="rich-editor" role="textbox" aria-label="Article body" aria-multiline="true" contenteditable="'+("false" if stale else "true")+'" data-editable="'+("false" if stale else "true")+'">'+rich+'</div></div><aside><section class="panel metadata"><h3>Publication details</h3><div class="detail"><span class="meta-label">Status</span>'+('<span class="badge draft">Local draft</span>' if draft else '<span class="badge">Archived</span>')+'</div><div class="detail"><span class="meta-label">Category</span>'+esc(article["category"])+'</div><div class="detail"><span class="meta-label">Published</span>'+esc(article["published"])+'</div><div class="detail"><span class="meta-label">Public article</span><a href="https://treasurecoast.today/articles/'+esc(slug)+'.html" target="_blank" rel="noopener noreferrer">Open live article ↗</a></div></section><section class="panel"><h3>Revision history</h3>'
-    revisions=db.execute("SELECT revision,saved_at FROM drafts WHERE slug=? ORDER BY revision DESC",(slug,)).fetchall()
+    body+='</div><div id="rich-editor" class="rich-editor" role="textbox" aria-label="Article body" aria-multiline="true" contenteditable="'+("false" if stale else "true")+'" data-editable="'+("false" if stale else "true")+'">'+rich+'</div></div><aside><section class="panel metadata"><h3>Publication details</h3><div class="detail"><span class="meta-label">Status</span>'+(('<span class="badge draft">'+("Shared draft" if shared else "Local draft")+'</span>') if draft else '<span class="badge">Archived</span>')+'</div><div class="detail"><span class="meta-label">Category</span>'+esc(article["category"])+'</div><div class="detail"><span class="meta-label">Published</span>'+esc(article["published"])+'</div><div class="detail"><span class="meta-label">Public article</span><a href="https://treasurecoast.today/articles/'+esc(slug)+'.html" target="_blank" rel="noopener noreferrer">Open live article ↗</a></div></section><section class="panel"><h3>Revision history</h3>'
+    revisions=history if history is not None else db.execute("SELECT revision,saved_at FROM drafts WHERE slug=? ORDER BY revision DESC",(slug,)).fetchall()
     for r in revisions:
         body+='<div class="revision"><strong>Revision '+str(r["revision"])+'</strong><br><small>'+esc(r["saved_at"][:19].replace("T"," "))+' UTC</small></div>'
     if not revisions:
-        body+='<p class="muted">No local revisions yet.</p>'
-    plan_link=('<a class="button secondary plan-link" href="/preflight?'+esc(urlencode({"slug":slug,"revision":draft["revision"]}))+'">Review saved draft for publication</a>' if draft else '')
-    return body+'</section><section class="panel"><h3>Draft safety</h3><p id="edit-status" class="muted">'+("Local revision "+str(draft["revision"]) if draft else "No local edits")+'</p><p class="muted">Images and edits remain local. Production publishing is disabled.</p>'+plan_link+'</section></aside></div></form>'
+        body+='<p class="muted">No saved revisions yet.</p>'
+    plan_link=('<a class="button secondary plan-link" href="/preflight?'+esc(urlencode({"slug":slug,"revision":draft["revision"]}))+'">Review saved draft for publication</a>' if draft and not stale else '')
+    return body+'</section><section class="panel"><h3>Draft safety</h3><p id="edit-status" class="muted">'+(("Shared" if shared else "Local")+" revision "+str(draft["revision"]) if draft else "No saved edits")+'</p><p class="muted">'+("Drafts remain private. Shared image uploads are not enabled." if shared else "Images and edits remain local.")+' Production publishing is disabled.</p>'+plan_link+'</section></aside></div></form>'
 
 
 def preflight_page(db, root, audit_path, slug, revision, token=None):

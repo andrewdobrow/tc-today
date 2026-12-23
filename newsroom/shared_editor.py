@@ -1,0 +1,473 @@
+"""Private web newsroom preview. Supabase Auth + shared draft/approval RPCs.
+
+The browser never receives the database-validation secret, access token,
+password after login, private source files, or a publication credential.
+No production render, push, CDN upload or deployment is available here.
+"""
+from __future__ import annotations
+import argparse
+from contextlib import closing, contextmanager
+from dataclasses import dataclass,field
+from http.cookies import SimpleCookie
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import secrets
+import sqlite3
+import threading
+import time
+import tempfile
+from urllib.request import Request,build_opener,ProxyHandler
+from urllib.error import HTTPError,URLError
+from urllib.parse import parse_qs,urlencode,urlsplit
+from wsgiref.simple_server import make_server,WSGIRequestHandler
+
+import newsroom as ui
+from content_contract import canonical_json,sha,editorially_quarantined
+from editorial_authority import approve as approve_stage,connect as ledger_connect,state,stage_hash
+from remote_authority import Remote,RemoteError,NoRedirect,URL,jwt_role,mirror
+from publish_transaction import private,git_text,oid,hash_id
+from stage_publish import stage_revision,verify_stage,STAGE_ORIGIN
+from publish_plan import checkout_identity,safe_path
+
+COOKIE="__Host-tct_newsroom"
+SESSION_SECONDS=1800
+REVIEW_SECONDS=600
+MAX_SESSIONS=64
+MAX_LOGIN_RESPONSE=512*1024
+PAYLOAD=(*ui.FIELDS,"body_html","carousel_json")
+HEX=re.compile(r"[0-9a-f]{64}\Z")
+SESSION_ID=re.compile(r"[A-Za-z0-9_-]{43}\Z")
+
+
+class PolicyError(ValueError):
+    """Safe, user-visible validation error (never upstream response content)."""
+
+
+def publication(article):
+    if article is None or not article["present"]:raise PolicyError("Article is no longer in the active source.")
+    row=json.loads(article["metadata"])
+    pub=row.get("publication_id")
+    if (not isinstance(pub,str) or not 0<len(pub)<=512 or row.get("canonical_publication_id")!=pub
+        or row.get("canonical_slug")!=article["slug"] or editorially_quarantined(row) or row.get("retired_custom")):
+        raise PolicyError("This article does not have an eligible canonical publication identity.")
+    return pub
+
+
+def source_is_current(root,article):
+    try:
+        slug=article["slug"]
+        paths=("archive.json","articles/"+slug+".html")
+        scan={"hashes":{name:sha(safe_path(root,name).read_bytes()) for name in paths}}
+        return checkout_identity(root,article,slug,scan)
+    except (OSError,ValueError,TypeError):return False
+
+
+class Backend(Remote):
+    """Fixed RPCs, individual user token + scoped validation secret; no service key."""
+    def __init__(self, *, url, public_key, token, key, generation, opener=None):
+        super().__init__(url=url,public_key=public_key,operator_token=token,opener=opener)
+        if not HEX.fullmatch(key):raise PolicyError("Invalid editor validation credential.")
+        self._key=key;self.generation=oid(generation)
+    def rpc(self,name,**args):
+        return self._post("/rest/v1/rpc/tct_newsroom_"+name,{"p_key":self._key,"p_generation":self.generation,**args})
+    def access(self):return self.rpc("editor_access")
+    def index(self):return self.rpc("draft_index")
+    def read(self,slug):return self.rpc("draft_read",p_slug=slug)
+    def save(self,slug,pub,digest,revision,payload):
+        result=self.rpc("draft_save",p_slug=slug,p_publication_id=pub,p_source_digest=digest,
+                        p_expected_revision=revision,p_payload=payload)
+        if not isinstance(result,dict) or result.get("revision")!=revision+1 or result.get("source_digest")!=digest:
+            raise RemoteError("Unverified draft acknowledgement; reload before retrying")
+        return result
+    def append(self,*args,**kwargs):
+        raise PolicyError("Approval requires a reviewed shared revision.")
+    def reviewed_append(self,raw,ident,head,review):
+        result=self.rpc("reviewed_append",p_expected_head=head,p_event_json=raw,p_digest=ident,
+                        p_slug=review.slug,p_revision=review.revision,p_source_digest=review.source_digest,p_stage_digest=review.stage_digest)
+        if not isinstance(result,dict) or result.get("digest")!=ident or result.get("status") not in ("committed","already_committed"):
+            raise RemoteError("Unverified approval acknowledgement; reload before retrying")
+        return result
+
+
+class Auth:
+    def __init__(self,url,public_key,key,generation,opener=None):
+        if not URL.fullmatch(url or "") or not (public_key and (public_key.startswith("sb_publishable_") or jwt_role(public_key)=="anon")) or not HEX.fullmatch(key or ""):
+            raise PolicyError("Invalid shared editor configuration; use only a publishable project key.")
+        self.url=url;self.public_key=public_key;self._key=key;self.generation=oid(generation)
+        self.opener=opener or build_opener(ProxyHandler({}),NoRedirect())
+    def backend(self,token):
+        return Backend(url=self.url,public_key=self.public_key,token=token,key=self._key,generation=self.generation,opener=self.opener)
+    def login(self,email,password):
+        if not isinstance(email,str) or not isinstance(password,str) or not (0<len(email)<=320 and 0<len(password)<=1024):
+            raise PolicyError("Sign-in failed.")
+        req=Request(self.url+"/auth/v1/token?grant_type=password",data=canonical_json({"email":email,"password":password}).encode(),
+                    headers={"apikey":self.public_key,"Content-Type":"application/json","Accept":"application/json"},method="POST")
+        try:
+            with self.opener.open(req,timeout=20) as response:
+                if response.status!=200:raise PolicyError("Sign-in failed.")
+                raw=response.read(MAX_LOGIN_RESPONSE+1)
+            if len(raw)>MAX_LOGIN_RESPONSE:raise PolicyError("Sign-in failed.")
+            data=json.loads(raw);token=data["access_token"];expires=data["expires_in"]
+            if jwt_role(token)!="authenticated" or type(expires) is not int or expires<=0:raise PolicyError("Sign-in failed.")
+            access=self.backend(token).access()
+            if access.get("role") not in ("reader","editor","publisher") or not access.get("actor") or access.get("generation")!=self.generation:
+                raise PolicyError("Sign-in failed.")
+            # Refresh token and password are intentionally discarded. Short
+            # sessions force reauthentication rather than persisting bearer tokens.
+            return token,min(expires,SESSION_SECONDS),access
+        except HTTPError as error:
+            error.close();raise PolicyError("Sign-in failed or newsroom access not granted.") from None
+        except (ValueError,KeyError,TypeError,OSError,URLError):
+            raise PolicyError("Sign-in failed or newsroom access not granted.") from None
+
+
+@dataclass(frozen=True)
+class Review:
+    nonce:str
+    slug:str
+    revision:int
+    source_digest:str
+    stage_digest:str
+    head:str
+    expires:float
+
+
+@dataclass
+class Session:
+    token:str=field(repr=False)
+    actor:str
+    csrf:str=field(repr=False)
+    expires:float
+    review:Review|None=None
+    lock:threading.RLock=field(default_factory=threading.RLock,repr=False)
+
+
+class Sessions:
+    def __init__(self):self.values={};self.lock=threading.Lock()
+    def prune(self):
+        now=time.monotonic()
+        for sid,s in list(self.values.items()):
+            if s.expires<=now:self.values.pop(sid,None)
+    def create(self,token,expires,actor):
+        with self.lock:
+            self.prune()
+            if len(self.values)>=MAX_SESSIONS:raise PolicyError("Too many active sessions. Try again later.")
+            sid=secrets.token_urlsafe(32)
+            self.values[sid]=Session(token,actor,secrets.token_urlsafe(32),time.monotonic()+expires)
+            return sid
+    def get(self,sid):
+        with self.lock:self.prune();return self.values.get(sid)
+    def drop(self,sid):
+        with self.lock:self.values.pop(sid,None)
+
+
+def read_only(path):
+    db=sqlite3.connect(Path(path).resolve().as_uri()+"?mode=ro",uri=True);db.row_factory=sqlite3.Row
+    return db
+
+
+def validated_record(record,slug):
+    if record is None:return None
+    if (not isinstance(record,dict) or record.get("slug")!=slug or not isinstance(record.get("publication_id"),str)
+        or not isinstance(record.get("payload"),dict) or set(record["payload"])!=set(PAYLOAD) or
+        type(record.get("revision")) is not int or not 1<=record["revision"]<=500 or not isinstance(record.get("saved_at"),str)
+        or not isinstance(record.get("history"),list) or len(record["history"])!=record["revision"]):
+        raise RemoteError("Invalid shared draft record")
+    hash_id(record["source_digest"])
+    if any(not isinstance(record["payload"][k],str) for k in ui.FIELDS) or any(record["payload"][k] is not None and not isinstance(record["payload"][k],str) for k in ("body_html","carousel_json")):
+        raise RemoteError("Invalid shared draft fields")
+    for i,h in enumerate(record["history"]):
+        if not isinstance(h,dict) or h.get("revision")!=record["revision"]-i or not isinstance(h.get("saved_at"),str):
+            raise RemoteError("Incomplete shared revision history")
+    return record
+
+
+class Catalog:
+    def __init__(self,root,path):
+        self.root=Path(root).resolve();self.path=private(path)
+    @contextmanager
+    def article(self,slug,record):
+        if not isinstance(slug,str) or not ui.SLUG.fullmatch(slug):raise PolicyError("Invalid article.")
+        record=validated_record(record,slug)
+        with closing(read_only(self.path)) as src,closing(ui.connect(":memory:")) as db:
+            cat=src.execute("SELECT * FROM catalog WHERE slug=?",(slug,)).fetchone()
+            if cat is None:
+                yield db,None
+                return
+            snap=src.execute("SELECT * FROM snapshots WHERE slug=? AND digest=?",(slug,cat["digest"])).fetchone()
+            with db:
+                db.execute("INSERT INTO snapshots VALUES(?,?,?,?,?)",tuple(snap))
+                db.execute("INSERT INTO catalog VALUES(?,?,?,?,?,?,?,?)",tuple(cat))
+                if record:
+                    if record["source_digest"]!=cat["digest"]:
+                        # Placeholder only for displaying a stale draft. Never
+                        # treated as a source snapshot for staging or saving.
+                        db.execute("INSERT INTO snapshots VALUES(?,?,?,?,?)",(slug,record["source_digest"],"","{}",""))
+                    p=record["payload"]
+                    db.execute("INSERT INTO drafts(slug,revision,source_digest,headline,teaser,body,image_url,saved_at,body_html,carousel_json) VALUES(?,?,?,?,?,?,?,?,?,?)",
+                      (slug,record["revision"],record["source_digest"],*(p[k] for k in ui.FIELDS),record["saved_at"],p["body_html"],p["carousel_json"]))
+            yield db,ui.get_article(db,slug)
+    @contextmanager
+    def index(self,records):
+        if not isinstance(records,list) or len(records)>5000:raise RemoteError("Invalid shared draft index")
+        with closing(read_only(self.path)) as db:
+            db.execute("CREATE TEMP TABLE drafts(slug TEXT PRIMARY KEY,revision INTEGER,headline TEXT,saved_at TEXT,source_digest TEXT)")
+            rows=[]
+            for r in records:
+                if (not isinstance(r,dict) or not ui.SLUG.fullmatch(str(r.get("slug",""))) or
+                    type(r.get("revision")) is not int or not isinstance(r.get("headline"),str) or not isinstance(r.get("saved_at"),str)):
+                    raise RemoteError("Invalid shared draft index record")
+                hash_id(r["source_digest"])
+                rows.append((r["slug"],r["revision"],r["headline"],r["saved_at"],r["source_digest"]))
+            db.executemany("INSERT INTO temp.drafts VALUES(?,?,?,?,?)",rows)
+            missing=db.execute("SELECT d.* FROM temp.drafts d LEFT JOIN catalog c ON c.slug=d.slug WHERE c.slug IS NULL OR c.present=0").fetchall()
+            yield db,missing
+
+
+def checked_article(root,article,record=None):
+    pub=publication(article)
+    if not source_is_current(root,article):raise PolicyError("Published source changed. Refresh the server source before editing.")
+    if record and (record["source_digest"]!=article["digest"] or record["publication_id"]!=pub):
+        raise PolicyError("This draft is based on an older source. Preserve it for manual reconciliation.")
+    return pub
+
+
+def save_values(catalog,backend,slug,expected,digest,values):
+    record=backend.read(slug)
+    with catalog.article(slug,record) as (db,article):
+        pub=checked_article(catalog.root,article,record)
+        if digest!=article["digest"] or expected!=(record["revision"] if record else 0):
+            raise PolicyError("Draft or published source changed. Reload before saving.")
+        if len(values.get("headline",""))>350 or len(values.get("teaser",""))>2000:
+            raise PolicyError("Headline or teaser exceeds the supported length.")
+        try:ui.save_draft(db,slug,expected,digest,values)
+        except ValueError:raise PolicyError("Draft content is invalid or references an unavailable shared asset.") from None
+        row=ui.latest(db,slug);payload={k:row[k] for k in PAYLOAD}
+        raw=canonical_json(payload)
+        if len(raw.encode())>480000 or "tct-media:" in raw or STAGE_ORIGIN in raw:
+            raise PolicyError("Draft exceeds the size limit or contains a private/unshared image reference.")
+        # Source generation and draft CAS are enforced again at the remote DB.
+        return backend.save(slug,pub,digest,expected,payload)
+
+
+def create_stage(catalog,backend,audit_path,slug,revision,dest):
+    record=backend.read(slug)
+    with catalog.article(slug,record) as (db,article):
+        checked_article(catalog.root,article,record)
+        if record is None or record["revision"]!=revision:
+            raise PolicyError("Saved draft revision changed. Review it again.")
+        if record.get("approved_digest"):raise PolicyError("This exact draft revision has already been approved.")
+        m=stage_revision(db,catalog.root,audit_path,slug,revision,dest)
+        if m.get("assets") or m.get("featured_changed"):
+            raise PolicyError("New or replaced featured images require private shared delivery and are not enabled in this preview.")
+        return verify_stage(dest),record
+
+
+def prepare_review(catalog,backend,audit_path,slug,revision,directory):
+    with tempfile.TemporaryDirectory(prefix="review-",dir=directory) as tmp:
+        dest=Path(tmp)/"stage";m,record=create_stage(catalog,backend,audit_path,slug,revision,dest)
+        with mirror(backend.snapshot(),directory) as (_,head):
+            review=Review(secrets.token_urlsafe(32),slug,revision,record["source_digest"],stage_hash(dest),head,time.monotonic()+REVIEW_SECONDS)
+        # The rendered archive stage is verified; show exact proposed image
+        # order/captions and lead, not a client-supplied gallery on confirmation.
+        from editorial_authority import article_row
+        old=article_row((dest/"before/archive.json").read_bytes(),slug)
+        new=article_row((dest/"rendered/archive.json").read_bytes(),slug)
+        m=dict(m,review_media={"old_lead":old.get("image_url"),"lead":new.get("image_url"),
+                               "old_gallery":old.get("carousel_images") or [],"gallery":new.get("carousel_images") or []})
+        return review,m,record
+
+
+def commit_review(catalog,backend,audit_path,review,directory):
+    if time.monotonic()>review.expires:raise PolicyError("Review expired. Create a new private review.")
+    with tempfile.TemporaryDirectory(prefix="confirm-",dir=directory) as tmp:
+        dest=Path(tmp)/"stage";_,record=create_stage(catalog,backend,audit_path,review.slug,review.revision,dest)
+        if record["source_digest"]!=review.source_digest or stage_hash(dest)!=review.stage_digest:
+            raise PolicyError("Reviewed draft or rendered output changed. Review it again.")
+        with mirror(backend.snapshot(),directory) as (ledger,head):
+            if head!=review.head:raise PolicyError("Editorial approvals changed. Review this draft again.")
+            with closing(ledger_connect(ledger,create=True)) as db:
+                event=approve_stage(db,dest,head,review.stage_digest)
+                raw,ident=db.execute("SELECT event,digest FROM events WHERE seq=?",(event["sequence"],)).fetchone()
+            # SQL locks the exact draft revision and compares the ledger head in
+            # the same transaction, even if another editor saves during staging.
+            return backend.reviewed_append(raw,ident,head,review)
+
+
+def form(e):
+    if e.get("HTTP_TRANSFER_ENCODING") or e.get("CONTENT_TYPE","").split(";")[0]!="application/x-www-form-urlencoded":
+        raise PolicyError("Unsupported request type.")
+    try:size=int(e.get("CONTENT_LENGTH","0"))
+    except ValueError:raise PolicyError("Invalid request length.") from None
+    if not 0<size<=ui.LIMIT:raise PolicyError("Request exceeds the size limit.")
+    data=e["wsgi.input"].read(size)
+    if len(data)!=size:raise PolicyError("Incomplete request.")
+    try:fields=parse_qs(data.decode("utf-8"),keep_blank_values=True,max_num_fields=24,strict_parsing=True)
+    except (UnicodeError,ValueError):raise PolicyError("Invalid form.") from None
+    if any(len(v)!=1 for v in fields.values()):raise PolicyError("Duplicate form field.")
+    return {k:v[0] for k,v in fields.items()}
+
+
+def slug_value(s):
+    if not isinstance(s,str) or not ui.SLUG.fullmatch(s):raise PolicyError("Invalid article.")
+    return s
+
+
+def revision_value(s,zero=False):
+    if not isinstance(s,str) or not re.fullmatch(r"[0-9]{1,3}",s) or not (0 if zero else 1)<=int(s)<=500:
+        raise PolicyError("Invalid revision.")
+    return int(s)
+
+
+def field(name,value):
+    return '<input type="hidden" name="'+ui.esc(name)+'" value="'+ui.esc(value)+'">'
+
+
+class App:
+    def __init__(self,auth,catalog,audit_path,directory,origin):
+        p=urlsplit(origin)
+        if p.scheme!="https" or not p.hostname or p.username or p.password or p.path or p.query or p.fragment or p.netloc!=p.netloc.lower():
+            raise PolicyError("Set the exact HTTPS newsroom origin (no path).")
+        self.origin=origin;self.host=p.netloc;self.auth=auth;self.catalog=catalog
+        self.audit_path=private(audit_path);self.directory=private(directory);self.sessions=Sessions()
+
+    def __call__(self,e,start):
+        def send(status,body="",typ="text/html; charset=utf-8",extra=()):
+            if isinstance(body,str):body=body.encode()
+            headers=[("Content-Type",typ),("Content-Length",str(len(body))),("Cache-Control","no-store"),
+              ("X-Content-Type-Options","nosniff"),("Referrer-Policy","no-referrer"),("X-Frame-Options","DENY"),
+              ("Content-Security-Policy","default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self' https://treasurecoast.today https://images.treasurecoast.today; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'")]
+            start(status,headers+list(extra));return [body]
+        def redirect(path,cookie=None):return send("303 See Other",extra=[("Location",path)]+([("Set-Cookie",cookie)] if cookie else []))
+        def login_page(message=""):
+            return send("200 OK", '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sign in | TCT Newsroom</title><style>'+ui.STYLE+'</style></head><body><main style="max-width:460px;margin:8vh auto"><section class="panel"><h1>Treasure Coast Today</h1><p>Newsroom sign in</p>'+('<p class="notice">'+ui.esc(message)+'</p>' if message else '')+'<form method="post" action="/login"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="username" required style="width:100%;margin-bottom:16px"><label for="pass">Password</label><input id="pass" name="password" type="password" autocomplete="current-password" required style="width:100%;margin-bottom:16px"><button style="width:100%">Sign in</button></form><p class="muted">Access is restricted to authorized editorial staff.</p></section></main></body></html>')
+        def cookie(sid,max_age):return COOKIE+"="+sid+"; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age="+str(max_age)
+        if e.get("HTTP_HOST")!=self.host:return send("403 Forbidden","Invalid host.","text/plain")
+        method=e.get("REQUEST_METHOD");path=e.get("PATH_INFO","")
+        if method not in ("GET","POST"):return send("405 Method Not Allowed")
+        if method=="POST" and e.get("HTTP_ORIGIN")!=self.origin:return send("403 Forbidden","Invalid origin.","text/plain")
+        try:
+            c=SimpleCookie();c.load(e.get("HTTP_COOKIE",""));sid=c[COOKIE].value if COOKIE in c else ""
+        except Exception:sid=""
+        session=self.sessions.get(sid) if SESSION_ID.fullmatch(sid) else None
+        if path=="/login":
+            if method=="GET":return login_page()
+            try:
+                f=form(e);token,expires,access=self.auth.login(f["email"],f["password"])
+                self.sessions.drop(sid);sid=self.sessions.create(token,expires,access["actor"])
+                return redirect("/",cookie(sid,expires))
+            except (PolicyError,KeyError):return login_page("Sign-in failed or newsroom access not granted.")
+        if session is None:
+            return redirect("/login") if method=="GET" else send("403 Forbidden","Sign in again.","text/plain")
+        with session.lock:
+            try:
+                backend=self.auth.backend(session.token);access=backend.access()
+                role=access["role"]
+                if role not in ("reader","editor","publisher") or access["actor"]!=session.actor or access["generation"]!=self.auth.generation:
+                    raise RemoteError("Access changed")
+            except Exception:
+                self.sessions.drop(sid);return redirect("/login",cookie("",0))
+            def page(title,body,active="articles",status="200 OK"):
+                return send(status,ui.page(title,body,active,shared=True,session={"role":role,"csrf":session.csrf}))
+            try:
+                if method=="GET":
+                    q=parse_qs(e.get("QUERY_STRING",""),max_num_fields=12)
+                    if path=="/editor.js":return send("200 OK",ui.EDITOR_JS,"text/javascript; charset=utf-8")
+                    if path in ("/","/articles","/drafts"):
+                        route=path[1:] or "overview"
+                        with self.catalog.index(backend.index()) as (db,missing):
+                            body=ui.overview(db,shared=True) if route=="overview" else ui.listing(db,route,q,shared=True)
+                            if missing and route in ("overview","drafts"):
+                                body+='<section class="panel"><h2>Drafts needing source reconciliation</h2>'+''.join('<a class="article-row" href="'+ui.esc(ui.article_link(r["slug"]))+'">'+ui.esc(r["headline"])+'</a>' for r in missing)+'</section>'
+                        return page(route.title(),body,route)
+                    if path in ("/article","/preflight"):
+                        slug=slug_value(q.get("slug",[""])[0]);record=backend.read(slug)
+                        with self.catalog.article(slug,record) as (db,article):
+                            if article is None:
+                                if not record:return page("Not found","<h1>Article not found</h1>",status="404 Not Found")
+                                return page("Source reconciliation",'<h1>Source removed</h1><p>Draft preserved; saving and approval are blocked.</p><h2>'+ui.esc(record["payload"]["headline"])+'</h2><p>'+ui.esc(record["payload"]["teaser"])+'</p><textarea readonly rows="16" style="width:100%">'+ui.esc(record["payload"]["body"])+'</textarea>')
+                            eligible=True
+                            try:checked_article(self.catalog.root,article,record)
+                            except PolicyError:eligible=False
+                            if path=="/article":
+                                body=ui.editor_page(db,slug,session.csrf,q.get("saved")==["1"],shared=True,read_only=role=="reader" or not eligible,history=record["history"] if record else [])
+                                if not eligible:body='<p class="notice">Source requires reconciliation; saving and approval are blocked.</p>'+body
+                                if record and record.get("approved_digest"):body='<p class="notice success">This saved revision has an editorial approval. Production publishing remains disabled.</p>'+body
+                                return page("Edit article",body)
+                            revision=revision_value(q.get("revision",[""])[0])
+                            if not eligible or not record or record["revision"]!=revision:raise PolicyError("Source or saved revision changed. Reload and review.")
+                            body=ui.preflight_page(db,self.catalog.root,self.audit_path,slug,revision,None)
+                            if role=="publisher" and not record.get("approved_digest"):
+                                body+='<section class="panel"><h2>Review for editorial approval</h2><p>Build and validate the exact revision on the server. This is not a publication action.</p><form action="/review" method="post">'+field("token",session.csrf)+field("slug",slug)+field("revision",revision)+'<button>Create private review</button></form></section>'
+                            return page("Publication preflight",body)
+                    return page("Not found","<h1>Page not found</h1>",status="404 Not Found")
+                f=form(e)
+                if not secrets.compare_digest(f.get("token",""),session.csrf):return send("403 Forbidden","Invalid form token.","text/plain")
+                if path=="/logout":
+                    self.sessions.drop(sid);return redirect("/login",cookie("",0))
+                if role=="reader":return send("403 Forbidden","Read-only account.","text/plain")
+                if path=="/draft":
+                    slug=slug_value(f.get("slug"));revision=revision_value(f.get("revision"),zero=True);digest=hash_id(f.get("digest"))
+                    v={k:f[k] for k in ui.FIELDS};v["body_html"]=f["body_html"]
+                    if "carousel_json" in f:v["carousel"]=json.loads(f["carousel_json"])
+                    save_values(self.catalog,backend,slug,revision,digest,v);session.review=None
+                    return redirect(ui.article_link(slug)+"&saved=1")
+                if role!="publisher":return send("403 Forbidden","Publisher required.","text/plain")
+                if path=="/review":
+                    slug=slug_value(f.get("slug"));revision=revision_value(f.get("revision"))
+                    session.review=None
+                    review,m,record=prepare_review(self.catalog,backend,self.audit_path,slug,revision,self.directory);session.review=review
+                    p=record["payload"]
+                    media=m["review_media"]
+                    preview_media=""
+                    if media["old_lead"]!=media["lead"] or media["old_gallery"]!=media["gallery"]:
+                        preview_media='<section class="panel"><h2>Reviewed photo carousel</h2><p>Featured image: '+ui.esc(media["lead"])+'</p><ol>'
+                        for photo in media["gallery"]:
+                            if isinstance(photo,str):photo={"url":photo}
+                            preview_media+='<li><strong>'+ui.esc(photo.get("alt",""))+'</strong><p>'+ui.esc(photo.get("caption",""))+'</p><small>'+ui.esc(photo.get("url",""))+'</small></li>'
+                        preview_media+='</ol></section>'
+                    body='<div class="heading"><div><h1>Review editorial approval</h1><p>Saved revision '+str(revision)+' · '+str(len(m["files"]))+' verified staged files</p></div><span class="badge warn">Not published</span></div><section class="panel"><h2>'+ui.esc(p["headline"])+'</h2><p>'+ui.esc(p["teaser"])+'</p><div class="rich-editor">'+(ui.sanitize(p["body_html"]) if p["body_html"] is not None else ui.plain_html(p["body"]))+'</div></section>'+preview_media+'<section class="panel"><h2>Approval checks</h2><p>'+ui.esc(m.get("operation","Retained gallery"))+' · '+str(len(m.get("diagnostics",[])))+' reference diagnostics</p><p>Only this exact source, revision and approval head can be confirmed. No changes go live.</p><details><summary>Staged publication surfaces</summary><ul>'+''.join('<li>'+ui.esc(x["path"])+'</li>' for x in m["files"][:100])+'</ul></details><form action="/approve" method="post">'+field("token",session.csrf)+field("review",review.nonce)+'<button>Approve exact saved revision</button></form></section><a href="'+ui.esc(ui.article_link(slug))+'">Return to article</a>'
+                    return page("Review editorial approval",body)
+                if path=="/approve":
+                    review=session.review
+                    if not review or not secrets.compare_digest(f.get("review",""),review.nonce):
+                        raise PolicyError("No matching private review. Review the saved draft first.")
+                    # A confirmation is single-use even after an uncertain response.
+                    session.review=None
+                    commit_review(self.catalog,backend,self.audit_path,review,self.directory)
+                    return page("Editorial approval recorded",'<h1>Editorial approval recorded</h1><p>The shared ledger protects this exact saved revision. No live article, feed or image has changed.</p><a class="button secondary" href="'+ui.esc(ui.article_link(review.slug))+'">Return to article</a>')
+                return page("Not found","<h1>Page not found</h1>",status="404 Not Found")
+            except PolicyError as error:
+                return page("Action blocked",'<h1>Action blocked</h1><p class="notice">'+ui.esc(str(error))+'</p><p>Reload the saved draft or use your browser back button to recover unsaved input. Nothing was published.</p>',status="409 Conflict")
+            except (ValueError,KeyError,OSError,TypeError,sqlite3.Error):
+                return page("Action blocked",'<h1>Action blocked</h1><p class="notice">Validation, source integrity or shared storage rejected this request. Reload the saved draft before retrying. If approval status is uncertain, inspect the revision.</p><p>Nothing was published.</p>',status="409 Conflict")
+
+
+class QuietHandler(WSGIRequestHandler):
+    def log_message(self,*args):pass  # Never log query strings, cookies or draft identifiers.
+
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--root",type=Path,required=True);p.add_argument("--audit-db",type=Path,required=True)
+    p.add_argument("--private-dir",type=Path,required=True);p.add_argument("--origin",required=True)
+    p.add_argument("--port",type=int,default=8766)
+    a=p.parse_args()
+    root=a.root.resolve();directory=private(a.private_dir);directory.mkdir(mode=0o700,parents=True,exist_ok=True)
+    generation=oid(git_text(root,"rev-parse","HEAD",bare=False))
+    if git_text(root,"status","--porcelain","--untracked-files=all",bare=False):
+        raise SystemExit("Choose a clean, pinned source checkout for the shared preview.")
+    auth=Auth(os.environ.get("TCT_NEWSROOM_SUPABASE_URL"),os.environ.get("TCT_NEWSROOM_SUPABASE_PUBLIC_KEY"),
+              os.environ.get("TCT_NEWSROOM_EDITOR_KEY"),generation)
+    with tempfile.TemporaryDirectory(prefix="shared-catalog-",dir=directory) as tmp:
+        catalog=Catalog(root,Path(tmp)/"catalog.sqlite3")
+        with closing(ui.connect(catalog.path)) as db:ui.import_archive(db,root)
+        app=App(auth,catalog,a.audit_db,directory,a.origin)
+        print("Private shared newsroom preview listening on loopback; configure a trusted HTTPS proxy.",flush=True)
+        with make_server("127.0.0.1",a.port,app,handler_class=QuietHandler) as server:server.serve_forever()
+
+
+if __name__=="__main__":main()

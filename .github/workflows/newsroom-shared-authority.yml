@@ -51,3 +51,7 @@ jobs:
         env:
           TCT_NEWSROOM_TEST_DSN: postgresql://postgres:postgres@127.0.0.1:5432/tct_newsroom_test
         run: python -B newsroom/remote/test_database.py -v
+      - name: Test shared editor permissions and revision-bound approval
+        env:
+          TCT_NEWSROOM_TEST_DSN: postgresql://postgres:postgres@127.0.0.1:5432/tct_newsroom_test
+        run: python -B newsroom/remote/test_shared_database.py -v
