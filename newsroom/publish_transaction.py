@@ -242,7 +242,7 @@ def project_tree(repo,candidate,snapshot,files,overlay,index):
 def build(repo,db,candidate,work,*,allow_simulated=False):
     snapshot=work/"snapshot";files=materialize(repo,candidate,snapshot)
     overlay=work/"replay"
-    replay(snapshot,db,overlay,allow_simulated=allow_simulated)
+    replay(snapshot,db,overlay,allow_simulated=allow_simulated,public_presentation=True)
     tree,m=project_tree(repo,candidate,snapshot,files,overlay,work/"private-index")
     return tree,m,overlay
 

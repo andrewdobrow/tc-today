@@ -171,3 +171,11 @@ class MediaTransactionTests(unittest.TestCase):
         for rel in ("archive.json","feed.xml","index.html","data/rss-social-image-authority.json"):
             self.assertIn(self.delivery["asset_url"],git_text(self.repo,"show",t["result"]+":"+rel))
         self.assertEqual(source_git(self.f.root,"rev-parse","HEAD"),self.tip)
+        markup=git_text(self.repo,"show",t["result"]+":articles/"+self.f.slug+".html")
+        from presentation_policy import public_hero
+        self.assertEqual(markup,public_hero(markup))
+        self.assertIn("image_credit",git_text(self.repo,"show",t["result"]+":archive.json"))
+        from engine_shadow import inspect
+        preview=self.base/"published-preview";source_git(self.base,"clone","-q","--local",str(self.repo),str(preview))
+        observation=inspect(preview,self.ledger,self.base/"shadow-reports","deploy","news",allow_simulated=True)
+        self.assertEqual(observation["would_change_files"],0,observation)

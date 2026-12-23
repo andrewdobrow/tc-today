@@ -130,6 +130,25 @@ jobs:
                   assert sponsored_render_check(raw,slug)["passed"]
           if final["status"]=="blocked":
               raise AssertionError(("Final renderer compatibility requires reconciliation",final["reason"],final.get("private_detail","")[:230]))
+          # Inspect exactly what the real renderer changed, without emitting
+          # editorial text or approval details to an Actions log.
+          final_overlay=work/"final-policy-replay"
+          replay(engine,ledger,final_overlay,public_presentation=True)
+          for rel in final["proposed_paths"]:
+              evidence={"path":rel}
+              if rel.startswith("articles/") and rel.endswith(".html"):
+                  b=ArticlePage((engine/rel).read_text()).evidence()
+                  a=ArticlePage((final_overlay/"rendered"/rel).read_text()).evidence()
+                  evidence["meta_fields"]=[k for k in sorted(set(b["meta"])|set(a["meta"])) if b["meta"].get(k)!=a["meta"].get(k)]
+                  if len(b["article_schemas"])==len(a["article_schemas"])==1:
+                      x,y=b["article_schemas"][0],a["article_schemas"][0]
+                      evidence["schema_fields"]=[k for k in sorted(set(x)|set(y)) if x.get(k)!=y.get(k)]
+                  evidence["body_changed"]=b["body_html"]!=a["body_html"]
+              print("SHADOW_FINAL_REPAIR_EVIDENCE",json.dumps(evidence),flush=True)
+          apply_overlay(final_overlay,engine)
+          aligned=inspect(engine,lp,reports,"deploy","news",expected_head=head)
+          assert aligned["would_change_files"]==0 and aligned["status"] in ("aligned","aligned_with_unmapped"),public_summary(aligned)
+          print("SHADOW_FINAL_RECONCILED",json.dumps(public_summary(aligned)),flush=True)
           # A stale syndicated copy regenerated after the final render must
           # be independently visible to the actual final boundary.
           (engine/"feed.xml").write_bytes((root/"feed.xml").read_bytes())

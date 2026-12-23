@@ -457,6 +457,7 @@ def replay(root,db,output,*,allow_simulated=False,public_presentation=False):
     manifest={"version":VERSION,"mode":"private_authority_replay","production_enabled":False,"cutover_allowed":False,
               "ledger_head":head,"files_scanned":initial["files_scanned"],"approvals":outcomes,"diagnostics":diagnostics,
               "files":[{"path":p,"before_sha256":sha(b),"after_sha256":sha(a)} for p,(b,a) in sorted(changes.items())]}
+    if public_presentation:manifest["presentation_policy"]="public_photo_credit_cleanup_v1"
     output.parent.mkdir(parents=True,exist_ok=True);tmp=Path(tempfile.mkdtemp(prefix=".authority-",dir=output.parent))
     try:
         for p,(old,new) in sorted(changes.items()):
@@ -472,6 +473,8 @@ def replay(root,db,output,*,allow_simulated=False,public_presentation=False):
 def verify_replay(output):
     output=Path(output).resolve();m=json.loads((output/"replay.json").read_bytes())
     if m.get("version")!=VERSION or m.get("mode")!="private_authority_replay" or m.get("production_enabled") is not False or m.get("cutover_allowed") is not False or not HEX.fullmatch(m.get("ledger_head","")):raise ValueError("Invalid private replay manifest")
+    if m.get("presentation_policy") not in (None,"public_photo_credit_cleanup_v1"):
+        raise ValueError("Unsupported publication presentation policy")
     seen=set()
     for r in m["files"]:
         p=r["path"]
