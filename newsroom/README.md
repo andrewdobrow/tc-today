@@ -265,3 +265,13 @@ durable shared fence that prevents competing approvals. It stops rather than
 overwriting unknown material reporting or unmapped references. The production
 default is unchanged; no live keys, database or deployment have been enabled.
 See [setup, recovery and remaining cutover gates](remote/README.md#phase-17--opt-in-unified-publication-fence-not-activated).
+
+## Phase 18: automatic draft/source reconciliation
+
+A draft's immutable editorial baseline distinguishes unchanged reporting from
+a refreshed surrounding page. Equivalent drafts transfer on save; real
+conflicts require field-by-field review. Unsaved input can be recovered within
+the same browser tab. A separately enabled, read-only Git source refresher
+builds the new catalog/audit before switching generations. Neither draft
+reconciliation nor source polling publishes to the live site. See
+[setup and boundaries](remote/README.md#phase-18--draftsource-reconciliation-and-optional-source-refresh).

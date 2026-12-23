@@ -418,6 +418,8 @@ def plain_html(body):
 
 
 STYLE = """
+#draft-recovery button[hidden]{display:none!important}
+
 :root{color-scheme:light;--ink:#202c39;--nav:#223649;--blue:#284e69;--muted:#667584;--line:#e0e5e9;--bg:#f4f6f8;--white:#fff;--coral:#b95445}
 *{box-sizing:border-box}body{margin:0;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg)}
 a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}button,input,textarea{font:inherit}button{cursor:pointer}
@@ -629,7 +631,87 @@ EDITOR_JS += r"""
  });
  // The change event fires before submit normally; this also handles direct form submissions.
  document.querySelector('#article-form').addEventListener('submit',()=>{sync();});
+ document.querySelector('#article-form').addEventListener('tct-restore-gallery',e=>{
+   if(!editable||!Array.isArray(e.detail)||e.detail.length>30)return;
+   items=e.detail.map(x=>typeof x==='string'?{url:x}:{...x});sync();render();preview(featurePreview,featured.value);
+ });
  preview(featurePreview,featured.value);render();
+})();
+"""
+
+
+# Tab-scoped recovery is only enabled on authenticated shared edit pages.
+EDITOR_JS += r"""
+(() => {
+ const panel=document.querySelector('#draft-recovery');if(!panel)return;
+ const form=document.querySelector('#article-form'),editor=document.querySelector('#rich-editor');
+ const restore=document.querySelector('#restore-draft'),download=document.querySelector('#download-recovery'),discard=document.querySelector('#discard-recovery'),status=document.querySelector('#recovery-status');
+ const key='tct-newsroom-tab:'+panel.dataset.key;
+ const editable=editor?.dataset.editable==='true';
+ let backup=null,submission=null,changed=false;
+ function load(){try{const raw=sessionStorage.getItem(key);return raw?JSON.parse(raw):null;}catch{return null;}}
+ function remove(){try{sessionStorage.removeItem(key);}catch{}backup=null;render();}
+ function compatible(b){return editable&&b&&b.fingerprint===panel.dataset.fingerprint&&b.revision===panel.dataset.revision&&!!panel.dataset.fingerprint;}
+ function render(){
+   restore.hidden=!compatible(backup);download.hidden=!backup;discard.hidden=!backup;
+   if(backup)status.textContent=compatible(backup)?'An unsaved copy is available in this tab. Restore it or download it.':'Source or saved revision changed. Download your unsaved copy before reconciling; it will not overwrite the newer article.';
+   else status.textContent='Changes can be recovered in this browser tab until saved, discarded or the tab is closed.';
+ }
+ backup=load();
+ if(backup&&panel.dataset.ack&&backup.id===panel.dataset.ack&&backup.submitted){remove();}
+ render();
+ function capture(submitted=false){
+   if(!editable||!form||!changed&&!submitted)return;
+   if(backup&&!compatible(backup)){status.textContent='A conflicting recovery copy exists. Download or discard it before replacing it.';return;}
+   const vals={};for(const name of ['headline','teaser','body','body_html','image_url','carousel_json']){
+     const el=form.elements.namedItem(name);if(el)vals[name]=el.value;
+   }
+   const id=submission||(submission=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join(''));
+   const data={version:1,id,slug:form.elements.slug.value,revision:panel.dataset.revision,digest:panel.dataset.digest,fingerprint:panel.dataset.fingerprint,values:vals,submitted};
+   try{
+     const raw=JSON.stringify(data);if(raw.length>1000000)throw Error('too large');
+     sessionStorage.setItem(key,raw);backup=data;render();
+     if(submitted){let field=form.elements.recovery_id;if(!field){field=document.createElement('input');field.type='hidden';field.name='recovery_id';form.append(field);}field.value=id;}
+   }catch{status.textContent='Browser recovery storage is unavailable or full. Copy your changes before leaving.';}
+ }
+ if(editable&&form){
+   form.addEventListener('input',()=>{changed=true;queueMicrotask(()=>capture());});
+   form.addEventListener('submit',()=>{changed=true;capture(true);});
+ }
+ // Never inject HTML taken from browser storage. Reconstruct only the allowed
+ // editorial elements and a safe link href in inert parsed markup.
+ function cleanHTML(value){
+   const parsed=new DOMParser().parseFromString(value||'','text/html'),out=document.createDocumentFragment();
+   const allowed=new Set(['P','DIV','BR','H2','H3','H4','STRONG','B','EM','I','U','S','BLOCKQUOTE','UL','OL','LI','A','HR','SUB','SUP','CODE','PRE']);
+   const dangerous=new Set(['SCRIPT','STYLE','IFRAME','OBJECT','TEMPLATE','SVG','MATH','NOSCRIPT']);
+   function visit(n,target){
+     if(n.nodeType===3){target.append(document.createTextNode(n.textContent));return;}
+     if(n.nodeType!==1||dangerous.has(n.tagName))return;
+     let dest=target;
+     if(allowed.has(n.tagName)){
+       dest=document.createElement(n.tagName.toLowerCase());
+       if(n.tagName==='A'){const href=n.getAttribute('href')||'';if(/^(https?:\/\/|mailto:|\/(?!\/))/i.test(href))dest.setAttribute('href',href);}
+       target.append(dest);
+     }
+     for(const child of n.childNodes)visit(child,dest);
+   }
+   for(const child of parsed.body.childNodes)visit(child,out);
+   return out;
+ }
+ restore.addEventListener('click',()=>{
+   if(!compatible(backup))return;
+   if(!confirm('Restore the unsaved copy into the editor? The saved draft is not changed until you save.'))return;
+   const v=backup.values||{};
+   for(const name of ['headline','teaser','image_url'])if(typeof v[name]==='string'&&form.elements[name])form.elements[name].value=v[name];
+   editor.replaceChildren(cleanHTML(v.body_html||''));editor.dispatchEvent(new Event('input',{bubbles:true}));
+   try{form.dispatchEvent(new CustomEvent('tct-restore-gallery',{detail:JSON.parse(v.carousel_json||'[]')}));}catch{}
+   changed=true;capture();status.textContent='Unsaved copy restored. Review and save when ready.';
+ });
+ download.addEventListener('click',()=>{
+   if(!backup)return;const url=URL.createObjectURL(new Blob([JSON.stringify(backup,null,2)],{type:'application/json'}));
+   const link=document.createElement('a');link.href=url;link.download='newsroom-unsaved-draft.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ });
+ discard.addEventListener('click',()=>{if(backup&&confirm('Discard only this tab’s unsaved recovery copy?'))remove();});
 })();
 """
 

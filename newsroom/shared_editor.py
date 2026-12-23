@@ -26,6 +26,7 @@ from wsgiref.simple_server import make_server,WSGIRequestHandler
 
 import newsroom as ui
 import shared_media as sm
+import draft_reconciliation as dr
 from bunny_delivery import Bunny,Config as BunnyConfig,deliver,asset_identity
 from content_contract import canonical_json,sha,editorially_quarantined
 from editorial_authority import approve as approve_stage,connect as ledger_connect,state,stage_hash
@@ -78,11 +79,19 @@ class Backend(Remote):
     def access(self):return self.rpc("editor_access")
     def index(self):return self.rpc("draft_index")
     def read(self,slug):return self.rpc("draft_read",p_slug=slug)
-    def save(self,slug,pub,digest,revision,payload):
-        result=self.rpc("draft_save",p_slug=slug,p_publication_id=pub,p_source_digest=digest,
-                        p_expected_revision=revision,p_payload=payload)
+    def save(self,slug,pub,digest,revision,payload,baseline):
+        result=self.rpc("draft_save_v2",p_slug=slug,p_publication_id=pub,p_source_digest=digest,
+                        p_expected_revision=revision,p_payload=payload,p_fingerprint=baseline["fingerprint"],
+                        p_source_gallery=baseline["source_gallery"])
         if not isinstance(result,dict) or result.get("revision")!=revision+1 or result.get("source_digest")!=digest:
             raise RemoteError("Unverified draft acknowledgement; reload before retrying")
+        return result
+    def reconcile(self,slug,pub,old_digest,digest,revision,payload,baseline,transition):
+        result=self.rpc("draft_reconcile",p_slug=slug,p_publication_id=pub,p_prior_source_digest=old_digest,
+                        p_source_digest=digest,p_expected_revision=revision,p_payload=payload,
+                        p_fingerprint=baseline["fingerprint"],p_source_gallery=baseline["source_gallery"],p_transition=transition)
+        if not isinstance(result,dict) or result.get("revision")!=revision+1 or result.get("source_digest")!=digest:
+            raise RemoteError("Unverified reconciliation acknowledgement; reload before retrying")
         return result
     def append(self,*args,**kwargs):
         raise PolicyError("Approval requires a reviewed shared revision.")
@@ -156,6 +165,7 @@ class Session:
     csrf:str=field(repr=False)
     expires:float
     review:Review|None=None
+    opened:dict=field(default_factory=dict,repr=False)
     lock:threading.RLock=field(default_factory=threading.RLock,repr=False)
 
 
@@ -196,6 +206,7 @@ def validated_record(record,slug):
     for i,h in enumerate(record["history"]):
         if not isinstance(h,dict) or h.get("revision")!=record["revision"]-i or not isinstance(h.get("saved_at"),str):
             raise RemoteError("Incomplete shared revision history")
+    dr.valid(record)
     return record
 
 
@@ -237,7 +248,7 @@ class Catalog:
                 hash_id(r["source_digest"])
                 rows.append((r["slug"],r["revision"],r["headline"],r["saved_at"],r["source_digest"]))
             db.executemany("INSERT INTO temp.drafts VALUES(?,?,?,?,?)",rows)
-            missing=db.execute("SELECT d.* FROM temp.drafts d LEFT JOIN catalog c ON c.slug=d.slug WHERE c.slug IS NULL OR c.present=0").fetchall()
+            missing=db.execute("SELECT d.* FROM temp.drafts d LEFT JOIN catalog c ON c.slug=d.slug WHERE c.slug IS NULL OR c.present=0 OR c.digest<>d.source_digest").fetchall()
             yield db,missing
 
 
@@ -249,22 +260,58 @@ def checked_article(root,article,record=None):
     return pub
 
 
-def save_values(catalog,backend,slug,expected,digest,values,storage=None):
-    record=backend.read(slug)
-    with catalog.article(slug,record) as (db,article):
-        pub=checked_article(catalog.root,article,record)
-        if digest!=article["digest"] or expected!=(record["revision"] if record else 0):
-            raise PolicyError("Draft or published source changed. Reload before saving.")
+def current_baseline(catalog,article):
+    pub=checked_article(catalog.root,article)
+    with closing(read_only(catalog.path)) as db:
+        count=db.execute("SELECT count(*) FROM catalog c JOIN snapshots s USING(slug,digest) WHERE c.present=1 AND json_extract(s.metadata,'$.publication_id')=?",(pub,)).fetchone()[0]
+    if count!=1:raise PolicyError("Publication identity is ambiguous.")
+    try:return pub,dr.baseline(article)
+    except (ValueError,TypeError):raise PolicyError("Source content or gallery requires review before editing.") from None
+
+
+def save_values(catalog,backend,slug,expected,digest,values,storage=None,*,opened=None,reviewed=None):
+    record=validated_record(backend.read(slug),slug)
+    with catalog.article(slug,None) as (_,article):
+        pub,baseline=current_baseline(catalog,article)
+        target=article["digest"]
+        if expected!=(record["revision"] if record else 0):
+            raise PolicyError("Another editor saved a new revision. Your input is preserved in this tab; review before saving.")
+        if record and record["publication_id"]!=pub:raise PolicyError("Canonical publication identity changed. Draft cannot be retargeted.")
+        if digest!=target:
+            # Old open tab: only a server-observed, still-identical editorial
+            # baseline can move to newer bytes; never trust a hidden hash.
+            if opened!=(pub,baseline["fingerprint"]):
+                raise PolicyError("The article changed while you were editing. Recover your unsaved input and review the new source.")
+        transition=None;virtual=record
+        if record and record["source_digest"]!=target:
+            if reviewed is not None:
+                if reviewed!=record["source_digest"] or digest!=target:
+                    raise PolicyError("Reviewed source or saved revision changed.")
+                transition="reviewed"
+            elif dr.equivalent(record,article,baseline):transition="equivalent"
+            else:raise PolicyError("This draft conflicts with newer reporting. Review the source and saved revision.")
+            virtual=dict(record,source_digest=target)
+            # A saved gallery with no explicit override inherits the OLD
+            # source gallery, not whatever the new source happens to show.
+            if transition=="reviewed" and record["payload"]["carousel_json"] is None:
+                old_gallery=dr.effective_gallery(record)
+                if old_gallery is not None:virtual=dict(virtual,payload=dict(record["payload"],carousel_json=json.dumps(old_gallery,ensure_ascii=False)))
+        elif reviewed is not None:raise PolicyError("Source conflict no longer matches this review.")
+    with catalog.article(slug,virtual) as (db,article):
         if len(values.get("headline",""))>350 or len(values.get("teaser",""))>2000:
             raise PolicyError("Headline or teaser exceeds the supported length.")
-        try:ui.save_draft(db,slug,expected,digest,values,verify_references=lambda refs:sm.require_refs(backend,storage,refs))
+        try:ui.save_draft(db,slug,expected,target,values,verify_references=lambda refs:sm.require_refs(backend,storage,refs))
         except ValueError:raise PolicyError("Draft content is invalid or references an unavailable shared asset.") from None
         row=ui.latest(db,slug);payload={k:row[k] for k in PAYLOAD}
+        # A reviewed choice of exactly the current source gallery should retain
+        # its authoritative metadata instead of carrying stale asset metadata.
+        if transition=="reviewed" and values.get("carousel")==baseline["source_gallery"] and values["image_url"]==article["image_url"]:
+            payload["carousel_json"]=None
         raw=canonical_json(payload)
         if len(raw.encode())>480000 or "tct-media:" in canonical_json({k:payload[k] for k in ("headline","teaser","body","body_html")}) or STAGE_ORIGIN in raw:
             raise PolicyError("Draft exceeds the size limit or contains a private/unshared image reference.")
-        # Source generation and draft CAS are enforced again at the remote DB.
-        return backend.save(slug,pub,digest,expected,payload)
+        if transition:return backend.reconcile(slug,pub,record["source_digest"],target,expected,payload,baseline,transition)
+        return backend.save(slug,pub,target,expected,payload,baseline)
 
 
 def create_stage(catalog,backend,audit_path,slug,revision,dest,storage=None,alt='',credit=''):
@@ -300,7 +347,7 @@ def prepare_review(catalog,backend,audit_path,slug,revision,directory,storage=No
         return review,m,record
 
 
-def commit_review(catalog,backend,audit_path,review,directory,storage=None,delivery_client=None,public_consent=False):
+def commit_review(catalog,backend,audit_path,review,directory,storage=None,delivery_client=None,public_consent=False,source_current=None):
     if time.monotonic()>review.expires:raise PolicyError("Review expired. Create a new private review.")
     with tempfile.TemporaryDirectory(prefix="confirm-",dir=directory) as tmp:
         dest=Path(tmp)/"stage";m,record=create_stage(catalog,backend,audit_path,review.slug,review.revision,dest,storage,review.alt,review.credit)
@@ -312,6 +359,7 @@ def commit_review(catalog,backend,audit_path,review,directory,storage=None,deliv
             if head!=review.head:raise PolicyError("Editorial approvals changed. Review this draft again.")
             approved=dest;delivery_mode="none";delivery_attempted=False
             try:
+                if source_current and not source_current():raise PolicyError("Newer source is available. Refresh and review again.")
                 if review.needs_delivery:
                     if not public_consent or delivery_client is None or delivery_client.mode!="bunny_verified":
                         raise PolicyError("Public media delivery requires an enabled real Bunny client and explicit consent.")
@@ -324,6 +372,7 @@ def commit_review(catalog,backend,audit_path,review,directory,storage=None,deliv
                 with closing(ledger_connect(ledger,create=True)) as db:
                     event=approve_stage(db,approved,head,final_digest,delivery_client=delivery_client if review.needs_delivery else None)
                     raw,ident=db.execute("SELECT event,digest FROM events WHERE seq=?",(event["sequence"],)).fetchone()
+                if source_current and not source_current():raise PolicyError("Newer source is available. Refresh and review again.")
                 if review.needs_delivery:
                     return backend.reviewed_append(raw,ident,head,review,delivery_digest=final_digest,delivery_mode=delivery_mode)
                 return backend.reviewed_append(raw,ident,head,review)
@@ -345,6 +394,16 @@ def form(e):
     except (UnicodeError,ValueError):raise PolicyError("Invalid form.") from None
     if any(len(v)!=1 for v in fields.values()):raise PolicyError("Duplicate form field.")
     return {k:v[0] for k,v in fields.items()}
+
+
+def recovery_markup(actor,slug,record,article,baseline,q):
+    ack=q.get("recovery",[""])[0] if q.get("saved")==["1"] else ""
+    if not re.fullmatch(r"[0-9a-f]{32}",ack):ack=""
+    return ('<section id="draft-recovery" class="panel" data-key="'+sha((actor+"|"+slug).encode())+'" data-fingerprint="'+(baseline["fingerprint"] if baseline else "")+
+            '" data-revision="'+str(record["revision"] if record else 0)+'" data-digest="'+(article["digest"] if article else "")+
+            '" data-ack="'+ack+'"><h3>Unsaved work</h3><p id="recovery-status" class="muted">Changes can be recovered in this browser tab until saved, discarded or the tab is closed.</p>'
+            '<button type="button" id="restore-draft" class="secondary" hidden>Restore unsaved draft</button> <button type="button" id="download-recovery" class="secondary" hidden>Download unsaved draft</button> '
+            '<button type="button" id="discard-recovery" class="secondary" hidden>Discard recovery copy</button></section>')
 
 
 def slug_value(s):
@@ -369,9 +428,12 @@ class App:
             raise PolicyError("Set the exact HTTPS newsroom origin (no path).")
         self.origin=origin;self.host=p.netloc;self.auth=auth;self.catalog=catalog
         self.audit_path=private(audit_path);self.directory=private(directory);self.sessions=Sessions()
-        self.storage=storage;self.delivery_client=delivery_client
+        self.storage=storage;self.delivery_client=delivery_client;self.source_lock=threading.RLock();self.source_current=None;self.source_status=""
 
     def __call__(self,e,start):
+        with self.source_lock:return self.handle(e,start)
+
+    def handle(self,e,start):
         def send(status,body="",typ="text/html; charset=utf-8",extra=()):
             if isinstance(body,str):body=body.encode()
             headers=[("Content-Type",typ),("Content-Length",str(len(body))),("Cache-Control","no-store"),
@@ -410,7 +472,7 @@ class App:
             except Exception:
                 self.sessions.drop(sid);return redirect("/login",cookie("",0))
             def page(title,body,active="articles",status="200 OK"):
-                return send(status,ui.page(title,body,active,shared=True,session={"role":role,"csrf":session.csrf},shared_media=self.storage is not None))
+                return send(status,ui.page(title,('<p class="notice">'+ui.esc(self.source_status)+'</p>' if self.source_status else "")+body,active,shared=True,session={"role":role,"csrf":session.csrf},shared_media=self.storage is not None))
             def json_response(value,status="200 OK"):
                 return send(status,json.dumps(value,ensure_ascii=False),"application/json; charset=utf-8")
             def media_permission():
@@ -450,18 +512,45 @@ class App:
                         if not record:return page("Not found","<h1>No saved draft</h1>",status="404 Not Found")
                         return send("200 OK",json.dumps(record,ensure_ascii=False,indent=2),"application/json; charset=utf-8",
                                     [("Content-Disposition",'attachment; filename="newsroom-draft.json"')])
+                    if path=="/reconcile":
+                        if role=="reader":return send("403 Forbidden","Read-only account.","text/plain")
+                        slug=slug_value(q.get("slug",[""])[0]);record=validated_record(backend.read(slug),slug)
+                        with self.catalog.article(slug,None) as (_,article):
+                            pub,_=current_baseline(self.catalog,article)
+                            if not record or record["publication_id"]!=pub or record["source_digest"]==article["digest"]:
+                                raise PolicyError("No eligible source conflict to review.")
+                            return page("Review source changes",'<h1>Review source changes</h1>'+dr.review_html(article,record,session.csrf,field))
                     if path in ("/article","/preflight"):
                         slug=slug_value(q.get("slug",[""])[0]);record=backend.read(slug)
                         with self.catalog.article(slug,record) as (db,article):
                             if article is None:
-                                if not record:return page("Not found","<h1>Article not found</h1>",status="404 Not Found")
-                                return page("Source reconciliation",'<h1>Source removed</h1><p>Draft preserved; saving and approval are blocked.</p><h2>'+ui.esc(record["payload"]["headline"])+'</h2><p>'+ui.esc(record["payload"]["teaser"])+'</p><textarea readonly rows="16" style="width:100%">'+ui.esc(record["payload"]["body"])+'</textarea><p><a class="button secondary" href="/draft-export?'+ui.esc(urlencode({"slug":slug}))+'">Download saved draft for reconciliation</a></p>')
-                            eligible=True
-                            try:checked_article(self.catalog.root,article,record)
+                                if not record:return page("Not found","<h1>Article not found</h1>"+(recovery_markup(session.actor,slug,None,None,None,q) if role!="reader" else ""),status="404 Not Found")
+                                return page("Source reconciliation",'<h1>Source removed</h1><p>Draft preserved; saving and approval are blocked.</p><h2>'+ui.esc(record["payload"]["headline"])+'</h2><p>'+ui.esc(record["payload"]["teaser"])+'</p><textarea readonly rows="16" style="width:100%">'+ui.esc(record["payload"]["body"])+'</textarea><p><a class="button secondary" href="/draft-export?'+ui.esc(urlencode({"slug":slug}))+'">Download saved draft for reconciliation</a></p>'+ (recovery_markup(session.actor,slug,record,None,None,q) if role!='reader' else ''))
+                            eligible=True;safe_transfer=False;baseline=None
+                            try:
+                                pub,baseline=current_baseline(self.catalog,article)
+                                if record and (record["source_digest"]!=article["digest"] or record["publication_id"]!=pub):
+                                    eligible=False
+                                    safe_transfer=dr.equivalent(record,article,baseline)
                             except PolicyError:eligible=False
                             if path=="/article":
-                                body=ui.editor_page(db,slug,session.csrf,q.get("saved")==["1"],shared=True,read_only=role=="reader" or not eligible,history=record["history"] if record else [],shared_media=self.storage is not None)
-                                if not eligible:body='<p class="notice">Source requires reconciliation; saving and approval are blocked.</p>'+body
+                                if safe_transfer and role!="reader":
+                                    virtual=dict(record,source_digest=article["digest"])
+                                    with self.catalog.article(slug,virtual) as (vdb,_):
+                                        body=ui.editor_page(vdb,slug,session.csrf,False,shared=True,history=record["history"],shared_media=self.storage is not None)
+                                    body='<p class="notice success">Only surrounding presentation changed. Your draft is intact; the next save transfers it to the current source automatically.</p>'+body
+                                else:
+                                    body=ui.editor_page(db,slug,session.csrf,q.get("saved")==["1"],shared=True,read_only=role=="reader" or not eligible,history=record["history"] if record else [],shared_media=self.storage is not None)
+                                if not eligible and not safe_transfer:
+                                    body='<p class="notice">Source requires reconciliation; saving and approval are blocked.</p>'+body
+                                    if record and baseline and record["publication_id"]==pub and record["source_digest"]!=article["digest"] and role!="reader":
+                                        body='<p><a class="button secondary" href="/reconcile?'+ui.esc(urlencode({"slug":slug}))+'">Review source changes</a></p>'+body
+                                if (eligible or safe_transfer) and baseline and role!="reader":
+                                    revision=record["revision"] if record else 0
+                                    session.opened[(slug,article["digest"],revision)]=(pub,baseline["fingerprint"])
+                                    while len(session.opened)>64:session.opened.pop(next(iter(session.opened)))
+                                if role!="reader":body+=recovery_markup(session.actor,slug,record,article,baseline,q)
+
                                 if record:body+='<p><a href="/draft-export?'+ui.esc(urlencode({"slug":slug}))+'">Download saved revision for recovery</a></p>' 
                                 if record and record.get("approved_digest"):body='<p class="notice success">This saved revision has an editorial approval. Production publishing remains disabled.</p>'+body
                                 return page("Edit article",body)
@@ -501,10 +590,26 @@ class App:
                     slug=slug_value(f.get("slug"));revision=revision_value(f.get("revision"),zero=True);digest=hash_id(f.get("digest"))
                     v={k:f[k] for k in ui.FIELDS};v["body_html"]=f["body_html"]
                     if "carousel_json" in f:v["carousel"]=json.loads(f["carousel_json"])
-                    save_values(self.catalog,backend,slug,revision,digest,v,self.storage);session.review=None
+                    save_values(self.catalog,backend,slug,revision,digest,v,self.storage,opened=session.opened.get((slug,digest,revision)));session.review=None
+                    recovery=f.get("recovery_id","")
+                    ack="&recovery="+recovery if re.fullmatch(r"[0-9a-f]{32}",recovery) else ""
+                    return redirect(ui.article_link(slug)+ack+"&saved=1")
+                if path=="/reconcile":
+                    slug=slug_value(f.get("slug"));revision=revision_value(f.get("revision"))
+                    old_digest=hash_id(f.get("old_digest"));digest=hash_id(f.get("new_digest"))
+                    record=validated_record(backend.read(slug),slug)
+                    if f.get("confirm")!="1" or not record or record["revision"]!=revision or record["source_digest"]!=old_digest:
+                        raise PolicyError("Review changed; confirm the latest conflict.")
+                    with self.catalog.article(slug,None) as (_,article):
+                        pub,_=current_baseline(self.catalog,article)
+                        if pub!=record["publication_id"] or digest!=article["digest"]:raise PolicyError("Source changed again. Review the current source.")
+                        try:v=dr.merge_values(article,record,{k:f[k] for k in dr.GROUPS})
+                        except (ValueError,KeyError):raise PolicyError("Choose a version for every field.") from None
+                    save_values(self.catalog,backend,slug,revision,digest,v,self.storage,reviewed=old_digest);session.review=None
                     return redirect(ui.article_link(slug)+"&saved=1")
                 if role!="publisher":return send("403 Forbidden","Publisher required.","text/plain")
                 if path=="/review":
+                    if self.source_current and not self.source_current():raise PolicyError("Newer source is available. Wait for the refreshed source and review again.")
                     slug=slug_value(f.get("slug"));revision=revision_value(f.get("revision"))
                     session.review=None
                     review,m,record=prepare_review(self.catalog,backend,self.audit_path,slug,revision,self.directory,self.storage,f.get("alt",""),f.get("credit",""));session.review=review
@@ -544,11 +649,11 @@ class App:
                         raise PolicyError("No matching private review. Review the saved draft first.")
                     # A confirmation is single-use even after an uncertain response.
                     session.review=None
-                    commit_review(self.catalog,backend,self.audit_path,review,self.directory,self.storage,self.delivery_client,f.get("public_consent")=="1")
+                    commit_review(self.catalog,backend,self.audit_path,review,self.directory,self.storage,self.delivery_client,f.get("public_consent")=="1",self.source_current)
                     return page("Editorial approval recorded",'<h1>Editorial approval recorded</h1><p>The shared ledger protects this exact saved revision. '+("Verified new images are now available on the CDN. No live article or feed has changed." if review.needs_delivery else "No live article, feed or image has changed.")+'</p><a class="button secondary" href="'+ui.esc(ui.article_link(review.slug))+'">Return to article</a>')
                 return page("Not found","<h1>Page not found</h1>",status="404 Not Found")
             except PolicyError as error:
-                return page("Action blocked",'<h1>Action blocked</h1><p class="notice">'+ui.esc(str(error))+'</p><p>Reload the saved draft or use your browser back button to recover unsaved input. No site deployment was triggered.</p>',status="409 Conflict")
+                return page("Action blocked",'<h1>Action blocked</h1><p class="notice">'+ui.esc(str(error))+'</p><p>Return to the article to recover the unsaved copy in this tab. Your last saved revision is intact. No site deployment was triggered.</p>',status="409 Conflict")
             except (ValueError,KeyError,OSError,TypeError,sqlite3.Error):
                 return page("Action blocked",'<h1>Action blocked</h1><p class="notice">Validation, source integrity or shared storage rejected this request. Reload the saved draft before retrying. If approval status is uncertain, inspect the revision.</p><p>No site deployment was triggered.</p>',status="409 Conflict")
 
@@ -567,20 +672,41 @@ def main():
     generation=oid(git_text(root,"rev-parse","HEAD",bare=False))
     if git_text(root,"status","--porcelain","--untracked-files=all",bare=False):
         raise SystemExit("Choose a clean, pinned source checkout for the shared preview.")
+    refresh_enabled=os.environ.get("TCT_NEWSROOM_SOURCE_REFRESH","0")=="1"
+    source_dir=directory/"source-generations"
+    initial_repo=root
+    prepared_catalog=None;audit_path=a.audit_db
+    if refresh_enabled:
+        from source_refresh import Refresher,SourceClient,pointer,prepared
+        source_dir.mkdir(mode=0o700,exist_ok=True)
+        if source_dir.stat().st_mode & 0o077:raise SystemExit("Source refresh directory must be private.")
+        current=pointer(source_dir,"current.json")
+        if current:
+            generation=current["generation"];prepared_catalog,audit_path=prepared(source_dir,generation)
     auth=Auth(os.environ.get("TCT_NEWSROOM_SUPABASE_URL"),os.environ.get("TCT_NEWSROOM_SUPABASE_PUBLIC_KEY"),
               os.environ.get("TCT_NEWSROOM_EDITOR_KEY"),generation)
     with tempfile.TemporaryDirectory(prefix="shared-catalog-",dir=directory) as tmp:
-        catalog=Catalog(root,Path(tmp)/"catalog.sqlite3")
-        with closing(ui.connect(catalog.path)) as db:ui.import_archive(db,root)
+        catalog=prepared_catalog or Catalog(root,Path(tmp)/"catalog.sqlite3")
+        if prepared_catalog is None:
+            with closing(ui.connect(catalog.path)) as db:ui.import_archive(db,root)
         storage=None;delivery_client=None
         if os.environ.get("TCT_NEWSROOM_SHARED_MEDIA")=="1":
             machine=sm.MachineSession(auth.url,auth.public_key,os.environ.get("TCT_NEWSROOM_MEDIA_EMAIL"),os.environ.get("TCT_NEWSROOM_MEDIA_PASSWORD"))
             storage=sm.Storage(machine);storage.verify_identity()
         if os.environ.get("TCT_NEWSROOM_ENABLE_BUNNY_DELIVERY")=="1":
             delivery_client=Bunny(BunnyConfig.from_env())
-        app=App(auth,catalog,a.audit_db,directory,a.origin,storage=storage,delivery_client=delivery_client)
+        app=App(auth,catalog,audit_path,directory,a.origin,storage=storage,delivery_client=delivery_client)
+        stop=threading.Event();worker=None
+        if refresh_enabled:
+            client=SourceClient(auth.url,auth.public_key,os.environ.get("TCT_NEWSROOM_SOURCE_KEY"))
+            refresher=Refresher(app,initial_repo,source_dir,client,os.environ.get("TCT_NEWSROOM_SOURCE_ORIGIN"))
+            worker=threading.Thread(target=refresher.run,args=(stop,),daemon=True);worker.start()
         print("Private shared newsroom preview listening on loopback; configure a trusted HTTPS proxy.",flush=True)
-        with make_server("127.0.0.1",a.port,app,handler_class=QuietHandler) as server:server.serve_forever()
+        try:
+            with make_server("127.0.0.1",a.port,app,handler_class=QuietHandler) as server:server.serve_forever()
+        finally:
+            stop.set()
+            if worker:worker.join(timeout=5)
 
 
 if __name__=="__main__":main()

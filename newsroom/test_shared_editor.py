@@ -35,13 +35,20 @@ class FakeBackend:
     def index(self):
         return [{k:r[k] for k in ("slug","publication_id","source_digest","revision","saved_at")}|{"headline":r["payload"]["headline"]} for r in self.store.drafts.values()]
     def read(self,slug):return copy.deepcopy(self.store.drafts.get(slug))
-    def save(self,slug,pub,digest,revision,payload):
+    def save(self,slug,pub,digest,revision,payload,baseline):
         old=self.read(slug);stamp="2026-12-23T19:00:00+00:00"
         if revision!=(old["revision"] if old else 0):raise RemoteError("stale")
         new={"slug":slug,"publication_id":pub,"source_digest":digest,"revision":revision+1,"payload":payload,
-             "saved_at":stamp,"history":[{"revision":revision+1,"saved_at":stamp}]+(old["history"] if old else []),"approved_digest":None}
+             "saved_at":stamp,"history":[{"revision":revision+1,"saved_at":stamp}]+(old["history"] if old else []),"approved_digest":None,"baseline":dict(baseline,transition="save",prior_source_digest=None)}
         self.store.drafts[slug]=new;self.store.writes+=1
         return {"revision":revision+1,"source_digest":digest,"saved_at":stamp}
+    def reconcile(self,slug,pub,old_digest,digest,revision,payload,baseline,transition):
+        old=self.read(slug)
+        if not old or old["source_digest"]!=old_digest or old["publication_id"]!=pub or old["revision"]!=revision:raise RemoteError("stale")
+        if transition=="equivalent" and (not old.get("baseline") or old["baseline"]["fingerprint"]!=baseline["fingerprint"] or old["approved_digest"]):raise RemoteError("unsafe")
+        result=self.save(slug,pub,digest,revision,payload,baseline)
+        self.store.drafts[slug]["baseline"].update(transition=transition,prior_source_digest=old_digest)
+        return result
     def snapshot(self):return copy.deepcopy(self.store.chain)
     def reviewed_append(self,raw,ident,head,review):
         r=self.store.drafts[review.slug]

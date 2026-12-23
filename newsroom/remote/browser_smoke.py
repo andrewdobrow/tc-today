@@ -17,7 +17,7 @@ from test_media_publish import image_bytes
 from contextlib import closing
 import newsroom as ui
 
-def run(media=False):
+def run(media=False,recovery=False):
     f=SharedMediaTests() if media else SharedEditorTests();f.setUp()
     if media:
         f.f.make_gallery(sponsor=True)
@@ -56,7 +56,55 @@ def run(media=False):
                                 print("Fixture sign-in page:",page.url.removeprefix(url),page.locator("body").inner_text()[:350],flush=True)
                                 raise
                             return page
-                        if media:
+                        if recovery:
+                            editor=login("editor");editor.goto(url+"/article?slug="+f.slug)
+                            editor.on("dialog",lambda dialog:dialog.accept())
+                            editor.locator("#headline").fill("Unsaved headline from this browser tab")
+                            editor.locator("#rich-editor").fill("Unsaved richly editable recovery content.")
+                            editor.get_by_role("button",name="Download unsaved draft").wait_for(state="visible")
+                            editor.reload()
+                            assert editor.locator("#headline").input_value()!="Unsaved headline from this browser tab"
+                            editor.get_by_role("button",name="Restore unsaved draft").click()
+                            assert editor.locator("#headline").input_value()=="Unsaved headline from this browser tab"
+                            assert "Unsaved richly editable recovery content." in editor.locator("#rich-editor").inner_text()
+                            # Refresh source while the old editable browser remains
+                            # open. Only surrounding markup is changed.
+                            with app.source_lock:
+                                target=f.root/"articles"/(f.slug+".html")
+                                target.write_text(target.read_text()+"<!-- new unrelated presentation -->")
+                                with closing(ui.connect(f.catalog.path)) as db:ui.import_archive(db,f.root)
+                                f.store.generation="b"*40
+                            editor.get_by_role("button",name="Save draft").click()
+                            editor.wait_for_url("**saved=1")
+                            assert editor.locator("#headline").input_value()=="Unsaved headline from this browser tab"
+                            assert editor.get_by_role("button",name="Download unsaved draft").is_hidden()
+                            # Now the source actually changes; keep unsaved text
+                            # and require explicit field selection.
+                            editor.locator("#headline").fill("Unsaved second change to preserve")
+                            with app.source_lock:
+                                target.write_text(target.read_text().replace("Opening <strong>bold</strong>.","New verified material reporting."))
+                                with closing(ui.connect(f.catalog.path)) as db:ui.import_archive(db,f.root)
+                                f.store.generation="c"*40
+                            editor.reload()
+                            assert editor.get_by_role("link",name="Review source changes").is_visible()
+                            assert editor.get_by_role("button",name="Download unsaved draft").is_visible()
+                            assert editor.get_by_role("button",name="Restore unsaved draft").is_hidden()
+                            with editor.expect_download() as download:
+                                editor.get_by_role("button",name="Download unsaved draft").click()
+                            assert download.value.suggested_filename=="newsroom-unsaved-draft.json"
+                            assert "Unsaved second change to preserve" in Path(download.value.path()).read_text()
+                            editor.get_by_role("link",name="Review source changes").click()
+                            assert "New verified material reporting." in editor.locator("body").inner_text()
+                            for name in ("headline","teaser","body","media"):
+                                editor.locator("#choice-"+name).select_option("draft" if name=="headline" else "source")
+                            editor.locator('input[name="confirm"]').check()
+                            editor.get_by_role("button",name="Create reconciled draft").click()
+                            editor.wait_for_url("**saved=1")
+                            assert "New verified material reporting." in editor.locator("#rich-editor").inner_text()
+                            assert f.store.drafts[f.slug]["revision"]==2
+                            assert not errors,errors
+                            print("Chromium HTTPS recovery smoke passed: tab restore, equivalent source transfer, conflict download, explicit field reconciliation.")
+                        elif media:
                             editor=login("editor");editor.goto(url+"/article?slug="+f.slug)
                             editor.locator("#choose-featured").click()
                             editor.locator("#picker-file").set_input_files({"name":"browser-gallery.png","mimeType":"image/png","buffer":image_bytes()})
@@ -112,3 +160,4 @@ def run(media=False):
 if __name__=="__main__":
     run()
     run(media=True)
+    run(recovery=True)

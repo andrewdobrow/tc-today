@@ -151,3 +151,92 @@ CI exercises actual local bare Git operations, exact replay after render,
 stale-source detection, unavailable authority, ambiguous push, and opt-out,
 plus real PostgreSQL permission / concurrency / rollback tests with disposable
 Auth/Storage fixtures. No live GitHub Pages deployment is attempted.
+
+## Phase 18 — draft/source reconciliation and optional source refresh
+
+The editor now distinguishes exact source bytes from editorial equivalence.
+The original source digest remains the staging, review and approval identity.
+Every new revision stores a server-observed editorial fingerprint (complete
+archive row, parsed headline/body/byline/canonical/SEO/media/ad evidence and
+exact hero markup) and the published gallery baseline alongside the immutable
+revision. A surrounding related-card/layout change can alter the exact page
+digest without altering the editorial fingerprint. Unknown archive metadata or
+hero/evidence changes are intentionally **not** assumed irrelevant. A separate
+follow-up whose publication ID is independent does not change the prior
+article's draft baseline.
+
+- Existing matching-digest drafts can be edited, even after an unrelated main
+  advance. A saved, unapproved draft with a different source digest but the
+  same trusted fingerprint is editable, with an explicit notice; the next save
+  automatically transfers the exact prior revision to the current digest via
+  one atomic CAS and creates a new revision. An unsaved tab opened by the same
+  server/session may also save across equivalent source refresh when its
+  server-observed publication identity, fingerprint and revision agree. The
+  browser cannot authorize a stale transfer with a hidden hash.
+- A changed article, unknown legacy baseline, or already-approved revision
+  is not automatically transferred. The source-review page displays current
+  published content and the preserved saved draft and requires the editor to
+  choose current source or saved draft for headline, teaser, body and media,
+  plus explicit confirmation. It does not attempt an AI rewrite or merge
+  competing reporting. If old gallery metadata is unavailable, only current
+  media can be selected. Missing, quarantined, duplicated or changed canonical
+  publication identities remain blocked from reattachment. No prior revision
+  or approval is deleted or modified; old approval protection remains in the
+  ledger until the existing explicit approval/release process. Reconciliation
+  creates a draft, not an approval, publication or image delivery.
+- Unsaved edits are held in per-tab, actor/slug-scoped browser session storage.
+  Only a matching editorial fingerprint and saved revision may restore into
+  an editable page. Otherwise the operator can download the recovery JSON for
+  manual comparison; it is not applied over new reporting. An acknowledged
+  exact submission clears its matching backup; reauthentication as the same
+  operator in the same tab can recover it. No password, Auth token or CSRF
+  token is stored with the recovery copy. Tab closure, browser clearing,
+  storage limits/private browsing or disabling JavaScript can remove/prevent
+  local recovery. Download crucial edits before leaving; shared draft saving
+  remains the durable cross-device mechanism.
+- Apply migration `202612230005_newsroom_source_reconciliation.sql` only
+  after the first four in a disposable project; it revokes the obsolete
+  draft-save RPC grant and installs the compatible validated v2 and
+  reconciliation RPCs. Do not guess baselines for older records. The source
+  switch key is separate from editor, publication, reader and media keys.
+
+### Optional automatic source refresh (off by default)
+
+The existing single-process server may poll a trusted full Git clone's current
+main every 60 seconds. It fetches (never pushes) from one explicitly configured
+origin, verifies the exact main commit and fast-forward ancestry, and builds
+a clean detached worktree and fresh private content audit/catalog using the
+already-running reviewed code, not scripts from the fetched source. A scoped
+generation CAS updates the database only after preparation; the server swaps
+the source, audit and generation together under a request lock and invalidates
+old reviews. Independent sign-in sessions remain valid across successful
+switches. Generation changes serialize with operator RPCs and reject old
+servers. Enabled preview review/approval checks main freshness again before
+approval/delivery, so outages or delayed refreshes prevent approval. This is
+not a replacement for the Phase 17 publication fence or branch protection.
+
+1. Provision a dedicated random 32-byte hex source credential in
+   `tct_newsroom_private.source_backend` (store only SHA-256 of the hex text),
+   enabled only in the isolated rehearsal. The anonymous RPC requires that
+   independent secret and can advance only the generation, never draft or
+   approval contents. It trusts the verified source refresher for Git ancestry.
+2. Set `TCT_NEWSROOM_SOURCE_REFRESH=1`, `TCT_NEWSROOM_SOURCE_KEY` and
+   `TCT_NEWSROOM_SOURCE_ORIGIN` to the exact configured origin of the dedicated
+   clean full checkout. Use read-only Git credentials, no production write
+   token or service role. Keep initial source and private refresh directory
+   separate. The existing loopback invocation is otherwise unchanged.
+3. Allow enough private disk for the initial clone plus up to four prepared
+   checkouts/audits. The two recent acknowledged generations are retained,
+   older acknowledged clean worktrees can be pruned. Failed preparations
+   remain for inspection and capacity blocks rather than silently deleting
+   them. A private pending pointer is persisted before the source CAS; the
+   exact transition can be retried after lost acknowledgement. On restart,
+   the last acknowledged current pointer is loaded from that same private
+   directory. If multiple processes have diverged, stop and inspect generation
+   history before recovery; only one refresh worker/server is supported.
+4. No new migration, keys, Git origin configuration or source poller has been
+   activated on production. PostgreSQL CI uses disposable Auth/Storage
+   fixtures, browser CI uses fixture backends, and refresh tests use a real
+   isolated local Git origin. Actual gateway testing, protected all-writer
+   paths, artifact/public readback, audit cleanup, disaster recovery and
+   Cloudflare migration remain separate cutover gates.
