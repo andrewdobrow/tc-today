@@ -12,7 +12,6 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"newsroom"))
 from public_artifact import allowed, tracked
 
 ORIGIN="https://treasurecoast.today"
-PROSPECT="2026-06-05-east-florida-top-prospect-games-features-position-player-data"
 RETIRED={
     "2026-07-25-st-lucie-mets-comeback-falls-short-15-14-mighty-mussels":("sports.html","/?cat=sports"),
     "2026-08-22-indian-river-county-creates-attainable-housing-trust-to-support-development":("indian_river.html","/indian-river/"),
@@ -39,7 +38,8 @@ TYPO=re.compile(r'(?<=[\s"\'=>(])((?:https://(?:www\.)?treasurecoast\.today)?/im
 def repair(root):
     if not (root/"images/rogerdeanstadium2.png").is_file() or (root/"images/rogerdeanstadum2.png").exists():
         raise ValueError("Stadium asset evidence changed")
-    if not (root/"indian-river/index.html").is_file() or 'href="/?cat=sports"' not in (root/"index.html").read_text():
+    homepage=(root/"index.html").read_text()
+    if not (root/"indian-river/index.html").is_file() or 'href="/?cat=sports"' not in homepage:
         raise ValueError("Replacement navigation unavailable")
     if not (root/"favicon.svg").is_file():
         raise ValueError("Replacement favicon unavailable")
@@ -58,14 +58,21 @@ def repair(root):
                 for file,label in (("about.html","About"),("archive.html","Archive"),("events.html","Events"),("advertise.html","Advertise"),("privacy.html","Privacy")):
                     if not (root/file).is_file():raise ValueError("Missing footer destination "+file)
                     result=result.replace(f'href="{file}">{label}</a>',f'href="/{file}">{label}</a>')
-                if p.stem==PROSPECT:
-                    result=result.replace('<a href="'+ORIGIN+'/terms.html">Terms</a>','')
+                # Only the exact obsolete generic footer link; never rewrite
+                # current subscription terms or other legal-policy links.
+                result=result.replace('<a href="'+ORIGIN+'/terms.html">Terms</a>','')
                 return result
             new=FOOTER.sub(footer,new)
             new=new.replace('<link rel="icon" href="/favicon.ico">','<link rel="icon" href="/favicon.svg" type="image/svg+xml">')
-            if p.stem==PROSPECT:
-                new=new.replace(f'<a href="{ORIGIN}/news.html" class="article-back">&larr; Back to Plain</a>','<a href="/" class="article-back">&larr; Back to Treasure Coast Today</a>')
-                new=new.replace(f'href="{ORIGIN}/news.html?cat=sports" class="article-more-link"','href="/?cat=sports" class="article-more-link"')
+            # Match the old navigation component, never generic story links.
+            # Each category must actually be available on the current homepage.
+            new=new.replace(f'<a href="{ORIGIN}/news.html" class="article-back">&larr; Back to Plain</a>','<a href="/" class="article-back">&larr; Back to Treasure Coast Today</a>')
+            def category(m):
+                route="/?cat="+m[1]
+                if f'href="{route}"' not in homepage:
+                    raise ValueError("Unverified legacy category destination: "+route)
+                return f'href="{route}" class="article-more-link"'
+            new=re.sub(r'href="'+re.escape(ORIGIN)+r'/news\.html\?cat=([a-z_]+)" class="article-more-link"',category,new)
             if p.stem in RETIRED:
                 route,target=RETIRED[p.stem]
                 if ORIGIN+"/"+route in new:

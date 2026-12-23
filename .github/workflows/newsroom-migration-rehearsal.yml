@@ -85,7 +85,7 @@ jobs:
       - name: Check exact tar and local HTTP readbacks and compatibility
         run: |
           python -B newsroom/artifact_readback.py --bundle "$TCT_PUBLIC_ARTIFACT_BUNDLE"
-          python -B newsroom/migration_compatibility.py --bundle "$TCT_PUBLIC_ARTIFACT_BUNDLE"
+          python -B newsroom/migration_compatibility.py --bundle "$TCT_PUBLIC_ARTIFACT_BUNDLE" --require-no-structured-missing
       - name: Test the staged artifact in Chromium, then recheck immutable fingerprint
         run: |
           TCT_DESIGN_ROOT="$TCT_PUBLIC_ARTIFACT_BUNDLE/site" python -B scripts/test_design_v8_browser.py

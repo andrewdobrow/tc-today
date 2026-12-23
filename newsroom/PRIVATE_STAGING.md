@@ -12,13 +12,15 @@ no credentials and the workflow has read-only repository permission.
   byte-for-byte unchanged. An unknown path or changed shape stays unresolved,
   not silently whitelisted. This classification grants no editing authority.
 * The reviewed repair script runs against disposable final render: current
-  footer paths and favicon, sports/county navigation, two retired stubs,
+  footer paths and favicon, verified legacy category/county navigation, two retired stubs,
   ten known expired event listing links, and the exact existing stadium
   filename. The obsolete generic Terms link has no verified equivalent;
   do not redirect it to the subscription-specific policy. Preserve event
   prose and mark only the old listing unavailable; respect retained/live IDs.
   Two retirement configuration paths point to the current county route.
-  The repair script is not automatically run on the production workflows.
+  The repair script is not automatically run on the production workflows. The
+  PR-only compatibility gate rejects any remaining structured missing target;
+  non-URL JavaScript/CSS literals remain reported separately.
 * The release rehearsal uses real archive records, private local SQLite
   approvals, verified public-only artifacts and a local atomic pointer. Its
   private test headlines must never be deployed. No actual hosting rollback

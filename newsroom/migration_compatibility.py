@@ -77,5 +77,10 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root",type=Path,default=Path.cwd())
     parser.add_argument("--bundle",type=Path,required=True)
+    parser.add_argument("--require-no-structured-missing",action="store_true")
     a=parser.parse_args()
-    print("TCT_MIGRATION_COMPATIBILITY "+json.dumps(observe(a.root.resolve(),a.bundle.resolve()),sort_keys=True),flush=True)
+    result=observe(a.root.resolve(),a.bundle.resolve())
+    print("TCT_MIGRATION_COMPATIBILITY "+json.dumps(result,sort_keys=True),flush=True)
+    if a.require_no_structured_missing and result["missing_class_counts"].get("structured_reference",0):
+        raise ValueError("Structured missing public targets remain; review before staging")
+
