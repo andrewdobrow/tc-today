@@ -172,3 +172,25 @@ py newsroom/editorial_authority.py release --publication-id "PUBLICATION_ID" --e
 ```
 
 The initial head is 64 zeroes (shown by list). The default ledger lives beside the local editor DB, and the CLI rejects a ledger inside a website/worktree. Do not copy the ledger or private overlay into a public checkout. Approval is explicit but still local-only; it is **not** production authorization. See [AUTHORITY_REPORT.md](AUTHORITY_REPORT.md). No live generator hooks, publishing, network transfer or DNS changes were enabled.
+
+
+## Phase 11: immutable Bunny delivery (explicit opt-in, private publication)
+
+New-media stages can now be promoted into a separate **private** delivery package using the same content-addressed image key convention as the existing TCT Bunny mirror (`articles/<first two SHA-256 characters>/<SHA-256>.<extension>`). Original bytes are inspected and hashed; the adapter refuses a mismatched existing storage object, sends Bunny's upload checksum header and verifies the exact bytes and MIME from both storage and the public CDN before it constructs the delivery package. Existing identical objects are reused. Interrupted writes are checked before retrying. Storage credentials are never included in public requests, stage files or receipts. The original staged files are preserved for rollback, and encoded image binaries are not added to the website overlay.
+
+**There is a real public side effect if you choose to run delivery:** successfully transferred originals become accessible by URL even while the article remains a private draft. Check the image rights, content, alt text, credit, and embedded metadata first. EXIF GPS metadata is rejected; other embedded metadata is not automatically stripped. A failed delivery can leave a public, unreferenced object (no automatic deletion or cache purge). This step does not edit or publish articles. Never put credentials in source control or paste them into a chat.
+
+The adapter uses the existing Bunny configuration names: `BUNNY_STORAGE_ZONE_NAME`, `BUNNY_STORAGE_ZONE_PASSWORD`, `BUNNY_CDN_BASE_URL` (exactly `https://images.treasurecoast.today`), and `BUNNY_STORAGE_REGION` or `BUNNY_STORAGE_API_HOST` for the zone's regional HTTPS storage endpoint. Supply these locally through a secure secret mechanism. The commands below are for a deliberately approved asset only; use actual private paths and printed digests.
+
+```powershell
+py newsroom/bunny_delivery.py inspect "PATH_TO_PRIVATE_MEDIA_STAGE"
+py newsroom/bunny_delivery.py deliver "PATH_TO_PRIVATE_MEDIA_STAGE" "NEW_PRIVATE_DELIVERY_DIRECTORY" --confirm-stage "STAGE_DIGEST" --allow-public-upload
+py newsroom/bunny_delivery.py verify "PRIVATE_DELIVERY_DIRECTORY" --remote
+py newsroom/editorial_authority.py inspect-stage "PRIVATE_DELIVERY_DIRECTORY"
+py newsroom/editorial_authority.py list
+py newsroom/editorial_authority.py approve "PRIVATE_DELIVERY_DIRECTORY" --expected-head "LEDGER_HEAD" --confirm "DELIVERY_STAGE_DIGEST"
+```
+
+Version 4 packages preserve a verified copy of the original private stage, receipts for every new asset, a mapped set of publication surfaces, and byte-exact rollback originals. Approval re-verifies delivery remotely; simulated receipts are rejected by the ordinary CLI. Durable authority now protects delivered featured image metadata, structured data, hero content, gallery references and associated known card, RSS and app/archive surfaces. Replay never writes the existing production image-override ledger or changes input-source image provenance; new conflicting media or later material reporting stop it rather than being overwritten. Retained lead gallery edits need no delivery if they introduce no new originals.
+
+See [BUNNY_DELIVERY_REPORT.md](BUNNY_DELIVERY_REPORT.md) for the test scope and limitations. **The actual zone/credentials, live transfer, CDN propagation, production integration and authenticated transaction are not yet tested or enabled.** Do not copy a version 4 private package or ledger into the production repository. No change to Bunny hosting, Cloudflare, DNS, production workflows, or public content is required for this stage.
