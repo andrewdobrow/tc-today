@@ -109,7 +109,7 @@ def create_receipt(directory,report):
     return dest
 
 
-def inspect(root,ledger,report_dir,phase,writer,*,expected_head=None,allow_simulated=False):
+def inspect(root,ledger,report_dir,phase,writer,*,expected_head=None,allow_simulated=False,persist=True):
     """Read exact pushed commit (push) or actual rendered working copy (deploy).
 
     allow_simulated is an internal test-only argument, not a command-line switch.
@@ -184,7 +184,7 @@ def inspect(root,ledger,report_dir,phase,writer,*,expected_head=None,allow_simul
         # Details can contain article identifiers and pathnames; retain only
         # bounded text privately and never emit it into a public Action log.
         report.update(status="blocked",reason=code_for(e),private_detail=str(e)[:500])
-    create_receipt(directory,report)
+    if persist:create_receipt(directory,report)
     return report
 
 

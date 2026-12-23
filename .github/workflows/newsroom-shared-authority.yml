@@ -1,0 +1,53 @@
+name: Test Newsroom Shared Authority
+on:
+  pull_request:
+    paths:
+      - 'newsroom/**'
+      - 'scripts/newsroom_shadow_report.sh'
+      - '.github/workflows/newsroom-shared-authority.yml'
+permissions:
+  contents: read
+concurrency:
+  group: newsroom-shared-authority-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  authority:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: tct_newsroom_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            newsroom
+            scripts
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m pip install -r newsroom/requirements.txt 'psycopg[binary]>=3.2,<4'
+      - name: Test newsroom
+        working-directory: newsroom
+        run: python -B -m unittest discover -q
+      - name: Test restricted reader
+        run: node --test newsroom/remote/test_reader.mjs
+      - name: Test database authorization, concurrency and integrity
+        env:
+          TCT_NEWSROOM_TEST_DSN: postgresql://postgres:postgres@127.0.0.1:5432/tct_newsroom_test
+        run: python -B newsroom/remote/test_database.py -v
