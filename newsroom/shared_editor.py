@@ -21,10 +21,12 @@ import time
 import tempfile
 from urllib.request import Request,build_opener,ProxyHandler
 from urllib.error import HTTPError,URLError
-from urllib.parse import parse_qs,urlencode,urlsplit
+from urllib.parse import parse_qs,urlencode,urlsplit,unquote
 from wsgiref.simple_server import make_server,WSGIRequestHandler
 
 import newsroom as ui
+import shared_media as sm
+from bunny_delivery import Bunny,Config as BunnyConfig,deliver,asset_identity
 from content_contract import canonical_json,sha,editorially_quarantined
 from editorial_authority import approve as approve_stage,connect as ledger_connect,state,stage_hash
 from remote_authority import Remote,RemoteError,NoRedirect,URL,jwt_role,mirror
@@ -84,9 +86,18 @@ class Backend(Remote):
         return result
     def append(self,*args,**kwargs):
         raise PolicyError("Approval requires a reviewed shared revision.")
-    def reviewed_append(self,raw,ident,head,review):
-        result=self.rpc("reviewed_append",p_expected_head=head,p_event_json=raw,p_digest=ident,
-                        p_slug=review.slug,p_revision=review.revision,p_source_digest=review.source_digest,p_stage_digest=review.stage_digest)
+    def media_access(self):return self.rpc("media_access")
+    def media_list(self,query):return self.rpc("media_list",p_query=query)
+    def media_read(self,digest):return self.rpc("media_read",p_digest=digest)
+    def media_reserve(self,digest,filename,mime,w,h,size,pd,ps):
+        return self.rpc("media_reserve",p_digest=digest,p_filename=filename,p_mime=mime,p_width=w,p_height=h,p_size=size,
+                        p_preview_digest=pd,p_preview_size=ps)
+    def media_finalize(self,digest,pd):return self.rpc("media_finalize",p_digest=digest,p_preview_digest=pd)
+    def reviewed_append(self,raw,ident,head,review,*,delivery_digest=None,delivery_mode="none"):
+        result=self.rpc("reviewed_append_v2",p_expected_head=head,p_event_json=raw,p_digest=ident,
+                        p_slug=review.slug,p_revision=review.revision,p_source_digest=review.source_digest,
+                        p_stage_digest=delivery_digest or review.stage_digest,p_source_stage_digest=review.stage_digest,
+                        p_delivery_mode=delivery_mode)
         if not isinstance(result,dict) or result.get("digest")!=ident or result.get("status") not in ("committed","already_committed"):
             raise RemoteError("Unverified approval acknowledgement; reload before retrying")
         return result
@@ -133,6 +144,9 @@ class Review:
     stage_digest:str
     head:str
     expires:float
+    alt:str=""
+    credit:str=""
+    needs_delivery:bool=False
 
 
 @dataclass
@@ -235,7 +249,7 @@ def checked_article(root,article,record=None):
     return pub
 
 
-def save_values(catalog,backend,slug,expected,digest,values):
+def save_values(catalog,backend,slug,expected,digest,values,storage=None):
     record=backend.read(slug)
     with catalog.article(slug,record) as (db,article):
         pub=checked_article(catalog.root,article,record)
@@ -243,34 +257,39 @@ def save_values(catalog,backend,slug,expected,digest,values):
             raise PolicyError("Draft or published source changed. Reload before saving.")
         if len(values.get("headline",""))>350 or len(values.get("teaser",""))>2000:
             raise PolicyError("Headline or teaser exceeds the supported length.")
-        try:ui.save_draft(db,slug,expected,digest,values)
+        try:ui.save_draft(db,slug,expected,digest,values,verify_references=lambda refs:sm.require_refs(backend,storage,refs))
         except ValueError:raise PolicyError("Draft content is invalid or references an unavailable shared asset.") from None
         row=ui.latest(db,slug);payload={k:row[k] for k in PAYLOAD}
         raw=canonical_json(payload)
-        if len(raw.encode())>480000 or "tct-media:" in raw or STAGE_ORIGIN in raw:
+        if len(raw.encode())>480000 or "tct-media:" in canonical_json({k:payload[k] for k in ("headline","teaser","body","body_html")}) or STAGE_ORIGIN in raw:
             raise PolicyError("Draft exceeds the size limit or contains a private/unshared image reference.")
         # Source generation and draft CAS are enforced again at the remote DB.
         return backend.save(slug,pub,digest,expected,payload)
 
 
-def create_stage(catalog,backend,audit_path,slug,revision,dest):
+def create_stage(catalog,backend,audit_path,slug,revision,dest,storage=None,alt='',credit=''):
     record=backend.read(slug)
     with catalog.article(slug,record) as (db,article):
         checked_article(catalog.root,article,record)
         if record is None or record["revision"]!=revision:
             raise PolicyError("Saved draft revision changed. Review it again.")
         if record.get("approved_digest"):raise PolicyError("This exact draft revision has already been approved.")
-        m=stage_revision(db,catalog.root,audit_path,slug,revision,dest)
-        if m.get("assets") or m.get("featured_changed"):
-            raise PolicyError("New or replaced featured images require private shared delivery and are not enabled in this preview.")
+        sm.hydrate(db,backend,storage,record["payload"])
+        m=stage_revision(db,catalog.root,audit_path,slug,revision,dest,alt,credit)
+        # Check GPS, format, dimensions and bytes before asking for public media
+        # consent; Bunny repeats this verification immediately before delivery.
+        for asset in m.get("assets",[]):
+            asset_identity(safe_path(dest,"rendered/"+asset["path"]).read_bytes())
+        if m.get("featured_changed") and not m.get("assets"):
+            raise PolicyError("Featured image delivery requires verified original bytes.")
         return verify_stage(dest),record
 
 
-def prepare_review(catalog,backend,audit_path,slug,revision,directory):
+def prepare_review(catalog,backend,audit_path,slug,revision,directory,storage=None,alt='',credit=''):
     with tempfile.TemporaryDirectory(prefix="review-",dir=directory) as tmp:
-        dest=Path(tmp)/"stage";m,record=create_stage(catalog,backend,audit_path,slug,revision,dest)
+        dest=Path(tmp)/"stage";m,record=create_stage(catalog,backend,audit_path,slug,revision,dest,storage,alt,credit)
         with mirror(backend.snapshot(),directory) as (_,head):
-            review=Review(secrets.token_urlsafe(32),slug,revision,record["source_digest"],stage_hash(dest),head,time.monotonic()+REVIEW_SECONDS)
+            review=Review(secrets.token_urlsafe(32),slug,revision,record["source_digest"],stage_hash(dest),head,time.monotonic()+REVIEW_SECONDS,alt,credit,bool(m.get("assets")))
         # The rendered archive stage is verified; show exact proposed image
         # order/captions and lead, not a client-supplied gallery on confirmation.
         from editorial_authority import article_row
@@ -281,20 +300,37 @@ def prepare_review(catalog,backend,audit_path,slug,revision,directory):
         return review,m,record
 
 
-def commit_review(catalog,backend,audit_path,review,directory):
+def commit_review(catalog,backend,audit_path,review,directory,storage=None,delivery_client=None,public_consent=False):
     if time.monotonic()>review.expires:raise PolicyError("Review expired. Create a new private review.")
     with tempfile.TemporaryDirectory(prefix="confirm-",dir=directory) as tmp:
-        dest=Path(tmp)/"stage";_,record=create_stage(catalog,backend,audit_path,review.slug,review.revision,dest)
+        dest=Path(tmp)/"stage";m,record=create_stage(catalog,backend,audit_path,review.slug,review.revision,dest,storage,review.alt,review.credit)
         if record["source_digest"]!=review.source_digest or stage_hash(dest)!=review.stage_digest:
             raise PolicyError("Reviewed draft or rendered output changed. Review it again.")
+        if bool(m.get("assets"))!=review.needs_delivery:
+            raise PolicyError("Review delivery requirement changed. Review again.")
         with mirror(backend.snapshot(),directory) as (ledger,head):
             if head!=review.head:raise PolicyError("Editorial approvals changed. Review this draft again.")
-            with closing(ledger_connect(ledger,create=True)) as db:
-                event=approve_stage(db,dest,head,review.stage_digest)
-                raw,ident=db.execute("SELECT event,digest FROM events WHERE seq=?",(event["sequence"],)).fetchone()
-            # SQL locks the exact draft revision and compares the ledger head in
-            # the same transaction, even if another editor saves during staging.
-            return backend.reviewed_append(raw,ident,head,review)
+            approved=dest;delivery_mode="none";delivery_attempted=False
+            try:
+                if review.needs_delivery:
+                    if not public_consent or delivery_client is None or delivery_client.mode!="bunny_verified":
+                        raise PolicyError("Public media delivery requires an enabled real Bunny client and explicit consent.")
+                    # A competing save during delivery is rejected by database CAS;
+                    # immutable unreferenced CDN objects may remain.
+                    approved=Path(tmp)/"delivery";delivery_attempted=True
+                    deliver(dest,approved,delivery_client,review.stage_digest)
+                    delivery_mode="bunny_verified"
+                final_digest=stage_hash(approved)
+                with closing(ledger_connect(ledger,create=True)) as db:
+                    event=approve_stage(db,approved,head,final_digest,delivery_client=delivery_client if review.needs_delivery else None)
+                    raw,ident=db.execute("SELECT event,digest FROM events WHERE seq=?",(event["sequence"],)).fetchone()
+                if review.needs_delivery:
+                    return backend.reviewed_append(raw,ident,head,review,delivery_digest=final_digest,delivery_mode=delivery_mode)
+                return backend.reviewed_append(raw,ident,head,review)
+            except Exception:
+                if delivery_attempted:
+                    raise PolicyError("Delivery or approval could not be confirmed. Some immutable public CDN images may remain unreferenced. No site deployment was triggered; inspect the saved revision before retrying.") from None
+                raise
 
 
 def form(e):
@@ -327,12 +363,13 @@ def field(name,value):
 
 
 class App:
-    def __init__(self,auth,catalog,audit_path,directory,origin):
+    def __init__(self,auth,catalog,audit_path,directory,origin,*,storage=None,delivery_client=None):
         p=urlsplit(origin)
         if p.scheme!="https" or not p.hostname or p.username or p.password or p.path or p.query or p.fragment or p.netloc!=p.netloc.lower():
             raise PolicyError("Set the exact HTTPS newsroom origin (no path).")
         self.origin=origin;self.host=p.netloc;self.auth=auth;self.catalog=catalog
         self.audit_path=private(audit_path);self.directory=private(directory);self.sessions=Sessions()
+        self.storage=storage;self.delivery_client=delivery_client
 
     def __call__(self,e,start):
         def send(status,body="",typ="text/html; charset=utf-8",extra=()):
@@ -373,7 +410,14 @@ class App:
             except Exception:
                 self.sessions.drop(sid);return redirect("/login",cookie("",0))
             def page(title,body,active="articles",status="200 OK"):
-                return send(status,ui.page(title,body,active,shared=True,session={"role":role,"csrf":session.csrf}))
+                return send(status,ui.page(title,body,active,shared=True,session={"role":role,"csrf":session.csrf},shared_media=self.storage is not None))
+            def json_response(value,status="200 OK"):
+                return send(status,json.dumps(value,ensure_ascii=False),"application/json; charset=utf-8")
+            def media_permission():
+                if self.storage is None:raise PolicyError("Shared image storage is not enabled.")
+                result=backend.media_access()
+                if not isinstance(result,dict) or result.get("enabled") is not True:
+                    raise PolicyError("Shared image storage is not enabled.")
             try:
                 if method=="GET":
                     q=parse_qs(e.get("QUERY_STRING",""),max_num_fields=12)
@@ -385,6 +429,21 @@ class App:
                             if missing and route in ("overview","drafts"):
                                 body+='<section class="panel"><h2>Drafts needing source reconciliation</h2>'+''.join('<a class="article-row" href="'+ui.esc(ui.article_link(r["slug"]))+'">'+ui.esc(r["headline"])+'</a>' for r in missing)+'</section>'
                         return page(route.title(),body,route)
+                    if path in ("/media","/media/assets"):
+                        media_permission()
+                        query=q.get("q",[""])[0][:200];items=backend.media_list(query)
+                        if not isinstance(items,list) or len(items)>100:raise PolicyError("Invalid media library response.")
+                        assets=[sm.public_metadata(x) for x in items]
+                        if path=="/media/assets":return json_response({"assets":assets})
+                        body='<div class="heading"><div><h1>Shared media library</h1><p class="muted">Private originals available to authorized newsroom staff.</p></div></div><form action="/media" class="search"><input name="q" aria-label="Search images" placeholder="Search image names" value="'+ui.esc(query)+'"><button>Search</button></form>'
+                        if role!="reader":
+                            body+='<section class="panel"><h2>Upload from an article</h2><p>Open an article and use Choose or upload image to upload, preview and select a photo. Uploaded originals remain private until an explicit delivery approval.</p><a class="button secondary" href="/articles">Browse articles</a></section>'
+                        body+='<div class="local-assets">'+''.join('<div class="local-asset"><img loading="lazy" src="'+ui.esc(a["preview"])+'" alt=""><div class="asset-copy"><strong>'+ui.esc(a["filename"])+'</strong><br><small>'+str(a["width"])+'×'+str(a["height"])+'</small></div></div>' for a in assets)+'</div>'
+                        if not assets:body+='<p class="muted">No matching private images.</p>'
+                        return page("Shared media library",body,"media")
+                    if path.startswith("/media/asset/"):
+                        media_permission()
+                        return send("200 OK",sm.thumbnail(backend,self.storage,path.removeprefix("/media/asset/")),"image/webp")
                     if path=="/draft-export":
                         slug=slug_value(q.get("slug",[""])[0])
                         record=validated_record(backend.read(slug),slug)
@@ -401,18 +460,38 @@ class App:
                             try:checked_article(self.catalog.root,article,record)
                             except PolicyError:eligible=False
                             if path=="/article":
-                                body=ui.editor_page(db,slug,session.csrf,q.get("saved")==["1"],shared=True,read_only=role=="reader" or not eligible,history=record["history"] if record else [])
+                                body=ui.editor_page(db,slug,session.csrf,q.get("saved")==["1"],shared=True,read_only=role=="reader" or not eligible,history=record["history"] if record else [],shared_media=self.storage is not None)
                                 if not eligible:body='<p class="notice">Source requires reconciliation; saving and approval are blocked.</p>'+body
                                 if record:body+='<p><a href="/draft-export?'+ui.esc(urlencode({"slug":slug}))+'">Download saved revision for recovery</a></p>' 
                                 if record and record.get("approved_digest"):body='<p class="notice success">This saved revision has an editorial approval. Production publishing remains disabled.</p>'+body
                                 return page("Edit article",body)
                             revision=revision_value(q.get("revision",[""])[0])
                             if not eligible or not record or record["revision"]!=revision:raise PolicyError("Source or saved revision changed. Reload and review.")
+                            sm.hydrate(db,backend,self.storage,record["payload"])
                             body=ui.preflight_page(db,self.catalog.root,self.audit_path,slug,revision,None)
+                            draft=ui.latest(db,slug);gallery,_=ui.draft_gallery(article,draft)
+                            single_alt=not gallery and draft["image_url"]!=article["image_url"]
                             if role=="publisher" and not record.get("approved_digest"):
-                                body+='<section class="panel"><h2>Review for editorial approval</h2><p>Build and validate the exact revision on the server. This is not a publication action.</p><form action="/review" method="post">'+field("token",session.csrf)+field("slug",slug)+field("revision",revision)+'<button>Create private review</button></form></section>'
+                                body+='<section class="panel"><h2>Review for editorial approval</h2><p>Build and validate the exact revision on the server. This is not a publication action.</p><form action="/review" method="post">'+field("token",session.csrf)+field("slug",slug)+field("revision",revision)+('<label>Image alt text<input name="alt" maxlength="600" required></label><label>Image credit<input name="credit" maxlength="500"></label>' if single_alt else '')+'<button>Create private review</button></form></section>'
                             return page("Publication preflight",body)
                     return page("Not found","<h1>Page not found</h1>",status="404 Not Found")
+                if path=="/media/upload":
+                    if role=="reader" or not secrets.compare_digest(e.get("HTTP_X_TCT_TOKEN",""),session.csrf):
+                        return json_response({"error":"Upload not authorized."},"403 Forbidden")
+                    try:
+                        media_permission()
+                        if e.get("CONTENT_TYPE")!="application/octet-stream" or e.get("HTTP_TRANSFER_ENCODING"):
+                            raise PolicyError("Upload must be one raw still image.")
+                        size=int(e.get("CONTENT_LENGTH","0"))
+                        if not 0<size<=ui.media_store.MAX_FILE_BYTES:raise PolicyError("Choose an image no larger than 16 MB.")
+                        data=e["wsgi.input"].read(size)
+                        if len(data)!=size:raise PolicyError("Upload was interrupted.")
+                        asset=sm.upload(backend,self.storage,data,unquote(e.get("HTTP_X_TCT_FILENAME","")[:1000]))
+                        return json_response({"asset":asset},"201 Created")
+                    except (PolicyError,sm.MediaError) as error:
+                        return json_response({"error":str(error)},"409 Conflict")
+                    except (ValueError,RemoteError,OSError):
+                        return json_response({"error":"Image validation or private storage rejected the upload. Retry safely."},"409 Conflict")
                 f=form(e)
                 if not secrets.compare_digest(f.get("token",""),session.csrf):return send("403 Forbidden","Invalid form token.","text/plain")
                 if path=="/logout":
@@ -422,23 +501,42 @@ class App:
                     slug=slug_value(f.get("slug"));revision=revision_value(f.get("revision"),zero=True);digest=hash_id(f.get("digest"))
                     v={k:f[k] for k in ui.FIELDS};v["body_html"]=f["body_html"]
                     if "carousel_json" in f:v["carousel"]=json.loads(f["carousel_json"])
-                    save_values(self.catalog,backend,slug,revision,digest,v);session.review=None
+                    save_values(self.catalog,backend,slug,revision,digest,v,self.storage);session.review=None
                     return redirect(ui.article_link(slug)+"&saved=1")
                 if role!="publisher":return send("403 Forbidden","Publisher required.","text/plain")
                 if path=="/review":
                     slug=slug_value(f.get("slug"));revision=revision_value(f.get("revision"))
                     session.review=None
-                    review,m,record=prepare_review(self.catalog,backend,self.audit_path,slug,revision,self.directory);session.review=review
+                    review,m,record=prepare_review(self.catalog,backend,self.audit_path,slug,revision,self.directory,self.storage,f.get("alt",""),f.get("credit",""));session.review=review
                     p=record["payload"]
                     media=m["review_media"]
                     preview_media=""
                     if media["old_lead"]!=media["lead"] or media["old_gallery"]!=media["gallery"]:
-                        preview_media='<section class="panel"><h2>Reviewed photo carousel</h2><p>Featured image: '+ui.esc(media["lead"])+'</p><ol>'
+                        refs=sm.referenced(record["payload"])
+                        available={ui.media_store.digest_of_reference(ref) for ref in refs}
+                        def photo_preview(url):
+                            # Only verified staged image IDs or TCT public
+                            # images, never arbitrary external image fetches.
+                            for asset in m.get("assets",[]):
+                                if asset["url"]==url and asset["digest"] in available:
+                                    return '<img class="media-thumb" loading="lazy" alt="" src="/media/asset/'+asset["digest"]+'">'
+                            u=urlsplit(url or "")
+                            if u.scheme=="https" and u.netloc in ("treasurecoast.today","images.treasurecoast.today"):
+                                return '<img class="media-thumb" loading="lazy" alt="" src="'+ui.esc(url)+'">'
+                            return ''
+                        preview_media='<section class="panel"><h2>Reviewed featured image and photo carousel</h2>'+photo_preview(media["lead"])+'<p>Featured image: '+ui.esc(media["lead"])+'</p><ol>'
                         for photo in media["gallery"]:
                             if isinstance(photo,str):photo={"url":photo}
-                            preview_media+='<li><strong>'+ui.esc(photo.get("alt",""))+'</strong><p>'+ui.esc(photo.get("caption",""))+'</p><small>'+ui.esc(photo.get("url",""))+'</small></li>'
+                            preview_media+='<li>'+photo_preview(photo.get("url"))+'<strong>'+ui.esc(photo.get("alt",""))+'</strong><p>'+ui.esc(photo.get("caption",""))+'</p><small>'+ui.esc(photo.get("url",""))+'</small></li>'
                         preview_media+='</ol></section>'
-                    body='<div class="heading"><div><h1>Review editorial approval</h1><p>Saved revision '+str(revision)+' · '+str(len(m["files"]))+' verified staged files</p></div><span class="badge warn">Not published</span></div><section class="panel"><h2>'+ui.esc(p["headline"])+'</h2><p>'+ui.esc(p["teaser"])+'</p><div class="rich-editor">'+(ui.sanitize(p["body_html"]) if p["body_html"] is not None else ui.plain_html(p["body"]))+'</div></section>'+preview_media+'<section class="panel"><h2>Approval checks</h2><p>'+ui.esc(m.get("operation","Retained gallery"))+' · '+str(len(m.get("diagnostics",[])))+' reference diagnostics</p><p>Only this exact source, revision and approval head can be confirmed. No changes go live.</p><details><summary>Staged publication surfaces</summary><ul>'+''.join('<li>'+ui.esc(x["path"])+'</li>' for x in m["files"][:100])+'</ul></details><form action="/approve" method="post">'+field("token",session.csrf)+field("review",review.nonce)+'<button>Approve exact saved revision</button></form></section><a href="'+ui.esc(ui.article_link(slug))+'">Return to article</a>'
+                    if review.needs_delivery:
+                        if self.delivery_client is not None and self.delivery_client.mode=="bunny_verified":
+                            confirmation='<p class="notice">Approval uploads these exact new image bytes to the public Bunny CDN. The article itself is not published. Verify rights and credits first.</p><form action="/approve" method="post">'+field("token",session.csrf)+field("review",review.nonce)+'<label><input type="checkbox" name="public_consent" value="1" required> I am authorized to publish these images and approve public CDN delivery.</label><button>Deliver images and approve revision</button></form>'
+                        else:
+                            confirmation='<p class="notice">Public Bunny delivery is disabled in this preview. The staged photos remain private; approval is blocked until verified delivery is enabled.</p>'
+                    else:
+                        confirmation='<form action="/approve" method="post">'+field("token",session.csrf)+field("review",review.nonce)+'<button>Approve exact saved revision</button></form>'
+                    body='<div class="heading"><div><h1>Review editorial approval</h1><p>Saved revision '+str(revision)+' · '+str(len(m["files"]))+' verified staged files</p></div><span class="badge warn">Not published</span></div><section class="panel"><h2>'+ui.esc(p["headline"])+'</h2><p>'+ui.esc(p["teaser"])+'</p><div class="rich-editor">'+(ui.sanitize(p["body_html"]) if p["body_html"] is not None else ui.plain_html(p["body"]))+'</div></section>'+preview_media+'<section class="panel"><h2>Approval checks</h2><p>'+ui.esc(m.get("operation","Retained gallery"))+' · '+str(len(m.get("diagnostics",[])))+' reference diagnostics</p><p>Only this exact source, revision and approval head can be confirmed. No changes go live.</p><details><summary>Staged publication surfaces</summary><ul>'+''.join('<li>'+ui.esc(x["path"])+'</li>' for x in m["files"][:100])+'</ul></details>'+confirmation+'</section><a href="'+ui.esc(ui.article_link(slug))+'">Return to article</a>'
                     return page("Review editorial approval",body)
                 if path=="/approve":
                     review=session.review
@@ -446,13 +544,13 @@ class App:
                         raise PolicyError("No matching private review. Review the saved draft first.")
                     # A confirmation is single-use even after an uncertain response.
                     session.review=None
-                    commit_review(self.catalog,backend,self.audit_path,review,self.directory)
-                    return page("Editorial approval recorded",'<h1>Editorial approval recorded</h1><p>The shared ledger protects this exact saved revision. No live article, feed or image has changed.</p><a class="button secondary" href="'+ui.esc(ui.article_link(review.slug))+'">Return to article</a>')
+                    commit_review(self.catalog,backend,self.audit_path,review,self.directory,self.storage,self.delivery_client,f.get("public_consent")=="1")
+                    return page("Editorial approval recorded",'<h1>Editorial approval recorded</h1><p>The shared ledger protects this exact saved revision. '+("Verified new images are now available on the CDN. No live article or feed has changed." if review.needs_delivery else "No live article, feed or image has changed.")+'</p><a class="button secondary" href="'+ui.esc(ui.article_link(review.slug))+'">Return to article</a>')
                 return page("Not found","<h1>Page not found</h1>",status="404 Not Found")
             except PolicyError as error:
-                return page("Action blocked",'<h1>Action blocked</h1><p class="notice">'+ui.esc(str(error))+'</p><p>Reload the saved draft or use your browser back button to recover unsaved input. Nothing was published.</p>',status="409 Conflict")
+                return page("Action blocked",'<h1>Action blocked</h1><p class="notice">'+ui.esc(str(error))+'</p><p>Reload the saved draft or use your browser back button to recover unsaved input. No site deployment was triggered.</p>',status="409 Conflict")
             except (ValueError,KeyError,OSError,TypeError,sqlite3.Error):
-                return page("Action blocked",'<h1>Action blocked</h1><p class="notice">Validation, source integrity or shared storage rejected this request. Reload the saved draft before retrying. If approval status is uncertain, inspect the revision.</p><p>Nothing was published.</p>',status="409 Conflict")
+                return page("Action blocked",'<h1>Action blocked</h1><p class="notice">Validation, source integrity or shared storage rejected this request. Reload the saved draft before retrying. If approval status is uncertain, inspect the revision.</p><p>No site deployment was triggered.</p>',status="409 Conflict")
 
 
 class QuietHandler(WSGIRequestHandler):
@@ -474,7 +572,13 @@ def main():
     with tempfile.TemporaryDirectory(prefix="shared-catalog-",dir=directory) as tmp:
         catalog=Catalog(root,Path(tmp)/"catalog.sqlite3")
         with closing(ui.connect(catalog.path)) as db:ui.import_archive(db,root)
-        app=App(auth,catalog,a.audit_db,directory,a.origin)
+        storage=None;delivery_client=None
+        if os.environ.get("TCT_NEWSROOM_SHARED_MEDIA")=="1":
+            machine=sm.MachineSession(auth.url,auth.public_key,os.environ.get("TCT_NEWSROOM_MEDIA_EMAIL"),os.environ.get("TCT_NEWSROOM_MEDIA_PASSWORD"))
+            storage=sm.Storage(machine);storage.verify_identity()
+        if os.environ.get("TCT_NEWSROOM_ENABLE_BUNNY_DELIVERY")=="1":
+            delivery_client=Bunny(BunnyConfig.from_env())
+        app=App(auth,catalog,a.audit_db,directory,a.origin,storage=storage,delivery_client=delivery_client)
         print("Private shared newsroom preview listening on loopback; configure a trusted HTTPS proxy.",flush=True)
         with make_server("127.0.0.1",a.port,app,handler_class=QuietHandler) as server:server.serve_forever()
 

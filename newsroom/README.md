@@ -252,3 +252,7 @@ The proposed shared ledger uses the existing Supabase backend with a separate pr
 ## Phase 15: authenticated shared editor
 
 The browser preview now uses the existing newsroom interface with named reader/editor/publisher roles, private durable shared draft revisions, server-validated exact-revision review and atomic approval recording. It is a separate opt-in loopback application configured for a private HTTPS rehearsal. Local workspace behavior remains available; no shared uploads or production publication is enabled. See [shared editor configuration and safety boundaries](remote/README.md#phase-15--actual-shared-editor-preview).
+
+## Phase 16: private shared media
+
+The authenticated newsroom editor now supports a private shared media library, validated/deduplicated original and thumbnail uploads, gallery selection, exact-revision image staging and explicitly consented Bunny delivery/approval. The private Storage bucket and scoped machine account must be intentionally configured; Bunny delivery is independently disabled by default. Neither public images nor website publication changes on merge. See [the shared media design and setup](remote/README.md#phase-16--private-shared-media-and-explicitly-reviewed-bunny-delivery).

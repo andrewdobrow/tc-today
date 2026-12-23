@@ -11,10 +11,19 @@ from wsgiref.simple_server import make_server
 from playwright.sync_api import sync_playwright
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from test_shared_editor import SharedEditorTests
-from shared_editor import App,QuietHandler
+from shared_editor import App,QuietHandler,Catalog
+from test_shared_media import SharedMediaTests
+from test_media_publish import image_bytes
+from contextlib import closing
+import newsroom as ui
 
-def run():
-    f=SharedEditorTests();f.setUp()
+def run(media=False):
+    f=SharedMediaTests() if media else SharedEditorTests();f.setUp()
+    if media:
+        f.f.make_gallery(sponsor=True)
+        f.catalog=Catalog(f.root,f.base/"browser-gallery-source.sqlite3")
+        with closing(ui.connect(f.catalog.path)) as db:ui.import_archive(db,f.root)
+        f.before=f.f.tree()
     try:
         with tempfile.TemporaryDirectory(prefix="tct-https-test-") as tmp:
             cert=Path(tmp)/"c.pem";key=Path(tmp)/"k.pem"
@@ -23,7 +32,7 @@ def run():
                            stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,check=True)
             with make_server("127.0.0.1",0,lambda e,s:[],handler_class=QuietHandler) as server:
                 url="https://127.0.0.1:"+str(server.server_port)
-                app=App(f.store,f.catalog,f.f.f.audit_path,f.base,url);server.set_app(app)
+                app=App(f.store,f.catalog,f.f.audit_path if media else f.f.f.audit_path,f.base,url,storage=f.storage if media else None);server.set_app(app)
                 tls=ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER);tls.load_cert_chain(cert,key)
                 server.socket=tls.wrap_socket(server.socket,server_side=True)
                 thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
@@ -47,28 +56,59 @@ def run():
                                 print("Fixture sign-in page:",page.url.removeprefix(url),page.locator("body").inner_text()[:350],flush=True)
                                 raise
                             return page
-                        editor=login("editor");editor.goto(url+"/article?slug="+f.slug)
-                        editor.locator("#headline").fill("Browser verified shared headline")
-                        editor.locator("#rich-editor").fill("Browser verified rich draft.")
-                        editor.get_by_role("button",name="Paragraph",exact=True).click()
-                        editor.get_by_role("button",name="Save draft").click()
-                        editor.wait_for_url("**saved=1")
-                        assert "Shared draft saved" in editor.locator("body").inner_text()
-                        publisher=login("publisher");publisher.goto(url+"/drafts")
-                        publisher.get_by_text("Browser verified shared headline",exact=True).click()
-                        assert publisher.locator("#headline").input_value()=="Browser verified shared headline"
-                        publisher.get_by_text("Review saved draft for publication").click()
-                        publisher.get_by_role("button",name="Create private review").click()
-                        publisher.get_by_role("button",name="Approve exact saved revision").click()
-                        assert "Editorial approval recorded" in publisher.locator("body").inner_text()
-                        reader=login("reader");reader.goto(url+"/article?slug="+f.slug)
-                        assert reader.locator("#rich-editor").get_attribute("contenteditable")=="false"
-                        assert reader.get_by_role("button",name="Save draft").is_disabled()
-                        assert not errors,errors
-                        assert f.store.approvals==1 and f.store.writes==1 and f.f.f.tree()==f.before
-                        print("Chromium HTTPS smoke passed: sign-in, rich editor, cross-browser draft, review, exact approval, reader restrictions, unchanged source.")
+                        if media:
+                            editor=login("editor");editor.goto(url+"/article?slug="+f.slug)
+                            editor.locator("#choose-featured").click()
+                            editor.locator("#picker-file").set_input_files({"name":"browser-gallery.png","mimeType":"image/png","buffer":image_bytes()})
+                            editor.locator("#picker-upload").click()
+                            editor.locator("#image-picker").wait_for(state="hidden")
+                            ref=editor.locator("#image_url").input_value()
+                            assert ref.startswith("tct-media:sha256:"),ref
+                            assert editor.locator("#slide-1-url").input_value()==ref
+                            editor.locator('[data-slide="1"] summary').click()
+                            editor.locator("#slide-1-alt").fill("Browser gallery new featured photo")
+                            editor.locator("#slide-1-credit").fill("Fixture photographer")
+                            editor.get_by_role("button",name="Move photo 3 earlier").click()
+                            editor.get_by_role("button",name="Save draft").click()
+                            editor.wait_for_url("**saved=1")
+                            publisher=login("publisher");publisher.goto(url+"/article?slug="+f.slug)
+                            assert publisher.locator("#image_url").input_value()==ref
+                            assert publisher.locator("#slide-1-alt").input_value()=="Browser gallery new featured photo"
+                            publisher.get_by_text("Review saved draft for publication").click()
+                            publisher.get_by_role("button",name="Create private review").click()
+                            assert "Public Bunny delivery is disabled" in publisher.locator("body").inner_text()
+                            assert publisher.get_by_role("button",name="Deliver images and approve revision").count()==0
+                            assert publisher.locator('img[src^="/media/asset/"]').count()>0
+                            reader=login("reader");reader.goto(url+"/media")
+                            assert "browser-gallery.png" in reader.locator("body").inner_text()
+                            assert not errors,errors
+                            assert f.store.approvals==0 and f.store.writes==1 and f.storage.puts==2 and f.f.tree()==f.before
+                            print("Chromium HTTPS media smoke passed: private upload, preview, carousel order, shared draft and disabled public delivery.")
+                        else:
+                            editor=login("editor");editor.goto(url+"/article?slug="+f.slug)
+                            editor.locator("#headline").fill("Browser verified shared headline")
+                            editor.locator("#rich-editor").fill("Browser verified rich draft.")
+                            editor.get_by_role("button",name="Paragraph",exact=True).click()
+                            editor.get_by_role("button",name="Save draft").click()
+                            editor.wait_for_url("**saved=1")
+                            assert "Shared draft saved" in editor.locator("body").inner_text()
+                            publisher=login("publisher");publisher.goto(url+"/drafts")
+                            publisher.get_by_text("Browser verified shared headline",exact=True).click()
+                            assert publisher.locator("#headline").input_value()=="Browser verified shared headline"
+                            publisher.get_by_text("Review saved draft for publication").click()
+                            publisher.get_by_role("button",name="Create private review").click()
+                            publisher.get_by_role("button",name="Approve exact saved revision").click()
+                            assert "Editorial approval recorded" in publisher.locator("body").inner_text()
+                            reader=login("reader");reader.goto(url+"/article?slug="+f.slug)
+                            assert reader.locator("#rich-editor").get_attribute("contenteditable")=="false"
+                            assert reader.get_by_role("button",name="Save draft").is_disabled()
+                            assert not errors,errors
+                            assert f.store.approvals==1 and f.store.writes==1 and f.f.f.tree()==f.before
+                            print("Chromium HTTPS smoke passed: sign-in, rich editor, cross-browser draft, review, exact approval, reader restrictions, unchanged source.")
                         browser.close()
                 finally:server.shutdown();thread.join(timeout=5)
     finally:f.tearDown()
 
-if __name__=="__main__":run()
+if __name__=="__main__":
+    run()
+    run(media=True)

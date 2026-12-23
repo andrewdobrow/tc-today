@@ -236,7 +236,7 @@ def draft_gallery(article, draft):
     return gallery, warning
 
 
-def save_draft(db, slug, expected_revision, source_digest, values):
+def save_draft(db, slug, expected_revision, source_digest, values, *, verify_references=None):
     if not all(isinstance(values.get(key), str) for key in FIELDS):
         raise ValueError("All draft fields must be text")
     if not values["headline"].strip() or not values["body"].strip():
@@ -282,7 +282,8 @@ def save_draft(db, slug, expected_revision, source_digest, values):
             if existing:
                 raise ValueError("Use the gallery editor to change the featured photo of a carousel")
             values = dict(values, image_url=image_reference(values["image_url"]) if values["image_url"] else "")
-        media_store.require_references(db,[values["image_url"],*(
+        ref_check=verify_references or (lambda refs:media_store.require_references(db,refs))
+        ref_check([values["image_url"],*(
             [photo["url"] for photo in json.loads(gallery_json)] if gallery_json is not None else [])])
         db.execute("""INSERT INTO drafts (slug,revision,source_digest,headline,teaser,body,image_url,saved_at,body_html,carousel_json) VALUES (?,?,?,?,?,?,?,?,?,?)""",
                    (slug, expected_revision + 1, source_digest, *(values[key] for key in FIELDS),
@@ -503,6 +504,7 @@ EDITOR_JS += r"""
  }
  const picker=document.querySelector('#image-picker'), pickerGrid=document.querySelector('#picker-grid');
  const pickerStatus=document.querySelector('#picker-status'), fileInput=document.querySelector('#picker-file');
+ const libraryName=picker?.dataset.shared==='true'?'shared':'local';
  const uploadButton=document.querySelector('#picker-upload'), search=document.querySelector('#picker-search');
  const token=document.querySelector('#token')?.value;
  let choose=null,pickerVersion=0;
@@ -513,7 +515,7 @@ EDITOR_JS += r"""
  async function loadLibrary(version){
    try{
      const response=await fetch('/media/assets?q='+encodeURIComponent(search.value),{credentials:'same-origin'});
-     if(!response.ok)throw Error('Could not load the local library');
+     if(!response.ok)throw Error('Could not load the '+libraryName+' library');
      const data=await response.json();if(version!==pickerVersion||!picker.open)return;
      pickerGrid.replaceChildren();
      for(const item of data.assets){
@@ -523,13 +525,13 @@ EDITOR_JS += r"""
        option.append(img,make('span','',item.filename+' · '+item.width+'×'+item.height));
        option.addEventListener('click',()=>selected(item,version));pickerGrid.append(option);
      }
-     pickerStatus.textContent=data.assets.length?'Select a local upload or add a new one.':'No matching local images. Upload a new one above.';
+     pickerStatus.textContent=data.assets.length?'Select a '+libraryName+' upload or add a new one.':'No matching '+libraryName+' images. Upload a new one above.';
    }catch(err){if(version===pickerVersion)pickerStatus.textContent=err.message;}
  }
  function openPicker(callback){
    if(!editable||!picker||!token)return;
    choose=callback;pickerVersion++;search.value='';fileInput.value='';pickerGrid.replaceChildren();
-   uploadButton.disabled=true;fileInput.disabled=false;pickerStatus.textContent='Loading local library…';
+   uploadButton.disabled=true;fileInput.disabled=false;pickerStatus.textContent='Loading '+libraryName+' library…';
    picker.showModal();loadLibrary(pickerVersion);
  }
  if(picker){
@@ -541,7 +543,7 @@ EDITOR_JS += r"""
    uploadButton.addEventListener('click',async()=>{
      const file=fileInput.files[0], version=pickerVersion;if(!file)return;
      if(file.size>16*1024*1024||!file.size){pickerStatus.textContent='Choose an image up to 16 MB.';return;}
-     uploadButton.disabled=true;fileInput.disabled=true;pickerStatus.textContent='Validating and saving local original…';
+     uploadButton.disabled=true;fileInput.disabled=true;pickerStatus.textContent='Validating and saving '+libraryName+' original…';
      try{
        const response=await fetch('/media/upload',{method:'POST',credentials:'same-origin',
          headers:{'Content-Type':'application/octet-stream','X-TCT-Token':token,'X-TCT-Filename':encodeURIComponent(file.name)},body:file});
@@ -632,11 +634,11 @@ EDITOR_JS += r"""
 """
 
 
-def page(title, body, active="articles", crumb=None, *, shared=False, session=None):
+def page(title, body, active="articles", crumb=None, *, shared=False, session=None, shared_media=False):
     nav = [("overview", "/", "◫", "Overview"), ("articles", "/articles", "▤", "Articles"),
            ("drafts", "/drafts", "✎", "Drafts"), ("media", "/media", "▧", "Media library"), ("integrity", "/integrity", "✓", "Content integrity")]
     if shared:
-        nav=[item for item in nav if item[0] not in ("media","integrity")]
+        nav=[item for item in nav if item[0]!="integrity" and (item[0]!="media" or shared_media)]
     note=('<strong>Shared workspace</strong>Drafts are stored privately. No changes are published.' if shared else '<strong>Local workspace</strong>Drafts are saved on this computer. No edits are published.')
     badge=('<span class="local">Shared preview · '+esc(session["role"].title())+'</span><form action="/logout" method="post" style="margin:0"><input type="hidden" name="token" value="'+esc(session["csrf"])+'"><button class="secondary">Sign out</button></form>' if shared and session else '<span class="local">Local only</span>')
     links = "".join('<a class="nav-item'+(" active" if key==active else "")+'" href="'+url+'"><span class="nav-icon" aria-hidden="true">'+icon+'</span>'+label+'</a>' for key,url,icon,label in nav)
@@ -746,7 +748,7 @@ def media_listing(db, params):
     return body+'</tbody></table></div><p class="muted">Showing up to 80 most recently used matching references.</p>'
 
 
-def media_editor(article, draft, stale, *, shared=False):
+def media_editor(article, draft, stale, *, shared=False, shared_media=False):
     value = (draft or article)["image_url"]
     try:
         gallery, warning = draft_gallery(article, draft)
@@ -778,22 +780,26 @@ def media_editor(article, draft, stale, *, shared=False):
              '<button class="secondary" id="add-slide" type="button"'+(" disabled" if stale else "")+'>+ Add photo</button></div>'
              '<div id="carousel-list" class="media-slides"></div>'
              '<p class="media-helper">Choose a local upload or paste an image reference. Review alt text, captions and credits after replacement. Local originals and TCT-hosted previews load automatically; external references do not. Saving changes the draft, not the website.</p>'
-             '<dialog id="image-picker" class="asset-picker" aria-labelledby="picker-title"><div class="heading"><h2 id="picker-title">Choose an image</h2><button class="secondary" type="button" id="picker-close" aria-label="Close image picker">Close</button></div>'
+             '<dialog id="image-picker" class="asset-picker"'+(' data-shared="true"' if shared_media else "")+' aria-labelledby="picker-title"><div class="heading"><h2 id="picker-title">Choose an image</h2><button class="secondary" type="button" id="picker-close" aria-label="Close image picker">Close</button></div>'
              '<div class="upload-panel"><label for="picker-file">Upload from this computer</label><input type="file" id="picker-file" accept="image/jpeg,image/png,image/webp"><button type="button" id="picker-upload" disabled>Upload and select</button>'
              '<p class="muted">Still JPEG, PNG or WebP; up to 16 MB. Original is retained privately, with a small preview. Nothing is sent to Bunny or published.</p></div>'
              '<div class="search"><input id="picker-search" aria-label="Search local uploads" placeholder="Search local uploads"><button class="secondary" type="button" id="picker-filter">Search</button></div>'
              '<p id="picker-status" class="picker-status" role="status"></p><div id="picker-grid" class="picker-grid"></div></dialog>'
              '<noscript><p class="media-warning">Enable JavaScript to edit photo order.</p></noscript></section>')
-    if shared:
+    if shared and not shared_media:
         # The picker reads local SQLite assets; shared originals must have a
         # dedicated private storage backend before they are enabled here.
         body=re.sub(r'<button class="secondary choose-image"[^>]*>.*?</button>','',body,flags=re.S)
         body=re.sub(r'<dialog id="image-picker".*?</dialog>','',body,flags=re.S)
         body=body.replace("Choose a local upload or paste an image reference.","Paste an image reference. Shared uploads are not enabled yet.")
+    if shared_media:
+        body=body.replace("Choose a local upload or paste an image reference.","Choose a private shared upload or paste an image reference.")
+        body=body.replace("Local originals and TCT-hosted previews","Private shared originals and TCT-hosted previews").replace("Search local uploads","Search shared uploads")
+        body=body.replace("Original is retained privately, with a small preview. Nothing is sent to Bunny or published.","Original and preview are retained privately in shared storage. Nothing is sent to Bunny or published.")
     return body
 
 
-def editor_page(db, slug, token, saved=False, *, shared=False, read_only=False, history=None):
+def editor_page(db, slug, token, saved=False, *, shared=False, read_only=False, history=None, shared_media=False):
     article=get_article(db,slug)
     if not article:
         return None
@@ -814,7 +820,7 @@ def editor_page(db, slug, token, saved=False, *, shared=False, read_only=False, 
     body+='<form id="article-form" action="/draft" method="post"><div class="editor-grid"><div class="editor-card">'
     for key,value in (("slug",slug),("token",token),("digest",article["digest"]),("revision",draft["revision"] if draft else 0),("body_html",rich),("body",values["body"])):
         body+='<input type="hidden" id="'+key+'" name="'+key+'" value="'+esc(value)+'">'
-    body+='<div class="editor-field"><label for="headline">Headline</label><textarea rows="2" class="headline-input" id="headline" name="headline" required'+(" readonly" if stale else "")+'>'+esc(values["headline"])+'</textarea></div><div class="editor-field"><label for="teaser">Teaser</label><textarea rows="3" id="teaser" name="teaser"'+(" readonly" if stale else "")+'>'+esc(values["teaser"])+'</textarea></div>'+media_editor(article,draft,stale,shared=shared)+'<div class="editor-field" style="padding-bottom:10px"><label style="margin:0">Article body</label></div><div class="toolbar" id="toolbar" role="toolbar" aria-label="Formatting tools">'
+    body+='<div class="editor-field"><label for="headline">Headline</label><textarea rows="2" class="headline-input" id="headline" name="headline" required'+(" readonly" if stale else "")+'>'+esc(values["headline"])+'</textarea></div><div class="editor-field"><label for="teaser">Teaser</label><textarea rows="3" id="teaser" name="teaser"'+(" readonly" if stale else "")+'>'+esc(values["teaser"])+'</textarea></div>'+media_editor(article,draft,stale,shared=shared,shared_media=shared_media)+'<div class="editor-field" style="padding-bottom:10px"><label style="margin:0">Article body</label></div><div class="toolbar" id="toolbar" role="toolbar" aria-label="Formatting tools">'
     tools=[("formatBlock","p","P","Paragraph"),("formatBlock","h2","H2","Section heading"),("formatBlock","h3","H3","Subheading"),None,("bold","","<b>B</b>","Bold"),("italic","","<i>I</i>","Italic"),("underline","","<u>U</u>","Underline"),None,("insertUnorderedList","","• List","Bulleted list"),("insertOrderedList","","1. List","Numbered list"),("formatBlock","blockquote","❝","Quote"),None,("createLink","","Link","Insert link"),("unlink","","Unlink","Remove link"),("removeFormat","","Clear","Clear formatting"),("undo","","↶","Undo"),("redo","","↷","Redo")]
     for tool in tools:
         if tool is None:
@@ -830,7 +836,7 @@ def editor_page(db, slug, token, saved=False, *, shared=False, read_only=False, 
     if not revisions:
         body+='<p class="muted">No saved revisions yet.</p>'
     plan_link=('<a class="button secondary plan-link" href="/preflight?'+esc(urlencode({"slug":slug,"revision":draft["revision"]}))+'">Review saved draft for publication</a>' if draft and not stale else '')
-    return body+'</section><section class="panel"><h3>Draft safety</h3><p id="edit-status" class="muted">'+(("Shared" if shared else "Local")+" revision "+str(draft["revision"]) if draft else "No saved edits")+'</p><p class="muted">'+("Drafts remain private. Shared image uploads are not enabled." if shared else "Images and edits remain local.")+' Production publishing is disabled.</p>'+plan_link+'</section></aside></div></form>'
+    return body+'</section><section class="panel"><h3>Draft safety</h3><p id="edit-status" class="muted">'+(("Shared" if shared else "Local")+" revision "+str(draft["revision"]) if draft else "No saved edits")+'</p><p class="muted">'+(("Drafts and uploaded images remain private." if shared_media else "Drafts remain private. Shared image uploads are not enabled.") if shared else "Images and edits remain local.")+' Production publishing is disabled.</p>'+plan_link+'</section></aside></div></form>'
 
 
 def preflight_page(db, root, audit_path, slug, revision, token=None):
