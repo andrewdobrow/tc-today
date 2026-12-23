@@ -109,11 +109,15 @@ def render_body(source,draft,sponsored):
         raise ValueError("Formatted rendering diverged from saved editorial copy")
     return rendered
 
-def patch_article_copy(markup,row,new,body_html=None):
+def patch_article_copy(markup,row,new,body_html=None,*,replay_aliases=None):
     slug=row["slug"];old_head=row["headline"];old_teaser=row["teaser"]
-    change_h=new["headline"]!=old_head;change_t=new["teaser"]!=old_teaser
+    aliases=replay_aliases or {}
+    headlines=aliases.get("headline",[old_head])
+    teasers=aliases.get("teaser",[old_teaser])
+    change_h=new["headline"]!=old_head or "headline" in aliases
+    change_t=new["teaser"]!=old_teaser or "teaser" in aliases
     parser=ArticlePage(markup);before=parser.evidence()
-    if before["body_count"]!=1 or before["unclosed_body"] or before["canonical_links"]!=[SITE+"/articles/"+slug+".html"] or before["headline"]!=old_head:
+    if before["body_count"]!=1 or before["unclosed_body"] or before["canonical_links"]!=[SITE+"/articles/"+slug+".html"] or before["headline"] not in headlines:
         raise ValueError("Canonical article body or headline differs from the imported record")
     oldbody=before["body_html"]
     if body_html is not None:
@@ -123,30 +127,30 @@ def patch_article_copy(markup,row,new,body_html=None):
     # shared old headline/teaser may be updated automatically.
     expected_title=row.get("seo_title") or old_head
     expected_desc=row.get("meta_description") or old_teaser
-    title=new["headline"] if change_h and expected_title==old_head else expected_title
-    desc=new["teaser"] if change_t and expected_desc==old_teaser else expected_desc
+    title=new["headline"] if change_h and expected_title in headlines else expected_title
+    desc=new["teaser"] if change_t and expected_desc in teasers else expected_desc
     if change_h:
         count=0
         def h1(m):
             nonlocal count
             if "article-headline" not in (attr(opener(m.group()),"class") or "").split():return m.group()
-            if html.unescape(m.group()[m.group().index(">")+1:m.group().rindex("<")]).strip()!=old_head:raise ValueError("Visible headline is ambiguous")
+            if html.unescape(m.group()[m.group().index(">")+1:m.group().rindex("<")]).strip() not in headlines:raise ValueError("Visible headline is ambiguous")
             count+=1;return with_text(m.group(),new["headline"])
         markup=HEADLINE.sub(h1,markup)
         if count!=1:raise ValueError("Missing or ambiguous visible headline")
         def title_tag(m):
             current=html.unescape(m.group(1))
-            if current==expected_title:return '<title>'+esc(title)+'</title>'
-            if current==expected_title+" | Treasure Coast Today":return '<title>'+esc(title)+' | Treasure Coast Today</title>'
+            if current in [expected_title,*headlines]:return '<title>'+esc(title)+'</title>'
+            if current in [v+" | Treasure Coast Today" for v in [expected_title,*headlines]]:return '<title>'+esc(title)+' | Treasure Coast Today</title>'
             raise ValueError("SEO title has an unexpected source value")
         markup,n=re.subn(r'<title>(.*?)</title>',title_tag,markup,flags=re.I|re.S)
         if n!=1:raise ValueError("Missing or ambiguous SEO title")
         def breadcrumb(m):
-            if html.unescape(m.group(2)).strip()!=old_head:raise ValueError("Breadcrumb headline is ambiguous")
+            if html.unescape(m.group(2)).strip() not in headlines:raise ValueError("Breadcrumb headline is ambiguous")
             return m.group(1)+esc(new["headline"])+m.group(3)
         markup=re.sub(r'(<span\b[^>]*class="[^"]*\btct-breadcrumb-current\b[^"]*"[^>]*>)([^<>]*)(</span>)',breadcrumb,markup)
         def share(m):
-            if json.loads(m.group(2))!=old_head:raise ValueError("Share text differs from headline")
+            if json.loads(m.group(2)) not in headlines:raise ValueError("Share text differs from headline")
             return m.group(1)+json.dumps(new["headline"],ensure_ascii=False).replace("<","\\u003c")+m.group(3)
         markup=re.sub(r'(const data = \{ title: document\.title, text: )("(?:\\.|[^"\\])*")(, url: window\.location\.href \};)',share,markup)
     seen={}
@@ -154,15 +158,15 @@ def patch_article_copy(markup,row,new,body_html=None):
         tag=m.group();key=(attr(tag,"property") or attr(tag,"name") or "").lower()
         if key in ("og:title","twitter:title") and change_h:
             previous=attr(tag,"content")
-            if previous not in (old_head,expected_title):raise ValueError("Social title has unexpected source value")
-            value=new["headline"] if previous==old_head else title
+            if previous not in [*headlines,expected_title]:raise ValueError("Social title has unexpected source value")
+            value=new["headline"] if previous in headlines else title
         elif key in ("description","og:description","twitter:description") and change_t:
             previous=attr(tag,"content")
             # Some generated article descriptions are a lead excerpt rather
             # than the archive/RSS teaser. A deliberate teaser edit replaces
             # those generated descriptions; a separately authored SEO value
             # remains protected (and any third value needs reconciliation).
-            if row.get("meta_description") and previous not in (old_teaser,expected_desc):
+            if row.get("meta_description") and previous not in [*teasers,expected_desc]:
                 raise ValueError("Explicit SEO description conflicts with source metadata")
             value=desc if row.get("meta_description") and previous==expected_desc else new["teaser"]
         else:return tag
@@ -180,17 +184,17 @@ def patch_article_copy(markup,row,new,body_html=None):
         typ=obj.get("@type");changed=False
         if typ in ("NewsArticle","Article","BlogPosting"):
             count+=1
-            if obj.get("headline")!=old_head or ("url" in obj and route(obj["url"])!=slug):raise ValueError("Article structured-data source mismatch")
+            if obj.get("headline") not in headlines or ("url" in obj and route(obj["url"])!=slug):raise ValueError("Article structured-data source mismatch")
             if change_h:obj["headline"]=new["headline"];changed=True
             if change_t:
                 previous=obj.get("description")
-                if row.get("meta_description") and previous not in (old_teaser,expected_desc):
+                if row.get("meta_description") and previous not in [*teasers,expected_desc]:
                     raise ValueError("Explicit SEO description conflicts with structured data")
                 obj["description"]=desc if row.get("meta_description") and previous==expected_desc else new["teaser"];changed=True
         if change_h and typ=="BreadcrumbList":
             for item in obj.get("itemListElement",[]):
                 if route(item.get("item"))==slug:
-                    if item.get("name")!=old_head:raise ValueError("Structured-data breadcrumb differs from source")
+                    if item.get("name") not in headlines:raise ValueError("Structured-data breadcrumb differs from source")
                     item["name"]=new["headline"];changed=True
         return m.group(1)+json.dumps(obj,ensure_ascii=False,separators=(",",":")).replace("<","\\u003c")+m.group(3) if changed else m.group()
     markup=LD.sub(schema,markup)
@@ -205,8 +209,14 @@ def patch_article_copy(markup,row,new,body_html=None):
         raise ValueError("Copy revision failed body, headline or structured-data identity verification")
     return markup
 
-def patch_copy_cards(markup,slug,row,new,old_body,new_body,body_changed):
+def patch_copy_cards(markup,slug,row,new,old_body,new_body,body_changed,*,replay_aliases=None,body_aliases=None):
     """Modify exact route-linked display text, never contextual editorial links."""
+    aliases=replay_aliases or {}
+    heads=aliases.get("headline",[row["headline"]])
+    teasers=aliases.get("teaser",[row["teaser"]])
+    old_bodies=body_aliases or [old_body]
+    change_h=new["headline"]!=row["headline"] or "headline" in aliases
+    change_t=new["teaser"]!=row["teaser"] or "teaser" in aliases
     p=ArticlePage(markup)
     spans=[]
     if p.bodies and len(p.bodies)==1:
@@ -224,17 +234,17 @@ def patch_copy_cards(markup,slug,row,new,old_body,new_body,body_changed):
             classes=(attr(tag,"class") or "").split()
             if not any(c in ("hero-summary","hero-v3-summary","card-teaser","grid-card-teaser","article-card-teaser","card-summary","teaser") for c in classes):return x.group()
             value=html.unescape(x.group()[len(tag):x.group().rindex("<")])
-            if equal(value,row["teaser"]):return with_text(x.group(),new["teaser"])
+            if any(equal(value,t) for t in teasers):return with_text(x.group(),new["teaser"]) if change_t else x.group()
             if body_changed:
-                if normalized(value)==normalized(old_body):return with_text(x.group(),new_body[:380]+("..." if len(new_body)>380 else "") if len(new_body)>380 else new_body)
-                if value.endswith("...") and normalized(old_body).startswith(normalized(value[:-3])):
+                if any(normalized(value)==normalized(b) for b in old_bodies):return with_text(x.group(),new_body[:380]+("..." if len(new_body)>380 else "") if len(new_body)>380 else new_body)
+                if value.endswith("...") and any(normalized(b).startswith(normalized(value[:-3])) for b in old_bodies):
                     return with_text(x.group(),new_body[:380]+("..." if len(new_body)>380 else ""))
                 unresolved+=1
-            elif new["teaser"]!=row["teaser"] and not (value.endswith("...") and normalized(old_body).startswith(normalized(value[:-3]))) and normalized(value)!=normalized(old_body):
+            elif change_t and not (value.endswith("...") and any(normalized(b).startswith(normalized(value[:-3])) for b in old_bodies)) and not any(normalized(value)==normalized(b) for b in old_bodies):
                 unresolved+=1
             return x.group()
         revised=SUMMARY.sub(summary,revised)
-        if new["headline"]!=row["headline"]:
+        if change_h:
             def display_head(m2):
                 nonlocal unresolved
                 tag=opener(m2.group())
@@ -243,14 +253,15 @@ def patch_copy_cards(markup,slug,row,new,old_body,new_body,body_changed):
                 if not (any(c in ("hero-v3-headline","grid-card-headline","tct-read-next-headline","article-card-headline","card-headline","also-headline","la-card-headline") for c in classes)
                         or (m2.group().lower().startswith("<h3") and "latest-item" in parent)):
                     return m2.group()
-                if "<" in m2.group()[len(tag):m2.group().rindex("<")]:
+                inner=m2.group()[len(tag):m2.group().rindex("<")]
+                if "<" in inner or (replay_aliases is not None and html.unescape(inner).strip() not in heads):
                     unresolved+=1;return m2.group()
                 return with_text(m2.group(),new["headline"])
             revised=re.sub(r'<(h[1-4]|strong|span)\b[^>]*>.*?</\1\s*>',display_head,revised,flags=re.I|re.S)
         def text(m2):
             raw=m2.group();value=html.unescape(raw).strip()
-            for key in ("headline","teaser"):
-                if new[key]!=row[key] and value==row[key]:
+            for key,values,changed in (("headline",heads,change_h),("teaser",teasers,change_t)):
+                if changed and value in values:
                     return raw[:len(raw)-len(raw.lstrip())]+esc(new[key])+raw[len(raw.rstrip()):]
             return raw
         revised=TEXT_TAG.sub(text,revised)
@@ -258,8 +269,8 @@ def patch_copy_cards(markup,slug,row,new,old_body,new_body,body_changed):
             t=m2.group()
             for k in ("aria-label","title","alt"):
                 v=attr(t,k)
-                if v==row["headline"] and new["headline"]!=row["headline"]:t=set_attr(t,k,new["headline"])
-                elif v=="Read: "+row["headline"] and new["headline"]!=row["headline"]:t=set_attr(t,k,"Read: "+new["headline"])
+                if v in heads and change_h:t=set_attr(t,k,new["headline"])
+                elif v in ["Read: "+h for h in heads] and change_h:t=set_attr(t,k,"Read: "+new["headline"])
             return t
         revised=TAG.sub(tag,revised)
         if revised!=frag:count+=1
