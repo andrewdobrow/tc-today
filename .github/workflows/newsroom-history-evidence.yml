@@ -1,0 +1,86 @@
+name: Newsroom Historical Integrity Evidence
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/newsroom-history-evidence.yml'
+permissions:
+  contents: read
+concurrency:
+  group: newsroom-history-evidence-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  observe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Exact-source and original-history receipts
+        run: |
+          git rev-parse HEAD
+          python -B - <<'PY'
+          import json,re,urllib.request,pathlib,collections
+          slugs = ["2026-07-31-woman-86-dies-in-port-st-lucie-crash-after-failing-to-yield-at-intersection","2026-08-26-desantis-seeks-statewide-review-of-license-plate-camera-use-amid-surveillance-co","2026-10-02-two-miami-women-charged-after-tow-yard-shooting-near-stuart-sparks-school-lockou","2026-11-06-st-lucie-county-search-warrant-operation-includes-two-fort-pierce-homes"]
+          target = "2026-11-05-40-arrested-in-rico-investigation-targeting-fort-pierces-23rd-street-gang"
+          names = set(slugs+[target])
+          fields = ["slug","headline","publication_id","canonical_slug","canonical_publication_id","editorial_story_id","date","first_published","canonical_first_published_at","published","lastmod","updated_at","canonical_last_material_update_at","last_meaningful_update_at","meaningful_update_validated","ranking_eligible","related_parent_slug","source_event_published_at","source_published","publication_relationship","legacy_identity_status","is_custom","authoritative_custom","identity_quarantine_reason","source_url","latest_source_url"]
+          root = pathlib.Path(".")
+          def slim(row):
+              return {k:row[k] for k in fields if k in row}
+          rows=json.loads((root/"archive.json").read_bytes())
+          print("CURRENT",json.dumps([slim(r) for r in rows if r.get("slug") in names]))
+          for slug,ref in zip(slugs,["179500067fb06f2329124ce7b6ec81a6e621d63b","ec5bcf44f986c91a5bb9cb0cb7052ba533f4399b","6ad7fe69e0c665e29a03a7baeb25469d18561532","f5b3540ec096b53a5630adf15162fae4d13bb38f"]):
+              url=f"https://raw.githubusercontent.com/andrewdobrow/tc-today/{ref}/archive.json"
+              with urllib.request.urlopen(url,timeout=45) as response:
+                  data=response.read(80*1024*1024+1)
+              if len(data)>80*1024*1024: raise ValueError("History exceeds bound")
+              historical=json.loads(data)
+              print("HISTORY",json.dumps({"ref":ref,"rows":[slim(r) for r in historical if r.get("slug")==slug]}))
+          pub_ids={r.get("publication_id") for r in rows if r.get("slug") in names}
+          for path in ("data/canonical-publication-ledger.json","data/editorial_story_registry.json","data/editorial_state.json","data/story-index.json","data/top-stories-ranking-report.json","data/top-news-app-feed.json","data.json","data/rss-social-image-authority.json","data/canonical-redirects.json"):
+              p=root/path
+              if not p.is_file():continue
+              doc=json.loads(p.read_bytes())
+              matched=[]
+              def scan(v,loc=""):
+                  if isinstance(v,dict):
+                      keys=("slug","canonical_slug","source_slug","target_slug","publication_id","canonical_publication_id")
+                      if any(v.get(k) in names|pub_ids for k in keys if isinstance(v.get(k),str)):
+                          matched.append({"location":loc,"values":slim(v),"keys":sorted(v)[:70]})
+                      for k,x in v.items():
+                          if isinstance(x,(dict,list)):scan(x,loc+"/"+str(k))
+                  elif isinstance(v,list):
+                      for i,x in enumerate(v):
+                          if isinstance(x,(dict,list)):scan(x,loc+"/"+str(i))
+              scan(doc)
+              print("DOC",json.dumps({"path":path,"type":type(doc).__name__,"keys":list(doc)[:15] if isinstance(doc,dict) else [],"matches":matched[:25],"count":len(matched)}))
+          PY
+      - name: Locate stale route and representative publication references
+        run: |
+          python -B - <<'PY'
+          import json,sys
+          from pathlib import Path
+          sys.path.insert(0,"newsroom")
+          from publish_plan import scan_surfaces
+          from public_artifact import source_inventory,refs_for,local_target
+          root=Path(".").resolve()
+          rows=json.loads((root/"archive.json").read_bytes())
+          slugs=["2026-07-31-woman-86-dies-in-port-st-lucie-crash-after-failing-to-yield-at-intersection","2026-08-26-desantis-seeks-statewide-review-of-license-plate-camera-use-amid-surveillance-co","2026-10-02-two-miami-women-charged-after-tow-yard-shooting-near-stuart-sparks-school-lockou","2026-11-06-st-lucie-county-search-warrant-operation-includes-two-fort-pierce-homes"]
+          ordinary="2026-12-23-st-lucie-county-sheriff-warns-of-jury-duty-payment-scam"
+          sponsor="2026-12-22-real-infusions-brings-a-more-comfortable-approach-to-infusion-therapy-to-stuart"
+          for slug in slugs+[ordinary,sponsor]:
+              row=next((r for r in rows if r.get("slug")==slug),{})
+              scan=scan_surfaces(root,slug,row.get("publication_id",""),row.get("headline",""))
+              paths=sorted({p for paths in scan["groups"].values() for p in paths})
+              print("REFS",json.dumps({"slug":slug,"count":len(paths),"non_article_paths":[p for p in paths if not p.startswith("articles/")],"related_article_count":sum(p.startswith("articles/") for p in paths)}))
+          selected,tracked=source_inventory(root)
+          included=set(selected)
+          missing={}
+          for path in selected:
+              for ref in refs_for(root/path,path):
+                  loc=local_target(path,ref)
+                  if loc and loc not in included and loc+"/index.html" not in included and not (root/loc).is_file() and not (root/loc/"index.html").is_file():
+                      missing.setdefault(loc,path)
+          print("MISSING_TARGETS",json.dumps(missing))
+          PY
