@@ -342,7 +342,7 @@ EDITOR_JS = """(() => {
 
 def page(title, body, active="articles", crumb=None):
     nav = [("overview", "/", "◫", "Overview"), ("articles", "/articles", "▤", "Articles"),
-           ("drafts", "/drafts", "✎", "Drafts"), ("media", "/media", "▧", "Media references")]
+           ("drafts", "/drafts", "✎", "Drafts"), ("media", "/media", "▧", "Media references"), ("integrity", "/integrity", "✓", "Content integrity")]
     links = "".join('<a class="nav-item'+(" active" if key==active else "")+'" href="'+url+'"><span class="nav-icon" aria-hidden="true">'+icon+'</span>'+label+'</a>' for key,url,icon,label in nav)
     return ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(title)+' | TCT Newsroom</title><style>'+STYLE+'</style><script src="/editor.js" defer></script></head><body><div class="shell"><aside class="sidebar"><a class="brand" href="/">Treasure Coast<br>Today<span>Newsroom</span></a><div class="nav-label">Editorial</div><nav class="nav-list">'+links+'</nav><div class="sidebar-note"><strong>Local workspace</strong>Drafts are saved on this computer. No edits are published.</div></aside><div class="workspace"><header class="topbar"><span class="crumb">'+esc(crumb or title)+'</span><span class="local">Local only</span></header><main>'+body+'</main></div></div></body></html>')
 
@@ -467,7 +467,82 @@ def editor_page(db, slug, token, saved=False):
     return body+'</section><section class="panel"><h3>Draft safety</h3><p id="edit-status" class="muted">'+("Local revision "+str(draft["revision"]) if draft else "No local edits")+'</p><p class="muted">Save changes locally. Publishing and image uploads are not enabled.</p></section></aside></div></form>'
 
 
-def run_server(db_path,port):
+def integrity_page(audit_path, params):
+    import content_contract
+    body='<div class="heading"><div><h1>Content integrity</h1><p class="muted">Read-only migration evidence. No article is approved for publication by this audit.</p></div></div>'
+    if not audit_path.is_file():
+        return body+'<section class="panel"><h2>No audit yet</h2><p>From the repository folder, stop the local server and run the command below. Restart the server afterwards.</p><p><code>py newsroom/content_contract.py audit</code></p><p class="muted">The audit builds a separate content database outside the website checkout and does not change your draft database.</p></section>'
+    try:
+        source=sqlite3.connect(audit_path.resolve().as_uri()+"?mode=ro",uri=True,timeout=5)
+        source.row_factory=sqlite3.Row
+        source.execute("PRAGMA query_only=ON")
+        try:
+            if source.execute("PRAGMA user_version").fetchone()[0]!=content_contract.VERSION:
+                raise ValueError("Unsupported audit database version")
+            result=content_contract.report(source)
+            run=result["run"]
+            stamp=source.execute("SELECT completed_at FROM audit_runs WHERE id=?",(run,)).fetchone()[0]
+            filters=params.get("severity",["all"])
+            severity=filters[0] if filters[0] in ("all","block","review","info") else "all"
+            code=params.get("code",[""])[0][:100]
+            try:
+                offset=max(0,min(100000,int(params.get("offset",["0"])[0])))
+            except ValueError:
+                offset=0
+            clauses=["run_id=?"]
+            values=[run]
+            if severity!="all":
+                clauses.append("severity=?"); values.append(severity)
+            if code:
+                clauses.append("code=?"); values.append(code)
+            where=" FROM audit_issues WHERE "+" AND ".join(clauses)
+            count=source.execute("SELECT COUNT(*)"+where,values).fetchone()[0]
+            findings=source.execute("SELECT severity,code,slug,detail"+where+" ORDER BY CASE severity WHEN 'block' THEN 0 WHEN 'review' THEN 1 ELSE 2 END,code,slug LIMIT 60 OFFSET ?",(*values,offset)).fetchall()
+        finally:
+            source.close()
+    except (sqlite3.Error,ValueError) as err:
+        return body+'<section class="panel"><h2>Audit unavailable</h2><p>'+esc(err)+'</p><p>Run the content audit again after the source checkout is stable.</p></section>'
+    states=result["route_status"]
+    body+='<p class="muted">Audit run '+str(run)+' · '+esc(stamp)+' · '+f"{result['files_snapshotted']:,} source files captured"+'</p><div class="cards">'
+    for label,value,detail in [("Archive rows",result["archive_rows"],"Including aliases and retained records"),("Candidate articles",states.get("candidate",0),"Not yet approved for production"),("Blocking findings",result["blocks"],"Requires reconciliation")]:
+        body+='<div class="card"><div class="label">'+label+'</div><div class="number">'+f"{value:,}"+'</div><small>'+detail+'</small></div>'
+    body+='</div><section class="panel"><h2>Route classification</h2>'
+    for key in ("candidate","review","blocked","redirect","retired"):
+        body+='<div class="category-row"><span>'+esc(key.title())+'</span><strong>'+str(states.get(key,0))+'</strong></div>'
+    body+='</section><section class="panel"><h2>Finding groups</h2>'
+    if not result["issues"]:
+        body+='<p class="muted">No findings from the checks implemented so far. Other migration gates still apply.</p>'
+    for group in result["issues"]:
+        link="/integrity?"+urlencode({"severity":group["severity"],"code":group["code"]})
+        body+='<a class="category-row" href="'+esc(link)+'"><span><span class="badge '+("warn" if group["severity"]=="block" else "draft" if group["severity"]=="review" else "")+'">'+esc(group["severity"].upper())+'</span> '+esc(group["code"].replace("_"," "))+'</span><strong>'+str(group["count"])+'</strong></a>'
+    body+='</section><div class="section-head"><h2>Findings'+(": "+esc(code.replace("_"," ")) if code else "")+'</h2><a href="/integrity">Clear filters</a></div><div class="editor-actions" style="margin-bottom:12px">'
+    for option in ("all","block","review","info"):
+        tail={"severity":option}
+        if code:
+            tail["code"]=code
+        body+='<a class="button'+(" secondary" if option!=severity else "")+'" href="/integrity?'+esc(urlencode(tail))+'">'+option.title()+'</a>'
+    body+='</div><div class="table-wrap"><table class="table"><thead><tr><th>Severity</th><th>Finding</th><th>Article / route</th><th>Detail</th></tr></thead><tbody>'
+    for finding in findings:
+        slug=finding["slug"]
+        body+='<tr><td><span class="badge '+("warn" if finding["severity"]=="block" else "draft" if finding["severity"]=="review" else "")+'">'+esc(finding["severity"].upper())+'</span></td><td>'+esc(finding["code"].replace("_"," "))+'</td><td style="overflow-wrap:anywhere">'+esc(slug or "Source manifest")+'</td><td>'+esc(finding["detail"])+'</td></tr>'
+    body+='</tbody></table></div>'
+    if not findings:
+        body+='<p class="muted">No matching findings.</p>'
+    else:
+        body+='<div class="pagination">'
+        tail={"severity":severity,"code":code}
+        if offset:
+            body+='<a class="button secondary" href="/integrity?'+esc(urlencode(dict(tail,offset=max(0,offset-60))))+'">Previous</a>'
+        body+='<span class="muted">'+str(offset+1)+'–'+str(min(offset+60,count))+' of '+str(count)+'</span>'
+        if offset+60<count:
+            body+='<a class="button secondary" href="/integrity?'+esc(urlencode(dict(tail,offset=offset+60)))+'">Next</a>'
+        body+='</div>'
+    return body
+
+
+def run_server(db_path,port,audit_path=None):
+    if audit_path is None:
+        audit_path=DEFAULT_DB.with_name("content-contract.sqlite3")
     token=secrets.token_urlsafe(32)
     origin=f"http://127.0.0.1:{port}"
 
@@ -511,6 +586,8 @@ def run_server(db_path,port):
                 self.send_page(route.title(),listing(self.db,route,params),route)
             elif path.path=="/media":
                 self.send_page("Media references",media_listing(self.db,params),"media")
+            elif path.path=="/integrity":
+                self.send_page("Content integrity",integrity_page(audit_path,params),"integrity")
             elif path.path=="/article":
                 body=editor_page(self.db,params.get("slug",[""])[0],token,params.get("saved")==["1"])
                 if body is None:
@@ -550,14 +627,16 @@ def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1])
     cli.add_argument("--db", type=Path, default=DEFAULT_DB)
+    cli.add_argument("--audit-db", type=Path, default=DEFAULT_DB.with_name("content-contract.sqlite3"))
     sub = cli.add_subparsers(dest="command", required=True)
     sub.add_parser("import")
     serve = sub.add_parser("serve")
     serve.add_argument("--port", type=int, default=8765)
     args = cli.parse_args()
     root, path = args.root.resolve(), args.db.expanduser().resolve()
-    if path.is_relative_to(root):
-        cli.error("Draft database must be outside the public checkout")
+    audit_path=args.audit_db.expanduser().resolve()
+    if path.is_relative_to(root) or audit_path.is_relative_to(root) or audit_path==path:
+        cli.error("Draft and integrity databases must be separate files outside the public checkout")
     path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     if not path.exists():
         path.touch(mode=0o600)
@@ -569,7 +648,7 @@ def main():
             for slug, reason in skipped:
                 print(f"SKIPPED {slug}: {reason}")
         else:
-            run_server(path, args.port)
+            run_server(path, args.port, audit_path)
     finally:
         db.close()
 
