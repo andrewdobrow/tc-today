@@ -8,8 +8,6 @@ offline boundary, not a claim about Pages/CDN public readback.
 from __future__ import annotations
 
 import argparse
-from collections import Counter
-from dataclasses import dataclass
 import hashlib
 from html.parser import HTMLParser
 import json
@@ -43,7 +41,10 @@ DATA_PUBLIC = {
     "data/events.json", "data/top-news-app-feed.json", "data/story-index.json",
     # Retain the legacy public directory payload, without exposing fetch caches.
     "data/missing-persons.json",
+    # Existing partner-page browser fetch; keep exact endpoint, not other reports.
+    "data/top-stories-ranking-report.json",
 }
+PUBLIC_PDF = "images/highland-beach-5-year-roof-certification-example-mike-mcgilvary-roofing.pdf"
 ROUTE_DIRS = set("""
 author buying-guides development fellsmere fort-pierce hobe-sound housing
 hurricane-guide indian-river jensen-beach martin missing-persons palm-city
@@ -89,7 +90,7 @@ def allowed(path):
     if p.parts[0] == "data":
         return path in DATA_PUBLIC
     if p.parts[0] == "images":
-        return p.suffix.lower() in MEDIA
+        return p.suffix.lower() in MEDIA or path == PUBLIC_PDF
     if p.parts[0] == "articles":
         return len(p.parts) == 2 and p.suffix == ".html"
     if p.parts[0] == "events":
@@ -137,6 +138,10 @@ def safe_source(root, name):
     return path
 
 
+def walk_error(error):
+    raise ArtifactError("Incomplete public filesystem inventory") from error
+
+
 def source_inventory(root):
     all_tracked = tracked(root)
     selected = {p for p in all_tracked if allowed(p)}
@@ -158,7 +163,7 @@ def source_inventory(root):
             continue
         if not stat.S_ISDIR(entry.lstat().st_mode):
             raise ArtifactError("Public directory is not a regular directory")
-        for base, dirs, files in os.walk(entry, followlinks=False):
+        for base, dirs, files in os.walk(entry, followlinks=False, onerror=walk_error):
             base = Path(base)
             for d in dirs:
                 if (base / d).is_symlink():
@@ -345,7 +350,7 @@ def stage_entries(stage):
         raise ArtifactError("Artifact upload root must be a real directory")
     entries = []
     directories = set()
-    for base, dirs, files in os.walk(stage, followlinks=False):
+    for base, dirs, files in os.walk(stage, followlinks=False, onerror=walk_error):
         base = Path(base)
         for d in dirs:
             p = base / d

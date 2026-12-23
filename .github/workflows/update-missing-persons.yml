@@ -89,7 +89,7 @@ jobs:
 
   deploy:
     needs: update
-    if: needs.update.outputs.committed == 'true'
+    if: ${{ false }} # Retired: do not permit a legacy unfenced deploy.
     runs-on: ubuntu-latest
     timeout-minutes: 22
     environment:
@@ -114,10 +114,13 @@ jobs:
       - name: Validate shared JavaScript syntax
         run: node --check main.js
 
+      - name: Construct isolated public artifact (retired job)
+        run: python -B newsroom/public_artifact.py build --bundle "${{ runner.temp }}/tct-public-retired"
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: '.'
+          path: ${{ runner.temp }}/tct-public-retired/site
 
       - name: Record deployment start
         id: deploy_start

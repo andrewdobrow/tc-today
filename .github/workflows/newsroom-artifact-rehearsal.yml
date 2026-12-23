@@ -45,10 +45,15 @@ jobs:
           python -B scripts/reconcile_editorial_image_surfaces.py
           python -B -c 'import json; from pathlib import Path; p=Path("data/article-image-overrides.json"); d=json.loads(p.read_text()); [v.pop("blocked_image_urls", None) for v in d["overrides"].values()]; p.write_text(json.dumps(d, indent=2)+"\n")'
           python -B scripts/validate_final_homepage.py
-      - name: Construct and verify isolated public artifact
+      - name: Construct and verify isolated public artifact through actual guard
+        env:
+          TCT_NEWSROOM_ENFORCE: '0'
+          TCT_PUBLIC_ARTIFACT_BUNDLE: ${{ runner.temp }}/tct-public-rehearsal
         run: |
-          python -B newsroom/public_artifact.py build --bundle "$RUNNER_TEMP/tct-public-rehearsal"
-          python -B newsroom/public_artifact.py verify --bundle "$RUNNER_TEMP/tct-public-rehearsal"
+          bash scripts/newsroom_publication_guard.sh begin-deploy news
+          bash scripts/newsroom_publication_guard.sh check-deploy news
+      - name: Verify real local tar and representative HTTP bytes
+        run: python -B newsroom/artifact_readback.py --bundle "$RUNNER_TEMP/tct-public-rehearsal"
       - name: Prepare real Chromium
         run: |
           python -m pip install 'playwright>=1.49,<2'

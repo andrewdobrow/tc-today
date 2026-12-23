@@ -36,6 +36,7 @@ class GuardTests(unittest.TestCase):
         self.root=self.f.clone;self.base=self.f.base;self.remote=self.f.remote
         self.reader=Reader(snapshot(self.f.db));self.fence=Fence(self.f.head)
         self.directory=private_dir(self.root,self.base/"fence")
+        self.artifact=self.base/"public-bundle"
     def tearDown(self):self.f.tearDown()
     def commit(self):self.f.commit_candidate()
     def test_actual_push_retains_approved_copy_and_unrelated_reporting(self):
@@ -73,7 +74,7 @@ class GuardTests(unittest.TestCase):
         self.assertEqual(rows[0]["headline"],"Revised headline")
     def test_unknown_final_renderer_reference_stops_before_fence(self):
         (self.root/"data"/"unknown.json").write_text(json.dumps({"article":self.f.f.slug,"headline":"Test article"}))
-        with self.assertRaises(ValueError):begin_deploy(self.root,self.reader,self.fence,self.directory,"news")
+        with self.assertRaises(ValueError):begin_deploy(self.root,self.reader,self.fence,self.directory,"news",self.artifact)
         self.assertEqual(self.fence.count,0)
 
     def test_unknown_material_change_stops_before_acquire_or_push(self):
@@ -90,15 +91,22 @@ class GuardTests(unittest.TestCase):
     def test_final_render_repairs_stale_rss_and_rechecks_before_deployment(self):
         test_engine_shadow.apply_overlay(self.f.f.dest,self.root)
         (self.root/"feed.xml").write_bytes((self.f.root/"feed.xml").read_bytes())
-        r=begin_deploy(self.root,self.reader,self.fence,self.directory,"hotfix")
+        r=begin_deploy(self.root,self.reader,self.fence,self.directory,"hotfix",self.artifact)
         self.assertIn("Revised headline",(self.root/"feed.xml").read_text())
         self.assertIsNotNone(self.fence.record)
-        self.assertEqual(check_deploy(self.root,self.fence,self.directory,"hotfix"),r)
+        self.assertEqual(check_deploy(self.root,self.fence,self.directory,"hotfix",self.artifact),r)
+        staged=self.artifact/"site/index.html"
+        original=staged.read_bytes()
+        staged.write_bytes(original+b"<!-- staged bytes changed -->")
+        with self.assertRaises(GuardError):
+            check_deploy(self.root,self.fence,self.directory,"hotfix",self.artifact)
+        self.assertIsNotNone(self.fence.record)
+        staged.write_bytes(original)
         (self.root/"feed.xml").write_bytes((self.f.root/"feed.xml").read_bytes())
-        with self.assertRaises(GuardError):check_deploy(self.root,self.fence,self.directory,"hotfix")
+        with self.assertRaises(GuardError):check_deploy(self.root,self.fence,self.directory,"hotfix",self.artifact)
         self.assertIsNotNone(self.fence.record)
         (self.root/"feed.xml").write_bytes((self.f.f.dest/"rendered"/"feed.xml").read_bytes())
-        finish(self.fence,self.directory,check_deploy(self.root,self.fence,self.directory,"hotfix"))
+        finish(self.fence,self.directory,check_deploy(self.root,self.fence,self.directory,"hotfix",self.artifact))
         self.assertEqual(self.fence.finished,1);self.assertEqual(remote_main(self.root),self.f.tip)
     def test_approval_race_and_ambiguous_git_failure_never_fall_back(self):
         self.fence.head="b"*64
@@ -126,7 +134,7 @@ class GuardTests(unittest.TestCase):
         (self.f.root/"events.html").write_text("New calendar")
         source_git(self.f.root,"add","-A");source_git(self.f.root,"commit","-qm","Other publisher")
         source_git(self.f.root,"push",str(self.remote),"HEAD:main")
-        with self.assertRaises(GuardError):begin_deploy(self.root,self.reader,self.fence,self.directory,"events")
+        with self.assertRaises(GuardError):begin_deploy(self.root,self.reader,self.fence,self.directory,"events",self.artifact)
         self.assertEqual(self.fence.count,0)
     def test_empty_ledger_and_disabled_mode(self):
         self.assertFalse(push(self.root,Reader(EMPTY),Fence(EMPTY["head"]),self.directory,"news"))

@@ -22,6 +22,7 @@ from publish_plan import safe_path
 from remote_authority import Remote, mirror, URL, HEX, jwt_role, NoRedirect
 from urllib.request import build_opener, ProxyHandler
 from stage_publish import STAGE_ORIGIN
+from public_artifact import build as build_artifact, verify as verify_artifact
 
 
 class GuardError(ValueError):
@@ -206,7 +207,18 @@ def push(root,reader,client,directory,writer):
             return candidate!=base
 
 
-def begin_deploy(root,reader,client,directory,writer):
+def deploy_fingerprint(root,artifact_bundle):
+    # Bind the exact public stage (all file types) as well as the prior
+    # editorial surface contract, including non-public authority evidence.
+    try:
+        m=verify_artifact(root,artifact_bundle)
+    except (ValueError,OSError,subprocess.SubprocessError) as exc:
+        raise GuardError("Public artifact manifest or source changed") from exc
+    return sha(canonical_json({"rendered":snapshot_fingerprint(root)[0],
+                               "public_artifact":m["fingerprint"]}).encode())
+
+
+def begin_deploy(root,reader,client,directory,writer,artifact_bundle):
     base=oid(local(root,"rev-parse","HEAD"))
     if remote_main(root)!=base:raise GuardError("Rendered checkout is no longer main")
     with tempfile.TemporaryDirectory(prefix="deploy-",dir=directory) as tmp:
@@ -215,18 +227,19 @@ def begin_deploy(root,reader,client,directory,writer):
                 work=Path(tmp);overlay,m=reconcile(root,db,work,head)
                 apply_overlay(root,overlay,m)
                 confirm_aligned(root,db,work,head)
-                fingerprint=snapshot_fingerprint(root)[0]
+                build_artifact(root,artifact_bundle)
+                fingerprint=deploy_fingerprint(root,artifact_bundle)
             if local(root,"rev-parse","HEAD")!=base or remote_main(root)!=base:
                 raise GuardError("Rendered checkout changed")
             record=acquire(client,directory,writer,"deploy",head,base,base,fingerprint)
-    check_deploy(root,client,directory,writer)
+    check_deploy(root,client,directory,writer,artifact_bundle)
     return record
 
 
-def check_deploy(root,client,directory,writer):
+def check_deploy(root,client,directory,writer,artifact_bundle):
     r=get_record(directory,writer,"deploy")
     if (local(root,"rev-parse","HEAD")!=r["candidate"] or remote_main(root)!=r["base"]
-        or snapshot_fingerprint(root)[0]!=r["fingerprint"]):
+        or deploy_fingerprint(root,artifact_bundle)!=r["fingerprint"]):
         raise GuardError("Render/main changed after fence; publication blocked")
     client.call("check",r)
     return r
@@ -241,12 +254,13 @@ def main():
     try:
         root=a.root.resolve();directory=private_dir(root,os.environ["TCT_NEWSROOM_PUBLICATION_DIR"])
         client=FenceClient(os.environ.get("TCT_NEWSROOM_SUPABASE_URL"),os.environ.get("TCT_NEWSROOM_SUPABASE_PUBLIC_KEY"),os.environ.get("TCT_NEWSROOM_PUBLICATION_KEY"))
+        artifact_bundle=None if a.action=="push" else Path(os.environ["TCT_PUBLIC_ARTIFACT_BUNDLE"])
         if a.action in ("push","begin-deploy"):
             reader=Remote.from_env(engine=True)
             if a.action=="push":push(root,reader,client,directory,a.writer)
-            else:begin_deploy(root,reader,client,directory,a.writer)
+            else:begin_deploy(root,reader,client,directory,a.writer,artifact_bundle)
         else:
-            r=check_deploy(root,client,directory,a.writer)
+            r=check_deploy(root,client,directory,a.writer,artifact_bundle)
             if a.action=="finish-deploy":finish(client,directory,r)
         print("TCT_NEWSROOM_PUBLICATION "+a.action+" verified",flush=True)
         return 0

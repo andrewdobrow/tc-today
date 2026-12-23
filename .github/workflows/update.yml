@@ -816,6 +816,7 @@ jobs:
           TCT_NEWSROOM_READ_KEY: ${{ secrets.TCT_NEWSROOM_READ_KEY }}
           TCT_NEWSROOM_PUBLICATION_KEY: ${{ secrets.TCT_NEWSROOM_PUBLICATION_KEY }}
           TCT_NEWSROOM_PUBLICATION_DIR: ${{ runner.temp }}/tct-publication-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}
+          TCT_PUBLIC_ARTIFACT_BUNDLE: ${{ runner.temp }}/tct-public-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}
         run: |
           bash scripts/newsroom_publication_guard.sh begin-deploy news
           if [[ "${TCT_NEWSROOM_ENFORCE:-0}" == "1" ]]; then
@@ -826,7 +827,7 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: '.'
+          path: ${{ runner.temp }}/tct-public-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}/site
 
       - name: Record deployment start
         id: deploy_start
@@ -844,6 +845,7 @@ jobs:
           TCT_NEWSROOM_READ_KEY: ${{ secrets.TCT_NEWSROOM_READ_KEY }}
           TCT_NEWSROOM_PUBLICATION_KEY: ${{ secrets.TCT_NEWSROOM_PUBLICATION_KEY }}
           TCT_NEWSROOM_PUBLICATION_DIR: ${{ runner.temp }}/tct-publication-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}
+          TCT_PUBLIC_ARTIFACT_BUNDLE: ${{ runner.temp }}/tct-public-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}
         run: bash scripts/newsroom_publication_guard.sh check-deploy news
 
       - name: Deploy attempt 1
@@ -885,6 +887,7 @@ jobs:
           TCT_NEWSROOM_READ_KEY: ${{ secrets.TCT_NEWSROOM_READ_KEY }}
           TCT_NEWSROOM_PUBLICATION_KEY: ${{ secrets.TCT_NEWSROOM_PUBLICATION_KEY }}
           TCT_NEWSROOM_PUBLICATION_DIR: ${{ runner.temp }}/tct-publication-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}
+          TCT_PUBLIC_ARTIFACT_BUNDLE: ${{ runner.temp }}/tct-public-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}
         run: bash scripts/newsroom_publication_guard.sh finish-deploy news
 
       - name: Require confirmed fenced Pages publication
