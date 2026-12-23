@@ -22,6 +22,7 @@ class FakeStore:
         self.roles={"publisher":"publisher","editor":"editor","reader":"reader"}
         self.writes=0;self.approvals=0
     def login(self,email,password):
+        if email.endswith("@example.test"):email=email.removesuffix("@example.test")
         if self.roles.get(email) not in ("publisher","editor","reader") or password!="test-pass":raise PolicyError("denied")
         return email,1800,self.backend(email).access()
     def backend(self,token):return FakeBackend(self,token)
@@ -97,6 +98,9 @@ class SharedEditorTests(unittest.TestCase):
         self.assertIn("Shared revised headline",self.request(ui.article_link(self.slug),cookie=second)["body"])
         self.assertEqual(self.request("/draft","POST",self.save_form(s2),second)["status"],"409 Conflict")
         self.assertEqual(self.store.writes,1)
+        export=self.request("/draft-export?slug="+self.slug,cookie=second)
+        self.assertEqual(export["headers"]["Content-Disposition"],'attachment; filename="newsroom-draft.json"')
+        self.assertEqual(json.loads(export["body"])["payload"],self.store.drafts[self.slug]["payload"])
         reader,sr=self.login("reader")
         self.assertIn('contenteditable="false"',self.request(ui.article_link(self.slug),cookie=reader)["body"])
         self.assertEqual(self.request("/draft","POST",self.save_form(sr,1),reader)["status"],"403 Forbidden")

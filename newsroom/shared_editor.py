@@ -363,6 +363,8 @@ class App:
         if session is None:
             return redirect("/login") if method=="GET" else send("403 Forbidden","Sign in again.","text/plain")
         with session.lock:
+            if session.expires<=time.monotonic() or self.sessions.get(sid) is not session:
+                return redirect("/login",cookie("",0))
             try:
                 backend=self.auth.backend(session.token);access=backend.access()
                 role=access["role"]
@@ -383,18 +385,25 @@ class App:
                             if missing and route in ("overview","drafts"):
                                 body+='<section class="panel"><h2>Drafts needing source reconciliation</h2>'+''.join('<a class="article-row" href="'+ui.esc(ui.article_link(r["slug"]))+'">'+ui.esc(r["headline"])+'</a>' for r in missing)+'</section>'
                         return page(route.title(),body,route)
+                    if path=="/draft-export":
+                        slug=slug_value(q.get("slug",[""])[0])
+                        record=validated_record(backend.read(slug),slug)
+                        if not record:return page("Not found","<h1>No saved draft</h1>",status="404 Not Found")
+                        return send("200 OK",json.dumps(record,ensure_ascii=False,indent=2),"application/json; charset=utf-8",
+                                    [("Content-Disposition",'attachment; filename="newsroom-draft.json"')])
                     if path in ("/article","/preflight"):
                         slug=slug_value(q.get("slug",[""])[0]);record=backend.read(slug)
                         with self.catalog.article(slug,record) as (db,article):
                             if article is None:
                                 if not record:return page("Not found","<h1>Article not found</h1>",status="404 Not Found")
-                                return page("Source reconciliation",'<h1>Source removed</h1><p>Draft preserved; saving and approval are blocked.</p><h2>'+ui.esc(record["payload"]["headline"])+'</h2><p>'+ui.esc(record["payload"]["teaser"])+'</p><textarea readonly rows="16" style="width:100%">'+ui.esc(record["payload"]["body"])+'</textarea>')
+                                return page("Source reconciliation",'<h1>Source removed</h1><p>Draft preserved; saving and approval are blocked.</p><h2>'+ui.esc(record["payload"]["headline"])+'</h2><p>'+ui.esc(record["payload"]["teaser"])+'</p><textarea readonly rows="16" style="width:100%">'+ui.esc(record["payload"]["body"])+'</textarea><p><a class="button secondary" href="/draft-export?'+ui.esc(urlencode({"slug":slug}))+'">Download saved draft for reconciliation</a></p>')
                             eligible=True
                             try:checked_article(self.catalog.root,article,record)
                             except PolicyError:eligible=False
                             if path=="/article":
                                 body=ui.editor_page(db,slug,session.csrf,q.get("saved")==["1"],shared=True,read_only=role=="reader" or not eligible,history=record["history"] if record else [])
                                 if not eligible:body='<p class="notice">Source requires reconciliation; saving and approval are blocked.</p>'+body
+                                if record:body+='<p><a href="/draft-export?'+ui.esc(urlencode({"slug":slug}))+'">Download saved revision for recovery</a></p>' 
                                 if record and record.get("approved_digest"):body='<p class="notice success">This saved revision has an editorial approval. Production publishing remains disabled.</p>'+body
                                 return page("Edit article",body)
                             revision=revision_value(q.get("revision",[""])[0])
