@@ -1,4 +1,4 @@
-# TCT newsroom — Phase 1: isolated shadow editor
+# TCT newsroom — Phase 1 shadow editor and Phase 2 content integrity
 
 ## Scope
 
@@ -26,6 +26,10 @@ python -m unittest discover -s newsroom -p 'test_*.py'
 ```
 
 To upgrade an existing clone of this branch, stop the local server (Ctrl+C), run `git pull --ff-only` on the branch, then run `py newsroom/newsroom.py serve` on Windows. There is no need to reimport to see the new dashboard; your existing database is migrated automatically.
+
+## Phase 2: canonical content inventory
+
+The separate, offline versioned content database and integrity auditor are now implemented. See [CONTENT_CONTRACT.md](CONTENT_CONTRACT.md) for the real source inventory, schema, migration invariants, sample results and outstanding gates. After pulling this branch, stop the server and run `py newsroom/content_contract.py audit`, then restart the newsroom. Select **Content integrity** to inspect the read-only audit. Existing drafts remain separate. Full archive reconciliation and authenticated managed staging are still pending; the database is not a production publishing authority.
 
 ## Proposed sequencing and production acceptance gates
 
