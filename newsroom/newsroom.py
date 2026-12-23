@@ -216,9 +216,10 @@ def source_gallery(article):
     from content_contract import ArticlePage
     raw = json.loads(article["metadata"]).get("carousel_images")
     observed = []
-    if 'data-tct-carousel' in article["source_html"]:
+    parsed=ArticlePage(article["source_html"])
+    if parsed.hero_carousel or len(parsed.hero_images)>1:
         observed = [{"url": image["src"], **({"alt": image["alt"]} if "alt" in image else {})}
-                    for image in ArticlePage(article["source_html"]).hero_images if image.get("src")]
+                    for image in parsed.hero_images if image.get("src")]
     if raw is None or raw == []:
         return observed, ("Gallery recovered from the rendered article; archive has no gallery list."
                           if observed else "")

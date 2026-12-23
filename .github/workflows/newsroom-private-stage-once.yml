@@ -54,7 +54,7 @@ jobs:
           candidates=[]
           for r in a.execute("SELECT slug,contract_json FROM article_observations WHERE run_id=? AND status='candidate'",(run,)):
               e=json.loads(r["contract_json"]); row=e["normalized"]["archive_row"]
-              if not row.get("sponsored") and not row.get("is_sponsored") and not row.get("carousel_images") and not e["normalized"]["media"]["editor_override"] and e["rss"] and len(e["page_evidence"]["hero_images"])==1:
+              if not row.get("sponsored") and not row.get("is_sponsored") and not row.get("carousel_images") and not e["normalized"]["media"]["editor_override"] and e["rss"] and len(e["page_evidence"]["hero_images"])==1 and not e["page_evidence"]["hero_carousel"]:
                   candidates.append((r["slug"],bool(e["homepage"]),bool(e["app"])))
           a.close()
           d=connect(edb)
@@ -68,9 +68,9 @@ jobs:
           for index,(slug,home,app) in enumerate(candidates[:4]):
               article=get_article(d,slug)
               draft={k:article[k] for k in FIELDS};draft["image_url"]=asset["reference"]
-              save_draft(d,slug,0,article["digest"],draft)
               path=work/("stage-"+str(index))
               try:
+                  save_draft(d,slug,0,article["digest"],draft)
                   start=time.monotonic(); m=stage_media(d,root,adb,slug,1,path,"Synthetic private staging test image","TCT staging test")
                   duration=time.monotonic()-start
                   verify_stage(path); rolled=rollback_stage(path)

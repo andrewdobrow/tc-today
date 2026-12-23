@@ -110,7 +110,7 @@ def patch_article(markup,slug,new,width,height,alternate,credit,mime="image/png"
     before=ArticlePage(markup).evidence()
     if before["canonical_links"]!=[SITE+"/articles/"+slug+".html"] or before["body_count"]!=1 or len(before["hero_images"])!=1:
         raise ValueError("Stage supports an exact canonical article with one hero image")
-    if "data-tct-carousel" in markup:
+    if before["hero_carousel"]:
         raise ValueError("Carousel publishing is not implemented by this first adapter")
     figure_spans=[m for m in FIGURE.finditer(markup) if "article-hero-image" in (attr(opener(m.group()),"class") or "").split()]
     if len(figure_spans)!=1:

@@ -36,7 +36,9 @@ class StageTests(unittest.TestCase):
         self.other_card=f'<a href="/articles/{self.other["slug"]}.html"><img src="{self.r["image_url"]}" alt=""></a>'
         for rel in ("index.html","stuart/index.html"):
             (self.root/rel).write_text(self.card+self.other_card,encoding="utf-8")
-        (self.root/"articles"/(self.slug+".html")).write_text(page(self.r),encoding="utf-8")
+        # Real single-image pages include shared carousel JS selectors. A
+        # string search in source would incorrectly classify these as galleries.
+        (self.root/"articles"/(self.slug+".html")).write_text(page(self.r).replace("</body>",'<script>document.querySelectorAll("[data-tct-carousel]")</script></body>'),encoding="utf-8")
         (self.root/"articles"/(self.other["slug"]+".html")).write_text(page(self.other)+self.card,encoding="utf-8")
         feed='<rss xmlns:media="http://search.yahoo.com/mrss/"><channel><item><link>'+self.url+'</link><guid>'+self.url+'</guid><pubDate>'+self.r["first_published"]+'</pubDate><media:content url="'+self.r["image_url"]+'" medium="image"/></item></channel></rss>'
         (self.root/"feed.xml").write_text(feed,encoding="utf-8")

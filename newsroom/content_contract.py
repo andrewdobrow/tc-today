@@ -158,6 +158,7 @@ class ArticlePage(HTMLParser):
         self.body_start = None
         self.bodies = []
         self.hero_depth = 0
+        self.hero_carousel = False
         self.hero_images = []
         self.captions = []
         self.caption = None
@@ -194,6 +195,8 @@ class ArticlePage(HTMLParser):
                 self.hero_depth += 1
             elif "article-hero-image" in classes:
                 self.hero_depth = 1
+                if "data-tct-carousel" in a or "article-image-carousel" in classes:
+                    self.hero_carousel = True
         if tag == "img" and self.hero_depth:
             self.hero_images.append({k:a.get(k) for k in ("src","alt","title","srcset","loading") if k in a})
         if tag == "figcaption" and self.hero_depth:
@@ -270,6 +273,7 @@ class ArticlePage(HTMLParser):
             "body_count": len(self.bodies),
             "unclosed_body": bool(self.body_depth),
             "hero_images": self.hero_images,
+            "hero_carousel": self.hero_carousel,
             "captions": self.captions,
             "sponsored_markup": self.sponsored_markup,
             "sponsored_ad_free_marker": self.sponsored_ad_free_marker,
