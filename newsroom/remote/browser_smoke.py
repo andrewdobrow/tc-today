@@ -30,15 +30,23 @@ def run():
                 try:
                     with sync_playwright() as pw:
                         executable=shutil.which("google-chrome") or shutil.which("google-chrome-stable")
-                        browser=pw.chromium.launch(executable_path=executable,args=["--no-sandbox"])
+                        browser=pw.chromium.launch(executable_path=executable,args=["--no-sandbox","--ignore-certificate-errors"])
                         errors=[]
                         def login(role):
                             context=browser.new_context(ignore_https_errors=True,viewport={"width":1400,"height":900})
+                            # Never request public images or other external resources from the fixture.
+                            context.route("**/*",lambda route: route.continue_() if route.request.url.startswith(url+"/") else route.abort())
                             page=context.new_page();page.set_default_timeout(10000)
+                            page.on("response",lambda response: print("Fixture browser",response.request.method,response.status,response.url.removeprefix(url).split("?")[0],flush=True) if response.request.is_navigation_request() else None)
+
                             page.on("pageerror",lambda e:errors.append(str(e)))
                             page.goto(url+"/login");page.locator("#email").fill(role+"@example.test")
                             page.locator("#pass").fill("test-pass");page.get_by_role("button",name="Sign in").click()
-                            page.wait_for_url(url+"/");return page
+                            try:page.wait_for_url(url+"/")
+                            except Exception:
+                                print("Fixture sign-in page:",page.url.removeprefix(url),page.locator("body").inner_text()[:350],flush=True)
+                                raise
+                            return page
                         editor=login("editor");editor.goto(url+"/article?slug="+f.slug)
                         editor.locator("#headline").fill("Browser verified shared headline")
                         editor.locator("#rich-editor").fill("Browser verified rich draft.")

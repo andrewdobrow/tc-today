@@ -338,7 +338,7 @@ class App:
         def send(status,body="",typ="text/html; charset=utf-8",extra=()):
             if isinstance(body,str):body=body.encode()
             headers=[("Content-Type",typ),("Content-Length",str(len(body))),("Cache-Control","no-store"),
-              ("X-Content-Type-Options","nosniff"),("Referrer-Policy","no-referrer"),("X-Frame-Options","DENY"),
+              ("X-Content-Type-Options","nosniff"),("Referrer-Policy","same-origin"),("X-Frame-Options","DENY"),
               ("Content-Security-Policy","default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self' https://treasurecoast.today https://images.treasurecoast.today; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'")]
             start(status,headers+list(extra));return [body]
         def redirect(path,cookie=None):return send("303 See Other",extra=[("Location",path)]+([("Set-Cookie",cookie)] if cookie else []))
