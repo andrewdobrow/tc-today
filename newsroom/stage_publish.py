@@ -180,6 +180,17 @@ def check_original_gallery(markup,photos):
     frag=figure[0]
     slides=list(re.finditer(r'<div\b[^>]*\bdata-carousel-slide\s*=\s*["\'](\d+)["\'][^>]*>',frag,re.I))
     images=IMG.findall(frag)
+    if len(photos)==1 and len(images)==1 and not slides:
+        # A one-photo revision is rendered as a single hero, not an interactive carousel.
+        photo=photos[0]
+        if attr(images[0],"src")!=photo["url"] or (attr(images[0],"alt") or "")!=photo.get("alt",""):
+            raise ValueError("Original gallery alt text or image disagrees with archive")
+        caps=re.findall(r"<figcaption\b[^>]*>(.*?)</figcaption>",frag,re.I|re.S)
+        caption=photo.get("caption","").strip();credit=photo.get("credit","").strip()
+        full=caption+(" — " if caption and credit else "")+("Photo: "+credit if credit else "")
+        if len(caps)>1 or any(" ".join(html.unescape(re.sub(r"<[^>]+>","",c)).split()) not in {" ".join(x.split()) for x in (caption,full,credit)} for c in caps):
+            raise ValueError("Original gallery caption disagrees with archive; reconcile before staging")
+        return
     if len(images)!=len(photos) or len(slides)!=len(photos):
         raise ValueError("Original gallery slide structure disagrees with archive")
     for i,(image,photo,slide) in enumerate(zip(images,photos,slides)):
@@ -383,6 +394,10 @@ def prepare_media(db,root,article,draft,original,gallery,alternate,credit):
     assets={}
     inputs={}
     known={p["url"] for p in original}
+    if not original and article["image_url"]:
+        # The archive's existing lead URL can be retained as the first slide.
+        # An unrelated remote URL is never accepted as a newly added asset.
+        known.add(article["image_url"])
     def materialize(ref,allow_existing=False):
         asset=verified_asset(db,ref)
         if asset:
@@ -487,6 +502,17 @@ def stage_media(db,root,audit_path,slug,revision,dest,alternate="",credit=""):
         raise ValueError("Source page lacks the publisher's gallery controls; adding a carousel requires a compatible renderer")
     if original:
         check_original_gallery(article["source_html"],original)
+    elif gallery and gallery[0]["url"]==article["image_url"]:
+        figures=[m.group() for m in FIGURE.finditer(article["source_html"]) if "article-hero-image" in (attr(opener(m.group()),"class") or "").split()]
+        if len(figures)!=1:
+            raise ValueError("Missing or ambiguous original hero")
+        caps=re.findall(r"<figcaption\b[^>]*>.*?</figcaption>",figures[0],re.I|re.S)
+        for cap in caps:
+            if "img-credit" not in (attr(opener(cap),"class") or "").split():
+                raise ValueError("Original single-image caption requires explicit reconciliation")
+            credit_text=html.unescape(re.sub(r"<[^>]+>","",cap)).strip()
+            if credit_text!=gallery[0].get("credit","").strip():
+                raise ValueError("Retained lead image credit must be preserved in the new gallery")
     media=prepare_media(db,root,article,draft,original,gallery,alternate,credit)
     feature_changed=media["feature_changed"]
     featured=media["featured"]
@@ -668,9 +694,32 @@ def verify_stage(dest):
         required.add(rel)
     if not required.issubset(seen):
         raise ValueError("Stage mandatory outputs missing")
-    if m["version"]==VERSION and m.get("sponsored"):
+    if m["version"]==VERSION:
         article=safe_path(dest,"rendered/articles/"+m["slug"]+".html").read_text(encoding="utf-8")
-        if not sponsored_render_check(article,m["slug"])["passed"] or SPONSORED_STYLE not in article:
+        evidence=ArticlePage(article).evidence()
+        rows=json.loads(safe_path(dest,"rendered/archive.json").read_bytes())
+        matches=[r for r in rows if r.get("slug")==m["slug"]]
+        if len(matches)!=1 or matches[0].get("publication_id")!=m["publication_id"]:
+            raise ValueError("Stage publication identity disagrees with archive")
+        record=matches[0]
+        photos=record.get("carousel_images") or []
+        if (len(photos)!=m["gallery_count"] or record["image_url"]!=m["asset_url"]
+            or evidence["canonical_links"]!=[SITE+"/articles/"+m["slug"]+".html"]
+            or declared_sponsored(record)!=m["sponsored"]):
+            raise ValueError("Stage archive media or publication identity mismatch")
+        if photos:
+            if ([p["url"] for p in photos]!=[p.get("src") for p in evidence["hero_images"]]
+                or [p.get("alt","") for p in photos]!=[p.get("alt","") for p in evidence["hero_images"]]
+                or evidence["hero_carousel"]!=(len(photos)>1)):
+                raise ValueError("Stage gallery disagrees with archive")
+        if m["featured_changed"]:
+            if evidence["meta"].get("og:image")!=[m["asset_url"]] or evidence["meta"].get("twitter:image")!=[m["asset_url"]]:
+                raise ValueError("Stage featured social metadata disagrees with archive")
+        referenced={record["image_url"],*(p["url"] for p in photos)}
+        staged={a["url"] for a in assets}
+        if staged!={url for url in referenced if url.startswith(STAGE_ORIGIN+"/")}:
+            raise ValueError("Stage assets disagree with referenced gallery")
+        if m["sponsored"] and (not sponsored_render_check(article,m["slug"])["passed"] or SPONSORED_STYLE not in article):
             raise ValueError("Staged sponsored page fails ad-free verification")
     return m
 

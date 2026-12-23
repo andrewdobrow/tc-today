@@ -134,6 +134,29 @@ class StageTests(unittest.TestCase):
         self.assertEqual(m["assets"][0]["mime"],"image/webp")
         self.assertEqual(m["assets"][0]["height"],500)
 
+    def test_add_gallery_to_single_retains_lead(self):
+        target=self.root/"articles"/(self.slug+".html")
+        target.write_text(target.read_text().replace("</head>",'<style>.article-carousel-slide {display:none}</style></head>').replace("</body>",'<script>document.querySelectorAll("[data-carousel-counter]")</script></body>'))
+        self.db.close();self.db=connect(":memory:");import_archive(self.db,self.root)
+        self.a=get_article(self.db,self.slug)
+        self.asset=upload(self.db,image_bytes(),"stage-test.png")
+        self.run_audit()
+        self.gallery_draft([{"url":self.r["image_url"],"alt":"A photo"},{"url":self.asset["reference"],"alt":"New second photo"}])
+        m=self.stage()
+        self.assertFalse(m["featured_changed"]);self.assertEqual(m["gallery_count"],2)
+        self.assertEqual(len(m["assets"]),1)
+        self.assertEqual({x["kind"] for x in m["files"]},{"Article gallery only","Archive/native app","Immutable local asset"})
+
+    def test_collapse_to_single_lead(self):
+        photos=self.make_gallery()
+        self.gallery_draft([photos[0]])
+        m=self.stage()
+        self.assertTrue(not m["featured_changed"] and m["gallery_count"]==1)
+        target=(self.base/"stage/rendered/articles"/(self.slug+".html")).read_text()
+        self.assertIn("Caption a — Photo: TCT",target)
+        self.assertNotIn("data-carousel-slide",target)
+        self.assertEqual(verify_stage(self.base/"stage"),m)
+
     def test_unknown_remote_gallery_photo_blocked(self):
         photos=self.make_gallery()
         self.gallery_draft([photos[0],{"url":"https://example.com/unknown.jpg","alt":"Unverified photo"}])
