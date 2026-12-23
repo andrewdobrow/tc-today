@@ -17,7 +17,6 @@ jobs:
     timeout-minutes: 12
     env:
       TCT_NEWSROOM_ENFORCE: '0'
-      TCT_PUBLIC_ARTIFACT_BUNDLE: ${{ runner.temp }}/tct-migrated-bundle
     steps:
       - uses: actions/checkout@v4
         with:
@@ -28,6 +27,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Set private run paths
+        run: echo "TCT_PUBLIC_ARTIFACT_BUNDLE=$RUNNER_TEMP/tct-migrated-bundle" >> "$GITHUB_ENV"
       - name: Install deterministic engine and browser dependencies
         run: |
           python -m pip install -r newsroom/requirements.txt feedparser anthropic requests beautifulsoup4 json-repair pytest playwright
