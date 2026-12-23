@@ -656,6 +656,9 @@ def write_private_stage(dest,changes,manifest):
 def verify_stage(dest):
     dest=Path(dest).resolve()
     m=json.loads((dest/"manifest.json").read_bytes())
+    if m.get("version")==4:
+        from bunny_delivery import verify_delivery
+        return verify_delivery(dest)
     if m.get("version") not in (1,VERSION,3) or m.get("production_enabled") is not False or m.get("cutover_allowed") is not False or not valid_slug(m.get("slug","")):
         raise ValueError("Not a private staging manifest")
     if m["version"]==1 and not m.get("asset_url","").startswith(STAGE_ORIGIN+"/"):

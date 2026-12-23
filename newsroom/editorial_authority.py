@@ -27,10 +27,13 @@ from stage_publish import (verify_stage,json_bytes,route,FIGURE,attr,opener,esc,
                            OVERRIDES,AUTHORITY,APP,PROTECTED,sponsored_stage_transform,
                            STAGE_ORIGIN)
 
+from media_authority import (MEDIA_LOCKS,FEATURE_FIELDS,featured,metadata as feature_metadata,
+                             schema_image,featured_values,project_article as project_feature_article,
+                             linked_images,rss_images,receipt_aliases)
 GENESIS="0"*64
 VERSION=1
 DEFAULT_LEDGER=DEFAULT_DB.with_name("editorial-authority.sqlite3")
-LOCK_FIELDS={"headline","teaser","body_html","carousel_images","hero_html"}
+LOCK_FIELDS={"headline","teaser","body_html"}|MEDIA_LOCKS
 MATERIAL_FIELDS=("publication_id","canonical_slug","canonical_publication_id","editorial_story_id",
                  "first_published","canonical_first_published_at","date","lastmod",
                  "canonical_last_material_update_at","meaningful_update_at","date_modified",
@@ -113,7 +116,7 @@ def stage_values(path):
     if material_anchor(b,before)!=material_anchor(a,after):raise ValueError("Approval cannot change material publication identity or timestamps")
     if before["canonical_links"]!=after["canonical_links"] or after["canonical_links"]!=[SITE+"/articles/"+slug+".html"]:
         raise ValueError("Stage canonical identity differs")
-    values={}
+    values={};receipts=[];image_aliases=[]
     if m["version"]==3 and m.get("operation")=="copy_only":
         for k in ("headline","teaser"):
             if b[k]!=a[k]:values[k]=[b[k],a[k]]
@@ -133,14 +136,33 @@ def stage_values(path):
         if old_gallery!=new_gallery:values["carousel_images"]=[old_gallery,new_gallery]
         if old_hero!=new_hero:values["hero_html"]=[old_hero,new_hero]
         if set(values)!={"carousel_images","hero_html"}:raise ValueError("Gallery archive and hero must change together")
+    elif m["version"]==4:
+        receipts=m["assets"]
+        old_gallery=b.get("carousel_images") or [];new_gallery=a.get("carousel_images") or []
+        old_hero=hero(original.decode()).group();new_hero=hero(rendered.decode()).group()
+        if old_gallery!=new_gallery:values["carousel_images"]=[old_gallery,new_gallery]
+        if old_hero!=new_hero or m["featured_changed"]:values["hero_html"]=[old_hero,new_hero]
+        if m["featured_changed"]:
+            values["featured"]=[featured(b),featured(a)]
+            values["feature_meta"]=[feature_metadata(before),feature_metadata(after)]
+            values["feature_schema"]=[schema_image(before),schema_image(after)]
+            image_aliases=receipt_aliases(path,m,b,before)+[a["image_url"]]
+        elif b["image_url"]!=a["image_url"]:
+            raise ValueError("Secondary delivered gallery changed the featured image")
+        approved_urls={r["public_url"] for r in receipts}
+        gallery_urls={p["url"] for p in new_gallery}
+        old_urls={p["url"] for p in old_gallery}|{b["image_url"]}
+        if not approved_urls<=gallery_urls|{a["image_url"]} or not gallery_urls<=old_urls|approved_urls:
+            raise ValueError("Delivered gallery references unknown images")
     else:
         raise ValueError("New images or featured-image changes require verified immutable delivery before durable approval")
     if not values:raise ValueError("Stage contains no supported durable editorial differences")
     return {"stage_digest":stage_hash(path),"source_digest":m["source_digest"],"saved_revision":m["revision"],"slug":slug,
             "publication_id":pub,"anchor":material_anchor(b,before),"stage_base":{k:v[0] for k,v in values.items()},
-            "stage_desired":{k:v[1] for k,v in values.items()},"lead_url":b["image_url"] if "hero_html" in values else None,
+            "stage_desired":{k:v[1] for k,v in values.items()},"lead_url":a["image_url"] if "hero_html" in values else None,"receipts":receipts,"image_aliases":image_aliases,
             "source_state":{"headline":b["headline"],"teaser":b["teaser"],"body_html":before["body_html"],
-                            "carousel_images":b.get("carousel_images") or [],"hero_html":hero(original.decode()).group()},
+                            "carousel_images":b.get("carousel_images") or [],"hero_html":hero(original.decode()).group(),
+                            "featured":featured(b),"feature_meta":feature_metadata(before),"feature_schema":schema_image(before)},
             "source_lead_url":b["image_url"]}
 
 
@@ -174,10 +196,16 @@ def append(db,event):
     return dict(event,id=ident)
 
 
-def approve(db,stage,expected_head,confirm):
+def approve(db,stage,expected_head,confirm,*,delivery_client=None,allow_simulated=False):
     # Never implicitly approve a changed package, or a stale ledger view.
     v=stage_values(stage)
     if confirm!=v["stage_digest"]:raise ValueError("Explicit confirmation must match the verified stage manifest SHA-256")
+    if v["receipts"]:
+        from bunny_delivery import Bunny,Config,revalidate_delivery
+        if any(r["mode"]!="bunny_verified" for r in v["receipts"]) and not allow_simulated:
+            raise ValueError("Simulated delivery cannot authorize durable media")
+        revalidate_delivery(stage,delivery_client or Bunny(Config.from_env()),allow_simulated=allow_simulated)
+        if stage_hash(stage)!=confirm:raise ValueError("Delivered stage changed during revalidation")
     with db:
         db.execute("BEGIN IMMEDIATE")
         head,active,events=state(db)
@@ -204,7 +232,9 @@ def approve(db,stage,expected_head,confirm):
         event={"version":VERSION,"sequence":len(events)+1,"previous":head,"kind":"approve","prior_approval":old["id"] if old else None,
                "approved_at":datetime.now(timezone.utc).isoformat(),"slug":v["slug"],"publication_id":pub,
                "stage_digest":v["stage_digest"],"source_digest":v["source_digest"],"saved_revision":v["saved_revision"],
-               "anchor":v["anchor"],"locks":locks,"lead_url":v["lead_url"] if v["lead_url"] is not None else old.get("lead_url") if old else None}
+               "anchor":v["anchor"],"locks":locks,"lead_url":v["lead_url"] if v["lead_url"] is not None else old.get("lead_url") if old else None,
+               "receipts":list({r["public_url"]:r for r in [*(old.get("receipts",[]) if old else []),*v["receipts"]]}.values()),
+               "image_aliases":sorted(set(v["image_aliases"]+(old.get("image_aliases",[]) if old else [])))}
         return append(db,event)
 
 
@@ -244,10 +274,11 @@ def project_rss(markup,row,locks):
     out=ITEM.sub(replace,markup);ET.fromstring(out);return out
 
 
-def project_data(doc,row,rows,locks,body_aliases):
+def project_data(doc,row,rows,locks,body_aliases,*,image_aliases=()):
     slug=row["slug"];heads=locks.get("headline",{"accepted":[row["headline"]]})["accepted"]
     teasers=locks.get("teaser",{"accepted":[row["teaser"]]})["accepted"]
     body_values={normalized(v) for v in body_aliases}
+    img_values=set(image_aliases) if "featured" in locks else {row["image_url"]}
     def visit(obj):
         if isinstance(obj,list):
             for x in obj:visit(x)
@@ -259,11 +290,14 @@ def project_data(doc,row,rows,locks,body_aliases):
                     raise ValueError("Data card publication identity conflicts with approval")
                 if not direct:
                     if (any(r.get("slug")!=slug and r.get("headline")==obj["headline"] for r in rows) or obj.get("teaser") not in teasers or
-                        obj.get("image_url")!=row["image_url"] or not (obj.get("published")==row.get("first_published") or
+                        obj.get("image_url") not in img_values or not (obj.get("published")==row.get("first_published") or
                         (datetime_value(obj.get("published")) and datetime_value(obj.get("published"))==datetime_value(row.get("first_published"))))):
                         raise ValueError("Ambiguous headline-only data card on replay")
                 for k in ("headline","teaser"):
                     if k in locks and k in obj:obj[k]=known(locks[k],obj[k],"data "+k)
+                if "featured" in locks and "image_url" in obj:
+                    if obj["image_url"] not in img_values:raise ValueError("Conflicting generated data card image")
+                    obj["image_url"]=locks["featured"]["desired"]["image_url"]
                 if "body_html" in locks and "body" in obj:
                     if normalized(obj["body"]) not in body_values:raise ValueError("Conflicting generated mirrored body")
                     obj["body"]=text_from_html(locks["body_html"]["desired"])
@@ -284,11 +318,11 @@ def check_exclusions(read,row,entry):
     locks=entry["locks"]
     if set(locks)&{"headline","teaser","body_html"}:
         if slug in load_json(read,CONTENT_LEDGER)["overrides"]:raise ValueError("Existing production copy authority conflicts with newsroom approval")
-    if set(locks)&{"hero_html","carousel_images"}:
+    if set(locks)&MEDIA_LOCKS:
         if slug in load_json(read,OVERRIDES)["overrides"]:raise ValueError("Existing production image authority conflicts with newsroom approval")
 
 
-def replay(root,db,output):
+def replay(root,db,output,*,allow_simulated=False):
     """Project all active approvals into a private overlay; fail before writing on conflict."""
     root=Path(root).resolve();output=Path(output).resolve()
     if output.exists() or output.is_relative_to(root) or root.is_relative_to(output):raise ValueError("Choose a new private replay directory outside source")
@@ -312,6 +346,8 @@ def replay(root,db,output):
     if len({r["slug"] for r in rows})!=len(rows):raise ValueError("Duplicate generated archive routes")
     for pub,entry in sorted(active.items()):
         slug=entry["slug"];locks=entry["locks"];rel="articles/"+slug+".html"
+        if any(r.get("mode")!="bunny_verified" for r in entry.get("receipts",[])) and not allow_simulated:
+            raise ValueError("Simulated image approval is not eligible for real replay")
         found=[r for r in rows if r.get("slug")==slug]
         if len(found)!=1 or sum(r.get("publication_id")==pub for r in rows)!=1:raise ValueError("Approved publication absent or duplicated: "+slug)
         row=found[0];identity(row,slug,pub);check_exclusions(read,row,entry)
@@ -331,12 +367,20 @@ def replay(root,db,output):
         alias=alias_map(locks)
         if set(locks)&{"headline","teaser","body_html"}:
             markup=patch_article_copy(markup,row,new,body,replay_aliases=alias)
-        if "carousel_images" in locks:
-            if row["image_url"]!=entry["lead_url"]:raise ValueError("Featured image changed since gallery approval")
-            gallery=known(locks["carousel_images"],row.get("carousel_images") or [],"archive carousel")
-            f=hero(markup);desired=known(locks["hero_html"],f.group(),"rendered gallery")
+        feature=featured_values(locks["featured"],featured(row)) if "featured" in locks else None
+        image_aliases=set(entry.get("image_aliases",[]))
+        if feature:
+            image_aliases.add(feature["image_url"])
+            if not any(r["public_url"]==feature["image_url"] for r in entry.get("receipts",[])):
+                raise ValueError("Featured image approval has no verified immutable receipt")
+        if "hero_html" in locks:
+            if feature is None and row["image_url"]!=entry["lead_url"]:raise ValueError("Featured image changed since gallery approval")
+            f=hero(markup);desired=known(locks["hero_html"],f.group(),"rendered gallery/hero")
             markup=markup[:f.start()]+desired+markup[f.end():]
-        else:gallery=None
+        gallery=known(locks["carousel_images"],row.get("carousel_images") or [],"archive carousel") if "carousel_images" in locks else None
+        if feature:
+            markup=project_feature_article(markup,locks)
+            markup,_=linked_images(markup,slug,image_aliases,feature["image_url"])
         # Scope related-card edits to canonical route, excluding editorial body links.
         if set(locks)&{"headline","teaser","body_html"}:
             markup,_,unresolved=patch_copy_cards(markup,slug,row,new,old_plain,new_plain,body is not None,replay_aliases=alias,body_aliases=body_aliases)
@@ -345,27 +389,42 @@ def replay(root,db,output):
         after=ArticlePage(markup).evidence()
         if material_anchor(row,after)!=entry["anchor"] or after["canonical_links"]!=before["canonical_links"] or after["byline"]!=before["byline"]:
             raise ValueError("Replay changed canonical publication metadata")
-        if gallery is not None and [p["url"] for p in gallery]!=[img.get("src") for img in after["hero_images"]]:
+        if gallery and [p["url"] for p in gallery]!=[img.get("src") for img in after["hero_images"]]:
             raise ValueError("Replay gallery and archive disagree")
-        if gallery is None and before["hero_images"]!=after["hero_images"]:
+        if feature and (after["meta"].get("og:image")!=[feature["image_url"]] or after["meta"].get("twitter:image")!=[feature["image_url"]]):
+            raise ValueError("Replayed image and social metadata disagree")
+        if "hero_html" not in locks and before["hero_images"]!=after["hero_images"]:
             raise ValueError("Copy replay changed existing photos")
         save(rel,markup.encode())
         # Scan by current exact route; always include headline-only data source.
         scan=scan_surfaces(root,slug,pub,row["headline"])
         if scan["hashes"]!=initial["hashes"]:raise ValueError("Generated source changed during replay")
         refs={p for paths in scan["groups"].values() for p in paths}|{"feed.xml","data.json"}
-        if set(locks)&{"headline","teaser","body_html"}:
+        if set(locks)&{"headline","teaser","body_html","featured"}:
+            if feature:refs.add(AUTHORITY)
             for path in sorted(refs-{rel,"archive.json"}):
                 raw=read(path)
                 if path.endswith(".html"):
-                    updated,_,bad=patch_copy_cards(raw.decode(),slug,row,new,old_plain,new_plain,body is not None,replay_aliases=alias,body_aliases=body_aliases)
-                    if bad:raise ValueError("Unresolved route-linked display copy: "+path)
+                    updated=raw.decode()
+                    if set(locks)&{"headline","teaser","body_html"}:
+                        updated,_,bad=patch_copy_cards(updated,slug,row,new,old_plain,new_plain,body is not None,replay_aliases=alias,body_aliases=body_aliases)
+                        if bad:raise ValueError("Unresolved route-linked display copy: "+path)
+                    if feature:updated,_=linked_images(updated,slug,image_aliases,feature["image_url"])
                     save(path,updated.encode())
                 elif path=="feed.xml" or path.endswith("/feed.xml") or path=="rss.xml":
-                    save(path,project_rss(raw.decode(),row,locks).encode())
+                    updated=project_rss(raw.decode(),row,locks) if set(locks)&{"headline","teaser","body_html"} else raw.decode()
+                    if feature:updated,_=rss_images(updated,slug,image_aliases,feature["image_url"])
+                    save(path,updated.encode())
                 elif path=="data.json":
-                    doc=json.loads(raw);baseline=copy.deepcopy(doc);project_data(doc,row,rows,locks,body_aliases)
+                    doc=json.loads(raw);baseline=copy.deepcopy(doc);project_data(doc,row,rows,locks,body_aliases,image_aliases=image_aliases)
                     if doc!=baseline:save(path,json_bytes(doc))
+                elif path==AUTHORITY and feature:
+                    doc=json.loads(raw);matches=[x for x in doc["items"] if x.get("slug")==slug]
+                    if len(matches)>1:raise ValueError("Duplicate RSS/social image authority")
+                    if matches:
+                        if matches[0].get("image_url") not in image_aliases:raise ValueError("Conflicting generated RSS/social authority")
+                        if matches[0]["image_url"]!=feature["image_url"]:
+                            matches[0]["image_url"]=feature["image_url"];save(path,json_bytes(doc))
                 elif path==APP:
                     app=json.loads(raw)
                     for item in [app.get("hero"),*app.get("top_stories",[]),*app.get("more_news",[])]:
@@ -381,6 +440,10 @@ def replay(root,db,output):
             if "body" in row:row["body"]=new_plain
             if "article_word_count" in row:row["article_word_count"]=len(new_plain.split())
             if "article_paragraph_count" in row:row["article_paragraph_count"]=len([x for x in new_plain.split("\n\n") if x.strip()])
+        if feature:
+            for k in FEATURE_FIELDS:
+                if k in feature:row[k]=feature[k]
+                else:row.pop(k,None)
         if gallery is not None:row["carousel_images"]=gallery
         outcomes.append({"slug":slug,"publication_id":pub,"approval":entry["id"],"fields":sorted(locks),"status":"verified"})
     if rows!=json.loads(original("archive.json")):save("archive.json",json_bytes(rows))
