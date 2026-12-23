@@ -884,14 +884,17 @@ def preflight_page(db, root, audit_path, slug, revision, token=None):
     sponsor_exception=sponsored and sponsor_stage_eligible(audit_path,plan["audit"],slug)
     media_changes={"Featured image","Carousel photos or order","Carousel captions, alt text or credits"}
     media_only=bool(plan["changes"]) and set(plan["changes"])<=media_changes
-    if (token and media_only and not warning and (original or gallery or plan["local_assets"])
+    copy_only=bool(plan["changes"]) and set(plan["changes"])<={"Headline","Teaser","Formatted article body"}
+    if (token and (copy_only or (media_only and (original or gallery or plan["local_assets"]))) and not warning
         and (plan["audit"].get("article_status")=="candidate" or sponsor_exception)):
         needs_single_alt=not gallery and draft["image_url"]!=article["image_url"]
-        body+='<section class="panel"><h2>Private staging test</h2><p>Render this saved media revision in an isolated, non-deployable copy. No public upload or publishing takes place.</p>'
+        body+='<section class="panel"><h2>Private staging test</h2><p>Render this saved revision in an isolated, non-deployable copy. No public upload or publishing takes place.</p>'
         if sponsor_exception:
             body+='<p>The raw sponsored page has the existing ad loader. Private staging must remove it and verify the sponsor label and ad-free rendering. The production audit remains blocked.</p>'
         body+='<form action="/stage" method="post"><input type="hidden" name="token" value="'+esc(token)+'"><input type="hidden" name="slug" value="'+esc(slug)+'"><input type="hidden" name="revision" value="'+esc(revision)+'">'
-        if needs_single_alt:
+        if copy_only:
+            body+='<p class="muted">Copy-only stage preserves the original publication and update dates, title-independent metadata, existing photos, and ranking.</p>'
+        elif needs_single_alt:
             body+='<label>Image alt text<input name="alt" maxlength="600" required></label><label>Image credit (if applicable)<input name="credit" maxlength="500"></label>'
         else:
             body+='<p class="muted">The saved gallery provides photo order, alt text, captions and credits.</p>'
@@ -1079,13 +1082,13 @@ def run_server(db_path,port,audit_path=None,root=None):
                     return
                 slug=params["slug"][0]
                 if self.path=="/stage":
-                    from stage_publish import stage_media
+                    from stage_publish import stage_revision
                     revision=int(params["revision"][0])
                     if not SLUG.fullmatch(slug) or revision<1:
                         raise ValueError("Invalid stage revision")
                     dest=Path(db_path).resolve().parent/"stages"/(slug+"-r"+str(revision)+"-"+secrets.token_hex(6))
-                    manifest=stage_media(self.db,root,audit_path,slug,revision,dest,params.get("alt",[""])[0],params.get("credit",[""])[0])
-                    body='<h1>Private stage created</h1><p>No changes were published. New staged assets use reserved, non-public URLs. Retained photos keep their existing URLs.</p><div class="cards"><div class="card"><div class="label">Verified staged files</div><div class="number">'+str(len(manifest["files"]))+'</div></div><div class="card"><div class="label">Files scanned</div><div class="number">'+str(manifest["files_scanned"])+'</div></div></div><section class="panel"><h2>Stage directory</h2><p><code>'+esc(dest)+'</code></p><p>Original and rendered bytes, checksums and unresolved references are recorded in the manifest. Review the private files before any future production publication.</p><p>Rollback: <code>py newsroom/stage_publish.py rollback "'+esc(dest)+'"</code></p></section><a class="button secondary" href="'+esc(article_link(slug))+'">Return to article</a>'
+                    manifest=stage_revision(self.db,root,audit_path,slug,revision,dest,params.get("alt",[""])[0],params.get("credit",[""])[0])
+                    body='<h1>Private stage created</h1><p>No changes were published. New staged assets, if any, use reserved, non-public URLs. Retained photos keep their existing URLs.</p><div class="cards"><div class="card"><div class="label">Verified staged files</div><div class="number">'+str(len(manifest["files"]))+'</div></div><div class="card"><div class="label">Files scanned</div><div class="number">'+str(manifest["files_scanned"])+'</div></div></div><section class="panel"><h2>Stage directory</h2><p><code>'+esc(dest)+'</code></p><p>Original and rendered bytes, checksums and unresolved references are recorded in the manifest. Review the private files before any future production publication.</p><p>Rollback: <code>py newsroom/stage_publish.py rollback "'+esc(dest)+'"</code></p></section><a class="button secondary" href="'+esc(article_link(slug))+'">Return to article</a>'
                     self.send_page("Private stage created",body)
                     return
                 values={k:params[k][0] for k in FIELDS}

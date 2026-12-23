@@ -1,0 +1,95 @@
+name: One-time private newsroom copy smoke
+on:
+  pull_request:
+    types: [synchronize]
+    paths:
+      - '.github/workflows/newsroom-copy-stage-once.yml'
+permissions:
+  contents: read
+concurrency:
+  group: newsroom-copy-stage-once
+  cancel-in-progress: true
+jobs:
+  stage:
+    if: github.event.pull_request.number == 222 && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'newsroom/phase-1-shadow-editor'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out source and generated publication surfaces
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            *.html
+            *.json
+            *.xml
+            /newsroom/
+            /scripts/apply_design_v8.py
+      - name: Run offline stage tests on actual publication surfaces
+        shell: bash
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+          PYTHONPATH: newsroom
+        run: |
+          set -euo pipefail
+          echo "STAGE_SOURCE_SHA=$(git rev-parse HEAD)"
+          python -c 'import PIL' || python -m pip install -r newsroom/requirements.txt
+          python -m unittest discover -s newsroom -q
+          work=$(mktemp -d "$RUNNER_TEMP/tct-private-stage.XXXXXX")
+          trap 'rm -rf "$work"' EXIT
+          TCT_PRIVATE_STAGE_WORK="$work" python - <<'PY'
+          import collections, json, os, pathlib, time, runpy, re
+          from content_contract import connect as audit_connect, audit, report, ArticlePage, sponsored_render_check
+          from newsroom import connect, import_archive, get_article, FIELDS, save_draft, sanitize
+          from stage_publish import stage_revision, verify_stage, rollback_stage
+          root=pathlib.Path.cwd();work=pathlib.Path(os.environ["TCT_PRIVATE_STAGE_WORK"])
+          adb=work/"audit.sqlite3"
+          a=audit_connect(adb)
+          run=audit(root,a,lambda n,t:print("COPY_AUDIT_PROGRESS",n,t,flush=True))
+          print("COPY_AUDIT_STATUS",json.dumps(report(a,run)["route_status"]),flush=True);a.close()
+          v8=runpy.run_path(str(root/"scripts/apply_design_v8.py"))["enforce_sponsored_ad_free"]
+          d=connect(work/"editor.sqlite3")
+          imported,skipped=import_archive(d,root);print("COPY_IMPORTED",imported,"SKIPPED",len(skipped),flush=True)
+          cases=[("ordinary","2026-12-22-man-arrested-in-martin-county-after-allegedly-grabbing-14-year-old-in-car"),
+                 ("sponsored","2026-12-22-real-infusions-brings-a-more-comfortable-approach-to-infusion-therapy-to-stuart")]
+          for mode,slug in cases:
+              rel="articles/"+slug+".html"
+              original=(root/rel).read_text()
+              article=get_article(d,slug);before=ArticlePage(original).evidence()
+              draft={k:article[k] for k in FIELDS}
+              draft["headline"]="PRIVATE TEST — "+article["headline"]
+              draft["teaser"]=article["teaser"]+" PRIVATE TEST — not for publication."
+              if mode=="sponsored":
+                  rich=sanitize(original,extract=True)
+                  draft["body_html"]=rich+'<h2>Private regression test</h2><p><strong>Private test only.</strong> <em>Not for publication.</em></p><ul><li>Formatting test</li></ul>'
+              save_draft(d,slug,0,article["digest"],draft)
+              start=time.monotonic();path=work/("copy-"+mode)
+              m=stage_revision(d,root,adb,slug,1,path);duration=time.monotonic()-start
+              verify_stage(path);rolled=rollback_stage(path)
+              assert m["production_enabled"] is False and m["operation"]=="copy_only" and not m["assets"]
+              rendered=(path/"rendered"/rel).read_text();after=ArticlePage(rendered).evidence()
+              assert after["headline"]==draft["headline"] and before["canonical_links"]==after["canonical_links"] and before["hero_images"]==after["hero_images"]
+              assert after["meta"]["og:title"]==[draft["headline"]]
+              assert after["article_schemas"][0]["headline"]==draft["headline"]
+              assert before["article_schemas"][0]["datePublished"]==after["article_schemas"][0]["datePublished"]
+              assert before["article_schemas"][0]["dateModified"]==after["article_schemas"][0]["dateModified"]
+              assert "PRIVATE TEST" in (path/"rendered/feed.xml").read_text()
+              assert "PRIVATE TEST" in (path/"rendered/index.html").read_text()
+              if mode=="sponsored":
+                  assert m["sponsored_raw_loader_exception"] and m["body_changed"]
+                  assert sponsored_render_check(rendered,slug)["passed"] and v8(rendered,rel,{slug})==rendered
+                  assert "sponsored nofollow" in after["body_html"]
+                  assert '<h2 class="article-section">Private regression test</h2>' in after["body_html"]
+                  data=json.loads((path/"rendered/data.json").read_bytes())
+                  assert any(x.get("hero",{}).get("headline")==draft["headline"] and "Private regression test" in x["hero"]["body"] for x in data["categories"])
+              else:
+                  assert before["body_html"]==after["body_html"] and not m["body_changed"]
+              assert rolled["restored_files"]==len(m["files"])
+              for f in m["files"]:
+                  assert (path/"rollback"/f["path"]).read_bytes()==(root/f["path"]).read_bytes()
+              print("COPY_STAGE_VERIFIED",json.dumps({"mode":mode,"slug":slug,"duration_seconds":round(duration,2),"files_scanned":m["files_scanned"],"files_staged":len(m["files"]),"by_kind":dict(collections.Counter(f["kind"] for f in m["files"])),"unmapped":m["unmapped_reference_count"],"diagnostics":m["diagnostics"][:30],"global_blockers":m["global_blocking_findings"],"rollback":rolled}),flush=True)
+          d.close()
+          PY
+          git diff --exit-code

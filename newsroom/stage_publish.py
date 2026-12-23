@@ -614,6 +614,24 @@ def stage_media(db,root,audit_path,slug,revision,dest,alternate="",credit=""):
         if (root/asset_rel).exists():
             raise ValueError("Stage asset path collides with source")
         changes[asset_rel]=(None,data,"Immutable local asset",1)
+    manifest={"version":VERSION,"mode":"private_non_deployable_stage","production_enabled":False,"cutover_allowed":False,
+                  "slug":slug,"publication_id":row["publication_id"],"revision":revision,"source_digest":article["digest"],
+                  "audit_run":gate["run"],"global_blocking_findings":gate.get("blocks",0),
+                  "stage_origin":STAGE_ORIGIN,"asset_url":new,"asset_digest":featured["digest"] if featured else None,
+                  "assets":[x[1] for x in media["assets"].values()],"featured_changed":feature_changed,
+                  "gallery_count":len(media["archive_gallery"] or []),"sponsored":sponsored,
+                  "sponsored_raw_loader_exception":bool(sponsored_exception),
+                  "files":[],
+                  "files_scanned":scan["files_scanned"],"diagnostics":diagnostic,
+                  "unmapped_reference_count":sum(x["reason"].startswith("Unmapped") for x in diagnostic),
+                  "limitations":["Only media edits; new photos require verified local bytes. Previously published retained slides may retain their original URLs.",
+                                 "New assets use reserved .invalid URLs; not approved public images",
+                                 "No live deploy, remote upload, external previews, or cache changes",
+                                 "Unmapped references and final presentation output require separate review"]}
+    return write_private_stage(dest,changes,manifest)
+
+
+def write_private_stage(dest,changes,manifest):
     dest.parent.mkdir(parents=True,exist_ok=True)
     temporary=Path(tempfile.mkdtemp(prefix=".tct-stage-",dir=dest.parent))
     try:
@@ -623,20 +641,7 @@ def stage_media(db,root,audit_path,slug,revision,dest,alternate="",credit=""):
                 if data is None: continue
                 p=safe_path(temporary,prefix+"/"+rel);p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(data)
             files.append({"path":rel,"before_sha256":sha(old) if old is not None else None,"after_sha256":sha(newdata),"kind":kind,"count":count})
-        manifest={"version":VERSION,"mode":"private_non_deployable_stage","production_enabled":False,"cutover_allowed":False,
-                  "slug":slug,"publication_id":row["publication_id"],"revision":revision,"source_digest":article["digest"],
-                  "audit_run":gate["run"],"global_blocking_findings":gate.get("blocks",0),
-                  "stage_origin":STAGE_ORIGIN,"asset_url":new,"asset_digest":featured["digest"] if featured else None,
-                  "assets":[x[1] for x in media["assets"].values()],"featured_changed":feature_changed,
-                  "gallery_count":len(media["archive_gallery"] or []),"sponsored":sponsored,
-                  "sponsored_raw_loader_exception":bool(sponsored_exception),
-                  "files":files,
-                  "files_scanned":scan["files_scanned"],"diagnostics":diagnostic,
-                  "unmapped_reference_count":sum(x["reason"].startswith("Unmapped") for x in diagnostic),
-                  "limitations":["Only media edits; new photos require verified local bytes. Previously published retained slides may retain their original URLs.",
-                                 "New assets use reserved .invalid URLs; not approved public images",
-                                 "No live deploy, remote upload, external previews, or cache changes",
-                                 "Unmapped references and final presentation output require separate review"]}
+        manifest=dict(manifest,files=files)
         (temporary/"manifest.json").write_bytes(json_bytes(manifest))
         verify_stage(temporary)
         if dest.exists():
@@ -651,7 +656,7 @@ def stage_media(db,root,audit_path,slug,revision,dest,alternate="",credit=""):
 def verify_stage(dest):
     dest=Path(dest).resolve()
     m=json.loads((dest/"manifest.json").read_bytes())
-    if m.get("version") not in (1,VERSION) or m.get("production_enabled") is not False or m.get("cutover_allowed") is not False or not valid_slug(m.get("slug","")):
+    if m.get("version") not in (1,VERSION,3) or m.get("production_enabled") is not False or m.get("cutover_allowed") is not False or not valid_slug(m.get("slug","")):
         raise ValueError("Not a private staging manifest")
     if m["version"]==1 and not m.get("asset_url","").startswith(STAGE_ORIGIN+"/"):
         raise ValueError("Not a private staging manifest")
@@ -675,6 +680,10 @@ def verify_stage(dest):
         actual={p.relative_to(dest/prefix).as_posix() for p in (dest/prefix).rglob("*") if p.is_file()}
         if actual!=paths:
             raise ValueError("Stage manifest file inventory mismatch")
+    if m["version"]==3:
+        from stage_copy import verify_copy_package
+        verify_copy_package(dest,m,seen)
+        return m
     required={"archive.json","articles/"+m["slug"]+".html"}
     if m["version"]==1:
         assets=[{"path":m["asset_url"].removeprefix(STAGE_ORIGIN+"/"),"digest":m["asset_digest"],"url":m["asset_url"]}]
@@ -747,6 +756,19 @@ def rollback_stage(dest):
         raise
 
 
+def stage_revision(db,root,audit_path,slug,revision,dest,alternate="",credit=""):
+    """Route a saved revision; mixed edit types remain explicitly gated."""
+    article=get_article(db,slug);draft=latest(db,slug)
+    if not article or not draft:
+        raise ValueError("Saved revision is missing")
+    rich=sanitize(article["source_html"],extract=True) or plain_html(article["body"])
+    copy_changed=(any(draft[k]!=article[k] for k in ("headline","teaser"))
+                  or (sanitize(draft["body_html"])!=rich if draft["body_html"] is not None else draft["body"]!=article["body"]))
+    if copy_changed:
+        from stage_copy import stage_copy
+        return stage_copy(db,root,audit_path,slug,revision,dest)
+    return stage_media(db,root,audit_path,slug,revision,dest,alternate,credit)
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     sub=p.add_subparsers(dest="command",required=True)
@@ -763,7 +785,7 @@ def main():
         dbpath=a.editor_db.expanduser().resolve()
         with closing(sqlite3.connect(dbpath.as_uri()+"?mode=ro",uri=True)) as db:
             db.row_factory=sqlite3.Row
-            result=stage_media(db,a.root,a.audit_db.expanduser().resolve(),a.slug,a.revision,a.output,a.alt,a.credit)
+            result=stage_revision(db,a.root,a.audit_db.expanduser().resolve(),a.slug,a.revision,a.output,a.alt,a.credit)
     elif a.command=="verify": result=verify_stage(a.output)
     else: result=rollback_stage(a.output)
     print(json.dumps(result,ensure_ascii=False,indent=2))
