@@ -1,0 +1,56 @@
+name: Newsroom Production Readiness Observation
+on:
+  pull_request:
+    paths:
+      - 'newsroom/production_readiness.py'
+      - '.github/workflows/newsroom-readiness-audit.yml'
+permissions:
+  contents: read
+concurrency:
+  group: newsroom-readiness-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  observe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Identify exact PR merge snapshot and base
+        run: |
+          git show -s --format='checkout %H parents %P' HEAD
+          mkdir -m 700 "$RUNNER_TEMP/tct-readiness"
+      - name: Audit actual current archive and workflow inventory
+        run: python -B newsroom/production_readiness.py --root . --scratch "$RUNNER_TEMP/tct-readiness"
+      - name: Rehearse offline news deploy-only rendering
+        run: |
+          python -B scripts/replace_header_app_store.py
+          python -B scripts/repair_headline_copyedits.py
+          python -B scripts/repair_stuart_ups_copyedit.py
+          python -B scripts/repair_homestead_deadline_copyedit.py
+          python -B scripts/repair_rabies_alert.py
+          python -B scripts/repair_voltaire_resolution.py
+          python -B scripts/repair_port_plan_editorial_consistency.py
+          python -B scripts/enforce_editorial_crash_image.py
+          python -B scripts/reconcile_editorial_image_surfaces.py
+          python -B scripts/clean_public_image_attributions.py
+          python -B scripts/clean_public_image_attributions.py --check
+          python -B scripts/sync_article_reader_support.py
+          python -B scripts/sync_search_identity.py
+          python -B scripts/sync_search_identity.py --check
+          node --check main.js
+          python -B scripts/sync_approved_copy_rewrites.py
+          python -B scripts/build_audience_features.py --article-recirculation-only
+          python -B scripts/apply_design_v8.py
+          node --check tct-v8.js
+          python -B scripts/sync_article_update_timestamps.py
+          python -B scripts/sync_article_update_timestamps.py --check
+          python -B scripts/reconcile_editorial_image_surfaces.py
+          python -B -c 'import json; from pathlib import Path; p=Path("data/article-image-overrides.json"); d=json.loads(p.read_text()); [v.pop("blocked_image_urls", None) for v in d["overrides"].values()]; p.write_text(json.dumps(d, indent=2)+"\n")'
+          python -B scripts/validate_final_homepage.py
+      - name: Audit resulting HTML and manifests, including all sponsored pages
+        run: python -B newsroom/production_readiness.py --root . --scratch "$RUNNER_TEMP/tct-readiness" --rendered
+      - name: Remove private scratch
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/tct-readiness"
