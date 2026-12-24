@@ -17,6 +17,8 @@ import re
 import secrets
 import sqlite3
 import threading
+import sys
+import traceback
 import time
 import tempfile
 from urllib.request import Request,build_opener,ProxyHandler
@@ -654,7 +656,16 @@ class App:
                 return page("Not found","<h1>Page not found</h1>",status="404 Not Found")
             except PolicyError as error:
                 return page("Action blocked",'<h1>Action blocked</h1><p class="notice">'+ui.esc(str(error))+'</p><p>Return to the article to recover the unsaved copy in this tab. Your last saved revision is intact. No site deployment was triggered.</p>',status="409 Conflict")
-            except (ValueError,KeyError,OSError,TypeError,sqlite3.Error):
+            except (ValueError,KeyError,OSError,TypeError,sqlite3.Error) as error:
+                # Staging-only local diagnostics: never include exception text,
+                # request data, user identities, tokens, paths or draft content.
+                if (self.auth.url=="https://utnmiraoegzopctpzxdg.supabase.co"
+                        and path in ("/preflight","/review","/approve")):
+                    frames=traceback.extract_tb(error.__traceback__)
+                    locations=" > ".join(f"{Path(frame.filename).name}:{frame.lineno}:{frame.name}"
+                                         for frame in frames[-8:])
+                    print(f"TCT_STAGING_VALIDATION {path} {type(error).__name__} {locations}",
+                          file=sys.stderr,flush=True)
                 return page("Action blocked",'<h1>Action blocked</h1><p class="notice">Validation, source integrity or shared storage rejected this request. Reload the saved draft before retrying. If approval status is uncertain, inspect the revision.</p><p>No site deployment was triggered.</p>',status="409 Conflict")
 
 
