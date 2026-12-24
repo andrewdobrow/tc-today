@@ -1,6 +1,6 @@
 """Read-only diagnostic for a saved copy-only draft in private hosted staging.
 
-Uses the exact frozen editor and the currently running private catalog. Does
+Uses the exact frozen editor and a disposable private catalog. Does
 not approve, publish, upload, change the staging generation, or write drafts.
 """
 from __future__ import annotations
@@ -16,6 +16,7 @@ from remote.staging_controls import STAGING_REF, validate_config
 import json
 
 CHECK = r"""
+from contextlib import closing
 import getpass
 import json
 from pathlib import Path
@@ -36,10 +37,6 @@ if (config.get("project_ref") != "utnmiraoegzopctpzxdg"
     or config.get("url") != "https://utnmiraoegzopctpzxdg.supabase.co"
     or receipt.get("production_enabled") is not False):
     raise SystemExit("Wrong staging project")
-catalogs = sorted(runtime.glob("shared-catalog-*/catalog.sqlite3"))
-if len(catalogs) != 1:
-    raise SystemExit("Keep exactly one private CMS server running for this check")
-catalog = editor.Catalog(source, catalogs[0])
 key = (w / "editor.key").read_text()
 auth = editor.Auth(config["url"], config["public_key"], key, receipt["generation"])
 email = input("Staging CMS email: ").strip()
@@ -57,6 +54,14 @@ if any(isinstance(ref, str) and ref.startswith("tct-media:")
     raise SystemExit("Only a draft with no private image changes is eligible for this check")
 try:
     with tempfile.TemporaryDirectory(prefix="review-diagnostic-", dir=runtime) as tmp:
+        # An old server may have left its catalog behind. Build our own
+        # temporary catalog from the exact frozen source instead of selecting
+        # or changing any server's private state.
+        print("Building the private diagnostic catalog...", flush=True)
+        catalog = editor.Catalog(source, Path(tmp) / "catalog.sqlite3")
+        with closing(editor.ui.connect(catalog.path)) as db:
+            editor.ui.import_archive(db, source)
+        print("Validating the exact saved draft...", flush=True)
         review, manifest, _ = editor.prepare_review(
             catalog, backend, w / "audit.sqlite3", slug, record["revision"], Path(tmp))
         print("TCT_REVIEW_CHECK_OK", json.dumps({"revision": record["revision"],
