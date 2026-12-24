@@ -7,11 +7,13 @@ Only the staging Worker can be changed; the prior version is a rollback target.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import http.client
 import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -240,12 +242,105 @@ def write_config(directory):
     (directory / "worker.js").write_text(WORKER_SOURCE, encoding="utf-8")
     (directory / "wrangler.json").write_text(json.dumps(config(), indent=2) + "\n", encoding="utf-8")
 
+# Execute only the immutable prepared source's real public archive renderer.
+# A separate scratch directory protects the reviewed source and all feed bytes.
+ARCHIVE_RENDER = r"""
+import hashlib
+from html.parser import HTMLParser
+import json
+from pathlib import Path
+import sys
+from zoneinfo import ZoneInfo
+
+source, scratch = map(Path, sys.argv[1:])
+sys.path.insert(0, str(source))
+from scripts import build_audience_features as audience
+audience.ROOT = scratch
+archive = json.loads((scratch / "archive.json").read_bytes())
+expected = []
+for row in sorted(archive, key=audience._archive_activity_sort_key, reverse=True):
+    if not str(row.get("slug") or "").strip():
+        continue
+    activity, updated = audience._archive_editorial_activity(row)
+    published = audience._entry_date(row)
+    date = activity.astimezone(ZoneInfo("America/New_York")).date().isoformat() if activity else published
+    expected.append((audience._entry_url(row), date, published, updated))
+
+class ArchiveRows(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.rows = []
+        self.current = None
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        classes = (attrs.get("class") or "").split()
+        if tag == "li" and "data-archive-item" in attrs:
+            self.current = [None, attrs.get("data-date"), attrs.get("data-published"), False]
+        if self.current is not None:
+            if tag == "a" and "archive-link" in classes:
+                self.current[0] = attrs.get("href")
+            if "archive-update-flag" in classes:
+                self.current[3] = True
+    def handle_endtag(self, tag):
+        if tag == "li" and self.current is not None:
+            self.rows.append(tuple(self.current))
+            self.current = None
+
+def read_rows():
+    parser = ArchiveRows()
+    parser.feed((scratch / "archive.html").read_text(encoding="utf-8"))
+    parser.close()
+    return parser.rows
+
+regenerated = read_rows() != expected
+if regenerated:
+    audience.render_searchable_archive(archive)
+if read_rows() != expected:
+    raise ValueError("Archive chronology, published date or validated-update flags differ from production rules")
+print(json.dumps({
+    "archive_preview_regenerated": regenerated,
+    "archive_preview_rows": len(expected),
+    "archive_preview_validated_updates": sum(x[3] for x in expected),
+    "archive_preview_sha256": hashlib.sha256((scratch / "archive.html").read_bytes()).hexdigest(),
+}, sort_keys=True))
+"""
+
+def render_archive_preview(directory, source):
+    directory = Path(directory)
+    assets = directory / "assets"
+    print("Checking archive chronology against the production renderer...", flush=True)
+    scratch = directory / "archive-render"
+    scratch.mkdir()
+    for name in ("archive.json", "archive.html", "about.html", "newsroom.html", "contact.html", "index.html"):
+        path = assets / name
+        if path.is_file():
+            shutil.copyfile(path, scratch / name)
+    env = {k: os.environ[k] for k in ("PATH", "HOME", "USER", "LANG", "TMPDIR") if k in os.environ}
+    result = subprocess.run([sys.executable, "-I", "-B", "-c", ARCHIVE_RENDER,
+                            str(source.resolve()), str(scratch.resolve())],
+                            cwd=scratch, env=env, text=True, stdout=subprocess.PIPE, check=True)
+    evidence = json.loads(result.stdout)
+    if evidence["archive_preview_rows"] < 1:
+        raise ValueError("Archive preview has no published rows")
+    archive_bytes = (scratch / "archive.html").read_bytes()
+    if len(archive_bytes) > MAX_FILE or hashlib.sha256(archive_bytes).hexdigest() != evidence["archive_preview_sha256"]:
+        raise ValueError("Invalid derived archive preview")
+    if (scratch / "archive.json").read_bytes() != (assets / "archive.json").read_bytes():
+        raise ValueError("Archive renderer unexpectedly modified structured article data")
+    if evidence["archive_preview_regenerated"]:
+        (assets / "archive.html").write_bytes(archive_bytes)
+    return evidence
+
 def project(directory, workspace, fingerprint):
     root, reviewed, _ = receipt(workspace, verify_bytes=False)
     manifest = verify(root / "source", root / "bundle")
     if not (manifest["fingerprint"] == reviewed["artifact_fingerprint"] == fingerprint):
         raise ValueError("Staging artifact does not match the reviewed fingerprint")
-    return copy_projection(directory, root / "bundle" / "site", manifest)
+    summary = copy_projection(directory, root / "bundle" / "site", manifest)
+    summary.update(render_archive_preview(Path(directory), root / "source"))
+    (Path(directory) / "assets" / RELEASE_PATH).write_text(
+        json.dumps(summary, sort_keys=True) + "\n", encoding="utf-8")
+    return summary
 
 def copy_projection(directory, source, manifest):
     directory = Path(directory)
@@ -361,7 +456,7 @@ def main():
             if not UUID.fullmatch(a.target):
                 raise ValueError("Rollback target must be a Cloudflare version UUID")
             rollback(a.expected_current, a.target)
-    except (ValueError, OSError, KeyError, IndexError, http.client.HTTPException) as exc:
+    except (ValueError, OSError, KeyError, IndexError, subprocess.CalledProcessError, http.client.HTTPException) as exc:
         print(f"Cloudflare staging stopped: {exc}",file=sys.stderr)
         return 1
     return 0
