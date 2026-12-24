@@ -90,6 +90,11 @@ requires the exact Codespaces host/origin, a private forwarded port and a
 Supabase-authorized operator. The launcher uses the GitHub CLI to confirm the
 port inventory and stops the server if it cannot confirm private visibility;
 do not bypass this check. Codespaces itself requires GitHub authentication.
+Codespaces forwards the HTTP Host as localhost:8766. The isolated control
+launcher adapts only the exact HTTPS forwarded hostname from a loopback
+request; it does not alter the POST Origin, cookies, or authentication.
+A launcher-only maintenance update can be pulled without rebuilding the
+immutable prepared snapshot or reactivating the database.
 The editor separately requires the staging Supabase login. The terminal stays
 open while the server runs.
 
@@ -107,3 +112,4 @@ test alone does not establish that Codespaces forwarding, Supabase Auth,
 draft persistence or gallery editing work end to end in the actual environment.
 Stop the temporary host after testing. No DNS/Cloudflare/Bunny changes and no
 production deployment are part of this phase.
+

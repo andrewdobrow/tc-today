@@ -311,7 +311,7 @@ def serve(workspace):
     runtime=w/"runtime";runtime.mkdir(mode=0o700,exist_ok=True);private_dir(runtime)
     env=safe_env();env.update(TCT_NEWSROOM_SUPABASE_URL=config["url"],
         TCT_NEWSROOM_SUPABASE_PUBLIC_KEY=config["public_key"],TCT_NEWSROOM_EDITOR_KEY=key)
-    args=[sys.executable,"-B",str(w/"source/newsroom/shared_editor.py"),"--root",str(w/"source"),
+    args=[sys.executable,"-B",str(Path(__file__).resolve().with_name("codespace_proxy.py")),"--root",str(w/"source"),
           "--audit-db",str(w/"audit.sqlite3"),"--private-dir",str(runtime),
           "--port",str(PORT),"--origin",origin]
     child=subprocess.Popen(args,env=env,cwd=w/"source")
@@ -344,3 +344,4 @@ def main():
         p.exit(1,"Staging stopped: "+str(error)+"\n")
 
 if __name__=="__main__":main()
+
