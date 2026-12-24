@@ -1,6 +1,7 @@
 """The CMS uses the same validated editorial activity ordering as the archive."""
 from contextlib import closing
 import json
+import os
 from pathlib import Path
 import sqlite3
 import tempfile
@@ -139,8 +140,10 @@ class NewsroomSearch(unittest.TestCase):
 class FullArchiveChronology(unittest.TestCase):
     def test_actual_archive_matches_all_imported_article_positions(self):
         root=Path(__file__).resolve().parents[1]
-        if not (root/"archive.json").is_file():
-            self.skipTest("Full repository archive not present in this local fixture")
+        if os.environ.get("TCT_NEWSROOM_FULL_ARCHIVE_TEST") != "1":
+            self.skipTest("Full archive parity runs in the dedicated full-checkout hosted staging workflow")
+        self.assertTrue((root/"archive.json").is_file() and (root/"articles").is_dir(),
+                        "Full-archive workflow requires actual archived articles")
         with closing(ui.connect(":memory:")) as db:
             count,_=ui.import_archive(db,root)
             rows=[json.loads(r[0]) for r in db.execute("SELECT s.metadata FROM catalog c JOIN snapshots s USING(slug,digest) WHERE present=1")]

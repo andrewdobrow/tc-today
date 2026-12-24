@@ -22,7 +22,7 @@ PROJECT=CODE.parent
 
 def install_hook_fixture(root):
     (root/"scripts").mkdir(exist_ok=True)
-    for n in ("push_generated_update.sh","newsroom_shadow_report.sh"):
+    for n in ("push_generated_update.sh","newsroom_shadow_report.sh","editorial_chronology.py"):
         shutil.copy2(PROJECT/"scripts"/n,root/"scripts"/n)
     shutil.copytree(CODE,root/"newsroom",ignore=shutil.ignore_patterns("__pycache__"))
 
@@ -180,3 +180,4 @@ class PresentationPolicyTests(unittest.TestCase):
         finally:
             if db is not None:db.close()
             f.tearDown()
+
