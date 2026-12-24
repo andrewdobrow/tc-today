@@ -104,7 +104,9 @@ def run(root=ROOT):
     if not all(v["passed"] for v in verification):
         raise ValueError("Canonical redirect verification failed")
     archive_path.write_text(json.dumps(cleaned,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
-    (root/"archive.html").write_text(g.render_archive_page(cleaned),encoding="utf-8")
+    # Match the publication workflow's final searchable, editorial-activity-ordered archive.
+    # The generator's legacy archive renderer sorts by original dates and loses material updates.
+    audience.render_searchable_archive(cleaned)
     (root/"sitemap.xml").write_text(g.update_sitemap(cleaned),encoding="utf-8")
     (root/"news-sitemap.xml").write_text(g.update_news_sitemap(cleaned),encoding="utf-8")
     audience.write_story_index(cleaned)
