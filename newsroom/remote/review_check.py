@@ -87,8 +87,10 @@ def main():
     private_dir(w / "runtime")
     if not sys.stdin.isatty():
         raise SystemExit("Use an interactive Codespace terminal")
-    # Child imports only the frozen editor, as does the Codespaces launcher.
-    return subprocess.run([sys.executable, "-I", "-B", "-c", CHECK, str(w), a.slug],
+    # Match the running Codespaces editor interpreter, including its installed
+    # user-site dependencies. safe_env removes PYTHONPATH and credentials;
+    # the child places the immutable newsroom package first on sys.path.
+    return subprocess.run([sys.executable, "-B", "-c", CHECK, str(w), a.slug],
                           cwd=w / "source", env=safe_env()).returncode
 
 
