@@ -1,0 +1,346 @@
+"""Prepare a disposable TCT staging source and run its authenticated editor.
+
+No remote Git writes, production credentials, publishing, CDN delivery, or
+automatic live-source refresh. Private Codespaces is a temporary test host.
+"""
+from __future__ import annotations
+
+import argparse
+from contextlib import closing
+import hashlib
+import json
+import os
+from pathlib import Path, PurePosixPath
+import re
+import secrets
+import stat
+import subprocess
+import sys
+import tarfile
+import time
+import uuid
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from content_contract import audit, connect, report
+from production_readiness import archive_evidence
+from public_artifact import build, verify, MAX_TOTAL
+from migration_compatibility import observe
+from artifact_readback import http_readback
+
+REPO = "andrewdobrow/tc-today"
+PORT = 8766
+PRODUCTION_REF = "pbvhdbmgqvoumcytvwyq"
+STAGING_REF = "utnmiraoegzopctpzxdg"
+OID = re.compile(r"[0-9a-f]{40}\Z")
+HASH = re.compile(r"[0-9a-f]{64}\Z")
+PROJECT = re.compile(r"https://([a-z0-9]{20})\.supabase\.co\Z")
+SPACE = re.compile(r"[a-z0-9][a-z0-9-]{2,100}\Z")
+PUBLISHABLE = re.compile(r"sb_publishable_[A-Za-z0-9_-]{10,512}\Z")
+DEFAULT_WORKSPACE = Path.home()/".local/share/tct-newsroom-hosted-staging"
+
+# Same reviewed final-render recipe as Phase 23, no engine generation run.
+PRESENTATION = (
+    ("python", "scripts/replace_header_app_store.py"),
+    ("python", "scripts/repair_headline_copyedits.py"),
+    ("python", "scripts/repair_stuart_ups_copyedit.py"),
+    ("python", "scripts/repair_homestead_deadline_copyedit.py"),
+    ("python", "scripts/repair_rabies_alert.py"),
+    ("python", "scripts/repair_voltaire_resolution.py"),
+    ("python", "scripts/repair_port_plan_editorial_consistency.py"),
+    ("python", "scripts/enforce_editorial_crash_image.py"),
+    ("python", "scripts/reconcile_editorial_image_surfaces.py"),
+    ("python", "scripts/clean_public_image_attributions.py"),
+    ("python", "scripts/clean_public_image_attributions.py", "--check"),
+    ("python", "scripts/sync_article_reader_support.py"),
+    ("python", "scripts/sync_search_identity.py"),
+    ("python", "scripts/sync_search_identity.py", "--check"),
+    ("node", "--check", "main.js"),
+    ("python", "scripts/sync_approved_copy_rewrites.py"),
+    ("python", "scripts/build_audience_features.py", "--article-recirculation-only"),
+    ("python", "scripts/apply_design_v8.py"),
+    ("node", "--check", "tct-v8.js"),
+    ("python", "scripts/sync_article_update_timestamps.py"),
+    ("python", "scripts/sync_article_update_timestamps.py", "--check"),
+    ("python", "scripts/reconcile_editorial_image_surfaces.py"),
+    ("python", "-c", 'import json; from pathlib import Path; p=Path("data/article-image-overrides.json"); d=json.loads(p.read_text()); [v.pop("blocked_image_urls", None) for v in d["overrides"].values()]; p.write_text(json.dumps(d, indent=2)+"\\n")'),
+    ("python", "scripts/validate_final_homepage.py"),
+    ("python", "scripts/enforce_sponsored_source_policy.py"),
+    ("python", "-B", "scripts/repair_newsroom_legacy_references.py", "--disposable-checkout"),
+)
+
+class StageError(ValueError):
+    pass
+
+def safe_env():
+    # Never inherit GitHub, Supabase production, Bunny, model/API credentials,
+    # or a credential-bearing proxy. Only the parent port monitor uses gh.
+    env = {k:v for k,v in os.environ.items() if k in {
+        "PATH","HOME","LANG","LC_ALL","LC_CTYPE","TZ","SYSTEMROOT","TMPDIR","TMP","TEMP"
+    }}
+    env.update(PYTHONDONTWRITEBYTECODE="1",GIT_CONFIG_NOSYSTEM="1",
+               GIT_CONFIG_GLOBAL=os.devnull,GIT_ALLOW_PROTOCOL="file",
+               GIT_TERMINAL_PROMPT="0",GIT_NO_REPLACE_OBJECTS="1",
+               GIT_AUTHOR_NAME="TCT private staging",GIT_AUTHOR_EMAIL="staging@treasurecoast.today",
+               GIT_COMMITTER_NAME="TCT private staging",GIT_COMMITTER_EMAIL="staging@treasurecoast.today",
+               TCT_NEWSROOM_ENFORCE="0",TCT_NEWSROOM_SHADOW="0",
+               TCT_NEWSROOM_SOURCE_REFRESH="0",TCT_NEWSROOM_ENABLE_BUNNY_DELIVERY="0",
+               TCT_NEWSROOM_SHARED_MEDIA="0")
+    return env
+
+def git_cmd(root,*args):
+    return ["git","-c","core.hooksPath="+os.devnull,"-C",str(root),*args]
+
+def git(root,*args):
+    return subprocess.check_output(git_cmd(root,*args),env=safe_env(),stderr=subprocess.DEVNULL).decode().strip()
+
+def run(root,cmd):
+    command = [sys.executable,*cmd[1:]] if cmd[0]=="python" else list(cmd)
+    print("Staging step:",cmd[0],cmd[1] if len(cmd)>1 else "",flush=True)
+    subprocess.run(command,cwd=root,env=safe_env(),check=True)
+
+def private_dir(path,*,create=False):
+    path=Path(path).expanduser().absolute()
+    if path.resolve()!=path:raise StageError("Private staging path must not be symbolic")
+    for parent in (path,*path.parents):
+        if parent.name==".git" or (parent/".git").exists() or ((parent/"archive.json").is_file() and (parent/"articles").is_dir()):
+            raise StageError("Private staging state must be outside any publication checkout")
+    if create:
+        path.parent.mkdir(parents=True,exist_ok=True)
+        path.mkdir(mode=0o700)
+    s=path.lstat()
+    if not stat.S_ISDIR(s.st_mode) or s.st_mode & 0o077:
+        raise StageError("Private staging directory must be real and owner-only (0700)")
+    return path
+
+def write_private(path,raw):
+    fd=os.open(path,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)
+    with os.fdopen(fd,"wb") as f:
+        f.write(raw);f.flush();os.fsync(f.fileno())
+
+def private_file_stat(path):
+    s=path.lstat()
+    if not stat.S_ISREG(s.st_mode) or s.st_nlink!=1 or s.st_mode & 0o077:
+        raise StageError("Private state must be an independent owner-only file")
+    return s
+
+def read_private(path):
+    private_file_stat(path)
+    return path.read_bytes()
+
+def private_digest(path):
+    private_file_stat(path)
+    with path.open("rb") as f:
+        return hashlib.file_digest(f,"sha256").hexdigest()
+
+def json_write(path,obj):
+    write_private(path,(json.dumps(obj,sort_keys=True,indent=2)+"\n").encode())
+
+def snapshot(repo,commit,dest):
+    if not OID.fullmatch(commit) or git(repo,"rev-parse","HEAD")!=commit:
+        raise StageError("Expected source must equal the checked-out exact commit")
+    if git(repo,"status","--porcelain","--untracked-files=all"):
+        raise StageError("Check out the reviewed draft cleanly before staging")
+    dest.mkdir(mode=0o700)
+    # Extract only the tracked snapshot. No .git history, remotes, credentials,
+    # symlinks, or untracked local draft/editor data are copied.
+    process=subprocess.Popen(git_cmd(repo,"archive","--format=tar",commit),
+                             stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,env=safe_env())
+    total=0;count=0
+    try:
+        with tarfile.open(fileobj=process.stdout,mode="r|") as archive:
+            for m in archive:
+                p=PurePosixPath(m.name)
+                if (p.is_absolute() or ".." in p.parts or ".git" in p.parts
+                    or not (m.isfile() or m.isdir())):
+                    raise StageError("Unsafe entry in tracked source archive")
+                count+=1;total+=m.size
+                if count>30000 or total>MAX_TOTAL:
+                    raise StageError("Source snapshot exceeds staging limits")
+                archive.extract(m,dest,filter="data")
+        if process.wait()!=0:raise StageError("Git archive failed")
+    finally:
+        if process.poll() is None:process.kill();process.wait()
+        process.stdout.close()
+    git(dest,"init","-q","--initial-branch=staging")
+    git(dest,"add","-f","--",".")
+    git(dest,"commit","-qm","Private exact-source snapshot")
+    if git(dest,"rev-parse","HEAD^{tree}")!=git(repo,"rev-parse",commit+"^{tree}"):
+        raise StageError("Tracked source snapshot differs from the reviewed Git tree")
+    if git(dest,"remote"):raise StageError("Staging source must have no git remote")
+
+def require_ready(root,db_path):
+    evidence=archive_evidence(root,db_path,True)
+    if evidence["blocking_routes"] or evidence["sponsored_render"]["failures"]:
+        raise StageError("Archive or sponsored-page audit has blockers")
+    return evidence
+
+def prepare(repo,workspace,expected):
+    repo=Path(repo).resolve()
+    if Path(git(repo,"rev-parse","--show-toplevel")).resolve()!=repo:
+        raise StageError("Choose the complete reviewed TCT checkout")
+    workspace=Path(workspace).expanduser().absolute()
+    if workspace.is_relative_to(repo) or repo.is_relative_to(workspace):
+        raise StageError("Staging workspace must be separate from the code checkout")
+    workspace=private_dir(workspace,create=True)
+    root=workspace/"source"
+    snapshot(repo,expected,root)
+    run(root,("python","-B","scripts/rehearse_newsroom_migration.py","--disposable-checkout"))
+    git(root,"add","-N","--","articles/2026-11-06-st-lucie-county-search-warrant-operation-includes-two-fort-pierce-homes.html")
+    for cmd in PRESENTATION:run(root,cmd)
+    git(root,"add","-A")
+    git(root,"commit","--allow-empty","-qm","Reviewed rendered staging source")
+    generation=git(root,"rev-parse","HEAD")
+    if git(root,"status","--porcelain","--untracked-files=all") or git(root,"remote"):
+        raise StageError("Prepared staging repository is not clean or isolated")
+    audit_path=workspace/"audit.sqlite3"
+    evidence=require_ready(root,audit_path)
+    os.chmod(audit_path,0o600)
+    bundle=workspace/"bundle"
+    m=build(root,bundle)
+    compatibility=observe(root,bundle)
+    if compatibility["missing_class_counts"].get("structured_reference",0):
+        raise StageError("Structured missing public references remain")
+    readback=http_readback(bundle/"site",m)
+    if verify(root,bundle)["fingerprint"]!=m["fingerprint"]:
+        raise StageError("Prepared source changed during artifact readback")
+    key=secrets.token_hex(32)
+    write_private(workspace/"editor.key",key.encode())
+    result={"mode":"private-hosted-staging","source_commit":expected,"generation":generation,
+            "key_sha256":hashlib.sha256(key.encode()).hexdigest(),"artifact_fingerprint":m["fingerprint"],
+            "archive":evidence["summary"]["route_status"],"readback":readback,
+            "structured_missing_targets":0,"audit_sha256":private_digest(audit_path),"production_enabled":False}
+    json_write(workspace/"receipt.json",result)
+    print("TCT_HOSTED_STAGING "+json.dumps(result,sort_keys=True),flush=True)
+    return result
+
+def receipt(workspace,*,verify_bytes=True):
+    w=private_dir(workspace)
+    data=json.loads(read_private(w/"receipt.json"))
+    generation=data.get("generation","")
+    key=read_private(w/"editor.key").decode()
+    if (data.get("mode")!="private-hosted-staging" or data.get("production_enabled") is not False
+        or not OID.fullmatch(generation) or not HASH.fullmatch(key)
+        or hashlib.sha256(key.encode()).hexdigest()!=data.get("key_sha256")
+        or git(w/"source","rev-parse","HEAD")!=generation
+        or git(w/"source","status","--porcelain","--untracked-files=all") or git(w/"source","remote")):
+        raise StageError("Prepared staging source, key, or receipt changed; stop for review")
+    if private_digest(w/"audit.sqlite3")!=data.get("audit_sha256"):
+        raise StageError("Staging audit catalog differs from reviewed source")
+    if verify_bytes and verify(w/"source",w/"bundle")["fingerprint"]!=data.get("artifact_fingerprint"):
+        raise StageError("Staging artifact differs from reviewed source")
+    return w,data,key
+
+def isolated_project(url,public_key,root):
+    match=PROJECT.fullmatch(url or "")
+    if not match or not PUBLISHABLE.fullmatch(public_key or ""):
+        raise StageError("Use the isolated Supabase HTTPS project URL and sb_publishable_ key only")
+    config=(root/"membership-config.js").read_text()
+    production_refs=set(re.findall(r"https://([a-z0-9]{20})\.supabase\.co",config))
+    if not production_refs or PRODUCTION_REF not in production_refs:
+        raise StageError("Production membership project identity cannot be verified")
+    if match[1] in production_refs|{PRODUCTION_REF}:
+        raise StageError("Production membership project is forbidden")
+    if match[1]!=STAGING_REF:
+        raise StageError("Only the verified, isolated TCT newsroom staging project is permitted")
+    return match[1]
+
+def activation_sql(project_ref,operator,stage):
+    if project_ref!=STAGING_REF:raise StageError("Only the isolated staging project may be activated")
+    actor=str(uuid.UUID(operator))
+    g=stage["generation"];digest=stage["key_sha256"]
+    if not OID.fullmatch(g) or not HASH.fullmatch(digest):raise StageError("Invalid staging receipt")
+    # Deliberately only first activation. No upsert, no operator replacement.
+    return f"""-- Run only in the separately created staging project {project_ref}.
+begin;
+do $$ begin
+  if not exists (select 1 from auth.users where id = '{actor}'::uuid) then
+    raise exception 'Verified staging Auth user missing';
+  end if;
+  if exists (select 1 from tct_newsroom_private.editor_backend)
+     or exists (select 1 from tct_newsroom_private.operators) then
+    raise exception 'Staging authority already configured; manual review required';
+  end if;
+end $$;
+insert into tct_newsroom_private.operators (user_id,role,enabled)
+values ('{actor}'::uuid,'publisher',true);
+insert into tct_newsroom_private.editor_backend (singleton,enabled,key_sha256,generation)
+values (true,true,'{digest}','{g}');
+commit;
+"""
+
+def configure(workspace,url,public_key,operator):
+    w,data,_=receipt(workspace)
+    ref=isolated_project(url,public_key,w/"source")
+    sql=activation_sql(ref,operator,data)
+    # A new workspace is required to change the project/identity; no secret
+    # or public key is placed in the source repository or activation SQL.
+    json_write(w/"backend.json",{"url":url,"public_key":public_key,"project_ref":ref,"operator_id":str(uuid.UUID(operator))})
+    write_private(w/"activate.sql",sql.encode())
+    print(f"Staging project {ref}; review and apply only the private activate.sql in {w}.")
+    print("It binds the verified test operator and only the hash of the local validation key.")
+
+def codespace_identity(env):
+    name=env.get("CODESPACE_NAME","")
+    if (env.get("CODESPACES")!="true" or env.get("GITHUB_REPOSITORY")!=REPO
+        or not SPACE.fullmatch(name) or env.get("GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN")!="app.github.dev"):
+        raise StageError("Run this launcher inside the dedicated GitHub Codespace only")
+    return name,f"https://{name}-{PORT}.app.github.dev"
+
+def private_port(rows,origin):
+    if not isinstance(rows,list):raise StageError("Invalid forwarded-port inventory")
+    matches=[r for r in rows if isinstance(r,dict) and r.get("sourcePort")==PORT]
+    if len(matches)!=1 or matches[0].get("visibility")!="private" or not isinstance(matches[0].get("browseUrl"),str) or matches[0]["browseUrl"].rstrip("/")!=origin:
+        raise StageError("Port 8766 must be explicitly forwarded as Private with the exact HTTPS origin")
+    return origin
+
+def check_port(name,origin):
+    try:
+        raw=subprocess.check_output(["gh","codespace","ports","-c",name,
+            "--json","sourcePort,visibility,browseUrl"],stderr=subprocess.DEVNULL,timeout=15)
+        return private_port(json.loads(raw),origin)
+    except (OSError,subprocess.SubprocessError,ValueError,TypeError) as error:
+        raise StageError("Cannot verify private Codespaces forwarding. Check the Ports panel and gh authorization.") from None
+
+def serve(workspace):
+    name,origin=codespace_identity(os.environ)
+    check_port(name,origin)
+    w,data,key=receipt(workspace)
+    config=json.loads(read_private(w/"backend.json"))
+    if config["project_ref"]!=isolated_project(config["url"],config["public_key"],w/"source"):
+        raise StageError("Configured staging project identity changed")
+    runtime=w/"runtime";runtime.mkdir(mode=0o700,exist_ok=True);private_dir(runtime)
+    env=safe_env();env.update(TCT_NEWSROOM_SUPABASE_URL=config["url"],
+        TCT_NEWSROOM_SUPABASE_PUBLIC_KEY=config["public_key"],TCT_NEWSROOM_EDITOR_KEY=key)
+    args=[sys.executable,"-B",str(w/"source/newsroom/shared_editor.py"),"--root",str(w/"source"),
+          "--audit-db",str(w/"audit.sqlite3"),"--private-dir",str(runtime),
+          "--port",str(PORT),"--origin",origin]
+    child=subprocess.Popen(args,env=env,cwd=w/"source")
+    print("Private staging address:",origin,flush=True)
+    try:
+        while child.poll() is None:
+            time.sleep(10)
+            check_port(name,origin)
+        if child.returncode:raise StageError("Private editor exited; inspect its local status")
+    finally:
+        if child.poll() is None:
+            child.terminate()
+            try:child.wait(timeout=10)
+            except subprocess.TimeoutExpired:child.kill();child.wait()
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--workspace",type=Path,default=DEFAULT_WORKSPACE)
+    s=p.add_subparsers(dest="command",required=True)
+    pre=s.add_parser("prepare");pre.add_argument("--root",type=Path,default=Path.cwd());pre.add_argument("--expected-source",required=True)
+    c=s.add_parser("configure");c.add_argument("--project-url",required=True);c.add_argument("--public-key",required=True);c.add_argument("--operator-id",required=True)
+    s.add_parser("status");s.add_parser("serve")
+    a=p.parse_args()
+    try:
+        if a.command=="prepare":prepare(a.root,a.workspace,a.expected_source)
+        elif a.command=="configure":configure(a.workspace,a.project_url,a.public_key,a.operator_id)
+        elif a.command=="status":print(json.dumps(receipt(a.workspace)[1],sort_keys=True,indent=2))
+        else:serve(a.workspace)
+    except (StageError,ValueError,OSError,subprocess.SubprocessError) as error:
+        p.exit(1,"Staging stopped: "+str(error)+"\n")
+
+if __name__=="__main__":main()

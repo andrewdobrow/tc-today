@@ -1,0 +1,49 @@
+name: Newsroom Private Hosted Staging
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/newsroom-hosted-staging.yml'
+      - '.devcontainer/newsroom-staging/**'
+      - 'newsroom/remote/hosted_staging.py'
+      - 'newsroom/remote/staging-requirements.txt'
+      - 'newsroom/test_hosted_staging.py'
+permissions:
+  contents: read
+concurrency:
+  group: newsroom-hosted-staging-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  disposable-staging:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install offline renderer dependencies
+        run: python -m pip install -r newsroom/requirements.txt -r newsroom/remote/staging-requirements.txt
+      - name: Test hosted staging isolation
+        run: cd newsroom && python -B -m unittest test_hosted_staging -v
+      - name: Prepare exact, disposable staging snapshot
+        run: |
+          python -B newsroom/remote/hosted_staging.py --workspace "$RUNNER_TEMP/tct-hosted" prepare --root . --expected-source "$(git rev-parse HEAD)"
+      - name: Recheck source, artifact, catalog and private receipt
+        run: |
+          python -B newsroom/remote/hosted_staging.py --workspace "$RUNNER_TEMP/tct-hosted" status
+          test -z "$(git status --porcelain --untracked-files=all)"
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          d=json.loads((Path(os.environ["RUNNER_TEMP"])/"tct-hosted/receipt.json").read_text())
+          assert d["production_enabled"] is False
+          assert d["structured_missing_targets"]==0
+          assert d["readback"]["http_targets"]>=35
+          assert d["readback"]["sponsored_http_pages"]>=4
+          assert d["readback"]["real_infusions_gallery"]==5
+          PY
