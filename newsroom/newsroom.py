@@ -6,12 +6,20 @@ import json
 import re
 import secrets
 import sqlite3
+import sys
 from datetime import datetime, timezone
 from html.parser import HTMLParser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlencode, urlsplit
+from zoneinfo import ZoneInfo
 import media_store
+
+# Import the same lightweight chronology contract as the public archive.
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from scripts.editorial_chronology import _archive_editorial_activity
 
 SLUG = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,250}\Z")
 FIELDS = ("headline", "teaser", "body", "image_url")
@@ -739,14 +747,37 @@ def status_badge(row,shared=False):
     return '<span class="badge">Archived</span>'
 
 
-def article_query(db, route, q="", offset=0):
+def activity_for_metadata(metadata):
+    entry=json.loads(metadata)
+    if not isinstance(entry,dict):
+        raise ValueError("Invalid archived editorial chronology")
+    return _archive_editorial_activity(entry)
+
+
+def activity_sort_value(metadata):
+    activity,_=activity_for_metadata(metadata)
+    return activity.isoformat(timespec="microseconds") if activity is not None else ""
+
+
+def update_date(row):
+    activity,updated=activity_for_metadata(row["archive_metadata"])
+    return activity.astimezone(ZoneInfo("America/New_York")).date().isoformat() if updated else ""
+
+
+def publication_cell(row):
+    updated=update_date(row)
+    return (esc(row["published"]) + ('<small class="muted" style="display:block;margin-top:3px"><span class="badge">Updated</span> '+esc(updated)+'</small>' if updated else ""))
+
+
+def article_query(db, route, q="", offset=0, *, limit=40):
+    db.create_function("tct_archive_activity", 1, activity_sort_value, deterministic=True)
     term = "%" + q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
     where = " WHERE (c.headline LIKE ? ESCAPE '\\' OR c.category LIKE ? ESCAPE '\\' OR d.headline LIKE ? ESCAPE '\\')"
     where += " AND d.revision IS NOT NULL" if route=="drafts" else " AND c.present=1"
-    joins = " FROM catalog c LEFT JOIN drafts d ON d.slug=c.slug AND d.revision=(SELECT MAX(revision) FROM drafts WHERE slug=c.slug)"
+    joins = " FROM catalog c JOIN snapshots s ON s.slug=c.slug AND s.digest=c.digest LEFT JOIN drafts d ON d.slug=c.slug AND d.revision=(SELECT MAX(revision) FROM drafts WHERE slug=c.slug)"
     count = db.execute("SELECT COUNT(*)"+joins+where,(term,term,term)).fetchone()[0]
-    order = "d.saved_at DESC" if route=="drafts" else "c.published DESC,c.slug DESC"
-    rows = db.execute("SELECT c.*,d.revision,d.headline AS draft_headline,d.saved_at,d.source_digest"+joins+where+" ORDER BY "+order+" LIMIT 40 OFFSET ?",(term,term,term,offset)).fetchall()
+    order = "d.saved_at DESC,c.slug DESC" if route=="drafts" else "tct_archive_activity(s.metadata) DESC,c.slug DESC"
+    rows = db.execute("SELECT c.*,d.revision,d.headline AS draft_headline,d.saved_at,d.source_digest,s.metadata AS archive_metadata"+joins+where+" ORDER BY "+order+" LIMIT ? OFFSET ?",(term,term,term,limit,offset)).fetchall()
     return count,rows
 
 
@@ -762,11 +793,11 @@ def listing(db, route, params, *, shared=False):
     body+='<form class="search" action="/'+route+'"><input aria-label="Search articles" name="q" placeholder="Search titles or categories" value="'+esc(q)+'"><button>Search</button></form>'
     if not rows:
         return body+'<div class="panel empty">No matching '+title.lower()+'.</div>'
-    body+='<div class="table-wrap"><table class="table"><thead><tr><th>Headline</th><th>Category</th><th>Published</th><th>Status</th><th></th></tr></thead><tbody>'
+    body+='<div class="table-wrap"><table class="table"><thead><tr><th>Headline</th><th>Category</th><th>Published / updated</th><th>Status</th><th></th></tr></thead><tbody>'
     for r in rows:
         link=esc(article_link(r["slug"]))
         title=esc(r["draft_headline"] or r["headline"])
-        body+='<tr><td><a class="headline" href="'+link+'">'+title+'</a></td><td>'+esc(r["category"])+'</td><td class="nowrap">'+esc(r["published"])+'</td><td>'+status_badge(r,shared)+'</td><td><a href="'+link+'" aria-label="Edit '+title+'">Edit →</a></td></tr>'
+        body+='<tr><td><a class="headline" href="'+link+'">'+title+'</a></td><td>'+esc(r["category"])+'</td><td class="nowrap">'+publication_cell(r)+'</td><td>'+status_badge(r,shared)+'</td><td><a href="'+link+'" aria-label="Edit '+title+'">Edit →</a></td></tr>'
     body+='</tbody></table></div><div class="pagination">'
     if offset:
         body+='<a class="button secondary" href="/'+route+'?'+esc(urlencode({"q":q,"offset":max(0,offset-40)}))+'">Previous</a>'
@@ -784,8 +815,11 @@ def overview(db, *, shared=False):
     for label,n,link,detail in [("Archived articles",count,"/articles","Browse the imported archive"),(("Shared drafts" if shared else "Local drafts"),drafts,"/drafts","Continue editing"),("Article categories",len(categories),"/articles","Search by category")]:
         body+='<a class="card" href="'+link+'"><div class="label">'+label+'</div><div class="number">'+f"{n:,}"+'</div><small>'+detail+' →</small></a>'
     body+='</div><div class="overview-grid"><div><section class="panel"><div class="section-head"><h2>Latest articles</h2><a href="/articles">View all →</a></div>'
-    for r in db.execute("SELECT slug,headline,category,published FROM catalog WHERE present=1 ORDER BY published DESC,slug DESC LIMIT 8"):
-        body+='<a class="article-row" href="'+esc(article_link(r["slug"]))+'"><strong>'+esc(r["headline"])+'</strong><small>'+esc(r["category"])+' · '+esc(r["published"])+'</small></a>'
+    _,latest_rows=article_query(db,"articles",limit=8)
+    for r in latest_rows:
+        updated=update_date(r)
+        date_label=("Updated "+updated+" · Published "+r["published"]) if updated else r["published"]
+        body+='<a class="article-row" href="'+esc(article_link(r["slug"]))+'"><strong>'+esc(r["headline"])+'</strong><small>'+esc(r["category"])+' · '+esc(date_label)+'</small></a>'
     body+='</section><section class="panel"><div class="section-head"><h2>Recent drafts</h2><a href="/drafts">View all →</a></div>'
     _,rows=article_query(db,"drafts")
     for r in rows[:5]:
@@ -1243,5 +1277,6 @@ def main():
 
 if __name__ == "__main__":
     main()
+
 
 
