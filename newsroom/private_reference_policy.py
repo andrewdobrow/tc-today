@@ -14,7 +14,7 @@ SCHEMAS = {
     "category-generation-report.json": ("schema_version", 7, {"summary": dict, "categories": list, "policy": dict}, {}),
     "county-membership-authority-report.json": ("schema_version", 1, {"summary": dict, "archive_assessments": list}, {"contract_version": "1.1-source-derived-with-safe-legacy-migration", "passed": True}),
     "editorial-image-rotation.json": ("schema_version", 2, {"story_assignments": dict, "pool_cursors": dict, "pool_last_image": dict}, {}),
-    "editorial_observability.json": ("schema_version", 44, {"audit": dict, "engine": dict, "stories": dict}, {"mode": "enforce", "publication_behavior_changed": False, "status": "healthy"}),
+    "editorial_observability.json": ("schema_version", 44, {"audit": dict, "engine": dict, "stories": dict}, {"mode": "enforce", "status": "healthy"}),
     "event-audit.json": ("schema_version", 6.2, {"decisions": list, "clustering_links": list, "summary": dict}, {"mode": "guarded", "non_destructive": True}),
     "story-shadow-log.json": ("schema_version", 6.2, {"decisions": list, "clustering_links": list, "summary": dict}, {"mode": "guarded", "non_destructive": True}),
     "final-canonical-surface-contract.json": ("schema_version", 1, {"policy": str, "resolved": list, "duplicates": list}, {"passed": True}),
@@ -39,6 +39,63 @@ SCHEMAS = {
 }
 
 
+# A healthy enforce-mode report can record actual duplicate suppression. This
+# is historical evidence of the existing engine's bounded activation, not
+# permission for the CMS to run that engine or mutate the report. A new schema
+# or activation action still requires review.
+ACTIVATION_EVIDENCE = {
+    "suppress_duplicate": {
+        "exact_normalized_title_identity",
+        "publisher_attribution_title_identity",
+        "exact_safe_source_article_identity",
+        "guarded_same_story_stage_95",
+    },
+    "protect_custom_canonical": {"custom_canonical_protection"},
+}
+
+
+def reviewed_observability_activation(doc):
+    changed = doc.get("publication_behavior_changed")
+    if changed is False:
+        # Preserve the existing no-action contract.
+        return True
+    if changed is not True:
+        return False
+    a = doc.get("activation")
+    if type(a) is not dict:
+        return False
+    flags = {
+        "activation_version": "1.1",
+        "requested_mode": "enforce",
+        "effective_mode": "enforce",
+        "preflight_passed": True,
+        "kill_switch": False,
+        "circuit_breaker_tripped": False,
+        "current_regression_gate_passed": True,
+        "publication_behavior_changed": True,
+    }
+    if any(type(a.get(k)) is not type(v) or a[k] != v for k, v in flags.items()):
+        return False
+    if a.get("preflight_reasons") != []:
+        return False
+    count, limit = a.get("applied_action_count"), a.get("maximum_actions_per_run")
+    before, after = a.get("placements_before"), a.get("placements_after")
+    applied = a.get("applied_actions")
+    if (any(type(v) is not int for v in (count, limit, before, after))
+            or not 0 < count <= limit <= 8 or not 0 <= after < before
+            or before - after != count
+            or type(applied) is not list or len(applied) != count):
+        return False
+    for action in applied:
+        if (type(action) is not dict or action.get("enforceable") is not True
+                or type(action.get("action")) is not str
+                or type(action.get("evidence")) is not str
+                or action["evidence"] not in ACTIVATION_EVIDENCE.get(action["action"], ())
+                or action.get("placement") not in ("hero", "card")):
+            return False
+    return True
+
+
 def recognized_private_reference(path, raw):
     if not path.startswith("data/") or allowed(path):
         return False
@@ -52,7 +109,8 @@ def recognized_private_reference(path, raw):
     if not isinstance(doc, dict):
         return False
     version_key, version, fields, flags = spec
-    return (type(doc.get(version_key)) is type(version)
+    return ((path != "data/editorial_observability.json" or reviewed_observability_activation(doc))
+            and type(doc.get(version_key)) is type(version)
             and doc.get(version_key) == version
             and all(type(doc.get(key)) is kind for key, kind in fields.items())
             and all(type(doc.get(key)) is type(value) and doc.get(key) == value

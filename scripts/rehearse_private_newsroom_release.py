@@ -59,6 +59,11 @@ def rehearse(root, baseline, scratch):
         raise ValueError("Actual copy replay did not exercise both public indexes: "+str(INDEXES-paths))
     if m["diagnostics"]:
         raise ValueError("Unresolved actual approval reference: "+json.dumps(m["diagnostics"]))
+    # A recognized private evidence file must remain byte-identical in the
+    # actual Git tree, not merely be excluded from the public artifact.
+    evidence_path="data/editorial_observability.json"
+    if evidence_path in paths or git(repo,"show",tip+":"+evidence_path)!=git(repo,"show",tree+":"+evidence_path):
+        raise ValueError("CMS approval altered private editorial engine evidence")
     before_rows={r["slug"]:r for r in json.loads((root/"archive.json").read_text())}
     # Apply exactly the locally verified tree to the disposable working copy;
     # the repo HEAD, private indexes and original registered release stay intact.
