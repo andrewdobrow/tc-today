@@ -12,7 +12,7 @@ from urllib.parse import urlsplit
 import xml.etree.ElementTree as ET
 
 from content_contract import (ArticlePage,SITE,sha,valid_slug,declared_sponsored,
-                              editorially_quarantined,datetime_value,sponsored_render_check)
+                              editorially_quarantined,sponsored_render_check)
 from newsroom import (get_article,latest,source_gallery,draft_gallery,sanitize,
                       plain_html,text_from_html,safe_link,RichParser,
                       editorial_draft_html,editorial_body_changed)
@@ -22,7 +22,7 @@ from public_reference_projection import INDEXES, project_index
 from private_reference_policy import recognized_private_reference
 from stage_publish import (META,LD,ITEM,ANCHOR,APP,PROTECTED,OVERRIDES,AUTHORITY,esc,attr,
                            opener,set_attr,route,json_bytes,read_checked,sponsor_stage_eligible,
-                           sponsored_stage_transform,write_private_stage)
+                           sponsored_stage_transform,write_private_stage,card_publication_time_matches,archive_card_image_urls)
 
 CONTENT_LEDGER="data/article-content-overrides.json"
 COPY_VERSION=3
@@ -313,8 +313,8 @@ def patch_data_copy(doc,row,rows,new,old_body,new_body,body_changed):
             identity=obj.get("slug")==row["slug"] or route(obj.get("article_url") or obj.get("url"))==row["slug"]
             title=obj.get("headline")==row["headline"] and "image_url" in obj
             if identity or title:
-                if not identity and not (unique and obj.get("teaser")==row["teaser"] and obj.get("image_url")==row["image_url"] and
-                    (obj.get("published")==row.get("first_published") or (datetime_value(obj.get("published")) and datetime_value(obj.get("published"))==datetime_value(row.get("first_published"))))):
+                if not identity and not (unique and obj.get("teaser")==row["teaser"] and obj.get("image_url") in archive_card_image_urls(row) and
+                    card_publication_time_matches(obj,row)):
                     raise ValueError("Headline-only card cannot be safely matched to a publication")
                 old=copy.deepcopy(obj)
                 for k in ("headline","teaser"):

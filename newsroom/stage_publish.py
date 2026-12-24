@@ -20,7 +20,7 @@ from urllib.parse import urlsplit, unquote
 import xml.etree.ElementTree as ET
 
 from content_contract import (ArticlePage, SITE, sha, local_slug, editorially_quarantined,
-                              declared_sponsored, sponsored_render_check, valid_slug)
+                              declared_sponsored, sponsored_render_check, valid_slug, datetime_value)
 from newsroom import (get_article, latest, source_gallery, draft_gallery, sanitize,
                       plain_html, normalize_gallery, DEFAULT_DB, editorial_body_changed)
 from publish_plan import scan_surfaces, audit_gate, checkout_identity, safe_path
@@ -340,9 +340,43 @@ def patch_rss(markup,slug,new):
     return out,count
 
 
+def card_publication_time_matches(card,row):
+    """A rank card may display a validated material-update instant, not its first publication."""
+    shown=card.get("published");first=row.get("first_published")
+    if not isinstance(shown,str) or not shown or not isinstance(first,str) or not first:
+        return False
+    if shown==first:return True
+    shown_dt=datetime_value(shown);first_dt=datetime_value(first)
+    if shown_dt is None:return False
+    if shown_dt==first_dt:return True
+    material=datetime_value(row.get("canonical_last_material_update_at"))
+    meaningful=datetime_value(row.get("last_meaningful_update_at"))
+    # Never treat a routine save timestamp as a material update. Both archive
+    # fields must agree and the validated instant must be later than publication.
+    return (row.get("meaningful_update_validated") is True and first_dt is not None
+            and material is not None and material==meaningful and material>first_dt
+            and shown_dt==material)
+
+
+def archive_card_image_urls(row):
+    """Only current archive image or an exact content-addressed verified mirror."""
+    source=row.get("image_url")
+    values={source} if isinstance(source,str) and source else set()
+    digest=row.get("image_sha256");key=row.get("image_storage_key");hosted=row.get("hosted_image_url")
+    if (row.get("article_image_mirror_status")=="mirrored"
+            and row.get("image_storage_provider")=="bunny"
+            and source and row.get("source_image_url")==source
+            and isinstance(digest,str) and re.fullmatch(r"[0-9a-f]{64}",digest)
+            and isinstance(key,str)
+            and re.fullmatch(r"articles/"+digest[:2]+"/"+digest+r"\.(?:png|jpe?g|webp|gif|avif)",key)
+            and hosted=="https://images.treasurecoast.today/"+key):
+        values.add(hosted)
+    return values
+
+
 def patch_data_cards(doc,row,rows,new):
     # Some production cards have no permalink: require unique exact headline,
-    # matching teaser, publication timestamp and original image, not headline alone.
+    # matching teaser, a verified publication/update instant and image identity.
     slug=row["slug"]
     unique=sum(r.get("headline")==row.get("headline") for r in rows if isinstance(r,dict))==1
     count=0
@@ -354,7 +388,7 @@ def patch_data_cards(doc,row,rows,new):
             identity=obj.get("slug")==slug or route(obj.get("article_url") or obj.get("url"))==slug
             title=obj.get("headline")==row.get("headline") and "image_url" in obj
             if identity or title:
-                if not identity and not (unique and obj.get("teaser")==row.get("teaser") and obj.get("published")==row.get("first_published") and obj.get("image_url")==row.get("image_url")):
+                if not identity and not (unique and obj.get("teaser")==row.get("teaser") and card_publication_time_matches(obj,row) and obj.get("image_url") in archive_card_image_urls(row)):
                     raise ValueError("Headline-only card cannot be safely matched to a publication")
                 if "image_url" in obj:
                     obj["image_url"]=new

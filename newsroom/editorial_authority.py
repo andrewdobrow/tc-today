@@ -28,7 +28,7 @@ from inline_presentation import editorial_html, inline_blocks, restore_inline
 from stage_copy import (CONTENT_LEDGER,normalized,patch_article_copy,patch_copy_cards,BodyPolicy)
 from stage_publish import (verify_stage,json_bytes,route,FIGURE,attr,opener,esc,ITEM,
                            OVERRIDES,AUTHORITY,APP,PROTECTED,sponsored_stage_transform,
-                           STAGE_ORIGIN)
+                           STAGE_ORIGIN,card_publication_time_matches,archive_card_image_urls)
 
 from media_authority import (MEDIA_LOCKS,FEATURE_FIELDS,featured,metadata as feature_metadata,
                              schema_image,featured_values,project_article as project_feature_article,
@@ -291,7 +291,7 @@ def project_data(doc,row,rows,locks,body_aliases,*,image_aliases=()):
     slug=row["slug"];heads=locks.get("headline",{"accepted":[row["headline"]]})["accepted"]
     teasers=locks.get("teaser",{"accepted":[row["teaser"]]})["accepted"]
     body_values={normalized(v) for v in body_aliases}
-    img_values=set(image_aliases) if "featured" in locks else {row["image_url"]}
+    img_values=set(image_aliases) if "featured" in locks else archive_card_image_urls(row)
     def visit(obj):
         if isinstance(obj,list):
             for x in obj:visit(x)
@@ -303,8 +303,7 @@ def project_data(doc,row,rows,locks,body_aliases,*,image_aliases=()):
                     raise ValueError("Data card publication identity conflicts with approval")
                 if not direct:
                     if (any(r.get("slug")!=slug and r.get("headline")==obj["headline"] for r in rows) or obj.get("teaser") not in teasers or
-                        obj.get("image_url") not in img_values or not (obj.get("published")==row.get("first_published") or
-                        (datetime_value(obj.get("published")) and datetime_value(obj.get("published"))==datetime_value(row.get("first_published"))))):
+                        obj.get("image_url") not in img_values or not card_publication_time_matches(obj,row)):
                         raise ValueError("Ambiguous headline-only data card on replay")
                 for k in ("headline","teaser"):
                     if k in locks and k in obj:obj[k]=known(locks[k],obj[k],"data "+k)
