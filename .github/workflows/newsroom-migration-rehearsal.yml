@@ -7,6 +7,10 @@ on:
       - 'scripts/enforce_sponsored_source_policy.py'
       - 'newsroom/migration_compatibility.py'
       - 'newsroom/private_release.py'
+      - 'newsroom/artifact_readback.py'
+      - 'newsroom/bunny_delivery.py'
+      - 'newsroom/media_authority.py'
+      - 'newsroom/stage_publish.py'
       - 'newsroom/private_reference_policy.py'
       - 'newsroom/publish_transaction.py'
       - 'newsroom/public_reference_projection.py'
@@ -105,3 +109,10 @@ jobs:
       - name: Rehearse real approval, private Git tree, release and exact rollback
         run: |
           python -B scripts/rehearse_private_newsroom_release.py --disposable-checkout --baseline "$TCT_PUBLIC_ARTIFACT_BUNDLE" --scratch "$RUNNER_TEMP/tct-private-release"
+
+      - name: Rehearse synthetic featured and sponsored carousel releases and exact rollback
+        run: |
+          # Remove the verified headline rehearsal's private copy after its
+          # result was logged; retain the unchanged original artifact.
+          rm -rf -- "$RUNNER_TEMP/tct-private-release"
+          python -B scripts/rehearse_private_newsroom_release.py --disposable-checkout --baseline "$TCT_PUBLIC_ARTIFACT_BUNDLE" --scratch "$RUNNER_TEMP/tct-private-media-release" --media-rehearsal

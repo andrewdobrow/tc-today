@@ -68,7 +68,7 @@ class Quiet(SimpleHTTPRequestHandler):
         return None
 
 
-def http_readback(stage, manifest):
+def http_readback(stage, manifest, *, extra_paths=()):
     entries = {e["path"]: e for e in manifest["files"]}
     server = ThreadingHTTPServer(("127.0.0.1",0), partial(Quiet, directory=str(stage)))
     thread = Thread(target=server.serve_forever, daemon=True)
@@ -97,6 +97,8 @@ def http_readback(stage, manifest):
         for name in paths:
             route = "/" + name[:-len("index.html")] if name.endswith("index.html") else None
             read(name, route)
+        for name in extra_paths:
+            if name not in tested:read(name)
         app = json.loads(read("data/top-news-app-feed.json"))
         read("articles/" + app["hero"]["slug"] + ".html")
         # Real archive rehearsal: confirm every declared sponsored page and,
