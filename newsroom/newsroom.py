@@ -7,6 +7,7 @@ import re
 import secrets
 import sqlite3
 import sys
+import unicodedata
 from datetime import datetime, timezone
 from html.parser import HTMLParser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -769,15 +770,37 @@ def publication_cell(row):
     return (esc(row["published"]) + ('<small class="muted" style="display:block;margin-top:3px"><span class="badge">Updated</span> '+esc(updated)+'</small>' if updated else ""))
 
 
+def search_normalize(value):
+    folded=unicodedata.normalize("NFKD",str(value or "").casefold())
+    return "".join(c for c in folded if not unicodedata.combining(c))
+
+
+def search_terms(query):
+    normalized=search_normalize(query).strip()
+    # Treat punctuation, spacing, accents and case consistently. Preserve a
+    # literal punctuation-only search rather than treating it as an empty query.
+    return tuple(dict.fromkeys(re.findall(r"[^\W_]+",normalized))) or ((normalized,) if normalized else ())
+
+
 def article_query(db, route, q="", offset=0, *, limit=40):
     db.create_function("tct_archive_activity", 1, activity_sort_value, deterministic=True)
-    term = "%" + q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
-    where = " WHERE (c.headline LIKE ? ESCAPE '\\' OR c.category LIKE ? ESCAPE '\\' OR d.headline LIKE ? ESCAPE '\\')"
-    where += " AND d.revision IS NOT NULL" if route=="drafts" else " AND c.present=1"
+    terms=search_terms(q[:200])
+    where = " WHERE d.revision IS NOT NULL" if route=="drafts" else " WHERE c.present=1"
+    if terms:
+        def matches(headline,category,draft_headline):
+            fields=search_normalize(" ".join(str(v or "") for v in (headline,category,draft_headline)))
+            # Preserve the old partial-match behavior for a single term.
+            # Multiword searches require each complete word independently.
+            if len(terms)==1:
+                return int(terms[0] in fields)
+            words=set(re.findall(r"[^\W_]+",fields))
+            return int(all(term in words for term in terms))
+        db.create_function("tct_article_matches",3,matches,deterministic=True)
+        where+=" AND tct_article_matches(c.headline,c.category,d.headline)=1"
     joins = " FROM catalog c JOIN snapshots s ON s.slug=c.slug AND s.digest=c.digest LEFT JOIN drafts d ON d.slug=c.slug AND d.revision=(SELECT MAX(revision) FROM drafts WHERE slug=c.slug)"
-    count = db.execute("SELECT COUNT(*)"+joins+where,(term,term,term)).fetchone()[0]
+    count = db.execute("SELECT COUNT(*)"+joins+where).fetchone()[0]
     order = "d.saved_at DESC,c.slug DESC" if route=="drafts" else "tct_archive_activity(s.metadata) DESC,c.slug DESC"
-    rows = db.execute("SELECT c.*,d.revision,d.headline AS draft_headline,d.saved_at,d.source_digest,s.metadata AS archive_metadata"+joins+where+" ORDER BY "+order+" LIMIT ? OFFSET ?",(term,term,term,limit,offset)).fetchall()
+    rows = db.execute("SELECT c.*,d.revision,d.headline AS draft_headline,d.saved_at,d.source_digest,s.metadata AS archive_metadata"+joins+where+" ORDER BY "+order+" LIMIT ? OFFSET ?",(limit,offset)).fetchall()
     return count,rows
 
 

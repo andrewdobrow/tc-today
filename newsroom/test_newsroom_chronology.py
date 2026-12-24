@@ -97,6 +97,45 @@ class NewsroomChronology(unittest.TestCase):
         self.assertIs(public._archive_editorial_activity,ui._archive_editorial_activity)
 
 
+class NewsroomSearch(unittest.TestCase):
+    def test_and_search_separated_words_and_shared_drafts(self):
+        with tempfile.TemporaryDirectory() as tmp, closing(ui.connect(":memory:")) as db:
+            root=Path(tmp)
+            (root/"articles").mkdir()
+            rows=[entry("summer-reading","2026-07-30"),entry("reading-only","2026-12-01"),
+                  entry("list-only","2026-12-02"),entry("both-reversed","2026-12-03"),
+                  entry("category-match","2026-12-04"),entry("draft-match","2026-12-05"),
+                  entry("substring-only","2026-12-06")]
+            rows[0]["headline"]="TCT’s 2026 Summer Reading Picks: 12 Books to Add to Your List"
+            rows[1]["headline"]="Reading at the park"
+            rows[2]["headline"]="A weekend list"
+            rows[3]["headline"]="List of reading cafés"
+            rows[4]["headline"]="Reading club"
+            rows[4]["category_label"]="Local list"
+            rows[5]["headline"]="Newsletter report"
+            rows[6]["headline"]="Spreading news to journalists"
+            (root/"archive.json").write_text(json.dumps(rows))
+            for row in rows:
+                (root/"articles"/(row["slug"]+".html")).write_text('<div class="article-body"><p>Article text.</p></div>')
+            ui.import_archive(db,root)
+            def slugs(query,route="articles"):
+                return [r["slug"] for r in ui.article_query(db,route,q=query)[1]]
+            expected=["category-match","both-reversed","summer-reading"]
+            for query in ("reading list","list reading","READING   LIST","reading-list"):
+                self.assertEqual(slugs(query),expected)
+            self.assertEqual(slugs("reading list parks"),[])
+            self.assertIn("summer-reading",slugs("readin"))
+            self.assertEqual(slugs("cafes reading"),["both-reversed"])
+            self.assertEqual(slugs("tct’s reading list"),["summer-reading"])
+            # Shared draft headline is another searchable field, while the
+            # article list still follows published chronology.
+            db.execute("CREATE TEMP TABLE drafts(slug TEXT PRIMARY KEY,revision INTEGER,headline TEXT,saved_at TEXT,source_digest TEXT)")
+            db.execute("INSERT INTO temp.drafts VALUES(?,?,?,?,?)",("draft-match",1,"Reading project list","2026-12-24T01:00:00Z","digest"))
+            self.assertEqual(slugs("reading list"),["draft-match"]+expected)
+            self.assertEqual(slugs("reading list","drafts"),["draft-match"])
+            self.assertEqual(slugs("reading missing"),[])
+
+
 class FullArchiveChronology(unittest.TestCase):
     def test_actual_archive_matches_all_imported_article_positions(self):
         root=Path(__file__).resolve().parents[1]
@@ -111,6 +150,12 @@ class FullArchiveChronology(unittest.TestCase):
             self.assertEqual([r["slug"] for r in actual],expected)
             self.assertTrue(any(ui.update_date(r) for r in actual),"No validated material updates detected")
             print(f"Chronology parity: {n} actual archived articles")
+            # Regression from the user's real newsroom search.
+            target="2026-07-30-tcts-2026-summer-reading-picks-12-books-to-add-to-your-list"
+            self.assertIn(target,expected,"Reading Picks article unexpectedly missing from catalog")
+            matches=ui.article_query(db,"articles",q="reading list",limit=count)[1]
+            self.assertIn(target,[r["slug"] for r in matches])
+            print(f"Reading AND list: {len(matches)} real matching articles; requested article found")
 
 
 if __name__=="__main__":
