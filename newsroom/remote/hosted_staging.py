@@ -349,7 +349,7 @@ def transfer_publication(w, retained):
     return proof
 
 
-def refresh(repo,workspace,expected,previous_workspace,retain_publication=False):
+def refresh(repo,workspace,expected,previous_workspace,retain_publication=False,expected_approval_head=None):
     # Refresh only private code on top of the exact prior rendered source.
     # Re-running live presentation scripts could change date-sensitive output.
     # The earlier workspace and verified public artifact remain untouched.
@@ -365,6 +365,8 @@ def refresh(repo,workspace,expected,previous_workspace,retain_publication=False)
     if isolated_project(config["url"],config["public_key"],old/"source")!=STAGING_REF:
         raise StageError("Previous staging configuration is invalid")
     paths,delta=private_code_delta(repo,previous["source_commit"],expected)
+    if expected_approval_head is not None and (not retain_publication or not isinstance(expected_approval_head,str) or not HASH.fullmatch(expected_approval_head)
+            or expected_approval_head=="0"*64):raise StageError("Require the exact pending approval head and retained publication")
     retained=retained_publication(old,previous) if retain_publication else None
     w=private_dir(target,create=True)
     root=w/"source"
@@ -381,9 +383,12 @@ def refresh(repo,workspace,expected,previous_workspace,retain_publication=False)
     print("Staging refresh: verified unchanged public bytes; auditing the new editor",flush=True)
     extras={"refresh_kind":"private-code-only","previous_generation":previous["generation"]}
     if retained is not None:extras["retained_publication"]=retained[0]
+    if expected_approval_head is not None:extras["expected_approval_head"]=expected_approval_head
     current=finalize_prepared(root,w,expected,extras)
     proof=transfer_publication(w,retained) if retained is not None else None
-    sql=refresh_sql(config,previous,current,proof) if proof is not None else refresh_sql(config,previous,current)
+    if expected_approval_head is not None:
+        sql=refresh_sql(config,previous,current,proof,expected_approval_head=expected_approval_head)
+    else:sql=refresh_sql(config,previous,current,proof) if proof is not None else refresh_sql(config,previous,current)
     json_write(w/"backend.json",config)
     write_private(w/"refresh.sql",sql.encode())
     result={"previous":previous,"current":current}
@@ -481,6 +486,7 @@ def main():
     c=s.add_parser("configure");c.add_argument("--project-url",required=True);c.add_argument("--public-key",required=True);c.add_argument("--operator-id",required=True)
     ref=s.add_parser("refresh");ref.add_argument("--root",type=Path,default=Path.cwd());ref.add_argument("--expected-source",required=True);ref.add_argument("--previous-workspace",type=Path,default=DEFAULT_WORKSPACE)
     ref.add_argument("--retain-publication",action="store_true",help="Carry a completed private staging release and scoped publication key; no held fence")
+    ref.add_argument("--expected-approval-head",help="Exact current shared approval head, if approved edits are awaiting publication")
     s.add_parser("status")
     serve_parser=s.add_parser("serve");serve_parser.add_argument("--media-machine-id",help="Enable private staging upload after verifying the separate media account")
     serve_parser.add_argument("--enable-staging-publish",action="store_true",help="Opt in to publisher-only Cloudflare staging release; prompts for token")
@@ -489,7 +495,9 @@ def main():
         if a.command=="prepare":prepare(a.root,a.workspace,a.expected_source)
         elif a.command=="configure":configure(a.workspace,a.project_url,a.public_key,a.operator_id)
         elif a.command=="status":print(json.dumps(receipt(a.workspace)[1],sort_keys=True,indent=2))
-        elif a.command=="refresh":refresh(a.root,a.workspace,a.expected_source,a.previous_workspace,a.retain_publication)
+        elif a.command=="refresh":
+            if a.expected_approval_head is None:refresh(a.root,a.workspace,a.expected_source,a.previous_workspace,a.retain_publication)
+            else:refresh(a.root,a.workspace,a.expected_source,a.previous_workspace,a.retain_publication,a.expected_approval_head)
         else:serve(a.workspace,a.media_machine_id,a.enable_staging_publish)
     except (StageError,ValueError,OSError,subprocess.SubprocessError) as error:
         p.exit(1,"Staging stopped: "+str(error)+"\n")

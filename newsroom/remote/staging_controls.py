@@ -53,13 +53,17 @@ def validate_receipt(receipt):
     return receipt["generation"], receipt["key_sha256"], receipt["artifact_fingerprint"]
 
 
-def refresh_sql(config, previous, current, retained=None):
+def refresh_sql(config, previous, current, retained=None, *, expected_approval_head=None):
     """CAS only the editor binding; preserve drafts and verified staging releases."""
     operator = validate_config(config)
     old_generation, old_digest, old_artifact = validate_receipt(previous)
     generation, digest, artifact = validate_receipt(current)
     if old_artifact != artifact or old_generation == generation or old_digest == digest:
         raise ControlError("Refresh requires new unique credentials and an identical reviewed public artifact")
+    if expected_approval_head is not None and (retained is None or not isinstance(expected_approval_head,str)
+            or not HASH.fullmatch(expected_approval_head) or expected_approval_head=="0"*64
+            or current.get("expected_approval_head")!=expected_approval_head):
+        raise ControlError("An exact pending approval head requires a retained completed staging release")
     locks=""
     reason="no publishing or approval authority" if retained is None else "unchanged publication authority"
     if retained is None:
@@ -76,8 +80,10 @@ def refresh_sql(config, previous, current, retained=None):
                 or head=="0"*64 or not OID.fullmatch(candidate or "")
                 or type(fence) is not int or not 1<=fence<=9223372036854775807):
             raise ControlError("A valid completed staging publication receipt is required")
-        # With an existing release, the head, scoped key and last completed
-        # fence must still match exactly. No active or newer release may race us.
+        # The completed release binds its own head. A later explicitly reviewed
+        # approval head may be retained, provided both are in the append-only ledger.
+        current_head=expected_approval_head or head
+        # The scoped key and last completed fence must still match exactly.
         locks="""set local lock_timeout='5s';
 lock table tct_newsroom_private.editor_backend, tct_newsroom_private.operators,
  tct_newsroom_private.publication_backend, tct_newsroom_private.publication_runs,
@@ -93,7 +99,12 @@ lock table tct_newsroom_private.editor_backend, tct_newsroom_private.operators,
                      where fence={fence} and finished_at is not null and writer='hotfix' and phase='deploy'
                      and approval_head='{head}' and base_commit='{candidate}' and candidate_commit='{candidate}'
                      and fingerprint='{fingerprint}')
-     or not exists (select 1 from tct_newsroom_private.head where digest='{head}')"""
+     or not exists (select 1 from tct_newsroom_private.head where digest='{current_head}')"""
+        if current_head!=head:
+            guards+=f"""\n     or not exists (select 1 from tct_newsroom_private.events released
+         join tct_newsroom_private.events pending on pending.sequence>released.sequence
+         join tct_newsroom_private.head h on h.sequence=pending.sequence and h.digest=pending.digest
+         where released.digest='{head}' and pending.digest='{current_head}')"""
     return f"""-- Apply only to isolated staging project {STAGING_REF}.
 -- Stop the old staging server before switching this generation.
 begin;

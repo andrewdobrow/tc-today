@@ -9,6 +9,7 @@ from public_artifact import allowed
 
 # Exact filenames, version fields, required shape and invariant flags.
 SCHEMAS = {
+    "material-update-publication-invariant.json": ("schema_version", 3, {"selected_canonical_count": int, "waived_canonical_count": int, "partial_waiver_count": int, "expected_canonical_count": int, "applied_canonical_count": int, "missing_canonical_count": int, "stale_headline_count": int, "retained_advanced_headline_count": int, "retained_advanced_headlines": list, "expected": list, "waived": list, "partial_waivers": list, "applied_target_slugs": list, "missing_target_slugs": list, "stale_headlines": list}, {"policy": "every_selected_validated_material_update_must_commit_and_advance_headline_unless_explicitly_source_bound_held", "passed": True}),
     "canonical-hero-freshness-contract.json": ("version", "1.2", {"action": str, "before": dict, "after": dict, "fresh_candidates": list, "same_run_material_update_candidates": list, "full_archive_candidate_pool": dict}, {"passed": True}),
     "cross-source-update-identity.json": ("schema_version", 2, {"summary": dict, "authority_contract": dict, "violations": list, "matches": list}, {"policy": "candidate_retrieval_is_not_canonical_write_authority", "passed": True}),
     "event-identity-authority.json": ("schema_version", 2, {"summary": dict, "authority_contract": dict, "violations": list, "matches": list}, {"policy": "candidate_retrieval_is_not_canonical_write_authority", "passed": True}),
@@ -103,7 +104,40 @@ def reviewed_observability_activation(doc):
     return True
 
 
+def reviewed_material_update_report(doc):
+    """A passed, source-bound engine report is evidence only, never copy authority."""
+    counts={"waived_canonical_count":"waived","partial_waiver_count":"partial_waivers",
+            "expected_canonical_count":"expected","applied_canonical_count":"applied_target_slugs",
+            "missing_canonical_count":"missing_target_slugs","stale_headline_count":"stale_headlines",
+            "retained_advanced_headline_count":"retained_advanced_headlines"}
+    if any(doc[count]!=len(doc[key]) for count,key in counts.items()):
+        return False
+    if (doc["missing_canonical_count"] or doc["stale_headline_count"]
+            or doc["selected_canonical_count"]!=doc["waived_canonical_count"]+doc["expected_canonical_count"]
+            or doc["partial_waiver_count"]>doc["expected_canonical_count"]):
+        return False
+    def strings(values):
+        return isinstance(values,list) and all(isinstance(v,str) and v for v in values)
+    if not strings(doc["applied_target_slugs"]) or len(set(doc["applied_target_slugs"]))!=len(doc["applied_target_slugs"]):
+        return False
+    expected=doc["expected"];waived=doc["waived"]
+    if any(not isinstance(r,dict) or not isinstance(r.get("canonical_slug"),str)
+           or not r["canonical_slug"] for r in expected+waived):
+        return False
+    selected=[r["canonical_slug"] for r in expected+waived]
+    if len(set(selected))!=len(selected) or not {r["canonical_slug"] for r in expected}<=set(doc["applied_target_slugs"]):
+        return False
+    for r in waived:
+        chosen=r.get("selected_source_urls");covered=r.get("waived_source_urls");reasons=r.get("reasons")
+        if not (strings(chosen) and chosen and strings(covered) and set(chosen)==set(covered)
+                and strings(reasons) and reasons):
+            return False
+    return True
+
+
 def reviewed_report_invariants(path, doc):
+    if path == "data/material-update-publication-invariant.json":
+        return reviewed_material_update_report(doc)
     if path == "data/editorial_observability.json":
         return reviewed_observability_activation(doc)
     if path in {"data/cross-source-update-identity.json", "data/event-identity-authority.json"}:

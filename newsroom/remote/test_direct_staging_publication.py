@@ -186,5 +186,24 @@ class ControllerTests(unittest.TestCase):
         self.assertIn("lock table",sql)
         self.assertNotIn("delete from",sql.lower())
 
+
+    def test_retained_refresh_can_preserve_exact_pending_approval_head(self):
+        old={"mode":"private-hosted-staging","production_enabled":False,"generation":GEN,
+             "key_sha256":"8"*64,"artifact_fingerprint":"9"*64}
+        new={**old,"generation":"a"*40,"key_sha256":"b"*64,"expected_approval_head":OTHER}
+        proof={"publication_key_sha256":"c"*64,"approval_head":HEAD,"candidate_commit":"5"*40,
+               "projection_fingerprint":"4"*64,"fence":1}
+        sql=refresh_sql(CONFIG,old,new,proof,expected_approval_head=OTHER)
+        self.assertIn("approval_head='"+HEAD+"'",sql)
+        self.assertIn("head where digest='"+OTHER+"'",sql)
+        self.assertIn("released.digest='"+HEAD+"' and pending.digest='"+OTHER+"'",sql)
+        self.assertIn("pending.sequence>released.sequence",sql)
+        self.assertIn("finished_at is null or fence>1",sql)
+        self.assertNotIn("delete from",sql.lower())
+        with self.assertRaises(ValueError):
+            refresh_sql(CONFIG,old,new,proof,expected_approval_head="bad")
+        with self.assertRaises(ValueError):
+            refresh_sql(CONFIG,old,new,expected_approval_head=OTHER)
+
 if __name__=="__main__":
     unittest.main()

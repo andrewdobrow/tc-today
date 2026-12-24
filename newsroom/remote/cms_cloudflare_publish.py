@@ -89,7 +89,13 @@ def prepare(work, w, receipt, db, head, active):
     repo = Path(stage.git(candidate, "rev-parse", "--absolute-git-dir"))
     overlay = work / "replay"
     print("Replaying approved editorial changes across public surfaces...", flush=True)
-    replay(candidate, db, overlay, public_presentation=True)
+    evidence = replay(candidate, db, overlay, public_presentation=True)
+    # Only file paths from the verified private manifest, never draft or report
+    # contents, appear in local diagnostics. The guard below remains mandatory.
+    for diagnostic in evidence.get("diagnostics", []):
+        path=diagnostic.get("path")
+        if isinstance(path,str) and len(path)<=256 and all(ch.isalnum() or ch in "._/-" for ch in path):
+            print("TCT_STAGING_REFERENCE_BLOCKED", path, flush=True)
     manifest = validate_overlay(candidate, overlay, head)
     if not manifest["files"]:
         raise ValueError("No approved publication changes relative to the frozen staging source")

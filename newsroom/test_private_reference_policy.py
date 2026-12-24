@@ -108,3 +108,32 @@ class PrivateReferenceTests(unittest.TestCase):
         self.assertFalse(recognized_private_reference("data/editorial_activation.json",json.dumps(dict(a,publication_behavior_changed=True))))
         r=reports["story-suppression-report.json"]
         self.assertFalse(recognized_private_reference("data/story-suppression-report.json",json.dumps(dict(r,retained_suppressions=1))))
+
+
+    def test_material_update_invariant_is_private_passed_source_bound_evidence(self):
+        path="data/material-update-publication-invariant.json"
+        doc=dict(schema_version=3,policy="every_selected_validated_material_update_must_commit_and_advance_headline_unless_explicitly_source_bound_held",passed=True,
+                 selected_canonical_count=1,waived_canonical_count=1,partial_waiver_count=0,
+                 expected_canonical_count=0,applied_canonical_count=0,missing_canonical_count=0,
+                 stale_headline_count=0,retained_advanced_headline_count=0,
+                 retained_advanced_headlines=[],expected=[],partial_waivers=[],applied_target_slugs=[],
+                 missing_target_slugs=[],stale_headlines=[],
+                 waived=[dict(canonical_slug="2026-12-21-example",
+                             selected_source_urls=["https://example.com/source"],
+                             waived_source_urls=["https://example.com/source"],
+                             reasons=["editorial_hold"])])
+        def check(d=doc,p=path):return recognized_private_reference(p,json.dumps(d))
+        self.assertTrue(check())
+        self.assertFalse(check(p="data/unknown-material-update-publication-invariant.json"))
+        for k,bad in (("schema_version",4),("passed",False),("passed",1),("policy","unknown"),
+                      ("selected_canonical_count",2),("waived_canonical_count",0),
+                      ("missing_canonical_count",1),("stale_headline_count",1),
+                      ("waived",[dict(doc["waived"][0],waived_source_urls=[])]),
+                      ("waived",[dict(doc["waived"][0],selected_source_urls=["a","b"],waived_source_urls=["a"])])):
+            with self.subTest(field=k):
+                self.assertFalse(check(dict(doc,**{k:bad})))
+        applied=dict(doc,waived=[],waived_canonical_count=0,expected_canonical_count=1,
+                     expected=[{"canonical_slug":"2026-12-21-example"}],
+                     applied_canonical_count=1,applied_target_slugs=["2026-12-21-example"])
+        self.assertTrue(check(applied))
+        self.assertFalse(check(dict(applied,applied_target_slugs=["unrelated"])))
