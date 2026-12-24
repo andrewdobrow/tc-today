@@ -4,30 +4,25 @@
 
 ## Hero
 
-- Current: **Woman charged with murder in Fort Pierce infant’s death gets $510,000 bond**
+- Current: **Creative Arts Academy of St. Lucie names Hailey Baccaray Outstanding First-Year Teacher**
 - Recommended: **Woman charged with murder in Fort Pierce infant’s death gets $510,000 bond**
-- Recommendation: KEEP (not enforced)
+- Recommendation: CHANGE (not enforced)
 
 ## Top Stories deck
 
 | Rank | Current | Recommended | Score | Why |
 | ---: | --- | --- | ---: | --- |
-| 1 | Fort Pierce revises 20-year growth plan following state objections | $750,000 bond set for St. Lucie County man accused of setting girlfriend on fire | 57 | importance 0; freshness 56.55; urgency 8/10; validated material update |
-| 2 | $750,000 bond set for St. Lucie County man accused of setting girlfriend on fire | St. Lucie County sheriff warns of jury duty payment scam | 54 | importance 0; freshness 79.99; urgency 7/10 |
-| 3 | Man arrested in Martin County after allegedly grabbing 14-year-old in car | Man arrested in Martin County after allegedly grabbing 14-year-old in car | 53 | importance 0; freshness 64.92; urgency 8/10 |
-| 4 | St. Lucie County sheriff warns of jury duty payment scam | Looking for something to do this weekend? Here are the Top 5 local events for Dec. 25–27 | 43 | importance 0; freshness 56.55; urgency 6/10 |
-| 5 | Looking for something to do this weekend? Here are the Top 5 local events for Dec. 25–27 | Creative Arts Academy of St. Lucie names Hailey Baccaray Outstanding First-Year Teacher | 45 | importance 0; freshness 80.0; urgency 3/10; -4 county saturation |
-| 6 | Creative Arts Academy of St. Lucie names Hailey Baccaray Outstanding First-Year Teacher | Real Infusions brings a more comfortable approach to infusion therapy to Stuart | 39 | importance 0; freshness 57.3; urgency 4/10 |
-| 7 | Real Infusions brings a more comfortable approach to infusion therapy to Stuart | Fort Pierce revises 20-year growth plan following state objections | 35 | importance 0; freshness 23.52; urgency 6/10; -6 category saturation; -8 county saturation |
+| 1 | Woman charged with murder in Fort Pierce infant’s death gets $510,000 bond | Woman charged with murder in Fort Pierce infant’s death gets $510,000 bond | 63 | importance 0; freshness 83.26; urgency 8/10; validated material update |
+| 2 | $750,000 bond set for St. Lucie County man accused of setting girlfriend on fire | $750,000 bond set for St. Lucie County man accused of setting girlfriend on fire | 56 | importance 0; freshness 51.58; urgency 8/10; validated material update |
+| 3 | Man arrested in Martin County after allegedly grabbing 14-year-old in car | St. Lucie County sheriff warns of jury duty payment scam | 53 | importance 0; freshness 75.02; urgency 7/10 |
+| 4 | St. Lucie County sheriff warns of jury duty payment scam | Man arrested in Martin County after allegedly grabbing 14-year-old in car | 51 | importance 0; freshness 59.95; urgency 8/10 |
+| 5 | Looking for something to do this weekend? Here are the Top 5 local events for Dec. 25–27 | Looking for something to do this weekend? Here are the Top 5 local events for Dec. 25–27 | 42 | importance 0; freshness 51.58; urgency 6/10 |
+| 6 | Real Infusions brings a more comfortable approach to infusion therapy to Stuart | Real Infusions brings a more comfortable approach to infusion therapy to Stuart | 37 | importance 0; freshness 52.33; urgency 4/10 |
 
 ## Recommended moves
 
-- **Fort Pierce revises 20-year growth plan following state objections**: 1 → 7 — importance 0; freshness 23.52; urgency 6/10; -6 category saturation; -8 county saturation
-- **St. Lucie County sheriff warns of jury duty payment scam**: 4 → 2 — importance 0; freshness 79.99; urgency 7/10
-- **$750,000 bond set for St. Lucie County man accused of setting girlfriend on fire**: 2 → 1 — importance 0; freshness 56.55; urgency 8/10; validated material update
-- **Creative Arts Academy of St. Lucie names Hailey Baccaray Outstanding First-Year Teacher**: 6 → 5 — importance 0; freshness 80.0; urgency 3/10; -4 county saturation
-- **Looking for something to do this weekend? Here are the Top 5 local events for Dec. 25–27**: 5 → 4 — importance 0; freshness 56.55; urgency 6/10
-- **Real Infusions brings a more comfortable approach to infusion therapy to Stuart**: 7 → 6 — importance 0; freshness 57.3; urgency 4/10
+- **St. Lucie County sheriff warns of jury duty payment scam**: 4 → 3 — importance 0; freshness 75.02; urgency 7/10
+- **Man arrested in Martin County after allegedly grabbing 14-year-old in car**: 3 → 4 — importance 0; freshness 59.95; urgency 8/10
 
 ## Guardrails
 
