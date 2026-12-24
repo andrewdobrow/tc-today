@@ -44,6 +44,15 @@ const HEADERS = {
   "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=()",
   "Content-Security-Policy": "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://images.treasurecoast.today; connect-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src 'none'; frame-ancestors 'none'; worker-src 'none'; media-src 'self'",
 };
+const MORNING_BRIEF_PREVIEW = `<div class="formkit-form tct-staging-morning-brief" role="group" aria-label="Treasure Coast Morning Brief signup preview" style="box-sizing:border-box;padding:clamp(18px,3vw,30px);background:#f1f7f3;color:#143d2e;text-align:center;">
+  <h2 style="margin:0 0 8px;font:650 clamp(21px,2.7vw,29px)/1.2 Georgia,serif;letter-spacing:-.02em;color:#143d2e;">The Treasure Coast Morning Brief</h2>
+  <p style="margin:0 0 16px;font:400 14px/1.5 'DM Sans',sans-serif;color:#334c41;">Get the day's top local stories delivered to your inbox.</p>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;max-width:540px;margin:0 auto;align-items:stretch;">
+    <input type="email" placeholder="Email address" aria-label="Email address (preview only)" disabled style="flex:1 1 210px;min-width:0;width:100%;box-sizing:border-box;min-height:46px;padding:10px 14px;border:1px solid #b8c9bf;border-radius:6px;background:white;color:#334c41;font:400 14px/1.3 'DM Sans',sans-serif;opacity:1;">
+    <button type="button" disabled style="flex:1 0 125px;min-height:46px;padding:10px 18px;border:0;border-radius:6px;background:#174f3d;color:white;font:700 14px/1.3 'DM Sans',sans-serif;opacity:1;cursor:default;">Subscribe</button>
+  </div>
+  <small style="display:block;margin-top:10px;font:500 11px/1.4 'DM Sans',sans-serif;color:#4c685b;">Staging preview only · Signup disabled</small>
+</div>`;
 const STAGING_GUARD = `<script>(function(){
   function safe(value) {
     try {
@@ -94,6 +103,14 @@ function htmlPreview(response, base) {
   on("head", {element(e) {e.prepend(STAGING_GUARD, {html: true});}});
   on("base, iframe, object, embed, meta[http-equiv=\"refresh\" i]", {element(e) { e.remove(); }});
   on("script[src]", {element(e) {
+    const embed = parse(e.getAttribute("src"), base);
+    // Only replace the existing, reviewed inline Morning Brief embed.
+    // No executable Kit script, form action, enabled input or submission.
+    if (embed && embed.origin === "https://treasure-coast-today.kit.com" &&
+        embed.pathname === "/30e15672d3/index.js" && e.getAttribute("data-uid") === "30e15672d3") {
+      e.replace(MORNING_BRIEF_PREVIEW, {html: true});
+      return;
+    }
     const value = mapping(e.getAttribute("src"), base);
     if (!value || OMIT.has(new URL(value, base).pathname)) e.remove();
     else e.setAttribute("src", value);
