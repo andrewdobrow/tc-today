@@ -86,12 +86,13 @@ def diagnostic_application(app):
     response. Never log exception messages, request values, source text,
     secrets, local directory names or draft identities.
     """
-    target = getattr(type(app).__call__, "__code__", None)
+    targets = {getattr(type(app).__call__, "__code__", None),
+               getattr(getattr(type(app), "handle", None), "__code__", None)} - {None}
 
     def traced(env, start):
         path = env.get("PATH_INFO", "")
         if (path not in ("/article", "/preflight", "/review", "/approve")
-                or target is None or sys.gettrace() is not None):
+                or not targets or sys.gettrace() is not None):
             return app(env, start)
         failure = None
         status = ""
@@ -109,7 +110,7 @@ def diagnostic_application(app):
             return local_trace
 
         def global_trace(frame, event, arg):
-            if event == "call" and frame.f_code is target:
+            if event == "call" and frame.f_code in targets:
                 frame.f_trace_lines = False
                 frame.f_trace_opcodes = False
                 return local_trace
