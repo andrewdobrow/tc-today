@@ -24,6 +24,7 @@ from newsroom import DEFAULT_DB,text_from_html
 from publish_plan import scan_surfaces,safe_path
 from public_reference_projection import INDEXES, project_index
 from private_reference_policy import recognized_private_reference
+from inline_presentation import editorial_html, inline_blocks, restore_inline
 from stage_copy import (CONTENT_LEDGER,normalized,patch_article_copy,patch_copy_cards,BodyPolicy)
 from stage_publish import (verify_stage,json_bytes,route,FIGURE,attr,opener,esc,ITEM,
                            OVERRIDES,AUTHORITY,APP,PROTECTED,sponsored_stage_transform,
@@ -122,9 +123,12 @@ def stage_values(path):
     if m["version"]==3 and m.get("operation")=="copy_only":
         for k in ("headline","teaser"):
             if b[k]!=a[k]:values[k]=[b[k],a[k]]
-        if before["body_html"]!=after["body_html"]:
-            BodyPolicy(after["body_html"])
-            values["body_html"]=[before["body_html"],after["body_html"]]
+        if inline_blocks(before["body_html"])!=inline_blocks(after["body_html"]):
+            raise ValueError("Approval changed generated inline recommendation")
+        prior_body=editorial_html(before["body_html"]);approved_body=editorial_html(after["body_html"])
+        if prior_body!=approved_body:
+            BodyPolicy(approved_body)
+            values["body_html"]=[prior_body,approved_body]
     elif m["version"]==2 and not m.get("featured_changed") and m.get("assets")==[]:
         # Only already-published gallery references may be approved before
         # immutable remote delivery. Never store reserved .invalid URLs.
@@ -162,7 +166,7 @@ def stage_values(path):
     return {"stage_digest":stage_hash(path),"source_digest":m["source_digest"],"saved_revision":m["revision"],"slug":slug,
             "publication_id":pub,"anchor":material_anchor(b,before),"stage_base":{k:v[0] for k,v in values.items()},
             "stage_desired":{k:v[1] for k,v in values.items()},"lead_url":a["image_url"] if "hero_html" in values else None,"receipts":receipts,"image_aliases":image_aliases,
-            "source_state":{"headline":b["headline"],"teaser":b["teaser"],"body_html":before["body_html"],
+            "source_state":{"headline":b["headline"],"teaser":b["teaser"],"body_html":editorial_html(before["body_html"]),
                             "carousel_images":b.get("carousel_images") or [],"hero_html":hero(original.decode()).group(),
                             "featured":featured(b),"feature_meta":feature_metadata(before),"feature_schema":schema_image(before)},
             "source_lead_url":b["image_url"]}
@@ -368,11 +372,14 @@ def replay(root,db,output,*,allow_simulated=False,public_presentation=False):
             if k in locks:new[k]=known(locks[k],row[k],"archive "+k)
         if "headline" in locks:
             if any(r.get("slug")!=slug and r.get("headline") in locks["headline"]["accepted"] for r in rows):raise ValueError("Approved headline collides with another publication")
-        old_plain=text_from_html(before["body_html"])
-        body=known(locks["body_html"],before["body_html"],"article body") if "body_html" in locks else None
-        body_aliases=[text_from_html(v) for v in locks["body_html"]["accepted"]] if body is not None else [old_plain]
-        new_plain=text_from_html(body) if body is not None else old_plain
-        if body is not None:BodyPolicy(body)
+        old_body=editorial_html(before["body_html"]);old_plain=text_from_html(old_body)
+        approved_body=known(locks["body_html"],old_body,"article body") if "body_html" in locks else None
+        body_aliases=[text_from_html(v) for v in locks["body_html"]["accepted"]] if approved_body is not None else [old_plain]
+        new_plain=text_from_html(approved_body) if approved_body is not None else old_plain
+        body=None
+        if approved_body is not None:
+            BodyPolicy(approved_body)
+            body=before["body_html"] if approved_body==old_body else restore_inline(before["body_html"],approved_body)
         alias=alias_map(locks)
         if set(locks)&{"headline","teaser","body_html"}:
             markup=patch_article_copy(markup,row,new,body,replay_aliases=alias)

@@ -14,7 +14,9 @@ import xml.etree.ElementTree as ET
 from content_contract import (ArticlePage,SITE,sha,valid_slug,declared_sponsored,
                               editorially_quarantined,datetime_value,sponsored_render_check)
 from newsroom import (get_article,latest,source_gallery,draft_gallery,sanitize,
-                      plain_html,text_from_html,safe_link,RichParser)
+                      plain_html,text_from_html,safe_link,RichParser,
+                      editorial_draft_html,editorial_body_changed)
+from inline_presentation import editorial_html, inline_blocks, restore_inline
 from publish_plan import scan_surfaces,audit_gate,checkout_identity,safe_path
 from public_reference_projection import INDEXES, project_index
 from private_reference_policy import recognized_private_reference
@@ -79,7 +81,7 @@ class BodyPolicy(HTMLParser):
         raise ValueError("Unexpected declaration in original body")
 
 def render_body(source,draft,sponsored):
-    prior=BodyPolicy(source)
+    prior=BodyPolicy(editorial_html(source))
     # Drafts are sanitized on save; verify the supported structure again.
     BodyPolicy(draft)
     if sanitize(draft)!=draft or not text_from_html(draft).strip():
@@ -109,7 +111,7 @@ def render_body(source,draft,sponsored):
     rendered=TAG.sub(tags,draft)
     if sanitize(rendered)!=draft:
         raise ValueError("Formatted rendering diverged from saved editorial copy")
-    return rendered
+    return restore_inline(source,rendered)
 
 def patch_article_copy(markup,row,new,body_html=None,*,replay_aliases=None):
     slug=row["slug"];old_head=row["headline"];old_teaser=row["teaser"]
@@ -338,9 +340,8 @@ def stage_copy(db,root,audit_path,slug,revision,dest):
     if warning or orig!=gallery or draft["image_url"]!=article["image_url"]:raise ValueError("Copy staging requires a copy-only saved revision; media changes need separate staging")
     source_body=ArticlePage(article["source_html"]).evidence()["body_html"]
     if not source_body:raise ValueError("Missing or ambiguous original body")
-    source_rich=sanitize(article["source_html"],extract=True) or plain_html(article["body"])
-    rich=sanitize(draft["body_html"]) if draft["body_html"] is not None else plain_html(draft["body"])
-    body_changed=(rich!=source_rich if draft["body_html"] is not None else draft["body"]!=article["body"])
+    rich=editorial_draft_html(article,draft)
+    body_changed=editorial_body_changed(article,draft)
     new={k:draft[k] for k in ("headline","teaser")}
     if not new["headline"].strip() or len(new["headline"])>350 or len(new["teaser"])>2000 or any(re.search(r'[\x00-\x1f\x7f]',v) for v in new.values()):raise ValueError("Review headline and teaser length or control characters")
     if not body_changed and all(new[k]==row[k] for k in new):raise ValueError("No changed copy fields")
@@ -441,6 +442,7 @@ def verify_copy_package(dest,m,seen):
     if page["headline"]!=m["headline"] or sha(page["body_html"].encode())!=m["body_digest"] or page["canonical_links"]!=[SITE+"/articles/"+m["slug"]+".html"]:raise ValueError("Copy package article mismatch")
     for field in ("canonical_links","byline","hero_images","hero_carousel","captions","sponsored_markup"):
         if original[field]!=page[field]:raise ValueError("Copy package changed article identity or photos")
+    if inline_blocks(original["body_html"])!=inline_blocks(page["body_html"]):raise ValueError("Copy package changed generated inline recommendation")
     if not m["body_changed"] and original["body_html"]!=page["body_html"]:raise ValueError("Headline-only copy changed body")
     a=copy.deepcopy(original["article_schemas"]);b=copy.deepcopy(page["article_schemas"])
     for obj in a+b:

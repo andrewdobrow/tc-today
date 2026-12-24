@@ -22,7 +22,7 @@ import xml.etree.ElementTree as ET
 from content_contract import (ArticlePage, SITE, sha, local_slug, editorially_quarantined,
                               declared_sponsored, sponsored_render_check, valid_slug)
 from newsroom import (get_article, latest, source_gallery, draft_gallery, sanitize,
-                      plain_html, normalize_gallery, DEFAULT_DB)
+                      plain_html, normalize_gallery, DEFAULT_DB, editorial_body_changed)
 from publish_plan import scan_surfaces, audit_gate, checkout_identity, safe_path
 from media_store import verified_asset, inspect_image
 from public_reference_projection import INDEXES, project_index
@@ -771,9 +771,8 @@ def stage_revision(db,root,audit_path,slug,revision,dest,alternate="",credit="")
     article=get_article(db,slug);draft=latest(db,slug)
     if not article or not draft:
         raise ValueError("Saved revision is missing")
-    rich=sanitize(article["source_html"],extract=True) or plain_html(article["body"])
     copy_changed=(any(draft[k]!=article[k] for k in ("headline","teaser"))
-                  or (sanitize(draft["body_html"])!=rich if draft["body_html"] is not None else draft["body"]!=article["body"]))
+                  or editorial_body_changed(article,draft))
     if copy_changed:
         from stage_copy import stage_copy
         return stage_copy(db,root,audit_path,slug,revision,dest)

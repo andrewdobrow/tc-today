@@ -4,6 +4,7 @@ import hashlib
 import html
 import json
 import re
+from inline_presentation import editorial_html, inline_blocks, equivalent_rich
 import secrets
 import sqlite3
 import sys
@@ -127,7 +128,7 @@ def import_archive(db, root):
         source = path.read_bytes()
         markup = source.decode("utf-8")
         parser = BodyParser()
-        parser.feed(markup)
+        parser.feed(editorial_html(markup))
         parser.close()
         if not parser.found or not parser.body:
             skipped.append((slug, "no readable article body"))
@@ -411,13 +412,32 @@ def safe_link(href):
 
 def sanitize(markup, extract=False):
     parser = RichParser(extract)
-    parser.feed(markup)
+    parser.feed(editorial_html(markup) if extract else markup)
     return parser.result()
+
+
+def editorial_draft_html(article, draft):
+    """Remove a unique exact flattened renderer card from legacy rich drafts."""
+    if draft["body_html"] is None:
+        return plain_html(draft["body"])
+    rich = sanitize(draft["body_html"])
+    for block in inline_blocks(article["source_html"]):
+        legacy = sanitize(block)
+        if legacy and rich.count(legacy) == 1:
+            rich = rich.replace(legacy, "", 1)
+    return rich
+
+
+def editorial_body_changed(article, draft):
+    if draft["body_html"] is None:
+        return draft["body"] != article["body"]
+    source = sanitize(article["source_html"], extract=True) or plain_html(article["body"])
+    return not equivalent_rich(editorial_draft_html(article, draft), source)
 
 
 def text_from_html(markup):
     parser = BodyParser()
-    parser.feed('<div class="article-body">'+markup+'</div>')
+    parser.feed('<div class="article-body">'+editorial_html(markup)+'</div>')
     parser.close()
     return parser.body
 
@@ -946,7 +966,7 @@ def editor_page(db, slug, token, saved=False, *, shared=False, read_only=False, 
     source_stale=not article["present"] or (draft and draft["source_digest"]!=article["digest"])
     stale=source_stale or read_only
     values=draft or article
-    rich=(sanitize(draft["body_html"]) if draft and draft["body_html"] is not None else plain_html(draft["body"])) if draft else sanitize(article["source_html"],extract=True)
+    rich=editorial_draft_html(article,draft) if draft else sanitize(article["source_html"],extract=True)
     if not rich.strip():
         rich=plain_html(values["body"])
     body='<div class="heading"><div><a href="/articles">← All articles</a><h1 style="margin-top:7px">Edit article</h1><p class="muted">'+esc(article["category"])+' · '+esc(article["published"])+'</p></div><div class="editor-actions"><button id="preview" type="button" class="secondary">Preview body</button><button form="article-form"'+(" disabled" if stale else "")+'>Save draft</button></div></div>'

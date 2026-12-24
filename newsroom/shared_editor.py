@@ -344,7 +344,10 @@ def prepare_review(catalog,backend,audit_path,slug,revision,directory,storage=No
         from editorial_authority import article_row
         old=article_row((dest/"before/archive.json").read_bytes(),slug)
         new=article_row((dest/"rendered/archive.json").read_bytes(),slug)
-        m=dict(m,review_media={"old_lead":old.get("image_url"),"lead":new.get("image_url"),
+        from content_contract import ArticlePage
+        from inline_presentation import editorial_html
+        reviewed_body=ArticlePage((dest/"rendered"/"articles"/(slug+".html")).read_text()).evidence()["body_html"]
+        m=dict(m,review_body_html=ui.sanitize(editorial_html(reviewed_body)),review_media={"old_lead":old.get("image_url"),"lead":new.get("image_url"),
                                "old_gallery":old.get("carousel_images") or [],"gallery":new.get("carousel_images") or []})
         return review,m,record
 
@@ -643,7 +646,7 @@ class App:
                             confirmation='<p class="notice">Public Bunny delivery is disabled in this preview. The staged photos remain private; approval is blocked until verified delivery is enabled.</p>'
                     else:
                         confirmation='<form action="/approve" method="post">'+field("token",session.csrf)+field("review",review.nonce)+'<button>Approve exact saved revision</button></form>'
-                    body='<div class="heading"><div><h1>Review editorial approval</h1><p>Saved revision '+str(revision)+' · '+str(len(m["files"]))+' verified staged files</p></div><span class="badge warn">Not published</span></div><section class="panel"><h2>'+ui.esc(p["headline"])+'</h2><p>'+ui.esc(p["teaser"])+'</p><div class="rich-editor">'+(ui.sanitize(p["body_html"]) if p["body_html"] is not None else ui.plain_html(p["body"]))+'</div></section>'+preview_media+'<section class="panel"><h2>Approval checks</h2><p>'+ui.esc(m.get("operation","Retained gallery"))+' · '+str(len(m.get("diagnostics",[])))+' reference diagnostics</p><p>Only this exact source, revision and approval head can be confirmed. No changes go live.</p><details><summary>Staged publication surfaces</summary><ul>'+''.join('<li>'+ui.esc(x["path"])+'</li>' for x in m["files"][:100])+'</ul></details>'+confirmation+'</section><a href="'+ui.esc(ui.article_link(slug))+'">Return to article</a>'
+                    body='<div class="heading"><div><h1>Review editorial approval</h1><p>Saved revision '+str(revision)+' · '+str(len(m["files"]))+' verified staged files</p></div><span class="badge warn">Not published</span></div><section class="panel"><h2>'+ui.esc(p["headline"])+'</h2><p>'+ui.esc(p["teaser"])+'</p><div class="rich-editor">'+m["review_body_html"]+'</div></section>'+preview_media+'<section class="panel"><h2>Approval checks</h2><p>'+ui.esc(m.get("operation","Retained gallery"))+' · '+str(len(m.get("diagnostics",[])))+' reference diagnostics</p><p>Only this exact source, revision and approval head can be confirmed. No changes go live.</p><details><summary>Staged publication surfaces</summary><ul>'+''.join('<li>'+ui.esc(x["path"])+'</li>' for x in m["files"][:100])+'</ul></details>'+confirmation+'</section><a href="'+ui.esc(ui.article_link(slug))+'">Return to article</a>'
                     return page("Review editorial approval",body)
                 if path=="/approve":
                     review=session.review
