@@ -92,7 +92,11 @@ port inventory and stops the server if it cannot confirm private visibility;
 do not bypass this check. Codespaces itself requires GitHub authentication.
 Codespaces forwards the HTTP Host as localhost:8766. The isolated control
 launcher adapts only the exact HTTPS forwarded hostname from a loopback
-request; it does not alter the POST Origin, cookies, or authentication.
+request. For a POST only, it translates the exact rewritten local HTTP
+Origin back to the verified HTTPS origin if and only if the browser sends
+both an exact same-HTTPS-origin Referer and `Sec-Fetch-Site: same-origin`.
+The frozen editor's exact Origin gate remains in place. Cookies and
+authentication are not changed.
 A launcher-only maintenance update can be pulled without rebuilding the
 immutable prepared snapshot or reactivating the database.
 The editor separately requires the staging Supabase login. The terminal stays

@@ -74,10 +74,61 @@ class CodespaceProxyTest(unittest.TestCase):
                 self.assertEqual(self.call(env)[0], "403 Forbidden")
                 self.assertEqual(self.seen[-1]["HTTP_ORIGIN"], origin)
 
+    def test_proxy_rewritten_post_origin_with_verified_browser_evidence(self):
+        env = dict(GOOD, HTTP_ORIGIN="http://localhost:8766",
+                   HTTP_REFERER=ORIGIN + "/login", HTTP_SEC_FETCH_SITE="same-origin")
+        original = dict(env)
+        self.assertEqual(self.call(env), ("200 OK", b"editor"))
+        self.assertEqual(self.seen[-1]["HTTP_ORIGIN"], ORIGIN)
+        self.assertEqual(env, original)
+
+    def test_rewritten_origin_fails_closed_without_exact_browser_evidence(self):
+        good = dict(GOOD, HTTP_ORIGIN="http://localhost:8766",
+                    HTTP_REFERER=ORIGIN + "/login", HTTP_SEC_FETCH_SITE="same-origin")
+        for key, value in [
+            ("HTTP_SEC_FETCH_SITE", "cross-site"),
+            ("HTTP_SEC_FETCH_SITE", "same-site"),
+            ("HTTP_SEC_FETCH_SITE", "none"),
+            ("HTTP_SEC_FETCH_SITE", None),
+            ("HTTP_SEC_FETCH_SITE", "same-origin,cross-site"),
+            ("HTTP_REFERER", None),
+            ("HTTP_REFERER", "http://" + HOST + "/login"),
+            ("HTTP_REFERER", "https://" + HOST + ".evil.invalid/login"),
+            ("HTTP_REFERER", "https://evil.invalid@" + HOST + "/login"),
+            ("HTTP_REFERER", "https://" + HOST + ":443/login"),
+            ("HTTP_REFERER", ORIGIN + "/login,https://evil.invalid/"),
+            ("HTTP_REFERER", " " + ORIGIN),
+            ("HTTP_ORIGIN", "http://127.0.0.1:8766"),
+            ("HTTP_ORIGIN", "null"),
+            ("HTTP_ORIGIN", None),
+        ]:
+            with self.subTest(key=key, value=value):
+                env = dict(good, **{key: value})
+                self.assertEqual(self.call(env)[0], "403 Forbidden")
+                self.assertEqual(self.seen[-1]["HTTP_ORIGIN"], env["HTTP_ORIGIN"])
+
     def test_invalid_origin_config(self):
         for origin in ("http://" + HOST, ORIGIN + "/path", ORIGIN + ".invalid", "https://evil.invalid"):
             with self.assertRaises(ValueError):
                 expected_host(origin)
+
+    def test_real_loopback_wsgi_post(self):
+        with make_server("127.0.0.1", 0, self.app) as server:
+            t = threading.Thread(target=server.handle_request, daemon=True)
+            t.start()
+            conn = http.client.HTTPConnection("127.0.0.1", server.server_port, timeout=5)
+            try:
+                conn.request("POST", "/login", body="", headers={
+                    "Host": "localhost:8766", "X-Forwarded-Host": HOST,
+                    "X-Forwarded-Proto": "https", "Origin": "http://localhost:8766",
+                    "Referer": ORIGIN + "/login", "Sec-Fetch-Site": "same-origin"})
+                resp = conn.getresponse()
+                self.assertEqual(resp.status, 200)
+                self.assertEqual(resp.read(), b"editor")
+            finally:
+                conn.close()
+                t.join(timeout=5)
+        self.assertEqual(self.seen[-1]["HTTP_ORIGIN"], ORIGIN)
 
     def test_real_loopback_wsgi_request(self):
         with make_server("127.0.0.1", 0, self.app) as server:

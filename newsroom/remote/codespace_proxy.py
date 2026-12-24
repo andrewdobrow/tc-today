@@ -10,6 +10,7 @@ import argparse
 from pathlib import Path
 import re
 import sys
+from urllib.parse import urlsplit
 from wsgiref.simple_server import make_server
 
 PORT = 8766
@@ -21,6 +22,20 @@ def expected_host(origin):
     if not match:
         raise ValueError("An exact private Codespaces HTTPS origin is required")
     return match[1]
+
+
+def same_origin_referer(raw, host):
+    # The browser's HTTPS Referer must remain unambiguous, with no credentials
+    # or alternate ports. Reject malformed/multiple values before URL parsing.
+    if not isinstance(raw, str) or not raw or len(raw) > 8192:
+        return False
+    if "," in raw or any(c.isspace() or ord(c) < 32 or ord(c) == 127 for c in raw):
+        return False
+    try:
+        p = urlsplit(raw)
+        return p.scheme == "https" and p.netloc == host and not p.fragment
+    except ValueError:
+        return False
 
 
 def proxy_application(app, origin):
@@ -46,8 +61,19 @@ def proxy_application(app, origin):
         effective = dict(env)
         effective["HTTP_HOST"] = host
         effective["wsgi.url_scheme"] = "https"
-        # Never rewrite Origin, cookies, auth or any other request headers.
-        # The frozen editor still enforces the exact POST Origin and sessions.
+        # Codespaces also rewrites browser POST Origin to its local HTTP
+        # listener. Translate that exact observed value only when the original
+        # HTTPS Referer and browser-controlled Fetch Metadata both establish
+        # same-origin. Missing, malformed, cross-site, or unexpected evidence
+        # stays unchanged and fails the frozen editor's exact Origin check.
+        if (
+            env.get("REQUEST_METHOD") == "POST"
+            and env.get("HTTP_ORIGIN") == f"http://localhost:{PORT}"
+            and env.get("HTTP_SEC_FETCH_SITE") == "same-origin"
+            and same_origin_referer(env.get("HTTP_REFERER"), host)
+        ):
+            effective["HTTP_ORIGIN"] = origin
+        # No session, cookie, credential, or other browser header is rewritten.
         return app(effective, start)
 
     return guarded
