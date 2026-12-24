@@ -79,6 +79,59 @@ def proxy_application(app, origin):
     return guarded
 
 
+def diagnostic_application(app):
+    """Observe validation exceptions in the frozen editor, without changing it.
+
+    Record only the exception class and Python frame locations on a blocked
+    response. Never log exception messages, request values, source text,
+    secrets, local directory names or draft identities.
+    """
+    target = getattr(type(app).__call__, "__code__", None)
+
+    def traced(env, start):
+        path = env.get("PATH_INFO", "")
+        if (path not in ("/article", "/preflight", "/review", "/approve")
+                or target is None or sys.gettrace() is not None):
+            return app(env, start)
+        failure = None
+        status = ""
+
+        def local_trace(frame, event, arg):
+            nonlocal failure
+            if event == "exception":
+                kind, _, tb = arg
+                locations = []
+                while tb is not None:
+                    code = tb.tb_frame.f_code
+                    locations.append(f"{Path(code.co_filename).name}:{tb.tb_lineno}:{code.co_name}")
+                    tb = tb.tb_next
+                failure = (kind.__name__, " > ".join(locations[-8:]))
+            return local_trace
+
+        def global_trace(frame, event, arg):
+            if event == "call" and frame.f_code is target:
+                frame.f_trace_lines = False
+                frame.f_trace_opcodes = False
+                return local_trace
+            return None
+
+        def observed_start(value, headers, exc_info=None):
+            nonlocal status
+            status = value
+            return start(value, headers, exc_info)
+
+        try:
+            sys.settrace(global_trace)
+            result = app(env, observed_start)
+        finally:
+            sys.settrace(None)
+        if status.startswith("409 ") and failure is not None:
+            print("TCT_STAGING_VALIDATION", path, *failure, file=sys.stderr, flush=True)
+        return result
+
+    return traced
+
+
 def main():
     p = argparse.ArgumentParser(add_help=False)
     p.add_argument("--root", type=Path, required=True)
@@ -96,7 +149,7 @@ def main():
     def private_server(host, port, app, **kwargs):
         if host != "127.0.0.1" or port != PORT:
             raise ValueError("Refusing unexpected staging listener")
-        return make_server(host, port, proxy_application(app, a.origin), **kwargs)
+        return make_server(host, port, proxy_application(diagnostic_application(app), a.origin), **kwargs)
 
     shared_editor.make_server = private_server
     shared_editor.main()
