@@ -23,14 +23,14 @@ import uuid
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from content_contract import audit, connect, report
 from production_readiness import archive_evidence
-from public_artifact import build, verify, MAX_TOTAL
+from public_artifact import build, verify, allowed, MAX_TOTAL
 from migration_compatibility import observe
 from artifact_readback import http_readback
+from remote.staging_controls import STAGING_REF, refresh_sql, prompt_media_machine, validate_config
 
 REPO = "andrewdobrow/tc-today"
 PORT = 8766
 PRODUCTION_REF = "pbvhdbmgqvoumcytvwyq"
-STAGING_REF = "utnmiraoegzopctpzxdg"
 OID = re.compile(r"[0-9a-f]{40}\Z")
 HASH = re.compile(r"[0-9a-f]{64}\Z")
 PROJECT = re.compile(r"https://([a-z0-9]{20})\.supabase\.co\Z")
@@ -189,6 +189,10 @@ def prepare(repo,workspace,expected):
     for cmd in PRESENTATION:run(root,cmd)
     git(root,"add","-A")
     git(root,"commit","--allow-empty","-qm","Reviewed rendered staging source")
+    return finalize_prepared(root,workspace,expected)
+
+
+def finalize_prepared(root,workspace,expected,extras=None):
     generation=git(root,"rev-parse","HEAD")
     if git(root,"status","--porcelain","--untracked-files=all") or git(root,"remote"):
         raise StageError("Prepared staging repository is not clean or isolated")
@@ -209,6 +213,7 @@ def prepare(repo,workspace,expected):
             "key_sha256":hashlib.sha256(key.encode()).hexdigest(),"artifact_fingerprint":m["fingerprint"],
             "archive":evidence["summary"]["route_status"],"readback":readback,
             "structured_missing_targets":0,"audit_sha256":private_digest(audit_path),"production_enabled":False}
+    if extras:result.update(extras)
     json_write(workspace/"receipt.json",result)
     print("TCT_HOSTED_STAGING "+json.dumps(result,sort_keys=True),flush=True)
     return result
@@ -279,6 +284,70 @@ def configure(workspace,url,public_key,operator):
     print(f"Staging project {ref}; review and apply only the private activate.sql in {w}.")
     print("It binds the verified test operator and only the hash of the local validation key.")
 
+def private_code_delta(repo,old_commit,expected):
+    if not OID.fullmatch(old_commit or "") or not OID.fullmatch(expected or ""):
+        raise StageError("Choose exact reviewed source commits")
+    if old_commit==expected or git(repo,"rev-parse","HEAD")!=expected or git(repo,"status","--porcelain","--untracked-files=all"):
+        raise StageError("Refresh requires a new clean reviewed control checkout")
+    subprocess.run(git_cmd(repo,"merge-base","--is-ancestor",old_commit,expected),
+                   env=safe_env(),check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+    raw=subprocess.check_output(git_cmd(repo,"diff","--name-only","--no-renames","-z",old_commit,expected),env=safe_env())
+    paths=[x for x in raw.decode("utf-8").split("\0") if x]
+    if not paths or len(paths)>100:
+        raise StageError("Refresh requires a bounded private code-only change set")
+    for path in paths:
+        parts=PurePosixPath(path).parts
+        if (not re.fullmatch(r"[A-Za-z0-9._/-]+",path) or ".." in parts or "." in parts
+            or not path.startswith(("newsroom/","scripts/","tests/",".github/workflows/",".devcontainer/"))
+            or allowed(path)):
+            raise StageError("A public or unreviewed source path changed; prepare a new source instead")
+        for commit in (old_commit,expected):
+            descriptor=git(repo,"ls-tree",commit,"--",path)
+            if descriptor and not descriptor.startswith(("100644 blob ","100755 blob ")):
+                raise StageError("Non-regular code refresh source is forbidden")
+    delta=subprocess.check_output(git_cmd(repo,"diff","--binary","--no-renames","--no-ext-diff","--no-textconv",old_commit,expected),env=safe_env())
+    if not delta or len(delta)>8*1024*1024:
+        raise StageError("Code refresh patch is empty or exceeds bounds")
+    return paths,delta
+
+
+def refresh(repo,workspace,expected,previous_workspace):
+    # Refresh only private code on top of the exact prior rendered source.
+    # Re-running live presentation scripts could change date-sensitive output.
+    # The earlier workspace and verified public artifact remain untouched.
+    old,previous,_=receipt(previous_workspace)
+    repo=Path(repo).resolve()
+    if Path(git(repo,"rev-parse","--show-toplevel")).resolve()!=repo:
+        raise StageError("Choose the complete reviewed TCT checkout")
+    target=Path(workspace).expanduser().absolute()
+    if target==old or target.is_relative_to(old) or old.is_relative_to(target) or target.is_relative_to(repo) or repo.is_relative_to(target):
+        raise StageError("Choose a new, separate private refresh workspace")
+    config=json.loads(read_private(old/"backend.json"))
+    validate_config(config)
+    if isolated_project(config["url"],config["public_key"],old/"source")!=STAGING_REF:
+        raise StageError("Previous staging configuration is invalid")
+    paths,delta=private_code_delta(repo,previous["source_commit"],expected)
+    w=private_dir(target,create=True)
+    root=w/"source"
+    print("Staging refresh: copying the reviewed rendered generation",flush=True)
+    snapshot(old/"source",previous["generation"],root)
+    for args in (("apply","--index","--check","--binary","-"),("apply","--index","--binary","-")):
+        subprocess.run(git_cmd(root,*args),input=delta,env=safe_env(),check=True)
+    git(root,"commit","-qm","Private newsroom code-only refresh")
+    for path in paths:
+        if git(root,"ls-tree","HEAD","--",path)!=git(repo,"ls-tree",expected,"--",path):
+            raise StageError("Private code refresh does not exactly match the reviewed commit")
+    if verify(root,old/"bundle")["fingerprint"]!=previous["artifact_fingerprint"]:
+        raise StageError("Private code update changed the public artifact")
+    print("Staging refresh: verified unchanged public bytes; auditing the new editor",flush=True)
+    current=finalize_prepared(root,w,expected,{"refresh_kind":"private-code-only","previous_generation":previous["generation"]})
+    sql=refresh_sql(config,previous,current)
+    json_write(w/"backend.json",config)
+    write_private(w/"refresh.sql",sql.encode())
+    print("TCT_HOSTED_REFRESH "+json.dumps({"previous":previous,"current":current},sort_keys=True),flush=True)
+    print("Refresh is prepared but not activated. Apply the guarded refresh SQL only to staging.",flush=True)
+
+
 def codespace_identity(env):
     name=env.get("CODESPACE_NAME","")
     if (env.get("CODESPACES")!="true" or env.get("GITHUB_REPOSITORY")!=REPO
@@ -301,7 +370,7 @@ def check_port(name,origin):
     except (OSError,subprocess.SubprocessError,ValueError,TypeError) as error:
         raise StageError("Cannot verify private Codespaces forwarding. Check the Ports panel and gh authorization.") from None
 
-def serve(workspace):
+def serve(workspace,media_machine_id=None):
     name,origin=codespace_identity(os.environ)
     check_port(name,origin)
     w,data,key=receipt(workspace)
@@ -311,10 +380,17 @@ def serve(workspace):
     runtime=w/"runtime";runtime.mkdir(mode=0o700,exist_ok=True);private_dir(runtime)
     env=safe_env();env.update(TCT_NEWSROOM_SUPABASE_URL=config["url"],
         TCT_NEWSROOM_SUPABASE_PUBLIC_KEY=config["public_key"],TCT_NEWSROOM_EDITOR_KEY=key)
+    if media_machine_id is not None:
+        env.update(prompt_media_machine(config,media_machine_id))
+        # Credentials may have taken time to enter; recheck private forwarding.
+        check_port(name,origin)
+        print("Verified dedicated staging media machine; private uploads enabled.",flush=True)
     args=[sys.executable,"-B",str(Path(__file__).resolve().with_name("codespace_proxy.py")),"--root",str(w/"source"),
           "--audit-db",str(w/"audit.sqlite3"),"--private-dir",str(runtime),
           "--port",str(PORT),"--origin",origin]
     child=subprocess.Popen(args,env=env,cwd=w/"source")
+    env.pop("TCT_NEWSROOM_MEDIA_PASSWORD",None)
+    env.pop("TCT_NEWSROOM_MEDIA_EMAIL",None)
     print("Private staging address:",origin,flush=True)
     try:
         while child.poll() is None:
@@ -333,15 +409,19 @@ def main():
     s=p.add_subparsers(dest="command",required=True)
     pre=s.add_parser("prepare");pre.add_argument("--root",type=Path,default=Path.cwd());pre.add_argument("--expected-source",required=True)
     c=s.add_parser("configure");c.add_argument("--project-url",required=True);c.add_argument("--public-key",required=True);c.add_argument("--operator-id",required=True)
-    s.add_parser("status");s.add_parser("serve")
+    ref=s.add_parser("refresh");ref.add_argument("--root",type=Path,default=Path.cwd());ref.add_argument("--expected-source",required=True);ref.add_argument("--previous-workspace",type=Path,default=DEFAULT_WORKSPACE)
+    s.add_parser("status")
+    serve_parser=s.add_parser("serve");serve_parser.add_argument("--media-machine-id",help="Enable private staging upload after verifying the separate media account")
     a=p.parse_args()
     try:
         if a.command=="prepare":prepare(a.root,a.workspace,a.expected_source)
         elif a.command=="configure":configure(a.workspace,a.project_url,a.public_key,a.operator_id)
         elif a.command=="status":print(json.dumps(receipt(a.workspace)[1],sort_keys=True,indent=2))
-        else:serve(a.workspace)
+        elif a.command=="refresh":refresh(a.root,a.workspace,a.expected_source,a.previous_workspace)
+        else:serve(a.workspace,a.media_machine_id)
     except (StageError,ValueError,OSError,subprocess.SubprocessError) as error:
         p.exit(1,"Staging stopped: "+str(error)+"\n")
 
 if __name__=="__main__":main()
+
 

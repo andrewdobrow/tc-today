@@ -6,9 +6,11 @@ on:
       - '.devcontainer/newsroom-staging/**'
       - 'newsroom/remote/hosted_staging.py'
       - 'newsroom/remote/codespace_proxy.py'
+      - 'newsroom/remote/staging_controls.py'
       - 'newsroom/remote/staging-requirements.txt'
       - 'newsroom/test_hosted_staging.py'
       - 'newsroom/test_codespace_proxy.py'
+      - 'newsroom/test_staging_controls.py'
       - 'newsroom/newsroom.py'
       - 'newsroom/test_newsroom_chronology.py'
       - 'scripts/editorial_chronology.py'
@@ -35,7 +37,7 @@ jobs:
       - name: Install offline renderer dependencies
         run: python -m pip install -r newsroom/requirements.txt -r newsroom/remote/staging-requirements.txt
       - name: Test hosted staging isolation
-        run: cd newsroom && TCT_NEWSROOM_FULL_ARCHIVE_TEST=1 python -B -m unittest test_hosted_staging test_codespace_proxy test_newsroom_chronology -v
+        run: cd newsroom && TCT_NEWSROOM_FULL_ARCHIVE_TEST=1 python -B -m unittest test_hosted_staging test_codespace_proxy test_newsroom_chronology test_staging_controls -v
       - name: Prepare exact, disposable staging snapshot
         run: |
           python -B newsroom/remote/hosted_staging.py --workspace "$RUNNER_TEMP/tct-hosted" prepare --root . --expected-source "$(git rev-parse HEAD)"
@@ -53,5 +55,6 @@ jobs:
           assert d["readback"]["sponsored_http_pages"]>=4
           assert d["readback"]["real_infusions_gallery"]==5
           PY
+
 
 

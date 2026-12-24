@@ -3,6 +3,7 @@ import hashlib
 import os
 from pathlib import Path
 import tempfile
+import subprocess
 import unittest
 from unittest.mock import patch
 
@@ -46,6 +47,42 @@ class HostedStaging(unittest.TestCase):
         h.git(self.repo,"commit","-qm","unsafe link")
         with self.assertRaises(h.StageError):
             h.snapshot(self.repo,h.git(self.repo,"rev-parse","HEAD"),self.base/"link")
+
+    def test_code_refresh_exact_overlay_and_fail_closed_for_public_or_symlink(self):
+        (self.repo/"newsroom").mkdir()
+        (self.repo/"newsroom"/"editor.py").write_text("original\n")
+        h.git(self.repo,"add","-A")
+        h.git(self.repo,"commit","-qm","editor baseline")
+        old=h.git(self.repo,"rev-parse","HEAD")
+        previous=self.base/"previous"
+        h.snapshot(self.repo,old,previous)
+        (self.repo/"newsroom"/"editor.py").write_text("new code\n")
+        (self.repo/"newsroom"/"editor_test.py").write_text("new test\n")
+        h.git(self.repo,"add","-A")
+        h.git(self.repo,"commit","-qm","code-only update")
+        expected=h.git(self.repo,"rev-parse","HEAD")
+        paths,delta=h.private_code_delta(self.repo,old,expected)
+        self.assertEqual(set(paths),{"newsroom/editor.py","newsroom/editor_test.py"})
+        subprocess.run(h.git_cmd(previous,"apply","--index","--check","--binary","-"),
+                       env=h.safe_env(),input=delta,check=True)
+        subprocess.run(h.git_cmd(previous,"apply","--index","--binary","-"),
+                       env=h.safe_env(),input=delta,check=True)
+        h.git(previous,"commit","-qm","private update")
+        for path in paths:
+            self.assertEqual(h.git(previous,"ls-tree","HEAD","--",path),
+                             h.git(self.repo,"ls-tree",expected,"--",path))
+        self.assertEqual(h.git(previous,"remote"),"")
+        (self.repo/"archive.json").write_text("[]")
+        h.git(self.repo,"add","-A")
+        h.git(self.repo,"commit","-qm","public change")
+        with self.assertRaises(h.StageError):
+            h.private_code_delta(self.repo,expected,h.git(self.repo,"rev-parse","HEAD"))
+        after_public=h.git(self.repo,"rev-parse","HEAD")
+        (self.repo/"newsroom"/"link").symlink_to("/etc/passwd")
+        h.git(self.repo,"add","-A")
+        h.git(self.repo,"commit","-qm","unsafe code link")
+        with self.assertRaises(h.StageError):
+            h.private_code_delta(self.repo,after_public,h.git(self.repo,"rev-parse","HEAD"))
 
     def test_private_state_never_inside_repo_and_rejects_unsafe_file(self):
         with self.assertRaises(h.StageError):
@@ -109,3 +146,4 @@ class HostedStaging(unittest.TestCase):
 
 if __name__=="__main__":
     unittest.main()
+

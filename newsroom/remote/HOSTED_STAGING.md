@@ -117,3 +117,53 @@ draft persistence or gallery editing work end to end in the actual environment.
 Stop the temporary host after testing. No DNS/Cloudflare/Bunny changes and no
 production deployment are part of this phase.
 
+
+
+## Phase 25 — private media and code-only refresh
+
+The isolated staging project can use a dedicated private Storage bucket named
+`tct-newsroom-private`, private visibility, 16 MiB maximum object size, and
+explicit JPEG/PNG/WebP MIME allowlist. Create it through Storage administration,
+and create a separate confirmed Auth account with a unique email and password.
+Never add the machine as an editor or give it a service-role key. The existing
+migration guards the bucket and limits the machine to immutable reserved
+object names. A staging administrator verifies its identity and bucket rules
+before enabling the single `media_backend` row; a conservative 128 MiB staging
+byte ceiling includes original and preview bytes. Do not change the bucket
+to public or add new permissive Storage policies.
+
+To update the already prepared CMS without rerendering or replacing its public
+snapshot, stop the old server, pull the reviewed draft branch, and run:
+
+```sh
+python -B newsroom/remote/hosted_staging.py   --workspace ~/.local/share/tct-newsroom-hosted-staging-v2 refresh   --root . --expected-source "$(git rev-parse HEAD)"
+```
+
+The refresh requires an ancestor relationship and only bounded changed
+nonpublic implementation/test/workflow files. It copies the old rendered
+source into a new isolated repository, applies the exact code diff, verifies
+the old and new public artifacts byte-for-byte, and prepares a new reviewed
+receipt. Both workspaces are retained. Share only the `TCT_HOSTED_REFRESH`
+receipt, not secret files. The staging database administrator must apply the
+guarded generation/key compare-and-swap in the generated refresh SQL only
+after verifying the matching receipts. Existing shared drafts and revisions
+are untouched; no approvals, publication or source-refresh authority may
+exist. The old generation is no longer authorized after activation.
+
+Once both the machine and refreshed editor are enabled, start the remote
+editor with:
+
+```sh
+python -B newsroom/remote/hosted_staging.py   --workspace ~/.local/share/tct-newsroom-hosted-staging-v2 serve   --media-machine-id 'VERIFIED_MACHINE_UUID'
+```
+
+Enter the media account email and hidden password only in the interactive
+Codespace terminal. The launcher authenticates that exact separate account
+against the staging project and verifies the machine authorization RPC before
+starting. Credentials are passed only to the running editor process; no secret
+file, CLI password argument or GitHub secret is required. This staging editor
+may upload and display private media, save draft hero/carousel selections,
+and reopen drafts. Bunny delivery remains off, so new private media cannot
+be publicly delivered or approved for release. Test uploads, duplicates,
+previews, reordering, reload and the denial of direct ordinary-editor or
+anonymous Storage access before proceeding.
