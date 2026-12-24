@@ -255,6 +255,7 @@ from zoneinfo import ZoneInfo
 source, scratch = map(Path, sys.argv[1:])
 sys.path.insert(0, str(source))
 from scripts import build_audience_features as audience
+from scripts import apply_design_v8 as design
 audience.ROOT = scratch
 archive = json.loads((scratch / "archive.json").read_bytes())
 expected = []
@@ -292,13 +293,34 @@ def read_rows():
     parser.close()
     return parser.rows
 
+archive_path = scratch / "archive.html"
+original_bytes = archive_path.read_bytes()
 regenerated = read_rows() != expected
 if regenerated:
     audience.render_searchable_archive(archive)
+
+# A freshly rendered archive has not yet passed the final public V8 presentation
+# pass. Apply exactly that pass and synchronize shared chrome to the *already
+# rendered* staged homepage, not a raw repository template.
+homepage = (scratch / "index.html").read_text(encoding="utf-8")
+if design.MARK not in homepage or not design.HEADER.search(homepage):
+    raise ValueError("Staged homepage lacks the approved V8 masthead")
+before_chrome = archive_path.read_text(encoding="utf-8")
+after_chrome = design.transform(before_chrome, "archive.html")
+after_chrome = design.normalize_shared_masthead(after_chrome, "archive.html", homepage)
+archive_path.write_text(after_chrome, encoding="utf-8")
+if (design.MARK not in after_chrome
+        or design.normalize_shared_masthead(after_chrome, "archive.html", homepage) != after_chrome):
+    raise ValueError("Archive masthead failed final V8 presentation parity")
+for asset in ("style.css", *design.SHARED_STACK):
+    if not design._stylesheet(homepage, asset) or design._stylesheet(after_chrome, asset) != design._stylesheet(homepage, asset):
+        raise ValueError("Archive masthead stylesheet differs from homepage: " + asset)
 if read_rows() != expected:
     raise ValueError("Archive chronology, published date or validated-update flags differ from production rules")
 print(json.dumps({
     "archive_preview_regenerated": regenerated,
+    "archive_preview_masthead_normalized": True,
+    "archive_preview_modified": archive_path.read_bytes() != original_bytes,
     "archive_preview_rows": len(expected),
     "archive_preview_validated_updates": sum(x[3] for x in expected),
     "archive_preview_sha256": hashlib.sha256((scratch / "archive.html").read_bytes()).hexdigest(),
@@ -327,7 +349,7 @@ def render_archive_preview(directory, source):
         raise ValueError("Invalid derived archive preview")
     if (scratch / "archive.json").read_bytes() != (assets / "archive.json").read_bytes():
         raise ValueError("Archive renderer unexpectedly modified structured article data")
-    if evidence["archive_preview_regenerated"]:
+    if evidence["archive_preview_modified"]:
         (assets / "archive.html").write_bytes(archive_bytes)
     return evidence
 
