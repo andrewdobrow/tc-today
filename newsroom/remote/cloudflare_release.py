@@ -190,8 +190,8 @@ export default {
 };
 """
 
-def token_env():
-    token = os.environ.get("CLOUDFLARE_API_TOKEN")
+def token_env(token=None):
+    token = token if token is not None else os.environ.get("CLOUDFLARE_API_TOKEN")
     if not token:
         raise ValueError("Enter the short-lived deployment token in the terminal")
     if os.environ.get("CLOUDFLARE_ACCOUNT_ID", ACCOUNT) != ACCOUNT:

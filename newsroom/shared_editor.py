@@ -167,6 +167,7 @@ class Session:
     csrf:str=field(repr=False)
     expires:float
     review:Review|None=None
+    publication_review:dict|None=field(default=None,repr=False)
     opened:dict=field(default_factory=dict,repr=False)
     lock:threading.RLock=field(default_factory=threading.RLock,repr=False)
 
@@ -434,6 +435,8 @@ class App:
         self.origin=origin;self.host=p.netloc;self.auth=auth;self.catalog=catalog
         self.audit_path=private(audit_path);self.directory=private(directory);self.sessions=Sessions()
         self.storage=storage;self.delivery_client=delivery_client;self.source_lock=threading.RLock();self.source_current=None;self.source_status=""
+        # Only the isolated Codespaces launcher can attach a publication controller.
+        self.staging_publisher=None
 
     def __call__(self,e,start):
         with self.source_lock:return self.handle(e,start)
@@ -489,12 +492,36 @@ class App:
                 if method=="GET":
                     q=parse_qs(e.get("QUERY_STRING",""),max_num_fields=12)
                     if path=="/editor.js":return send("200 OK",ui.EDITOR_JS,"text/javascript; charset=utf-8")
+                    if path=="/staging-publication":
+                        if self.staging_publisher is None:return send("404 Not Found","Private staging publishing is not enabled.","text/plain")
+                        if role!="publisher":return send("403 Forbidden","Publisher required.","text/plain")
+                        view=self.staging_publisher.review(backend);kind=view["status"]
+                        session.publication_review=None
+                        body='<div class="heading"><div><h1>Publish to staging</h1><p class="muted">Private Cloudflare preview only. The production website will not change.</p></div></div>'
+                        if kind=="running":
+                            stages={"preparing":"Preparing approved edits","validating":"Validating the public artifact","uploading":"Deploying to Cloudflare staging","verifying":"Verifying deployment and private access"}
+                            body+='<section class="panel"><h2>'+ui.esc(stages.get(view.get("phase"),"Publishing"))+'</h2><p>Keep the Codespace running while publication is in progress.</p><a class="button secondary" href="/staging-publication">Refresh status</a></section>'
+                        elif kind=="current":
+                            body+='<section class="panel"><h2>Approved edits are deployed</h2><p>'+str(view["count"])+' approved articles · '+str(view["changed_files"])+' changed files</p><p>Active Worker version: '+ui.esc(view["version"])+'</p><a class="button" href="'+ui.esc(view["url"])+'" target="_blank" rel="noopener noreferrer">Open staging website</a></section>'
+                        elif kind=="ready":
+                            nonce=secrets.token_urlsafe(32)
+                            session.publication_review={"nonce":nonce,"expires":time.monotonic()+REVIEW_SECONDS,"view":view}
+                            if view.get("previous_failed"):body+='<p class="notice">The previous attempt stopped. Review this release again before retrying.</p>'
+                            body+='<section class="panel"><h2>Review approved changes</h2><p>Publishes all '+str(view["count"])+' active, approved article revisions together. The existing Cloudflare version will remain available for rollback.</p><ul>'
+                            for article in view["articles"]:
+                                body+='<li><a href="'+ui.esc(ui.article_link(article["slug"]))+'">'+ui.esc(article["headline"])+'</a> — '+ui.esc(", ".join(article["fields"]))+'</li>'
+                            body+='</ul><p class="muted">Expected current version: '+ui.esc(view["version"])+'</p><form action="/staging-publication" method="post">'+field("token",session.csrf)+field("publication",nonce)+'<button>Publish approved changes to staging</button></form></section>'
+                        else:
+                            body+='<section class="panel"><p class="notice">'+ui.esc(view["reason"])+'</p><a class="button secondary" href="/drafts">Return to drafts</a></section>'
+                        return page("Publish to staging",body,"drafts")
                     if path in ("/","/articles","/drafts"):
                         route=path[1:] or "overview"
                         with self.catalog.index(backend.index()) as (db,missing):
                             body=ui.overview(db,shared=True) if route=="overview" else ui.listing(db,route,q,shared=True)
                             if missing and route in ("overview","drafts"):
                                 body+='<section class="panel"><h2>Drafts needing source reconciliation</h2>'+''.join('<a class="article-row" href="'+ui.esc(ui.article_link(r["slug"]))+'">'+ui.esc(r["headline"])+'</a>' for r in missing)+'</section>'
+                        if self.staging_publisher is not None and role=="publisher" and route in ("overview","drafts"):
+                            body='<section class="panel"><h2>Cloudflare staging</h2><a class="button secondary" href="/staging-publication">Review or publish approved edits</a></section>'+body
                         return page(route.title(),body,route)
                     if path in ("/media","/media/assets"):
                         media_permission()
@@ -613,6 +640,15 @@ class App:
                     save_values(self.catalog,backend,slug,revision,digest,v,self.storage,reviewed=old_digest);session.review=None
                     return redirect(ui.article_link(slug)+"&saved=1")
                 if role!="publisher":return send("403 Forbidden","Publisher required.","text/plain")
+                if path=="/staging-publication":
+                    if self.staging_publisher is None:return send("404 Not Found","Private staging publishing is not enabled.","text/plain")
+                    reviewed=session.publication_review
+                    if (not reviewed or time.monotonic()>reviewed["expires"]
+                            or not secrets.compare_digest(f.get("publication",""),reviewed["nonce"])):
+                        raise PolicyError("Review the current staging publication before confirming.")
+                    session.publication_review=None
+                    self.staging_publisher.start(backend,reviewed["view"])
+                    return redirect("/staging-publication")
                 if path=="/review":
                     if self.source_current and not self.source_current():raise PolicyError("Newer source is available. Wait for the refreshed source and review again.")
                     slug=slug_value(f.get("slug"));revision=revision_value(f.get("revision"))
@@ -655,15 +691,17 @@ class App:
                     # A confirmation is single-use even after an uncertain response.
                     session.review=None
                     commit_review(self.catalog,backend,self.audit_path,review,self.directory,self.storage,self.delivery_client,f.get("public_consent")=="1",self.source_current)
-                    return page("Editorial approval recorded",'<h1>Editorial approval recorded</h1><p>The shared ledger protects this exact saved revision. '+("Verified new images are now available on the CDN. No live article or feed has changed." if review.needs_delivery else "No live article, feed or image has changed.")+'</p><a class="button secondary" href="'+ui.esc(ui.article_link(review.slug))+'">Return to article</a>')
+                    body='<h1>Editorial approval recorded</h1><p>The shared ledger protects this exact saved revision. '+("Verified new images are now available on the CDN. No live article or feed has changed." if review.needs_delivery else "No live article, feed or image has changed.")+'</p><a class="button secondary" href="'+ui.esc(ui.article_link(review.slug))+'">Return to article</a>'
+                    if self.staging_publisher is not None:body+=' <a class="button" href="/staging-publication">Review staging publication</a>'
+                    return page("Editorial approval recorded",body)
                 return page("Not found","<h1>Page not found</h1>",status="404 Not Found")
             except PolicyError as error:
                 return page("Action blocked",'<h1>Action blocked</h1><p class="notice">'+ui.esc(str(error))+'</p><p>Return to the article to recover the unsaved copy in this tab. Your last saved revision is intact. No site deployment was triggered.</p>',status="409 Conflict")
             except (ValueError,KeyError,OSError,TypeError,sqlite3.Error) as error:
                 # Staging-only local diagnostics: never include exception text,
                 # request data, user identities, tokens, paths or draft content.
-                if (self.auth.url=="https://utnmiraoegzopctpzxdg.supabase.co"
-                        and path in ("/preflight","/review","/approve")):
+                if (getattr(self.auth,"url",None)=="https://utnmiraoegzopctpzxdg.supabase.co"
+                        and path in ("/preflight","/review","/approve","/staging-publication")):
                     frames=traceback.extract_tb(error.__traceback__)
                     locations=" > ".join(f"{Path(frame.filename).name}:{frame.lineno}:{frame.name}"
                                          for frame in frames[-8:])

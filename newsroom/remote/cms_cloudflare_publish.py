@@ -136,11 +136,24 @@ def projection_fingerprint(projection):
     return inventory_hash(sorted(rows, key=lambda row: row["path"]))
 
 
-def deploy(workspace, expected, *, dry_run=False):
+def verify_publisher(backend, config, receipt):
+    # The browser session and CLI both use the same exact staging binding. No
+    # arbitrary backend, service-role credential or non-publisher can deploy.
+    if getattr(backend, "_url", None) != config["url"] or getattr(backend, "generation", None) != receipt["generation"]:
+        raise ValueError("Publication backend is not the configured staging generation")
+    access = backend.access()
+    if (access.get("role") != "publisher" or access.get("actor") != config["operator_id"]
+            or access.get("generation") != receipt["generation"]):
+        raise ValueError("Only the configured staging publisher may deploy")
+
+
+def deploy_with_backend(workspace, expected, backend, token, *, expected_head=None, dry_run=False, progress=None):
+    """Run the same verified bridge using an already-authenticated staging publisher."""
     if not cloud.UUID.fullmatch(expected):
         raise ValueError("Supply the exact currently active staging Worker version UUID")
-    if not sys.stdin.isatty():
-        raise ValueError("Use an interactive terminal for staging credentials")
+    if expected_head is not None and not stage.HASH.fullmatch(expected_head):
+        raise ValueError("Require an exact reviewed approval head")
+    env = cloud.token_env(token)
     w, receipt, editor_key, config = staging_context(workspace)
     folder = publisher_dir(w)
     secret = stage.read_private(folder / "publication.key").decode("ascii")
@@ -152,27 +165,20 @@ def deploy(workspace, expected, *, dry_run=False):
         fcntl.flock(lock.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
         if any(folder.glob("run-*/publication.json")):
             raise ValueError("A previous publication is unresolved; reconcile its private journal before retrying")
-        auth = Auth(config["url"], config["public_key"], editor_key, receipt["generation"])
-        token, _, access = auth.login(input("Staging CMS email: ").strip(),
-                                      getpass.getpass("Staging CMS password: "))
-        if access.get("role") != "publisher" or access.get("actor") != config["operator_id"]:
-            raise ValueError("Only the configured staging publisher may deploy")
-        backend = auth.backend(token)
-        if not os.environ.get("CLOUDFLARE_API_TOKEN"):
-            os.environ["CLOUDFLARE_API_TOKEN"] = getpass.getpass("Staging Cloudflare API token: ").strip()
-        try:
-            env = cloud.token_env()
-        finally:
-            os.environ.pop("CLOUDFLARE_API_TOKEN", None)
+        verify_publisher(backend, config, receipt)
+        if progress is not None:
+            progress("preparing")
         cloud.require_version(env, expected)
         cloud.access_check()
         with tempfile.TemporaryDirectory(prefix="candidate-", dir=folder) as tmp:
             work = Path(tmp)
             with mirror(backend.snapshot(), work) as (ledger, head), closing(connect(ledger)) as db:
                 verified, active, _ = state(db)
-                if verified != head:
-                    raise ValueError("Approval head changed during readback")
+                if verified != head or (expected_head is not None and head != expected_head):
+                    raise ValueError("Approvals changed since publication review; review the current head again")
                 projection, details = prepare(work, w, receipt, db, head, active)
+            if progress is not None:
+                progress("validating")
             fingerprint = projection_fingerprint(projection)
             cloud.cli(projection, ["deploy", "--dry-run"], env)
             if projection_fingerprint(projection) != fingerprint:
@@ -181,12 +187,13 @@ def deploy(workspace, expected, *, dry_run=False):
                            worker=cloud.WORKER, url="https://" + cloud.HOST)
             if dry_run:
                 print("TCT_CMS_CLOUDFLARE_DRY_RUN " + json.dumps(details, sort_keys=True))
-                return
+                return details
 
             # No fence or deployment until all expensive local checks pass.
             _, current, _, current_config = staging_context(w, verify_bytes=False)
             if current != receipt or current_config != config:
                 raise ValueError("Hosted staging generation changed during preparation")
+            verify_publisher(backend, config, receipt)
             with mirror(backend.snapshot(), work) as (_, latest_head):
                 if latest_head != head:
                     raise ValueError("Approvals changed during preparation; prepare again")
@@ -201,10 +208,14 @@ def deploy(workspace, expected, *, dry_run=False):
                 fence.call("check", record)
                 cloud.require_version(env, expected)
                 cloud.access_check()
+                if progress is not None:
+                    progress("uploading")
                 versions = cloud.cli(projection, ["deploy"], env)
                 if len(versions) != 1:
                     raise ValueError("Deployment outcome unknown")
                 new = versions[0]
+                if progress is not None:
+                    progress("verifying")
                 write_record(journal / "release.json", {**details, "status": "submitted", "active_version": new})
                 cloud.require_version(env, new)
                 try:
@@ -234,6 +245,19 @@ def deploy(workspace, expected, *, dry_run=False):
                           file=sys.stderr, flush=True)
                 raise
             print("TCT_CMS_CLOUDFLARE_RELEASE " + json.dumps(result, sort_keys=True))
+            return result
+
+
+def deploy(workspace, expected, *, dry_run=False):
+    if not sys.stdin.isatty():
+        raise ValueError("Use an interactive terminal for staging credentials")
+    w, receipt, editor_key, config = staging_context(workspace, verify_bytes=False)
+    auth = Auth(config["url"], config["public_key"], editor_key, receipt["generation"])
+    token, _, _ = auth.login(input("Staging CMS email: ").strip(),
+                             getpass.getpass("Staging CMS password: "))
+    backend = auth.backend(token)
+    deployment_token = os.environ.get("CLOUDFLARE_API_TOKEN") or getpass.getpass("Staging Cloudflare API token: ").strip()
+    return deploy_with_backend(w, expected, backend, deployment_token, dry_run=dry_run)
 
 
 def main():

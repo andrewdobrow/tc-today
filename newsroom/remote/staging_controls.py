@@ -53,28 +53,58 @@ def validate_receipt(receipt):
     return receipt["generation"], receipt["key_sha256"], receipt["artifact_fingerprint"]
 
 
-def refresh_sql(config, previous, current):
-    """CAS only the disabled-from-production editor binding; preserve all drafts."""
+def refresh_sql(config, previous, current, retained=None):
+    """CAS only the editor binding; preserve drafts and verified staging releases."""
     operator = validate_config(config)
     old_generation, old_digest, old_artifact = validate_receipt(previous)
     generation, digest, artifact = validate_receipt(current)
     if old_artifact != artifact or old_generation == generation or old_digest == digest:
         raise ControlError("Refresh requires new unique credentials and an identical reviewed public artifact")
+    locks=""
+    reason="no publishing or approval authority" if retained is None else "unchanged publication authority"
+    if retained is None:
+        guards="""or exists (select 1 from tct_newsroom_private.publication_backend)
+     or exists (select 1 from tct_newsroom_private.source_backend)
+     or exists (select 1 from tct_newsroom_private.publication_runs)
+     or exists (select 1 from tct_newsroom_private.reviewed_approvals)
+     or exists (select 1 from tct_newsroom_private.events)"""
+    else:
+        key=retained.get("publication_key_sha256","");head=retained.get("approval_head","")
+        candidate=retained.get("candidate_commit","");fingerprint=retained.get("projection_fingerprint","")
+        fence=retained.get("fence")
+        if (not all(HASH.fullmatch(value or "") for value in (key,head,fingerprint))
+                or head=="0"*64 or not OID.fullmatch(candidate or "")
+                or type(fence) is not int or not 1<=fence<=9223372036854775807):
+            raise ControlError("A valid completed staging publication receipt is required")
+        # With an existing release, the head, scoped key and last completed
+        # fence must still match exactly. No active or newer release may race us.
+        locks="""set local lock_timeout='5s';
+lock table tct_newsroom_private.editor_backend, tct_newsroom_private.operators,
+ tct_newsroom_private.publication_backend, tct_newsroom_private.publication_runs,
+ tct_newsroom_private.source_backend, tct_newsroom_private.reviewed_approvals,
+ tct_newsroom_private.events, tct_newsroom_private.head in share row exclusive mode;
+"""
+        guards=f"""or (select count(*) from tct_newsroom_private.publication_backend)<>1
+     or not exists (select 1 from tct_newsroom_private.publication_backend
+                     where singleton and enabled and key_sha256='{key}')
+     or exists (select 1 from tct_newsroom_private.source_backend)
+     or exists (select 1 from tct_newsroom_private.publication_runs where finished_at is null or fence>{fence})
+     or not exists (select 1 from tct_newsroom_private.publication_runs
+                     where fence={fence} and finished_at is not null and writer='hotfix' and phase='deploy'
+                     and approval_head='{head}' and base_commit='{candidate}' and candidate_commit='{candidate}'
+                     and fingerprint='{fingerprint}')
+     or not exists (select 1 from tct_newsroom_private.head where digest='{head}')"""
     return f"""-- Apply only to isolated staging project {STAGING_REF}.
 -- Stop the old staging server before switching this generation.
 begin;
-do $$ declare changed integer; begin
+{locks}do $$ declare changed integer; begin
   if not exists (select 1 from auth.users where id='{operator}'::uuid
                   and email_confirmed_at is not null and not is_anonymous)
      or not exists (select 1 from tct_newsroom_private.operators where user_id='{operator}'::uuid
                      and role='publisher' and enabled)
      or (select count(*) from tct_newsroom_private.operators where enabled)<>1
-     or exists (select 1 from tct_newsroom_private.publication_backend)
-     or exists (select 1 from tct_newsroom_private.source_backend)
-     or exists (select 1 from tct_newsroom_private.publication_runs)
-     or exists (select 1 from tct_newsroom_private.reviewed_approvals)
-     or exists (select 1 from tct_newsroom_private.events)
-  then raise exception 'Staging refresh requires the same sole operator and no publishing or approval authority'; end if;
+     {guards}
+  then raise exception 'Staging refresh requires the same sole operator and {reason}'; end if;
   update tct_newsroom_private.editor_backend
      set generation='{generation}',key_sha256='{digest}'
      where singleton and enabled and generation='{old_generation}' and key_sha256='{old_digest}';

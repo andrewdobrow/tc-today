@@ -7,6 +7,7 @@ Only the exact observed Codespaces hostname and HTTPS forwarding tuple pass.
 from __future__ import annotations
 
 import argparse
+import os
 from pathlib import Path
 import re
 import sys
@@ -91,7 +92,7 @@ def diagnostic_application(app):
 
     def traced(env, start):
         path = env.get("PATH_INFO", "")
-        if (path not in ("/article", "/preflight", "/review", "/approve")
+        if (path not in ("/article", "/preflight", "/review", "/approve", "/staging-publication")
                 or not targets or sys.gettrace() is not None):
             return app(env, start)
         failure = None
@@ -146,10 +147,26 @@ def main():
     # checkout. Keep its startup, audit, authentication and authorization logic.
     sys.path.insert(0, str(a.root.resolve() / "newsroom"))
     import shared_editor
+    publisher = None
+    descriptor = os.environ.pop("TCT_NEWSROOM_STAGING_PUBLISH_FD", None)
+    if descriptor is not None:
+        if not descriptor.isdigit() or int(descriptor) < 3:
+            raise SystemExit("Invalid private publication credential channel")
+        with os.fdopen(int(descriptor), "rb") as channel:
+            token = channel.read(513).decode("ascii")
+        if not re.fullmatch(r"[!-~]{16,512}", token):
+            raise SystemExit("Invalid staging publication credential")
+        sys.path.insert(0, str(a.root.resolve() / "newsroom" / "remote"))
+        from staging_publication import StagingPublisher
+        publisher = StagingPublisher(a.root.resolve().parent, token)
+        del token
+        print("Verified private Cloudflare staging publication enabled.", flush=True)
 
     def private_server(host, port, app, **kwargs):
         if host != "127.0.0.1" or port != PORT:
             raise ValueError("Refusing unexpected staging listener")
+        if publisher is not None:
+            app.staging_publisher = publisher
         return make_server(host, port, proxy_application(diagnostic_application(app), a.origin), **kwargs)
 
     shared_editor.make_server = private_server

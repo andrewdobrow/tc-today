@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 from contextlib import closing
+import getpass
 import hashlib
 import json
 import os
@@ -311,7 +312,44 @@ def private_code_delta(repo,old_commit,expected):
     return paths,delta
 
 
-def refresh(repo,workspace,expected,previous_workspace):
+def retained_publication(old, previous):
+    # Read only completed, verified release receipts and the independent
+    # publisher key. Never transfer an unresolved fence or a bearer token.
+    from staging_publication import completed_journals
+    folder=private_dir(old/"cloudflare-publisher")
+    key=read_private(folder/"publication.key")
+    if not HASH.fullmatch(key.decode("ascii")):
+        raise StageError("Invalid previous staging publication credential")
+    history=completed_journals(folder)
+    if not history:raise StageError("A verified staging release is required to retain publication authority")
+    fence,_,release,done=history[-1]
+    if release["status"]!="verified":
+        raise StageError("Latest completed release must be verified")
+    proof={"publication_key_sha256":hashlib.sha256(key).hexdigest(),
+           "approval_head":release["ledger_head"],"candidate_commit":release["candidate_commit"],
+           "projection_fingerprint":release["projection_fingerprint"],
+           "active_version":release["active_version"],"fence":fence}
+    if release.get("source_generation")!=previous["generation"] and previous.get("retained_publication")!=proof:
+        raise StageError("Latest completed release must belong to the verified staging lineage")
+    return proof,folder,history,key
+
+
+def transfer_publication(w, retained):
+    proof,folder,history,key=retained
+    # Verify no journal or key changed during source preparation.
+    from staging_publication import completed_journals
+    if completed_journals(folder)!=history or read_private(folder/"publication.key")!=key:
+        raise StageError("Previous publication state changed during refresh")
+    target=private_dir(w/"cloudflare-publisher",create=True)
+    write_private(target/"publication.key",key)
+    for _,path,_,_ in history:
+        dest=private_dir(target/path.name,create=True)
+        for name in ("release.json","finished.json"):
+            write_private(dest/name,read_private(path/name))
+    return proof
+
+
+def refresh(repo,workspace,expected,previous_workspace,retain_publication=False):
     # Refresh only private code on top of the exact prior rendered source.
     # Re-running live presentation scripts could change date-sensitive output.
     # The earlier workspace and verified public artifact remain untouched.
@@ -327,6 +365,7 @@ def refresh(repo,workspace,expected,previous_workspace):
     if isolated_project(config["url"],config["public_key"],old/"source")!=STAGING_REF:
         raise StageError("Previous staging configuration is invalid")
     paths,delta=private_code_delta(repo,previous["source_commit"],expected)
+    retained=retained_publication(old,previous) if retain_publication else None
     w=private_dir(target,create=True)
     root=w/"source"
     print("Staging refresh: copying the reviewed rendered generation",flush=True)
@@ -340,11 +379,16 @@ def refresh(repo,workspace,expected,previous_workspace):
     if verify(root,old/"bundle")["fingerprint"]!=previous["artifact_fingerprint"]:
         raise StageError("Private code update changed the public artifact")
     print("Staging refresh: verified unchanged public bytes; auditing the new editor",flush=True)
-    current=finalize_prepared(root,w,expected,{"refresh_kind":"private-code-only","previous_generation":previous["generation"]})
-    sql=refresh_sql(config,previous,current)
+    extras={"refresh_kind":"private-code-only","previous_generation":previous["generation"]}
+    if retained is not None:extras["retained_publication"]=retained[0]
+    current=finalize_prepared(root,w,expected,extras)
+    proof=transfer_publication(w,retained) if retained is not None else None
+    sql=refresh_sql(config,previous,current,proof) if proof is not None else refresh_sql(config,previous,current)
     json_write(w/"backend.json",config)
     write_private(w/"refresh.sql",sql.encode())
-    print("TCT_HOSTED_REFRESH "+json.dumps({"previous":previous,"current":current},sort_keys=True),flush=True)
+    result={"previous":previous,"current":current}
+    if proof is not None:result["retained_publication"]=proof
+    print("TCT_HOSTED_REFRESH "+json.dumps(result,sort_keys=True),flush=True)
     print("Refresh is prepared but not activated. Apply the guarded refresh SQL only to staging.",flush=True)
 
 
@@ -370,7 +414,7 @@ def check_port(name,origin):
     except (OSError,subprocess.SubprocessError,ValueError,TypeError) as error:
         raise StageError("Cannot verify private Codespaces forwarding. Check the Ports panel and gh authorization.") from None
 
-def serve(workspace,media_machine_id=None):
+def serve(workspace,media_machine_id=None,enable_staging_publish=False):
     name,origin=codespace_identity(os.environ)
     check_port(name,origin)
     w,data,key=receipt(workspace)
@@ -385,10 +429,36 @@ def serve(workspace,media_machine_id=None):
         # Credentials may have taken time to enter; recheck private forwarding.
         check_port(name,origin)
         print("Verified dedicated staging media machine; private uploads enabled.",flush=True)
+    publish_fd=None
+    if enable_staging_publish:
+        validate_config(config)
+        folder=private_dir(w/"cloudflare-publisher")
+        publication_key=read_private(folder/"publication.key").decode("ascii")
+        if not HASH.fullmatch(publication_key):raise StageError("Missing scoped staging publication credential")
+        if not sys.stdin.isatty():raise StageError("Enter the Cloudflare token in an interactive terminal")
+        token=getpass.getpass("Staging Cloudflare API token: ").strip()
+        if not re.fullmatch(r"[!-~]{16,512}",token):raise StageError("Invalid staging Cloudflare API token")
+        check_port(name,origin)
+        # Pass only a descriptor number in the child's environment. The token
+        # travels through an anonymous pipe, never argv, disk, or environment.
+        publish_fd,write_fd=os.pipe()
+        try:
+            os.write(write_fd,token.encode("ascii"))
+        except BaseException:
+            os.close(publish_fd);raise
+        finally:
+            os.close(write_fd)
+        del token,publication_key
+        env["TCT_NEWSROOM_STAGING_PUBLISH_FD"]=str(publish_fd)
     args=[sys.executable,"-B",str(Path(__file__).resolve().with_name("codespace_proxy.py")),"--root",str(w/"source"),
           "--audit-db",str(w/"audit.sqlite3"),"--private-dir",str(runtime),
           "--port",str(PORT),"--origin",origin]
-    child=subprocess.Popen(args,env=env,cwd=w/"source")
+    try:
+        child=(subprocess.Popen(args,env=env,cwd=w/"source") if publish_fd is None else
+               subprocess.Popen(args,env=env,cwd=w/"source",pass_fds=(publish_fd,)))
+    finally:
+        if publish_fd is not None:os.close(publish_fd)
+        env.pop("TCT_NEWSROOM_STAGING_PUBLISH_FD",None)
     env.pop("TCT_NEWSROOM_MEDIA_PASSWORD",None)
     env.pop("TCT_NEWSROOM_MEDIA_EMAIL",None)
     print("Private staging address:",origin,flush=True)
@@ -410,15 +480,17 @@ def main():
     pre=s.add_parser("prepare");pre.add_argument("--root",type=Path,default=Path.cwd());pre.add_argument("--expected-source",required=True)
     c=s.add_parser("configure");c.add_argument("--project-url",required=True);c.add_argument("--public-key",required=True);c.add_argument("--operator-id",required=True)
     ref=s.add_parser("refresh");ref.add_argument("--root",type=Path,default=Path.cwd());ref.add_argument("--expected-source",required=True);ref.add_argument("--previous-workspace",type=Path,default=DEFAULT_WORKSPACE)
+    ref.add_argument("--retain-publication",action="store_true",help="Carry a completed private staging release and scoped publication key; no held fence")
     s.add_parser("status")
     serve_parser=s.add_parser("serve");serve_parser.add_argument("--media-machine-id",help="Enable private staging upload after verifying the separate media account")
+    serve_parser.add_argument("--enable-staging-publish",action="store_true",help="Opt in to publisher-only Cloudflare staging release; prompts for token")
     a=p.parse_args()
     try:
         if a.command=="prepare":prepare(a.root,a.workspace,a.expected_source)
         elif a.command=="configure":configure(a.workspace,a.project_url,a.public_key,a.operator_id)
         elif a.command=="status":print(json.dumps(receipt(a.workspace)[1],sort_keys=True,indent=2))
-        elif a.command=="refresh":refresh(a.root,a.workspace,a.expected_source,a.previous_workspace)
-        else:serve(a.workspace,a.media_machine_id)
+        elif a.command=="refresh":refresh(a.root,a.workspace,a.expected_source,a.previous_workspace,a.retain_publication)
+        else:serve(a.workspace,a.media_machine_id,a.enable_staging_publish)
     except (StageError,ValueError,OSError,subprocess.SubprocessError) as error:
         p.exit(1,"Staging stopped: "+str(error)+"\n")
 
