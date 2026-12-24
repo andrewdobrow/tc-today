@@ -196,9 +196,13 @@ def rehearse(root, baseline, scratch, *, media=False):
         raise ValueError("Unresolved actual approval reference: "+json.dumps(m["diagnostics"]))
     # A recognized private evidence file must remain byte-identical in the
     # actual Git tree, not merely be excluded from the public artifact.
-    evidence_path="data/editorial_observability.json"
-    if evidence_path in paths or git(repo,"show",tip+":"+evidence_path)!=git(repo,"show",tree+":"+evidence_path):
-        raise ValueError("CMS approval altered private editorial engine evidence")
+    evidence_paths=("editorial_observability.json","canonical-hero-freshness-contract.json",
+                    "cross-source-update-identity.json","editorial_activation.json","event-identity-authority.json",
+                    "front-page-hero-selection.json","semantic-publication-gate-cache.json","story-suppression-report.json")
+    for name in evidence_paths:
+        evidence_path="data/"+name
+        if (root/evidence_path).is_file() and (evidence_path in paths or git(repo,"show",tip+":"+evidence_path)!=git(repo,"show",tree+":"+evidence_path)):
+            raise ValueError("CMS approval altered private editorial engine evidence: "+evidence_path)
     before_rows={r["slug"]:r for r in json.loads((root/"archive.json").read_text())}
     # Apply exactly the locally verified tree to the disposable working copy;
     # the repo HEAD, private indexes and original registered release stay intact.

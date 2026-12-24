@@ -70,3 +70,41 @@ class PrivateReferenceTests(unittest.TestCase):
         self.assertTrue(check())
         doc["status"] = "degraded"
         self.assertFalse(check())
+
+
+    def test_reviewed_media_reference_reports_are_excluded_and_versioned(self):
+        contract=dict(allowed_write_outcome="same_event_verified",candidate_outcome="possible_relationship",
+                      candidate_write_authority=False,confidence_is_probability=False)
+        identity=dict(schema_version=2,policy="candidate_retrieval_is_not_canonical_write_authority",
+                      passed=True,summary={},authority_contract=contract,violations=[],matches=[])
+        reports={
+            "canonical-hero-freshness-contract.json":dict(version="1.2",passed=True,action="reselected",
+                before={},after={},fresh_candidates=[],same_run_material_update_candidates=[],full_archive_candidate_pool={}),
+            "cross-source-update-identity.json":identity,
+            "event-identity-authority.json":identity,
+            "editorial_activation.json":dict(activation_version="1.1",requested_mode="enforce",
+                effective_mode="enforce",preflight_passed=True,preflight_reasons=[],kill_switch=False,
+                circuit_breaker_tripped=False,current_regression_gate_passed=True,
+                publication_behavior_changed=False,applied_action_count=0,recommendations=[],
+                applied_actions=[],enforcement_allowlist=[],observe_only_capabilities=[]),
+            "front-page-hero-selection.json":dict(version="1.11.3.4",selection_reason="reviewed",selected={},candidates=[]),
+            "semantic-publication-gate-cache.json":dict(schema_version=1,gate_version="2.0",entries={}),
+            "story-suppression-report.json":dict(schema_version=5,report_type="actual_guarded_suppressions_only",
+                minimum_confidence=95,suppressions_this_run=0,retained_suppressions=0,suppressions=[]),
+        }
+        for path,report in reports.items():
+            with self.subTest(path=path):
+                self.assertTrue(recognized_private_reference("data/"+path,json.dumps(report)))
+                self.assertFalse(recognized_private_reference("data/unknown-"+path,json.dumps(report)))
+                version=next(k for k in ("version","schema_version","activation_version") if k in report)
+                self.assertFalse(recognized_private_reference("data/"+path,json.dumps(dict(report,**{version:"unknown"}))))
+        for path in ("cross-source-update-identity.json","event-identity-authority.json"):
+            self.assertFalse(recognized_private_reference("data/"+path,json.dumps(dict(identity,violations=[{}]))))
+            forged=dict(contract,candidate_write_authority=0)
+            self.assertFalse(recognized_private_reference("data/"+path,json.dumps(dict(identity,authority_contract=forged))))
+            self.assertFalse(recognized_private_reference("data/"+path,json.dumps(dict(identity,authority_contract=dict(contract,candidate_write_authority=True)))))
+        a=reports["editorial_activation.json"]
+        self.assertFalse(recognized_private_reference("data/editorial_activation.json",json.dumps(dict(a,applied_action_count=1))))
+        self.assertFalse(recognized_private_reference("data/editorial_activation.json",json.dumps(dict(a,publication_behavior_changed=True))))
+        r=reports["story-suppression-report.json"]
+        self.assertFalse(recognized_private_reference("data/story-suppression-report.json",json.dumps(dict(r,retained_suppressions=1))))

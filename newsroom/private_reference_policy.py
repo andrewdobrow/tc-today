@@ -9,6 +9,13 @@ from public_artifact import allowed
 
 # Exact filenames, version fields, required shape and invariant flags.
 SCHEMAS = {
+    "canonical-hero-freshness-contract.json": ("version", "1.2", {"action": str, "before": dict, "after": dict, "fresh_candidates": list, "same_run_material_update_candidates": list, "full_archive_candidate_pool": dict}, {"passed": True}),
+    "cross-source-update-identity.json": ("schema_version", 2, {"summary": dict, "authority_contract": dict, "violations": list, "matches": list}, {"policy": "candidate_retrieval_is_not_canonical_write_authority", "passed": True}),
+    "event-identity-authority.json": ("schema_version", 2, {"summary": dict, "authority_contract": dict, "violations": list, "matches": list}, {"policy": "candidate_retrieval_is_not_canonical_write_authority", "passed": True}),
+    "editorial_activation.json": ("activation_version", "1.1", {"recommendations": list, "applied_actions": list, "enforcement_allowlist": list, "observe_only_capabilities": list}, {"requested_mode": "enforce", "effective_mode": "enforce", "preflight_passed": True, "kill_switch": False, "circuit_breaker_tripped": False, "current_regression_gate_passed": True}),
+    "front-page-hero-selection.json": ("version", "1.11.3.4", {"selection_reason": str, "selected": dict, "candidates": list}, {}),
+    "semantic-publication-gate-cache.json": ("schema_version", 1, {"entries": dict}, {"gate_version": "2.0"}),
+    "story-suppression-report.json": ("schema_version", 5, {"suppressions_this_run": int, "retained_suppressions": int, "suppressions": list}, {"report_type": "actual_guarded_suppressions_only", "minimum_confidence": 95}),
     "article-image-overrides.json": ("version", "1.0", {"description": str, "overrides": dict}, {}),
     "article-image-registry.json": ("schema_version", 1, {"storage_provider": str, "articles": dict, "objects": dict}, {}),
     "category-generation-report.json": ("schema_version", 7, {"summary": dict, "categories": list, "policy": dict}, {}),
@@ -96,6 +103,39 @@ def reviewed_observability_activation(doc):
     return True
 
 
+def reviewed_report_invariants(path, doc):
+    if path == "data/editorial_observability.json":
+        return reviewed_observability_activation(doc)
+    if path in {"data/cross-source-update-identity.json", "data/event-identity-authority.json"}:
+        # These reports explicitly deny standalone retrieval/write authority.
+        return (doc.get("violations") == []
+                and doc.get("authority_contract") == {
+                    "allowed_write_outcome": "same_event_verified",
+                    "candidate_outcome": "possible_relationship",
+                    "candidate_write_authority": False,
+                    "confidence_is_probability": False,
+                }
+                and doc["authority_contract"].get("candidate_write_authority") is False
+                and doc["authority_contract"].get("confidence_is_probability") is False)
+    if path == "data/editorial_activation.json":
+        if doc.get("publication_behavior_changed") is False:
+            return (doc.get("preflight_reasons") == []
+                    and type(doc.get("applied_action_count")) is int
+                    and doc["applied_action_count"] == 0
+                    and doc.get("applied_actions") == [])
+        return reviewed_observability_activation({
+            "publication_behavior_changed": doc.get("publication_behavior_changed"),
+            "activation": doc,
+        })
+    if path == "data/story-suppression-report.json":
+        return (type(doc.get("retained_suppressions")) is int
+                and type(doc.get("suppressions_this_run")) is int
+                and type(doc.get("suppressions")) is list
+                and doc["retained_suppressions"] == len(doc["suppressions"])
+                and 0 <= doc["suppressions_this_run"] <= doc["retained_suppressions"])
+    return True
+
+
 def recognized_private_reference(path, raw):
     if not path.startswith("data/") or allowed(path):
         return False
@@ -109,9 +149,9 @@ def recognized_private_reference(path, raw):
     if not isinstance(doc, dict):
         return False
     version_key, version, fields, flags = spec
-    return ((path != "data/editorial_observability.json" or reviewed_observability_activation(doc))
-            and type(doc.get(version_key)) is type(version)
+    return (type(doc.get(version_key)) is type(version)
             and doc.get(version_key) == version
             and all(type(doc.get(key)) is kind for key, kind in fields.items())
             and all(type(doc.get(key)) is type(value) and doc.get(key) == value
-                    for key, value in flags.items()))
+                    for key, value in flags.items())
+            and reviewed_report_invariants(path, doc))
