@@ -1,0 +1,260 @@
+"""Explicit, copy-only CMS publication to the private Cloudflare staging Worker.
+
+This is a rehearsal, not a cutover. No production Git, DNS, Bunny, membership,
+service-role key, or production workflow access. All approvals are replayed on
+the frozen, validated staging generation. No changes are made to that generation.
+"""
+from __future__ import annotations
+
+import argparse
+from contextlib import closing
+import fcntl
+import getpass
+import hashlib
+import http.client
+import json
+import os
+from pathlib import Path
+import secrets
+import stat
+import sys
+import tempfile
+import uuid
+
+import hosted_staging as stage
+import cloudflare_release as cloud
+from remote.staging_controls import STAGING_REF, validate_config
+from artifact_readback import http_readback
+from editorial_authority import connect, replay, state
+from public_artifact import build, digest_file, inventory_hash
+from publication_guard import (FenceClient, acquire, apply_overlay, confirm_aligned,
+                               finish, validate_overlay, write_record)
+from publish_transaction import inventory, project_tree
+from remote_authority import mirror
+from shared_editor import Auth
+
+COPY_FIELDS = frozenset({"headline", "teaser", "body_html"})
+
+
+def staging_context(workspace, *, verify_bytes=True):
+    w, receipt, editor_key = stage.receipt(workspace, verify_bytes=verify_bytes)
+    config = json.loads(stage.read_private(w / "backend.json"))
+    validate_config(config)
+    if stage.isolated_project(config["url"], config["public_key"], w / "source") != STAGING_REF:
+        raise ValueError("Only the isolated newsroom staging project is permitted")
+    return w, receipt, editor_key, config
+
+
+def publisher_dir(w, *, initialize=False):
+    p = w / "cloudflare-publisher"
+    if initialize and not p.exists():
+        stage.private_dir(p, create=True)
+    return stage.private_dir(p)
+
+
+def init(workspace):
+    w, receipt, _, _ = staging_context(workspace, verify_bytes=False)
+    folder = publisher_dir(w, initialize=True)
+    path = folder / "publication.key"
+    if not path.exists():
+        stage.write_private(path, secrets.token_hex(32).encode("ascii"))
+    key = stage.read_private(path).decode("ascii")
+    if not stage.HASH.fullmatch(key):
+        raise ValueError("Invalid staging publication credential")
+    # The operator shares only the hash with the staging DB administrator.
+    print("TCT_CMS_CLOUDFLARE_INIT " + json.dumps({
+        "project_ref": STAGING_REF, "worker": cloud.WORKER,
+        "generation": receipt["generation"],
+        "publication_key_sha256": hashlib.sha256(key.encode()).hexdigest(),
+        "production_enabled": False,
+    }, sort_keys=True))
+
+
+def copy_approvals(active):
+    if not active:
+        raise ValueError("Approve a text-only draft in the staging editor first")
+    for approval in active.values():
+        fields = set(approval.get("locks", {}))
+        if not fields or not fields <= COPY_FIELDS or approval.get("receipts"):
+            raise ValueError("This rehearsal permits only approved text changes; no image delivery")
+    return tuple(sorted({a["slug"] for a in active.values()}))
+
+
+def prepare(work, w, receipt, db, head, active):
+    slugs = copy_approvals(active)
+    candidate = work / "source"
+    print("Preparing a disposable copy of the validated newsroom source...", flush=True)
+    stage.snapshot(w / "source", receipt["generation"], candidate)
+    base = stage.git(candidate, "rev-parse", "HEAD")
+    repo = Path(stage.git(candidate, "rev-parse", "--absolute-git-dir"))
+    overlay = work / "replay"
+    print("Replaying approved editorial changes across public surfaces...", flush=True)
+    replay(candidate, db, overlay, public_presentation=True)
+    manifest = validate_overlay(candidate, overlay, head)
+    if not manifest["files"]:
+        raise ValueError("No approved publication changes relative to the frozen staging source")
+    tree, _ = project_tree(repo, base, candidate, inventory(repo, base), overlay, work / "verify-index")
+    apply_overlay(candidate, overlay, manifest)
+    stage.git(candidate, "add", "-u", "--", ".")
+    if stage.git(candidate, "write-tree") != tree:
+        raise ValueError("Candidate tree differs from the reviewed replay")
+    stage.git(candidate, "commit", "-qm", "Private CMS Cloudflare rehearsal")
+    commit = stage.git(candidate, "rev-parse", "HEAD")
+    if (stage.git(candidate, "rev-parse", "HEAD^{tree}") != tree
+            or stage.git(candidate, "status", "--porcelain", "--untracked-files=all")
+            or stage.git(candidate, "remote")):
+        raise ValueError("Candidate is not an isolated, exact clean tree")
+    confirm_aligned(candidate, db, work, head)
+    print("Verifying the full public artifact and changed article HTTP readbacks...", flush=True)
+    bundle = work / "bundle"
+    artifact = build(candidate, bundle)
+    readback = http_readback(bundle / "site", artifact,
+                             extra_paths=tuple("articles/" + slug + ".html" for slug in slugs))
+    projection = work / "projection"
+    projection.mkdir(mode=0o700)
+    summary = cloud.copy_projection(projection, bundle / "site", artifact)
+    summary.update(cloud.render_archive_preview(projection, candidate))
+    # Only public projection metadata enters the Worker; approval records,
+    # credentials, journal, and reviewed article identities stay private.
+    (projection / "assets" / cloud.RELEASE_PATH).write_text(
+        json.dumps(summary, sort_keys=True) + "\n", encoding="utf-8")
+    details = {"base_commit": base, "candidate_commit": commit,
+               "candidate_tree": tree, "ledger_head": head,
+               "source_generation": receipt["generation"], "approved_articles": len(slugs),
+               "changed_files": len(manifest["files"]), "readback": readback, **summary}
+    return projection, details
+
+
+def projection_fingerprint(projection):
+    paths = [projection / "worker.js", projection / "wrangler.json"]
+    paths += sorted(p for p in (projection / "assets").rglob("*") if not p.is_dir())
+    rows = []
+    for path in paths:
+        if path.is_symlink() or not stat.S_ISREG(path.lstat().st_mode):
+            raise ValueError("Unsafe deployment projection entry")
+        rows.append({"path": path.relative_to(projection).as_posix(), **digest_file(path)})
+    return inventory_hash(sorted(rows, key=lambda row: row["path"]))
+
+
+def deploy(workspace, expected, *, dry_run=False):
+    if not cloud.UUID.fullmatch(expected):
+        raise ValueError("Supply the exact currently active staging Worker version UUID")
+    if not sys.stdin.isatty():
+        raise ValueError("Use an interactive terminal for staging credentials")
+    w, receipt, editor_key, config = staging_context(workspace)
+    folder = publisher_dir(w)
+    secret = stage.read_private(folder / "publication.key").decode("ascii")
+    if not stage.HASH.fullmatch(secret):
+        raise ValueError("Invalid staging publication credential")
+    lock_path = folder / "publish.lock"
+    fd = os.open(lock_path, os.O_WRONLY | os.O_CREAT | os.O_NOFOLLOW, 0o600)
+    with os.fdopen(fd, "w") as lock:
+        fcntl.flock(lock.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        if any(folder.glob("run-*/publication.json")):
+            raise ValueError("A previous publication is unresolved; reconcile its private journal before retrying")
+        auth = Auth(config["url"], config["public_key"], editor_key, receipt["generation"])
+        token, _, access = auth.login(input("Staging CMS email: ").strip(),
+                                      getpass.getpass("Staging CMS password: "))
+        if access.get("role") != "publisher" or access.get("actor") != config["operator_id"]:
+            raise ValueError("Only the configured staging publisher may deploy")
+        backend = auth.backend(token)
+        if not os.environ.get("CLOUDFLARE_API_TOKEN"):
+            os.environ["CLOUDFLARE_API_TOKEN"] = getpass.getpass("Staging Cloudflare API token: ").strip()
+        try:
+            env = cloud.token_env()
+        finally:
+            os.environ.pop("CLOUDFLARE_API_TOKEN", None)
+        cloud.require_version(env, expected)
+        cloud.access_check()
+        with tempfile.TemporaryDirectory(prefix="candidate-", dir=folder) as tmp:
+            work = Path(tmp)
+            with mirror(backend.snapshot(), work) as (ledger, head), closing(connect(ledger)) as db:
+                verified, active, _ = state(db)
+                if verified != head:
+                    raise ValueError("Approval head changed during readback")
+                projection, details = prepare(work, w, receipt, db, head, active)
+            fingerprint = projection_fingerprint(projection)
+            cloud.cli(projection, ["deploy", "--dry-run"], env)
+            if projection_fingerprint(projection) != fingerprint:
+                raise ValueError("Prepared deployment changed during dry-run")
+            details.update(projection_fingerprint=fingerprint, rollback_version=expected,
+                           worker=cloud.WORKER, url="https://" + cloud.HOST)
+            if dry_run:
+                print("TCT_CMS_CLOUDFLARE_DRY_RUN " + json.dumps(details, sort_keys=True))
+                return
+
+            # No fence or deployment until all expensive local checks pass.
+            _, current, _, current_config = staging_context(w, verify_bytes=False)
+            if current != receipt or current_config != config:
+                raise ValueError("Hosted staging generation changed during preparation")
+            with mirror(backend.snapshot(), work) as (_, latest_head):
+                if latest_head != head:
+                    raise ValueError("Approvals changed during preparation; prepare again")
+            cloud.require_version(env, expected)
+            cloud.access_check()
+            journal = stage.private_dir(folder / ("run-" + uuid.uuid4().hex), create=True)
+            write_record(journal / "release.json", {**details, "status": "prepared"}, exclusive=True)
+            fence = FenceClient(config["url"], config["public_key"], secret)
+            try:
+                record = acquire(fence, journal, "hotfix", "deploy", head,
+                                 details["candidate_commit"], details["candidate_commit"], fingerprint)
+                fence.call("check", record)
+                cloud.require_version(env, expected)
+                cloud.access_check()
+                versions = cloud.cli(projection, ["deploy"], env)
+                if len(versions) != 1:
+                    raise ValueError("Deployment outcome unknown")
+                new = versions[0]
+                write_record(journal / "release.json", {**details, "status": "submitted", "active_version": new})
+                cloud.require_version(env, new)
+                try:
+                    cloud.access_check()
+                except (ValueError, OSError, http.client.HTTPException):
+                    # Only roll back our own confirmed version, never a third-party change.
+                    cloud.require_version(env, new)
+                    cloud.cli(projection, ["rollback", expected, "--message",
+                                          "Restore reviewed private Worker"], env)
+                    cloud.require_version(env, expected)
+                    cloud.access_check()
+                    fence.call("check", record)
+                    write_record(journal / "release.json", {**details, "status": "rolled_back",
+                                                           "active_version": expected})
+                    finish(fence, journal, record)
+                    raise ValueError("Access verification failed; restored prior private version") from None
+                fence.call("check", record)
+                result = {**details, "status": "verified", "active_version": new,
+                          "unauthenticated_access": "blocked-before-and-after",
+                          "authenticated_browser_readback": "pending"}
+                write_record(journal / "release.json", result)
+                finish(fence, journal, record)
+            except BaseException:
+                if (journal / "publication.json").exists():
+                    print("STOP: publication may be held or submitted. Do not retry or delete "
+                          "the private journal. Reconcile staging first: " + str(journal),
+                          file=sys.stderr, flush=True)
+                raise
+            print("TCT_CMS_CLOUDFLARE_RELEASE " + json.dumps(result, sort_keys=True))
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--workspace", type=Path, default=stage.DEFAULT_WORKSPACE)
+    sub = p.add_subparsers(dest="command", required=True)
+    sub.add_parser("init")
+    q = sub.add_parser("publish")
+    q.add_argument("--expected-current", required=True)
+    q.add_argument("--dry-run", action="store_true")
+    a = p.parse_args()
+    try:
+        if a.command == "init":
+            init(a.workspace)
+        else:
+            deploy(a.workspace, a.expected_current, dry_run=a.dry_run)
+    except (ValueError, OSError, RuntimeError, http.client.HTTPException) as error:
+        print("Private staging publication stopped: " + str(error), file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
