@@ -4,28 +4,28 @@
 
 ## Hero
 
-- Current: **Surgeon urges Christmas e-bike safety as Martin County drafts riding rules**
-- Recommended: **Surgeon urges Christmas e-bike safety as Martin County drafts riding rules**
+- Current: **Woman charged with murder admitted putting Fort Pierce baby on toilet alive, report says**
+- Recommended: **Woman charged with murder admitted putting Fort Pierce baby on toilet alive, report says**
 - Recommendation: KEEP (not enforced)
 
 ## Top Stories deck
 
 | Rank | Current | Recommended | Score | Why |
 | ---: | --- | --- | ---: | --- |
-| 1 | HCA Florida St. Lucie Hospital plans $65 million expansion starting in January | Woman charged with murder admitted putting Fort Pierce baby on toilet alive, report says | 67 | importance 0; freshness 99.96; urgency 8/10; validated material update |
-| 2 | Woman charged with murder admitted putting Fort Pierce baby on toilet alive, report says | Two charged after St. Lucie County deputy spots stolen fuel trailer | 57 | importance 0; freshness 95.02; urgency 7/10 |
-| 3 | Firefighters, volunteers deliver Christmas gifts to St. Lucie County children | Firefighters, volunteers deliver Christmas gifts to St. Lucie County children | 55 | importance 0; freshness 99.97; urgency 5/10 |
-| 4 | Florida animal cruelty hotline draws 1,665 calls, leads to rescues | HCA Florida St. Lucie Hospital plans $65 million expansion starting in January | 51 | importance 0; freshness 60.0; urgency 8/10; -4 county saturation |
-| 5 | Man arrested in Christmas Eve vehicle burglaries in St. Lucie County | Florida animal cruelty hotline draws 1,665 calls, leads to rescues | 46 | importance 0; freshness 55.03; urgency 5/10; validated material update |
-| 6 | Two charged after St. Lucie County deputy spots stolen fuel trailer | Man arrested in Christmas Eve vehicle burglaries in St. Lucie County | 46 | importance 0; freshness 55.05; urgency 6/10; -6 category saturation; -8 county saturation |
+| 1 | HCA Florida St. Lucie Hospital plans $65 million expansion starting in January | Surgeon urges Christmas e-bike safety as Martin County drafts riding rules | 60 | importance 0; freshness 96.61; urgency 8/10 |
+| 2 | Surgeon urges Christmas e-bike safety as Martin County drafts riding rules | Two charged after St. Lucie County deputy spots stolen fuel trailer | 57 | importance 0; freshness 91.67; urgency 7/10 |
+| 3 | Two charged after St. Lucie County deputy spots stolen fuel trailer | Firefighters, volunteers deliver Christmas gifts to St. Lucie County children | 54 | importance 0; freshness 96.62; urgency 5/10 |
+| 4 | Man arrested in Christmas Eve vehicle burglaries in St. Lucie County | HCA Florida St. Lucie Hospital plans $65 million expansion starting in January | 50 | importance 0; freshness 56.65; urgency 8/10 |
+| 5 | Florida animal cruelty hotline draws 1,665 calls, leads to rescues | Florida animal cruelty hotline draws 1,665 calls, leads to rescues | 45 | importance 0; freshness 51.67; urgency 5/10; validated material update |
+| 6 | Firefighters, volunteers deliver Christmas gifts to St. Lucie County children | Man arrested in Christmas Eve vehicle burglaries in St. Lucie County | 45 | importance 0; freshness 51.69; urgency 6/10; -4 county saturation |
 
 ## Recommended moves
 
-- **Two charged after St. Lucie County deputy spots stolen fuel trailer**: 6 → 2 — importance 0; freshness 95.02; urgency 7/10
-- **HCA Florida St. Lucie Hospital plans $65 million expansion starting in January**: 1 → 4 — importance 0; freshness 60.0; urgency 8/10; -4 county saturation
-- **Woman charged with murder admitted putting Fort Pierce baby on toilet alive, report says**: 2 → 1 — importance 0; freshness 99.96; urgency 8/10; validated material update
-- **Florida animal cruelty hotline draws 1,665 calls, leads to rescues**: 4 → 5 — importance 0; freshness 55.03; urgency 5/10; validated material update
-- **Man arrested in Christmas Eve vehicle burglaries in St. Lucie County**: 5 → 6 — importance 0; freshness 55.05; urgency 6/10; -6 category saturation; -8 county saturation
+- **Firefighters, volunteers deliver Christmas gifts to St. Lucie County children**: 6 → 3 — importance 0; freshness 96.62; urgency 5/10
+- **HCA Florida St. Lucie Hospital plans $65 million expansion starting in January**: 1 → 4 — importance 0; freshness 56.65; urgency 8/10
+- **Man arrested in Christmas Eve vehicle burglaries in St. Lucie County**: 4 → 6 — importance 0; freshness 51.69; urgency 6/10; -4 county saturation
+- **Surgeon urges Christmas e-bike safety as Martin County drafts riding rules**: 2 → 1 — importance 0; freshness 96.61; urgency 8/10
+- **Two charged after St. Lucie County deputy spots stolen fuel trailer**: 3 → 2 — importance 0; freshness 91.67; urgency 7/10
 
 ## Guardrails
 

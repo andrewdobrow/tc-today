@@ -1,18 +1,18 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-25T19:51:53Z",
+  "generated_at": "2026-12-25T21:52:39Z",
   "policy": "candidate_retrieval_is_not_canonical_write_authority",
   "passed": true,
   "summary": {
-    "observation_count": 70,
-    "match_count": 7,
-    "verified_same_event_count": 7,
-    "possible_relationship_count": 63,
-    "write_authorized_count": 7,
+    "observation_count": 72,
+    "match_count": 4,
+    "verified_same_event_count": 4,
+    "possible_relationship_count": 68,
+    "write_authorized_count": 4,
     "unauthorized_destructive_count": 0,
     "updated_existing_count": 0,
-    "preserved_or_held_count": 63,
-    "canonical_bound_before_generation_count": 6
+    "preserved_or_held_count": 68,
+    "canonical_bound_before_generation_count": 3
   },
   "authority_contract": {
     "allowed_write_outcome": "same_event_verified",
@@ -154,31 +154,46 @@
       "incoming_headline": "'Spiteful': Arrest report details what Jones told detectives in Fort Pierce baby's death - WPEC",
       "publisher": "cbs12.com",
       "resolved_url": "https://cbs12.com/news/local/spiteful-arrest-report-details-what-jones-told-detectives-in-fort-pierce-babys-death",
-      "matched_canonical_slug": "2026-12-21-3-month-old-dies-after-being-found-in-toilet-at-fort-pierce-home",
-      "matched_canonical_headline": "Woman charged with murder in Fort Pierce infant’s death gets $510,000 bond",
-      "incoming_story_id": "story_035422",
-      "canonical_story_id": "story_035422",
+      "matched_canonical_slug": "2026-11-13-fort-pierce-mother-questions-police-response-before-daughters-killing-in-fort-la",
+      "matched_canonical_headline": "Fort Pierce mother questions police response before daughter’s killing in Fort Lauderdale",
+      "incoming_story_id": "story_035620",
+      "canonical_story_id": "story_027387",
       "evidence_dimensions": [
-        "incident",
-        "story"
+        "bounded_time_window",
+        "shared_locality",
+        "shared_event_family",
+        "shared_headline_topic",
+        "distinctive_fact_overlap"
       ],
-      "confidence": 0.99,
+      "confidence": 0.5,
       "confidence_semantics": "legacy_compatibility_score_not_probability",
-      "relationship": "same_event_verified",
-      "identity_outcome": "same_event_verified",
-      "evidence_tier": "exact_identity",
-      "write_authorized": true,
-      "proof_type": "exact_structured_incident_key",
+      "relationship": "possible_relationship",
+      "identity_outcome": "possible_relationship",
+      "evidence_tier": "candidate_only",
+      "write_authorized": false,
+      "proof_type": "candidate_similarity",
       "reason_codes": [
-        "deterministic_identity_key",
-        "incident_specific_anchor"
+        "candidate_only",
+        "write_forbidden"
       ],
-      "match_reason": "exact_structured_incident_key",
+      "match_reason": "possible_relationship_without_hard_event_proof",
       "decision_trace": [
-        "deterministic_identity_keys=incident:named-person-death:janayizha-jones,story:story_035422",
-        "write_authorized=True"
+        "left_identity_origin=source_derived",
+        "right_identity_origin=source_derived",
+        "publication_gap_days=40",
+        "shared_locality=['fort-pierce']",
+        "shared_event_families=['shooting']",
+        "shared_named_people=[]",
+        "shared_precise_locations=[]",
+        "shared_agencies=[]",
+        "shared_subject_phrases=[]",
+        "shared_headline_topic_core=['death', 'fort', 'wpec']",
+        "shared_distinctive_token_count=38",
+        "identity_outcome=possible_relationship",
+        "evidence_tier=candidate_only",
+        "write_authorized=False"
       ],
-      "final_publication_action": "canonical_bound_before_generation"
+      "final_publication_action": "candidate_only_no_write"
     },
     {
       "incoming_headline": "Martin County mom and teen fight off stranger who tried to grab girl from car at Walgreens",
@@ -271,45 +286,19 @@
       "final_publication_action": "candidate_only_no_write"
     },
     {
-      "incoming_headline": "Psychologist shares help for new moms as police make arrest in Fort Pierce baby's death - cw34.com",
-      "publisher": "cw34.com",
-      "resolved_url": "https://cw34.com/news/local/psychologist-shares-help-for-new-moms-as-police-make-arrest-in-fort-pierce-babys-death",
-      "matched_canonical_slug": "2026-12-21-3-month-old-dies-after-being-found-in-toilet-at-fort-pierce-home",
-      "matched_canonical_headline": "Woman charged with murder in Fort Pierce infant’s death gets $510,000 bond",
-      "incoming_story_id": "story_035620",
-      "canonical_story_id": "story_035422",
-      "evidence_dimensions": [
-        "incident"
-      ],
-      "confidence": 0.99,
-      "confidence_semantics": "legacy_compatibility_score_not_probability",
-      "relationship": "same_event_verified",
-      "identity_outcome": "same_event_verified",
-      "evidence_tier": "exact_identity",
-      "write_authorized": true,
-      "proof_type": "exact_structured_incident_key",
-      "reason_codes": [
-        "deterministic_identity_key",
-        "incident_specific_anchor"
-      ],
-      "match_reason": "exact_structured_incident_key",
-      "decision_trace": [
-        "deterministic_identity_keys=incident:named-person-death:janayizha-jones",
-        "write_authorized=True"
-      ],
-      "final_publication_action": "canonical_bound_before_generation"
-    },
-    {
-      "incoming_headline": "Band member accused of shooting 2 men after being confronted over performance - WKRC",
-      "publisher": "news.google.com",
-      "resolved_url": "https://news.google.com/rss/articles/CBMizwJBVV95cUxQdl9VeVFZSHlKdV92YUNtY2VKRG00RWFSY1hrdHpGakx6cU1zcHpBaEw4YnNPcksyZWhldjZrQWlxWXctVTA0dmxiaEEzT05IMHlUalJ6Z293YzlyUzVIb0ZqVERSeGpPWjlSOVJKOVBBQ3lmQTlvT0V0STBPUjVkNDh1UzF4S1hRZmhCeFpVSlNEZEVNVDJOZElmNzkxalB2SUFtdHRKMVpUYXlCVUZQUS1WS3pPN09GeXFkVFp3QjF0Mm5TMW9WUDBIX20xeG5FQUVyNTZpQXd4c1FBVHMwMXZrZUVDX0t6VHlKZ1prdU9nbVpRcmgwN3hxOWcxNW1IVG4td0ZDbDVjSXh5TVo2MU1VUjJiRm9qejFEZzNjRFZURnA2am11dHpIOTc3YWQ0Y09CUk5rU2IwRlVRQVFCb2N2d2lkTFVReDRrZDE1Yw",
-      "matched_canonical_slug": "2026-12-08-4-atlanta-men-arrested-in-alleged-palm-city-armed-burglary-plot",
-      "matched_canonical_headline": "Sheriff links Palm City armed burglary plot to vacation post; four face charges",
-      "incoming_story_id": "story_036235",
-      "canonical_story_id": "story_032654",
+      "incoming_headline": "'I'm on fixed income': Disabled Vietnam War veteran could pay more as Florida promises property tax relief",
+      "publisher": "www.wptv.com",
+      "resolved_url": "https://www.wptv.com/wptv-investigates/im-on-fixed-income-disabled-vietnam-veteran-could-face-higher-bills-as-florida-promises-property-tax-relief",
+      "matched_canonical_slug": "2026-11-10-martin-county-commissioners-to-review-safety-requirements-for-train-quiet-zones",
+      "matched_canonical_headline": "Martin County commissioners to review quiet-zone safety and crossing improvements Tuesday",
+      "incoming_story_id": "story_036004",
+      "canonical_story_id": "story_026758",
       "evidence_dimensions": [
         "bounded_time_window",
-        "shared_headline_topic"
+        "shared_locality",
+        "shared_event_family",
+        "shared_agency",
+        "distinctive_fact_overlap"
       ],
       "confidence": 0.5,
       "confidence_semantics": "legacy_compatibility_score_not_probability",
@@ -324,17 +313,62 @@
       ],
       "match_reason": "possible_relationship_without_hard_event_proof",
       "decision_trace": [
-        "left_identity_origin=legacy_archive_derived",
+        "left_identity_origin=source_derived",
         "right_identity_origin=source_derived",
-        "publication_gap_days=17",
-        "shared_locality=[]",
-        "shared_event_families=[]",
+        "publication_gap_days=43",
+        "shared_locality=['martin-county']",
+        "shared_event_families=['public-policy']",
+        "shared_named_people=[]",
+        "shared_precise_locations=[]",
+        "shared_agencies=['martin-county-commission']",
+        "shared_subject_phrases=[]",
+        "shared_headline_topic_core=[]",
+        "shared_distinctive_token_count=22",
+        "identity_outcome=possible_relationship",
+        "evidence_tier=candidate_only",
+        "write_authorized=False"
+      ],
+      "final_publication_action": "candidate_only_no_write"
+    },
+    {
+      "incoming_headline": "Psychologist shares help for new moms as police make arrest in Fort Pierce baby's death - cw34.com",
+      "publisher": "cw34.com",
+      "resolved_url": "https://cw34.com/news/local/psychologist-shares-help-for-new-moms-as-police-make-arrest-in-fort-pierce-babys-death",
+      "matched_canonical_slug": "2026-11-13-fort-pierce-mother-questions-police-response-before-daughters-killing-in-fort-la",
+      "matched_canonical_headline": "Fort Pierce mother questions police response before daughter’s killing in Fort Lauderdale",
+      "incoming_story_id": "story_035620",
+      "canonical_story_id": "story_027387",
+      "evidence_dimensions": [
+        "bounded_time_window",
+        "shared_locality",
+        "shared_event_family",
+        "shared_headline_topic",
+        "distinctive_fact_overlap"
+      ],
+      "confidence": 0.5,
+      "confidence_semantics": "legacy_compatibility_score_not_probability",
+      "relationship": "possible_relationship",
+      "identity_outcome": "possible_relationship",
+      "evidence_tier": "candidate_only",
+      "write_authorized": false,
+      "proof_type": "candidate_similarity",
+      "reason_codes": [
+        "candidate_only",
+        "write_forbidden"
+      ],
+      "match_reason": "possible_relationship_without_hard_event_proof",
+      "decision_trace": [
+        "left_identity_origin=source_derived",
+        "right_identity_origin=source_derived",
+        "publication_gap_days=40",
+        "shared_locality=['fort-pierce']",
+        "shared_event_families=['shooting']",
         "shared_named_people=[]",
         "shared_precise_locations=[]",
         "shared_agencies=[]",
         "shared_subject_phrases=[]",
-        "shared_headline_topic_core=['accus', 'men']",
-        "shared_distinctive_token_count=3",
+        "shared_headline_topic_core=['death', 'fort']",
+        "shared_distinctive_token_count=32",
         "identity_outcome=possible_relationship",
         "evidence_tier=candidate_only",
         "write_authorized=False"
@@ -346,7 +380,7 @@
       "publisher": "news.google.com",
       "resolved_url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxOc2xzM0h0X3F6MEVaRTdMaFJEU01hUWRGUjJacmlCLTFkMnFnczBPeXNGMFZLY2luYVBBNjB2MDFHdUd6WGQzMzVUU0tTeE1xcW5veWR3NENnVVQtVE1FYWtsbTFWNHUwbWFjbnRpZFRrSk1CTVJJcWVpQThaV1Q2ZC00SGkxVWh2UTAzVjFqdzQ1c3dr",
       "matched_canonical_slug": "2026-12-21-3-month-old-dies-after-being-found-in-toilet-at-fort-pierce-home",
-      "matched_canonical_headline": "Woman charged with murder in Fort Pierce infant’s death gets $510,000 bond",
+      "matched_canonical_headline": "Woman charged with murder admitted putting Fort Pierce baby on toilet alive, report says",
       "incoming_story_id": "story_036151",
       "canonical_story_id": "story_035422",
       "evidence_dimensions": [
@@ -563,81 +597,6 @@
       "final_publication_action": "candidate_only_no_write"
     },
     {
-      "incoming_headline": "Judge sets bond for second suspect in Fort Pierce infant’s death - WPEC",
-      "publisher": "cbs12.com",
-      "resolved_url": "https://cbs12.com/news/local/fort-pierce-infant-death-fort-pierce-baby-death-janayizha-jones-anteeshia-almore-infant-found-in-toilet-second-degree-murder-charge-tampering-with-evidence-child-neglect-charge-st-lucie-county-fort-pierce-police-department-first-court-appearanc",
-      "matched_canonical_slug": "2026-12-21-3-month-old-dies-after-being-found-in-toilet-at-fort-pierce-home",
-      "matched_canonical_headline": "Woman charged with murder in Fort Pierce infant’s death gets $510,000 bond",
-      "incoming_story_id": "story_035422",
-      "canonical_story_id": "story_035422",
-      "evidence_dimensions": [
-        "incident",
-        "story"
-      ],
-      "confidence": 0.99,
-      "confidence_semantics": "legacy_compatibility_score_not_probability",
-      "relationship": "same_event_verified",
-      "identity_outcome": "same_event_verified",
-      "evidence_tier": "exact_identity",
-      "write_authorized": true,
-      "proof_type": "exact_structured_incident_key",
-      "reason_codes": [
-        "deterministic_identity_key",
-        "incident_specific_anchor"
-      ],
-      "match_reason": "exact_structured_incident_key",
-      "decision_trace": [
-        "deterministic_identity_keys=incident:named-person-death:janayizha-jones,story:story_035422",
-        "write_authorized=True"
-      ],
-      "final_publication_action": "canonical_bound_before_generation"
-    },
-    {
-      "incoming_headline": "Trauma surgeon warns parents about e-bike dangers as Martin County drafts stricter rules - WPEC",
-      "publisher": "cbs12.com",
-      "resolved_url": "https://cbs12.com/news/local/trauma-surgeon-warns-parents-about-e-bike-dangers-as-martin-county-drafts-stricter-rules",
-      "matched_canonical_slug": "2026-11-10-martin-county-commissioners-to-review-safety-requirements-for-train-quiet-zones",
-      "matched_canonical_headline": "Martin County commissioners to review quiet-zone safety and crossing improvements Tuesday",
-      "incoming_story_id": "story_036278",
-      "canonical_story_id": "story_026758",
-      "evidence_dimensions": [
-        "bounded_time_window",
-        "shared_locality",
-        "shared_event_family",
-        "shared_agency",
-        "distinctive_fact_overlap"
-      ],
-      "confidence": 0.5,
-      "confidence_semantics": "legacy_compatibility_score_not_probability",
-      "relationship": "possible_relationship",
-      "identity_outcome": "possible_relationship",
-      "evidence_tier": "candidate_only",
-      "write_authorized": false,
-      "proof_type": "candidate_similarity",
-      "reason_codes": [
-        "candidate_only",
-        "write_forbidden"
-      ],
-      "match_reason": "possible_relationship_without_hard_event_proof",
-      "decision_trace": [
-        "left_identity_origin=source_derived",
-        "right_identity_origin=source_derived",
-        "publication_gap_days=45",
-        "shared_locality=['martin-county']",
-        "shared_event_families=['public-policy']",
-        "shared_named_people=[]",
-        "shared_precise_locations=[]",
-        "shared_agencies=['martin-county-commission']",
-        "shared_subject_phrases=[]",
-        "shared_headline_topic_core=[]",
-        "shared_distinctive_token_count=17",
-        "identity_outcome=possible_relationship",
-        "evidence_tier=candidate_only",
-        "write_authorized=False"
-      ],
-      "final_publication_action": "candidate_only_no_write"
-    },
-    {
       "incoming_headline": "Christmas Eve and Christmas Day 2026: What's open and closed in Florida? - WPEC",
       "publisher": "news.google.com",
       "resolved_url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxNS2FGaUdvV29oSmp4eWhzTmUyazA0UVpvWGdYV3BSR3l5QVZXNG0wZXlpejJkeWVXT3Z3X2VqTlpuWXNCdjUxT3E0dXNuZlk2bDBaTDBibVBoN29SSGpCYmRDOUFaeFZXZ01EaGN0ZzRsM29heW5kRXhqWXpBLUEzOFo0bFlzUmFLS3oxMUdKYzBrX25JOTBNWXlYNjQ1azA",
@@ -674,51 +633,6 @@
         "shared_subject_phrases=[]",
         "shared_headline_topic_core=['day', 'wpec']",
         "shared_distinctive_token_count=5",
-        "identity_outcome=possible_relationship",
-        "evidence_tier=candidate_only",
-        "write_authorized=False"
-      ],
-      "final_publication_action": "candidate_only_no_write"
-    },
-    {
-      "incoming_headline": "'I'm on fixed income': Disabled Vietnam War veteran could pay more as Florida promises property tax relief",
-      "publisher": "www.wptv.com",
-      "resolved_url": "https://www.wptv.com/wptv-investigates/im-on-fixed-income-disabled-vietnam-veteran-could-face-higher-bills-as-florida-promises-property-tax-relief",
-      "matched_canonical_slug": "2026-11-10-martin-county-commissioners-to-review-safety-requirements-for-train-quiet-zones",
-      "matched_canonical_headline": "Martin County commissioners to review quiet-zone safety and crossing improvements Tuesday",
-      "incoming_story_id": "story_036004",
-      "canonical_story_id": "story_026758",
-      "evidence_dimensions": [
-        "bounded_time_window",
-        "shared_locality",
-        "shared_event_family",
-        "shared_agency",
-        "distinctive_fact_overlap"
-      ],
-      "confidence": 0.5,
-      "confidence_semantics": "legacy_compatibility_score_not_probability",
-      "relationship": "possible_relationship",
-      "identity_outcome": "possible_relationship",
-      "evidence_tier": "candidate_only",
-      "write_authorized": false,
-      "proof_type": "candidate_similarity",
-      "reason_codes": [
-        "candidate_only",
-        "write_forbidden"
-      ],
-      "match_reason": "possible_relationship_without_hard_event_proof",
-      "decision_trace": [
-        "left_identity_origin=source_derived",
-        "right_identity_origin=source_derived",
-        "publication_gap_days=43",
-        "shared_locality=['martin-county']",
-        "shared_event_families=['public-policy']",
-        "shared_named_people=[]",
-        "shared_precise_locations=[]",
-        "shared_agencies=['martin-county-commission']",
-        "shared_subject_phrases=[]",
-        "shared_headline_topic_core=[]",
-        "shared_distinctive_token_count=22",
         "identity_outcome=possible_relationship",
         "evidence_tier=candidate_only",
         "write_authorized=False"
@@ -774,30 +688,133 @@
       "incoming_headline": "$510K bond set for woman charged with murder in death of Fort Pierce baby found in toilet",
       "publisher": "www.wptv.com",
       "resolved_url": "https://www.wptv.com/news/local-news/our-community/fort-pierce/510k-bond-set-for-woman-charged-with-murder-in-death-of-fort-pierce-baby-found-in-toilet",
-      "matched_canonical_slug": "2026-12-21-3-month-old-dies-after-being-found-in-toilet-at-fort-pierce-home",
-      "matched_canonical_headline": "Woman charged with murder in Fort Pierce infant’s death gets $510,000 bond",
+      "matched_canonical_slug": "2026-11-13-fort-pierce-mother-questions-police-response-before-daughters-killing-in-fort-la",
+      "matched_canonical_headline": "Fort Pierce mother questions police response before daughter’s killing in Fort Lauderdale",
       "incoming_story_id": "story_035912",
-      "canonical_story_id": "story_035422",
+      "canonical_story_id": "story_027387",
       "evidence_dimensions": [
-        "incident"
+        "bounded_time_window",
+        "shared_locality",
+        "shared_event_family",
+        "shared_headline_topic",
+        "distinctive_fact_overlap"
       ],
-      "confidence": 0.99,
+      "confidence": 0.5,
       "confidence_semantics": "legacy_compatibility_score_not_probability",
-      "relationship": "same_event_verified",
-      "identity_outcome": "same_event_verified",
-      "evidence_tier": "exact_identity",
-      "write_authorized": true,
-      "proof_type": "exact_structured_incident_key",
+      "relationship": "possible_relationship",
+      "identity_outcome": "possible_relationship",
+      "evidence_tier": "candidate_only",
+      "write_authorized": false,
+      "proof_type": "candidate_similarity",
       "reason_codes": [
-        "deterministic_identity_key",
-        "incident_specific_anchor"
+        "candidate_only",
+        "write_forbidden"
       ],
-      "match_reason": "exact_structured_incident_key",
+      "match_reason": "possible_relationship_without_hard_event_proof",
       "decision_trace": [
-        "deterministic_identity_keys=incident:named-person-death:janayizha-jones",
-        "write_authorized=True"
+        "left_identity_origin=source_derived",
+        "right_identity_origin=source_derived",
+        "publication_gap_days=40",
+        "shared_locality=['fort-pierce']",
+        "shared_event_families=['shooting']",
+        "shared_named_people=[]",
+        "shared_precise_locations=[]",
+        "shared_agencies=[]",
+        "shared_subject_phrases=[]",
+        "shared_headline_topic_core=['death', 'fort']",
+        "shared_distinctive_token_count=28",
+        "identity_outcome=possible_relationship",
+        "evidence_tier=candidate_only",
+        "write_authorized=False"
       ],
-      "final_publication_action": "canonical_bound_before_generation"
+      "final_publication_action": "candidate_only_no_write"
+    },
+    {
+      "incoming_headline": "Second suspect arrested, faces murder charge in death of 3-month-old Fort Pierce baby found in toilet",
+      "publisher": "www.wptv.com",
+      "resolved_url": "https://www.wptv.com/news/local-news/our-community/fort-pierce/second-suspect-charged-with-murder-in-death-of-3-month-old-fort-pierce-baby-found-in-toilet",
+      "matched_canonical_slug": "2026-11-13-fort-pierce-mother-questions-police-response-before-daughters-killing-in-fort-la",
+      "matched_canonical_headline": "Fort Pierce mother questions police response before daughter’s killing in Fort Lauderdale",
+      "incoming_story_id": "story_035620",
+      "canonical_story_id": "story_027387",
+      "evidence_dimensions": [
+        "bounded_time_window",
+        "shared_locality",
+        "shared_event_family",
+        "shared_headline_topic",
+        "distinctive_fact_overlap"
+      ],
+      "confidence": 0.5,
+      "confidence_semantics": "legacy_compatibility_score_not_probability",
+      "relationship": "possible_relationship",
+      "identity_outcome": "possible_relationship",
+      "evidence_tier": "candidate_only",
+      "write_authorized": false,
+      "proof_type": "candidate_similarity",
+      "reason_codes": [
+        "candidate_only",
+        "write_forbidden"
+      ],
+      "match_reason": "possible_relationship_without_hard_event_proof",
+      "decision_trace": [
+        "left_identity_origin=source_derived",
+        "right_identity_origin=source_derived",
+        "publication_gap_days=39",
+        "shared_locality=['fort-pierce']",
+        "shared_event_families=['shooting']",
+        "shared_named_people=[]",
+        "shared_precise_locations=[]",
+        "shared_agencies=[]",
+        "shared_subject_phrases=[]",
+        "shared_headline_topic_core=['death', 'fort']",
+        "shared_distinctive_token_count=29",
+        "identity_outcome=possible_relationship",
+        "evidence_tier=candidate_only",
+        "write_authorized=False"
+      ],
+      "final_publication_action": "candidate_only_no_write"
+    },
+    {
+      "incoming_headline": "Pope Leo XIV laments suffering of children in Ukraine, Gaza and Sudan in Christmas message - Audacy",
+      "publisher": "news.google.com",
+      "resolved_url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxPM2tVOG5PSklmNFlFRWJtNThqcUs1ZVF2enRDc001UjIwMUllbjkyQWpjYWhJLXFINmctSmNyb1RhYkFUX1Q3UzA2clloZjRMalo4T0JGSkpPVndUaUlia0dJV1p6b0t0R2FXX0Y0NEJ4R05QUFpWb3N0M2RRaDVOaUI5MGFYTE1ydVFQaTRwNzlydHN6QXJrRVZYUGFfdElXTUJqczhR",
+      "matched_canonical_slug": "2026-12-25-firefighters-volunteers-deliver-christmas-gifts-to-st-lucie-county-children",
+      "matched_canonical_headline": "Firefighters, volunteers deliver Christmas gifts to St. Lucie County children",
+      "incoming_story_id": "story_036211",
+      "canonical_story_id": "story_036277",
+      "evidence_dimensions": [
+        "bounded_time_window",
+        "shared_headline_topic"
+      ],
+      "confidence": 0.5,
+      "confidence_semantics": "legacy_compatibility_score_not_probability",
+      "relationship": "possible_relationship",
+      "identity_outcome": "possible_relationship",
+      "evidence_tier": "candidate_only",
+      "write_authorized": false,
+      "proof_type": "candidate_similarity",
+      "reason_codes": [
+        "candidate_only",
+        "write_forbidden"
+      ],
+      "match_reason": "possible_relationship_without_hard_event_proof",
+      "decision_trace": [
+        "left_identity_origin=legacy_archive_derived",
+        "right_identity_origin=source_derived",
+        "publication_gap_days=0",
+        "shared_locality=[]",
+        "shared_event_families=[]",
+        "shared_named_people=[]",
+        "shared_precise_locations=[]",
+        "shared_agencies=[]",
+        "shared_subject_phrases=[]",
+        "shared_headline_topic_core=['children', 'christma']",
+        "shared_distinctive_token_count=2",
+        "identity_outcome=possible_relationship",
+        "evidence_tier=candidate_only",
+        "write_authorized=False"
+      ],
+      "final_publication_action": "candidate_only_no_write"
     },
     {
       "incoming_headline": "Santa Stroud: Texans escape Philly with Christmas Eve victory - Westwood One Sports",
@@ -836,6 +853,90 @@
         "shared_subject_phrases=[]",
         "shared_headline_topic_core=['christma', 'eve']",
         "shared_distinctive_token_count=4",
+        "identity_outcome=possible_relationship",
+        "evidence_tier=candidate_only",
+        "write_authorized=False"
+      ],
+      "final_publication_action": "candidate_only_no_write"
+    },
+    {
+      "incoming_headline": "Panthers advance to PIT championship - Appalachian News-Express",
+      "publisher": "news.google.com",
+      "resolved_url": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxQRDlsbkZ4SUR5YWNGV1NKa19JMm9NUFNvSFZlRVJBR0VKZkc5V2M5NEw0NnJ6SHdtSEhxeHBtbEdtcGJNVnkyd1NxM2tsNWVGQUNIOHoycGEtYWtFakQ3aG9pLWpUTlFuX19mUnI2ckRjVkxwVXludDZndTVLd21NV0JRbjY4bHcwTVd2RTBMbWw2akZENFZsWUhPUWVqVFlIV2JiQldaLVlfMVNpT1ZhQVBjOXJjMDhxOVZpeFk3LWJMdw",
+      "matched_canonical_slug": "2026-12-06-vero-beach-beats-riverview-sarasota-36-12-advances-to-class-6a-title-game",
+      "matched_canonical_headline": "Vero Beach beats Riverview Sarasota 36-12, advances to Class 6A title game",
+      "incoming_story_id": "story_036306",
+      "canonical_story_id": "story_035244",
+      "evidence_dimensions": [
+        "bounded_time_window",
+        "shared_headline_topic"
+      ],
+      "confidence": 0.5,
+      "confidence_semantics": "legacy_compatibility_score_not_probability",
+      "relationship": "possible_relationship",
+      "identity_outcome": "possible_relationship",
+      "evidence_tier": "candidate_only",
+      "write_authorized": false,
+      "proof_type": "candidate_similarity",
+      "reason_codes": [
+        "candidate_only",
+        "write_forbidden"
+      ],
+      "match_reason": "possible_relationship_without_hard_event_proof",
+      "decision_trace": [
+        "left_identity_origin=legacy_archive_derived",
+        "right_identity_origin=source_derived",
+        "publication_gap_days=19",
+        "shared_locality=[]",
+        "shared_event_families=[]",
+        "shared_named_people=[]",
+        "shared_precise_locations=[]",
+        "shared_agencies=[]",
+        "shared_subject_phrases=[]",
+        "shared_headline_topic_core=['advance', 'championship']",
+        "shared_distinctive_token_count=3",
+        "identity_outcome=possible_relationship",
+        "evidence_tier=candidate_only",
+        "write_authorized=False"
+      ],
+      "final_publication_action": "candidate_only_no_write"
+    },
+    {
+      "incoming_headline": "Metropolitan Missionary Baptist Church in Cocoa to Host Free Back-to-School Shoe Giveaway Set January 2 - Space Coast Daily",
+      "publisher": "news.google.com",
+      "resolved_url": "https://news.google.com/rss/articles/CBMi1wFBVV95cUxQU1JSZ0Nmd3c1NV9yUW9BVFV0MXhJdkpRZEhMS0dPTUZwSVlhQVpkMUQ3UUFjWmtId2pIWHViUmNNUlVlZWFQM0pvSzM4YVpRcWR0TmdwQzN2X3pXLXFfQWp4RE9famFrWE8xaXBkSVdvdG5rYzAtR2RjQ3NlbDNKalJuaG1DU25GWFNxeWd5Y1NNSkJCMXFMdDFiN09rbXhrOEFJYWFqaUZBZjJWNWRqWXZnSS02RkRqTVhIUnZROFB2Wnh0WDJBYU9DaFVROUhRMTRyYzJXSQ",
+      "matched_canonical_slug": "2026-11-16-sebastian-river-middle-school-town-hall-to-weigh-wabasso-school-move-arts-pathwa",
+      "matched_canonical_headline": "Sebastian River Middle School town hall to weigh Wabasso School move, arts pathway",
+      "incoming_story_id": "story_036190",
+      "canonical_story_id": "story_027773",
+      "evidence_dimensions": [
+        "bounded_time_window",
+        "shared_headline_topic"
+      ],
+      "confidence": 0.5,
+      "confidence_semantics": "legacy_compatibility_score_not_probability",
+      "relationship": "possible_relationship",
+      "identity_outcome": "possible_relationship",
+      "evidence_tier": "candidate_only",
+      "write_authorized": false,
+      "proof_type": "candidate_similarity",
+      "reason_codes": [
+        "candidate_only",
+        "write_forbidden"
+      ],
+      "match_reason": "possible_relationship_without_hard_event_proof",
+      "decision_trace": [
+        "left_identity_origin=legacy_archive_derived",
+        "right_identity_origin=source_derived",
+        "publication_gap_days=39",
+        "shared_locality=[]",
+        "shared_event_families=[]",
+        "shared_named_people=[]",
+        "shared_precise_locations=[]",
+        "shared_agencies=[]",
+        "shared_subject_phrases=[]",
+        "shared_headline_topic_core=['daily', 'set']",
+        "shared_distinctive_token_count=3",
         "identity_outcome=possible_relationship",
         "evidence_tier=candidate_only",
         "write_authorized=False"
@@ -1172,13 +1273,139 @@
       "final_publication_action": "canonical_bound_before_generation"
     },
     {
-      "incoming_headline": "Grinch brings holiday mischief to West Palm Beach ahead of Kravis Center musical",
-      "publisher": "www.wptv.com",
-      "resolved_url": "https://www.wptv.com/shining-a-light/grinch-brings-holiday-mischief-to-west-palm-beach-ahead-of-kravis-center-musical",
-      "matched_canonical_slug": "2026-11-02-flooding-moves-indian-river-county-precinct-7-voting-to-sebastian-elks-lodge",
-      "matched_canonical_headline": "Flood-related polling relocations extend beyond Precinct 90 in St. Lucie County",
-      "incoming_story_id": "story_035396",
-      "canonical_story_id": "story_025340",
+      "incoming_headline": "Nor'easter threatens New Jersey for Sunday and Monday as river flooding persists - News12 | New Jersey",
+      "publisher": "news.google.com",
+      "resolved_url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxNc0g5VUIwZkpDQ3htQklrT0JpSjZ2WFljLXg4ckxBWUVKdFVwSklCTkFPcDBZVTA1N3Q0Q3dCVlhFS0ExRXZMLTVJYzlMZ1pvLWNFaXJlVzFUeEpjZ0Y1b1pFZjFEZ3ljX3c1ZjN3OFR6YndpeW9qQWRObFZKa2Z0X3BNUDBYZEhyc0tFY1ZXREdnNjZaNWRfdVhJVlA1UnZBLUE",
+      "matched_canonical_slug": "2026-11-10-flooding-threatens-at-least-three-graves-at-jensen-beach-cemetery",
+      "matched_canonical_headline": "Flooding threatens at least three graves at Jensen Beach cemetery",
+      "incoming_story_id": "story_036289",
+      "canonical_story_id": "story_026784",
+      "evidence_dimensions": [
+        "bounded_time_window",
+        "shared_headline_topic"
+      ],
+      "confidence": 0.5,
+      "confidence_semantics": "legacy_compatibility_score_not_probability",
+      "relationship": "possible_relationship",
+      "identity_outcome": "possible_relationship",
+      "evidence_tier": "candidate_only",
+      "write_authorized": false,
+      "proof_type": "candidate_similarity",
+      "reason_codes": [
+        "candidate_only",
+        "write_forbidden"
+      ],
+      "match_reason": "possible_relationship_without_hard_event_proof",
+      "decision_trace": [
+        "left_identity_origin=legacy_archive_derived",
+        "right_identity_origin=source_derived",
+        "publication_gap_days=45",
+        "shared_locality=[]",
+        "shared_event_families=[]",
+        "shared_named_people=[]",
+        "shared_precise_locations=[]",
+        "shared_agencies=[]",
+        "shared_subject_phrases=[]",
+        "shared_headline_topic_core=['flood', 'threaten']",
+        "shared_distinctive_token_count=3",
+        "identity_outcome=possible_relationship",
+        "evidence_tier=candidate_only",
+        "write_authorized=False"
+      ],
+      "final_publication_action": "candidate_only_no_write"
+    },
+    {
+      "incoming_headline": "Everyone Warns About Florida’s Insurance Bills. His Dropped About $300 a Year, but His HOA Dues Went From About $120 a Month to More Than $700 - AOL.com",
+      "publisher": "news.google.com",
+      "resolved_url": "https://news.google.com/rss/articles/CBMiigFBVV95cUxNMkRYLTJIcWpYWVEwOEtBWlBaZ0NpempEdXRQM281ZjJmMmJ3UzE1cjMtQjBFd2VmalJFZnZVcklIZXlmSFZHT051TGgtTkd6RnZ5a19ueEZ6TzE2X0xZQ1AxdnduQ0EtaDJCUElNV003OTlUeHBWMGpiZXM3R2J2eDBCM0EtR09XQlE",
+      "matched_canonical_slug": "2026-12-12-st-lucie-county-sheriffs-office-warns-of-possible-disaster-relief-phone-scam",
+      "matched_canonical_headline": "St. Lucie County Sheriff's Office warns of possible disaster relief phone scam",
+      "incoming_story_id": "story_036290",
+      "canonical_story_id": "story_033522",
+      "evidence_dimensions": [
+        "bounded_time_window",
+        "shared_headline_topic"
+      ],
+      "confidence": 0.5,
+      "confidence_semantics": "legacy_compatibility_score_not_probability",
+      "relationship": "possible_relationship",
+      "identity_outcome": "possible_relationship",
+      "evidence_tier": "candidate_only",
+      "write_authorized": false,
+      "proof_type": "candidate_similarity",
+      "reason_codes": [
+        "candidate_only",
+        "write_forbidden"
+      ],
+      "match_reason": "possible_relationship_without_hard_event_proof",
+      "decision_trace": [
+        "left_identity_origin=legacy_archive_derived",
+        "right_identity_origin=source_derived",
+        "publication_gap_days=13",
+        "shared_locality=[]",
+        "shared_event_families=[]",
+        "shared_named_people=[]",
+        "shared_precise_locations=[]",
+        "shared_agencies=[]",
+        "shared_subject_phrases=[]",
+        "shared_headline_topic_core=['about', 'warn']",
+        "shared_distinctive_token_count=3",
+        "identity_outcome=possible_relationship",
+        "evidence_tier=candidate_only",
+        "write_authorized=False"
+      ],
+      "final_publication_action": "candidate_only_no_write"
+    },
+    {
+      "incoming_headline": "Everyone Warns About Florida's Insurance Bills. His Dropped About $300 a Year, but His HOA Dues Went From About $120 a Month to More Than $700 - 24/7 Wall St.",
+      "publisher": "news.google.com",
+      "resolved_url": "https://news.google.com/rss/articles/CBMilgJBVV95cUxOa2xaNlJ1TXN4ODB2NTlyOUhmRzJDZTBUYUpyR2hLajVNT0hTZ3JoSnZHUmZhSm1Ba1VjNWtmam1VUTZPMl9nTTVmUmRMZG80MEluX3daTVJ6ZmxiYm10UTZ3WENoYUlRZnV4WmZiaGdHNld3aVNOOXlyN1JVLVdNTzh2TnFYOFBqVFdVRlFTS3VGSWNvM2dFdlpHak5VVENvMlZOQlVfVWpkUTlzY3ZCMjBYZmZ2MEhmOGxxZUhxd3JaNVE4TDdZVVJTbjhRNkM5cTQ5bnhDbXN1QmxzVnYtYnpEMjRXdkZPdEZySDRpdkZpdkFnRV9QRGtOd3FsbWlZTUxIN002dFRmQlZOcFhpR0x4SldmZw",
+      "matched_canonical_slug": "2026-12-12-st-lucie-county-sheriffs-office-warns-of-possible-disaster-relief-phone-scam",
+      "matched_canonical_headline": "St. Lucie County Sheriff's Office warns of possible disaster relief phone scam",
+      "incoming_story_id": "story_036291",
+      "canonical_story_id": "story_033522",
+      "evidence_dimensions": [
+        "bounded_time_window",
+        "shared_headline_topic"
+      ],
+      "confidence": 0.5,
+      "confidence_semantics": "legacy_compatibility_score_not_probability",
+      "relationship": "possible_relationship",
+      "identity_outcome": "possible_relationship",
+      "evidence_tier": "candidate_only",
+      "write_authorized": false,
+      "proof_type": "candidate_similarity",
+      "reason_codes": [
+        "candidate_only",
+        "write_forbidden"
+      ],
+      "match_reason": "possible_relationship_without_hard_event_proof",
+      "decision_trace": [
+        "left_identity_origin=legacy_archive_derived",
+        "right_identity_origin=source_derived",
+        "publication_gap_days=13",
+        "shared_locality=[]",
+        "shared_event_families=[]",
+        "shared_named_people=[]",
+        "shared_precise_locations=[]",
+        "shared_agencies=[]",
+        "shared_subject_phrases=[]",
+        "shared_headline_topic_core=['about', 'warn']",
+        "shared_distinctive_token_count=3",
+        "identity_outcome=possible_relationship",
+        "evidence_tier=candidate_only",
+        "write_authorized=False"
+      ],
+      "final_publication_action": "candidate_only_no_write"
+    },
+    {
+      "incoming_headline": "Beinsure Finds Home Insurance Costs Exceed Property Taxes in 66% of US Counties - EIN News",
+      "publisher": "news.google.com",
+      "resolved_url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxQYkc0V2ViWklCc0hvTWYwMTVESGt5VVg1STBJZ2hPN28wcjhtLU5tbUpzTklSUlZjbWhncmdrdVNMdF9KNlpLNUk4c0ZseHlVM2tsMndWTks2dnpDUmViYmRmdjgwYXJnOUhVcEtFbWhRMW9sNVM1UU1KWFhSOFlNZE41Q3JKZDdVMEtGYU44eG9fZ0VzTUJFYktVMERqandidGpjeDlyeVl0a2ZEeng4UThuNldfbDJmQ2ppcg",
+      "matched_canonical_slug": "2026-12-09-florida-homeownership-costs-reach-27052-a-year-26-above-national-average",
+      "matched_canonical_headline": "Florida homeownership costs reach $27,052 a year, 26% above national average",
+      "incoming_story_id": "story_036293",
+      "canonical_story_id": "story_032928",
       "evidence_dimensions": [
         "bounded_time_window",
         "shared_headline_topic",
@@ -1197,17 +1424,17 @@
       ],
       "match_reason": "possible_relationship_without_hard_event_proof",
       "decision_trace": [
-        "left_identity_origin=source_derived",
+        "left_identity_origin=legacy_archive_derived",
         "right_identity_origin=source_derived",
-        "publication_gap_days=35",
+        "publication_gap_days=16",
         "shared_locality=[]",
         "shared_event_families=[]",
         "shared_named_people=[]",
         "shared_precise_locations=[]",
         "shared_agencies=[]",
         "shared_subject_phrases=[]",
-        "shared_headline_topic_core=['ahead', 'palm']",
-        "shared_distinctive_token_count=12",
+        "shared_headline_topic_core=['cost', 'find']",
+        "shared_distinctive_token_count=5",
         "identity_outcome=possible_relationship",
         "evidence_tier=candidate_only",
         "write_authorized=False"
@@ -1513,13 +1740,13 @@
       "final_publication_action": "candidate_only_no_write"
     },
     {
-      "incoming_headline": "Storm damage, flooding and power outages reported across Northern Florida - ABC7 WWSB",
+      "incoming_headline": "Two Dec. 31 Deadlines Parkland Homeowners Shouldn't Miss: 3% Tax Discount Ends, Amendment 3 Residency Cutoff - TAPinto",
       "publisher": "news.google.com",
-      "resolved_url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxQTlRqeU5kaFpmSXZSTGNBZzJrcVZIbmVuY2Z2UDY4amo3VXRrRGxpZlpjWUpyUTZTMzdMeTJjRl8talFSMThiYjdHNzBZVHlYWUxjZ3Q0OWV0Wkt0enk1a2t5eXYzcFVFeTV5SFdMMHFfdDdSNUFlQkdwR0c5SVJMaE1OVHZvQUZLakN5eVBZT1Y4b0RWNVl6RVRjM3VLTkM0bTBxUHhkQTE1NGPSAb8BQVVfeXFMTktNWHZzTkpKUVg5TGc2QjJVWGFfdFZTVlpVUkFYbmFQVUxSWmc4M2hXVHNVamNNVk1mcmU1ckgyUU0tRVNZTThkUE5LRnNVbjJNV2JyUzljZ2Y4RU9hcGFxaUEyelZ6bWdvZ2JuREl6UFFibTE0WF9ISGJPR2R2N0oxOG9XaDdfTjZNelhNc2kyLVRIVlR0RGdzVUdFcTJqXzdRMTlzVGZBREhZYld1ai0zMk1WaE5nSWc0SG9VWEk",
-      "matched_canonical_slug": "2026-11-19-flooding-leaves-port-st-lucie-lanes-impassable-as-crews-deploy-barricades",
-      "matched_canonical_headline": "Flooding leaves Port St. Lucie lanes impassable as crews deploy barricades",
-      "incoming_story_id": "story_036156",
-      "canonical_story_id": "story_031525",
+      "resolved_url": "https://news.google.com/rss/articles/CBMi5wFBVV95cUxPdUV0SHBKajFLcmFMdlFxR0xVdXNFbXpKWEdHajlHZWhrV2s3eDFGOGdxa2FpN2g3ZnhaVTdBdUowX0NoX2FqQ29rX0lFNUw2Q05XRnJ6WGhQbEw5RVkxUkZuSDF0Nk5TNGxibHItM3pSYktYd0kyZGN0eDhMTFF6eWhnYWlrS081TXJiMFZJTWpoWXNzMTc1QkRNd3NyLThRU0sybnRhTDBJSHFLd1pGNjJQS2lpQ0g4X1JwaEs0WHFqX0d6UXFXbUpIZ3hSZkZnYUx5TkVzQU5sVXRoOVBoZnZwU1lDeE0",
+      "matched_canonical_slug": "2026-11-30-desantis-seeks-limits-on-local-tax-and-fee-hikes-after-florida-property-tax-amen",
+      "matched_canonical_headline": "DeSantis leaves timing of Florida’s Amendment 3 property tax relief to lawmakers",
+      "incoming_story_id": "story_036308",
+      "canonical_story_id": "story_030700",
       "evidence_dimensions": [
         "bounded_time_window",
         "shared_headline_topic"
@@ -1539,14 +1766,14 @@
       "decision_trace": [
         "left_identity_origin=legacy_archive_derived",
         "right_identity_origin=source_derived",
-        "publication_gap_days=35",
+        "publication_gap_days=25",
         "shared_locality=[]",
         "shared_event_families=[]",
         "shared_named_people=[]",
         "shared_precise_locations=[]",
         "shared_agencies=[]",
         "shared_subject_phrases=[]",
-        "shared_headline_topic_core=['acros', 'flood']",
+        "shared_headline_topic_core=['amendment', 'tax']",
         "shared_distinctive_token_count=3",
         "identity_outcome=possible_relationship",
         "evidence_tier=candidate_only",
@@ -1555,13 +1782,13 @@
       "final_publication_action": "candidate_only_no_write"
     },
     {
-      "incoming_headline": "Nor'easter threatens New Jersey for Sunday and Monday as river flooding persists - News12 | New Jersey",
+      "incoming_headline": "Growing number of homeowners are getting fed up with their HOA and launching lawsuits - The Independent",
       "publisher": "news.google.com",
-      "resolved_url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxNc0g5VUIwZkpDQ3htQklrT0JpSjZ2WFljLXg4ckxBWUVKdFVwSklCTkFPcDBZVTA1N3Q0Q3dCVlhFS0ExRXZMLTVJYzlMZ1pvLWNFaXJlVzFUeEpjZ0Y1b1pFZjFEZ3ljX3c1ZjN3OFR6YndpeW9qQWRObFZKa2Z0X3BNUDBYZEhyc0tFY1ZXREdnNjZaNWRfdVhJVlA1UnZBLUE",
-      "matched_canonical_slug": "2026-11-10-flooding-threatens-at-least-three-graves-at-jensen-beach-cemetery",
-      "matched_canonical_headline": "Flooding threatens at least three graves at Jensen Beach cemetery",
-      "incoming_story_id": "story_036289",
-      "canonical_story_id": "story_026784",
+      "resolved_url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxPbzBtRDg0cHJlSHZXcTRGaTNacUVjQjdFRDN0eDdYcG9hOW1vb0x0N3RoRS1GRndISmNIdHVMOVVFRUdLVHlSTUppVFNfTEMzTElTSG5sY1M2b2NKOF9aWTA5aEU0ZUJyb0dOX0R2Z1l2WlhVcFlCUHFtSWpxQ2l2cTBicS13alJwLS1FV2dhUVJydTEtYUVQQlVtVVJWdEE",
+      "matched_canonical_slug": "2026-11-18-florida-animal-cruelty-hotline-draws-more-than-30-calls-leads-to-bay-county-dog",
+      "matched_canonical_headline": "Florida animal cruelty hotline draws more than 30 calls, leads to Bay County dog rescue",
+      "incoming_story_id": "story_035710",
+      "canonical_story_id": "story_028400",
       "evidence_dimensions": [
         "bounded_time_window",
         "shared_headline_topic"
@@ -1581,14 +1808,14 @@
       "decision_trace": [
         "left_identity_origin=legacy_archive_derived",
         "right_identity_origin=source_derived",
-        "publication_gap_days=45",
+        "publication_gap_days=37",
         "shared_locality=[]",
         "shared_event_families=[]",
         "shared_named_people=[]",
         "shared_precise_locations=[]",
         "shared_agencies=[]",
         "shared_subject_phrases=[]",
-        "shared_headline_topic_core=['flood', 'threaten']",
+        "shared_headline_topic_core=['gett', 'launch']",
         "shared_distinctive_token_count=3",
         "identity_outcome=possible_relationship",
         "evidence_tier=candidate_only",
@@ -1597,97 +1824,13 @@
       "final_publication_action": "candidate_only_no_write"
     },
     {
-      "incoming_headline": "Everyone Warns About Florida’s Insurance Bills. His Dropped About $300 a Year, but His HOA Dues Went From About $120 a Month to More Than $700 - AOL.com",
+      "incoming_headline": "Bomb cyclone forecast: Northeast winds, flooding, snow - The Weather Channel",
       "publisher": "news.google.com",
-      "resolved_url": "https://news.google.com/rss/articles/CBMiigFBVV95cUxNMkRYLTJIcWpYWVEwOEtBWlBaZ0NpempEdXRQM281ZjJmMmJ3UzE1cjMtQjBFd2VmalJFZnZVcklIZXlmSFZHT051TGgtTkd6RnZ5a19ueEZ6TzE2X0xZQ1AxdnduQ0EtaDJCUElNV003OTlUeHBWMGpiZXM3R2J2eDBCM0EtR09XQlE",
-      "matched_canonical_slug": "2026-12-12-st-lucie-county-sheriffs-office-warns-of-possible-disaster-relief-phone-scam",
-      "matched_canonical_headline": "St. Lucie County Sheriff's Office warns of possible disaster relief phone scam",
-      "incoming_story_id": "story_036290",
-      "canonical_story_id": "story_033522",
-      "evidence_dimensions": [
-        "bounded_time_window",
-        "shared_headline_topic"
-      ],
-      "confidence": 0.5,
-      "confidence_semantics": "legacy_compatibility_score_not_probability",
-      "relationship": "possible_relationship",
-      "identity_outcome": "possible_relationship",
-      "evidence_tier": "candidate_only",
-      "write_authorized": false,
-      "proof_type": "candidate_similarity",
-      "reason_codes": [
-        "candidate_only",
-        "write_forbidden"
-      ],
-      "match_reason": "possible_relationship_without_hard_event_proof",
-      "decision_trace": [
-        "left_identity_origin=legacy_archive_derived",
-        "right_identity_origin=source_derived",
-        "publication_gap_days=13",
-        "shared_locality=[]",
-        "shared_event_families=[]",
-        "shared_named_people=[]",
-        "shared_precise_locations=[]",
-        "shared_agencies=[]",
-        "shared_subject_phrases=[]",
-        "shared_headline_topic_core=['about', 'warn']",
-        "shared_distinctive_token_count=3",
-        "identity_outcome=possible_relationship",
-        "evidence_tier=candidate_only",
-        "write_authorized=False"
-      ],
-      "final_publication_action": "candidate_only_no_write"
-    },
-    {
-      "incoming_headline": "Everyone Warns About Florida's Insurance Bills. His Dropped About $300 a Year, but His HOA Dues Went From About $120 a Month to More Than $700 - 24/7 Wall St.",
-      "publisher": "news.google.com",
-      "resolved_url": "https://news.google.com/rss/articles/CBMilgJBVV95cUxOa2xaNlJ1TXN4ODB2NTlyOUhmRzJDZTBUYUpyR2hLajVNT0hTZ3JoSnZHUmZhSm1Ba1VjNWtmam1VUTZPMl9nTTVmUmRMZG80MEluX3daTVJ6ZmxiYm10UTZ3WENoYUlRZnV4WmZiaGdHNld3aVNOOXlyN1JVLVdNTzh2TnFYOFBqVFdVRlFTS3VGSWNvM2dFdlpHak5VVENvMlZOQlVfVWpkUTlzY3ZCMjBYZmZ2MEhmOGxxZUhxd3JaNVE4TDdZVVJTbjhRNkM5cTQ5bnhDbXN1QmxzVnYtYnpEMjRXdkZPdEZySDRpdkZpdkFnRV9QRGtOd3FsbWlZTUxIN002dFRmQlZOcFhpR0x4SldmZw",
-      "matched_canonical_slug": "2026-12-12-st-lucie-county-sheriffs-office-warns-of-possible-disaster-relief-phone-scam",
-      "matched_canonical_headline": "St. Lucie County Sheriff's Office warns of possible disaster relief phone scam",
-      "incoming_story_id": "story_036291",
-      "canonical_story_id": "story_033522",
-      "evidence_dimensions": [
-        "bounded_time_window",
-        "shared_headline_topic"
-      ],
-      "confidence": 0.5,
-      "confidence_semantics": "legacy_compatibility_score_not_probability",
-      "relationship": "possible_relationship",
-      "identity_outcome": "possible_relationship",
-      "evidence_tier": "candidate_only",
-      "write_authorized": false,
-      "proof_type": "candidate_similarity",
-      "reason_codes": [
-        "candidate_only",
-        "write_forbidden"
-      ],
-      "match_reason": "possible_relationship_without_hard_event_proof",
-      "decision_trace": [
-        "left_identity_origin=legacy_archive_derived",
-        "right_identity_origin=source_derived",
-        "publication_gap_days=13",
-        "shared_locality=[]",
-        "shared_event_families=[]",
-        "shared_named_people=[]",
-        "shared_precise_locations=[]",
-        "shared_agencies=[]",
-        "shared_subject_phrases=[]",
-        "shared_headline_topic_core=['about', 'warn']",
-        "shared_distinctive_token_count=3",
-        "identity_outcome=possible_relationship",
-        "evidence_tier=candidate_only",
-        "write_authorized=False"
-      ],
-      "final_publication_action": "candidate_only_no_write"
-    },
-    {
-      "incoming_headline": "Beinsure Finds Home Insurance Costs Exceed Property Taxes in 66% of US Counties - EIN News",
-      "publisher": "news.google.com",
-      "resolved_url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxQYkc0V2ViWklCc0hvTWYwMTVESGt5VVg1STBJZ2hPN28wcjhtLU5tbUpzTklSUlZjbWhncmdrdVNMdF9KNlpLNUk4c0ZseHlVM2tsMndWTks2dnpDUmViYmRmdjgwYXJnOUhVcEtFbWhRMW9sNVM1UU1KWFhSOFlNZE41Q3JKZDdVMEtGYU44eG9fZ0VzTUJFYktVMERqandidGpjeDlyeVl0a2ZEeng4UThuNldfbDJmQ2ppcg",
-      "matched_canonical_slug": "2026-12-09-florida-homeownership-costs-reach-27052-a-year-26-above-national-average",
-      "matched_canonical_headline": "Florida homeownership costs reach $27,052 a year, 26% above national average",
-      "incoming_story_id": "story_036293",
-      "canonical_story_id": "story_032928",
+      "resolved_url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxNc2NXMUxkd2xxemJNMnU3Q2F4NVFmY20zNm5qUEEwWlA0NHB0eFN1YTFoMU1MZS1tQ2YwZ1BSa3FtckpwX2lMYW9uNnp0X2U5cnFfZTRnMUw2ZkNOUGJITjFFSk5rdGc5NV83WTFFcUdrMTJiNDdTT1B2MjlJc1p5b2FtVHpCbUtLUk5zWm9xc1BBQ0E2eldGbExfcGdma2FFTTI5QlNaQ3N2Q3dmWW9pdGhIRTFpVlU5",
+      "matched_canonical_slug": "2026-11-17-indian-river-county-remains-under-partial-emergency-activation-as-more-rain-thre",
+      "matched_canonical_headline": "Indian River County extends flood emergency through Nov. 23 as more rain threatens",
+      "incoming_story_id": "story_036310",
+      "canonical_story_id": "story_031032",
       "evidence_dimensions": [
         "bounded_time_window",
         "shared_headline_topic",
@@ -1708,15 +1851,15 @@
       "decision_trace": [
         "left_identity_origin=legacy_archive_derived",
         "right_identity_origin=source_derived",
-        "publication_gap_days=16",
+        "publication_gap_days=38",
         "shared_locality=[]",
         "shared_event_families=[]",
         "shared_named_people=[]",
         "shared_precise_locations=[]",
         "shared_agencies=[]",
         "shared_subject_phrases=[]",
-        "shared_headline_topic_core=['cost', 'find']",
-        "shared_distinctive_token_count=5",
+        "shared_headline_topic_core=['flood', 'wind']",
+        "shared_distinctive_token_count=4",
         "identity_outcome=possible_relationship",
         "evidence_tier=candidate_only",
         "write_authorized=False"
@@ -1759,6 +1902,50 @@
         "shared_subject_phrases=[]",
         "shared_headline_topic_core=['parent', 'wpec']",
         "shared_distinctive_token_count=3",
+        "identity_outcome=possible_relationship",
+        "evidence_tier=candidate_only",
+        "write_authorized=False"
+      ],
+      "final_publication_action": "candidate_only_no_write"
+    },
+    {
+      "incoming_headline": "'The Nut Haus' Palm City family keeps Christmas up year-round - WPEC",
+      "publisher": "cbs12.com",
+      "resolved_url": "https://cbs12.com/news/local/the-nut-haus-palm-city-family-keeps-christmas-up-year-round",
+      "matched_canonical_slug": "2026-11-10-stuart-parade-port-st-lucie-and-fort-pierce-ceremonies-set-for-veterans-day",
+      "matched_canonical_headline": "Stuart parade, Port St. Lucie and Fort Pierce ceremonies set for Veterans Day",
+      "incoming_story_id": "story_036266",
+      "canonical_story_id": "story_026857",
+      "evidence_dimensions": [
+        "bounded_time_window",
+        "shared_locality",
+        "shared_headline_topic",
+        "distinctive_fact_overlap"
+      ],
+      "confidence": 0.5,
+      "confidence_semantics": "legacy_compatibility_score_not_probability",
+      "relationship": "possible_relationship",
+      "identity_outcome": "possible_relationship",
+      "evidence_tier": "candidate_only",
+      "write_authorized": false,
+      "proof_type": "candidate_similarity",
+      "reason_codes": [
+        "candidate_only",
+        "write_forbidden"
+      ],
+      "match_reason": "possible_relationship_without_hard_event_proof",
+      "decision_trace": [
+        "left_identity_origin=source_derived",
+        "right_identity_origin=source_derived",
+        "publication_gap_days=45",
+        "shared_locality=['palm-beach-county']",
+        "shared_event_families=[]",
+        "shared_named_people=[]",
+        "shared_precise_locations=[]",
+        "shared_agencies=[]",
+        "shared_subject_phrases=[]",
+        "shared_headline_topic_core=['palm', 'wpec']",
+        "shared_distinctive_token_count=13",
         "identity_outcome=possible_relationship",
         "evidence_tier=candidate_only",
         "write_authorized=False"
@@ -1937,93 +2124,6 @@
       "final_publication_action": "candidate_only_no_write"
     },
     {
-      "incoming_headline": "FORECAST: Very warm and gusty with a cold front headed our way - WPTV",
-      "publisher": "news.google.com",
-      "resolved_url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxNOWFiV3VvdnV4QmI5ZURfUW9VaDMyZmU4R2pfMEszTTN4bHdva0NDRk1TOUVHVEU2d0RuR3hYMzBCWHZvZ2dvSDllYi04QmNDdC13V0lITThXa3ItclRlZW9ZUXBRakRMcXdPSzRiRUZjSU5WRGFhbUVzVGFiOTdRcnRtUG9aWTQ2U0l4cll2Z0VPZ3pVQzZERHp4TlgzSjYtSmVqNXN3aw",
-      "matched_canonical_slug": "2026-11-30-port-st-lucie-sports-club-names-juan-ignacio-brown-its-first-professional-head-c",
-      "matched_canonical_headline": "Port St. Lucie Sports Club names Juan Ignacio Brown its first professional head coach",
-      "incoming_story_id": "story_036132",
-      "canonical_story_id": "story_030790",
-      "evidence_dimensions": [
-        "bounded_time_window",
-        "shared_headline_topic",
-        "distinctive_fact_overlap"
-      ],
-      "confidence": 0.5,
-      "confidence_semantics": "legacy_compatibility_score_not_probability",
-      "relationship": "possible_relationship",
-      "identity_outcome": "possible_relationship",
-      "evidence_tier": "candidate_only",
-      "write_authorized": false,
-      "proof_type": "candidate_similarity",
-      "reason_codes": [
-        "candidate_only",
-        "write_forbidden"
-      ],
-      "match_reason": "possible_relationship_without_hard_event_proof",
-      "decision_trace": [
-        "left_identity_origin=legacy_archive_derived",
-        "right_identity_origin=source_derived",
-        "publication_gap_days=24",
-        "shared_locality=[]",
-        "shared_event_families=[]",
-        "shared_named_people=[]",
-        "shared_precise_locations=[]",
-        "shared_agencies=[]",
-        "shared_subject_phrases=[]",
-        "shared_headline_topic_core=['head', 'wptv']",
-        "shared_distinctive_token_count=4",
-        "identity_outcome=possible_relationship",
-        "evidence_tier=candidate_only",
-        "write_authorized=False"
-      ],
-      "final_publication_action": "candidate_only_no_write"
-    },
-    {
-      "incoming_headline": "Christmas Eve coin theft land Fort Pierce man behind bars - WPEC",
-      "publisher": "cbs12.com",
-      "resolved_url": "https://cbs12.com/news/local/christmas-eve-coin-theft-land-fort-pierce-man-behind-bars",
-      "matched_canonical_slug": "2026-11-22-pedestrian-killed-in-fort-pierce-train-incident-seaway-drive-crossing-blocked",
-      "matched_canonical_headline": "Pedestrian killed in Fort Pierce train incident; Seaway Drive crossing blocked",
-      "incoming_story_id": "story_036140",
-      "canonical_story_id": "story_029134",
-      "evidence_dimensions": [
-        "bounded_time_window",
-        "shared_locality",
-        "shared_headline_topic",
-        "distinctive_fact_overlap"
-      ],
-      "confidence": 0.5,
-      "confidence_semantics": "legacy_compatibility_score_not_probability",
-      "relationship": "possible_relationship",
-      "identity_outcome": "possible_relationship",
-      "evidence_tier": "candidate_only",
-      "write_authorized": false,
-      "proof_type": "candidate_similarity",
-      "reason_codes": [
-        "candidate_only",
-        "write_forbidden"
-      ],
-      "match_reason": "possible_relationship_without_hard_event_proof",
-      "decision_trace": [
-        "left_identity_origin=source_derived",
-        "right_identity_origin=source_derived",
-        "publication_gap_days=32",
-        "shared_locality=['fort-pierce']",
-        "shared_event_families=[]",
-        "shared_named_people=[]",
-        "shared_precise_locations=[]",
-        "shared_agencies=[]",
-        "shared_subject_phrases=[]",
-        "shared_headline_topic_core=['fort', 'wpec']",
-        "shared_distinctive_token_count=8",
-        "identity_outcome=possible_relationship",
-        "evidence_tier=candidate_only",
-        "write_authorized=False"
-      ],
-      "final_publication_action": "candidate_only_no_write"
-    },
-    {
       "incoming_headline": "Martin County mom and teen fight off stranger who tried to grab girl from car at Walgreens - WPTV",
       "publisher": "www.wptv.com",
       "resolved_url": "https://www.wptv.com/news/treasure-coast/region-martin-county/martin-county-mom-and-teen-fight-off-stranger-who-tried-to-grab-girl-from-car-at-walgreens",
@@ -2068,13 +2168,58 @@
       "final_publication_action": "candidate_only_no_write"
     },
     {
-      "incoming_headline": "Florida deputy, off duty on Christmas Eve, spots stolen fuel trailer - Bradenton Herald",
+      "incoming_headline": "Town Center at Boca Raton hosts 11th annual “Give Back” Christmas Feast - cw34.com",
       "publisher": "news.google.com",
-      "resolved_url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE1IMVZfS010c09NRlJodElOTWw3YUtyRHdFRndoOUlIMWZVMEV3N0JzdS1zSldaNEJPMEZiSVM3cnpmUmU1WFJEYXltaWhoaFZoTlBzbko3bnpXbHVUQnVTMHo1QjViT1VOVXM1N3E1RGh1ZGw3",
-      "matched_canonical_slug": "2026-12-03-divers-video-shows-shark-he-believes-is-a-great-white-off-fort-pierce",
-      "matched_canonical_headline": "Diver's video shows shark he believes is a great white off Fort Pierce",
-      "incoming_story_id": "story_036270",
-      "canonical_story_id": "story_031569",
+      "resolved_url": "https://news.google.com/rss/articles/CBMi4gFBVV95cUxONHByekFIY0VodDgxdFdEVVFScWwxY1BmaDFCVnpiei1UVTBldlFjMFlXN1RzRVBtRkFMdmVGNFlVZXdqeWQ4QVpUOFQ3eFFUZ2R6RlJIUmE3WDY4b2std3d5blFURlRGMnNDbGNwQVpyMGhKdk1MaDdTVnRUa2hqdmtrSUdQdTlaRUpSX1RQbmlVd3dIckxsUUtXZ3ZDTmI3aHI3RlFyZ2ZYZG9FYllobTJTWEVGRnJNN09rTjNKb1FTWUdnZjFzYXpZOVVCRmVaT2hoU1RHZkFyeTE0ZDUwc2Vn",
+      "matched_canonical_slug": "2026-12-04-free-public-menorah-lighting-set-for-sunday-at-tradition-square",
+      "matched_canonical_headline": "Free Stuart menorah lighting set for Dec. 9 as Hanukkah celebrations continue",
+      "incoming_story_id": "story_036313",
+      "canonical_story_id": "story_031689",
+      "evidence_dimensions": [
+        "bounded_time_window",
+        "shared_locality",
+        "shared_subject_phrase",
+        "shared_headline_topic",
+        "distinctive_fact_overlap"
+      ],
+      "confidence": 0.5,
+      "confidence_semantics": "legacy_compatibility_score_not_probability",
+      "relationship": "possible_relationship",
+      "identity_outcome": "possible_relationship",
+      "evidence_tier": "candidate_only",
+      "write_authorized": false,
+      "proof_type": "candidate_similarity",
+      "reason_codes": [
+        "candidate_only",
+        "write_forbidden"
+      ],
+      "match_reason": "possible_relationship_without_hard_event_proof",
+      "decision_trace": [
+        "left_identity_origin=legacy_archive_derived",
+        "right_identity_origin=source_derived",
+        "publication_gap_days=21",
+        "shared_locality=['boca-raton']",
+        "shared_event_families=[]",
+        "shared_named_people=[]",
+        "shared_precise_locations=[]",
+        "shared_agencies=[]",
+        "shared_subject_phrases=['boca-raton-host']",
+        "shared_headline_topic_core=['boca', 'host', 'raton']",
+        "shared_distinctive_token_count=6",
+        "identity_outcome=possible_relationship",
+        "evidence_tier=candidate_only",
+        "write_authorized=False"
+      ],
+      "final_publication_action": "candidate_only_no_write"
+    },
+    {
+      "incoming_headline": "Christmas Eve ICE ruling could help Florida families locate detained loved ones - WPEC",
+      "publisher": "news.google.com",
+      "resolved_url": "https://news.google.com/rss/articles/CBMimgJBVV95cUxNTG1uOXRYaUdOd3hGS04xa2ZsNmstNGFDTUVoVkJseXl1dUhyYW1Ub0ExT2pJWWNaOEdJWkRrZVBjclVjNkQwZlE5dEI5ZEFBWEtieDRwdGhLTjd0a2c4YzNGVjBTdkpLMjE1NmhHQ0F4amhZS3BMQW1YbnloLUtlX3JwT2lma2FRdG5RNVNqdUdPdFdnd1FXTjhzdE1VUHdMcXlDb05jeGZDQlR3aGJiODd0SGROaFE2TXNKS19HaHItdWVMc1VRcHNqVkl6OFRybjA0RGV3cWlHWW5fLVdpbnBZS3ZuZ0FsZGx5dHh1aGNfVnNmTXhjUHBtdHRZX3JidEYydkV4SFlvSGhjWjgxSlEweXhmTW8tQ0E",
+      "matched_canonical_slug": "2026-11-10-free-bed-races-return-to-stuart-saturday-to-help-martin-county-families",
+      "matched_canonical_headline": "Free Bed Races return to Stuart Saturday to help Martin County families",
+      "incoming_story_id": "story_036314",
+      "canonical_story_id": "story_026820",
       "evidence_dimensions": [
         "bounded_time_window",
         "shared_headline_topic"
@@ -2094,15 +2239,60 @@
       "decision_trace": [
         "left_identity_origin=legacy_archive_derived",
         "right_identity_origin=source_derived",
-        "publication_gap_days=22",
+        "publication_gap_days=45",
         "shared_locality=[]",
         "shared_event_families=[]",
         "shared_named_people=[]",
         "shared_precise_locations=[]",
         "shared_agencies=[]",
         "shared_subject_phrases=[]",
-        "shared_headline_topic_core=['off', 'spot']",
-        "shared_distinctive_token_count=3",
+        "shared_headline_topic_core=['famil', 'help']",
+        "shared_distinctive_token_count=2",
+        "identity_outcome=possible_relationship",
+        "evidence_tier=candidate_only",
+        "write_authorized=False"
+      ],
+      "final_publication_action": "candidate_only_no_write"
+    },
+    {
+      "incoming_headline": "New details emerge in fatal Christmas Eve Brightline crash in Fort Pierce - WPEC",
+      "publisher": "cbs12.com",
+      "resolved_url": "https://cbs12.com/news/local/fatal-brightline-train-pedestrian-collision-christmas-eve-fort-pierce-investigation-update-st-lucie-county-sheriffs-office-treasure-coast-florida-news-december-25-2026",
+      "matched_canonical_slug": "2026-11-13-fort-pierce-mother-questions-police-response-before-daughters-killing-in-fort-la",
+      "matched_canonical_headline": "Fort Pierce mother questions police response before daughter’s killing in Fort Lauderdale",
+      "incoming_story_id": "story_036162",
+      "canonical_story_id": "story_027387",
+      "evidence_dimensions": [
+        "bounded_time_window",
+        "shared_locality",
+        "shared_event_family",
+        "shared_headline_topic",
+        "distinctive_fact_overlap"
+      ],
+      "confidence": 0.5,
+      "confidence_semantics": "legacy_compatibility_score_not_probability",
+      "relationship": "possible_relationship",
+      "identity_outcome": "possible_relationship",
+      "evidence_tier": "candidate_only",
+      "write_authorized": false,
+      "proof_type": "candidate_similarity",
+      "reason_codes": [
+        "candidate_only",
+        "write_forbidden"
+      ],
+      "match_reason": "possible_relationship_without_hard_event_proof",
+      "decision_trace": [
+        "left_identity_origin=source_derived",
+        "right_identity_origin=source_derived",
+        "publication_gap_days=42",
+        "shared_locality=['fort-pierce']",
+        "shared_event_families=['crash']",
+        "shared_named_people=[]",
+        "shared_precise_locations=[]",
+        "shared_agencies=[]",
+        "shared_subject_phrases=[]",
+        "shared_headline_topic_core=['fort', 'wpec']",
+        "shared_distinctive_token_count=14",
         "identity_outcome=possible_relationship",
         "evidence_tier=candidate_only",
         "write_authorized=False"
@@ -2158,7 +2348,7 @@
       "publisher": "news.google.com",
       "resolved_url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxPY01lMTgxbXUyOE1Wa3ZXcTdUZjV2d2V5NW1xUUZVaGk3UUJvWVB4NlotNkVaNmZTRFdGQ3VWSWpCaUl6WU9hYTdwU1ptSFNtRUlvOExpeTBUeGQ3ZFVpekJId1NXX2dXeTd2X0VOamxIWTdybG10dTJKbWVmTGVaU19tYmlFTHdFVGlfcGNISFE1SHMwdk1DV3JGeC04TmpkZlZMVg",
       "matched_canonical_slug": "2026-12-21-3-month-old-dies-after-being-found-in-toilet-at-fort-pierce-home",
-      "matched_canonical_headline": "Woman charged with murder in Fort Pierce infant’s death gets $510,000 bond",
+      "matched_canonical_headline": "Woman charged with murder admitted putting Fort Pierce baby on toilet alive, report says",
       "incoming_story_id": "story_036271",
       "canonical_story_id": "story_035422",
       "evidence_dimensions": [
@@ -2225,49 +2415,6 @@
         "write_authorized=True"
       ],
       "final_publication_action": "canonical_bound_before_generation"
-    },
-    {
-      "incoming_headline": "Woman accused of killing 3-month-old told detective she acted out of 'spite': report - KOMO",
-      "publisher": "news.google.com",
-      "resolved_url": "https://news.google.com/rss/articles/CBMivgJBVV95cUxQOU53N3A5T3cxU2FaM0J6Nk1lRXVQUE96ajMtR0ZoX3RuWHlpUTFsbVVUU201eW4ybTNOWENsSTFVY0dqTTNwRkV2ODlScmpwVmlGajRnV2RiUmp6blluRlVYeHpKVEJOeE9uN2dmVDNaV0hFQkdFYXpQMkVBQ2hsak1PS2Rqc2ZYRzhIdzk4UVpHWlN0YnQ3ZnJlNFh3YzdOblFUVlF1aGdhMFhkS0RLdDFyR2RhaHh4UjN1NnkxWFZJemcwM2daYmtoekZRTEdxSmMwRnNxTk1uZkl1QnFWSW9EU1FwTzlOeW0wNXV6SjdseEhTa2x2TVYtRU1zMjVNbUFNbG5tcVVRclRLYmN0X2NoMWxEeGFSRGZGRnJWMnJOWm8zaVFYcHJmY0dVczRTd0FyVTkzcTFmdC11WVE",
-      "matched_canonical_slug": "2026-11-24-st-lucie-county-mother-accused-in-sons-death-found-incompetent-to-stand-trial",
-      "matched_canonical_headline": "St. Lucie County mother accused in son's death found incompetent to stand trial",
-      "incoming_story_id": "story_036136",
-      "canonical_story_id": "story_029612",
-      "evidence_dimensions": [
-        "bounded_time_window",
-        "shared_headline_topic",
-        "distinctive_fact_overlap"
-      ],
-      "confidence": 0.5,
-      "confidence_semantics": "legacy_compatibility_score_not_probability",
-      "relationship": "possible_relationship",
-      "identity_outcome": "possible_relationship",
-      "evidence_tier": "candidate_only",
-      "write_authorized": false,
-      "proof_type": "candidate_similarity",
-      "reason_codes": [
-        "candidate_only",
-        "write_forbidden"
-      ],
-      "match_reason": "possible_relationship_without_hard_event_proof",
-      "decision_trace": [
-        "left_identity_origin=legacy_archive_derived",
-        "right_identity_origin=source_derived",
-        "publication_gap_days=30",
-        "shared_locality=[]",
-        "shared_event_families=[]",
-        "shared_named_people=[]",
-        "shared_precise_locations=[]",
-        "shared_agencies=[]",
-        "shared_subject_phrases=[]",
-        "shared_headline_topic_core=['accus', 'kill', 'old']",
-        "shared_distinctive_token_count=6",
-        "identity_outcome=possible_relationship",
-        "evidence_tier=candidate_only",
-        "write_authorized=False"
-      ],
-      "final_publication_action": "candidate_only_no_write"
     },
     {
       "incoming_headline": "Fatal Florida Brightline crash under investigation - Treasure Coast News",
@@ -2359,7 +2506,7 @@
       "publisher": "news.google.com",
       "resolved_url": "https://news.google.com/rss/articles/CBMigwJBVV95cUxPWERrdHYzUGtJc0dFSXBsUXM4a3FwT0lRZ282bEJnMHdwdnYwbUM0aURlS3pxNmhtOEZub2JBLWVmYndDNkwtUjVfVEc1RnFRNXFOUXhmejktVXZacTZyNG5mcERTTWE2RGgwQXd5RnlVSmlMMVVtVGVuNzRDRUhiM3hvalRHNHlaTldkMmxFNi1BaU9XNUhXZ2hXR0xxU1FXenUyekxTTXNKeUFQQ0lQaVZiWjR0NVkyRHpJVG9QdEdtTGNaSWVJdl9Uc3JYWHVEZURmbnVyd2cxMmJNcjIyVjRRU1FIQTE3N2xJRlB6X2h4czdURHlkZ0IxVkotS1VxOHlr",
       "matched_canonical_slug": "2026-12-21-3-month-old-dies-after-being-found-in-toilet-at-fort-pierce-home",
-      "matched_canonical_headline": "Woman charged with murder in Fort Pierce infant’s death gets $510,000 bond",
+      "matched_canonical_headline": "Woman charged with murder admitted putting Fort Pierce baby on toilet alive, report says",
       "incoming_story_id": "story_036151",
       "canonical_story_id": "story_035422",
       "evidence_dimensions": [
@@ -2397,6 +2544,35 @@
         "write_authorized=False"
       ],
       "final_publication_action": "candidate_only_no_write"
+    },
+    {
+      "incoming_headline": "Investigation underway after fatal Brightline train-pedestrian crash in Fort Pierce - WPEC",
+      "publisher": "cbs12.com",
+      "resolved_url": "https://cbs12.com/news/local/investigation-underway-after-fatal-brightline-train-pedestrian-crash-in-fort-pierce-florida-news-local-news-brightline-train",
+      "matched_canonical_slug": "2026-08-13-person-shot-and-killed-while-attempting-to-enter-residence-at-seminole-mobile-ho",
+      "matched_canonical_headline": "Homeowner shoots, kills man who attacked him at St. Lucie County mobile home park; stand your ground case under review",
+      "incoming_story_id": "story_036162",
+      "canonical_story_id": "story_009318",
+      "evidence_dimensions": [
+        "incident"
+      ],
+      "confidence": 0.99,
+      "confidence_semantics": "legacy_compatibility_score_not_probability",
+      "relationship": "same_event_verified",
+      "identity_outcome": "same_event_verified",
+      "evidence_tier": "exact_identity",
+      "write_authorized": true,
+      "proof_type": "exact_structured_incident_key",
+      "reason_codes": [
+        "deterministic_identity_key",
+        "incident_specific_anchor"
+      ],
+      "match_reason": "exact_structured_incident_key",
+      "decision_trace": [
+        "deterministic_identity_keys=incident:named-person-death:the-st",
+        "write_authorized=True"
+      ],
+      "final_publication_action": "canonical_bound_before_generation"
     },
     {
       "incoming_headline": "Pedestrian fatally struck by Brightline train in Ft. Pierce - WPBF",
@@ -2526,6 +2702,48 @@
       "final_publication_action": "candidate_only_no_write"
     },
     {
+      "incoming_headline": "Flash-flood threat continues in the Southwest, but outlook is improving - ABC News - Breaking News, Latest News and Videos",
+      "publisher": "news.google.com",
+      "resolved_url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxOX0pyWjE4ak9VQ3VPWnFrSnJLTEhZWFV1U0psbFN1V2dvU3Zyc0o2dmlXVmZFN1M0WlFhTVMydEc1bnZsaExJOUZnblRQcGU0RmhJSE54b1hURkdtZUF0SUlFcFQxSWh1X1hON0pPOWdiZXhQOG9adk9VcWZHLVJ5Um1QVXZSTzJqVzA1eFRJZV9LMk5QdjNXTGQ5eURiYXFUbFN5dXVGc29VUdIBrwFBVV95cUxNcGdPbW9IY3hfUlBERHBudk5POEdCVmJHN0x1VUoyNEl3MVZ5Vmtqd1JXWHl6aElSQzFOQ1JhS0Z0MnFzcXY3MmQ5aDZod2twc1ZaYV91UHg0bUdOczVqVndLRnNIdWh5VTFneVMwQXctdml2S0N3VFFsN3Rwa3prTlhic24yVTlUNHFaUGxLaVFtYXQyN1JpRWtfUnVUM1ZsbFpiOTUwZXJWY1RtLUdB",
+      "matched_canonical_slug": "2026-11-09-florida-homeowners-hit-by-flooding-may-qualify-for-partial-property-tax-refunds",
+      "matched_canonical_headline": "Florida homeowners hit by flooding may qualify for partial property tax refunds",
+      "incoming_story_id": "story_036296",
+      "canonical_story_id": "story_026700",
+      "evidence_dimensions": [
+        "bounded_time_window",
+        "shared_headline_topic"
+      ],
+      "confidence": 0.5,
+      "confidence_semantics": "legacy_compatibility_score_not_probability",
+      "relationship": "possible_relationship",
+      "identity_outcome": "possible_relationship",
+      "evidence_tier": "candidate_only",
+      "write_authorized": false,
+      "proof_type": "candidate_similarity",
+      "reason_codes": [
+        "candidate_only",
+        "write_forbidden"
+      ],
+      "match_reason": "possible_relationship_without_hard_event_proof",
+      "decision_trace": [
+        "left_identity_origin=legacy_archive_derived",
+        "right_identity_origin=source_derived",
+        "publication_gap_days=45",
+        "shared_locality=[]",
+        "shared_event_families=[]",
+        "shared_named_people=[]",
+        "shared_precise_locations=[]",
+        "shared_agencies=[]",
+        "shared_subject_phrases=[]",
+        "shared_headline_topic_core=['break', 'flood']",
+        "shared_distinctive_token_count=3",
+        "identity_outcome=possible_relationship",
+        "evidence_tier=candidate_only",
+        "write_authorized=False"
+      ],
+      "final_publication_action": "candidate_only_no_write"
+    },
+    {
       "incoming_headline": "Police urge safe choices as Christmas Eve traffic risk rises - WPBF",
       "publisher": "news.google.com",
       "resolved_url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxOYnFZQmR3MVdDNk11b0ZKbERLR1pvZVdtYkVUVGVkYTV4ZExJVk4tN2Y0RTZ0MDNCX1pOMUtIUEMzY2xEWEJoazVkbUJ2ZDZEclRyTlZJa0tOTXRXLXB6dkpmRTFPRkNnRUt0SVNfQU9QcF9adUhsNTYycld4Q3pwTXBrU2dkUHJhclVfaw",
@@ -2612,103 +2830,13 @@
       "final_publication_action": "candidate_only_no_write"
     },
     {
-      "incoming_headline": "New details emerge in fatal Christmas Eve Brightline crash in Fort Pierce - WPEC",
+      "incoming_headline": "Florida deputy, off duty on Christmas Eve, spots stolen fuel trailer - Treasure Coast News",
       "publisher": "news.google.com",
-      "resolved_url": "https://news.google.com/rss/articles/CBMirwJBVV95cUxPNDZSQUd5ZS00dWNSYjk0cGlFNFpZVEhUb0Q3elh0WmxqQ0htM0k4OFNyaVBsa1YzZ09aRHE5TVhyaFZMUDBaTGs1ZEJYamQwYzVMcG5XOVJ6SUtKN1E5M3hiNklxUlhscWZSb2FaVlJBaGM2VHlRWmpsUTFaWmVGekhoTV9kYkYzRGl5Zlh0Q2ljRU9heE9JNlUxZVFacXBNT3RWdTlxTmNBSTUtNUVSUWxyMmRuWnVHR3cwVTZyMzhxbzNlaXVvUW00cjNtQnFhelFGRFl0R0xPeElacnlUMTdfRWRrSUMxZTIyNmRNeVBtVUVMMzNOWHVnNXppcWZ4WWh2aWlTOXY4eDQ4WWFhNWFlei1XMzZ1VENrcWxiQmVrWng3U055Q0RRbDcwU3c",
-      "matched_canonical_slug": "2026-11-13-fort-pierce-mother-questions-police-response-before-daughters-killing-in-fort-la",
-      "matched_canonical_headline": "Fort Pierce mother questions police response before daughter’s killing in Fort Lauderdale",
-      "incoming_story_id": "story_036162",
-      "canonical_story_id": "story_027387",
-      "evidence_dimensions": [
-        "bounded_time_window",
-        "shared_locality",
-        "shared_event_family",
-        "shared_headline_topic",
-        "distinctive_fact_overlap"
-      ],
-      "confidence": 0.5,
-      "confidence_semantics": "legacy_compatibility_score_not_probability",
-      "relationship": "possible_relationship",
-      "identity_outcome": "possible_relationship",
-      "evidence_tier": "candidate_only",
-      "write_authorized": false,
-      "proof_type": "candidate_similarity",
-      "reason_codes": [
-        "candidate_only",
-        "write_forbidden"
-      ],
-      "match_reason": "possible_relationship_without_hard_event_proof",
-      "decision_trace": [
-        "left_identity_origin=legacy_archive_derived",
-        "right_identity_origin=source_derived",
-        "publication_gap_days=42",
-        "shared_locality=['fort-pierce']",
-        "shared_event_families=['crash']",
-        "shared_named_people=[]",
-        "shared_precise_locations=[]",
-        "shared_agencies=[]",
-        "shared_subject_phrases=[]",
-        "shared_headline_topic_core=['fort', 'wpec']",
-        "shared_distinctive_token_count=4",
-        "identity_outcome=possible_relationship",
-        "evidence_tier=candidate_only",
-        "write_authorized=False"
-      ],
-      "final_publication_action": "candidate_only_no_write"
-    },
-    {
-      "incoming_headline": "Investigation underway after fatal Brightline train-pedestrian crash in Fort Pierce - WPEC",
-      "publisher": "news.google.com",
-      "resolved_url": "https://news.google.com/rss/articles/CBMihgJBVV95cUxQS3BxNGRzMk1DbFlWZ2tkemI4Qk5uOWYwNlVISmdQNVZCeXM1aHlxMDlIUW90MUhuOGVEcXdvZUZSNHNjTnJ4LVlLQkR3dWJoaFlFMGpYcjhVdDJlWnZ5WXZtM043VFZzaFhzc0xkR1QyQUNFOFBxbThzR2tlejZRSXJ5cDRiSENYZjQwUHFSdGZEQm16UmdUdkZrSVl4dEMtbGhoQUZ2d0dhRUxuVWx1S2xGc05jMWNxTmI3WWZaMUcxY3hvem56bm9DY0lYbjZSSTdYR1lSalhXcXVuLUFHTWE1VVd0MWIzQXprYTdrNXFfN1NfMWRJNFotN1Vzd3FaYmJSTGp3",
-      "matched_canonical_slug": "2026-11-13-fort-pierce-mother-questions-police-response-before-daughters-killing-in-fort-la",
-      "matched_canonical_headline": "Fort Pierce mother questions police response before daughter’s killing in Fort Lauderdale",
-      "incoming_story_id": "story_036162",
-      "canonical_story_id": "story_027387",
-      "evidence_dimensions": [
-        "bounded_time_window",
-        "shared_locality",
-        "shared_event_family",
-        "shared_headline_topic",
-        "distinctive_fact_overlap"
-      ],
-      "confidence": 0.5,
-      "confidence_semantics": "legacy_compatibility_score_not_probability",
-      "relationship": "possible_relationship",
-      "identity_outcome": "possible_relationship",
-      "evidence_tier": "candidate_only",
-      "write_authorized": false,
-      "proof_type": "candidate_similarity",
-      "reason_codes": [
-        "candidate_only",
-        "write_forbidden"
-      ],
-      "match_reason": "possible_relationship_without_hard_event_proof",
-      "decision_trace": [
-        "left_identity_origin=legacy_archive_derived",
-        "right_identity_origin=source_derived",
-        "publication_gap_days=42",
-        "shared_locality=['fort-pierce']",
-        "shared_event_families=['crash']",
-        "shared_named_people=[]",
-        "shared_precise_locations=[]",
-        "shared_agencies=[]",
-        "shared_subject_phrases=[]",
-        "shared_headline_topic_core=['fort', 'wpec']",
-        "shared_distinctive_token_count=4",
-        "identity_outcome=possible_relationship",
-        "evidence_tier=candidate_only",
-        "write_authorized=False"
-      ],
-      "final_publication_action": "candidate_only_no_write"
-    },
-    {
-      "incoming_headline": "Flash-flood threat continues in the Southwest, but outlook is improving - ABC News - Breaking News, Latest News and Videos",
-      "publisher": "news.google.com",
-      "resolved_url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxOX0pyWjE4ak9VQ3VPWnFrSnJLTEhZWFV1U0psbFN1V2dvU3Zyc0o2dmlXVmZFN1M0WlFhTVMydEc1bnZsaExJOUZnblRQcGU0RmhJSE54b1hURkdtZUF0SUlFcFQxSWh1X1hON0pPOWdiZXhQOG9adk9VcWZHLVJ5Um1QVXZSTzJqVzA1eFRJZV9LMk5QdjNXTGQ5eURiYXFUbFN5dXVGc29VUdIBrwFBVV95cUxNcGdPbW9IY3hfUlBERHBudk5POEdCVmJHN0x1VUoyNEl3MVZ5Vmtqd1JXWHl6aElSQzFOQ1JhS0Z0MnFzcXY3MmQ5aDZod2twc1ZaYV91UHg0bUdOczVqVndLRnNIdWh5VTFneVMwQXctdml2S0N3VFFsN3Rwa3prTlhic24yVTlUNHFaUGxLaVFtYXQyN1JpRWtfUnVUM1ZsbFpiOTUwZXJWY1RtLUdB",
-      "matched_canonical_slug": "2026-11-09-florida-homeowners-hit-by-flooding-may-qualify-for-partial-property-tax-refunds",
-      "matched_canonical_headline": "Florida homeowners hit by flooding may qualify for partial property tax refunds",
-      "incoming_story_id": "story_036296",
-      "canonical_story_id": "story_026700",
+      "resolved_url": "https://news.google.com/rss/articles/CBMi3wFBVV95cUxQNURjdWxhWUxubkk1bmxYZEFXdWwwVE1OTm9obl9mZHhqSXk3WF9xM0t4eVVzTkxuUDM3dFp6aUNoWDEweWxMbi1IeHhyTzN6Rm0wUUFMRi1hVHRlbV93YTF0VXVBaGYxNi1oNFNQT3pPVzZpZUZoTzFFdVI5VWtrOG9jbG5GWWVwZWpFRS1nanVSR3FyektSN1dkdW5GRG9BbnZSS3cxandWbUlZZ2NfOU1fcnZwQjZ6RnNhUF9fM0pBaVA4ZGxDT3VSNUdUUkxtendXV3B3bXNFUm1FbjJR",
+      "matched_canonical_slug": "2026-12-03-divers-video-shows-shark-he-believes-is-a-great-white-off-fort-pierce",
+      "matched_canonical_headline": "Diver's video shows shark he believes is a great white off Fort Pierce",
+      "incoming_story_id": "story_036270",
+      "canonical_story_id": "story_031569",
       "evidence_dimensions": [
         "bounded_time_window",
         "shared_headline_topic"
@@ -2728,14 +2856,14 @@
       "decision_trace": [
         "left_identity_origin=legacy_archive_derived",
         "right_identity_origin=source_derived",
-        "publication_gap_days=45",
+        "publication_gap_days=22",
         "shared_locality=[]",
         "shared_event_families=[]",
         "shared_named_people=[]",
         "shared_precise_locations=[]",
         "shared_agencies=[]",
         "shared_subject_phrases=[]",
-        "shared_headline_topic_core=['break', 'flood']",
+        "shared_headline_topic_core=['off', 'spot']",
         "shared_distinctive_token_count=3",
         "identity_outcome=possible_relationship",
         "evidence_tier=candidate_only",
@@ -2829,6 +2957,49 @@
       "final_publication_action": "candidate_only_no_write"
     },
     {
+      "incoming_headline": "FORECAST: Very warm and gusty with a cold front headed our way - WPTV",
+      "publisher": "news.google.com",
+      "resolved_url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxNOWFiV3VvdnV4QmI5ZURfUW9VaDMyZmU4R2pfMEszTTN4bHdva0NDRk1TOUVHVEU2d0RuR3hYMzBCWHZvZ2dvSDllYi04QmNDdC13V0lITThXa3ItclRlZW9ZUXBRakRMcXdPSzRiRUZjSU5WRGFhbUVzVGFiOTdRcnRtUG9aWTQ2U0l4cll2Z0VPZ3pVQzZERHp4TlgzSjYtSmVqNXN3aw",
+      "matched_canonical_slug": "2026-11-30-port-st-lucie-sports-club-names-juan-ignacio-brown-its-first-professional-head-c",
+      "matched_canonical_headline": "Port St. Lucie Sports Club names Juan Ignacio Brown its first professional head coach",
+      "incoming_story_id": "story_036132",
+      "canonical_story_id": "story_030790",
+      "evidence_dimensions": [
+        "bounded_time_window",
+        "shared_headline_topic",
+        "distinctive_fact_overlap"
+      ],
+      "confidence": 0.5,
+      "confidence_semantics": "legacy_compatibility_score_not_probability",
+      "relationship": "possible_relationship",
+      "identity_outcome": "possible_relationship",
+      "evidence_tier": "candidate_only",
+      "write_authorized": false,
+      "proof_type": "candidate_similarity",
+      "reason_codes": [
+        "candidate_only",
+        "write_forbidden"
+      ],
+      "match_reason": "possible_relationship_without_hard_event_proof",
+      "decision_trace": [
+        "left_identity_origin=legacy_archive_derived",
+        "right_identity_origin=source_derived",
+        "publication_gap_days=24",
+        "shared_locality=[]",
+        "shared_event_families=[]",
+        "shared_named_people=[]",
+        "shared_precise_locations=[]",
+        "shared_agencies=[]",
+        "shared_subject_phrases=[]",
+        "shared_headline_topic_core=['head', 'wptv']",
+        "shared_distinctive_token_count=4",
+        "identity_outcome=possible_relationship",
+        "evidence_tier=candidate_only",
+        "write_authorized=False"
+      ],
+      "final_publication_action": "candidate_only_no_write"
+    },
+    {
       "incoming_headline": "Shorter lines, smooth sailing for travelers at MIA and FLL on Christmas Eve despite delays, storms nationwide - WSVN",
       "publisher": "news.google.com",
       "resolved_url": "https://news.google.com/rss/articles/CBMifkFVX3lxTE0xZThydVhIdWhlUnF5dXpLRXlTVnh0NG1FSlg0anRrRzNjWldvbWw5V0JzUUYwdTRWcGE4QXlYM0JFaE1vcTBVRW1vbHE2N1FLV29FMVVma3ZXYnFTajRwdllINkhwTkRZc21ManViWWk5MW91RDZFVjNGenY3UQ",
@@ -2871,52 +3042,7 @@
       "final_publication_action": "candidate_only_no_write"
     },
     {
-      "incoming_headline": "Surgeon urges Christmas e-bike safety as Martin County drafts riding rules",
-      "publisher": "cbs12.com",
-      "resolved_url": "https://cbs12.com/news/local/trauma-surgeon-warns-parents-about-e-bike-dangers-as-martin-county-drafts-stricter-rules",
-      "matched_canonical_slug": "2026-11-10-martin-county-commissioners-to-review-safety-requirements-for-train-quiet-zones",
-      "matched_canonical_headline": "Martin County commissioners to review quiet-zone safety and crossing improvements Tuesday",
-      "incoming_story_id": "story_036278",
-      "canonical_story_id": "story_026758",
-      "evidence_dimensions": [
-        "bounded_time_window",
-        "shared_locality",
-        "shared_event_family",
-        "shared_agency",
-        "distinctive_fact_overlap"
-      ],
-      "confidence": 0.5,
-      "confidence_semantics": "legacy_compatibility_score_not_probability",
-      "relationship": "possible_relationship",
-      "identity_outcome": "possible_relationship",
-      "evidence_tier": "candidate_only",
-      "write_authorized": false,
-      "proof_type": "candidate_similarity",
-      "reason_codes": [
-        "candidate_only",
-        "write_forbidden"
-      ],
-      "match_reason": "possible_relationship_without_hard_event_proof",
-      "decision_trace": [
-        "left_identity_origin=source_derived",
-        "right_identity_origin=source_derived",
-        "publication_gap_days=45",
-        "shared_locality=['martin-county']",
-        "shared_event_families=['public-policy']",
-        "shared_named_people=[]",
-        "shared_precise_locations=[]",
-        "shared_agencies=['martin-county-commission']",
-        "shared_subject_phrases=[]",
-        "shared_headline_topic_core=[]",
-        "shared_distinctive_token_count=17",
-        "identity_outcome=possible_relationship",
-        "evidence_tier=candidate_only",
-        "write_authorized=False"
-      ],
-      "final_publication_action": "candidate_only_no_write"
-    },
-    {
-      "incoming_headline": "Man arrested, accused of grabbing teen in car at Martin County Walgreens",
+      "incoming_headline": "Man arrested, accused of grabbing girl’s arm inside car at Martin County Walgreens",
       "publisher": "www.wptv.com",
       "resolved_url": "https://www.wptv.com/news/treasure-coast/region-martin-county/martin-county-mom-and-teen-fight-off-stranger-who-tried-to-grab-girl-from-car-at-walgreens",
       "matched_canonical_slug": "2026-12-22-man-arrested-in-martin-county-after-allegedly-grabbing-14-year-old-in-car",
@@ -2928,7 +3054,7 @@
         "bounded_recent_candidate",
         "shared_locality"
       ],
-      "confidence": 0.999,
+      "confidence": 0.99,
       "confidence_semantics": "model_adjudicated_probability_with_bounded_candidate_retrieval",
       "relationship": "same_event_verified",
       "identity_outcome": "same_event_verified",
@@ -2940,14 +3066,14 @@
         "claude_same_event_adjudication",
         "target_bound_authorization"
       ],
-      "match_reason": "The distinctive suspect, victim, confrontation, pickup-truck departure and arrest establish the same incident. The added store location and routine safety comments do not materially change the account; the canonical already reports the arrest, charges and substantive sequence. Preserve the existing page without rewriting it.",
+      "match_reason": "The distinctive suspect, victim, confrontation and arrest sequence establish the same incident. The incoming report adds a precise location and routine safety comments, but no consequential development or material change to the allegations, charges or outcome. Preserve the existing canonical without rewriting it.",
       "decision_trace": [
         "semantic_gate_action=duplicate_use_existing_canonical",
         "selected_candidate_slug=2026-12-22-man-arrested-in-martin-county-after-allegedly-grabbing-14-year-old-in-car",
-        "model_confidence=0.999",
+        "model_confidence=0.990",
         "material_new_update=False",
-        "retrieval_score=0.812",
-        "headline_similarity=0.6231"
+        "retrieval_score=0.7509",
+        "headline_similarity=0.5554"
       ],
       "final_publication_action": "terminal_permalink_duplicate_existing_page"
     }
