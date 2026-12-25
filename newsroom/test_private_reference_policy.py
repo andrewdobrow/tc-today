@@ -2,7 +2,34 @@ import json
 import unittest
 from private_reference_policy import recognized_private_reference
 
+def audience_report_fixture(slug):
+    discovery=dict(eligible_canonical_articles=1,contextual_links=0,
+                   no_incoming_article_recommendation=[slug],missing_from_sitemap=[],
+                   long_headline_review=[],description_review=[])
+    return dict(city_pages={},archive={},article_search=True,news_tip=True,events={},
+                story_index=1,discovery_hubs={},articles={},preferred_static={},homepage={},
+                navigation={},sitemap={},discovery_sitemap={},discovery_audit=discovery,
+                event_lifecycle={"failures":0},assets={},validation={"checked_articles":1,"failures":0})
+
+
 class PrivateReferenceTests(unittest.TestCase):
+    def test_generated_audience_reports_are_private_diagnostics_only(self):
+        from public_artifact import allowed
+        doc=audience_report_fixture("2026-12-21-road-closures")
+        audit=doc["discovery_audit"]
+        paths={"data/audience-features-report.json":doc,"data/discovery-audit.json":audit}
+        for path,record in paths.items():
+            self.assertFalse(allowed(path))
+            self.assertTrue(recognized_private_reference(path,json.dumps(record)))
+        self.assertFalse(recognized_private_reference("data/story-index.json",json.dumps(audit)))
+        self.assertFalse(recognized_private_reference("data/unknown-report.json",json.dumps(audit)))
+        for bad in (dict(audit,unexpected="value"),dict(audit,contextual_links=True),
+                    dict(audit,missing_from_sitemap=["https://example.test"]),
+                    dict(audit,no_incoming_article_recommendation=["a","a"])):
+            self.assertFalse(recognized_private_reference("data/discovery-audit.json",json.dumps(bad)))
+            self.assertFalse(recognized_private_reference("data/audience-features-report.json",json.dumps(dict(doc,discovery_audit=bad))))
+        self.assertFalse(recognized_private_reference("data/audience-features-report.json",json.dumps(dict(doc,validation={"checked_articles":1,"failures":1}))))
+
     def test_exact_path_version_shape_and_public_exclusion(self):
         path = "data/story-registry.json"
         doc = dict(schema_version=7.1, article_to_story={}, stories=[],

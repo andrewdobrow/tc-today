@@ -41,6 +41,11 @@ class PrivateStagingMediaTests(unittest.TestCase):
         approve(self.db,package,GENESIS,stage_hash(package),delivery_client=self.client,private_staging=True)
         return state(self.db)
     def test_private_feature_replay_projection_and_production_rejection(self):
+        from test_private_reference_policy import audience_report_fixture
+        report=audience_report_fixture(self.f.slug)
+        self.f.write("data/audience-features-report.json",report)
+        self.f.write("data/discovery-audit.json",report["discovery_audit"])
+        self.f.run_audit()
         package=self.deliver()
         with self.assertRaises(ValueError):
             approve(self.db,package,GENESIS,stage_hash(package),delivery_client=self.client,allow_simulated=True)
@@ -55,6 +60,9 @@ class PrivateStagingMediaTests(unittest.TestCase):
         rendered=out/"rendered"
         with self.assertRaises(GuardError):validate_overlay(self.f.root,out,head)
         self.assertEqual(validate_overlay(self.f.root,out,head,private_staging=True),manifest)
+        self.assertFalse(manifest["diagnostics"])
+        for rel in ("data/audience-features-report.json","data/discovery-audit.json"):
+            self.assertNotIn(rel,{f["path"] for f in manifest["files"]})
         archive=json.loads((rendered/"archive.json").read_bytes())
         features={self.f.slug:entry["locks"]["featured"]["desired"]}
         self.assertEqual(verify_approved_features(archive,lambda rel:(rendered/rel).read_bytes(),features),1)

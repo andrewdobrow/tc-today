@@ -5,6 +5,7 @@ a public reference is granted. Persistent identity, image and cache inputs
 remain owned by the engine, not the copy/media approval adapter.
 """
 import json
+import re
 from public_artifact import allowed
 
 # Exact filenames, version fields, required shape and invariant flags.
@@ -170,11 +171,58 @@ def reviewed_report_invariants(path, doc):
     return True
 
 
+# These two unversioned, generated reports have exact output shapes in
+# scripts/audience_discovery.py and scripts/build_audience_features.py.
+# They contain historical crawlability evidence, not display or write inputs.
+DISCOVERY_COUNTS = {"eligible_canonical_articles", "contextual_links"}
+DISCOVERY_LISTS = {"no_incoming_article_recommendation", "missing_from_sitemap",
+                   "long_headline_review", "description_review"}
+AUDIENCE_FIELDS = {
+    "city_pages": dict, "archive": dict, "article_search": bool, "news_tip": bool,
+    "events": dict, "story_index": int, "discovery_hubs": dict, "articles": dict,
+    "preferred_static": dict, "homepage": dict, "navigation": dict, "sitemap": dict,
+    "discovery_sitemap": dict, "discovery_audit": dict, "event_lifecycle": dict,
+    "assets": dict, "validation": dict,
+}
+
+
+def reviewed_discovery_report(doc):
+    if type(doc) is not dict or set(doc) != DISCOVERY_COUNTS | DISCOVERY_LISTS:
+        return False
+    if any(type(doc[key]) is not int or doc[key] < 0 for key in DISCOVERY_COUNTS):
+        return False
+    for key in DISCOVERY_LISTS:
+        values=doc[key]
+        if (type(values) is not list or len(values)>doc["eligible_canonical_articles"]
+                or any(type(v) is not str or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,250}",v) for v in values)
+                or values!=sorted(set(values))):
+            return False
+    return True
+
+
+def reviewed_audience_report(doc):
+    if (type(doc) is not dict or set(doc)!=set(AUDIENCE_FIELDS)
+            or any(type(doc[key]) is not kind for key,kind in AUDIENCE_FIELDS.items())
+            or doc["article_search"] is not True or doc["news_tip"] is not True
+            or doc["story_index"]<0):
+        return False
+    validation=doc["validation"]
+    lifecycle=doc["event_lifecycle"]
+    if (set(validation)!={"checked_articles","failures"}
+            or type(validation["checked_articles"]) is not int or validation["checked_articles"]<0
+            or type(validation["failures"]) is not int or validation["failures"]!=0
+            or type(lifecycle.get("failures")) is not int or lifecycle["failures"]!=0):
+        return False
+    return reviewed_discovery_report(doc["discovery_audit"])
+
+
 def recognized_private_reference(path, raw):
     if not path.startswith("data/") or allowed(path):
         return False
     spec = SCHEMAS.get(path[5:])
-    if spec is None:
+    report = {"data/discovery-audit.json": reviewed_discovery_report,
+              "data/audience-features-report.json": reviewed_audience_report}.get(path)
+    if spec is None and report is None:
         return False
     try:
         doc = json.loads(raw)
@@ -182,6 +230,8 @@ def recognized_private_reference(path, raw):
         return False
     if not isinstance(doc, dict):
         return False
+    if report is not None:
+        return report(doc)
     version_key, version, fields, flags = spec
     return (type(doc.get(version_key)) is type(version)
             and doc.get(version_key) == version
