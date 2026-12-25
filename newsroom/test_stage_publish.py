@@ -83,6 +83,32 @@ class StageTests(unittest.TestCase):
         v.update(carousel=photos,image_url=featured or self.a["image_url"])
         save_draft(self.db,self.slug,0,self.a["digest"],v)
 
+    def test_media_review_ignores_only_equivalent_browser_serialization(self):
+        from content_contract import ArticlePage
+        from newsroom import sanitize, editorial_body_changed
+        from stage_publish import stage_revision
+        rich=sanitize(self.a["source_html"],extract=True)
+        browser=rich.replace("</p><div>", "</p>\n<div>",1)
+        self.assertNotEqual(browser,rich)
+        photo={"url":self.asset["reference"],"alt":"Replacement","credit":"Photographer"}
+        v={k:self.a[k] for k in FIELDS}
+        v.update(image_url=photo["url"],carousel=[photo],body_html=browser)
+        save_draft(self.db,self.slug,1,self.a["digest"],v)
+        saved=latest(self.db,self.slug)
+        self.assertNotEqual(sanitize(saved["body_html"]),rich)
+        self.assertFalse(editorial_body_changed(self.a,saved))
+        self.assertIn("Create private stage",preflight_page(self.db,self.root,self.audit_path,self.slug,"2","token"))
+        dest=self.base/"normalized-media"
+        m=stage_revision(self.db,self.root,self.audit_path,self.slug,2,dest)
+        self.assertTrue(m["featured_changed"])
+        rendered=(dest/"rendered/articles"/(self.slug+".html")).read_text()
+        self.assertEqual(ArticlePage(rendered).evidence()["body_html"],ArticlePage(self.a["source_html"]).evidence()["body_html"])
+        v["body_html"]=browser.replace("Opening","Changed reporting",1)
+        save_draft(self.db,self.slug,2,self.a["digest"],v)
+        self.assertTrue(editorial_body_changed(self.a,latest(self.db,self.slug)))
+        with self.assertRaisesRegex(ValueError,"media-only"):
+            stage_media(self.db,self.root,self.audit_path,self.slug,3,self.base/"real-copy-change")
+
     def test_sponsored_gallery_primary_and_secondary_upload(self):
         photos=self.make_gallery(sponsor=True)
         second=upload(self.db,image_bytes(color=(80,30,150)),"second.png")

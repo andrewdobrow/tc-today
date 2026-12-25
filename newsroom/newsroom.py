@@ -1092,9 +1092,7 @@ def preflight_page(db, root, audit_path, slug, revision, token=None):
     try:
         original,_=source_gallery(article)
         gallery,warning=draft_gallery(article,draft)
-        source_rich=sanitize(article["source_html"],extract=True) or plain_html(article["body"])
-        body_changed=(sanitize(draft["body_html"])!=source_rich
-                      if draft["body_html"] is not None else draft["body"]!=article["body"])
+        body_changed=editorial_body_changed(article,draft)
         plan=build_plan(db,root,audit_path,article,draft,original,gallery,body_changed,warning)
     except (ValueError,TypeError,OSError,sqlite3.Error) as err:
         return back+'<h1>Preflight unavailable</h1><p class="notice">'+esc(str(err))+'</p><p>No changes were published.</p>'

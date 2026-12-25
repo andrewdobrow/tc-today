@@ -21,8 +21,8 @@ import xml.etree.ElementTree as ET
 
 from content_contract import (ArticlePage, SITE, sha, local_slug, editorially_quarantined,
                               declared_sponsored, sponsored_render_check, valid_slug, datetime_value)
-from newsroom import (get_article, latest, source_gallery, draft_gallery, sanitize,
-                      plain_html, normalize_gallery, DEFAULT_DB, editorial_body_changed, source_single_photo)
+from newsroom import (get_article, latest, source_gallery, draft_gallery,
+                      normalize_gallery, DEFAULT_DB, editorial_body_changed, source_single_photo)
 from publish_plan import scan_surfaces, audit_gate, checkout_identity, safe_path
 from media_store import verified_asset, inspect_image
 from public_reference_projection import INDEXES, project_index
@@ -528,8 +528,7 @@ def stage_media(db,root,audit_path,slug,revision,dest,alternate="",credit=""):
     sponsored=declared_sponsored(row)
     original,warning=source_gallery(article)
     gallery,_=draft_gallery(article,draft)
-    source_rich=sanitize(article["source_html"],extract=True) or plain_html(article["body"])
-    body_changed=(sanitize(draft["body_html"])!=source_rich if draft["body_html"] is not None else draft["body"]!=article["body"])
+    body_changed=editorial_body_changed(article,draft)
     if warning or body_changed or any(draft[k]!=article[k] for k in ("headline","teaser")):
         raise ValueError("Stage requires an unambiguous media-only edit; keep headline, teaser, body and identity unchanged")
     if len(gallery)>1 and not original and ("data-carousel-counter" not in article["source_html"] or ".article-carousel-slide" not in article["source_html"]):
