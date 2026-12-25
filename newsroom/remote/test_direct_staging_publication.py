@@ -144,6 +144,28 @@ class ControllerTests(unittest.TestCase):
         self.assertEqual(self.controller.review(self.backend)["status"],"blocked")
         with self.assertRaises(ValueError):
             self.controller.start(self.backend,{"status":"ready","head":HEAD,"version":VERSION})
+    def test_audit_scope_requires_completed_head_and_matches_receipt_count(self):
+        run=fixture_journal(self.folder)
+        paths=["articles/test-article.html"]+["articles/related-"+str(n)+".html" for n in range(11)]
+        manifest={"files":[{"path":p} for p in paths]}
+        view={"status":"current","head":HEAD,"version":VERSION}
+        original=(run/"release.json").read_bytes()
+        with patch.object(pub.cloud,"active_version",return_value=VERSION), \
+             patch.object(pub,"staging_context",return_value=(self.folder,RECEIPT,"unused",CONFIG)), \
+             patch.object(pub,"mirror",self.mirror),patch.object(pub,"connect",return_value=Mock()), \
+             patch.object(pub,"state",return_value=(HEAD,ACTIVE,[])),patch.object(pub,"replay"), \
+             patch.object(pub,"validate_overlay",return_value=manifest), \
+             patch.object(pub,"deploy_with_backend") as deploy:
+            result=self.controller.audit_scope(self.backend,view)
+            self.assertEqual(result["approved_article_pages"],1)
+            self.assertEqual(result["linked_article_pages"],11)
+            self.assertEqual(sum(result.values()),12)
+            deploy.assert_not_called()
+            manifest["files"].pop()
+            with self.assertRaisesRegex(ValueError,"differs"):
+                self.controller.audit_scope(self.backend,view)
+        self.assertEqual((run/"release.json").read_bytes(),original)
+
     def test_background_job_receives_reviewed_cas_head_and_rejects_overlap(self):
         entered=threading.Event();release=threading.Event();calls=[]
         def work(workspace,version,backend,token,**kw):

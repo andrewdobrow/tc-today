@@ -23,16 +23,22 @@ def safe_path(root, rel):
     return path
 
 
-def scan_surfaces(root, slug, publication_id, headline=""):
-    """Search candidate generated files for exact route or identity references.
-    These are dependency candidates, not a complete publisher manifest.
+def scan_surfaces_many(root, targets):
+    """Collect references for several exact publication identities in one checked scan.
+
+    Each target is (slug, publication_id, headline). Hash every eligible file
+    once, and retain the same per-target grouping and byte/stamp checks.
     """
     root=root.resolve()
-    terms=[("/articles/"+slug+".html").encode(),json.dumps(slug).encode()]
-    if publication_id:
-        terms.append(json.dumps(publication_id).encode())
-    headline_terms=[json.dumps(headline,ensure_ascii=False).encode(),json.dumps(headline).encode()] if headline else []
-    matches=defaultdict(list)
+    needles={}
+    matches={}
+    for slug,publication_id,headline in targets:
+        if slug in needles:raise ValueError("Duplicate publication scan target")
+        terms=[("/articles/"+slug+".html").encode(),json.dumps(slug).encode()]
+        if publication_id:terms.append(json.dumps(publication_id).encode())
+        headline_terms=[json.dumps(headline,ensure_ascii=False).encode(),json.dumps(headline).encode()] if headline else []
+        needles[slug]=(terms,headline_terms,"articles/"+slug+".html")
+        matches[slug]=defaultdict(list)
     hashes={}
     stamps={}
     total=0
@@ -67,19 +73,20 @@ def scan_surfaces(root, slug, publication_id, headline=""):
                 stamps[rel]=before
                 hashes[rel]=sha(data)
                 total+=len(data)
-                if rel=="articles/"+slug+".html" or any(term in data for term in terms):
-                    if rel=="articles/"+slug+".html": group="Article page"
-                    elif rel.startswith("articles/"): group="Related article pages"
-                    elif rel=="index.html": group="Front page"
-                    elif rel in ("feed.xml","rss.xml"): group="RSS"
-                    elif "sitemap" in rel and rel.endswith(".xml"): group="Sitemaps"
-                    elif rel.startswith("data/") or rel.endswith(".json"): group="Data and feed manifests"
-                    else: group="Archive, county, town and topic pages"
-                    matches[group].append(rel)
-                elif rel.endswith(".json") and any(term in data for term in headline_terms):
-                    # Some real TCT front-page data cards lack slugs. Treat
-                    # exact headline-only hits as review candidates, not IDs.
-                    matches["Headline-only data references (review)"].append(rel)
+                for slug,(terms,headline_terms,article_path) in needles.items():
+                    if rel==article_path or any(term in data for term in terms):
+                        if rel==article_path: group="Article page"
+                        elif rel.startswith("articles/"): group="Related article pages"
+                        elif rel=="index.html": group="Front page"
+                        elif rel in ("feed.xml","rss.xml"): group="RSS"
+                        elif "sitemap" in rel and rel.endswith(".xml"): group="Sitemaps"
+                        elif rel.startswith("data/") or rel.endswith(".json"): group="Data and feed manifests"
+                        else: group="Archive, county, town and topic pages"
+                        matches[slug][group].append(rel)
+                    elif rel.endswith(".json") and any(term in data for term in headline_terms):
+                        # Some real TCT front-page data cards lack slugs. Treat
+                        # exact headline-only hits as review candidates, not IDs.
+                        matches[slug]["Headline-only data references (review)"].append(rel)
             except (OSError,ValueError) as err:
                 errors.append(rel+" ("+str(err)[:100]+")")
         if truncated:
@@ -90,9 +97,15 @@ def scan_surfaces(root, slug, publication_id, headline=""):
                 errors.append(rel+" (changed during scan)")
         except (OSError,ValueError):
             errors.append(rel+" (changed during scan)")
-    return {"groups":dict(matches),"hashes":hashes,"files_scanned":len(stamps),"bytes_scanned":total,
+    return {"groups_by_slug":{slug:dict(groups) for slug,groups in matches.items()},"hashes":hashes,"files_scanned":len(stamps),"bytes_scanned":total,
             "errors":errors,"truncated":truncated}
 
+
+
+def scan_surfaces(root, slug, publication_id, headline=""):
+    """Single-target preflight retains its existing return contract."""
+    result=scan_surfaces_many(root,[(slug,publication_id,headline)])
+    return {"groups":result.pop("groups_by_slug")[slug],**result}
 
 def audit_gate(audit_path, scan, slug):
     if not audit_path or not audit_path.is_file():

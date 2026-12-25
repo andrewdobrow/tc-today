@@ -169,6 +169,43 @@ def snapshot(repo,commit,dest):
         raise StageError("Tracked source snapshot differs from the reviewed Git tree")
     if git(dest,"remote"):raise StageError("Staging source must have no git remote")
 
+def clone_frozen_source(repo,commit,dest):
+    """Copy the already verified, isolated snapshot without archive/recompression.
+
+    Only a private staging snapshot is eligible. Git object files are copied,
+    not hard-linked or borrowed via alternates, and the worktree is independent.
+    """
+    repo=Path(repo).resolve();dest=Path(dest).absolute()
+    if (not OID.fullmatch(commit) or git(repo,"rev-parse","HEAD")!=commit
+            or git(repo,"rev-parse","--show-toplevel")!=str(repo)
+            or git(repo,"symbolic-ref","--short","HEAD")!="staging"
+            or git(repo,"remote") or git(repo,"status","--porcelain","--untracked-files=all")
+            or not (repo/".git").is_dir() or (repo/".git").is_symlink()
+            or (repo/".git"/"objects"/"info"/"alternates").exists()
+            or (repo/".git"/"objects"/"info"/"http-alternates").exists()):
+        raise StageError("Only an exact clean isolated staging source may be cloned")
+    if dest.exists() or dest.is_symlink() or dest.is_relative_to(repo) or repo.is_relative_to(dest):
+        raise StageError("Choose a new disposable candidate outside the staging source")
+    tree=git(repo,"rev-parse",commit+"^{tree}")
+    # Keep the initial preparation's regular tracked-file constraints. No
+    # executable checkout hooks, credentials, network protocol, or source remote.
+    inventory=git(repo,"ls-tree","-r",commit)
+    for descriptor in inventory.splitlines():
+        if not descriptor.startswith(("100644 blob ","100755 blob ")):
+            raise StageError("Non-regular staging source entry")
+    dest.mkdir(mode=0o700)
+    git(dest.parent,"clone","--local","--no-hardlinks","--no-checkout","--no-tags",
+        "--single-branch","--branch","staging","--",str(repo),str(dest))
+    git(dest,"remote","remove","origin")
+    git(dest,"checkout","-q","-B","staging",commit)
+    if (git(dest,"rev-parse","HEAD")!=commit or git(dest,"rev-parse","HEAD^{tree}")!=tree
+            or git(dest,"status","--porcelain","--untracked-files=all") or git(dest,"remote")
+            or (dest/".git"/"objects"/"info"/"alternates").exists()
+            or (dest/".git"/"objects"/"info"/"http-alternates").exists()
+            or git(repo,"rev-parse","HEAD")!=commit or git(repo,"status","--porcelain","--untracked-files=all")):
+        raise StageError("Independent candidate differs from the frozen staging source")
+
+
 def require_ready(root,db_path):
     evidence=archive_evidence(root,db_path,True)
     if evidence["blocking_routes"] or evidence["sponsored_render"]["failures"]:
@@ -371,7 +408,7 @@ def refresh(repo,workspace,expected,previous_workspace,retain_publication=False,
     w=private_dir(target,create=True)
     root=w/"source"
     print("Staging refresh: copying the reviewed rendered generation",flush=True)
-    snapshot(old/"source",previous["generation"],root)
+    clone_frozen_source(old/"source",previous["generation"],root)
     for args in (("apply","--index","--check","--binary","-"),("apply","--index","--binary","-")):
         subprocess.run(git_cmd(root,*args),input=delta,env=safe_env(),check=True)
     git(root,"commit","-qm","Private newsroom code-only refresh")

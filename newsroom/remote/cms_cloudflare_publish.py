@@ -19,6 +19,7 @@ import secrets
 import stat
 import sys
 import tempfile
+import time
 import uuid
 
 import hosted_staging as stage
@@ -80,11 +81,30 @@ def copy_approvals(active):
     return tuple(sorted({a["slug"] for a in active.values()}))
 
 
+def change_scope(manifest,slugs):
+    """Count actual changed files relative to the frozen source, not articles edited."""
+    canonical={"articles/"+slug+".html" for slug in slugs}
+    counts={"approved_article_pages":0,"linked_article_pages":0,"other_html_pages":0,
+            "structured_data_files":0,"feed_files":0,"other_files":0}
+    for item in manifest["files"]:
+        name=item["path"]
+        if name in canonical:kind="approved_article_pages"
+        elif name.startswith("articles/") and name.endswith(".html"):kind="linked_article_pages"
+        elif name.endswith(".html"):kind="other_html_pages"
+        elif name.endswith(".json"):kind="structured_data_files"
+        elif name=="rss.xml" or name=="feed.xml" or name.endswith("/feed.xml"):kind="feed_files"
+        else:kind="other_files"
+        counts[kind]+=1
+    return counts
+
+
 def prepare(work, w, receipt, db, head, active):
     slugs = copy_approvals(active)
+    timings={};started=time.monotonic()
     candidate = work / "source"
     print("Preparing a disposable copy of the validated newsroom source...", flush=True)
-    stage.snapshot(w / "source", receipt["generation"], candidate)
+    stage.clone_frozen_source(w / "source", receipt["generation"], candidate)
+    timings["clone_source"]=round(time.monotonic()-started,3);started=time.monotonic()
     base = stage.git(candidate, "rev-parse", "HEAD")
     repo = Path(stage.git(candidate, "rev-parse", "--absolute-git-dir"))
     overlay = work / "replay"
@@ -110,12 +130,15 @@ def prepare(work, w, receipt, db, head, active):
             or stage.git(candidate, "status", "--porcelain", "--untracked-files=all")
             or stage.git(candidate, "remote")):
         raise ValueError("Candidate is not an isolated, exact clean tree")
+    timings["replay_and_tree"]=round(time.monotonic()-started,3);started=time.monotonic()
     confirm_aligned(candidate, db, work, head)
+    timings["convergence_check"]=round(time.monotonic()-started,3);started=time.monotonic()
     print("Verifying the full public artifact and changed article HTTP readbacks...", flush=True)
     bundle = work / "bundle"
     artifact = build(candidate, bundle)
     readback = http_readback(bundle / "site", artifact,
                              extra_paths=tuple("articles/" + slug + ".html" for slug in slugs))
+    timings["artifact_and_readback"]=round(time.monotonic()-started,3);started=time.monotonic()
     projection = work / "projection"
     projection.mkdir(mode=0o700)
     summary = cloud.copy_projection(projection, bundle / "site", artifact)
@@ -124,10 +147,12 @@ def prepare(work, w, receipt, db, head, active):
     # credentials, journal, and reviewed article identities stay private.
     (projection / "assets" / cloud.RELEASE_PATH).write_text(
         json.dumps(summary, sort_keys=True) + "\n", encoding="utf-8")
+    timings["cloudflare_projection"]=round(time.monotonic()-started,3)
     details = {"base_commit": base, "candidate_commit": commit,
                "candidate_tree": tree, "ledger_head": head,
                "source_generation": receipt["generation"], "approved_articles": len(slugs),
-               "changed_files": len(manifest["files"]), "readback": readback, **summary}
+               "changed_files": len(manifest["files"]), "change_scope": change_scope(manifest,slugs),
+               "timings_seconds":timings, "readback": readback, **summary}
     return projection, details
 
 
@@ -186,7 +211,9 @@ def deploy_with_backend(workspace, expected, backend, token, *, expected_head=No
             if progress is not None:
                 progress("validating")
             fingerprint = projection_fingerprint(projection)
+            started=time.monotonic()
             cloud.cli(projection, ["deploy", "--dry-run"], env)
+            details["timings_seconds"]["wrangler_dry_run"]=round(time.monotonic()-started,3)
             if projection_fingerprint(projection) != fingerprint:
                 raise ValueError("Prepared deployment changed during dry-run")
             details.update(projection_fingerprint=fingerprint, rollback_version=expected,
@@ -216,7 +243,9 @@ def deploy_with_backend(workspace, expected, backend, token, *, expected_head=No
                 cloud.access_check()
                 if progress is not None:
                     progress("uploading")
+                started=time.monotonic()
                 versions = cloud.cli(projection, ["deploy"], env)
+                details["timings_seconds"]["wrangler_deploy"]=round(time.monotonic()-started,3)
                 if len(versions) != 1:
                     raise ValueError("Deployment outcome unknown")
                 new = versions[0]

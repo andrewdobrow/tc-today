@@ -503,6 +503,25 @@ class App:
                             body+='<section class="panel"><h2>'+ui.esc(stages.get(view.get("phase"),"Publishing"))+'</h2><p>Keep the Codespace running while publication is in progress.</p><a class="button secondary" href="/staging-publication">Refresh status</a></section>'
                         elif kind=="current":
                             body+='<section class="panel"><h2>Approved edits are deployed</h2><p>'+str(view["count"])+' approved articles · '+str(view["changed_files"])+' changed files</p><p>Active Worker version: '+ui.esc(view["version"])+'</p><a class="button" href="'+ui.esc(view["url"])+'" target="_blank" rel="noopener noreferrer">Open staging website</a></section>'
+                            scope=view.get("change_scope")
+                            audited=False
+                            if scope is None and q.get("scope")==["1"]:
+                                scope=self.staging_publisher.audit_scope(backend,view);audited=True
+                            if scope is None:
+                                body+='<section class="panel"><h2>Publication scope</h2><p>Inspect which types of files changed without publishing again. The audit may take a moment.</p><a class="button secondary" href="/staging-publication?scope=1">Audit changed files</a></section>'
+                            else:
+                                labels={"approved_article_pages":"Edited article pages","linked_article_pages":"Other article pages with linked display copy","other_html_pages":"Homepage, archive and other page files","structured_data_files":"Structured data files","feed_files":"RSS feed files","other_files":"Other files"}
+                                if (set(scope)!=set(labels) or any(type(v) is not int or v<0 for v in scope.values())
+                                        or sum(scope.values())!=view["changed_files"]):
+                                    raise ValueError("Invalid publication scope evidence")
+                                body+='<section class="panel"><h2>Publication scope</h2><p class="muted">Compared with the frozen source, including all active approvals.'+(' Replayed scope matches the completed release total.' if audited else '')+'</p><ul>'
+                                for key,label in labels.items():
+                                    if scope[key]:body+='<li>'+str(scope[key])+' '+ui.esc(label)+'</li>'
+                                body+='</ul></section>'
+                            timings=view.get("timings_seconds")
+                            if timings:
+                                seconds=sum(timings.values())
+                                body+='<section class="panel"><h2>Measured publishing time</h2><p>'+str(round(seconds,1))+' seconds across measured preparation and deployment phases.</p></section>'
                         elif kind=="ready":
                             nonce=secrets.token_urlsafe(32)
                             session.publication_review={"nonce":nonce,"expires":time.monotonic()+REVIEW_SECONDS,"view":view}

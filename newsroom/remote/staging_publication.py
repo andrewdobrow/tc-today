@@ -10,14 +10,16 @@ import http.client
 import json
 from pathlib import Path
 import re
+import tempfile
 import threading
 import traceback
 
 import cloudflare_release as cloud
 import hosted_staging as stage
 from cms_cloudflare_publish import (copy_approvals, deploy_with_backend,
-                                    publisher_dir, staging_context, verify_publisher)
-from editorial_authority import connect, state
+                                    publisher_dir, staging_context, verify_publisher, change_scope)
+from editorial_authority import connect, replay, state
+from publication_guard import validate_overlay
 from remote_authority import mirror
 
 RUN = re.compile(r"run-[a-f0-9]{32}\Z")
@@ -104,8 +106,11 @@ class StagingPublisher:
                     return {"status": "blocked", "reason": "This staging publisher currently supports only text edits, without new image delivery."}
                 if history and history[-1][2]["status"] == "verified" and history[-1][2]["ledger_head"] == head:
                     released = history[-1][2]
-                    return {"status": "current", "version": version, "changed_files": released["changed_files"],
-                            "count": released["approved_articles"], "url": "https://" + cloud.HOST}
+                    return {"status": "current", "version": version, "head": head,
+                            "changed_files": released["changed_files"], "count": released["approved_articles"],
+                            "change_scope":released.get("change_scope"),
+                            "timings_seconds":released.get("timings_seconds"),
+                            "url": "https://" + cloud.HOST}
                 articles = [{"slug": entry["slug"], "fields": sorted(entry["locks"]),
                              "headline": entry["locks"].get("headline", {}).get("desired", entry["slug"])}
                             for _, entry in sorted(active.items(), key=lambda item:item[1]["slug"])]
@@ -113,6 +118,41 @@ class StagingPublisher:
                         "count": len(articles), "articles": articles,
                         "previous_failed": job.get("status") == "failed",
                         "url": "https://" + cloud.HOST}
+
+    def audit_scope(self,backend,review):
+        """Read-only replay of the deployed approval set, including legacy receipts."""
+        verify_publisher(backend,self.config,self.receipt)
+        if review.get("status")!="current":raise ValueError("Review a completed release first")
+        with self._lock:
+            if self._running():raise ValueError("A staging publication is running")
+            history=completed_journals(self.folder)
+            if not history:raise ValueError("Missing completed release")
+            last=history[-1][2]
+            if (last["status"]!="verified" or last["ledger_head"]!=review.get("head")
+                    or last["active_version"]!=review.get("version")
+                    or cloud.active_version(self._token)!=last["active_version"]):
+                raise ValueError("Completed release changed; review again")
+            _,receipt,_,config=staging_context(self.workspace)
+            if receipt!=self.receipt or config!=self.config:raise ValueError("Frozen source changed")
+            with tempfile.TemporaryDirectory(prefix="scope-audit-",dir=self.folder) as tmp:
+                w=Path(tmp)
+                with mirror(backend.snapshot(),w) as (ledger,head),closing(connect(ledger)) as db:
+                    verified,active,_=state(db)
+                    if verified!=head or head!=last["ledger_head"]:
+                        raise ValueError("Approval head changed during audit")
+                    slugs=copy_approvals(active)
+                    overlay=w/"overlay"
+                    replay(self.workspace/"source",db,overlay,public_presentation=True)
+                    manifest=validate_overlay(self.workspace/"source",overlay,head)
+                    if (len(manifest["files"])!=last["changed_files"]
+                            or len(slugs)!=last["approved_articles"]):
+                        raise ValueError("Replayed scope differs from the completed publication receipt")
+                    scope=change_scope(manifest,slugs)
+                with mirror(backend.snapshot(),w) as (_,current_head):
+                    if current_head!=last["ledger_head"]:raise ValueError("Approval head changed during audit")
+            if completed_journals(self.folder)!=history or cloud.active_version(self._token)!=last["active_version"]:
+                raise ValueError("Release changed during audit")
+            return scope
 
     def start(self, backend, review):
         verify_publisher(backend, self.config, self.receipt)

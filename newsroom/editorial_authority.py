@@ -21,7 +21,7 @@ import xml.etree.ElementTree as ET
 from content_contract import (ArticlePage,SITE,canonical_json,declared_sponsored,
                               datetime_value,editorially_quarantined,sha,valid_slug)
 from newsroom import DEFAULT_DB,text_from_html
-from publish_plan import scan_surfaces,safe_path
+from publish_plan import scan_surfaces,scan_surfaces_many,safe_path
 from public_reference_projection import INDEXES, project_index
 from private_reference_policy import recognized_private_reference
 from inline_presentation import editorial_html, inline_blocks, restore_inline
@@ -341,8 +341,21 @@ def replay(root,db,output,*,allow_simulated=False,public_presentation=False):
     ledger=Path(db.execute("PRAGMA database_list").fetchone()[2]).resolve()
     if ledger.is_relative_to(root):raise ValueError("Private authority ledger must stay outside publication checkout")
     head,active,_=state(db)
-    initial=scan_surfaces(root,"_newsroom_authority_","")
-    if initial["errors"] or initial["truncated"]:raise ValueError("Source scan incomplete")
+    # Build the exact target list from the source archive, then bind the bytes
+    # to the single checked inventory scan before using them for replay.
+    archive_raw=safe_path(root,"archive.json").read_bytes()
+    rows=json.loads(archive_raw)
+    by_slug={r["slug"]:r for r in rows}
+    if len(by_slug)!=len(rows):raise ValueError("Duplicate generated archive routes")
+    targets=[]
+    for pub,entry in sorted(active.items()):
+        slug=entry["slug"]
+        if slug not in by_slug:raise ValueError("Approved publication absent or duplicated: "+slug)
+        targets.append((slug,pub,by_slug[slug]["headline"]))
+    initial=scan_surfaces_many(root,targets)
+    if (initial["errors"] or initial["truncated"]
+            or initial["hashes"].get("archive.json")!=sha(archive_raw)):
+        raise ValueError("Source scan incomplete or archive changed")
     changes={};diagnostics=[];outcomes=[]
     def original(rel):
         raw=safe_path(root,rel).read_bytes()
@@ -354,8 +367,8 @@ def replay(root,db,output,*,allow_simulated=False,public_presentation=False):
         old=original(rel)
         if old!=new:changes[rel]=(old,new)
         else:changes.pop(rel,None)
-    rows=json.loads(read("archive.json"))
-    if len({r["slug"] for r in rows})!=len(rows):raise ValueError("Duplicate generated archive routes")
+    # Recheck archive bytes against the inventory before projecting copy.
+    if read("archive.json")!=archive_raw:raise ValueError("Archive changed during replay")
     for pub,entry in sorted(active.items()):
         slug=entry["slug"];locks=entry["locks"];rel="articles/"+slug+".html"
         if any(r.get("mode")!="bunny_verified" for r in entry.get("receipts",[])) and not allow_simulated:
@@ -415,10 +428,10 @@ def replay(root,db,output,*,allow_simulated=False,public_presentation=False):
         if "hero_html" not in locks and before["hero_images"]!=after["hero_images"]:
             raise ValueError("Copy replay changed existing photos")
         save(rel,markup.encode())
-        # Scan by current exact route; always include headline-only data source.
-        scan=scan_surfaces(root,slug,pub,row["headline"])
-        if scan["hashes"]!=initial["hashes"]:raise ValueError("Generated source changed during replay")
-        refs={p for paths in scan["groups"].values() for p in paths}|{"feed.xml","data.json"}
+        # Reuse the exact per-publication results from the checked initial
+        # inventory. Each referenced file is still rehashed when read, and the
+        # full final scan still rejects any source drift.
+        refs={p for paths in initial["groups_by_slug"][slug].values() for p in paths}|{"feed.xml","data.json"}
         if set(locks)&{"headline","teaser","body_html","featured"}:
             if feature:refs.add(AUTHORITY)
             for path in sorted(refs-{rel,"archive.json"}):
@@ -471,7 +484,7 @@ def replay(root,db,output,*,allow_simulated=False,public_presentation=False):
         if gallery is not None:row["carousel_images"]=gallery
         outcomes.append({"slug":slug,"publication_id":pub,"approval":entry["id"],"fields":sorted(locks),"status":"verified"})
     if rows!=json.loads(original("archive.json")):save("archive.json",json_bytes(rows))
-    final=scan_surfaces(root,"_newsroom_authority_","")
+    final=scan_surfaces_many(root,[])
     if final["errors"] or final["truncated"] or final["hashes"]!=initial["hashes"]:raise ValueError("Generated source changed before replay package completion")
     if state(db)[0]!=head:raise ValueError("Approval ledger changed during replay")
     manifest={"version":VERSION,"mode":"private_authority_replay","production_enabled":False,"cutover_allowed":False,
