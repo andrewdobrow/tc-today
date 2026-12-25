@@ -4,24 +4,22 @@
 
 ## Hero
 
-- Current: **HCA Florida St. Lucie Hospital plans $65 million expansion starting in January**
-- Recommended: **HCA Florida St. Lucie Hospital plans $65 million expansion starting in January**
+- Current: **Two charged after St. Lucie County deputy spots stolen fuel trailer**
+- Recommended: **Two charged after St. Lucie County deputy spots stolen fuel trailer**
 - Recommendation: KEEP (not enforced)
 
 ## Top Stories deck
 
 | Rank | Current | Recommended | Score | Why |
 | ---: | --- | --- | ---: | --- |
-| 1 | Woman charged with murder in Fort Pierce infant’s death gets $510,000 bond | Woman charged with murder in Fort Pierce infant’s death gets $510,000 bond | 49 | importance 0; freshness 25.07; urgency 8/10; validated material update |
-| 2 | Man arrested in Martin County after allegedly grabbing 14-year-old in car | Man arrested in Christmas Eve vehicle burglaries in St. Lucie County | 48 | importance 0; freshness 65.06; urgency 6/10 |
-| 3 | Man arrested in Christmas Eve vehicle burglaries in St. Lucie County | Florida animal cruelty hotline draws 1,665 calls, leads to rescues | 48 | importance 0; freshness 65.04; urgency 5/10; validated material update |
-| 4 | Florida animal cruelty hotline draws 1,665 calls, leads to rescues | Man arrested in Martin County after allegedly grabbing 14-year-old in car | 37 | importance 0; freshness 1.77; urgency 8/10; -6 category saturation |
+| 1 | HCA Florida St. Lucie Hospital plans $65 million expansion starting in January | HCA Florida St. Lucie Hospital plans $65 million expansion starting in January | 52 | importance 0; freshness 64.95; urgency 8/10 |
+| 2 | Woman charged with murder in Fort Pierce infant’s death gets $510,000 bond | Woman charged with murder in Fort Pierce infant’s death gets $510,000 bond | 48 | importance 0; freshness 20.01; urgency 8/10; validated material update |
+| 3 | Man arrested in Christmas Eve vehicle burglaries in St. Lucie County | Man arrested in Christmas Eve vehicle burglaries in St. Lucie County | 47 | importance 0; freshness 59.99; urgency 6/10 |
+| 4 | Florida animal cruelty hotline draws 1,665 calls, leads to rescues | Florida animal cruelty hotline draws 1,665 calls, leads to rescues | 47 | importance 0; freshness 59.98; urgency 5/10; validated material update |
 
 ## Recommended moves
 
-- **Man arrested in Martin County after allegedly grabbing 14-year-old in car**: 2 → 4 — importance 0; freshness 1.77; urgency 8/10; -6 category saturation
-- **Man arrested in Christmas Eve vehicle burglaries in St. Lucie County**: 3 → 2 — importance 0; freshness 65.06; urgency 6/10
-- **Florida animal cruelty hotline draws 1,665 calls, leads to rescues**: 4 → 3 — importance 0; freshness 65.04; urgency 5/10; validated material update
+No top-deck moves recommended.
 
 ## Guardrails
 
