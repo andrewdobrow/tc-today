@@ -37,6 +37,7 @@ from shared_editor import Auth
 
 COPY_FIELDS = frozenset({"headline", "teaser", "body_html"})
 RETAINED_GALLERY_FIELDS = frozenset({"carousel_images", "hero_html"})
+FEATURE_FIELDS = frozenset({"featured","feature_meta","feature_schema","hero_html"})
 
 
 def staging_context(workspace, *, verify_bytes=True):
@@ -107,15 +108,29 @@ def retained_gallery(approval):
     return {"slug":approval["slug"],"lead_url":approval["lead_url"],"photos":desired}
 
 
-def staging_approvals(active):
+def staging_approvals(active,*,media_enabled=False):
     """Allow copy and retained-gallery approvals only; no new image delivery."""
     if not active:
         raise ValueError("Approve a saved text or retained-gallery revision first")
     galleries={}
     for approval in active.values():
         fields = set(approval.get("locks", {}))
-        if not fields or not fields <= COPY_FIELDS | RETAINED_GALLERY_FIELDS or approval.get("receipts"):
-            raise ValueError("This rehearsal permits approved copy and retained gallery edits; new image delivery is disabled")
+        if approval.get("receipts"):
+            if not media_enabled or not fields or not fields <= COPY_FIELDS | RETAINED_GALLERY_FIELDS | FEATURE_FIELDS:
+                raise ValueError("Private media publication requires the dedicated staging media machine")
+            from staging_media import validate_receipt
+            for receipt in approval["receipts"]:validate_receipt(receipt)
+            urls={r["public_url"] for r in approval["receipts"]}
+            if fields & (FEATURE_FIELDS-{"hero_html"}):
+                if not FEATURE_FIELDS<=fields or approval["locks"]["featured"]["desired"]["image_url"] not in urls:
+                    raise ValueError("Featured image lacks an approved private receipt")
+            if "carousel_images" in fields:
+                if "hero_html" not in fields:raise ValueError("Gallery lacks the approved hero")
+                photos=approval["locks"]["carousel_images"]["desired"]
+                if photos:galleries[approval["slug"]]={"slug":approval["slug"],"lead_url":approval["lead_url"],"photos":photos}
+            continue
+        if not fields or not fields <= COPY_FIELDS | RETAINED_GALLERY_FIELDS:
+            raise ValueError("Unverified editorial media approval")
         if fields & RETAINED_GALLERY_FIELDS:
             if not RETAINED_GALLERY_FIELDS<=fields:
                 raise ValueError("Gallery metadata and rendered hero must be approved together")
@@ -141,10 +156,11 @@ def change_scope(manifest,slugs):
     return counts
 
 
-def prepare(work, w, receipt, db, head, active):
-    slugs,galleries = staging_approvals(active)
+def prepare(work, w, receipt, db, head, active,*,media_client=None):
+    slugs,galleries = staging_approvals(active,media_enabled=media_client is not None)
     timings={};started=time.monotonic()
     candidate = work / "source"
+    stage.require_disk_space(work,4*1024**3,"staging publication")
     print("Preparing a disposable copy of the validated newsroom source...", flush=True)
     stage.clone_frozen_source(w / "source", receipt["generation"], candidate)
     timings["clone_source"]=round(time.monotonic()-started,3);started=time.monotonic()
@@ -152,14 +168,14 @@ def prepare(work, w, receipt, db, head, active):
     repo = Path(stage.git(candidate, "rev-parse", "--absolute-git-dir"))
     overlay = work / "replay"
     print("Replaying approved editorial changes across public surfaces...", flush=True)
-    evidence = replay(candidate, db, overlay, public_presentation=True)
+    evidence = replay(candidate, db, overlay, public_presentation=True,private_staging=True)
     # Only file paths from the verified private manifest, never draft or report
     # contents, appear in local diagnostics. The guard below remains mandatory.
     for diagnostic in evidence.get("diagnostics", []):
         path=diagnostic.get("path")
         if isinstance(path,str) and len(path)<=256 and all(ch.isalnum() or ch in "._/-" for ch in path):
             print("TCT_STAGING_REFERENCE_BLOCKED", path, flush=True)
-    manifest = validate_overlay(candidate, overlay, head)
+    manifest = validate_overlay(candidate, overlay, head,private_staging=True)
     if not manifest["files"]:
         raise ValueError("No approved publication changes relative to the frozen staging source")
     tree, _ = project_tree(repo, base, candidate, inventory(repo, base), overlay, work / "verify-index")
@@ -174,19 +190,28 @@ def prepare(work, w, receipt, db, head, active):
             or stage.git(candidate, "remote")):
         raise ValueError("Candidate is not an isolated, exact clean tree")
     timings["replay_and_tree"]=round(time.monotonic()-started,3);started=time.monotonic()
-    confirm_aligned(candidate, db, work, head)
+    confirm_aligned(candidate, db, work, head,private_staging=True)
     timings["convergence_check"]=round(time.monotonic()-started,3);started=time.monotonic()
     print("Verifying the full public artifact and changed article HTTP readbacks...", flush=True)
     bundle = work / "bundle"
     artifact = build(candidate, bundle)
+    features={e["slug"]:e["locks"]["featured"]["desired"] for e in active.values() if "featured" in e["locks"]}
     readback = http_readback(bundle / "site", artifact,
                              extra_paths=tuple("articles/" + slug + ".html" for slug in slugs),
-                             **({"approved_galleries":galleries} if galleries else {}))
+                             **({"approved_galleries":galleries} if galleries else {}),
+                             **({"approved_features":features} if features else {}))
     timings["artifact_and_readback"]=round(time.monotonic()-started,3);started=time.monotonic()
     projection = work / "projection"
     projection.mkdir(mode=0o700)
     summary = cloud.copy_projection(projection, bundle / "site", artifact)
     summary.update(cloud.render_archive_preview(projection, candidate))
+    from staging_media import collect,add_projection
+    receipts=collect(active)
+    if receipts:
+        media_paths=add_projection(projection,receipts,media_client,max_files=cloud.MAX_FILES,max_file=cloud.MAX_FILE)
+        readback["private_media_assets"]=len(media_paths)
+        summary["private_media_files"]=len(media_paths)
+        summary["private_media_bytes"]=sum(r["size"] for r in receipts.values())
     # Only public projection metadata enters the Worker; approval records,
     # credentials, journal, and reviewed article identities stay private.
     (projection / "assets" / cloud.RELEASE_PATH).write_text(
@@ -222,7 +247,7 @@ def verify_publisher(backend, config, receipt):
         raise ValueError("Only the configured staging publisher may deploy")
 
 
-def deploy_with_backend(workspace, expected, backend, token, *, expected_head=None, dry_run=False, progress=None):
+def deploy_with_backend(workspace, expected, backend, token, *, expected_head=None, dry_run=False, progress=None,storage=None):
     """Run the same verified bridge using an already-authenticated staging publisher."""
     if not cloud.UUID.fullmatch(expected):
         raise ValueError("Supply the exact currently active staging Worker version UUID")
@@ -247,11 +272,18 @@ def deploy_with_backend(workspace, expected, backend, token, *, expected_head=No
         cloud.access_check()
         with tempfile.TemporaryDirectory(prefix="candidate-", dir=folder) as tmp:
             work = Path(tmp)
-            with mirror(backend.snapshot(), work) as (ledger, head), closing(connect(ledger)) as db:
+            with mirror(backend.snapshot(), work,private_staging=True) as (ledger, head), closing(connect(ledger)) as db:
                 verified, active, _ = state(db)
                 if verified != head or (expected_head is not None and head != expected_head):
                     raise ValueError("Approvals changed since publication review; review the current head again")
-                projection, details = prepare(work, w, receipt, db, head, active)
+                client=None
+                if any(e.get("receipts") for e in active.values()):
+                    from staging_media import Client
+                    client=Client(backend,storage)
+                projection, details = prepare(work, w, receipt, db, head, active,media_client=client)
+                from staging_media import collect,validate_receipt
+                media_paths=tuple("/"+validate_receipt(r) for r in collect(active).values())
+            if media_paths:cloud.access_check(extra_paths=media_paths)
             if progress is not None:
                 progress("validating")
             fingerprint = projection_fingerprint(projection)
@@ -271,7 +303,7 @@ def deploy_with_backend(workspace, expected, backend, token, *, expected_head=No
             if current != receipt or current_config != config:
                 raise ValueError("Hosted staging generation changed during preparation")
             verify_publisher(backend, config, receipt)
-            with mirror(backend.snapshot(), work) as (_, latest_head):
+            with mirror(backend.snapshot(), work,private_staging=True) as (_, latest_head):
                 if latest_head != head:
                     raise ValueError("Approvals changed during preparation; prepare again")
             cloud.require_version(env, expected)
@@ -298,7 +330,7 @@ def deploy_with_backend(workspace, expected, backend, token, *, expected_head=No
                 write_record(journal / "release.json", {**details, "status": "submitted", "active_version": new})
                 cloud.require_version(env, new)
                 try:
-                    cloud.access_check()
+                    cloud.access_check(**({"extra_paths":media_paths} if media_paths else {}))
                 except (ValueError, OSError, http.client.HTTPException):
                     # Only roll back our own confirmed version, never a third-party change.
                     cloud.require_version(env, new)

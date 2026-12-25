@@ -200,8 +200,11 @@ def token_env(token=None):
     env.update(CLOUDFLARE_ACCOUNT_ID=ACCOUNT, CLOUDFLARE_API_TOKEN=token, WRANGLER_SEND_METRICS="false")
     return env
 
-def access_check():
-    for path in ACCESS_PATHS:
+def access_check(*,extra_paths=()):
+    for path in extra_paths:
+        if not re.fullmatch(r"/images/newsroom-private/[0-9a-f]{64}\.(?:jpg|png|webp)",path):
+            raise ValueError("Unexpected private media access-check path")
+    for path in (*ACCESS_PATHS,*extra_paths):
         conn = http.client.HTTPSConnection(HOST, timeout=20)
         try:
             conn.request("GET", path, headers={"Cache-Control": "no-cache"})
@@ -485,3 +488,4 @@ def main():
 
 if __name__ == "__main__":
     raise SystemExit(main())
+

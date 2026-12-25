@@ -68,6 +68,8 @@ class StagingPublisher:
         if not stage.HASH.fullmatch(key):
             raise ValueError("Invalid staging publication credential")
         self._token = token
+        self.storage = None
+        self.retire_previous = None
         cloud.token_env(token)
         cloud.active_version(token)
         cloud.access_check()
@@ -84,6 +86,11 @@ class StagingPublisher:
             job = dict(self._job)
             if self._running():
                 return job
+            if self.retire_previous is not None:
+                previous=self.retire_previous;self.retire_previous=None
+                try:stage.retire_previous_snapshot(self.workspace,previous)
+                except (ValueError,OSError,TypeError,KeyError):
+                    print("TCT_STAGING_RETIRE_SKIPPED: retained snapshot checks did not pass; no publication state was removed.",flush=True)
             try:
                 history = completed_journals(self.folder)
             except (ValueError, OSError, TypeError, KeyError):
@@ -94,16 +101,16 @@ class StagingPublisher:
                 return {"status": "blocked", "reason": "Cannot verify the staging Worker. Check the deployment token and restart publishing mode."}
             if history and history[-1][2]["active_version"] != version:
                 return {"status": "blocked", "reason": "The active Worker changed outside this publisher. Reconcile the release before retrying."}
-            with mirror(backend.snapshot(), self.folder) as (ledger, head), closing(connect(ledger)) as db:
+            with mirror(backend.snapshot(), self.folder,private_staging=True) as (ledger, head), closing(connect(ledger)) as db:
                 verified, active, _ = state(db)
                 if verified != head:
                     raise ValueError("Approval chain changed during review")
                 if not active:
                     return {"status": "empty", "reason": "Approve a saved text or retained-gallery revision before publishing."}
                 try:
-                    staging_approvals(active)
+                    staging_approvals(active,media_enabled=self.storage is not None)
                 except ValueError:
-                    return {"status": "blocked", "reason": "This staging publisher supports text and edits to existing carousel photos with the lead unchanged. New image delivery is not enabled."}
+                    return {"status": "blocked", "reason": "New staging images require the dedicated private media machine and verified media approval. Restart in media-enabled publishing mode."}
                 if history and history[-1][2]["status"] == "verified" and history[-1][2]["ledger_head"] == head:
                     released = history[-1][2]
                     return {"status": "current", "version": version, "head": head,
@@ -111,6 +118,8 @@ class StagingPublisher:
                             "change_scope":released.get("change_scope"),
                             "timings_seconds":released.get("timings_seconds"),
                             "gallery_count":released.get("readback",{}).get("approved_gallery_articles",0),
+                            "feature_count":released.get("readback",{}).get("approved_feature_articles",0),
+                            "media_count":released.get("readback",{}).get("private_media_assets",0),
                             "url": "https://" + cloud.HOST}
                 articles = [{"slug": entry["slug"], "fields": sorted(entry["locks"]),
                              "headline": entry["locks"].get("headline", {}).get("desired", entry["slug"])}
@@ -137,19 +146,19 @@ class StagingPublisher:
             if receipt!=self.receipt or config!=self.config:raise ValueError("Frozen source changed")
             with tempfile.TemporaryDirectory(prefix="scope-audit-",dir=self.folder) as tmp:
                 w=Path(tmp)
-                with mirror(backend.snapshot(),w) as (ledger,head),closing(connect(ledger)) as db:
+                with mirror(backend.snapshot(),w,private_staging=True) as (ledger,head),closing(connect(ledger)) as db:
                     verified,active,_=state(db)
                     if verified!=head or head!=last["ledger_head"]:
                         raise ValueError("Approval head changed during audit")
-                    slugs,_=staging_approvals(active)
+                    slugs,_=staging_approvals(active,media_enabled=self.storage is not None)
                     overlay=w/"overlay"
-                    replay(self.workspace/"source",db,overlay,public_presentation=True)
-                    manifest=validate_overlay(self.workspace/"source",overlay,head)
+                    replay(self.workspace/"source",db,overlay,public_presentation=True,private_staging=True)
+                    manifest=validate_overlay(self.workspace/"source",overlay,head,private_staging=True)
                     if (len(manifest["files"])!=last["changed_files"]
                             or len(slugs)!=last["approved_articles"]):
                         raise ValueError("Replayed scope differs from the completed publication receipt")
                     scope=change_scope(manifest,slugs)
-                with mirror(backend.snapshot(),w) as (_,current_head):
+                with mirror(backend.snapshot(),w,private_staging=True) as (_,current_head):
                     if current_head!=last["ledger_head"]:raise ValueError("Approval head changed during audit")
             if completed_journals(self.folder)!=history or cloud.active_version(self._token)!=last["active_version"]:
                 raise ValueError("Release changed during audit")
@@ -189,7 +198,7 @@ class StagingPublisher:
     def _run(self, backend, head, version):
         try:
             result = deploy_with_backend(self.workspace, version, backend, self._token,
-                                         expected_head=head, progress=self._progress)
+                                         expected_head=head, progress=self._progress,storage=self.storage)
             if result.get("status") != "verified" or result.get("ledger_head") != head:
                 raise ValueError("Publication acknowledgement was not verified")
             with self._lock:

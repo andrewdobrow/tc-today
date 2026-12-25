@@ -120,7 +120,7 @@ class Remote:
         return result
 
 
-def read_rows(snapshot):
+def read_rows(snapshot,*,private_staging=False):
     """Reject partial, corrupt, simulated, noncanonical or oversized snapshots."""
     if (not isinstance(snapshot,dict) or snapshot.get("version")!=1 or
         type(snapshot.get("sequence")) is not int or not isinstance(snapshot.get("events"),list)
@@ -145,8 +145,14 @@ def read_rows(snapshot):
             if stage in stages:raise RemoteError("Duplicate approved stage")
             stages.add(stage)
             receipts=e.get("receipts")
-            if not isinstance(receipts,list) or any(not isinstance(r,dict) or r.get("mode")!="bunny_verified" for r in receipts):
-                raise RemoteError("Simulated or unverified media in shared authority")
+            if not isinstance(receipts,list):raise RemoteError("Invalid shared media receipts")
+            for receipt in receipts:
+                if not isinstance(receipt,dict):raise RemoteError("Invalid shared media receipt")
+                if private_staging and receipt.get("mode")=="staging_verified":
+                    from staging_media import validate_receipt
+                    validate_receipt(receipt)
+                elif receipt.get("mode")!="bunny_verified":
+                    raise RemoteError("Simulated or staging-only media in ordinary shared authority")
         rows.append((i,raw,ident))
     if head!=(rows[-1][2] if rows else GENESIS):
         raise RemoteError("Incomplete shared snapshot head")
@@ -154,8 +160,8 @@ def read_rows(snapshot):
 
 
 @contextmanager
-def mirror(snapshot, directory=None):
-    head,rows=read_rows(snapshot)
+def mirror(snapshot, directory=None, *, private_staging=False):
+    head,rows=read_rows(snapshot,private_staging=private_staging)
     # Only private, temporary data, never the repo or static-site output.
     with tempfile.TemporaryDirectory(prefix="tct-authority-",dir=private(directory or tempfile.gettempdir())) as tmp:
         path=Path(tmp)/"authority.sqlite3"
@@ -237,3 +243,4 @@ def main():
 
 
 if __name__=="__main__":raise SystemExit(main())
+

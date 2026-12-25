@@ -335,10 +335,10 @@ def create_stage(catalog,backend,audit_path,slug,revision,dest,storage=None,alt=
         return verify_stage(dest),record
 
 
-def prepare_review(catalog,backend,audit_path,slug,revision,directory,storage=None,alt='',credit=''):
+def prepare_review(catalog,backend,audit_path,slug,revision,directory,storage=None,alt='',credit='',*,private_staging=False):
     with tempfile.TemporaryDirectory(prefix="review-",dir=directory) as tmp:
         dest=Path(tmp)/"stage";m,record=create_stage(catalog,backend,audit_path,slug,revision,dest,storage,alt,credit)
-        with mirror(backend.snapshot(),directory) as (_,head):
+        with mirror(backend.snapshot(),directory,private_staging=private_staging) as (_,head):
             review=Review(secrets.token_urlsafe(32),slug,revision,record["source_digest"],stage_hash(dest),head,time.monotonic()+REVIEW_SECONDS,alt,credit,bool(m.get("assets")))
         # The rendered archive stage is verified; show exact proposed image
         # order/captions and lead, not a client-supplied gallery on confirmation.
@@ -353,7 +353,7 @@ def prepare_review(catalog,backend,audit_path,slug,revision,directory,storage=No
         return review,m,record
 
 
-def commit_review(catalog,backend,audit_path,review,directory,storage=None,delivery_client=None,public_consent=False,source_current=None):
+def commit_review(catalog,backend,audit_path,review,directory,storage=None,delivery_client=None,public_consent=False,source_current=None,*,private_staging=False,private_media_consent=False):
     if time.monotonic()>review.expires:raise PolicyError("Review expired. Create a new private review.")
     with tempfile.TemporaryDirectory(prefix="confirm-",dir=directory) as tmp:
         dest=Path(tmp)/"stage";m,record=create_stage(catalog,backend,audit_path,review.slug,review.revision,dest,storage,review.alt,review.credit)
@@ -361,22 +361,27 @@ def commit_review(catalog,backend,audit_path,review,directory,storage=None,deliv
             raise PolicyError("Reviewed draft or rendered output changed. Review it again.")
         if bool(m.get("assets"))!=review.needs_delivery:
             raise PolicyError("Review delivery requirement changed. Review again.")
-        with mirror(backend.snapshot(),directory) as (ledger,head):
+        with mirror(backend.snapshot(),directory,private_staging=private_staging) as (ledger,head):
             if head!=review.head:raise PolicyError("Editorial approvals changed. Review this draft again.")
             approved=dest;delivery_mode="none";delivery_attempted=False
             try:
                 if source_current and not source_current():raise PolicyError("Newer source is available. Refresh and review again.")
                 if review.needs_delivery:
-                    if not public_consent or delivery_client is None or delivery_client.mode!="bunny_verified":
+                    if private_staging:
+                        if not private_media_consent or storage is None or delivery_client is not None:
+                            raise PolicyError("Private staging media requires verified storage and explicit staging-only approval.")
+                        from staging_media import Client
+                        delivery_client=Client(backend,storage)
+                    elif not public_consent or delivery_client is None or delivery_client.mode!="bunny_verified":
                         raise PolicyError("Public media delivery requires an enabled real Bunny client and explicit consent.")
                     # A competing save during delivery is rejected by database CAS;
                     # immutable unreferenced CDN objects may remain.
                     approved=Path(tmp)/"delivery";delivery_attempted=True
                     deliver(dest,approved,delivery_client,review.stage_digest)
-                    delivery_mode="bunny_verified"
+                    delivery_mode=delivery_client.mode
                 final_digest=stage_hash(approved)
                 with closing(ledger_connect(ledger,create=True)) as db:
-                    event=approve_stage(db,approved,head,final_digest,delivery_client=delivery_client if review.needs_delivery else None)
+                    event=approve_stage(db,approved,head,final_digest,delivery_client=delivery_client if review.needs_delivery else None,private_staging=private_staging)
                     raw,ident=db.execute("SELECT event,digest FROM events WHERE seq=?",(event["sequence"],)).fetchone()
                 if source_current and not source_current():raise PolicyError("Newer source is available. Refresh and review again.")
                 if review.needs_delivery:
@@ -384,6 +389,8 @@ def commit_review(catalog,backend,audit_path,review,directory,storage=None,deliv
                 return backend.reviewed_append(raw,ident,head,review)
             except Exception:
                 if delivery_attempted:
+                    if private_staging:
+                        raise PolicyError("Private image verification or approval could not be confirmed. No public image or site deployment occurred. Inspect the revision before retrying.") from None
                     raise PolicyError("Delivery or approval could not be confirmed. Some immutable public CDN images may remain unreferenced. No site deployment was triggered; inspect the saved revision before retrying.") from None
                 raise
 
@@ -502,7 +509,7 @@ class App:
                             stages={"preparing":"Preparing approved edits","validating":"Validating the public artifact","uploading":"Deploying to Cloudflare staging","verifying":"Verifying deployment and private access"}
                             body+='<section class="panel"><h2>'+ui.esc(stages.get(view.get("phase"),"Publishing"))+'</h2><p>Keep the Codespace running while publication is in progress.</p><a class="button secondary" href="/staging-publication">Refresh status</a></section>'
                         elif kind=="current":
-                            body+='<section class="panel"><h2>Approved edits are deployed</h2><p>'+str(view["count"])+' approved articles · '+str(view["changed_files"])+' changed files</p>'+ (('<p>'+str(view["gallery_count"])+' approved gallery revisions verified</p>') if view.get("gallery_count") else '') +'<p>Active Worker version: '+ui.esc(view["version"])+'</p><a class="button" href="'+ui.esc(view["url"])+'" target="_blank" rel="noopener noreferrer">Open staging website</a></section>'
+                            body+='<section class="panel"><h2>Approved edits are deployed</h2><p>'+str(view["count"])+' approved articles · '+str(view["changed_files"])+' changed files</p>'+ (('<p>'+str(view["gallery_count"])+' approved gallery revisions verified</p>') if view.get("gallery_count") else '') + (('<p>'+str(view["feature_count"])+' featured image revisions verified · '+str(view["media_count"])+' private image assets included</p>') if view.get("feature_count") else (('<p>'+str(view["media_count"])+' private image assets included</p>') if view.get("media_count") else '')) +'<p>Active Worker version: '+ui.esc(view["version"])+'</p><a class="button" href="'+ui.esc(view["url"])+'" target="_blank" rel="noopener noreferrer">Open staging website</a></section>'
                             scope=view.get("change_scope")
                             audited=False
                             if scope is None and q.get("scope")==["1"]:
@@ -672,7 +679,8 @@ class App:
                     if self.source_current and not self.source_current():raise PolicyError("Newer source is available. Wait for the refreshed source and review again.")
                     slug=slug_value(f.get("slug"));revision=revision_value(f.get("revision"))
                     session.review=None
-                    review,m,record=prepare_review(self.catalog,backend,self.audit_path,slug,revision,self.directory,self.storage,f.get("alt",""),f.get("credit",""));session.review=review
+                    private_staging=self.staging_publisher is not None and self.auth.url=="https://utnmiraoegzopctpzxdg.supabase.co"
+                    review,m,record=prepare_review(self.catalog,backend,self.audit_path,slug,revision,self.directory,self.storage,f.get("alt",""),f.get("credit",""),private_staging=private_staging);session.review=review
                     p=record["payload"]
                     media=m["review_media"]
                     preview_media=""
@@ -695,10 +703,12 @@ class App:
                             preview_media+='<li>'+photo_preview(photo.get("url"))+'<strong>'+ui.esc(photo.get("alt",""))+'</strong><p>'+ui.esc(photo.get("caption",""))+'</p><small>'+ui.esc(photo.get("url",""))+'</small></li>'
                         preview_media+='</ol></section>'
                     if review.needs_delivery:
-                        if self.delivery_client is not None and self.delivery_client.mode=="bunny_verified":
+                        if private_staging and self.storage is not None and self.delivery_client is None:
+                            confirmation='<p class="notice">The original will be verified in private storage. Only an approved staging release can include it in the Access-protected preview. Nothing is delivered to Bunny or the live site.</p><form action="/approve" method="post">'+field("token",session.csrf)+field("review",review.nonce)+'<label><input type="checkbox" name="private_media_consent" value="1" required> I have rights to use these images and approve private staging delivery.</label><button>Approve private images and revision</button></form>'
+                        elif self.delivery_client is not None and self.delivery_client.mode=="bunny_verified":
                             confirmation='<p class="notice">Approval uploads these exact new image bytes to the public Bunny CDN. The article itself is not published. Verify rights and credits first.</p><form action="/approve" method="post">'+field("token",session.csrf)+field("review",review.nonce)+'<label><input type="checkbox" name="public_consent" value="1" required> I am authorized to publish these images and approve public CDN delivery.</label><button>Deliver images and approve revision</button></form>'
                         else:
-                            confirmation='<p class="notice">Public Bunny delivery is disabled in this preview. The staged new photos remain private; approval is blocked until verified delivery is enabled. You can still approve and publish existing carousel edits that retain the first photo.</p>'
+                            confirmation='<p class="notice">Public Bunny delivery is disabled in this preview. The staged photos remain private. Restart with the private media machine and staging publisher enabled to approve new staging images.</p>'
                     else:
                         confirmation='<form action="/approve" method="post">'+field("token",session.csrf)+field("review",review.nonce)+'<button>Approve exact saved revision</button></form>'
                     body='<div class="heading"><div><h1>Review editorial approval</h1><p>Saved revision '+str(revision)+' · '+str(len(m["files"]))+' verified staged files</p></div><span class="badge warn">Not published</span></div><section class="panel"><h2>'+ui.esc(p["headline"])+'</h2><p>'+ui.esc(p["teaser"])+'</p><div class="rich-editor">'+m["review_body_html"]+'</div></section>'+preview_media+'<section class="panel"><h2>Approval checks</h2><p>'+ui.esc(m.get("operation","Retained gallery"))+' · '+str(len(m.get("diagnostics",[])))+' reference diagnostics</p><p>Only this exact source, revision and approval head can be confirmed. No changes go live.</p><details><summary>Staged publication surfaces</summary><ul>'+''.join('<li>'+ui.esc(x["path"])+'</li>' for x in m["files"][:100])+'</ul></details>'+confirmation+'</section><a href="'+ui.esc(ui.article_link(slug))+'">Return to article</a>'
@@ -709,8 +719,9 @@ class App:
                         raise PolicyError("No matching private review. Review the saved draft first.")
                     # A confirmation is single-use even after an uncertain response.
                     session.review=None
-                    commit_review(self.catalog,backend,self.audit_path,review,self.directory,self.storage,self.delivery_client,f.get("public_consent")=="1",self.source_current)
-                    body='<h1>Editorial approval recorded</h1><p>The shared ledger protects this exact saved revision. '+("Verified new images are now available on the CDN. No live article or feed has changed." if review.needs_delivery else "No live article, feed or image has changed.")+'</p><a class="button secondary" href="'+ui.esc(ui.article_link(review.slug))+'">Return to article</a>'
+                    private_staging=self.staging_publisher is not None and self.auth.url=="https://utnmiraoegzopctpzxdg.supabase.co"
+                    commit_review(self.catalog,backend,self.audit_path,review,self.directory,self.storage,self.delivery_client,f.get("public_consent")=="1",self.source_current,private_staging=private_staging,private_media_consent=f.get("private_media_consent")=="1")
+                    body='<h1>Editorial approval recorded</h1><p>The shared ledger protects this exact saved revision. '+("Verified images remain in private storage, ready for the protected staging release. No live article or feed has changed." if review.needs_delivery and private_staging else "Verified new images are now available on the CDN. No live article or feed has changed." if review.needs_delivery else "No live article, feed or image has changed.")+'</p><a class="button secondary" href="'+ui.esc(ui.article_link(review.slug))+'">Return to article</a>'
                     if self.staging_publisher is not None:body+=' <a class="button" href="/staging-publication">Review staging publication</a>'
                     return page("Editorial approval recorded",body)
                 return page("Not found","<h1>Page not found</h1>",status="404 Not Found")

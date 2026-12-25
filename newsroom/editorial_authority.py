@@ -105,7 +105,7 @@ def material_anchor(row,evidence):
     return values
 
 
-def stage_values(path):
+def stage_values(path,*,private_staging=False):
     """Extract authority only from a verified, explicitly selected stage."""
     path=Path(path).resolve();m=verify_stage(path);slug=m["slug"];pub=m["publication_id"]
     rel="articles/"+slug+".html"
@@ -142,7 +142,7 @@ def stage_values(path):
         if old_gallery!=new_gallery:values["carousel_images"]=[old_gallery,new_gallery]
         if old_hero!=new_hero:values["hero_html"]=[old_hero,new_hero]
         if set(values)!={"carousel_images","hero_html"}:raise ValueError("Gallery archive and hero must change together")
-    elif m["version"]==4:
+    elif m["version"]==4 or (m["version"]==5 and private_staging):
         receipts=m["assets"]
         old_gallery=b.get("carousel_images") or [];new_gallery=a.get("carousel_images") or []
         old_hero=hero(original.decode()).group();new_hero=hero(rendered.decode()).group()
@@ -202,15 +202,17 @@ def append(db,event):
     return dict(event,id=ident)
 
 
-def approve(db,stage,expected_head,confirm,*,delivery_client=None,allow_simulated=False):
+def approve(db,stage,expected_head,confirm,*,delivery_client=None,allow_simulated=False,private_staging=False):
     # Never implicitly approve a changed package, or a stale ledger view.
-    v=stage_values(stage)
+    v=stage_values(stage,private_staging=private_staging)
     if confirm!=v["stage_digest"]:raise ValueError("Explicit confirmation must match the verified stage manifest SHA-256")
     if v["receipts"]:
         from bunny_delivery import Bunny,Config,revalidate_delivery
-        if any(r["mode"]!="bunny_verified" for r in v["receipts"]) and not allow_simulated:
-            raise ValueError("Simulated delivery cannot authorize durable media")
-        revalidate_delivery(stage,delivery_client or Bunny(Config.from_env()),allow_simulated=allow_simulated)
+        modes={r["mode"] for r in v["receipts"]}
+        if ("staging_verified" in modes and (not private_staging or modes!={"staging_verified"} or delivery_client is None)
+                or modes!={"bunny_verified"} and modes!={"staging_verified"} and not allow_simulated):
+            raise ValueError("Simulated, unverified or staging-only delivery cannot authorize ordinary durable media")
+        revalidate_delivery(stage,delivery_client or Bunny(Config.from_env()),allow_simulated=allow_simulated,private_staging=private_staging)
         if stage_hash(stage)!=confirm:raise ValueError("Delivered stage changed during revalidation")
     with db:
         db.execute("BEGIN IMMEDIATE")
@@ -334,7 +336,7 @@ def check_exclusions(read,row,entry):
         if slug in load_json(read,OVERRIDES)["overrides"]:raise ValueError("Existing production image authority conflicts with newsroom approval")
 
 
-def replay(root,db,output,*,allow_simulated=False,public_presentation=False):
+def replay(root,db,output,*,allow_simulated=False,public_presentation=False,private_staging=False):
     """Project all active approvals into a private overlay; fail before writing on conflict."""
     root=Path(root).resolve();output=Path(output).resolve()
     if output.exists() or output.is_relative_to(root) or root.is_relative_to(output):raise ValueError("Choose a new private replay directory outside source")
@@ -371,8 +373,13 @@ def replay(root,db,output,*,allow_simulated=False,public_presentation=False):
     if read("archive.json")!=archive_raw:raise ValueError("Archive changed during replay")
     for pub,entry in sorted(active.items()):
         slug=entry["slug"];locks=entry["locks"];rel="articles/"+slug+".html"
-        if any(r.get("mode")!="bunny_verified" for r in entry.get("receipts",[])) and not allow_simulated:
-            raise ValueError("Simulated image approval is not eligible for real replay")
+        for receipt in entry.get("receipts",[]):
+            if receipt.get("mode")=="staging_verified":
+                if not private_staging:raise ValueError("Private staging image approval cannot enter ordinary replay")
+                from staging_media import validate_receipt
+                validate_receipt(receipt)
+            elif receipt.get("mode")!="bunny_verified" and not allow_simulated:
+                raise ValueError("Simulated image approval is not eligible for real replay")
         found=[r for r in rows if r.get("slug")==slug]
         if len(found)!=1 or sum(r.get("publication_id")==pub for r in rows)!=1:raise ValueError("Approved publication absent or duplicated: "+slug)
         row=found[0];identity(row,slug,pub);check_exclusions(read,row,entry)

@@ -188,7 +188,7 @@ def source_media(stage):
     return m
 
 
-def mapping_for(source,receipts):
+def mapping_for(source,receipts,mode="bunny_verified"):
     if len(receipts)!=len(source["assets"]):raise ValueError("Delivery receipts do not cover every staged original")
     by_digest={r["digest"]:r for r in receipts}
     if len(by_digest)!=len(receipts):raise ValueError("Duplicate delivered object identity")
@@ -196,6 +196,13 @@ def mapping_for(source,receipts):
     for a in source["assets"]:
         r=by_digest.get(a["digest"])
         if not r:raise ValueError("Missing delivered asset")
+        if mode=="staging_verified":
+            from staging_media import validate_receipt
+            validate_receipt(r)
+            if any(r[k]!=a[k] for k in ("mime","width","height")):
+                raise ValueError("Private staging receipt differs from original")
+            result[a["url"]]=r["public_url"]
+            continue
         key=f"articles/{a['digest'][:2]}/{a['digest']}.{EXT[a['mime']]}"
         if (r["storage_key"]!=key or r["public_url"]!=PUBLIC_BASE+"/"+key or
             r["origin_sha256"]!=a["digest"] or r["cdn_sha256"]!=a["digest"] or
@@ -235,7 +242,7 @@ def deliver(stage,output,client,confirm):
             asset_identity(data);originals.append(data)
         for data in originals:
             receipts.append(client.ensure(data))
-        mapping=mapping_for(m,receipts)
+        mapping=mapping_for(m,receipts,client.mode)
         files=[]
         asset_paths={a["path"] for a in m["assets"]}
         for f in m["files"]:
@@ -247,7 +254,9 @@ def deliver(stage,output,client,confirm):
             for prefix,data in (("before",prior),("rendered",new)):
                 target=safe_path(tmp,prefix+"/"+rel);target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(data)
             files.append({**f,"after_sha256":sha(new)})
-        result={"version":VERSION,"mode":"private_bunny_delivery","production_enabled":False,"cutover_allowed":False,
+        result={"version":5 if client.mode=="staging_verified" else VERSION,
+                "mode":"private_cloudflare_media_delivery" if client.mode=="staging_verified" else "private_bunny_delivery",
+                "production_enabled":False,"cutover_allowed":False,
                 "delivery_mode":client.mode,"source_stage_digest":confirm,"delivery_config":client.config.public(),
                 "slug":m["slug"],"publication_id":m["publication_id"],"revision":m["revision"],"source_digest":m["source_digest"],
                 "featured_changed":m["featured_changed"],"asset_url":mapping.get(m["asset_url"],m["asset_url"]),
@@ -265,19 +274,28 @@ def deliver(stage,output,client,confirm):
 
 def verify_delivery(path):
     path=Path(path).resolve();m=json.loads((path/"manifest.json").read_bytes())
-    if (m.get("version")!=VERSION or m.get("mode")!="private_bunny_delivery" or m.get("production_enabled") is not False or
-        m.get("cutover_allowed") is not False or m.get("delivery_mode") not in ("bunny_verified","simulated") or
-        m.get("delivery_config",{}).get("public_base")!=PUBLIC_BASE):
+    private_staging=m.get("version")==5
+    if private_staging:
+        from staging_media import CONFIG
+        scope=(m.get("mode")=="private_cloudflare_media_delivery" and m.get("delivery_mode")=="staging_verified"
+               and m.get("delivery_config")==CONFIG)
+    else:
+        scope=(m.get("version")==VERSION and m.get("mode")=="private_bunny_delivery" and
+               m.get("delivery_mode") in ("bunny_verified","simulated") and m.get("delivery_config",{}).get("public_base")==PUBLIC_BASE)
+    if not scope or m.get("production_enabled") is not False or m.get("cutover_allowed") is not False:
         raise ValueError("Invalid private delivery manifest")
     source=path/"source";sm=source_media(source)
     if stage_digest(source)!=m["source_stage_digest"]:raise ValueError("Delivered source stage digest differs")
     for k in ("slug","publication_id","revision","source_digest","featured_changed","gallery_count","sponsored","files_scanned","unmapped_reference_count"):
         if m[k]!=sm[k]:raise ValueError("Delivery manifest source identity mismatch: "+k)
-    mapping=mapping_for(sm,m["assets"])
+    mapping=mapping_for(sm,m["assets"],m["delivery_mode"])
     if m["asset_url"]!=mapping.get(sm["asset_url"],sm["asset_url"]):raise ValueError("Delivered feature URL disagrees with source")
     for a,r in zip(sorted(sm["assets"],key=lambda x:x["digest"]),sorted(m["assets"],key=lambda x:x["digest"])):
         data=safe_path(source,"rendered/"+a["path"]).read_bytes()
-        ident=asset_identity(data)
+        if private_staging:
+            from staging_media import receipt_identity
+            ident=receipt_identity(data)
+        else:ident=asset_identity(data)
         if any(r.get(k)!=v for k,v in ident.items()) or r.get("mode")!=m["delivery_mode"]:
             raise ValueError("Invalid delivered byte identity")
     asset_paths={a["path"] for a in sm["assets"]}
@@ -307,9 +325,11 @@ def verify_delivery(path):
     return m
 
 
-def revalidate_delivery(path,client,*,allow_simulated=False):
+def revalidate_delivery(path,client,*,allow_simulated=False,private_staging=False):
     m=verify_delivery(path)
-    if m["delivery_mode"]!=client.mode or (client.mode!="bunny_verified" and not allow_simulated):
+    if (m["delivery_mode"]!=client.mode or
+            (client.mode=="staging_verified" and not private_staging) or
+            (client.mode not in ("bunny_verified","staging_verified") and not allow_simulated)):
         raise ValueError("Simulated delivery cannot authorize production media")
     if m["delivery_config"]!=client.config.public():raise ValueError("Delivery configuration does not match the verified zone")
     for r in m["assets"]:client.verify(r)
@@ -332,3 +352,4 @@ def main():
     print(json.dumps(result,ensure_ascii=False,indent=2))
 
 if __name__=="__main__":main()
+

@@ -86,13 +86,14 @@ def remote_main(root):
     return oid(out[0])
 
 
-def validate_overlay(snapshot,overlay,head):
+def validate_overlay(snapshot,overlay,head,*,private_staging=False):
     manifest=verify_replay(overlay)
     if manifest["ledger_head"]!=head or manifest["diagnostics"]:
         raise GuardError("Unmapped editorial references or changed head require review")
     for item in manifest["files"]:
         rel=item["path"]; old=safe_path(snapshot,rel); new=safe_path(overlay,"rendered/"+rel)
-        if not permitted(rel) or old.is_symlink() or not old.is_file() or sha(old.read_bytes())!=item["before_sha256"] or STAGE_ORIGIN.encode() in new.read_bytes():
+        if (not permitted(rel) or old.is_symlink() or not old.is_file() or sha(old.read_bytes())!=item["before_sha256"] or STAGE_ORIGIN.encode() in new.read_bytes()
+                or not private_staging and b"https://tct-newsroom-staging.anjrued123.workers.dev/images/newsroom-private/" in new.read_bytes()):
             raise GuardError("Unapproved overlay path or baseline")
     return manifest
 
@@ -120,10 +121,10 @@ def apply_overlay(root,overlay,manifest):
             if os.path.exists(tmp):os.unlink(tmp)
 
 
-def confirm_aligned(snapshot,db,work,head):
+def confirm_aligned(snapshot,db,work,head,*,private_staging=False):
     overlay=work/"confirm"
-    replay(snapshot,db,overlay,public_presentation=True)
-    m=validate_overlay(snapshot,overlay,head)
+    replay(snapshot,db,overlay,public_presentation=True,private_staging=private_staging)
+    m=validate_overlay(snapshot,overlay,head,private_staging=private_staging)
     if m["files"]:raise GuardError("Reconciliation did not converge")
 
 
@@ -278,3 +279,4 @@ def main():
         return 2
 
 if __name__=="__main__":raise SystemExit(main())
+

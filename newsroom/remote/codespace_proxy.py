@@ -159,6 +159,7 @@ def main():
         sys.path.insert(0, str(a.root.resolve() / "newsroom" / "remote"))
         from staging_publication import StagingPublisher
         publisher = StagingPublisher(a.root.resolve().parent, token)
+        publisher.retire_previous = os.environ.pop("TCT_NEWSROOM_RETIRE_PREVIOUS",None)
         del token
         print("Verified private Cloudflare staging publication enabled.", flush=True)
 
@@ -167,6 +168,7 @@ def main():
             raise ValueError("Refusing unexpected staging listener")
         if publisher is not None:
             app.staging_publisher = publisher
+            publisher.storage = app.storage
         return make_server(host, port, proxy_application(diagnostic_application(app), a.origin), **kwargs)
 
     shared_editor.make_server = private_server
@@ -175,3 +177,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

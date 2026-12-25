@@ -132,7 +132,7 @@ class ControllerTests(unittest.TestCase):
             self.controller=pub.StagingPublisher(self.folder,"test-token")
     def tearDown(self):self.tmp.cleanup()
     @contextmanager
-    def mirror(self,*args):yield self.folder/"ledger",HEAD
+    def mirror(self,*args,**kwargs):yield self.folder/"ledger",HEAD
     def test_review_current_version_and_unresolved_journal(self):
         run=fixture_journal(self.folder)
         with patch.object(pub.cloud,"active_version",return_value=VERSION),patch.object(pub,"mirror",self.mirror), \
@@ -229,3 +229,4 @@ class ControllerTests(unittest.TestCase):
 
 if __name__=="__main__":
     unittest.main()
+

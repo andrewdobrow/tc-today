@@ -90,7 +90,24 @@ def verify_approved_galleries(archive,read,approved_galleries):
     return total
 
 
-def http_readback(stage, manifest, *, extra_paths=(), approved_galleries=None):
+def verify_approved_features(archive,read,features):
+    from media_authority import schema_image
+    for slug,desired in sorted(features.items()):
+        matches=[row for row in archive if row.get("slug")==slug]
+        if len(matches)!=1 or any(matches[0].get(k)!=v for k,v in desired.items()):
+            raise ArtifactError("Approved feature metadata differs from archive")
+        url=desired["image_url"]
+        page=ArticlePage(read("articles/"+slug+".html").decode()).evidence()
+        schema=schema_image(page)
+        schema_value=schema[0] if isinstance(schema,list) and schema else schema
+        if isinstance(schema_value,dict):schema_value=schema_value.get("url")
+        if (page["meta"].get("og:image")!=[url] or page["meta"].get("twitter:image")!=[url]
+                or schema_value!=url or not page["hero_images"] or page["hero_images"][0].get("src")!=url):
+            raise ArtifactError("Approved featured image differs from article social or visible image")
+    return len(features)
+
+
+def http_readback(stage, manifest, *, extra_paths=(), approved_galleries=None,approved_features=None):
     entries = {e["path"]: e for e in manifest["files"]}
     server = ThreadingHTTPServer(("127.0.0.1",0), partial(Quiet, directory=str(stage)))
     thread = Thread(target=server.serve_forever, daemon=True)
@@ -153,6 +170,9 @@ def http_readback(stage, manifest, *, extra_paths=(), approved_galleries=None):
             total=verify_approved_galleries(archive,read,approved_galleries)
             result.update(http_targets=len(tested),approved_gallery_articles=len(approved_galleries),
                           approved_gallery_photos=total)
+        if approved_features:
+            result["approved_feature_articles"]=verify_approved_features(archive,read,approved_features)
+            result["http_targets"]=len(tested)
         return result
     finally:
         server.shutdown()
