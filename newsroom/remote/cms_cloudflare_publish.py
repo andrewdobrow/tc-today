@@ -100,8 +100,21 @@ def retained_gallery(approval):
         if len(set(result))!=len(result):raise ValueError("Duplicate retained gallery photo")
         return result
     urls([{"url":approval["lead_url"]}])
-    original=urls(accepted[0]);lead=original[0];allowed=set(original)
-    for photos in accepted:
+    if accepted[0]==[]:
+        # A legacy standalone hero has no archive gallery list. The exact
+        # approved source hero is the only retained asset it may introduce.
+        from content_contract import ArticlePage
+        hero=locks.get("hero_html",{}).get("accepted",[])
+        if not hero or not isinstance(hero[0],str):
+            raise ValueError("Missing original standalone hero")
+        page=ArticlePage(hero[0])
+        if page.hero_carousel or len(page.hero_images)!=1:
+            raise ValueError("Invalid original standalone hero")
+        original=urls([{"url":page.hero_images[0].get("src")}])
+    else:
+        original=urls(accepted[0])
+    lead=original[0];allowed=set(original)
+    for photos in accepted[1:] if accepted[0]==[] else accepted:
         current=urls(photos)
         if current[0]!=lead or not set(current)<=allowed:
             raise ValueError("New photos or a new first slide require separate verified delivery")

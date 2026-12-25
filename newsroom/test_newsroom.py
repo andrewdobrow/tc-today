@@ -120,7 +120,7 @@ class NewsroomTests(unittest.TestCase):
         self.assertEqual(latest(self.db,"story")["image_url"],self.row["hosted_image_url"])
         self.assertIsNone(latest(self.db,"story")["carousel_json"])
         editor = editor_page(self.db,"story","test-token")
-        self.assertIn("Photo carousel",editor)
+        self.assertIn("<h3>Photos</h3>",editor)
         self.assertIn("declared hosted/original variant",editor)
         self.assertIn("photo5.webp",editor)
         self.assertIn("Photo 5",editor)

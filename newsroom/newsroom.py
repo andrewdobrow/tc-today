@@ -246,6 +246,67 @@ def draft_gallery(article, draft):
     return gallery, warning
 
 
+def source_single_photo(article):
+    """Recover ordinary source photo metadata, without turning copy edits into media edits."""
+    from content_contract import ArticlePage
+    from stage_publish import FIGURE, attr, opener
+    parsed=ArticlePage(article["source_html"])
+    if parsed.hero_carousel or len(parsed.hero_images)!=1:
+        return None
+    image=parsed.hero_images[0]; ref=image.get("src")
+    meta=json.loads(article["metadata"])
+    if not ref:
+        return None
+    if ref!=article["image_url"]:
+        variants=(meta.get("source_image_url"),meta.get("hosted_image_url"))
+        if ref not in variants or article["image_url"] not in variants or not re.fullmatch(r"[a-f0-9]{64}",str(meta.get("image_sha256",""))):
+            return None
+    try:
+        if image_reference(ref)!=ref or urlsplit(ref).scheme!="https":
+            return None
+    except ValueError:
+        return None
+    figures=[m.group() for m in FIGURE.finditer(article["source_html"]) if "article-hero-image" in (attr(opener(m.group()),"class") or "").split()]
+    if len(figures)!=1:
+        return None
+    caps=re.findall(r"<figcaption\b[^>]*>(.*?)</figcaption\s*>",figures[0],re.I|re.S)
+    if len(caps)>1 or any(re.search(r"<[^>]+>",c) for c in caps):
+        return None
+    credit=meta.get("image_credit") or ""
+    if not isinstance(credit,str):
+        return None
+    caption=""
+    if caps:
+        cap=html.unescape(caps[0]).strip()
+        tag=re.search(r"<figcaption\b[^>]*>",figures[0],re.I)
+        classes=(attr(tag.group(),"class") or "").split()
+        if set(classes)&{"img-credit","photo-credit"}:
+            credit=re.sub(r"^(?:Photo|Image)(?: credit)?:\s*","",cap,flags=re.I)
+        elif "article-carousel-caption" in classes and " — Photo: " in cap:
+            caption,credit=cap.rsplit(" — Photo: ",1)
+        elif "article-carousel-caption" in classes and cap.startswith("Photo: "):
+            credit=cap[len("Photo: "):]
+        else:
+            caption=cap
+    return {"url":ref,"alt":image.get("alt") or "","caption":caption,"credit":credit}
+
+
+def media_review_issue(article,draft):
+    """Require the saved replacement metadata, not input at approval time."""
+    original,_=source_gallery(article)
+    gallery,_=draft_gallery(article,draft)
+    changed=draft["image_url"]!=article["image_url"]
+    if changed and not gallery:
+        return "Open the article editor, enter alternative text for the replacement photo, and save the draft before reviewing."
+    single=source_single_photo(article) if not original and gallery else None
+    known={p["url"] for p in original}
+    if single: known.add(single["url"])
+    for i,photo in enumerate(gallery):
+        if (photo["url"] not in known or (i==0 and changed)) and not str(photo.get("alt","")).strip():
+            return f"Photo {i+1} needs alternative text. Open the article editor, complete its photo details, and save the draft."
+    return ""
+
+
 def save_draft(db, slug, expected_revision, source_digest, values, *, verify_references=None):
     if not all(isinstance(values.get(key), str) for key in FIELDS):
         raise ValueError("All draft fields must be text")
@@ -276,13 +337,18 @@ def save_draft(db, slug, expected_revision, source_digest, values, *, verify_ref
             previous_gallery, _ = draft_gallery(article, current)
             requested = normalize_gallery(values["carousel"])
             # Untouched legacy URLs, mirror pairs and metadata are preserved exactly.
-            gallery = update_gallery(previous_gallery,requested) if requested != previous_gallery else previous_gallery
+            implicit = (source_single_photo(article) if not previous_gallery and requested
+                        and previous_featured==article["image_url"] else None)
+            baseline = previous_gallery or ([implicit] if implicit else [])
+            gallery = update_gallery(baseline,requested) if requested != baseline else baseline
+            if implicit and gallery==[implicit] and values["image_url"]==previous_featured:
+                gallery=previous_gallery
             featured = values["image_url"]
             if featured != previous_featured:
                 featured = image_reference(featured) if featured else ""
                 values = dict(values, image_url=featured)
             first = gallery[0]["url"] if gallery else ""
-            old_first = previous_gallery[0]["url"] if previous_gallery else ""
+            old_first = baseline[0]["url"] if baseline else ""
             if gallery and (first != old_first or featured != previous_featured) and first != featured:
                 raise ValueError("The first carousel photo must match the newly selected featured image")
             if gallery != previous_gallery:
@@ -465,7 +531,7 @@ main{padding:28px 30px;max-width:1420px;margin:auto}h1{font:700 32px/1.15 Georgi
 @media(max-width:700px){.shell{display:block}.sidebar{height:auto;position:static;padding:12px}.brand{padding:0 8px 10px;font-size:21px}.nav-label,.sidebar-note{display:none}.nav-list{display:flex;overflow:auto}.nav-item{white-space:nowrap;padding:8px;gap:4px}.nav-icon{display:none}.topbar{height:50px;padding:0 14px}main{padding:18px 12px}.heading{align-items:start;flex-direction:column}.cards{grid-template-columns:1fr}.editor-field{padding:16px}.rich-editor{padding:18px}.table th,.table td{padding:9px}.editor-actions{flex-wrap:wrap}}
 """
 STYLE += """
-.media-editor{background:#f9fbfc}.media-heading{display:flex;justify-content:space-between;align-items:start;gap:12px;margin-bottom:14px}.media-heading h3{margin:0 0 3px}.media-heading p{margin:0}.media-featured,.slide-content{display:grid;grid-template-columns:124px minmax(0,1fr);gap:12px;align-items:start}.media-thumb{width:124px;aspect-ratio:4/3;background:#e9eef2;border:1px solid var(--line);border-radius:6px;display:grid;place-items:center;text-align:center;color:var(--muted);font-size:11px;overflow:hidden}.media-thumb img{width:100%;height:100%;object-fit:cover}.media-editor input{font-size:13px}.media-editor input[readonly]{background:#f3f5f7}.media-helper{font-size:12px;margin:6px 0 0;color:var(--muted);overflow-wrap:anywhere}.media-divider{border-top:1px solid var(--line);margin:18px 0 14px}.media-slides{display:grid;gap:10px}.media-slide{padding:12px;background:#fff;border:1px solid var(--line);border-radius:7px}.slide-header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}.slide-name{font-weight:700}.slide-actions{display:flex;flex-wrap:wrap;gap:4px}.slide-actions button,.media-heading button{font-size:12px;padding:5px 8px}.slide-actions button:disabled{opacity:.45;cursor:default}.slide-actions .remove{color:#9e4036}.slide-fields details{margin-top:8px;color:var(--blue);font-size:12px}.slide-fields summary{cursor:pointer;font-weight:600}.slide-fields details label{margin:10px 0 4px;font-size:12px}.slide-fields details textarea{font-size:13px}.media-featured label,.slide-fields>label{margin:0 0 5px}.media-warning{border-left:3px solid #bb8a4c;padding-left:9px;margin:10px 0;color:#735229;font-size:12px}.media-empty{padding:12px;border:1px dashed #cad3db;border-radius:6px;color:var(--muted);background:#fff}
+.media-editor{background:#f9fbfc}.media-heading{display:flex;justify-content:space-between;align-items:start;gap:12px;margin-bottom:14px}.media-heading h3{margin:0 0 3px}.media-heading p{margin:0}.media-featured,.slide-content{display:grid;grid-template-columns:124px minmax(0,1fr);gap:12px;align-items:start}.media-thumb{width:124px;aspect-ratio:4/3;background:#e9eef2;border:1px solid var(--line);border-radius:6px;display:grid;place-items:center;text-align:center;color:var(--muted);font-size:11px;overflow:hidden}.media-thumb img{width:100%;height:100%;object-fit:cover}.media-editor input{font-size:13px}.media-editor input[readonly]{background:#f3f5f7}.media-helper{font-size:12px;margin:6px 0 0;color:var(--muted);overflow-wrap:anywhere}.media-divider{border-top:1px solid var(--line);margin:18px 0 14px}.media-slides{display:grid;gap:10px}.media-slide{padding:12px;background:#fff;border:1px solid var(--line);border-radius:7px}.slide-header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}.slide-name{font-weight:700}.slide-actions{display:flex;flex-wrap:wrap;gap:4px}.slide-actions button,.media-heading button{font-size:12px;padding:5px 8px}.slide-actions button:disabled{opacity:.45;cursor:default}.slide-actions .remove{color:#9e4036}.slide-fields .photo-metadata{margin-top:8px;color:var(--blue);font-size:12px}.slide-fields .photo-metadata label{margin:10px 0 4px;font-size:12px}.slide-fields .photo-metadata textarea{font-size:13px}.media-featured label,.slide-fields>label{margin:0 0 5px}.media-warning{border-left:3px solid #bb8a4c;padding-left:9px;margin:10px 0;color:#735229;font-size:12px}.media-empty{padding:12px;border:1px dashed #cad3db;border-radius:6px;color:var(--muted);background:#fff}
 @media(max-width:540px){.media-featured,.slide-content{grid-template-columns:88px minmax(0,1fr)}.media-thumb{width:88px}.slide-header,.media-heading{flex-wrap:wrap}.slide-actions button{padding:5px 6px}}
 """
 STYLE += """
@@ -498,7 +564,14 @@ EDITOR_JS += r"""
  const list=document.querySelector('#carousel-list'), add=document.querySelector('#add-slide');
  const count=document.querySelector('#carousel-count'), featurePreview=document.querySelector('#featured-preview');
  const status=document.querySelector('#edit-status'), editable=field.dataset.editable==='true';
- let items=JSON.parse(field.value);
+ const implicit=JSON.parse(field.dataset.implicitPhoto||'null'), sourceCover=field.dataset.sourceCover;
+ let items=JSON.parse(field.value), implicitUntouched=false, lastFeatured=featured.value;
+ function restorePhotos(photos){
+   implicitUntouched=!photos.length&&!!implicit&&featured.value===sourceCover;
+   items=implicitUntouched?[{...implicit}]:photos;
+   if(!items.length&&featured.value&&featured.value!==sourceCover)
+     items=[{url:normalized(featured.value),alt:'',caption:'',credit:''}];
+ }
  const make=(tag,cls,text)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(text)el.textContent=text;return el;};
  const normalized=value=>{let v=value.trim();if(v.startsWith('/images/'))v='https://treasurecoast.today'+v;return v;};
  const localRef=/^tct-media:sha256:([a-f0-9]{64})$/;
@@ -515,19 +588,27 @@ EDITOR_JS += r"""
    img.src=local?'/media/asset/'+local[1]:url.href;target.append(img);
  }
  function sync(){
-   field.value=JSON.stringify(items);
-   count.textContent=items.length?items.length+' '+(items.length===1?'photo':'photos'):'No carousel';
+   field.value=JSON.stringify(implicitUntouched?[]:items);lastFeatured=featured.value;
+   count.textContent=items.length?items.length+' '+(items.length===1?'photo':'photos'):'No photos';
    add.disabled=!editable||items.length>=30;
  }
- function changed(){sync();status.textContent='Unsaved changes';featured.dispatchEvent(new Event('input',{bubbles:true}));}
+ function changed(){implicitUntouched=false;sync();status.textContent='Unsaved changes';featured.dispatchEvent(new Event('input',{bubbles:true}));}
  function setFirst(){
    if(items.length)featured.value=items[0].url;
    preview(featurePreview,featured.value);
  }
  function replaceUrl(photo,url){
-   // An asset-specific id, hash or mirror must not follow a replacement to a different URL.
-   if(photo.url!==url)for(const key of Object.keys(photo))if(!['url','alt','caption','credit'].includes(key))delete photo[key];
-   photo.url=url;
+   if(photo.url===url)return false;
+   for(const key of Object.keys(photo))delete photo[key];
+   Object.assign(photo,{url,alt:'',caption:'',credit:''});
+   return true;
+ }
+ function selectFeatured(ref){
+   if(ref===lastFeatured){featured.value=ref;return;}
+   featured.value=ref;
+   if(items.length)replaceUrl(items[0],ref);
+   else if(ref)items=[{url:ref,alt:'',caption:'',credit:''}];
+   preview(featurePreview,ref);render();changed();list.querySelector("#slide-1-alt")?.focus();
  }
  function button(text,action,disabled,label,cls='secondary'){
    const b=make('button',cls,text);b.type='button';b.disabled=!editable||disabled;
@@ -585,9 +666,7 @@ EDITOR_JS += r"""
      }
    });
    document.querySelector('#choose-featured').addEventListener('click',()=>openPicker(ref=>{
-     featured.value=ref;
-     if(items.length){replaceUrl(items[0],ref);render();}
-     preview(featurePreview,ref);changed();
+     selectFeatured(ref);
    }));
  }
  function fieldFor(parent,photo,key,idx,label,multiline=false){
@@ -618,29 +697,29 @@ EDITOR_JS += r"""
          items.splice(i,1);
          if(i===0&&items.length)setFirst();
          render(Math.min(i,items.length-1));changed();
-       },false,'Remove photo '+(i+1),'secondary remove'));
+       },items.length===1,'Remove photo '+(i+1),'secondary remove'));
      slide.append(head);
      const content=make('div','slide-content'), thumb=make('div','media-thumb'), fields=make('div','slide-fields');
      preview(thumb,photo.url);content.append(thumb,fields);slide.append(content);
      const url=fieldFor(fields,photo,'url',i,'Image reference');
      const chooseButton=button('Choose or upload image',()=>openPicker(ref=>{
-       replaceUrl(photo,ref);if(i===0)setFirst();render(i);changed();
+       if(replaceUrl(photo,ref)){if(i===0)setFirst();render();changed();list.querySelector("#slide-"+(i+1)+"-alt")?.focus();}
      }),false,'Choose or upload photo '+(i+1),'secondary choose-image');
      if(picker)fields.append(chooseButton);
-     const details=make('details');details.append(make('summary','','Alt text, caption and credit'));
-     for(const [key,label,multiline] of [['alt','Alternative text',false],['caption','Caption',true],['credit','Photo credit',false]]){
+     const details=make('div','photo-metadata');
+     for(const [key,label,multiline] of [['alt','Alternative text',false],['caption','Caption (optional)',true],['credit','Photo credit (if applicable)',false]]){
        const input=fieldFor(details,photo,key,i,label,multiline);
        input.addEventListener('input',()=>{photo[key]=input.value;changed();});
      }
      fields.append(details);
-     url.addEventListener('input',()=>{
-       replaceUrl(photo,normalized(url.value));
-       if(i===0){featured.value=photo.url;}
-       changed();
-     });
      url.addEventListener('change',()=>{
-       url.value=normalized(url.value);preview(thumb,photo.url);
-       if(i===0)preview(featurePreview,featured.value);
+       const next=normalized(url.value);
+       url.value=next;
+       if(replaceUrl(photo,next)){
+         for(const key of ['alt','caption','credit'])fields.querySelector('#slide-'+(i+1)+'-'+key).value='';
+         if(i===0)setFirst();
+         preview(thumb,photo.url);changed();
+       }
      });
      list.append(slide);
    });
@@ -648,9 +727,9 @@ EDITOR_JS += r"""
    if(focusIndex>=0)list.querySelector('#slide-'+(focusIndex+1)+'-url')?.focus();
  }
  featured.addEventListener('change',()=>{
-   const value=normalized(featured.value);featured.value=value;
-   if(items.length){replaceUrl(items[0],value);render();}
-   preview(featurePreview,value);changed();
+   const value=normalized(featured.value);
+   if(implicitUntouched&&value===sourceCover){featured.value=value;return;}
+   selectFeatured(value);
  });
  add.addEventListener('click',()=>{
    if(!editable||items.length>=30)return;
@@ -662,9 +741,9 @@ EDITOR_JS += r"""
  document.querySelector('#article-form').addEventListener('submit',()=>{sync();});
  document.querySelector('#article-form').addEventListener('tct-restore-gallery',e=>{
    if(!editable||!Array.isArray(e.detail)||e.detail.length>30)return;
-   items=e.detail.map(x=>typeof x==='string'?{url:x}:{...x});sync();render();preview(featurePreview,featured.value);
+   restorePhotos(e.detail.map(x=>typeof x==='string'?{url:x}:{...x}));sync();render();preview(featurePreview,featured.value);
  });
- preview(featurePreview,featured.value);render();
+ restorePhotos(items);preview(featurePreview,featured.value);render();
 })();
 """
 
@@ -917,6 +996,9 @@ def media_editor(article, draft, stale, *, shared=False, shared_media=False):
                 '<label for="image_url">Featured image URL</label><input name="image_url" id="image_url" readonly value="'+esc(value)+'">'
                 '<p class="media-warning">This source has an unsupported gallery record. Media editing is disabled; source metadata is retained.</p></section>')
     meta = json.loads(article["metadata"])
+    implicit = source_single_photo(article) if not gallery and value==article["image_url"] else None
+    if not gallery and not implicit and value==article["image_url"] and value:
+        warning=(warning+" " if warning else "")+"Existing standalone photo details cannot be recovered safely. Choose a verified replacement to enter new details."
     if gallery and value != gallery[0]["url"]:
         variants = {x for x in (meta.get("source_image_url"), meta.get("hosted_image_url")) if isinstance(x,str)}
         message = ("The featured image is a declared hosted/original variant of the first slide. Both references are preserved until you change the lead photo."
@@ -925,20 +1007,20 @@ def media_editor(article, draft, stale, *, shared=False, shared_media=False):
         warning = (warning+" " if warning else "") + message
     readonly = " readonly" if stale else ""
     body = ('<section class="editor-field media-editor" aria-label="Article media"><div class="media-heading"><div><h3>Article media</h3>'
-            '<p class="muted">Featured image and ordered photo carousel</p></div></div>'
+            '<p class="muted">Featured image and individual photo details</p></div></div>'
             '<div class="media-featured"><div class="media-thumb" id="featured-preview">No preview</div><div>'
             '<label for="image_url">Featured image reference</label><input id="image_url" name="image_url"'+readonly+' value="'+esc(value)+'" placeholder="https://… or /images/…">'
             '<button class="secondary choose-image" id="choose-featured" type="button"'+(" disabled" if stale else "")+'>Choose or upload image</button>'
             '<p class="media-helper">Used for the proposed article cover and downstream cards. A new first slide becomes the featured image.</p></div></div>')
-    if meta.get("image_credit"):
+    if not implicit and not gallery and value==article["image_url"] and meta.get("image_credit"):
         body += '<p class="media-helper">Original image credit: '+esc(meta["image_credit"])+'</p>'
     if warning:
         body += '<p class="media-warning">'+esc(warning)+'</p>'
-    body += ('<input type="hidden" name="carousel_json" id="carousel_json" data-editable="'+("false" if stale else "true")+'" value="'+esc(json.dumps(gallery,ensure_ascii=False))+'">'
-             '<div class="media-divider"></div><div class="media-heading"><div><h3>Photo carousel</h3><p class="muted" id="carousel-count">'+str(len(gallery))+' photos</p></div>'
+    body += ('<input type="hidden" name="carousel_json" id="carousel_json" data-editable="'+("false" if stale else "true")+'" data-implicit-photo="'+esc(json.dumps(implicit,ensure_ascii=False))+'" data-source-cover="'+esc(article["image_url"])+'" value="'+esc(json.dumps(gallery,ensure_ascii=False))+'">'
+             '<div class="media-divider"></div><div class="media-heading"><div><h3>Photos</h3><p class="muted" id="carousel-count">'+str(len(gallery))+' photos</p></div>'
              '<button class="secondary" id="add-slide" type="button"'+(" disabled" if stale else "")+'>+ Add photo</button></div>'
              '<div id="carousel-list" class="media-slides"></div>'
-             '<p class="media-helper">Choose a local upload or paste an image reference. Review alt text, captions and credits after replacement. Local originals and TCT-hosted previews load automatically; external references do not. Saving changes the draft, not the website.</p>'
+             '<p class="media-helper">Choose a local upload or paste an image reference. Enter each photo’s alternative text, caption and credit here. New and newly promoted photos need alternative text before review. Local originals and TCT-hosted previews load automatically; external references do not. Saving changes the draft, not the website.</p>'
              '<dialog id="image-picker" class="asset-picker"'+(' data-shared="true"' if shared_media else "")+' aria-labelledby="picker-title"><div class="heading"><h2 id="picker-title">Choose an image</h2><button class="secondary" type="button" id="picker-close" aria-label="Close image picker">Close</button></div>'
              '<div class="upload-panel"><label for="picker-file">Upload from this computer</label><input type="file" id="picker-file" accept="image/jpeg,image/png,image/webp"><button type="button" id="picker-upload" disabled>Upload and select</button>'
              '<p class="muted">Still JPEG, PNG or WebP; up to 16 MB. Original is retained privately, with a small preview. Nothing is sent to Bunny or published.</p></div>'
@@ -1063,17 +1145,17 @@ def preflight_page(db, root, audit_path, slug, revision, token=None):
     media_changes={"Featured image","Carousel photos or order","Carousel captions, alt text or credits"}
     media_only=bool(plan["changes"]) and set(plan["changes"])<=media_changes
     copy_only=bool(plan["changes"]) and set(plan["changes"])<={"Headline","Teaser","Formatted article body"}
-    if (token and (copy_only or (media_only and (original or gallery or plan["local_assets"]))) and not warning
+    issue=media_review_issue(article,draft)
+    if issue:
+        body+='<p class="notice">'+esc(issue)+'</p>'
+    if (token and not issue and (copy_only or (media_only and (original or gallery or plan["local_assets"]))) and not warning
         and (plan["audit"].get("article_status")=="candidate" or sponsor_exception)):
-        needs_single_alt=not gallery and draft["image_url"]!=article["image_url"]
         body+='<section class="panel"><h2>Private staging test</h2><p>Render this saved revision in an isolated, non-deployable copy. No public upload or publishing takes place.</p>'
         if sponsor_exception:
             body+='<p>The raw sponsored page has the existing ad loader. Private staging must remove it and verify the sponsor label and ad-free rendering. The production audit remains blocked.</p>'
         body+='<form action="/stage" method="post"><input type="hidden" name="token" value="'+esc(token)+'"><input type="hidden" name="slug" value="'+esc(slug)+'"><input type="hidden" name="revision" value="'+esc(revision)+'">'
         if copy_only:
             body+='<p class="muted">Copy-only stage preserves the original publication and update dates, title-independent metadata, existing photos, and ranking.</p>'
-        elif needs_single_alt:
-            body+='<label>Image alt text<input name="alt" maxlength="600" required></label><label>Image credit (if applicable)<input name="credit" maxlength="500"></label>'
         else:
             body+='<p class="muted">The saved gallery provides photo order, alt text, captions and credits.</p>'
         body+='<button class="button" type="submit">Create private stage</button></form></section>'
@@ -1265,7 +1347,11 @@ def run_server(db_path,port,audit_path=None,root=None):
                     if not SLUG.fullmatch(slug) or revision<1:
                         raise ValueError("Invalid stage revision")
                     dest=Path(db_path).resolve().parent/"stages"/(slug+"-r"+str(revision)+"-"+secrets.token_hex(6))
-                    manifest=stage_revision(self.db,root,audit_path,slug,revision,dest,params.get("alt",[""])[0],params.get("credit",[""])[0])
+                    article=get_article(self.db,slug); draft=latest(self.db,slug)
+                    if not article or not draft:raise ValueError("No saved article revision")
+                    issue=media_review_issue(article,draft)
+                    if issue:raise ValueError(issue)
+                    manifest=stage_revision(self.db,root,audit_path,slug,revision,dest)
                     body='<h1>Private stage created</h1><p>No changes were published. New staged assets, if any, use reserved, non-public URLs. Retained photos keep their existing URLs.</p><div class="cards"><div class="card"><div class="label">Verified staged files</div><div class="number">'+str(len(manifest["files"]))+'</div></div><div class="card"><div class="label">Files scanned</div><div class="number">'+str(manifest["files_scanned"])+'</div></div></div><section class="panel"><h2>Stage directory</h2><p><code>'+esc(dest)+'</code></p><p>Original and rendered bytes, checksums and unresolved references are recorded in the manifest. Review the private files before any future production publication.</p><p>Rollback: <code>py newsroom/stage_publish.py rollback "'+esc(dest)+'"</code></p></section><a class="button secondary" href="'+esc(article_link(slug))+'">Return to article</a>'
                     self.send_page("Private stage created",body)
                     return

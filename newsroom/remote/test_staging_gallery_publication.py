@@ -104,3 +104,37 @@ class RetainedGalleryPublicationTests(unittest.TestCase):
 
 if __name__=="__main__":
     unittest.main()
+
+class StandaloneMetadataPublicationTests(unittest.TestCase):
+    def setUp(self):
+        self.f=test_stage_publish.StageTests();self.f.setUp()
+        self.db=connect(self.f.base/"standalone-authority.sqlite3",create=True)
+    def tearDown(self):
+        self.db.close();self.f.tearDown()
+    def test_retained_single_photo_metadata_approval_and_replay(self):
+        from newsroom import source_single_photo,save_draft,FIELDS,latest,media_review_issue
+        from stage_publish import stage_revision
+        f=self.f;photo=source_single_photo(f.a)
+        self.assertEqual(photo["alt"],"A photo")
+        v={k:f.a[k] for k in FIELDS}
+        # A copy-only form submission must not create a media revision.
+        save_draft(f.db,f.slug,1,f.a["digest"],dict(v,carousel=[]))
+        self.assertIsNone(latest(f.db,f.slug)["carousel_json"])
+        desired=dict(photo,alt="Corrected photo description",caption="Test caption",credit="Photographer")
+        save_draft(f.db,f.slug,2,f.a["digest"],dict(v,carousel=[desired]))
+        self.assertEqual(media_review_issue(f.a,latest(f.db,f.slug)),"")
+        stage=f.base/"stage";m=stage_revision(f.db,f.root,f.audit_path,f.slug,3,stage)
+        self.assertFalse(m["featured_changed"]);self.assertEqual(m["assets"],[])
+        approve(self.db,stage,GENESIS,stage_hash(stage))
+        _,active,_=state(self.db)
+        _,galleries=staging_approvals(active)
+        self.assertEqual(galleries[f.slug]["photos"],[desired])
+        out=f.base/"replay";manifest=replay(f.root,self.db,out,public_presentation=True)
+        self.assertEqual({x["path"] for x in manifest["files"]},{"archive.json","articles/"+f.slug+".html"})
+        page=(out/"rendered/articles"/(f.slug+".html")).read_text()
+        self.assertIn("Test caption — Photo: Photographer",page)
+        self.assertFalse(ArticlePage(page).hero_carousel)
+        archive=json.loads((out/"rendered/archive.json").read_text())
+        self.assertEqual(archive[0]["image_url"],f.r["image_url"])
+        self.assertEqual(archive[0]["carousel_images"],[desired])
+        self.assertEqual(verify_approved_galleries(archive,lambda rel:page.encode() if rel.startswith("articles/") else b"verified original",galleries),1)

@@ -134,9 +134,11 @@ def stage_values(path,*,private_staging=False):
         # immutable remote delivery. Never store reserved .invalid URLs.
         old_gallery=b.get("carousel_images") or [];new_gallery=a.get("carousel_images") or []
         old_hero=hero(original.decode()).group();new_hero=hero(rendered.decode()).group()
-        if not old_gallery or not new_gallery or b["image_url"]!=a["image_url"] or old_gallery[0]["url"]!=new_gallery[0]["url"]:
+        prior=old_gallery or ([{"url":before["hero_images"][0]["src"]}]
+                              if len(before["hero_images"])==1 and not before["hero_carousel"] else [])
+        if not prior or not new_gallery or b["image_url"]!=a["image_url"] or prior[0]["url"]!=new_gallery[0]["url"]:
             raise ValueError("Only an existing retained-lead gallery revision is eligible for durable approval")
-        known={p["url"] for p in old_gallery}
+        known={p["url"] for p in prior}
         if any(p["url"] not in known or p["url"].startswith(STAGE_ORIGIN) for p in new_gallery):
             raise ValueError("Gallery contains an unapproved remote asset")
         if old_gallery!=new_gallery:values["carousel_images"]=[old_gallery,new_gallery]
@@ -158,6 +160,8 @@ def stage_values(path,*,private_staging=False):
         approved_urls={r["public_url"] for r in receipts}
         gallery_urls={p["url"] for p in new_gallery}
         old_urls={p["url"] for p in old_gallery}|{b["image_url"]}
+        if not old_gallery and len(before["hero_images"])==1 and not before["hero_carousel"]:
+            old_urls.add(before["hero_images"][0]["src"])
         if not approved_urls<=gallery_urls|{a["image_url"]} or not gallery_urls<=old_urls|approved_urls:
             raise ValueError("Delivered gallery references unknown images")
     else:

@@ -22,7 +22,7 @@ import xml.etree.ElementTree as ET
 from content_contract import (ArticlePage, SITE, sha, local_slug, editorially_quarantined,
                               declared_sponsored, sponsored_render_check, valid_slug, datetime_value)
 from newsroom import (get_article, latest, source_gallery, draft_gallery, sanitize,
-                      plain_html, normalize_gallery, DEFAULT_DB, editorial_body_changed)
+                      plain_html, normalize_gallery, DEFAULT_DB, editorial_body_changed, source_single_photo)
 from publish_plan import scan_surfaces, audit_gate, checkout_identity, safe_path
 from media_store import verified_asset, inspect_image
 from public_reference_projection import INDEXES, project_index
@@ -423,17 +423,15 @@ def prepare_media(db,root,article,draft,original,gallery,alternate,credit):
     feature_changed=draft["image_url"]!=article["image_url"]
     if not (feature_changed or original!=gallery):
         raise ValueError("No changed media fields")
+    single=source_single_photo(article) if not original and gallery else None
+    prior=original or ([single] if single else [])
     if original or gallery:
         gallery=normalize_gallery(gallery,validate=True)
-        if gallery and (feature_changed or not original or gallery[0]["url"]!=original[0]["url"]) and draft["image_url"]!=gallery[0]["url"]:
+        if gallery and (feature_changed or not prior or gallery[0]["url"]!=prior[0]["url"]) and draft["image_url"]!=gallery[0]["url"]:
             raise ValueError("First carousel photo must match the newly selected featured image")
     assets={}
     inputs={}
-    known={p["url"] for p in original}
-    if not original and article["image_url"]:
-        # The archive's existing lead URL can be retained as the first slide.
-        # An unrelated remote URL is never accepted as a newly added asset.
-        known.add(article["image_url"])
+    known={p["url"] for p in prior}
     def materialize(ref,allow_existing=False):
         asset=verified_asset(db,ref)
         if asset:
@@ -534,21 +532,14 @@ def stage_media(db,root,audit_path,slug,revision,dest,alternate="",credit=""):
     body_changed=(sanitize(draft["body_html"])!=source_rich if draft["body_html"] is not None else draft["body"]!=article["body"])
     if warning or body_changed or any(draft[k]!=article[k] for k in ("headline","teaser")):
         raise ValueError("Stage requires an unambiguous media-only edit; keep headline, teaser, body and identity unchanged")
-    if gallery and not original and ("data-carousel-counter" not in article["source_html"] or ".article-carousel-slide" not in article["source_html"]):
+    if len(gallery)>1 and not original and ("data-carousel-counter" not in article["source_html"] or ".article-carousel-slide" not in article["source_html"]):
         raise ValueError("Source page lacks the publisher's gallery controls; adding a carousel requires a compatible renderer")
     if original:
         check_original_gallery(article["source_html"],original)
-    elif gallery and gallery[0]["url"]==article["image_url"]:
-        figures=[m.group() for m in FIGURE.finditer(article["source_html"]) if "article-hero-image" in (attr(opener(m.group()),"class") or "").split()]
-        if len(figures)!=1:
-            raise ValueError("Missing or ambiguous original hero")
-        caps=re.findall(r"<figcaption\b[^>]*>.*?</figcaption>",figures[0],re.I|re.S)
-        for cap in caps:
-            if "img-credit" not in (attr(opener(cap),"class") or "").split():
-                raise ValueError("Original single-image caption requires explicit reconciliation")
-            credit_text=html.unescape(re.sub(r"<[^>]+>","",cap)).strip()
-            if credit_text!=gallery[0].get("credit","").strip():
-                raise ValueError("Retained lead image credit must be preserved in the new gallery")
+    elif gallery and draft["image_url"]==article["image_url"]:
+        single=source_single_photo(article)
+        if not single or gallery[0]["url"]!=single["url"]:
+            raise ValueError("Retained lead image requires unambiguous original metadata")
     media=prepare_media(db,root,article,draft,original,gallery,alternate,credit)
     feature_changed=media["feature_changed"]
     featured=media["featured"]

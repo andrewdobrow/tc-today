@@ -324,8 +324,11 @@ def create_stage(catalog,backend,audit_path,slug,revision,dest,storage=None,alt=
         if record is None or record["revision"]!=revision:
             raise PolicyError("Saved draft revision changed. Review it again.")
         if record.get("approved_digest"):raise PolicyError("This exact draft revision has already been approved.")
+        issue=ui.media_review_issue(article,ui.latest(db,slug))
+        if issue:raise PolicyError(issue)
+        if alt or credit:raise PolicyError("Photo metadata must be saved in the article editor.")
         sm.hydrate(db,backend,storage,record["payload"])
-        m=stage_revision(db,catalog.root,audit_path,slug,revision,dest,alt,credit)
+        m=stage_revision(db,catalog.root,audit_path,slug,revision,dest)
         # Check GPS, format, dimensions and bytes before asking for public media
         # consent; Bunny repeats this verification immediately before delivery.
         for asset in m.get("assets",[]):
@@ -616,10 +619,9 @@ class App:
                             if not eligible or not record or record["revision"]!=revision:raise PolicyError("Source or saved revision changed. Reload and review.")
                             sm.hydrate(db,backend,self.storage,record["payload"])
                             body=ui.preflight_page(db,self.catalog.root,self.audit_path,slug,revision,None)
-                            draft=ui.latest(db,slug);gallery,_=ui.draft_gallery(article,draft)
-                            single_alt=not gallery and draft["image_url"]!=article["image_url"]
-                            if role=="publisher" and not record.get("approved_digest"):
-                                body+='<section class="panel"><h2>Review for editorial approval</h2><p>Build and validate the exact revision on the server. This is not a publication action.</p><form action="/review" method="post">'+field("token",session.csrf)+field("slug",slug)+field("revision",revision)+('<label>Image alt text<input name="alt" maxlength="600" required></label><label>Image credit<input name="credit" maxlength="500"></label>' if single_alt else '')+'<button>Create private review</button></form></section>'
+                            draft=ui.latest(db,slug)
+                            if role=="publisher" and not record.get("approved_digest") and not ui.media_review_issue(article,draft):
+                                body+='<section class="panel"><h2>Review for editorial approval</h2><p>Build and validate the exact revision on the server. This is not a publication action.</p><form action="/review" method="post">'+field("token",session.csrf)+field("slug",slug)+field("revision",revision)+'<button>Create private review</button></form></section>'
                             return page("Publication preflight",body)
                     return page("Not found","<h1>Page not found</h1>",status="404 Not Found")
                 if path=="/media/upload":
@@ -680,7 +682,7 @@ class App:
                     slug=slug_value(f.get("slug"));revision=revision_value(f.get("revision"))
                     session.review=None
                     private_staging=self.staging_publisher is not None and self.auth.url=="https://utnmiraoegzopctpzxdg.supabase.co"
-                    review,m,record=prepare_review(self.catalog,backend,self.audit_path,slug,revision,self.directory,self.storage,f.get("alt",""),f.get("credit",""),private_staging=private_staging);session.review=review
+                    review,m,record=prepare_review(self.catalog,backend,self.audit_path,slug,revision,self.directory,self.storage,private_staging=private_staging);session.review=review
                     p=record["payload"]
                     media=m["review_media"]
                     preview_media=""
@@ -697,10 +699,10 @@ class App:
                             if u.scheme=="https" and u.netloc in ("treasurecoast.today","images.treasurecoast.today"):
                                 return '<img class="media-thumb" loading="lazy" alt="" src="'+ui.esc(url)+'">'
                             return ''
-                        preview_media='<section class="panel"><h2>Reviewed featured image and photo carousel</h2>'+photo_preview(media["lead"])+'<p>Featured image: '+ui.esc(media["lead"])+'</p><ol>'
+                        preview_media='<section class="panel"><h2>Reviewed photos and their saved details</h2>'+photo_preview(media["lead"])+'<p>Featured image: '+ui.esc(media["lead"])+'</p><ol>'
                         for photo in media["gallery"]:
                             if isinstance(photo,str):photo={"url":photo}
-                            preview_media+='<li>'+photo_preview(photo.get("url"))+'<strong>'+ui.esc(photo.get("alt",""))+'</strong><p>'+ui.esc(photo.get("caption",""))+'</p><small>'+ui.esc(photo.get("url",""))+'</small></li>'
+                            preview_media+='<li>'+photo_preview(photo.get("url"))+'<p><strong>Alternative text:</strong> '+ui.esc(photo.get("alt") or "Not provided")+'</p><p><strong>Caption:</strong> '+ui.esc(photo.get("caption") or "None")+'</p><p><strong>Credit:</strong> '+ui.esc(photo.get("credit") or "None")+'</p><small>'+ui.esc(photo.get("url",""))+'</small></li>'
                         preview_media+='</ol></section>'
                     if review.needs_delivery:
                         if private_staging and self.storage is not None and self.delivery_client is None:

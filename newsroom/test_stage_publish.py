@@ -201,7 +201,7 @@ class StageTests(unittest.TestCase):
                 self.assertEqual((location/"rollback"/r["path"]).read_bytes(),(self.root/r["path"]).read_bytes())
         self.assertEqual(self.tree(),before)
         self.assertEqual(latest(self.db,self.slug)["revision"],1)
-        self.assertIn("Create private stage",preflight_page(self.db,self.root,self.audit_path,self.slug,"1","token"))
+        self.assertIn("enter alternative text for the replacement photo",preflight_page(self.db,self.root,self.audit_path,self.slug,"1","token"))
     def test_tamper_detected_and_source_stale(self):
         m=self.stage()
         (self.base/"stage"/"rendered"/"feed.xml").write_text("tampered")

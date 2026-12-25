@@ -79,7 +79,7 @@ class SharedMediaTests(unittest.TestCase):
     def upload(self,data=None,filename="upload.png"):
         return sm.upload(self.backend,self.storage,data or image_bytes(),filename)
     def values(self,asset):
-        return {k:self.article[k] for k in ui.FIELDS}|{"image_url":asset["reference"],"body_html":ui.sanitize(self.article["source_html"],extract=True)}
+        return {k:self.article[k] for k in ui.FIELDS}|{"image_url":asset["reference"],"body_html":ui.sanitize(self.article["source_html"],extract=True),"carousel":[{"url":asset["reference"],"alt":"New featured photo","caption":"New caption","credit":"Photo owner"}]}
     def request(self,path,method="GET",fields=None,cookie="",raw=None,token="",filename="photo.png"):
         route,_,query=path.partition("?");data=urlencode(fields or {}).encode() if raw is None else raw
         e={"PATH_INFO":route,"QUERY_STRING":query,"REQUEST_METHOD":method,"HTTP_HOST":"newsroom.example.test",
@@ -125,8 +125,11 @@ class SharedMediaTests(unittest.TestCase):
     def test_shared_new_feature_review_and_bunny_gate(self):
         a=self.upload()
         save_values(self.catalog,self.backend,self.slug,0,self.article["digest"],self.values(a),self.storage)
-        review,m,_=prepare_review(self.catalog,self.backend,self.f.audit_path,self.slug,1,self.base,self.storage,"New featured photo","Photo owner")
+        review,m,_=prepare_review(self.catalog,self.backend,self.f.audit_path,self.slug,1,self.base,self.storage)
         self.assertTrue(review.needs_delivery);self.assertEqual(len(m["assets"]),1)
+        self.assertEqual(m["review_media"]["gallery"][0]["credit"],"Photo owner")
+        self.assertEqual(m["review_media"]["gallery"][0]["caption"],"New caption")
+        self.assertEqual(m["review_media"]["gallery"][0]["alt"],"New featured photo")
         self.assertEqual(m["assets"][0]["digest"],a["digest"])
         self.assertTrue(any(x["path"]=="feed.xml" for x in m["files"]))
         self.assertTrue(any(x["path"]=="index.html" for x in m["files"]))
@@ -153,9 +156,31 @@ class SharedMediaTests(unittest.TestCase):
         for rel in ("feed.xml","index.html","data.json","data/rss-social-image-authority.json","articles/"+self.slug+".html"):
             self.assertIn(url,(out/"rendered"/rel).read_text(),rel)
         self.assertEqual(self.f.tree(),self.before)
+    def test_legacy_replacement_requires_saved_details_and_review_has_no_metadata_inputs(self):
+        a=self.upload();v=self.values(a);del v["carousel"]
+        save_values(self.catalog,self.backend,self.slug,0,self.article["digest"],v,self.storage)
+        with self.assertRaisesRegex(PolicyError,"enter alternative text"):
+            prepare_review(self.catalog,self.backend,self.f.audit_path,self.slug,1,self.base,self.storage,"Late alt","Late credit")
+        publisher,session=self.login("publisher")
+        preflight="/preflight?"+urlencode({"slug":self.slug,"revision":1})
+        body=self.request(preflight,cookie=publisher)["body"]
+        self.assertNotIn(b"Create private review",body)
+        self.assertIn(b"enter alternative text",body)
+        self.assertNotIn(b'name="alt"',body)
+        save_values(self.catalog,self.backend,self.slug,1,self.article["digest"],self.values(a),self.storage)
+        body=self.request("/preflight?"+urlencode({"slug":self.slug,"revision":2}),cookie=publisher)["body"]
+        self.assertIn(b"Create private review",body)
+        self.assertNotIn(b'name="alt"',body)
+        self.assertNotIn(b'name="credit"',body)
+        reviewed=self.request("/review","POST",{"slug":self.slug,"revision":2,"token":session.csrf},cookie=publisher)
+        self.assertEqual(reviewed["status"],"200 OK",reviewed["body"][:400])
+        self.assertIn(b"Photo owner",reviewed["body"])
+        self.assertIn(b"New caption",reviewed["body"])
+        self.assertNotIn(b'name="credit"',reviewed["body"])
+
     def test_no_public_delivery_if_saved_draft_changes(self):
         a=self.upload();save_values(self.catalog,self.backend,self.slug,0,self.article["digest"],self.values(a),self.storage)
-        review,_,_=prepare_review(self.catalog,self.backend,self.f.audit_path,self.slug,1,self.base,self.storage,"New image","")
+        review,_,_=prepare_review(self.catalog,self.backend,self.f.audit_path,self.slug,1,self.base,self.storage)
         changed=self.upload(image_bytes(color=(10,30,90)),"replacement.png")
         save_values(self.catalog,self.backend,self.slug,1,self.article["digest"],self.values(changed),self.storage)
         transport=FakeTransport()
