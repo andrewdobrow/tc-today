@@ -4,22 +4,28 @@
 
 ## Hero
 
-- Current: **Two charged after St. Lucie County deputy spots stolen fuel trailer**
-- Recommended: **Two charged after St. Lucie County deputy spots stolen fuel trailer**
+- Current: **Surgeon urges Christmas e-bike safety as Martin County drafts riding rules**
+- Recommended: **Surgeon urges Christmas e-bike safety as Martin County drafts riding rules**
 - Recommendation: KEEP (not enforced)
 
 ## Top Stories deck
 
 | Rank | Current | Recommended | Score | Why |
 | ---: | --- | --- | ---: | --- |
-| 1 | HCA Florida St. Lucie Hospital plans $65 million expansion starting in January | HCA Florida St. Lucie Hospital plans $65 million expansion starting in January | 52 | importance 0; freshness 64.95; urgency 8/10 |
-| 2 | Woman charged with murder in Fort Pierce infant’s death gets $510,000 bond | Woman charged with murder in Fort Pierce infant’s death gets $510,000 bond | 48 | importance 0; freshness 20.01; urgency 8/10; validated material update |
-| 3 | Man arrested in Christmas Eve vehicle burglaries in St. Lucie County | Man arrested in Christmas Eve vehicle burglaries in St. Lucie County | 47 | importance 0; freshness 59.99; urgency 6/10 |
-| 4 | Florida animal cruelty hotline draws 1,665 calls, leads to rescues | Florida animal cruelty hotline draws 1,665 calls, leads to rescues | 47 | importance 0; freshness 59.98; urgency 5/10; validated material update |
+| 1 | HCA Florida St. Lucie Hospital plans $65 million expansion starting in January | Woman charged with murder admitted putting Fort Pierce baby on toilet alive, report says | 67 | importance 0; freshness 99.96; urgency 8/10; validated material update |
+| 2 | Woman charged with murder admitted putting Fort Pierce baby on toilet alive, report says | Two charged after St. Lucie County deputy spots stolen fuel trailer | 57 | importance 0; freshness 95.02; urgency 7/10 |
+| 3 | Firefighters, volunteers deliver Christmas gifts to St. Lucie County children | Firefighters, volunteers deliver Christmas gifts to St. Lucie County children | 55 | importance 0; freshness 99.97; urgency 5/10 |
+| 4 | Florida animal cruelty hotline draws 1,665 calls, leads to rescues | HCA Florida St. Lucie Hospital plans $65 million expansion starting in January | 51 | importance 0; freshness 60.0; urgency 8/10; -4 county saturation |
+| 5 | Man arrested in Christmas Eve vehicle burglaries in St. Lucie County | Florida animal cruelty hotline draws 1,665 calls, leads to rescues | 46 | importance 0; freshness 55.03; urgency 5/10; validated material update |
+| 6 | Two charged after St. Lucie County deputy spots stolen fuel trailer | Man arrested in Christmas Eve vehicle burglaries in St. Lucie County | 46 | importance 0; freshness 55.05; urgency 6/10; -6 category saturation; -8 county saturation |
 
 ## Recommended moves
 
-No top-deck moves recommended.
+- **Two charged after St. Lucie County deputy spots stolen fuel trailer**: 6 → 2 — importance 0; freshness 95.02; urgency 7/10
+- **HCA Florida St. Lucie Hospital plans $65 million expansion starting in January**: 1 → 4 — importance 0; freshness 60.0; urgency 8/10; -4 county saturation
+- **Woman charged with murder admitted putting Fort Pierce baby on toilet alive, report says**: 2 → 1 — importance 0; freshness 99.96; urgency 8/10; validated material update
+- **Florida animal cruelty hotline draws 1,665 calls, leads to rescues**: 4 → 5 — importance 0; freshness 55.03; urgency 5/10; validated material update
+- **Man arrested in Christmas Eve vehicle burglaries in St. Lucie County**: 5 → 6 — importance 0; freshness 55.05; urgency 6/10; -6 category saturation; -8 county saturation
 
 ## Guardrails
 
