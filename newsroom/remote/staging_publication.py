@@ -16,7 +16,7 @@ import traceback
 
 import cloudflare_release as cloud
 import hosted_staging as stage
-from cms_cloudflare_publish import (copy_approvals, deploy_with_backend,
+from cms_cloudflare_publish import (staging_approvals, deploy_with_backend,
                                     publisher_dir, staging_context, verify_publisher, change_scope)
 from editorial_authority import connect, replay, state
 from publication_guard import validate_overlay
@@ -99,17 +99,18 @@ class StagingPublisher:
                 if verified != head:
                     raise ValueError("Approval chain changed during review")
                 if not active:
-                    return {"status": "empty", "reason": "Approve a saved text revision before publishing."}
+                    return {"status": "empty", "reason": "Approve a saved text or retained-gallery revision before publishing."}
                 try:
-                    copy_approvals(active)
+                    staging_approvals(active)
                 except ValueError:
-                    return {"status": "blocked", "reason": "This staging publisher currently supports only text edits, without new image delivery."}
+                    return {"status": "blocked", "reason": "This staging publisher supports text and edits to existing carousel photos with the lead unchanged. New image delivery is not enabled."}
                 if history and history[-1][2]["status"] == "verified" and history[-1][2]["ledger_head"] == head:
                     released = history[-1][2]
                     return {"status": "current", "version": version, "head": head,
                             "changed_files": released["changed_files"], "count": released["approved_articles"],
                             "change_scope":released.get("change_scope"),
                             "timings_seconds":released.get("timings_seconds"),
+                            "gallery_count":released.get("readback",{}).get("approved_gallery_articles",0),
                             "url": "https://" + cloud.HOST}
                 articles = [{"slug": entry["slug"], "fields": sorted(entry["locks"]),
                              "headline": entry["locks"].get("headline", {}).get("desired", entry["slug"])}
@@ -140,7 +141,7 @@ class StagingPublisher:
                     verified,active,_=state(db)
                     if verified!=head or head!=last["ledger_head"]:
                         raise ValueError("Approval head changed during audit")
-                    slugs=copy_approvals(active)
+                    slugs,_=staging_approvals(active)
                     overlay=w/"overlay"
                     replay(self.workspace/"source",db,overlay,public_presentation=True)
                     manifest=validate_overlay(self.workspace/"source",overlay,head)
@@ -202,3 +203,4 @@ class StagingPublisher:
             print("TCT_STAGING_PUBLISH_FAILED", type(error).__name__, locations, flush=True)
             with self._lock:
                 self._job = {"status": "failed", "phase": self._job.get("phase", "unknown")}
+

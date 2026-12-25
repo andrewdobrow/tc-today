@@ -1,4 +1,4 @@
-"""Explicit, copy-only CMS publication to the private Cloudflare staging Worker.
+"""Explicit copy and retained-gallery CMS publication to the private Cloudflare staging Worker.
 
 This is a rehearsal, not a cutover. No production Git, DNS, Bunny, membership,
 service-role key, or production workflow access. All approvals are replayed on
@@ -15,6 +15,7 @@ import http.client
 import json
 import os
 from pathlib import Path
+from urllib.parse import urlsplit
 import secrets
 import stat
 import sys
@@ -35,6 +36,7 @@ from remote_authority import mirror
 from shared_editor import Auth
 
 COPY_FIELDS = frozenset({"headline", "teaser", "body_html"})
+RETAINED_GALLERY_FIELDS = frozenset({"carousel_images", "hero_html"})
 
 
 def staging_context(workspace, *, verify_bytes=True):
@@ -71,14 +73,55 @@ def init(workspace):
     }, sort_keys=True))
 
 
-def copy_approvals(active):
+def retained_gallery(approval):
+    """A no-delivery approval may change only existing slides and their metadata.
+
+    The archive cover may be a hosted variant of the first slide. Retain both
+    exact references independently; never treat them as interchangeable URLs.
+    """
+    locks=approval["locks"];gallery=locks["carousel_images"]
+    accepted=gallery.get("accepted");desired=gallery.get("desired")
+    if (not isinstance(accepted,list) or not accepted or not isinstance(desired,list)
+            or not desired or desired not in accepted or not isinstance(approval.get("lead_url"),str)):
+        raise ValueError("Invalid retained gallery approval")
+    def urls(photos):
+        if not isinstance(photos,list) or not 1<=len(photos)<=30:
+            raise ValueError("Invalid retained gallery length")
+        result=[]
+        for photo in photos:
+            value=photo.get("url") if isinstance(photo,dict) else None
+            if not isinstance(value,str):raise ValueError("Invalid retained gallery reference")
+            u=urlsplit(value)
+            if (u.scheme!="https" or not u.hostname or u.username or u.password
+                    or u.hostname=="newsroom-staging.invalid"):
+                raise ValueError("Unapproved private or invalid gallery reference")
+            result.append(value)
+        if len(set(result))!=len(result):raise ValueError("Duplicate retained gallery photo")
+        return result
+    urls([{"url":approval["lead_url"]}])
+    original=urls(accepted[0]);lead=original[0];allowed=set(original)
+    for photos in accepted:
+        current=urls(photos)
+        if current[0]!=lead or not set(current)<=allowed:
+            raise ValueError("New photos or a new first slide require separate verified delivery")
+    return {"slug":approval["slug"],"lead_url":approval["lead_url"],"photos":desired}
+
+
+def staging_approvals(active):
+    """Allow copy and retained-gallery approvals only; no new image delivery."""
     if not active:
-        raise ValueError("Approve a text-only draft in the staging editor first")
+        raise ValueError("Approve a saved text or retained-gallery revision first")
+    galleries={}
     for approval in active.values():
         fields = set(approval.get("locks", {}))
-        if not fields or not fields <= COPY_FIELDS or approval.get("receipts"):
-            raise ValueError("This rehearsal permits only approved text changes; no image delivery")
-    return tuple(sorted({a["slug"] for a in active.values()}))
+        if not fields or not fields <= COPY_FIELDS | RETAINED_GALLERY_FIELDS or approval.get("receipts"):
+            raise ValueError("This rehearsal permits approved copy and retained gallery edits; new image delivery is disabled")
+        if fields & RETAINED_GALLERY_FIELDS:
+            if not RETAINED_GALLERY_FIELDS<=fields:
+                raise ValueError("Gallery metadata and rendered hero must be approved together")
+            gallery=retained_gallery(approval)
+            galleries[gallery["slug"]]=gallery
+    return tuple(sorted({a["slug"] for a in active.values()})),galleries
 
 
 def change_scope(manifest,slugs):
@@ -99,7 +142,7 @@ def change_scope(manifest,slugs):
 
 
 def prepare(work, w, receipt, db, head, active):
-    slugs = copy_approvals(active)
+    slugs,galleries = staging_approvals(active)
     timings={};started=time.monotonic()
     candidate = work / "source"
     print("Preparing a disposable copy of the validated newsroom source...", flush=True)
@@ -137,7 +180,8 @@ def prepare(work, w, receipt, db, head, active):
     bundle = work / "bundle"
     artifact = build(candidate, bundle)
     readback = http_readback(bundle / "site", artifact,
-                             extra_paths=tuple("articles/" + slug + ".html" for slug in slugs))
+                             extra_paths=tuple("articles/" + slug + ".html" for slug in slugs),
+                             **({"approved_galleries":galleries} if galleries else {}))
     timings["artifact_and_readback"]=round(time.monotonic()-started,3);started=time.monotonic()
     projection = work / "projection"
     projection.mkdir(mode=0o700)
@@ -317,3 +361,4 @@ def main():
 
 if __name__ == "__main__":
     raise SystemExit(main())
+

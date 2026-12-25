@@ -421,8 +421,14 @@ def replay(root,db,output,*,allow_simulated=False,public_presentation=False):
         after=ArticlePage(markup).evidence()
         if material_anchor(row,after)!=entry["anchor"] or after["canonical_links"]!=before["canonical_links"] or after["byline"]!=before["byline"]:
             raise ValueError("Replay changed canonical publication metadata")
-        if gallery and [p["url"] for p in gallery]!=[img.get("src") for img in after["hero_images"]]:
+        if gallery and ([(p["url"],p.get("alt","")) for p in gallery]
+                        !=[(img.get("src"),img.get("alt","")) for img in after["hero_images"]]):
             raise ValueError("Replay gallery and archive disagree")
+        if gallery and not feature:
+            if (not before["hero_images"] or before["hero_images"][0].get("src")!=after["hero_images"][0].get("src")
+                    or feature_metadata(before)!=feature_metadata(after)
+                    or schema_image(before)!=schema_image(after)):
+                raise ValueError("Retained gallery changed the lead or social image metadata")
         if feature and (after["meta"].get("og:image")!=[feature["image_url"]] or after["meta"].get("twitter:image")!=[feature["image_url"]]):
             raise ValueError("Replayed image and social metadata disagree")
         if "hero_html" not in locks and before["hero_images"]!=after["hero_images"]:
@@ -546,4 +552,5 @@ def main():
     print(json.dumps(result,ensure_ascii=False,indent=2))
 
 if __name__=="__main__":main()
+
 

@@ -502,7 +502,7 @@ class App:
                             stages={"preparing":"Preparing approved edits","validating":"Validating the public artifact","uploading":"Deploying to Cloudflare staging","verifying":"Verifying deployment and private access"}
                             body+='<section class="panel"><h2>'+ui.esc(stages.get(view.get("phase"),"Publishing"))+'</h2><p>Keep the Codespace running while publication is in progress.</p><a class="button secondary" href="/staging-publication">Refresh status</a></section>'
                         elif kind=="current":
-                            body+='<section class="panel"><h2>Approved edits are deployed</h2><p>'+str(view["count"])+' approved articles · '+str(view["changed_files"])+' changed files</p><p>Active Worker version: '+ui.esc(view["version"])+'</p><a class="button" href="'+ui.esc(view["url"])+'" target="_blank" rel="noopener noreferrer">Open staging website</a></section>'
+                            body+='<section class="panel"><h2>Approved edits are deployed</h2><p>'+str(view["count"])+' approved articles · '+str(view["changed_files"])+' changed files</p>'+ (('<p>'+str(view["gallery_count"])+' approved gallery revisions verified</p>') if view.get("gallery_count") else '') +'<p>Active Worker version: '+ui.esc(view["version"])+'</p><a class="button" href="'+ui.esc(view["url"])+'" target="_blank" rel="noopener noreferrer">Open staging website</a></section>'
                             scope=view.get("change_scope")
                             audited=False
                             if scope is None and q.get("scope")==["1"]:
@@ -698,7 +698,7 @@ class App:
                         if self.delivery_client is not None and self.delivery_client.mode=="bunny_verified":
                             confirmation='<p class="notice">Approval uploads these exact new image bytes to the public Bunny CDN. The article itself is not published. Verify rights and credits first.</p><form action="/approve" method="post">'+field("token",session.csrf)+field("review",review.nonce)+'<label><input type="checkbox" name="public_consent" value="1" required> I am authorized to publish these images and approve public CDN delivery.</label><button>Deliver images and approve revision</button></form>'
                         else:
-                            confirmation='<p class="notice">Public Bunny delivery is disabled in this preview. The staged photos remain private; approval is blocked until verified delivery is enabled.</p>'
+                            confirmation='<p class="notice">Public Bunny delivery is disabled in this preview. The staged new photos remain private; approval is blocked until verified delivery is enabled. You can still approve and publish existing carousel edits that retain the first photo.</p>'
                     else:
                         confirmation='<form action="/approve" method="post">'+field("token",session.csrf)+field("review",review.nonce)+'<button>Approve exact saved revision</button></form>'
                     body='<div class="heading"><div><h1>Review editorial approval</h1><p>Saved revision '+str(revision)+' · '+str(len(m["files"]))+' verified staged files</p></div><span class="badge warn">Not published</span></div><section class="panel"><h2>'+ui.esc(p["headline"])+'</h2><p>'+ui.esc(p["teaser"])+'</p><div class="rich-editor">'+m["review_body_html"]+'</div></section>'+preview_media+'<section class="panel"><h2>Approval checks</h2><p>'+ui.esc(m.get("operation","Retained gallery"))+' · '+str(len(m.get("diagnostics",[])))+' reference diagnostics</p><p>Only this exact source, revision and approval head can be confirmed. No changes go live.</p><details><summary>Staged publication surfaces</summary><ul>'+''.join('<li>'+ui.esc(x["path"])+'</li>' for x in m["files"][:100])+'</ul></details>'+confirmation+'</section><a href="'+ui.esc(ui.article_link(slug))+'">Return to article</a>'
@@ -781,3 +781,4 @@ def main():
 
 
 if __name__=="__main__":main()
+

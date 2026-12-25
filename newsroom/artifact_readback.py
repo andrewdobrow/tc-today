@@ -68,7 +68,29 @@ class Quiet(SimpleHTTPRequestHandler):
         return None
 
 
-def http_readback(stage, manifest, *, extra_paths=()):
+def verify_approved_galleries(archive,read,approved_galleries):
+    """Verify exact approved order, alt text, unchanged cover and local image bytes."""
+    total=0
+    for slug,approved in sorted(approved_galleries.items()):
+        matches=[row for row in archive if row.get("slug")==slug]
+        if (len(matches)!=1 or matches[0].get("carousel_images")!=approved["photos"]
+                or matches[0].get("image_url")!=approved["lead_url"]):
+            raise ArtifactError("Approved retained gallery or archive cover differs on HTTP readback")
+        markup=read("articles/"+slug+".html").decode()
+        page=ArticlePage(markup).evidence()
+        expected=[(p["url"],p.get("alt","")) for p in approved["photos"]]
+        actual=[(p.get("src"),p.get("alt","")) for p in page["hero_images"]]
+        if actual!=expected:
+            raise ArtifactError("Approved gallery image order or alt text differs on HTTP readback")
+        for url,_ in actual:
+            u=urlsplit(url)
+            if u.hostname in {"treasurecoast.today","www.treasurecoast.today"}:
+                read(u.path.lstrip("/"))
+        total+=len(actual)
+    return total
+
+
+def http_readback(stage, manifest, *, extra_paths=(), approved_galleries=None):
     entries = {e["path"]: e for e in manifest["files"]}
     server = ThreadingHTTPServer(("127.0.0.1",0), partial(Quiet, directory=str(stage)))
     thread = Thread(target=server.serve_forever, daemon=True)
@@ -126,7 +148,12 @@ def http_readback(stage, manifest, *, extra_paths=()):
                     if u.hostname in {"treasurecoast.today","www.treasurecoast.today"}:
                         read(u.path.lstrip("/"))
                 gallery = len(actual)
-        return {"http_targets":len(tested), "sponsored_http_pages":sponsors, "real_infusions_gallery":gallery}
+        result={"http_targets":len(tested), "sponsored_http_pages":sponsors, "real_infusions_gallery":gallery}
+        if approved_galleries:
+            total=verify_approved_galleries(archive,read,approved_galleries)
+            result.update(http_targets=len(tested),approved_gallery_articles=len(approved_galleries),
+                          approved_gallery_photos=total)
+        return result
     finally:
         server.shutdown()
         server.server_close()
@@ -152,3 +179,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
