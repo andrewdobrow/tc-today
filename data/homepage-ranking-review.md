@@ -4,28 +4,27 @@
 
 ## Hero
 
-- Current: **Palm City family's 3,943 nutcrackers keep a loved one's memory alive**
+- Current: **Surgeon urges Christmas e-bike safety as Martin County drafts riding rules**
 - Recommended: **Surgeon urges Christmas e-bike safety as Martin County drafts riding rules**
-- Recommendation: CHANGE (not enforced)
+- Recommendation: KEEP (not enforced)
 
 ## Top Stories deck
 
 | Rank | Current | Recommended | Score | Why |
 | ---: | --- | --- | ---: | --- |
-| 1 | Surgeon urges Christmas e-bike safety as Martin County drafts riding rules | Surgeon urges Christmas e-bike safety as Martin County drafts riding rules | 52 | importance 0; freshness 64.92; urgency 8/10 |
-| 2 | HCA Florida St. Lucie Hospital plans $65 million expansion starting in January | Woman charged with murder admitted putting Fort Pierce baby on toilet alive, report says | 52 | importance 0; freshness 64.92; urgency 5/10; validated material update |
-| 3 | Woman charged with murder admitted putting Fort Pierce baby on toilet alive, report says | Two charged after St. Lucie County deputy spots stolen fuel trailer | 49 | importance 0; freshness 59.98; urgency 7/10 |
-| 4 | Two charged after St. Lucie County deputy spots stolen fuel trailer | Firefighters, volunteers deliver Christmas gifts to St. Lucie County children | 46 | importance 0; freshness 64.94; urgency 5/10 |
-| 5 | Man arrested in Christmas Eve vehicle burglaries in St. Lucie County | HCA Florida St. Lucie Hospital plans $65 million expansion starting in January | 43 | importance 0; freshness 24.96; urgency 8/10; -4 county saturation |
-| 6 | Firefighters, volunteers deliver Christmas gifts to St. Lucie County children | Man arrested in Christmas Eve vehicle burglaries in St. Lucie County | 38 | importance 0; freshness 20.01; urgency 6/10; -6 category saturation; -8 county saturation |
+| 1 | HCA Florida St. Lucie Hospital plans $65 million expansion starting in January | Woman charged with murder admitted putting Fort Pierce baby on toilet alive, report says | 51 | importance 0; freshness 60.06; urgency 5/10; validated material update |
+| 2 | Woman charged with murder admitted putting Fort Pierce baby on toilet alive, report says | Two charged after St. Lucie County deputy spots stolen fuel trailer | 48 | importance 0; freshness 55.11; urgency 7/10 |
+| 3 | Two charged after St. Lucie County deputy spots stolen fuel trailer | Firefighters, volunteers deliver Christmas gifts to St. Lucie County children | 45 | importance 0; freshness 60.07; urgency 5/10 |
+| 4 | Firefighters, volunteers deliver Christmas gifts to St. Lucie County children | Palm City family's 3,943 nutcrackers keep a loved one's memory alive | 42 | importance 0; freshness 66.73; urgency 3/10 |
+| 5 | Palm City family's 3,943 nutcrackers keep a loved one's memory alive | HCA Florida St. Lucie Hospital plans $65 million expansion starting in January | 42 | importance 0; freshness 20.1; urgency 8/10; -4 county saturation |
 
 ## Recommended moves
 
-- **HCA Florida St. Lucie Hospital plans $65 million expansion starting in January**: 2 → 5 — importance 0; freshness 24.96; urgency 8/10; -4 county saturation
-- **Firefighters, volunteers deliver Christmas gifts to St. Lucie County children**: 6 → 4 — importance 0; freshness 64.94; urgency 5/10
-- **Woman charged with murder admitted putting Fort Pierce baby on toilet alive, report says**: 3 → 2 — importance 0; freshness 64.92; urgency 5/10; validated material update
-- **Two charged after St. Lucie County deputy spots stolen fuel trailer**: 4 → 3 — importance 0; freshness 59.98; urgency 7/10
-- **Man arrested in Christmas Eve vehicle burglaries in St. Lucie County**: 5 → 6 — importance 0; freshness 20.01; urgency 6/10; -6 category saturation; -8 county saturation
+- **HCA Florida St. Lucie Hospital plans $65 million expansion starting in January**: 1 → 5 — importance 0; freshness 20.1; urgency 8/10; -4 county saturation
+- **Woman charged with murder admitted putting Fort Pierce baby on toilet alive, report says**: 2 → 1 — importance 0; freshness 60.06; urgency 5/10; validated material update
+- **Two charged after St. Lucie County deputy spots stolen fuel trailer**: 3 → 2 — importance 0; freshness 55.11; urgency 7/10
+- **Firefighters, volunteers deliver Christmas gifts to St. Lucie County children**: 4 → 3 — importance 0; freshness 60.07; urgency 5/10
+- **Palm City family's 3,943 nutcrackers keep a loved one's memory alive**: 5 → 4 — importance 0; freshness 66.73; urgency 3/10
 
 ## Guardrails
 
