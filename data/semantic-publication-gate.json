@@ -1,7 +1,7 @@
 {
   "schema_version": 5,
   "gate_version": "2.0",
-  "generated_at": "2026-12-25T23:51:40.407217+00:00",
+  "generated_at": "2026-12-26T02:50:12.019606+00:00",
   "policy": {
     "recent_window_days": 7,
     "max_candidates": 4,
@@ -70,8 +70,8 @@
     "no_candidate_passes": 25,
     "duplicates_preserved": 0,
     "canonical_updates_selected": 0,
-    "new_stories_allowed": 1,
-    "retroactive_rows_retained": 24,
+    "new_stories_allowed": 0,
+    "retroactive_rows_retained": 25,
     "holds": 0,
     "retroactive_redirects": 0,
     "registry_story_records_merged": 0,
@@ -81,21 +81,21 @@
     "material_update_redirects": 0,
     "material_update_holds": 0,
     "material_update_replays_suppressed": 0,
-    "pre_generation_materiality_evaluations": 2,
+    "pre_generation_materiality_evaluations": 3,
     "pre_generation_materiality_promotions": 0,
-    "pre_generation_materiality_duplicates": 1,
+    "pre_generation_materiality_duplicates": 2,
     "pre_generation_materiality_holds": 1,
     "pre_generation_materiality_model_calls": 1,
-    "pre_generation_materiality_cache_hits": 1,
-    "terminal_permalink_evaluations": 1,
-    "terminal_permalink_candidate_pairs": 12,
-    "terminal_permalink_model_calls": 1,
+    "pre_generation_materiality_cache_hits": 2,
+    "terminal_permalink_evaluations": 0,
+    "terminal_permalink_candidate_pairs": 0,
+    "terminal_permalink_model_calls": 0,
     "terminal_permalink_cache_hits": 0,
     "terminal_permalink_resolution_evaluations": 0,
     "terminal_permalink_resolution_model_calls": 0,
     "terminal_permalink_resolution_cache_hits": 0,
     "terminal_permalink_holds_resolved": 0,
-    "terminal_permalink_new_authorized": 1,
+    "terminal_permalink_new_authorized": 0,
     "terminal_permalink_duplicates_blocked": 0,
     "terminal_permalink_updates_routed": 0,
     "terminal_permalink_holds": 0,
@@ -154,16 +154,46 @@
       "semantic_action": "hold",
       "confidence": 0.99,
       "shared_anchors": [
-        "Both incidents occurred in St. Lucie County and involved the St. Lucie County Sheriff's Office."
+        "Both incidents occurred in St. Lucie County and involved the St. Lucie County Sheriff’s Office."
       ],
       "novel_facts": [
         "The incoming article reports a pedestrian fatally struck by a Brightline train in the 5800 block of Old Dixie Highway in Fort Pierce.",
-        "Deputies are investigating the train incident and advise motorists to exercise caution nearby."
+        "The sheriff’s office says the circumstances of the train-pedestrian incident remain under investigation."
       ],
       "reason": "Model contradicted the already-proven canonical identity; preserve existing canonical and retry on a later run.",
       "validation_errors": [
         "known_canonical_identity_conflict"
       ]
+    },
+    {
+      "category_key": "st_lucie",
+      "source_headline": "Skeletal remains found at St. Lucie County solar farm identified as Davie man - WPBF",
+      "source_url": "https://www.wpbf.com/article/fort-pierce-human-remains-st-lucie-county/74762347",
+      "canonical_slug": "2026-12-16-skeletal-human-remains-found-at-minute-maid-road-solar-farm-in-st-lucie-county",
+      "canonical_headline": "Remains found at St. Lucie County solar farm identified as 30-year-old Davie man",
+      "canonical_is_custom": false,
+      "identity_basis": "registry_same_event_and_persistent_story_skip",
+      "eligibility_reason": "newer_source_requires_materiality_decision",
+      "evaluated": true,
+      "promoted": false,
+      "cache_hit": true,
+      "model_call": false,
+      "action": "preserve_existing_canonical",
+      "semantic_status": "validated",
+      "semantic_action": "duplicate_use_existing_canonical",
+      "confidence": 0.99,
+      "shared_anchors": [
+        "Skeletal remains discovered Wednesday, Dec. 16, at a solar farm on Minute Maid Road in St. Lucie County",
+        "Remains identified as Stephen Gibbs II of Davie",
+        "Gibbs' vehicle located approximately four miles from the remains",
+        "Ongoing St. Lucie County Sheriff's Office investigation with Florida Highway Patrol assistance"
+      ],
+      "novel_facts": [
+        "The incoming article explicitly states that the cause of death has not yet been determined.",
+        "The incoming article specifies that Gibbs' vehicle was located along Florida's Turnpike near mile marker 161."
+      ],
+      "reason": "The canonical already reports the identification and ongoing investigation, with more extensive investigative details. The incoming article's undetermined-cause statement and more precise vehicle location add limited clarification, not a new finding, consequential change in investigative status, or independently newsworthy development.",
+      "validation_errors": []
     }
   ],
   "decisions": [
@@ -648,7 +678,7 @@
       }
     },
     {
-      "phase": "forward_publication",
+      "phase": "retroactive_recent_archive_repair",
       "incoming_headline": "Palm City family's 3,943 nutcrackers keep a loved one's memory alive",
       "incoming_source_url": "https://cbs12.com/news/local/the-nut-haus-palm-city-family-keeps-christmas-up-year-round",
       "incoming_story_id": "story_036266",
@@ -666,176 +696,6 @@
         "reason": "No recent fuzzy candidates crossed the retrieval threshold.",
         "validation_errors": []
       }
-    },
-    {
-      "phase": "terminal_permalink_authority",
-      "gate_version": "1.2",
-      "resolution_version": "1.0",
-      "model": "gpt-6.1-sol",
-      "incoming_headline": "Palm City family's 3,943 nutcrackers keep a loved one's memory alive",
-      "incoming_source_url": "https://cbs12.com/news/local/the-nut-haus-palm-city-family-keeps-christmas-up-year-round",
-      "incoming_story_id": "story_036266",
-      "candidates": [
-        {
-          "slug": "2026-12-13-palm-city-house-fire-leaves-homeowner-with-minor-burns-prompts-evacuations",
-          "headline": "Palm City house fire that injured homeowner ruled accidental",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.4968,
-          "retrieval_score": 0.4838,
-          "reasons": [
-            "publication_gap_9_days"
-          ]
-        },
-        {
-          "slug": "2026-12-25-firefighters-volunteers-deliver-christmas-gifts-to-st-lucie-county-children",
-          "headline": "Firefighters, volunteers deliver Christmas gifts to St. Lucie County children",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.4608,
-          "retrieval_score": 0.4208,
-          "reasons": [
-            "publication_gap_0_days"
-          ]
-        },
-        {
-          "slug": "2026-12-24-florida-animal-cruelty-hotline-draws-1665-calls-leads-to-rescues",
-          "headline": "Florida animal cruelty hotline draws 1,665 calls, leads to rescues",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.4268,
-          "retrieval_score": 0.3898,
-          "reasons": [
-            "publication_gap_1_days"
-          ]
-        },
-        {
-          "slug": "2026-12-25-surgeon-urges-christmas-e-bike-safety-as-martin-county-drafts-riding-rules",
-          "headline": "Surgeon urges Christmas e-bike safety as Martin County drafts riding rules",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.4188,
-          "retrieval_score": 0.3788,
-          "reasons": [
-            "publication_gap_0_days"
-          ]
-        },
-        {
-          "slug": "2026-12-18-st-lucie-county-firefighters-fulfill-austin-hodges-graduation-promise-to-sister",
-          "headline": "St. Lucie County firefighters seek $7,500 for Hodge brothers memorial run to Tallahassee",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.4143,
-          "retrieval_score": 0.3863,
-          "reasons": [
-            "publication_gap_4_days"
-          ]
-        },
-        {
-          "slug": "2026-12-16-port-st-lucie-driver-faces-upgraded-charge-in-fatal-scooter-hit-and-run",
-          "headline": "Port St. Lucie driver faces upgraded charge in fatal scooter hit-and-run",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.4117,
-          "retrieval_score": 0.3987,
-          "reasons": [
-            "publication_gap_9_days"
-          ]
-        },
-        {
-          "slug": "2026-12-20-palm-city-skydiving-instructor-loses-30000-in-bank-impersonation-scam",
-          "headline": "Palm City skydiving instructor loses more than $30,000 in bank impersonation scam",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.403,
-          "retrieval_score": 0.378,
-          "reasons": [
-            "publication_gap_5_days"
-          ]
-        },
-        {
-          "slug": "2026-12-24-man-arrested-in-christmas-eve-vehicle-burglaries-in-st-lucie-county",
-          "headline": "Man arrested in Christmas Eve vehicle burglaries in St. Lucie County",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.3926,
-          "retrieval_score": 0.3556,
-          "reasons": [
-            "publication_gap_1_days"
-          ]
-        },
-        {
-          "slug": "2026-12-23-creative-arts-academy-of-st-lucie-names-hailey-baccaray-outstanding-first-year-t",
-          "headline": "Creative Arts Academy of St. Lucie names Hailey Baccaray Outstanding First-Year Teacher",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.3851,
-          "retrieval_score": 0.3511,
-          "reasons": [
-            "publication_gap_2_days"
-          ]
-        },
-        {
-          "slug": "2026-12-14-indian-river-county-school-board-picks-christina-jacobs-as-preferred-superintend",
-          "headline": "Indian River County school board picks Jacobs as preferred superintendent candidate",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.3839,
-          "retrieval_score": 0.3739,
-          "reasons": [
-            "publication_gap_11_days"
-          ]
-        },
-        {
-          "slug": "2026-12-18-seven-children-removed-from-suspected-martin-county-drug-house-three-arrested",
-          "headline": "Seven children removed from suspected Port Salerno drug house; three arrested",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.3756,
-          "retrieval_score": 0.3566,
-          "reasons": [
-            "publication_gap_7_days"
-          ]
-        },
-        {
-          "slug": "2026-12-25-two-charged-after-st-lucie-county-deputy-spots-stolen-fuel-trailer",
-          "headline": "Two charged after St. Lucie County deputy spots stolen fuel trailer",
-          "terminal_recall_tier": 1,
-          "terminal_recall_score": 0.375,
-          "retrieval_score": 0.335,
-          "reasons": [
-            "publication_gap_0_days"
-          ]
-        }
-      ],
-      "initial_decision": {
-        "status": "validated",
-        "action": "new_story",
-        "recommended_action": "new_story",
-        "selected_candidate_slug": "",
-        "same_real_world_event": false,
-        "material_new_update": false,
-        "independently_newsworthy_followup": false,
-        "confidence": 1.0,
-        "shared_anchors": [],
-        "novel_facts": [
-          "Kari and Ken Vander Werf maintain a year-round display of 3,943 nutcrackers in their Palm City home.",
-          "The collection helps preserve the memory of Kari's mother, Ken's wife, who died in 2022.",
-          "The family began collecting in 1998 and recently added 79 nutcrackers."
-        ],
-        "reason": "No candidate covers the Vander Werf family or its nutcracker collection. Shared Palm City geography or Christmas themes do not connect this feature to any candidate's real-world event.",
-        "validation_errors": [],
-        "consistency_repairs": []
-      },
-      "resolution_decision": {},
-      "decision": {
-        "status": "validated",
-        "action": "new_story",
-        "recommended_action": "new_story",
-        "selected_candidate_slug": "",
-        "same_real_world_event": false,
-        "material_new_update": false,
-        "independently_newsworthy_followup": false,
-        "confidence": 1.0,
-        "shared_anchors": [],
-        "novel_facts": [
-          "Kari and Ken Vander Werf maintain a year-round display of 3,943 nutcrackers in their Palm City home.",
-          "The collection helps preserve the memory of Kari's mother, Ken's wife, who died in 2022.",
-          "The family began collecting in 1998 and recently added 79 nutcrackers."
-        ],
-        "reason": "No candidate covers the Vander Werf family or its nutcracker collection. Shared Palm City geography or Christmas themes do not connect this feature to any candidate's real-world event.",
-        "validation_errors": [],
-        "consistency_repairs": []
-      }
     }
   ],
   "archive_repairs": [],
@@ -843,36 +703,11 @@
   "material_updates": [],
   "registry_consolidation": {
     "status": "no_changes",
-    "directives_considered": 13,
+    "directives_considered": 12,
     "story_records_merged": 0,
     "aliases_written": 0,
     "already_consolidated": 0,
     "skipped": [
-      {
-        "source_story_id": "story_036001",
-        "target_story_id": "story_035803",
-        "target_slug": "2026-12-22-man-arrested-in-martin-county-after-allegedly-grabbing-14-year-old-in-car",
-        "incoming_headline": "Man arrested, accused of grabbing girl’s arm inside car at Martin County Walgreens",
-        "confidence": 0.99,
-        "shared_anchors": [
-          "A 27-year-old identified as Roberto Carlos Mendoza or Mendoza-Mendoza allegedly opened a passenger door and grabbed a 14-year-old girl's arm in Martin County.",
-          "The girl moved into the back seat while her mother threatened to use a firearm.",
-          "The suspect approached another vehicle before leaving in a pickup truck with another man.",
-          "Deputies located the pickup and arrested the suspect on charges including burglary and battery."
-        ],
-        "reason": "The distinctive suspect, victim, confrontation and arrest sequence establish the same incident. The incoming report adds a precise location and routine safety comments, but no consequential development or material change to the allegations, charges or outcome. Preserve the existing canonical without rewriting it.",
-        "relationship_type": "duplicate",
-        "novel_facts": [
-          "The incoming article places the incident at the Walgreens at Cove Road and U.S. 1.",
-          "Sheriff John Budensiek praised the mother and daughter and urged people to lock their vehicles even while sitting inside."
-        ],
-        "reason_code": "merge_would_contaminate_target",
-        "quarantine_reasons": [
-          "unsupported_sparse_event_merge"
-        ],
-        "resolved_source_story_id": "story_036001",
-        "resolved_target_story_id": "story_035803"
-      },
       {
         "source_story_id": "story_034254",
         "target_story_id": "custom:a2c1dca1b54f54d9b3879becb9ae3b9b",
@@ -1400,33 +1235,7 @@
         ]
       }
     ],
-    "rejected_directives": [
-      {
-        "source_story_id": "story_036001",
-        "target_story_id": "story_035803",
-        "target_slug": "2026-12-22-man-arrested-in-martin-county-after-allegedly-grabbing-14-year-old-in-car",
-        "incoming_headline": "Man arrested, accused of grabbing girl’s arm inside car at Martin County Walgreens",
-        "confidence": 0.99,
-        "shared_anchors": [
-          "A 27-year-old identified as Roberto Carlos Mendoza or Mendoza-Mendoza allegedly opened a passenger door and grabbed a 14-year-old girl's arm in Martin County.",
-          "The girl moved into the back seat while her mother threatened to use a firearm.",
-          "The suspect approached another vehicle before leaving in a pickup truck with another man.",
-          "Deputies located the pickup and arrested the suspect on charges including burglary and battery."
-        ],
-        "reason": "The distinctive suspect, victim, confrontation and arrest sequence establish the same incident. The incoming report adds a precise location and routine safety comments, but no consequential development or material change to the allegations, charges or outcome. Preserve the existing canonical without rewriting it.",
-        "relationship_type": "duplicate",
-        "novel_facts": [
-          "The incoming article places the incident at the Walgreens at Cove Road and U.S. 1.",
-          "Sheriff John Budensiek praised the mother and daughter and urged people to lock their vehicles even while sitting inside."
-        ],
-        "reason_code": "merge_would_contaminate_target",
-        "quarantine_reasons": [
-          "unsupported_sparse_event_merge"
-        ],
-        "resolved_source_story_id": "story_036001",
-        "resolved_target_story_id": "story_035803"
-      }
-    ],
+    "rejected_directives": [],
     "merges": []
   }
 }
