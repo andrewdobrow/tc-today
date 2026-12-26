@@ -7,9 +7,9 @@
     "resolver_version": "3.0",
     "relationship_engine_version": "1.5"
   },
-  "generated_at": "2026-12-26T13:50:19Z",
+  "generated_at": "2026-12-26T16:54:41Z",
   "mode": "enforce",
-  "publication_behavior_changed": false,
+  "publication_behavior_changed": true,
   "activation": {
     "activation_version": "1.1",
     "requested_mode": "enforce",
@@ -19,16 +19,72 @@
     "kill_switch": false,
     "maximum_actions_per_run": 8,
     "minimum_confidence": 1.0,
-    "recommendation_count": 0,
-    "enforceable_recommendation_count": 0,
-    "applied_action_count": 0,
+    "recommendation_count": 1,
+    "enforceable_recommendation_count": 1,
+    "applied_action_count": 1,
     "circuit_breaker_tripped": false,
-    "placements_before": 1,
-    "placements_after": 1,
-    "publication_behavior_changed": false,
+    "placements_before": 3,
+    "placements_after": 2,
+    "publication_behavior_changed": true,
     "current_regression_gate_passed": true,
-    "recommendations": [],
-    "applied_actions": [],
+    "recommendations": [
+      {
+        "action": "suppress_duplicate",
+        "enforceable": true,
+        "evidence": "guarded_same_story_stage_95",
+        "confidence": 0.96,
+        "source_url": "https://www.wflx.com/2026/12/24/man-arrested-after-allegedly-breaking-into-2-vehicles-st-lucie-county-christmas-eve/",
+        "headline": "Man charged in Christmas Eve vehicle burglaries in St. Lucie County",
+        "source_title_key": "man charged in christmas eve vehicle burglaries in st lucie county",
+        "incoming_article_id": "",
+        "target_article_id": "2026-12-24-man-arrested-in-christmas-eve-vehicle-burglaries-in-st-lucie-county",
+        "story_id": "story-adam-arrested-burglaries-burglary-charges-12265692",
+        "canonical_is_custom": false,
+        "canonical_title": "Man arrested in Christmas Eve vehicle burglaries in St. Lucie County",
+        "canonical_source": "",
+        "canonical_url": "https://treasurecoast.today/articles/2026-12-24-man-arrested-in-christmas-eve-vehicle-burglaries-in-st-lucie-county.html",
+        "reason": "Same story and safe normalized stage 'arrest-or-charges' at 96% confidence.",
+        "category": "crime",
+        "placement": "hero"
+      }
+    ],
+    "applied_actions": [
+      {
+        "action": "suppress_duplicate",
+        "enforceable": true,
+        "evidence": "guarded_same_story_stage_95",
+        "confidence": 0.96,
+        "source_url": "https://www.wflx.com/2026/12/24/man-arrested-after-allegedly-breaking-into-2-vehicles-st-lucie-county-christmas-eve/",
+        "headline": "Man charged in Christmas Eve vehicle burglaries in St. Lucie County",
+        "source_title_key": "man charged in christmas eve vehicle burglaries in st lucie county",
+        "incoming_article_id": "",
+        "target_article_id": "2026-12-24-man-arrested-in-christmas-eve-vehicle-burglaries-in-st-lucie-county",
+        "story_id": "story-adam-arrested-burglaries-burglary-charges-12265692",
+        "canonical_is_custom": false,
+        "canonical_title": "Man arrested in Christmas Eve vehicle burglaries in St. Lucie County",
+        "canonical_source": "",
+        "canonical_url": "https://treasurecoast.today/articles/2026-12-24-man-arrested-in-christmas-eve-vehicle-burglaries-in-st-lucie-county.html",
+        "reason": "Same story and safe normalized stage 'arrest-or-charges' at 96% confidence.",
+        "category": "crime",
+        "placement": "hero",
+        "slug": "",
+        "source_title": "Man charged in Christmas Eve vehicle burglaries in St. Lucie County",
+        "date": "Yesterday, 12:59 AM ET",
+        "category_key": "crime",
+        "is_custom": false,
+        "story_stage": "arrest-or-charges",
+        "decision": "SUPPRESSED_DUPLICATE",
+        "action_taken": true,
+        "eligible_for_activation": true,
+        "match_confidence": 96,
+        "matched_prior_slug": "2026-12-24-man-arrested-in-christmas-eve-vehicle-burglaries-in-st-lucie-county",
+        "matched_prior_headline": "Man arrested in Christmas Eve vehicle burglaries in St. Lucie County",
+        "matched_prior_source": "",
+        "matched_prior_source_url": "https://treasurecoast.today/articles/2026-12-24-man-arrested-in-christmas-eve-vehicle-burglaries-in-st-lucie-county.html",
+        "matched_prior_is_custom": false,
+        "activation_managed": true
+      }
+    ],
     "enforcement_allowlist": [
       "custom_canonical_protection",
       "exact_normalized_title_identity",
@@ -49,21 +105,21 @@
   },
   "registry_path": "data/editorial_story_registry.json",
   "audit": {
-    "candidates_processed": 184,
+    "candidates_processed": 186,
     "routes": {
-      "generate_new": 14,
-      "skip": 170
+      "generate_new": 29,
+      "skip": 157
     },
     "eligibility": {
       "listing": 2,
-      "low_value": 145,
-      "publishable": 37
+      "low_value": 148,
+      "publishable": 36
     },
     "source_classes": {
-      "aggregator": 147,
+      "aggregator": 150,
       "local_news": 23,
-      "regional_news": 12,
-      "unknown": 2
+      "regional_news": 10,
+      "unknown": 3
     },
     "rejected_count": 2,
     "rejected_examples": [
@@ -89,8 +145,8 @@
   },
   "relationships": {
     "counts": {
-      "new_story": 15,
-      "same_event": 169
+      "new_story": 23,
+      "same_event": 163
     },
     "examples": [
       {
@@ -265,12 +321,14 @@
         "story_id": "story_036388",
         "title": "McArthur High School (Hollywood, FL) Basketball - MaxPreps",
         "event_key": "unknown-event-6a91fdcb91",
-        "relationship": "new_story",
-        "confidence": 0.0,
-        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "reason": "Exact event key already belongs to this story",
         "decision_trace": [
-          "Sparse event-key resolver guard: true",
-          "Resolver same-event merge bypassed: true"
+          "Relationship: same_event",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
+          "Confidence: 1.00"
         ]
       },
       {
@@ -557,13 +615,15 @@
         "story_id": "story_036388",
         "title": "McArthur High School (Hollywood, FL) Basketball - MaxPreps",
         "event_key": "unknown-event-6a91fdcb91",
-        "relationship": "new_story",
-        "confidence": 0.0,
-        "matched_existing": false,
-        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "matched_existing": true,
+        "reason": "Exact event key already belongs to this story",
         "decision_trace": [
-          "Sparse event-key resolver guard: true",
-          "Resolver same-event merge bypassed: true"
+          "Relationship: same_event",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
+          "Confidence: 1.00"
         ]
       },
       {
@@ -683,17 +743,17 @@
     "milestones": {},
     "reason_codes": {},
     "examples": [],
-    "retrospective_candidate_count": 14,
+    "retrospective_candidate_count": 13,
     "retrospective_high_confidence_candidate_count": 8,
     "retrospective_activation_eligible_candidate_count": 5,
     "retrospective": {
       "mode": "retrospective_observe_only",
       "publication_behavior_changed": false,
       "stories_with_timelines": 358,
-      "timeline_entries_examined": 1093,
-      "transitions_examined": 682,
+      "timeline_entries_examined": 1096,
+      "transitions_examined": 685,
       "candidate_scope": "distinct_article_transitions",
-      "candidate_count": 14,
+      "candidate_count": 13,
       "high_confidence_candidate_count": 8,
       "activation_eligible_candidate_count": 5,
       "same_source_evolution_count": 2,
@@ -773,9 +833,9 @@
           }
         }
       ],
-      "identity_anchor_rejected_count": 4,
-      "incoherent_transition_count": 4,
-      "incoherent_story_count": 4,
+      "identity_anchor_rejected_count": 3,
+      "incoherent_transition_count": 3,
+      "incoherent_story_count": 3,
       "incoherent_stories": [
         {
           "story_id": "story_032440",
@@ -811,42 +871,6 @@
                 "identity_anchor_missing"
               ],
               "prior_title_overlap": 0.384615
-            }
-          ]
-        },
-        {
-          "story_id": "story_032654",
-          "story_title": "4 Atlanta men accused of traveling more than 500 miles to burglarize Palm City home - WPTV",
-          "transition_count": 1,
-          "blocking_reasons": {
-            "timeline_identity_unanchored": 1
-          },
-          "examples": [
-            {
-              "prior_article": {
-                "article_id": "rss-328f04b2e8a9bba115d6",
-                "event_key": "unknown-event-9f12b6cf7e",
-                "published_at": "2026-12-08T21:43:02.756498+00:00",
-                "title": "4 Atlanta men accused of traveling more than 500 miles to burglarize Palm City home",
-                "source": "https://www.wptv.com/news/region-martin-county/palm-city/4-atlanta-men-accused-of-traveling-more-than-500-miles-to-burglarize-palm-city-home",
-                "url": "https://www.wptv.com/news/region-martin-county/palm-city/4-atlanta-men-accused-of-traveling-more-than-500-miles-to-burglarize-palm-city-home"
-              },
-              "newer_article": {
-                "article_id": "rss-e9dc57120622b36b3222",
-                "event_key": "unknown-event-2869744ca2",
-                "published_at": "2026-12-09T02:42:50.301964+00:00",
-                "title": "Four Georgia men arrested in Palm City after sheriff says social media post targeted home - WPBF",
-                "source": "https://www.wpbf.com/article/florida-influencer-burglary-social-media/74643804",
-                "url": "https://www.wpbf.com/article/florida-influencer-burglary-social-media/74643804"
-              },
-              "milestones": [
-                "arrest"
-              ],
-              "identity_anchor_codes": [
-                "shared_discriminative_title_tokens",
-                "identity_anchor_missing"
-              ],
-              "prior_title_overlap": 0.333333
             }
           ]
         },
@@ -927,7 +951,7 @@
         }
       ],
       "milestones": {
-        "arrest": 8,
+        "arrest": 7,
         "death": 3,
         "identified": 1,
         "investigation": 2,
@@ -938,7 +962,7 @@
       "blocking_conflicts": {
         "event_family_conflict": 2,
         "same_timestamp_order_uncertain": 5,
-        "timeline_identity_unanchored": 4
+        "timeline_identity_unanchored": 3
       },
       "excluded_entry_count": 61,
       "exclusion_reasons": {
@@ -1772,75 +1796,6 @@
           ]
         },
         {
-          "story_id": "story_032654",
-          "story_title": "4 Atlanta men accused of traveling more than 500 miles to burglarize Palm City home - WPTV",
-          "milestones": [
-            "arrest"
-          ],
-          "matched_phrases": {
-            "arrest": [
-              "arrested"
-            ]
-          },
-          "confidence": 0.74,
-          "activation_eligible": false,
-          "timeline_incoherent": true,
-          "identity_anchor_qualified": false,
-          "identity_anchor_codes": [
-            "shared_discriminative_title_tokens",
-            "identity_anchor_missing"
-          ],
-          "shared_title_tokens": [
-            "city",
-            "home",
-            "men",
-            "palm"
-          ],
-          "blocking_conflicts": [
-            "timeline_identity_unanchored"
-          ],
-          "reason_codes": [
-            "retrospective_timeline_transition",
-            "novel_milestone",
-            "persistent_story_identity_untrusted",
-            "shared_discriminative_title_tokens",
-            "identity_anchor_missing",
-            "chronology_supported",
-            "timeline_incoherent"
-          ],
-          "prior_title_overlap": 0.333333,
-          "canonical_title_overlap": 0.307692,
-          "prior_article": {
-            "article_id": "rss-328f04b2e8a9bba115d6",
-            "event_key": "unknown-event-9f12b6cf7e",
-            "published_at": "2026-12-08T21:43:02.756498+00:00",
-            "title": "4 Atlanta men accused of traveling more than 500 miles to burglarize Palm City home",
-            "source": "https://www.wptv.com/news/region-martin-county/palm-city/4-atlanta-men-accused-of-traveling-more-than-500-miles-to-burglarize-palm-city-home",
-            "url": "https://www.wptv.com/news/region-martin-county/palm-city/4-atlanta-men-accused-of-traveling-more-than-500-miles-to-burglarize-palm-city-home"
-          },
-          "newer_article": {
-            "article_id": "rss-e9dc57120622b36b3222",
-            "event_key": "unknown-event-2869744ca2",
-            "published_at": "2026-12-09T02:42:50.301964+00:00",
-            "title": "Four Georgia men arrested in Palm City after sheriff says social media post targeted home - WPBF",
-            "source": "https://www.wpbf.com/article/florida-influencer-burglary-social-media/74643804",
-            "url": "https://www.wpbf.com/article/florida-influencer-burglary-social-media/74643804"
-          },
-          "candidate_trace": [
-            "Follow-up candidate mode: retrospective_observe_only",
-            "Story: story_032654",
-            "Novel milestones: arrest",
-            "Identity anchor qualified: False",
-            "Identity anchor codes: shared_discriminative_title_tokens, identity_anchor_missing",
-            "Prior title overlap: 0.33",
-            "Canonical title overlap (context only): 0.31",
-            "Same timestamp: False",
-            "Blocking conflicts: timeline_identity_unanchored",
-            "Candidate confidence: 0.74",
-            "Activation eligible: False"
-          ]
-        },
-        {
           "story_id": "story_034368",
           "story_title": "Port St. Lucie man faces more serious charge in fatal scooter hit-and-run - WPEC",
           "milestones": [
@@ -2003,27 +1958,27 @@
   },
   "local_relevance": {
     "scopes": {
-      "florida": 644,
+      "florida": 646,
       "treasure_coast_local": 545,
       "treasure_coast_region": 127,
-      "unknown": 1540
+      "unknown": 1543
     },
-    "average_score": 56.84
+    "average_score": 56.82
   },
   "editorial_proximity": {
     "scopes": {
-      "florida": 644,
+      "florida": 646,
       "treasure_coast_local": 545,
       "treasure_coast_region": 127,
-      "unknown": 1540
+      "unknown": 1543
     },
-    "average_priority": 2.54
+    "average_priority": 2.53
   },
   "story_lifecycle": {
     "counts": {
-      "active": 1749,
-      "developing": 89,
-      "ongoing": 1017,
+      "active": 1743,
+      "developing": 90,
+      "ongoing": 1027,
       "resolved": 1
     }
   },
@@ -2031,8 +1986,8 @@
     "repair_version": 16,
     "changed": false,
     "status": "clean",
-    "active_stories_before": 2859,
-    "active_stories_after": 2859,
+    "active_stories_before": 2839,
+    "active_stories_after": 2839,
     "quarantined_story_count": 0,
     "quarantined_story_ids": [],
     "quarantine_reasons": {},
@@ -2057,21 +2012,21 @@
     "timeline_coherence_new_story_ids": [],
     "remaining_timeline_coherence_violations": 0,
     "timeline_coherence_violation_story_ids": [],
-    "incident_anchor_to_story_count": 35,
+    "incident_anchor_to_story_count": 36,
     "unified_incident_groups_resolved": 0,
     "unified_incident_story_records_removed": 0,
     "remaining_unified_incident_groups": 0,
-    "generated_at": "2026-12-26T11:41:42Z",
-    "quarantined_story_records_retained": 5337,
-    "active_story_count": 2856
+    "generated_at": "2026-12-26T16:41:41Z",
+    "quarantined_story_records_retained": 5338,
+    "active_story_count": 2861
   },
   "stories": {
-    "total": 2856,
+    "total": 2861,
     "importance_levels": {
       "breaking": 4,
       "high": 34,
-      "normal": 335,
-      "low": 2483,
+      "normal": 336,
+      "low": 2487,
       "archived": 0
     },
     "average_importance": 5.89,
@@ -2089,7 +2044,7 @@
           "freshness_multiplier": 0.85,
           "source_multiplier": 1.135,
           "source_trust": 95,
-          "age_hours": 68.99
+          "age_hours": 72.0
         },
         "level": "breaking",
         "importance_reasons": [
@@ -2137,7 +2092,7 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-23T16:43:58.414185+00:00",
-          "hours_since_update": 68.99,
+          "hours_since_update": 72.0,
           "event_count": 4,
           "timeline_entries": 4
         }
@@ -2155,7 +2110,7 @@
           "freshness_multiplier": 0.95,
           "source_multiplier": 1.12,
           "source_trust": 90,
-          "age_hours": 11.06
+          "age_hours": 14.1
         },
         "level": "high",
         "importance_reasons": [
@@ -2198,7 +2153,7 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-26T02:42:54.943049+00:00",
-          "hours_since_update": 11.06,
+          "hours_since_update": 14.1,
           "event_count": 6,
           "timeline_entries": 6
         }
@@ -2216,7 +2171,7 @@
           "freshness_multiplier": 0.85,
           "source_multiplier": 1.135,
           "source_trust": 95,
-          "age_hours": 65.99
+          "age_hours": 69.0
         },
         "level": "high",
         "importance_reasons": [
@@ -2259,7 +2214,7 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-23T19:43:56.331458+00:00",
-          "hours_since_update": 65.99,
+          "hours_since_update": 69.0,
           "event_count": 10,
           "timeline_entries": 10
         }
@@ -2277,7 +2232,7 @@
           "freshness_multiplier": 0.85,
           "source_multiplier": 1.12,
           "source_trust": 90,
-          "age_hours": 42.02
+          "age_hours": 45.03
         },
         "level": "high",
         "importance_reasons": [
@@ -2320,7 +2275,7 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-24T19:43:09.005700+00:00",
-          "hours_since_update": 42.02,
+          "hours_since_update": 45.03,
           "event_count": 5,
           "timeline_entries": 5
         }
@@ -2338,7 +2293,7 @@
           "freshness_multiplier": 0.85,
           "source_multiplier": 1.12,
           "source_trust": 90,
-          "age_hours": 68.99
+          "age_hours": 72.0
         },
         "level": "high",
         "importance_reasons": [
@@ -2381,7 +2336,7 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-23T16:43:58.414185+00:00",
-          "hours_since_update": 68.99,
+          "hours_since_update": 72.0,
           "event_count": 14,
           "timeline_entries": 14
         }
@@ -2390,16 +2345,16 @@
         "story_id": "story_036267",
         "title": "Christmas Eve crash in Stuart kills man riding scooter - Bradenton Herald",
         "score": 75,
-        "editorial_priority": 70,
-        "editorial_score": 70,
+        "editorial_priority": 63,
+        "editorial_score": 63,
         "score_breakdown": {
-          "score": 70,
+          "score": 63,
           "importance": 75,
           "proximity_multiplier": 1.0,
-          "freshness_multiplier": 0.95,
+          "freshness_multiplier": 0.85,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 20.99
+          "age_hours": 24.0
         },
         "level": "high",
         "importance_reasons": [
@@ -2442,70 +2397,9 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-25T16:43:44.752986+00:00",
-          "hours_since_update": 20.99,
+          "hours_since_update": 24.0,
           "event_count": 2,
           "timeline_entries": 2
-        }
-      },
-      {
-        "story_id": "story_013476",
-        "title": "Former Fox producer, podcaster Jennifer Eckhart found dead in Florida home (1) - Treasure Coast News",
-        "score": 75,
-        "editorial_priority": 63,
-        "editorial_score": 63,
-        "score_breakdown": {
-          "score": 63,
-          "importance": 75,
-          "proximity_multiplier": 1.0,
-          "freshness_multiplier": 0.85,
-          "source_multiplier": 0.985,
-          "source_trust": 45,
-          "age_hours": 69.04
-        },
-        "level": "high",
-        "importance_reasons": [
-          {
-            "code": "fatality",
-            "label": "Fatality reported",
-            "points": 40
-          },
-          {
-            "code": "public_safety",
-            "label": "Public-safety event",
-            "points": 25
-          },
-          {
-            "code": "follow_up",
-            "label": "Story has follow-up coverage",
-            "points": 10
-          }
-        ],
-        "local_relevance": {
-          "scope": "treasure_coast_local",
-          "score": 100,
-          "counties": [
-            "St. Lucie County"
-          ],
-          "places": [
-            "Fort Pierce"
-          ]
-        },
-        "editorial_proximity": {
-          "score": 100,
-          "scope": "treasure_coast_local",
-          "reason": "Directly affects a Treasure Coast county or municipality"
-        },
-        "event_count": 41,
-        "timeline_entries": 41,
-        "relationship_decisions": 0,
-        "canonical_source_candidates": 68,
-        "lifecycle": {
-          "state": "developing",
-          "reason": "Multiple events or follow-up decisions show the story is evolving",
-          "last_updated": "2026-12-23T16:43:58.414185+00:00",
-          "hours_since_update": 69.04,
-          "event_count": 41,
-          "timeline_entries": 41
         }
       },
       {
@@ -2521,7 +2415,7 @@
           "freshness_multiplier": 0.85,
           "source_multiplier": 1.126,
           "source_trust": 92,
-          "age_hours": 65.99
+          "age_hours": 68.99
         },
         "level": "high",
         "importance_reasons": [
@@ -2557,7 +2451,7 @@
           "state": "ongoing",
           "reason": "Story is older than 48 hours but remains within the active news window",
           "last_updated": "2026-12-23T19:43:56.331458+00:00",
-          "hours_since_update": 65.99,
+          "hours_since_update": 68.99,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -2575,7 +2469,7 @@
           "freshness_multiplier": 0.85,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 65.99
+          "age_hours": 69.0
         },
         "level": "high",
         "importance_reasons": [
@@ -2619,7 +2513,7 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-23T19:43:56.331458+00:00",
-          "hours_since_update": 65.99,
+          "hours_since_update": 69.0,
           "event_count": 2,
           "timeline_entries": 2
         }
@@ -2637,7 +2531,7 @@
           "freshness_multiplier": 0.55,
           "source_multiplier": 1.135,
           "source_trust": 95,
-          "age_hours": 285.0
+          "age_hours": 288.01
         },
         "level": "breaking",
         "importance_reasons": [
@@ -2686,9 +2580,70 @@
           "state": "active",
           "reason": "Multi-event story remains open but is no longer rapidly developing",
           "last_updated": "2026-12-14T16:43:10.041859+00:00",
-          "hours_since_update": 285.0,
+          "hours_since_update": 288.01,
           "event_count": 4,
           "timeline_entries": 4
+        }
+      },
+      {
+        "story_id": "story_013476",
+        "title": "Former Fox producer, podcaster Jennifer Eckhart found dead in Florida home (1) - Treasure Coast News",
+        "score": 75,
+        "editorial_priority": 52,
+        "editorial_score": 52,
+        "score_breakdown": {
+          "score": 52,
+          "importance": 75,
+          "proximity_multiplier": 1.0,
+          "freshness_multiplier": 0.7,
+          "source_multiplier": 0.985,
+          "source_trust": 45,
+          "age_hours": 72.08
+        },
+        "level": "high",
+        "importance_reasons": [
+          {
+            "code": "fatality",
+            "label": "Fatality reported",
+            "points": 40
+          },
+          {
+            "code": "public_safety",
+            "label": "Public-safety event",
+            "points": 25
+          },
+          {
+            "code": "follow_up",
+            "label": "Story has follow-up coverage",
+            "points": 10
+          }
+        ],
+        "local_relevance": {
+          "scope": "treasure_coast_local",
+          "score": 100,
+          "counties": [
+            "St. Lucie County"
+          ],
+          "places": [
+            "Fort Pierce"
+          ]
+        },
+        "editorial_proximity": {
+          "score": 100,
+          "scope": "treasure_coast_local",
+          "reason": "Directly affects a Treasure Coast county or municipality"
+        },
+        "event_count": 41,
+        "timeline_entries": 41,
+        "relationship_decisions": 0,
+        "canonical_source_candidates": 68,
+        "lifecycle": {
+          "state": "ongoing",
+          "reason": "Established multi-event story has not updated in the past 72 hours",
+          "last_updated": "2026-12-23T16:43:58.414185+00:00",
+          "hours_since_update": 72.08,
+          "event_count": 41,
+          "timeline_entries": 41
         }
       },
       {
@@ -2704,7 +2659,7 @@
           "freshness_multiplier": 0.85,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 68.99
+          "age_hours": 71.99
         },
         "level": "high",
         "importance_reasons": [
@@ -2738,7 +2693,7 @@
           "state": "ongoing",
           "reason": "Story is older than 48 hours but remains within the active news window",
           "last_updated": "2026-12-23T16:43:58.414185+00:00",
-          "hours_since_update": 68.99,
+          "hours_since_update": 71.99,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -2756,7 +2711,7 @@
           "freshness_multiplier": 0.85,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 40.05
+          "age_hours": 43.09
         },
         "level": "high",
         "importance_reasons": [
@@ -2790,7 +2745,7 @@
           "state": "active",
           "reason": "Single-event story is current",
           "last_updated": "2026-12-24T21:43:27.592800+00:00",
-          "hours_since_update": 40.05,
+          "hours_since_update": 43.09,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -2808,7 +2763,7 @@
           "freshness_multiplier": 0.7,
           "source_multiplier": 1.12,
           "source_trust": 90,
-          "age_hours": 161.99
+          "age_hours": 164.99
         },
         "level": "high",
         "importance_reasons": [
@@ -2847,7 +2802,7 @@
           "state": "ongoing",
           "reason": "Story is older than 48 hours but remains within the active news window",
           "last_updated": "2026-12-19T19:43:51.497614+00:00",
-          "hours_since_update": 161.99,
+          "hours_since_update": 164.99,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -2865,7 +2820,7 @@
           "freshness_multiplier": 1.0,
           "source_multiplier": 1.135,
           "source_trust": 95,
-          "age_hours": 2.0
+          "age_hours": 5.01
         },
         "level": "normal",
         "importance_reasons": [
@@ -2906,7 +2861,7 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-26T11:43:38.366564+00:00",
-          "hours_since_update": 2.0,
+          "hours_since_update": 5.01,
           "event_count": 2,
           "timeline_entries": 2
         }
@@ -2924,7 +2879,7 @@
           "freshness_multiplier": 0.55,
           "source_multiplier": 1.12,
           "source_trust": 90,
-          "age_hours": 234.0
+          "age_hours": 237.01
         },
         "level": "high",
         "importance_reasons": [
@@ -2967,7 +2922,7 @@
           "state": "active",
           "reason": "Multi-event story remains open but is no longer rapidly developing",
           "last_updated": "2026-12-16T19:43:08.788966+00:00",
-          "hours_since_update": 234.0,
+          "hours_since_update": 237.01,
           "event_count": 4,
           "timeline_entries": 4
         }
@@ -2985,7 +2940,7 @@
           "freshness_multiplier": 0.7,
           "source_multiplier": 1.135,
           "source_trust": 95,
-          "age_hours": 155.01
+          "age_hours": 158.01
         },
         "level": "high",
         "importance_reasons": [
@@ -3034,7 +2989,7 @@
           "state": "ongoing",
           "reason": "Established multi-event story has not updated in the past 72 hours",
           "last_updated": "2026-12-20T02:42:52.111565+00:00",
-          "hours_since_update": 155.01,
+          "hours_since_update": 158.01,
           "event_count": 9,
           "timeline_entries": 9
         }
@@ -3052,7 +3007,7 @@
           "freshness_multiplier": 0.7,
           "source_multiplier": 1.135,
           "source_trust": 95,
-          "age_hours": 98.05
+          "age_hours": 101.09
         },
         "level": "high",
         "importance_reasons": [
@@ -3101,7 +3056,7 @@
           "state": "resolved",
           "reason": "Explicit resolution language appears in the story record",
           "last_updated": "2026-12-22T11:43:31.638389+00:00",
-          "hours_since_update": 98.05,
+          "hours_since_update": 101.09,
           "event_count": 30,
           "timeline_entries": 30
         }
@@ -3119,7 +3074,7 @@
           "freshness_multiplier": 0.85,
           "source_multiplier": 1.135,
           "source_trust": 95,
-          "age_hours": 66.04
+          "age_hours": 69.08
         },
         "level": "normal",
         "importance_reasons": [
@@ -3162,7 +3117,7 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-23T19:43:56.331458+00:00",
-          "hours_since_update": 66.04,
+          "hours_since_update": 69.08,
           "event_count": 13,
           "timeline_entries": 13
         }
@@ -3180,7 +3135,7 @@
           "freshness_multiplier": 0.85,
           "source_multiplier": 1.12,
           "source_trust": 90,
-          "age_hours": 61.99
+          "age_hours": 65.0
         },
         "level": "normal",
         "importance_reasons": [
@@ -3223,7 +3178,7 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-23T23:43:46.825600+00:00",
-          "hours_since_update": 61.99,
+          "hours_since_update": 65.0,
           "event_count": 5,
           "timeline_entries": 5
         }
@@ -3241,7 +3196,7 @@
           "freshness_multiplier": 0.85,
           "source_multiplier": 1.135,
           "source_trust": 95,
-          "age_hours": 68.99
+          "age_hours": 72.0
         },
         "level": "normal",
         "importance_reasons": [
@@ -3274,7 +3229,7 @@
           "state": "ongoing",
           "reason": "Story is older than 48 hours but remains within the active news window",
           "last_updated": "2026-12-23T16:43:58.414185+00:00",
-          "hours_since_update": 68.99,
+          "hours_since_update": 72.0,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -3284,7 +3239,7 @@
   "status": "healthy",
   "category_generation": {
     "schema_version": 7,
-    "generated_at": "2026-12-26T13:47:52Z",
+    "generated_at": "2026-12-26T16:50:59Z",
     "policy": {
       "mode": "fail_closed_archive_recovery",
       "model_call_timeout_seconds": 120.0,
@@ -3300,26 +3255,25 @@
       "category_count": 9,
       "final_publication_quality_rejection_count": 0,
       "statuses": {
-        "category_eligibility_archive_recovery": 6,
-        "generation_failed_archive_recovery": 1,
+        "category_eligibility_archive_recovery": 5,
+        "generated_live": 2,
         "no_publishable_sources": 2
       },
       "failures": {
-        "article_framing_integrity": 1,
-        "no_category_eligible_sources": 6
+        "no_category_eligible_sources": 5
       },
       "model_attempt_count": 2,
-      "model_elapsed_seconds": 18.118,
-      "archive_recovery_requested_count": 9,
+      "model_elapsed_seconds": 41.608,
+      "archive_recovery_requested_count": 7,
       "sports_expired_event_preview_count": 0,
       "contextual_update_lead_rejection_count": 0,
-      "article_framing_rejection_count": 2,
-      "category_eligibility_rejection_count": 4,
-      "published_story_duplicate_suppression_count": 25,
+      "article_framing_rejection_count": 1,
+      "category_eligibility_rejection_count": 2,
+      "published_story_duplicate_suppression_count": 23,
       "story_aware_update_context_count": 0,
-      "material_update_promotion_evaluation_count": 7,
+      "material_update_promotion_evaluation_count": 5,
       "material_update_promotion_count": 0,
-      "material_update_promotion_cache_hit_count": 5,
+      "material_update_promotion_cache_hit_count": 3,
       "material_update_promotion_model_call_count": 2
     },
     "categories": [
@@ -3327,9 +3281,9 @@
         "category_key": "local_gov",
         "category_label": "Local Government",
         "status": "category_eligibility_archive_recovery",
-        "fetched_candidate_count": 25,
+        "fetched_candidate_count": 24,
         "fresh_candidate_count": 20,
-        "publishable_source_count": 7,
+        "publishable_source_count": 6,
         "selected_source_count": 0,
         "cache_hit": false,
         "archive_recovery_requested": true,
@@ -3364,7 +3318,7 @@
             "source_url": "https://www.wptv.com/traffic/traffic-news/heading-home-after-christmas-aaa-reveals-best-and-worst-times-to-drive-as-holiday-traffic-surges"
           }
         ],
-        "published_story_duplicate_suppression_count": 5,
+        "published_story_duplicate_suppression_count": 4,
         "published_story_duplicate_suppressions": [
           {
             "category_key": "local_gov",
@@ -3405,23 +3359,13 @@
             "canonical_headline": "Florida animal cruelty hotline draws 1,665 calls, leads to rescues",
             "basis": "exact_source_and_persistent_story_skip",
             "reason": "registry_skip_story_already_published"
-          },
-          {
-            "category_key": "local_gov",
-            "source_headline": "Teacher Feature: St. Lucie County graduate returns home to teach second grade - cw34.com",
-            "source_url": "https://cw34.com/news/local/teacher-feature-st-lucie-county-graduate-returns-teach-second-grade-creative-arts-academy-st-lucie-county-outstanding-first-year-teacher-florida-news?teaserSource=trending",
-            "editorial_story_id": "story_035833",
-            "canonical_slug": "2026-12-23-creative-arts-academy-of-st-lucie-names-hailey-baccaray-outstanding-first-year-t",
-            "canonical_headline": "Creative Arts Academy of St. Lucie names Hailey Baccaray Outstanding First-Year Teacher",
-            "basis": "registry_same_event_and_persistent_story_skip",
-            "reason": "registry_skip_story_already_published"
           }
         ],
         "story_aware_update_context_count": 0,
         "story_aware_update_context_bindings": [],
-        "material_update_promotion_evaluation_count": 1,
+        "material_update_promotion_evaluation_count": 0,
         "material_update_promotion_count": 0,
-        "material_update_promotion_cache_hit_count": 1,
+        "material_update_promotion_cache_hit_count": 0,
         "material_update_promotion_model_call_count": 0,
         "material_update_promotion_decisions": [
           {
@@ -3483,56 +3427,33 @@
             "cache_hit": false,
             "model_call": false,
             "action": "preserve_existing_canonical"
-          },
-          {
-            "category_key": "local_gov",
-            "source_headline": "Teacher Feature: St. Lucie County graduate returns home to teach second grade - cw34.com",
-            "source_url": "https://cw34.com/news/local/teacher-feature-st-lucie-county-graduate-returns-teach-second-grade-creative-arts-academy-st-lucie-county-outstanding-first-year-teacher-florida-news?teaserSource=trending",
-            "canonical_slug": "2026-12-23-creative-arts-academy-of-st-lucie-names-hailey-baccaray-outstanding-first-year-t",
-            "canonical_headline": "Creative Arts Academy of St. Lucie names Hailey Baccaray Outstanding First-Year Teacher",
-            "canonical_is_custom": false,
-            "identity_basis": "registry_same_event_and_persistent_story_skip",
-            "eligibility_reason": "newer_source_requires_materiality_decision",
-            "evaluated": true,
-            "promoted": false,
-            "cache_hit": true,
-            "model_call": false,
-            "action": "preserve_existing_canonical",
-            "semantic_status": "validated",
-            "semantic_action": "duplicate_use_existing_canonical",
-            "confidence": 1.0,
-            "shared_anchors": [
-              "Hailey Baccaray named Creative Arts Academy of St. Lucie's Outstanding First-Year Teacher",
-              "Baccaray teaches second grade and graduated from Port St. Lucie High School",
-              "She signed the district's A Promise is a Promise teaching contract during her senior year",
-              "The district's 2024-2025 annual report recorded 103 graduating seniors signing the pledge",
-              "Both accounts contain the same classroom experiences, student comments and teaching aspirations"
-            ],
-            "novel_facts": [
-              "The incoming article adds a sponsorship disclosure stating that Baker & DiSalvo Personal Injury recognizes featured educators through donations"
-            ],
-            "reason": "The incoming article repeats the same teacher profile and award recognition, with all substantive reporting already present in the canonical. The added sponsorship disclosure does not establish a new development concerning Baccaray or her recognition and does not warrant rewriting the canonical or creating another URL.",
-            "validation_errors": []
           }
         ],
-        "new_publication_stale_rejected_count": 1,
-        "elapsed_seconds": 37.64
+        "new_publication_stale_rejected_count": 4,
+        "elapsed_seconds": 44.834
       },
       {
         "category_key": "crime",
         "category_label": "Crime & Safety",
-        "status": "category_eligibility_archive_recovery",
+        "status": "generated_live",
         "fetched_candidate_count": 25,
         "fresh_candidate_count": 22,
         "publishable_source_count": 7,
-        "selected_source_count": 0,
+        "selected_source_count": 2,
         "cache_hit": false,
-        "archive_recovery_requested": true,
-        "attempt_count": 0,
-        "attempts": [],
-        "model_elapsed_seconds": 0.0,
-        "failure_code": "no_category_eligible_sources",
-        "failure_summary": "No source passed Crime & Safety category eligibility contract",
+        "archive_recovery_requested": false,
+        "attempt_count": 1,
+        "attempts": [
+          {
+            "attempt": 1,
+            "timeout_seconds": 120.0,
+            "elapsed_seconds": 10.668,
+            "result": "success"
+          }
+        ],
+        "model_elapsed_seconds": 10.668,
+        "failure_code": "",
+        "failure_summary": "",
         "sports_expired_event_preview_count": 0,
         "sports_expired_event_previews": [],
         "contextual_update_lead_rejection_count": 0,
@@ -3542,37 +3463,8 @@
         "category_eligibility_mode": "enforce",
         "category_eligibility_policy": "primary_crime_safety_focus_required",
         "category_eligibility_assessed_count": 2,
-        "category_eligibility_rejection_count": 2,
-        "category_eligibility_rejections": [
-          {
-            "contract_version": "1.0-primary-crime-safety-focus",
-            "category_key": "crime",
-            "mode": "enforce",
-            "policy": "primary_crime_safety_focus_required",
-            "eligible": false,
-            "would_reject": true,
-            "reason": "missing_primary_crime_safety_focus",
-            "positive_signals": [],
-            "competing_signals": [],
-            "local_nexus_signals": [],
-            "headline": "Heading home after Christmas? AAA reveals best and worst times to drive as holiday traffic surges",
-            "source_url": "https://www.wptv.com/traffic/traffic-news/heading-home-after-christmas-aaa-reveals-best-and-worst-times-to-drive-as-holiday-traffic-surges"
-          },
-          {
-            "contract_version": "1.0-primary-crime-safety-focus",
-            "category_key": "crime",
-            "mode": "enforce",
-            "policy": "primary_crime_safety_focus_required",
-            "eligible": false,
-            "would_reject": true,
-            "reason": "missing_primary_crime_safety_focus",
-            "positive_signals": [],
-            "competing_signals": [],
-            "local_nexus_signals": [],
-            "headline": "Man accused of breaking into cars in St. Lucie County - WPBF",
-            "source_url": "https://www.wpbf.com/article/st-lucie-county-christmas-eve-car-burglaries/74790166"
-          }
-        ],
+        "category_eligibility_rejection_count": 0,
+        "category_eligibility_rejections": [],
         "published_story_duplicate_suppression_count": 3,
         "published_story_duplicate_suppressions": [
           {
@@ -3660,7 +3552,11 @@
           }
         ],
         "new_publication_stale_rejected_count": 0,
-        "elapsed_seconds": 29.578
+        "generation_status": "success",
+        "budget_seconds": 180.0,
+        "live_hero_headline": "Man charged in Christmas Eve vehicle burglaries in St. Lucie County",
+        "generated_card_count": 0,
+        "elapsed_seconds": 57.881
       },
       {
         "category_key": "business",
@@ -3668,7 +3564,7 @@
         "status": "category_eligibility_archive_recovery",
         "fetched_candidate_count": 24,
         "fresh_candidate_count": 20,
-        "publishable_source_count": 7,
+        "publishable_source_count": 6,
         "selected_source_count": 0,
         "cache_hit": false,
         "archive_recovery_requested": true,
@@ -3835,8 +3731,8 @@
             "validation_errors": []
           }
         ],
-        "new_publication_stale_rejected_count": 5,
-        "elapsed_seconds": 32.631
+        "new_publication_stale_rejected_count": 6,
+        "elapsed_seconds": 47.854
       },
       {
         "category_key": "sports",
@@ -3883,14 +3779,14 @@
         },
         "new_publication_stale_rejected_count": 0,
         "sports_editorial_source_rejections": [],
-        "elapsed_seconds": 23.007
+        "elapsed_seconds": 35.201
       },
       {
         "category_key": "things_to_do",
         "category_label": "Things To Do",
         "status": "category_eligibility_archive_recovery",
         "fetched_candidate_count": 24,
-        "fresh_candidate_count": 23,
+        "fresh_candidate_count": 24,
         "publishable_source_count": 4,
         "selected_source_count": 0,
         "cache_hit": false,
@@ -3921,7 +3817,7 @@
         "material_update_promotion_model_call_count": 0,
         "material_update_promotion_decisions": [],
         "new_publication_stale_rejected_count": 0,
-        "elapsed_seconds": 23.872
+        "elapsed_seconds": 35.624
       },
       {
         "category_key": "florida",
@@ -3959,7 +3855,7 @@
         "material_update_promotion_model_call_count": 0,
         "material_update_promotion_decisions": [],
         "new_publication_stale_rejected_count": 0,
-        "elapsed_seconds": 18.963
+        "elapsed_seconds": 34.335
       },
       {
         "category_key": "martin",
@@ -4049,52 +3945,165 @@
           }
         ],
         "new_publication_stale_rejected_count": 0,
-        "elapsed_seconds": 21.98
+        "elapsed_seconds": 32.204
       },
       {
         "category_key": "st_lucie",
         "category_label": "St. Lucie County",
-        "status": "generation_failed_archive_recovery",
+        "status": "generated_live",
         "fetched_candidate_count": 30,
-        "fresh_candidate_count": 20,
-        "publishable_source_count": 1,
-        "selected_source_count": 1,
+        "fresh_candidate_count": 21,
+        "publishable_source_count": 2,
+        "selected_source_count": 2,
         "cache_hit": false,
-        "archive_recovery_requested": true,
-        "attempt_count": 2,
+        "archive_recovery_requested": false,
+        "attempt_count": 1,
         "attempts": [
           {
             "attempt": 1,
             "timeout_seconds": 120.0,
-            "elapsed_seconds": 8.869,
-            "result": "article_framing_integrity",
-            "error_type": "ArticleFramingIntegrityError",
-            "error_summary": "Article framing integrity failed for hero: surname_only_first_reference — Brightline crew braked but could not avoid fatal Fort Pierce collision"
-          },
-          {
-            "attempt": 2,
-            "timeout_seconds": 120.0,
-            "elapsed_seconds": 9.248,
-            "result": "article_framing_integrity",
-            "error_type": "ArticleFramingIntegrityError",
-            "error_summary": "Article framing integrity failed for hero: surname_only_first_reference — Emergency braking could not prevent fatal Brightline collision in Fort Pierce"
+            "elapsed_seconds": 30.94,
+            "result": "success"
           }
         ],
-        "model_elapsed_seconds": 18.118,
-        "failure_code": "article_framing_integrity",
-        "failure_summary": "Article framing integrity failed for hero: surname_only_first_reference — Emergency braking could not prevent fatal Brightline collision in Fort Pierce",
+        "model_elapsed_seconds": 30.94,
+        "failure_code": "",
+        "failure_summary": "",
         "sports_expired_event_preview_count": 0,
         "sports_expired_event_previews": [],
         "contextual_update_lead_rejection_count": 0,
         "contextual_update_lead_rejections": [],
-        "article_framing_rejection_count": 0,
-        "article_framing_rejections": [],
+        "article_framing_rejection_count": 1,
+        "article_framing_rejections": [
+          {
+            "surface": "card",
+            "required": true,
+            "passed": false,
+            "headline": "Brightline crew used emergency brakes before fatal Fort Pierce collision",
+            "missing": [
+              "surname_only_first_reference"
+            ],
+            "lead_independence": {
+              "required": true,
+              "passed": false,
+              "headline": "Brightline crew used emergency brakes before fatal Fort Pierce collision",
+              "lead": "A Brightline train crew activated the emergency braking system after spotting a man on the tracks but could not prevent the fatal Christmas Eve collision in Fort Pierce, according to preliminary findings announced Friday morning by the St. Lucie County Sheriff's Office.",
+              "lead_word_count": 43,
+              "headline_overlap_ratio": 0.7,
+              "new_context_token_count": 25,
+              "opaque_references": [],
+              "undefined_references": [],
+              "story_form": "update",
+              "surname_first_reference": {
+                "required": true,
+                "passed": false,
+                "missing": [
+                  "surname_only_first_reference"
+                ],
+                "person": {
+                  "full": "Christmas Eve Brightline",
+                  "first": "Christmas",
+                  "last": "Brightline"
+                },
+                "surname_word_index": 1
+              },
+              "update_diagnostics": {
+                "required": true,
+                "passed": true,
+                "story_form": "update",
+                "lead_word_count": 43,
+                "baseline_anchor": "fatality",
+                "baseline_present": true,
+                "baseline_anchor_present": true,
+                "baseline_details_present": true,
+                "baseline_context_hits": [],
+                "baseline_context_required": 0,
+                "canonical_context_available": false,
+                "canonical_context_headline": "",
+                "novelty_anchor": "disclosure",
+                "novelty_present": true,
+                "novelty_token_hits": [
+                  "brightline",
+                  "christmas",
+                  "fatal",
+                  "fort",
+                  "pierce"
+                ],
+                "semantic_novel_fact_hits": [],
+                "semantic_novel_fact_token_count": 0,
+                "missing": [],
+                "source_title": "New details emerge in fatal Christmas Eve Brightline crash in Fort Pierce - WPEC",
+                "headline": "Brightline crew used emergency brakes before fatal Fort Pierce collision"
+              },
+              "missing": [
+                "surname_only_first_reference"
+              ]
+            },
+            "claim_consistency": {
+              "required": true,
+              "passed": true,
+              "headline": "Brightline crew used emergency brakes before fatal Fort Pierce collision",
+              "lead": "A Brightline train crew activated the emergency braking system after spotting a man on the tracks but could not prevent the fatal Christmas Eve collision in Fort Pierce, according to preliminary findings announced Friday morning by the St. Lucie County Sheriff's Office.",
+              "headline_money_claims": [],
+              "lead_money_claims": [],
+              "missing_money_claims": [],
+              "headline_jurisdictions": [
+                "fort_pierce"
+              ],
+              "lead_jurisdictions": [
+                "fort_pierce",
+                "st_lucie_county"
+              ],
+              "missing_jurisdictions": [],
+              "headline_judge_claims": [],
+              "lead_judge_claims": [],
+              "missing_judge_claims": [],
+              "headline_policy_references": [],
+              "lead_policy_references": [],
+              "missing_policy_references": [],
+              "missing": []
+            },
+            "source_focus": {
+              "required": true,
+              "passed": true,
+              "generated_headline": "Brightline crew used emergency brakes before fatal Fort Pierce collision",
+              "generated_lead": "A Brightline train crew activated the emergency braking system after spotting a man on the tracks but could not prevent the fatal Christmas Eve collision in Fort Pierce, according to preliminary findings announced Friday morning by the St. Lucie County Sheriff's Office.",
+              "source_title": "New details emerge in fatal Christmas Eve Brightline crash in Fort Pierce - WPEC",
+              "source_lead": "More details have emerged regarding Thursday's fatal collision involving a Brightline train and a pedestrian in Fort Pierce . St.",
+              "title_similarity": {
+                "score": 0.5071,
+                "overlap": 0.5556,
+                "jaccard": 0.3333,
+                "sorted_sequence": 0.6466,
+                "ordered_sequence": 0.4361,
+                "shared_token_count": 5.0
+              },
+              "lead_token_overlap": 0.5,
+              "missing": []
+            },
+            "source_jurisdiction": {
+              "required": false,
+              "passed": true,
+              "missing": []
+            },
+            "official_jurisdiction": {
+              "required": false,
+              "passed": true,
+              "missing": []
+            },
+            "temporal_integrity": {
+              "required": false,
+              "passed": true,
+              "missing": []
+            }
+          }
+        ],
         "category_eligibility_mode": "existing_geographic_enforce",
         "category_eligibility_policy": "county_locality",
-        "category_eligibility_assessed_count": 1,
+        "category_eligibility_assessed_count": 2,
         "category_eligibility_rejection_count": 0,
         "category_eligibility_rejections": [],
-        "published_story_duplicate_suppression_count": 10,
+        "published_story_duplicate_suppression_count": 9,
         "published_story_duplicate_suppressions": [
           {
             "category_key": "st_lucie",
@@ -4109,11 +4118,11 @@
           {
             "category_key": "st_lucie",
             "source_headline": "Off-duty St. Lucie County deputy helps bust alleged stolen fuel operation on Christmas Eve - WPEC",
-            "source_url": "https://cbs12.com/news/local/off-duty-st-lucie-county-sheriffs-office-deputy-christmas-eve-stolen-fuel-trailer-two-men-arrested-james-brewer-christopher-chambley-okeechobee-county-florida-news-december-25-2026",
+            "source_url": "https://news.google.com/rss/articles/CBMiwAJBVV95cUxPZl9uX3VpUElzaW0wRTV0czFyV3FxZXNqVDRBVXNDamlVcmlYOEFYakZQcmtTRndqblU0dVpQa01qOHZGb1ZwYTRVZ3YxR3RMNDV4UUpER243VXM5ZDN3bWtNWnk3dXM0WEgzMDZIbWNCdHV5dlhXYUJTVEcxckJYSDFoaUF1S0dBc0I1RUFTQ1hWZDdYYnV3V1Bnak41YVBZTE14Q1JpTkNzMmRjT0pWT1p0S21TZ2NzZndLcjdzaEVkalZJTmdHWm1hTEZzSG96U3gxekRNOXlIemlUR2RSeUpHMTYwNGdUWDF2Q0VuY3Q4ZXZHRTBjdWFpTzJadGdZXzV1SmRNX2ZwSnR4bnhMczFIYlJQNHFZSFFnYWdjRmxzTzVPRWxOOFN6WXgycWt2M3ZVVGpINUxNaXRJNEY1Vw",
             "editorial_story_id": "story_036251",
             "canonical_slug": "2026-12-25-two-charged-after-st-lucie-county-deputy-spots-stolen-fuel-trailer",
             "canonical_headline": "Two charged after St. Lucie County deputy spots stolen fuel trailer",
-            "basis": "exact_source_and_persistent_story_skip",
+            "basis": "registry_same_event_and_persistent_story_skip",
             "reason": "registry_skip_story_already_published"
           },
           {
@@ -4134,16 +4143,6 @@
             "canonical_slug": "2026-08-13-person-shot-and-killed-while-attempting-to-enter-residence-at-seminole-mobile-ho",
             "canonical_headline": "Homeowner shoots, kills man who attacked him at St. Lucie County mobile home park; stand your ground case under review",
             "basis": "authorized_canonical_identity_skip",
-            "reason": "registry_skip_story_already_published"
-          },
-          {
-            "category_key": "st_lucie",
-            "source_headline": "Port St. Lucie hospital unveils plans for $65M expansion as Treasure Coast booms - WPEC",
-            "source_url": "https://cbs12.com/news/local/port-st-lucie-hospital-unveils-plans-for-65m-expansion-as-treasure-coast-booms",
-            "editorial_story_id": "story_036102",
-            "canonical_slug": "2026-12-24-hca-florida-st-lucie-hospital-plans-65-million-expansion-starting-in-january",
-            "canonical_headline": "HCA Florida St. Lucie Hospital plans $65 million expansion starting in January",
-            "basis": "registry_same_event_and_persistent_story_skip",
             "reason": "registry_skip_story_already_published"
           },
           {
@@ -4178,6 +4177,16 @@
           },
           {
             "category_key": "st_lucie",
+            "source_headline": "Man accused of setting girlfriend on fire in St. Lucie County arrested after hours-long manhunt - WPTV",
+            "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/deputies-search-for-armed-and-dangerous-man-accused-of-setting-woman-on-fire-slcso",
+            "editorial_story_id": "story_035302",
+            "canonical_slug": "2026-12-21-st-lucie-county-deputies-search-for-man-accused-of-setting-girlfriend-on-fire",
+            "canonical_headline": "$750,000 bond set for St. Lucie County man accused of setting girlfriend on fire",
+            "basis": "exact_source_and_persistent_story_skip",
+            "reason": "registry_skip_story_already_published"
+          },
+          {
+            "category_key": "st_lucie",
             "source_headline": "Girl, 11, found safe in Port St. Lucie after Amber Alert issued - WPBF",
             "source_url": "https://www.wpbf.com/article/st-lucie-sheriffs-office-searching-missing-11-year-old-girl/74749371",
             "editorial_story_id": "story_035111",
@@ -4185,23 +4194,13 @@
             "canonical_headline": "Port St. Lucie girl, 11, found safe after Amber Alert",
             "basis": "exact_source_and_persistent_story_skip",
             "reason": "registry_skip_story_already_published"
-          },
-          {
-            "category_key": "st_lucie",
-            "source_headline": "'My Christmas definitely came early': Missing Port St. Lucie girl, 11, found safe - WPEC",
-            "source_url": "https://cbs12.com/news/local/missing-11-year-old-port-st-lucie-girl-brittney-ariel-miller-st-lucie-county-sheriffs-office-search-aerial-support-k9-unit-treasure-coast-florida-news-december-19-2026",
-            "editorial_story_id": "story_035111",
-            "canonical_slug": "2026-12-19-port-st-lucie-girl-11-found-safe-after-amber-alert",
-            "canonical_headline": "Port St. Lucie girl, 11, found safe after Amber Alert",
-            "basis": "same_event_and_persistent_story_skip",
-            "reason": "registry_skip_story_already_published"
           }
         ],
         "story_aware_update_context_count": 0,
         "story_aware_update_context_bindings": [],
-        "material_update_promotion_evaluation_count": 5,
+        "material_update_promotion_evaluation_count": 4,
         "material_update_promotion_count": 0,
-        "material_update_promotion_cache_hit_count": 3,
+        "material_update_promotion_cache_hit_count": 2,
         "material_update_promotion_model_call_count": 2,
         "material_update_promotion_decisions": [
           {
@@ -4222,12 +4221,12 @@
           {
             "category_key": "st_lucie",
             "source_headline": "Off-duty St. Lucie County deputy helps bust alleged stolen fuel operation on Christmas Eve - WPEC",
-            "source_url": "https://cbs12.com/news/local/off-duty-st-lucie-county-sheriffs-office-deputy-christmas-eve-stolen-fuel-trailer-two-men-arrested-james-brewer-christopher-chambley-okeechobee-county-florida-news-december-25-2026",
+            "source_url": "https://news.google.com/rss/articles/CBMiwAJBVV95cUxPZl9uX3VpUElzaW0wRTV0czFyV3FxZXNqVDRBVXNDamlVcmlYOEFYakZQcmtTRndqblU0dVpQa01qOHZGb1ZwYTRVZ3YxR3RMNDV4UUpER243VXM5ZDN3bWtNWnk3dXM0WEgzMDZIbWNCdHV5dlhXYUJTVEcxckJYSDFoaUF1S0dBc0I1RUFTQ1hWZDdYYnV3V1Bnak41YVBZTE14Q1JpTkNzMmRjT0pWT1p0S21TZ2NzZndLcjdzaEVkalZJTmdHWm1hTEZzSG96U3gxekRNOXlIemlUR2RSeUpHMTYwNGdUWDF2Q0VuY3Q4ZXZHRTBjdWFpTzJadGdZXzV1SmRNX2ZwSnR4bnhMczFIYlJQNHFZSFFnYWdjRmxzTzVPRWxOOFN6WXgycWt2M3ZVVGpINUxNaXRJNEY1Vw",
             "canonical_slug": "2026-12-25-two-charged-after-st-lucie-county-deputy-spots-stolen-fuel-trailer",
             "canonical_headline": "Two charged after St. Lucie County deputy spots stolen fuel trailer",
             "canonical_is_custom": false,
-            "identity_basis": "exact_source_and_persistent_story_skip",
-            "eligibility_reason": "incoming_not_newer_than_canonical",
+            "identity_basis": "registry_same_event_and_persistent_story_skip",
+            "eligibility_reason": "insufficient_source_depth",
             "evaluated": false,
             "promoted": false,
             "cache_hit": false,
@@ -4252,11 +4251,11 @@
             "semantic_action": "hold",
             "confidence": 0.99,
             "shared_anchors": [
-              "Both incidents occurred in St. Lucie County and involve the St. Lucie County Sheriff’s Office."
+              "Both incidents were investigated by the St. Lucie County Sheriff's Office."
             ],
             "novel_facts": [
-              "The incoming report concerns a pedestrian fatally struck by a Brightline train in the 5800 block of Old Dixie Highway in Fort Pierce.",
-              "The sheriff’s office says the train incident remains under investigation."
+              "The incoming article reports a pedestrian fatally struck by a Brightline train in the 5800 block of Old Dixie Highway in Fort Pierce.",
+              "The sheriff's office says the circumstances of the train incident remain under investigation."
             ],
             "reason": "Model contradicted the already-proven canonical identity; preserve existing canonical and retry on a later run.",
             "validation_errors": [
@@ -4284,28 +4283,13 @@
               "Both incidents occurred in St. Lucie County and involved the St. Lucie County Sheriff's Office."
             ],
             "novel_facts": [
-              "The incoming article reports a pedestrian killed by a Brightline train in the 5800 block of Old Dixie Highway in Fort Pierce.",
-              "The sheriff's office says the train incident's circumstances remain under investigation."
+              "The incoming article reports a fatal Brightline train-pedestrian collision in the 5800 block of Old Dixie Highway in Fort Pierce.",
+              "The sheriff's office says the collision remains under investigation."
             ],
             "reason": "Model contradicted the already-proven canonical identity; preserve existing canonical and retry on a later run.",
             "validation_errors": [
               "known_canonical_identity_conflict"
             ]
-          },
-          {
-            "category_key": "st_lucie",
-            "source_headline": "Port St. Lucie hospital unveils plans for $65M expansion as Treasure Coast booms - WPEC",
-            "source_url": "https://cbs12.com/news/local/port-st-lucie-hospital-unveils-plans-for-65m-expansion-as-treasure-coast-booms",
-            "canonical_slug": "2026-12-24-hca-florida-st-lucie-hospital-plans-65-million-expansion-starting-in-january",
-            "canonical_headline": "HCA Florida St. Lucie Hospital plans $65 million expansion starting in January",
-            "canonical_is_custom": false,
-            "identity_basis": "registry_same_event_and_persistent_story_skip",
-            "eligibility_reason": "incoming_not_newer_than_canonical",
-            "evaluated": false,
-            "promoted": false,
-            "cache_hit": false,
-            "model_call": false,
-            "action": "preserve_existing_canonical"
           },
           {
             "category_key": "st_lucie",
@@ -4369,6 +4353,21 @@
           },
           {
             "category_key": "st_lucie",
+            "source_headline": "Man accused of setting girlfriend on fire in St. Lucie County arrested after hours-long manhunt - WPTV",
+            "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/deputies-search-for-armed-and-dangerous-man-accused-of-setting-woman-on-fire-slcso",
+            "canonical_slug": "2026-12-21-st-lucie-county-deputies-search-for-man-accused-of-setting-girlfriend-on-fire",
+            "canonical_headline": "$750,000 bond set for St. Lucie County man accused of setting girlfriend on fire",
+            "canonical_is_custom": false,
+            "identity_basis": "exact_source_and_persistent_story_skip",
+            "eligibility_reason": "incoming_not_newer_than_canonical",
+            "evaluated": false,
+            "promoted": false,
+            "cache_hit": false,
+            "model_call": false,
+            "action": "preserve_existing_canonical"
+          },
+          {
+            "category_key": "st_lucie",
             "source_headline": "Girl, 11, found safe in Port St. Lucie after Amber Alert issued - WPBF",
             "source_url": "https://www.wpbf.com/article/st-lucie-sheriffs-office-searching-missing-11-year-old-girl/74749371",
             "canonical_slug": "2026-12-19-port-st-lucie-girl-11-found-safe-after-amber-alert",
@@ -4396,42 +4395,14 @@
             ],
             "reason": "The canonical already reports the recovery, circumstances of disappearance, community tip, condition and assisting agencies. The additional pre-recovery identifying details and expanded thank-you quotations do not materially change readers' understanding or provide a new development.",
             "validation_errors": []
-          },
-          {
-            "category_key": "st_lucie",
-            "source_headline": "'My Christmas definitely came early': Missing Port St. Lucie girl, 11, found safe - WPEC",
-            "source_url": "https://cbs12.com/news/local/missing-11-year-old-port-st-lucie-girl-brittney-ariel-miller-st-lucie-county-sheriffs-office-search-aerial-support-k9-unit-treasure-coast-florida-news-december-19-2026",
-            "canonical_slug": "2026-12-19-port-st-lucie-girl-11-found-safe-after-amber-alert",
-            "canonical_headline": "Port St. Lucie girl, 11, found safe after Amber Alert",
-            "canonical_is_custom": false,
-            "identity_basis": "same_event_and_persistent_story_skip",
-            "eligibility_reason": "newer_source_requires_materiality_decision",
-            "evaluated": true,
-            "promoted": false,
-            "cache_hit": true,
-            "model_call": false,
-            "action": "preserve_existing_canonical",
-            "semantic_status": "validated",
-            "semantic_action": "duplicate_use_existing_canonical",
-            "confidence": 0.99,
-            "shared_anchors": [
-              "Brittney Ariel Miller, 11, found safe Saturday afternoon, December 19, 2026",
-              "Last seen leaving her Northeast Solida Drive home at 10:57 p.m. Friday after a disagreement with her mother",
-              "Community tip led authorities to her hiding in bushes",
-              "Sheriff Richard Del Toro said she was healthy but hungry and thirsty and described hugging her",
-              "Search assistance from the Florida Department of Corrections, Indian River County Sheriff's Office and Port St. Lucie Police Department"
-            ],
-            "novel_facts": [
-              "The incoming article specifies that law enforcement began searching around 11 p.m. Friday and initially sent a missing-person alert Saturday morning."
-            ],
-            "reason": "Both articles cover the same disappearance, search and safe recovery. The canonical already includes the recovery circumstances, her condition, family disagreement, detective contact, assisting agencies and sheriff's remarks. Additional alert and search timing are routine chronology, not a material development.",
-            "validation_errors": []
           }
         ],
         "new_publication_stale_rejected_count": 0,
-        "generation_status": "failed",
+        "generation_status": "success",
         "budget_seconds": 180.0,
-        "elapsed_seconds": 53.979
+        "live_hero_headline": "HCA Florida St. Lucie Hospital plans $65 million expansion to add ER beds, cardiac care",
+        "generated_card_count": 0,
+        "elapsed_seconds": 85.487
       },
       {
         "category_key": "indian_river",
@@ -4439,7 +4410,7 @@
         "status": "category_eligibility_archive_recovery",
         "fetched_candidate_count": 24,
         "fresh_candidate_count": 23,
-        "publishable_source_count": 4,
+        "publishable_source_count": 3,
         "selected_source_count": 0,
         "cache_hit": false,
         "archive_recovery_requested": true,
@@ -4456,7 +4427,7 @@
         "article_framing_rejections": [],
         "category_eligibility_mode": "existing_geographic_enforce",
         "category_eligibility_policy": "county_locality",
-        "category_eligibility_assessed_count": 4,
+        "category_eligibility_assessed_count": 3,
         "category_eligibility_rejection_count": 0,
         "category_eligibility_rejections": [],
         "published_story_duplicate_suppression_count": 1,
@@ -4496,7 +4467,7 @@
           }
         ],
         "new_publication_stale_rejected_count": 0,
-        "elapsed_seconds": 22.967
+        "elapsed_seconds": 35.559
       }
     ]
   }
