@@ -1,7 +1,7 @@
 {
   "schema_version": 5,
   "gate_version": "2.0",
-  "generated_at": "2026-12-26T02:50:12.019606+00:00",
+  "generated_at": "2026-12-26T11:54:28.588878+00:00",
   "policy": {
     "recent_window_days": 7,
     "max_candidates": 4,
@@ -81,11 +81,11 @@
     "material_update_redirects": 0,
     "material_update_holds": 0,
     "material_update_replays_suppressed": 0,
-    "pre_generation_materiality_evaluations": 3,
+    "pre_generation_materiality_evaluations": 5,
     "pre_generation_materiality_promotions": 0,
-    "pre_generation_materiality_duplicates": 2,
-    "pre_generation_materiality_holds": 1,
-    "pre_generation_materiality_model_calls": 1,
+    "pre_generation_materiality_duplicates": 3,
+    "pre_generation_materiality_holds": 2,
+    "pre_generation_materiality_model_calls": 3,
     "pre_generation_materiality_cache_hits": 2,
     "terminal_permalink_evaluations": 0,
     "terminal_permalink_candidate_pairs": 0,
@@ -104,36 +104,33 @@
   },
   "pre_generation_materiality_decisions": [
     {
-      "category_key": "business",
-      "source_headline": "St. Lucie County chimpanzee becomes first to receive lifesaving pacemaker",
-      "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/st-lucie-county-chimpanzee-becomes-first-to-receive-lifesaving-pacemaker",
-      "canonical_slug": "2026-12-18-fort-pierce-chimp-first-to-receive-a-pacemaker-has-normal-heart-reading",
-      "canonical_headline": "Fort Pierce chimp, first to receive a pacemaker, has normal heart reading",
+      "category_key": "local_gov",
+      "source_headline": "Teacher Feature: St. Lucie County graduate returns home to teach second grade - cw34.com",
+      "source_url": "https://cw34.com/news/local/teacher-feature-st-lucie-county-graduate-returns-teach-second-grade-creative-arts-academy-st-lucie-county-outstanding-first-year-teacher-florida-news?teaserSource=trending",
+      "canonical_slug": "2026-12-23-creative-arts-academy-of-st-lucie-names-hailey-baccaray-outstanding-first-year-t",
+      "canonical_headline": "Creative Arts Academy of St. Lucie names Hailey Baccaray Outstanding First-Year Teacher",
       "canonical_is_custom": false,
       "identity_basis": "registry_same_event_and_persistent_story_skip",
       "eligibility_reason": "newer_source_requires_materiality_decision",
       "evaluated": true,
       "promoted": false,
-      "cache_hit": true,
-      "model_call": false,
+      "cache_hit": false,
+      "model_call": true,
       "action": "preserve_existing_canonical",
       "semantic_status": "validated",
       "semantic_action": "duplicate_use_existing_canonical",
-      "confidence": 0.99,
+      "confidence": 1.0,
       "shared_anchors": [
-        "Roger, a 35-year-old chimpanzee at Save the Chimps in Fort Pierce",
-        "First chimpanzee to receive a pacemaker, implanted in August at Sawgrass Veterinary Cardiology",
-        "Complete heart block diagnosed after a significant decrease in heart rate",
-        "A leadless device implanted directly in his heart",
-        "Successful recovery, normal heart readings and return to his group-leadership role"
+        "Hailey Baccaray named Creative Arts Academy of St. Lucie's Outstanding First-Year Teacher",
+        "Baccaray teaches second grade and graduated from Port St. Lucie High School",
+        "She signed the district's A Promise is a Promise teaching contract during her senior year",
+        "The district's 2024-2025 annual report recorded 103 graduating seniors signing the pledge",
+        "Both accounts contain the same classroom experiences, student comments and teaching aspirations"
       ],
       "novel_facts": [
-        "The operation occurred Aug. 1 and took less than an hour.",
-        "Staff had monitored Roger's heart since a minor valve change was detected in 2020.",
-        "Twice-weekly electrocardiogram readings have all been normal since the operation.",
-        "The organizations delayed announcing the procedure to monitor for setbacks."
+        "The incoming article adds a sponsorship disclosure stating that Baker & DiSalvo Personal Injury recognizes featured educators through donations"
       ],
-      "reason": "Both articles cover the same pacemaker operation and successful recovery. The canonical already reports Roger's normal heart reading, return to usual activities and importance as group leader. The incoming article adds procedural detail, monitoring history and background, but no material change in his condition, treatment or outcome and no distinct follow-up.",
+      "reason": "The incoming article repeats the same teacher profile and award recognition, with all substantive reporting already present in the canonical. The added sponsorship disclosure does not establish a new development concerning Baccaray or her recognition and does not warrant rewriting the canonical or creating another URL.",
       "validation_errors": []
     },
     {
@@ -154,11 +151,40 @@
       "semantic_action": "hold",
       "confidence": 0.99,
       "shared_anchors": [
-        "Both incidents occurred in St. Lucie County and involved the St. Lucie County Sheriff’s Office."
+        "Both reports involve the St. Lucie County Sheriff’s Office and a fatality in St. Lucie County."
       ],
       "novel_facts": [
-        "The incoming article reports a pedestrian fatally struck by a Brightline train in the 5800 block of Old Dixie Highway in Fort Pierce.",
-        "The sheriff’s office says the circumstances of the train-pedestrian incident remain under investigation."
+        "The incoming article reports a pedestrian killed by a Brightline train in the 5800 block of Old Dixie Highway in Fort Pierce.",
+        "The sheriff’s office says the circumstances of the train incident remain under investigation."
+      ],
+      "reason": "Model contradicted the already-proven canonical identity; preserve existing canonical and retry on a later run.",
+      "validation_errors": [
+        "known_canonical_identity_conflict"
+      ]
+    },
+    {
+      "category_key": "st_lucie",
+      "source_headline": "Investigation underway after fatal Brightline train-pedestrian crash in Fort Pierce - WPEC",
+      "source_url": "https://cbs12.com/news/local/investigation-underway-after-fatal-brightline-train-pedestrian-crash-in-fort-pierce-florida-news-local-news-brightline-train",
+      "canonical_slug": "2026-08-13-person-shot-and-killed-while-attempting-to-enter-residence-at-seminole-mobile-ho",
+      "canonical_headline": "Homeowner shoots, kills man who attacked him at St. Lucie County mobile home park; stand your ground case under review",
+      "canonical_is_custom": false,
+      "identity_basis": "pre_generation_ledger:exact_structured_incident_key",
+      "eligibility_reason": "newer_source_requires_materiality_decision",
+      "evaluated": true,
+      "promoted": false,
+      "cache_hit": false,
+      "model_call": true,
+      "action": "preserve_existing_canonical",
+      "semantic_status": "known_canonical_identity_conflict",
+      "semantic_action": "hold",
+      "confidence": 0.99,
+      "shared_anchors": [
+        "Both incidents occurred in St. Lucie County and involved the St. Lucie County Sheriff's Office."
+      ],
+      "novel_facts": [
+        "The incoming article reports a fatal Brightline train-pedestrian collision in the 5800 block of Old Dixie Highway in Fort Pierce.",
+        "The sheriff's office says the circumstances of the train collision remain under investigation."
       ],
       "reason": "Model contradicted the already-proven canonical identity; preserve existing canonical and retry on a later run.",
       "validation_errors": [
@@ -193,6 +219,36 @@
         "The incoming article specifies that Gibbs' vehicle was located along Florida's Turnpike near mile marker 161."
       ],
       "reason": "The canonical already reports the identification and ongoing investigation, with more extensive investigative details. The incoming article's undetermined-cause statement and more precise vehicle location add limited clarification, not a new finding, consequential change in investigative status, or independently newsworthy development.",
+      "validation_errors": []
+    },
+    {
+      "category_key": "st_lucie",
+      "source_headline": "Girl, 11, found safe in Port St. Lucie after Amber Alert issued - WPBF",
+      "source_url": "https://www.wpbf.com/article/st-lucie-sheriffs-office-searching-missing-11-year-old-girl/74749371",
+      "canonical_slug": "2026-12-19-port-st-lucie-girl-11-found-safe-after-amber-alert",
+      "canonical_headline": "Port St. Lucie girl, 11, found safe after Amber Alert",
+      "canonical_is_custom": false,
+      "identity_basis": "exact_source_and_persistent_story_skip",
+      "eligibility_reason": "newer_source_requires_materiality_decision",
+      "evaluated": true,
+      "promoted": false,
+      "cache_hit": true,
+      "model_call": false,
+      "action": "preserve_existing_canonical",
+      "semantic_status": "validated",
+      "semantic_action": "duplicate_use_existing_canonical",
+      "confidence": 1.0,
+      "shared_anchors": [
+        "Brittney Ariel Miller, 11, found safe Saturday afternoon following an Amber Alert",
+        "Last seen at 10:57 p.m. Friday leaving her home in the 200 block of Northeast Solida Drive",
+        "Community tip located her hiding in bushes about a half mile from home",
+        "Sheriff Richard Del Toro reported she was safe, hungry and thirsty, and speaking with detectives",
+        "Identical WPBF source URL"
+      ],
+      "novel_facts": [
+        "The incoming article retains the original missing-person description, including her height, weight, pajamas, hair beads and lack of shoes."
+      ],
+      "reason": "The canonical already reports the recovery, circumstances of disappearance, community tip, condition and assisting agencies. The additional pre-recovery identifying details and expanded thank-you quotations do not materially change readers' understanding or provide a new development.",
       "validation_errors": []
     }
   ],
