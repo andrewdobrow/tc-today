@@ -1,0 +1,45 @@
+# Phase 20 — isolated public deployment artifact
+
+**Draft implementation only; no production deployment or CMS activation.** The normal news, deploy-only, custom-only (through the news workflow), events and safe hotfix Pages pathways now point to a dedicated run-specific `site/` directory outside the checkout. The retired missing-person workflow has both jobs explicitly disabled and no root-directory upload target. There is no runtime fallback to uploading the repository root.
+
+## Boundary and compatibility policy
+
+- `public_artifact.py` explicitly allows the existing published article/detail/hub routes; exact root pages, CSS/JS, feeds, SEO, ads and domain/redirect files; documented public JSON feeds; and authorized media directories/suffixes. It stages the *rendered* bytes of tracked files, not their pre-render Git blobs. New root web paths and untracked/ignored eligible published-route files require deliberate review. Reader-facing `newsroom.html` is retained; the private `newsroom/` implementation directory is not.
+- A private, separate bundle contains `site/` and `manifest.json`; only `site/` is handed to the Pages upload action. The manifest contains relative paths, exact SHA-256 and sizes, plus the complete deterministic policy-versioned fingerprint. Stage verification checks for extra files/directories, deleted or modified files, source changes, symlinks, hardlinks, path escapes, size/count limits and case collisions. Private workspaces, SQL, source code, caches, drafts, tests, release notes, internal manifests, previews and the membership diagnostic sandbox are outside the public policy. This is a path/byte boundary, not a scanner that can prove a tracked public article has no sensitive content.
+- Static HTML, CSS, JavaScript literals, XML and public JSON are scanned for local dependencies. An existing source target omitted from the stage blocks publication; preexisting missing-target candidates are counted separately without silently changing article links. Static discovery cannot prove all dynamic or external-client dependencies.
+- The first real-site rehearsal correctly refused to proceed due to two actual dependencies. Inspection confirmed the existing partner landing page reads `data/top-stories-ranking-report.json` and the roof-age-law sponsored article links a particular roof certification PDF. Keep these exact two files to preserve existing behavior. The report is an intentional compatibility exception, including its existing diagnostic fields; replacing the partner consumer with a narrower public data contract can be separate work. No broad report or PDF glob is permitted.
+- Read-only inspection of the separate iOS repository's website URL configuration and Swift consumers confirmed `archive.json`, `data/top-news-app-feed.json`, `data/events.json` and article URL paths. These are included. No iOS changes or native-app execution.
+- Isolation is mandatory even when `TCT_NEWSROOM_ENFORCE=0`: the existing shell's deploy actions build/verify the artifact without credentials or network. When enabled, final authority replay happens first; then the combined fence fingerprint binds the existing rendered editorial surfaces and the complete public manifest, including CSS/JS/media. A matching rebuilt manifest for different non-editorial bytes still cannot satisfy the original fence. Recheck before Pages deployment and before successful fenced completion. The enabled fence also checks main after hashing. It does not protect against a privileged nonparticipating writer or prove what the external Pages service eventually serves.
+
+## Offline readback and acceptance limits
+
+The full-site PR-only rehearsal uses the real news deploy-only offline renderer, the actual disabled-remote deployment entry point, exact manifest verification, private tar packaging and complete tar entry/byte comparison, representative HTTP responses from a loopback server, and the existing production V8 Chromium test against the separate artifact. The rehearsal adds the older partner landing page's dynamic ranked-card assertion. It does not call the actual Pages upload/deploy action, publish an Actions artifact, contact the production service or test production ads. It preserves existing source and required consumers; existing archive findings from Phase 19 are not repaired by a packaging boundary.
+
+### Measured result — December 23, 2026
+
+- [Initial full-site run](https://github.com/andrewdobrow/tc-today/actions/runs/51430420444) deliberately stopped on the two omitted public dependencies described above. The actual renderer had completed successfully; there was no upload/deploy. The narrow policy exceptions were then added and tested.
+- [Passing full-site artifact rehearsal](https://github.com/andrewdobrow/tc-today/actions/runs/51431420878), PR merge snapshot `8dc417f8ac75449760c91101164771545aa4ad3e`. GitHub compare confirmed zero commits behind production-source main `3708474cdcddb855ebf56a33b1d3b78890191b18`; all 75 differences were confined to authorized newsroom, workflow and integration/test code. The runner used contents-read permissions, no persistent Git credentials and no production secrets or services. The actual full offline render, stage build through shell guard, repeated verification, local tar/HTTP readback and real Chromium test passed. The full browser test also checked the partner card order from its existing report.
+- Repeated exact manifest fingerprint: `558a8d02266167e7e396c40afb30039aedb4ef00e874c4184e8b83c050867602`. The site stage contained **3,587 files** and **662,247,357 bytes**; all 3,587 tar file members matched by path and bytes. 3,170 distinct local reference targets were retained; 27 preexisting missing-target candidates were counted separately (not the Phase 13 unmapped-approval diagnostics, and not necessarily 27 confirmed broken URLs). No existing local dependency was dropped after the two explicit exceptions.
+- **35 representative loopback HTTP responses** exactly matched staged bytes, including archive, RSS, sitemaps, iOS feed and events JSON, search index, stylesheet/script, regional/partner pages, roof PDF, current app hero article, 4 sponsored pages and Real Infusions' 5-photo ordered gallery. The ordinary browser smoke tested normal article and navigation/browser behavior; sponsored HTML was separately checked for all four pages, while the existing browser suite checks its three existing sponsored samples at both desktop/mobile sizes. No actual external Pages/CDN readback.
+- [Shared-authority checks](https://github.com/andrewdobrow/tc-today/actions/runs/51431420834) and [Event SEO regression](https://github.com/andrewdobrow/tc-today/actions/runs/51431420824) passed on the integration commit; **155 final local newsroom tests** passed, including 12 new artifact tests and a new full-fingerprint guard regression. The final follow-up adds that regression, the post-hashing main-tip recheck and documentation; the public artifact builder and the offline rehearsal behavior are unchanged. Remove the temporary full-site CI workflow after verification rather than repeatedly consuming CI minutes.
+
+Reproduce from a **disposable current rendered Git checkout**, using a private new directory outside the checkout:
+
+```sh
+export TCT_NEWSROOM_ENFORCE=0
+export TCT_PUBLIC_ARTIFACT_BUNDLE="$(mktemp -d)/bundle"
+bash scripts/newsroom_publication_guard.sh begin-deploy news
+bash scripts/newsroom_publication_guard.sh check-deploy news
+python -B newsroom/artifact_readback.py --bundle "$TCT_PUBLIC_ARTIFACT_BUNDLE"
+TCT_DESIGN_ROOT="$TCT_PUBLIC_ARTIFACT_BUNDLE/site" python -B scripts/test_design_v8_browser.py
+bash scripts/newsroom_publication_guard.sh check-deploy news
+```
+
+The existing browser test requires Playwright Chromium. The readback script specifically expects the current TCT site surface set, including the retained historical sponsored article and partner page. Delete the private rehearsal bundle after use; never upload its manifest or tar as part of the public website.
+
+## Activation and remaining work
+
+- Keep draft unmerged until rollout is approved: the workflow changes affect deployment packaging once merged, even with remote authority off. The hotfix/events workflows still have main-path push triggers; plan merge and monitor the first normal deployment deliberately.
+- An actual returned Pages deployment artifact and public HTTP/CDN/cache readback, particularly rollback to a known prior version, have not been rehearsed. The local tar is a private approximation, not the actual Pages action's tar.
+- Four archive blockers, approval reference mapping and alternate manual/direct writer protection remain. The two old generator-code push workflows are still unfenced. Do not enable live shared authority or combine rollout with Cloudflare/DNS changes.
+- Next: resolve the remaining source-route and projection blockers with editorial evidence and close the alternate write paths; then conduct private staging and actual readback/recovery rehearsal.

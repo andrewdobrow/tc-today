@@ -1,0 +1,100 @@
+name: Newsroom Historical Integrity Rehearsal
+on:
+  pull_request:
+    paths:
+      - 'scripts/reconcile_historical_publications.py'
+      - 'data/source-retirement-editor-overrides.json'
+      - 'newsroom/public_reference_projection.py'
+      - '.github/workflows/newsroom-history-evidence.yml'
+permissions:
+  contents: read
+concurrency:
+  group: newsroom-history-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install focused engine dependencies
+        run: python -m pip install feedparser anthropic requests beautifulsoup4 json-repair pytest
+      - name: Verify historical timestamp migration against checked-out archive
+        run: |
+          python scripts/reconcile_historical_publications.py
+          python scripts/reconcile_historical_publications.py --apply
+          python - <<'PY'
+          import sys
+          from pathlib import Path
+          sys.path.insert(0,"scripts")
+          from reconcile_historical_publications import run
+          assert not run(Path.cwd())["changed_paths"], "repair not idempotent"
+          PY
+      - name: Verify source retirement using engine policy and actual archive identities
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import json, shutil, sys, tempfile
+          sys.path.insert(0,"scripts")
+          import generate as g
+          slug="2026-11-06-st-lucie-county-search-warrant-operation-includes-two-fort-pierce-homes"
+          target="2026-11-05-40-arrested-in-rico-investigation-targeting-fort-pierces-23rd-street-gang"
+          rows=json.loads(Path("archive.json").read_text())
+          candidates=[r for r in rows if r["slug"] in (slug,target)]
+          assert len([r for r in candidates if r["slug"]==target and r["publication_id"]=="publication:60aa98ade6ded42fbbbdad58" and r["canonical_slug"]==target])==1
+          assert Path("articles",target+".html").is_file()
+          if not any(r["slug"]==slug for r in candidates):
+              manifest=json.loads(Path("data/canonical-redirects.json").read_text())
+              assert any(r["source_slug"]==slug and r["target_slug"]==target for r in manifest["redirects"])
+              print("Already reconciled; explicit canonical redirect verified.")
+          else:
+              assert len([r for r in candidates if r["slug"]==slug and r["publication_id"]=="publication:789551b87d69a79eacd5ac88"])==1
+              with tempfile.TemporaryDirectory() as tmp:
+                  root=Path(tmp);(root/"data").mkdir()
+                  shutil.copy("data/source-retirement-editor-overrides.json",root/"data")
+                  kept, redirects, report=g.apply_source_retirement_cleanup_to_archive(candidates,root/"articles",root)
+                  assert len(kept)==1 and kept[0]["slug"]==target and len(redirects)==1
+                  assert redirects[0]["source_slug"]==slug and redirects[0]["target_slug"]==target
+                  markup=g._render_canonical_redirect_page(slug,target,redirects[0]["target_headline"])
+                  assert "noindex,follow" in markup and "/articles/"+target+".html" in markup and "window.location.replace" in markup
+                  print("Existing generator retirement and canonical redirect renderer verified.")
+          PY
+      - name: Verify public search and ranking index projections with actual archive records
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import json, sys
+          sys.path.insert(0,"newsroom")
+          from public_reference_projection import SEARCH,RANKING,project_index
+          rows=json.loads(Path("archive.json").read_text())
+          for path in (SEARCH,RANKING):
+              doc=json.loads(Path(path).read_text())
+              for slug in ("2026-12-23-st-lucie-county-sheriff-warns-of-jury-duty-payment-scam","2026-12-22-real-infusions-brings-a-more-comfortable-approach-to-infusion-therapy-to-stuart"):
+                  row=next((r for r in rows if r["slug"]==slug),None)
+                  if row is None: continue
+                  assert project_index(path,doc,row,{})==doc
+                  locks={"headline":{"accepted":[row["headline"]],"desired":row["headline"]+" [test only]"}}
+                  updated=project_index(path,doc,row,locks)
+                  if path==SEARCH:
+                      assert updated["stories"][slug]["headline"]==locks["headline"]["desired"]
+                  else:
+                      before=[x for k in ("selected","excluded") for x in doc[k] if x["slug"]==slug]
+                      after=[x for k in ("selected","excluded") for x in updated[k] if x["slug"]==slug]
+                      if before:
+                          assert len(after)==1 and after[0]=={**before[0],"headline":locks["headline"]["desired"]}
+              print(path+": verified")
+          PY
+      - name: Verify legacy repair workflows cannot write
+        run: |
+          python -m unittest discover -s tests -p 'test_custom_hosted_image_rss_contract.py' -q
+          python -m unittest discover -s tests -p 'test_named_death_custom_canonical_guard.py' -q
+          for path in .github/workflows/tct-custom-hosted-rss-image-repair.yml .github/workflows/tct-hodge-canonical-repair.yml; do
+            grep -q 'contents: read' "$path"
+            grep -q 'persist-credentials: false' "$path"
+            if grep -E 'git push|contents: write|run: python scripts/apply_' "$path"; then exit 1; fi
+          done

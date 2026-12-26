@@ -1,0 +1,118 @@
+name: Newsroom Production Migration Rehearsal
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/newsroom-migration-rehearsal.yml'
+      - 'scripts/rehearse_newsroom_migration.py'
+      - 'scripts/enforce_sponsored_source_policy.py'
+      - 'newsroom/migration_compatibility.py'
+      - 'newsroom/private_release.py'
+      - 'newsroom/artifact_readback.py'
+      - 'newsroom/bunny_delivery.py'
+      - 'newsroom/media_authority.py'
+      - 'newsroom/stage_publish.py'
+      - 'newsroom/private_reference_policy.py'
+      - 'newsroom/publish_transaction.py'
+      - 'newsroom/public_reference_projection.py'
+      - 'scripts/repair_newsroom_legacy_references.py'
+      - 'scripts/rehearse_private_newsroom_release.py'
+permissions:
+  contents: read
+concurrency:
+  group: newsroom-migration-rehearsal-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  rehearsal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      TCT_NEWSROOM_ENFORCE: '0'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Set private run paths
+        run: echo "TCT_PUBLIC_ARTIFACT_BUNDLE=$RUNNER_TEMP/tct-migrated-bundle" >> "$GITHUB_ENV"
+      - name: Install deterministic engine and browser dependencies
+        run: |
+          python -m pip install -r newsroom/requirements.txt feedparser anthropic requests beautifulsoup4 json-repair pytest playwright
+          python -m playwright install chromium
+      - name: Audit untouched source
+        run: |
+          mkdir -m 700 "$RUNNER_TEMP/tct-migration-audit"
+          python -B newsroom/production_readiness.py --root . --scratch "$RUNNER_TEMP/tct-migration-audit" | tee "$RUNNER_TEMP/tct-source-before.json"
+      - name: Rehearse reviewed historical repairs and existing generator retirement
+        run: |
+          python -B scripts/rehearse_newsroom_migration.py --disposable-checkout
+          git add -N -- articles/2026-11-06-st-lucie-county-search-warrant-operation-includes-two-fort-pierce-homes.html
+          python -B newsroom/production_readiness.py --root . --scratch "$RUNNER_TEMP/tct-migration-audit" --rendered | tee "$RUNNER_TEMP/tct-source-after.json"
+      - name: Apply actual news deploy-only presentation corrections
+        run: |
+          python scripts/replace_header_app_store.py
+          python scripts/repair_headline_copyedits.py
+          python scripts/repair_stuart_ups_copyedit.py
+          python scripts/repair_homestead_deadline_copyedit.py
+          python scripts/repair_rabies_alert.py
+          python scripts/repair_voltaire_resolution.py
+          python scripts/repair_port_plan_editorial_consistency.py
+          python scripts/enforce_editorial_crash_image.py
+          python scripts/reconcile_editorial_image_surfaces.py
+          python scripts/clean_public_image_attributions.py
+          python scripts/clean_public_image_attributions.py --check
+          python scripts/sync_article_reader_support.py
+          python scripts/sync_search_identity.py
+          python scripts/sync_search_identity.py --check
+          node --check main.js
+          python scripts/sync_approved_copy_rewrites.py
+          python scripts/build_audience_features.py --article-recirculation-only
+          python scripts/apply_design_v8.py
+          node --check tct-v8.js
+          python scripts/sync_article_update_timestamps.py
+          python scripts/sync_article_update_timestamps.py --check
+          python scripts/reconcile_editorial_image_surfaces.py
+          python -c 'import json; from pathlib import Path; p=Path("data/article-image-overrides.json"); d=json.loads(p.read_text()); [v.pop("blocked_image_urls", None) for v in d["overrides"].values()]; p.write_text(json.dumps(d, indent=2)+"\n")'
+          python scripts/validate_final_homepage.py
+          python scripts/enforce_sponsored_source_policy.py
+      - name: Repair reviewed legacy links on disposable final render
+        run: python -B scripts/repair_newsroom_legacy_references.py --disposable-checkout
+      - name: Audit final rendered source and build isolated artifact
+        run: |
+          python -B newsroom/production_readiness.py --root . --scratch "$RUNNER_TEMP/tct-migration-audit" --rendered | tee "$RUNNER_TEMP/tct-rendered.json"
+          bash scripts/newsroom_publication_guard.sh begin-deploy news
+          bash scripts/newsroom_publication_guard.sh check-deploy news
+      - name: Check exact tar and local HTTP readbacks and compatibility
+        run: |
+          python -B newsroom/artifact_readback.py --bundle "$TCT_PUBLIC_ARTIFACT_BUNDLE"
+          python -B newsroom/migration_compatibility.py --bundle "$TCT_PUBLIC_ARTIFACT_BUNDLE" --require-no-structured-missing
+      - name: Test the staged artifact in Chromium, then recheck immutable fingerprint
+        run: |
+          TCT_DESIGN_ROOT="$TCT_PUBLIC_ARTIFACT_BUNDLE/site" python -B scripts/test_design_v8_browser.py
+          bash scripts/newsroom_publication_guard.sh check-deploy news
+      - name: Require zero source and final-render archive blockers
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          root=Path(os.environ["RUNNER_TEMP"])
+          for name in ("tct-source-after.json","tct-rendered.json"):
+              d=json.loads((root/name).read_text())["archive"]
+              print(name, "records",d["summary"]["summary"] if "summary" in d["summary"] else d["summary"].get("route_status"),"blockers",d["blocking_routes"],"sponsored",d["sponsored_render"])
+              assert not d["blocking_routes"] and not d["sponsored_render"]["failures"],"Unresolved migration audit blockers"
+          PY
+
+      - name: Rehearse real approval, private Git tree, release and exact rollback
+        run: |
+          python -B scripts/rehearse_private_newsroom_release.py --disposable-checkout --baseline "$TCT_PUBLIC_ARTIFACT_BUNDLE" --scratch "$RUNNER_TEMP/tct-private-release"
+
+      - name: Rehearse synthetic featured and sponsored carousel releases and exact rollback
+        run: |
+          # Remove the verified headline rehearsal's private copy after its
+          # result was logged; retain the unchanged original artifact.
+          rm -rf -- "$RUNNER_TEMP/tct-private-release"
+          python -B scripts/rehearse_private_newsroom_release.py --disposable-checkout --baseline "$TCT_PUBLIC_ARTIFACT_BUNDLE" --scratch "$RUNNER_TEMP/tct-private-media-release" --media-rehearsal

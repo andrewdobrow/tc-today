@@ -1,0 +1,226 @@
+-- Non-runnable template. The reviewed rendered migration is recorded in the staging database's migration history.
+-- Substitute the exact verified isolated staging identities and current bindings before applying through staging-only tooling.
+-- ISOLATED TCT staging database only: utnmiraoegzopctpzxdg.
+-- NEVER install in production; these receipts cannot authorize ordinary publication.
+do $guard$
+begin
+  if (select count(*) from tct_newsroom_private.operators where enabled)<>1
+     or not exists(select 1 from tct_newsroom_private.operators where enabled and role='publisher' and user_id='__STAGING_OPERATOR_UUID__'::uuid)
+     or not exists(select 1 from tct_newsroom_private.media_backend where singleton and enabled and user_id='__STAGING_MEDIA_MACHINE_UUID__'::uuid)
+     or exists(select 1 from tct_newsroom_private.source_backend)
+     or not exists(select 1 from storage.buckets where id='tct-newsroom-private' and not public)
+     or not exists(select 1 from tct_newsroom_private.editor_backend where singleton and enabled and generation='__ACTIVE_STAGING_GENERATION__' and key_sha256='__ACTIVE_EDITOR_KEY_SHA256__')
+     or not exists(select 1 from tct_newsroom_private.publication_backend where singleton and enabled and key_sha256='__STAGING_PUBLICATION_KEY_SHA256__')
+     or exists(select 1 from tct_newsroom_private.publication_runs where finished_at is null)
+     or md5(pg_get_functiondef('public.tct_newsroom_append(text,text,text)'::regprocedure))<>'6d47f4ca32ecfa057401ebc4179e83a5'
+     or md5(pg_get_functiondef('public.tct_newsroom_reviewed_append_v2(text,text,text,text,text,text,bigint,text,text,text,text)'::regprocedure))<>'57457742bedf2f8f13cdf4e2aa9ca09e'
+  then raise exception 'Not the reviewed isolated staging database; refusing private media migration'; end if;
+end
+$guard$;
+alter table tct_newsroom_private.reviewed_approvals drop constraint reviewed_approvals_delivery_mode_check;
+alter table tct_newsroom_private.reviewed_approvals add constraint reviewed_approvals_delivery_mode_check check (delivery_mode in ('none','bunny_verified','staging_verified'));
+CREATE OR REPLACE FUNCTION public.tct_newsroom_append(p_expected_head text, p_event_json text, p_digest text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare
+  uid uuid := auth.uid();
+  h tct_newsroom_private.head%rowtype;
+  prior tct_newsroom_private.active%rowtype;
+  committed tct_newsroom_private.events%rowtype;
+  e jsonb; l jsonb; r jsonb; v jsonb; k text; sd text; kind text; pub text; slug text; mime_ext text; asset_key text;
+begin
+  -- Lock the operator row too: disabling a publisher serializes with their writes.
+  perform 1 from tct_newsroom_private.operators o where o.user_id=uid and o.enabled and o.role='publisher' for share;
+  if not found then raise exception 'newsroom publisher required' using errcode='42501'; end if;
+  if p_expected_head is null or p_expected_head !~ '^[0-9a-f]{64}$' or
+     p_digest is null or p_digest !~ '^[0-9a-f]{64}$' or
+     p_event_json is null or octet_length(p_event_json)>524288 or
+     encode(sha256(convert_to(p_event_json,'UTF8')),'hex')<>p_digest then
+    raise exception 'invalid event envelope' using errcode='22023';
+  end if;
+  e:=p_event_json::jsonb;
+  if jsonb_typeof(e) is distinct from 'object' or e->>'previous' is distinct from p_expected_head
+     or e->'version' is distinct from '1'::jsonb or not(e ? 'prior_approval')
+     or position('https://newsroom-staging.invalid' in p_event_json)>0 then
+    raise exception 'invalid event envelope' using errcode='22023';
+  end if;
+  select * into strict h from tct_newsroom_private.head where singleton for update;
+  select * into committed from tct_newsroom_private.events where digest=p_digest;
+  if found then
+    if committed.actor<>uid or committed.event_json<>p_event_json then
+      raise exception 'event already committed by another operator' using errcode='42501';
+    end if;
+    return jsonb_build_object('status','already_committed','digest',committed.digest,'sequence',committed.sequence,'head',h.digest);
+  end if;
+  if h.digest<>p_expected_head then raise exception 'stale newsroom head' using errcode='40001'; end if;
+  if h.sequence>=5000 or h.bytes+octet_length(p_event_json)>8388608 then
+    raise exception 'newsroom snapshot capacity reached' using errcode='54000';
+  end if;
+  if e->'sequence' is distinct from to_jsonb(h.sequence+1) or
+     jsonb_typeof(e->'publication_id') is distinct from 'string' or
+     jsonb_typeof(e->'slug') is distinct from 'string' or
+     jsonb_typeof(e->'approved_at') is distinct from 'string' then
+    raise exception 'invalid event identity' using errcode='22023';
+  end if;
+  kind:=e->>'kind'; pub:=e->>'publication_id'; slug:=e->>'slug';
+  if length(pub) not between 1 and 512 or slug !~ '^[A-Za-z0-9][A-Za-z0-9_-]{0,250}$'
+     or kind is null or kind not in ('approve','release') then
+    raise exception 'invalid event identity' using errcode='22023';
+  end if;
+  select * into prior from tct_newsroom_private.active a where a.publication_id=pub;
+  if e->'prior_approval' is distinct from coalesce(to_jsonb(prior.digest),'null'::jsonb) or
+    (prior.digest is not null and prior.slug<>slug) then
+    raise exception 'invalid approval ancestry' using errcode='22023';
+  end if;
+  if kind='approve' then
+    sd:=e->>'stage_digest';
+    if sd is null or sd !~ '^[0-9a-f]{64}$' or coalesce(e->>'source_digest','') !~ '^[0-9a-f]{64}$'
+       or jsonb_typeof(e->'saved_revision') is distinct from 'number'
+       or coalesce(e->>'saved_revision','') !~ '^[1-9][0-9]*$'
+       or jsonb_typeof(e->'anchor') is distinct from 'object'
+       or e->'anchor'->>'canonical_slug' is distinct from slug
+       or e->'anchor'->>'publication_id' is distinct from pub
+       or e->'anchor'->>'canonical_publication_id' is distinct from pub
+       or jsonb_typeof(e->'locks') is distinct from 'object' or e->'locks'='{}'::jsonb
+       or jsonb_typeof(e->'receipts') is distinct from 'array'
+       or jsonb_typeof(e->'image_aliases') is distinct from 'array'
+       or not(e ? 'lead_url') then
+      raise exception 'invalid approval shape' using errcode='22023';
+    end if;
+    if prior.digest is not null and prior.approval->'anchor' is distinct from e->'anchor' then
+      raise exception 'material anchor changed' using errcode='22023';
+    end if;
+    for k,l in select key,value from jsonb_each(e->'locks') loop
+      if k not in ('headline','teaser','body_html','featured','feature_meta','feature_schema','hero_html','carousel_images')
+         or jsonb_typeof(l) is distinct from 'object' or not(l ? 'desired')
+         or jsonb_typeof(l->'accepted') is distinct from 'array' then
+        raise exception 'invalid editorial lock' using errcode='22023';
+      end if;
+      if not exists(select 1 from jsonb_array_elements(l->'accepted') x(value) where x.value=l->'desired') then
+        raise exception 'desired value not accepted' using errcode='22023';
+      end if;
+    end loop;
+    if prior.digest is not null then
+      for k,l in select key,value from jsonb_each(prior.approval->'locks') loop
+        if not(e->'locks' ? k) then raise exception 'prior editorial lock removed' using errcode='22023'; end if;
+        for v in select value from jsonb_array_elements(l->'accepted') loop
+          if not exists(select 1 from jsonb_array_elements(e->'locks'->k->'accepted') x(value) where x.value=v) then
+            raise exception 'prior accepted value removed' using errcode='22023';
+          end if;
+        end loop;
+      end loop;
+    end if;
+    for r in select value from jsonb_array_elements(e->'receipts') loop
+      mime_ext:=case r->>'mime' when 'image/jpeg' then 'jpg' when 'image/png' then 'png' when 'image/webp' then 'webp' else null end;
+      asset_key:='articles/'||left(r->>'digest',2)||'/'||(r->>'digest')||'.'||mime_ext;
+      if r->>'mode'='staging_verified' then
+        asset_key:='original/'||left(r->>'digest',2)||'/'||(r->>'digest')||'.'||mime_ext;
+        if uid<>'__STAGING_OPERATOR_UUID__'::uuid
+           or r->>'provider' is distinct from 'supabase_private'
+           or coalesce(r->>'digest','') !~ '^[0-9a-f]{64}$' or mime_ext is null
+           or r->>'origin_sha256' is distinct from r->>'digest' or r ? 'cdn_sha256'
+           or r->>'storage_key' is distinct from asset_key
+           or r->>'public_url' is distinct from 'https://tct-newsroom-staging.anjrued123.workers.dev/images/newsroom-private/'||(r->>'digest')||'.'||mime_ext
+           or exists(select 1 from tct_newsroom_private.source_backend)
+           or not exists(select 1 from tct_newsroom_private.media_backend where singleton and enabled and user_id='__STAGING_MEDIA_MACHINE_UUID__'::uuid)
+           or not exists(select 1 from tct_newsroom_private.media_assets m
+              join storage.objects o on o.bucket_id='tct-newsroom-private' and o.name=m.original_key
+              join storage.buckets b on b.id=o.bucket_id and not b.public
+              where m.ready and m.digest=r->>'digest' and m.original_key=asset_key
+                and m.mime=r->>'mime' and to_jsonb(m.width)=r->'width'
+                and to_jsonb(m.height)=r->'height' and to_jsonb(m.size)=r->'size')
+        then raise exception 'invalid private staging media receipt' using errcode='22023'; end if;
+      elsif r->>'mode' is distinct from 'bunny_verified' or r->>'provider' is distinct from 'bunny'
+         or coalesce(r->>'digest','') !~ '^[0-9a-f]{64}$' or mime_ext is null
+         or r->>'origin_sha256' is distinct from r->>'digest'
+         or r->>'cdn_sha256' is distinct from r->>'digest'
+         or r->>'storage_key' is distinct from asset_key
+         or r->>'public_url' is distinct from 'https://images.treasurecoast.today/'||asset_key then
+        raise exception 'invalid verified media receipt' using errcode='22023';
+      end if;
+    end loop;
+    if prior.digest is not null then
+      for r in select value from jsonb_array_elements(prior.approval->'receipts') loop
+        if not exists(select 1 from jsonb_array_elements(e->'receipts') x(value)
+          where x.value->>'digest'=r->>'digest' and x.value->>'public_url'=r->>'public_url') then
+          raise exception 'prior media receipt removed' using errcode='22023';
+        end if;
+      end loop;
+    end if;
+  elsif prior.digest is null or e ?| array['locks','receipts','stage_digest','anchor'] then
+    raise exception 'invalid release' using errcode='22023';
+  end if;
+  insert into tct_newsroom_private.events(sequence,digest,event_json,stage_digest,actor)
+    values(h.sequence+1,p_digest,p_event_json,sd,uid);
+  if kind='approve' then
+    insert into tct_newsroom_private.active(publication_id,slug,digest,approval) values(pub,slug,p_digest,e)
+      on conflict(publication_id) do update set digest=excluded.digest,approval=excluded.approval;
+  else
+    delete from tct_newsroom_private.active a where a.publication_id=pub;
+  end if;
+  update tct_newsroom_private.head set sequence=h.sequence+1,digest=p_digest,bytes=h.bytes+octet_length(p_event_json) where singleton;
+  return jsonb_build_object('status','committed','digest',p_digest,'sequence',h.sequence+1,'head',p_digest);
+end;
+$function$
+;
+CREATE OR REPLACE FUNCTION public.tct_newsroom_reviewed_append_v2(p_key text, p_generation text, p_expected_head text, p_event_json text, p_digest text, p_slug text, p_revision bigint, p_source_digest text, p_stage_digest text, p_source_stage_digest text, p_delivery_mode text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare result jsonb; e jsonb; prior tct_newsroom_private.reviewed_approvals%rowtype; payload jsonb; ref text; refs text[];
+begin
+  perform tct_newsroom_private.editor_permission(p_key,p_generation,array['publisher']);
+  if p_source_stage_digest is null or p_source_stage_digest !~ '^[0-9a-f]{64}$' or
+     p_delivery_mode is null or p_delivery_mode not in ('none','bunny_verified','staging_verified') or
+     p_event_json is null or octet_length(p_event_json)>524288 or p_stage_digest is null or p_stage_digest !~ '^[0-9a-f]{64}$' then
+    raise exception 'invalid review delivery binding' using errcode='22023'; end if;
+  e:=p_event_json::jsonb;
+  if p_delivery_mode='none' and p_source_stage_digest<>p_stage_digest then
+    raise exception 'undelivered review digest mismatch' using errcode='22023'; end if;
+  if p_delivery_mode in ('bunny_verified','staging_verified') and (p_source_stage_digest=p_stage_digest or
+     jsonb_typeof(e->'receipts') is distinct from 'array' or jsonb_array_length(e->'receipts')=0
+     or exists(select 1 from jsonb_array_elements(e->'receipts') r(value) where r.value->>'mode' is distinct from p_delivery_mode)) then
+    raise exception 'missing verified delivery receipt' using errcode='22023'; end if;
+  if p_delivery_mode='none' and exists(
+      select 1 from jsonb_array_elements(e->'receipts') r(value)
+      where r.value->>'mode'='staging_verified' and not exists(
+         select 1 from tct_newsroom_private.active a,
+         lateral jsonb_array_elements(a.approval->'receipts') old(value)
+         where a.publication_id=e->>'publication_id' and old.value=r.value)) then
+    raise exception 'new private media requires staging delivery review' using errcode='22023'; end if;
+  -- Old reviewed append function performs publisher, exact draft and ledger
+  -- CAS atomically, now only callable by the database owner.
+  result:=public.tct_newsroom_reviewed_append(p_key,p_generation,p_expected_head,p_event_json,p_digest,
+              p_slug,p_revision,p_source_digest,p_stage_digest);
+  select d.payload into strict payload from tct_newsroom_private.draft_revisions d where d.slug=p_slug and d.revision=p_revision;
+  refs:=array[payload->>'image_url'];
+  if payload->>'carousel_json' is not null then
+    refs:=refs||array(select x.value->>'url' from jsonb_array_elements((payload->>'carousel_json')::jsonb) x(value));
+  end if;
+  foreach ref in array refs loop
+    if left(ref,10)='tct-media:' and (p_delivery_mode not in ('bunny_verified','staging_verified') or not exists(
+        select 1 from jsonb_array_elements(e->'receipts') r(value)
+         where r.value->>'digest'=substring(ref from 18) and r.value->>'mode'=p_delivery_mode)) then
+      raise exception 'reviewed shared image lacks verified delivery receipt' using errcode='22023';
+    end if;
+  end loop;
+  select * into prior from tct_newsroom_private.reviewed_approvals where digest=p_digest;
+  if result->>'status'='already_committed' then
+    if prior.source_stage_digest is distinct from p_source_stage_digest or prior.delivery_mode is distinct from p_delivery_mode then
+      raise exception 'review delivery retry mismatch' using errcode='22023'; end if;
+  else
+    update tct_newsroom_private.reviewed_approvals set source_stage_digest=p_source_stage_digest,delivery_mode=p_delivery_mode where digest=p_digest;
+  end if;
+  return result;
+end;
+$function$
+;
+-- Preserve the existing RPC permission boundary explicitly.
+revoke execute on function public.tct_newsroom_append(text,text,text) from public,anon,authenticated;
+revoke execute on function public.tct_newsroom_reviewed_append_v2(text,text,text,text,text,text,bigint,text,text,text,text) from public,anon;
+grant execute on function public.tct_newsroom_reviewed_append_v2(text,text,text,text,text,text,bigint,text,text,text,text) to authenticated;

@@ -1,0 +1,151 @@
+"""Browser-facing shared preview tests using isolated source and fake RPC backend."""
+import copy
+import io
+import json
+import unittest
+from contextlib import closing
+from pathlib import Path
+from urllib.parse import urlencode
+from unittest.mock import patch
+
+import newsroom as ui
+import test_stage_copy
+from content_contract import canonical_json,sha
+from editorial_authority import GENESIS
+from remote_authority import RemoteError
+from shared_editor import App,Auth,Catalog,PolicyError,save_values,prepare_review,commit_review,COOKIE,PAYLOAD
+
+class FakeStore:
+    generation="a"*40
+    def __init__(self):
+        self.drafts={};self.chain={"version":1,"head":GENESIS,"sequence":0,"events":[]}
+        self.roles={"publisher":"publisher","editor":"editor","reader":"reader"}
+        self.writes=0;self.approvals=0
+    def login(self,email,password):
+        if email.endswith("@example.test"):email=email.removesuffix("@example.test")
+        if self.roles.get(email) not in ("publisher","editor","reader") or password!="test-pass":raise PolicyError("denied")
+        return email,1800,self.backend(email).access()
+    def backend(self,token):return FakeBackend(self,token)
+
+class FakeBackend:
+    def __init__(self,store,actor):self.store=store;self.actor=actor
+    def access(self):
+        if self.actor not in self.store.roles:raise RemoteError("denied")
+        return {"role":self.store.roles[self.actor],"actor":self.actor,"generation":self.store.generation}
+    def index(self):
+        return [{k:r[k] for k in ("slug","publication_id","source_digest","revision","saved_at")}|{"headline":r["payload"]["headline"]} for r in self.store.drafts.values()]
+    def read(self,slug):return copy.deepcopy(self.store.drafts.get(slug))
+    def save(self,slug,pub,digest,revision,payload,baseline):
+        old=self.read(slug);stamp="2026-12-23T19:00:00+00:00"
+        if revision!=(old["revision"] if old else 0):raise RemoteError("stale")
+        new={"slug":slug,"publication_id":pub,"source_digest":digest,"revision":revision+1,"payload":payload,
+             "saved_at":stamp,"history":[{"revision":revision+1,"saved_at":stamp}]+(old["history"] if old else []),"approved_digest":None,"baseline":dict(baseline,transition="save",prior_source_digest=None)}
+        self.store.drafts[slug]=new;self.store.writes+=1
+        return {"revision":revision+1,"source_digest":digest,"saved_at":stamp}
+    def reconcile(self,slug,pub,old_digest,digest,revision,payload,baseline,transition):
+        old=self.read(slug)
+        if not old or old["source_digest"]!=old_digest or old["publication_id"]!=pub or old["revision"]!=revision:raise RemoteError("stale")
+        if transition=="equivalent" and (not old.get("baseline") or old["baseline"]["fingerprint"]!=baseline["fingerprint"] or old["approved_digest"]):raise RemoteError("unsafe")
+        result=self.save(slug,pub,digest,revision,payload,baseline)
+        self.store.drafts[slug]["baseline"].update(transition=transition,prior_source_digest=old_digest)
+        return result
+    def snapshot(self):return copy.deepcopy(self.store.chain)
+    def reviewed_append(self,raw,ident,head,review):
+        r=self.store.drafts[review.slug]
+        if r["revision"]!=review.revision or self.store.chain["head"]!=head:raise RemoteError("stale")
+        seq=self.store.chain["sequence"]+1
+        self.store.chain={"version":1,"head":ident,"sequence":seq,"events":self.store.chain["events"]+[{"seq":seq,"event_json":raw,"digest":ident}]}
+        r["approved_digest"]=ident;self.store.approvals+=1
+        return {"status":"committed","digest":ident,"sequence":seq,"head":ident}
+
+class SharedEditorTests(unittest.TestCase):
+    def setUp(self):
+        self.f=test_stage_copy.CopyTests();self.f.setUp()
+        self.root=self.f.root;self.slug=self.f.slug;self.base=self.f.f.base
+        self.catalog=Catalog(self.root,self.base/"shared-source.sqlite3")
+        with closing(ui.connect(self.catalog.path)) as db:
+            ui.import_archive(db,self.root);self.article=dict(ui.get_article(db,self.slug))
+        self.store=FakeStore();self.app=App(self.store,self.catalog,self.f.f.audit_path,self.base,"https://newsroom.example.test")
+        self.origin="https://newsroom.example.test"
+        self.pub=self.store.backend("publisher")
+        self.before=self.f.f.tree()
+    def tearDown(self):self.f.tearDown()
+    def request(self,path,method="GET",fields=None,cookie="",origin=None,host="newsroom.example.test"):
+        route,_,query=path.partition("?");raw=urlencode(fields or {}).encode()
+        e={"PATH_INFO":route,"QUERY_STRING":query,"REQUEST_METHOD":method,"HTTP_HOST":host,
+           "HTTP_ORIGIN":origin or self.origin,"HTTP_COOKIE":cookie,"CONTENT_TYPE":"application/x-www-form-urlencoded","CONTENT_LENGTH":str(len(raw)),"wsgi.input":io.BytesIO(raw)}
+        result={}
+        def start(status,headers):result.update(status=status,headers=dict(headers))
+        result["body"]=b"".join(self.app(e,start)).decode()
+        return result
+    def login(self,role):
+        r=self.request("/login","POST",{"email":role,"password":"test-pass"})
+        self.assertEqual(r["status"],"303 See Other",r)
+        c=r["headers"]["Set-Cookie"];self.assertIn("Secure; HttpOnly; SameSite=Strict",c)
+        pair=c.split(";")[0];sid=pair.split("=",1)[1]
+        return pair,self.app.sessions.get(sid)
+    def values(self,headline="Shared revised headline"):
+        return {k:self.article[k] for k in ui.FIELDS}|{"headline":headline,"body_html":"<p>Shared <strong>copy</strong>.</p><script>evil()</script>"}
+    def save_form(self,session,rev=0):
+        return self.values()|{"token":session.csrf,"slug":self.slug,"revision":str(rev),"digest":self.article["digest"]}
+    def test_login_authorization_and_browser_save(self):
+        self.assertEqual(self.request("/articles")["headers"]["Location"],"/login")
+        self.assertIn("Sign-in failed",self.request("/login","POST",{"email":"member","password":"test-pass"})["body"])
+        editor,s=self.login("editor")
+        r=self.request(ui.article_link(self.slug),cookie=editor)
+        self.assertIn("Shared preview",r["body"]);self.assertIn('contenteditable="true"',r["body"])
+        self.assertNotIn('id="image-picker"',r["body"])
+        self.assertNotIn("test-pass",r["body"])
+        self.assertEqual(self.request("/draft","POST",self.save_form(s),editor,origin="https://other.example")["status"],"403 Forbidden")
+        self.assertEqual(self.request("/draft","POST",self.save_form(s)|{"token":"bad"},editor)["status"],"403 Forbidden")
+        self.assertEqual(self.request("/draft","POST",self.save_form(s),editor)["status"],"303 See Other")
+        self.assertEqual(self.store.writes,1);self.assertNotIn("evil()",self.store.drafts[self.slug]["payload"]["body_html"])
+        second,s2=self.login("publisher")
+        self.assertIn("Shared revised headline",self.request("/drafts",cookie=second)["body"])
+        self.assertIn("Shared revised headline",self.request(ui.article_link(self.slug),cookie=second)["body"])
+        self.assertEqual(self.request("/draft","POST",self.save_form(s2),second)["status"],"409 Conflict")
+        self.assertEqual(self.store.writes,1)
+        export=self.request("/draft-export?slug="+self.slug,cookie=second)
+        self.assertEqual(export["headers"]["Content-Disposition"],'attachment; filename="newsroom-draft.json"')
+        self.assertEqual(json.loads(export["body"])["payload"],self.store.drafts[self.slug]["payload"])
+        reader,sr=self.login("reader")
+        self.assertIn('contenteditable="false"',self.request(ui.article_link(self.slug),cookie=reader)["body"])
+        self.assertEqual(self.request("/draft","POST",self.save_form(sr,1),reader)["status"],"403 Forbidden")
+        self.assertEqual(self.request("/review","POST",{"token":s.csrf,"slug":self.slug,"revision":"1"},editor)["status"],"403 Forbidden")
+        self.assertEqual(self.request("/logout","POST",{"token":s2.csrf},second)["status"],"303 See Other")
+        self.assertEqual(self.request("/articles",cookie=second)["headers"]["Location"],"/login")
+        self.assertEqual(self.f.f.tree(),self.before)
+    def test_exact_server_review_and_single_use_confirmation(self):
+        c,s=self.login("publisher")
+        self.assertEqual(self.request("/draft","POST",self.save_form(s),c)["status"],"303 See Other")
+        r=self.request("/review","POST",{"token":s.csrf,"slug":self.slug,"revision":"1"},c)
+        self.assertEqual(r["status"],"200 OK",r["body"][:400])
+        self.assertIn("Approve exact saved revision",r["body"]);self.assertIsNotNone(s.review)
+        nonce=s.review.nonce
+        self.assertEqual(self.request("/approve","POST",{"token":s.csrf,"review":"wrong"},c)["status"],"409 Conflict")
+        r=self.request("/approve","POST",{"token":s.csrf,"review":nonce},c)
+        self.assertEqual(r["status"],"200 OK",r["body"][:400])
+        self.assertEqual(self.store.approvals,1);self.assertIn("No live article",r["body"])
+        self.assertEqual(self.request("/approve","POST",{"token":s.csrf,"review":nonce},c)["status"],"409 Conflict")
+        self.assertIn("editorial approval",self.request(ui.article_link(self.slug),cookie=c)["body"])
+        self.assertEqual(self.f.f.tree(),self.before)
+    def test_review_blocks_new_draft_and_changed_source(self):
+        save_values(self.catalog,self.pub,self.slug,0,self.article["digest"],self.values())
+        review,_,_=prepare_review(self.catalog,self.pub,self.f.f.audit_path,self.slug,1,self.base)
+        save_values(self.catalog,self.pub,self.slug,1,self.article["digest"],self.values("Another revision"))
+        with self.assertRaises(PolicyError):commit_review(self.catalog,self.pub,self.f.f.audit_path,review,self.base)
+        review,_,_=prepare_review(self.catalog,self.pub,self.f.f.audit_path,self.slug,2,self.base)
+        target=self.root/"articles"/(self.slug+".html");target.write_text(target.read_text()+"<!-- source changed -->")
+        with self.assertRaises(PolicyError):commit_review(self.catalog,self.pub,self.f.f.audit_path,review,self.base)
+        self.assertEqual(self.store.approvals,0)
+    def test_lost_source_and_revoked_session(self):
+        c,s=self.login("editor")
+        self.assertEqual(self.request("/draft","POST",self.save_form(s),c)["status"],"303 See Other")
+        with closing(ui.connect(self.catalog.path)) as db:
+            with db:db.execute("UPDATE catalog SET present=0 WHERE slug=?",(self.slug,))
+        self.assertIn("reconciliation",self.request("/drafts",cookie=c)["body"])
+        self.assertEqual(self.request("/draft","POST",self.save_form(s,1),c)["status"],"409 Conflict")
+        self.store.roles.pop("editor")
+        self.assertEqual(self.request("/articles",cookie=c)["headers"]["Location"],"/login")
+
+if __name__=="__main__":unittest.main()

@@ -1,0 +1,14 @@
+{
+  "name": "TCT private newsroom staging",
+  "image": "mcr.microsoft.com/devcontainers/python:1-3.12-bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": { "version": "22" },
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  },
+  "forwardPorts": [8766],
+  "portsAttributes": {
+    "8766": { "label": "Private TCT newsroom", "onAutoForward": "silent", "protocol": "http" }
+  },
+  "otherPortsAttributes": { "onAutoForward": "ignore" },
+  "postCreateCommand": "python -m pip install -r newsroom/requirements.txt -r newsroom/remote/staging-requirements.txt"
+}
