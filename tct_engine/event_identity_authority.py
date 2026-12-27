@@ -301,8 +301,8 @@ def decide_cross_source_identity(
             and shared_event_family
             and (shared_agencies or shared_subject_phrases)
         )
-        or near_duplicate_headline
-        or shared_headline_topic_core >= 2
+        or (safe and near_duplicate_headline)
+        or (safe and shared_event_family and shared_headline_topic_core >= 2)
     )
     if candidate_signal:
         return _decision(

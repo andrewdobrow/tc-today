@@ -4297,7 +4297,12 @@ def resolve_google_news_url(url, expected_domains=()):
     cache_key = _google_news_resolution_cache_key(raw_url)
     cached = GENERATION_CACHE.get("source_resolutions", cache_key)
     if cached is not _CACHE_MISS:
-        return str((cached or {}).get("resolved_url", ""))
+        cached_url = str((cached or {}).get("resolved_url", ""))
+        allowed = tuple(str(d).lower() for d in expected_domains if d)
+        cached_domain = get_domain(cached_url)
+        if not cached_url or not allowed or cached_domain in allowed:
+            return cached_url
+        # Never reuse a cached resolution from a different publisher.
     token = _google_news_token(raw_url)
     if not token:
         GENERATION_CACHE.put("source_resolutions", cache_key, {"resolved_url": "", "reason": "missing_token"}, ttl_seconds=7200)
@@ -4356,6 +4361,138 @@ def resolve_google_news_url(url, expected_domains=()):
         return ""
 
 
+def _trusted_discovery_locality_hint(item):
+    """Allow ambiguous city names to trigger retrieval, never county publication."""
+    if _has_treasure_coast_locality(item):
+        return True
+    title = str(item.get("title") or "")
+    # Stuart and Sebastian may also be personal names. Only use these in a
+    # geographic/agency context on the headline, not anywhere in the RSS blurb.
+    return bool(re.search(
+        r"\b(?:in|near|from|at|outside|of)\s+(?:Stuart|Sebastian)\b"
+        r"|\b(?:Stuart|Sebastian)\s+(?:police|man|woman|resident|city|crash|road|"
+        r"intersection|school|business|fire|community|driver|rider|home|beach)\b"
+        r"|\b(?:Stuart|Sebastian)[,:]",
+        title, re.IGNORECASE,
+    ))
+
+
+_TRUSTED_RECOVERY_LISTINGS = {
+    "cbs12.com": "https://cbs12.com/news/local",
+    "cw34.com": "https://cw34.com/news/local",
+    "wptv.com": "https://www.wptv.com/news",
+    "wpbf.com": "https://www.wpbf.com/local-news",
+    "wflx.com": "https://www.wflx.com/news/",
+}
+_TRUSTED_RECOVERY_LISTING_LOCK = threading.RLock()
+_TRUSTED_RECOVERY_LISTING_CACHE = {}
+
+
+def _publisher_recovery_title(value):
+    value = html_lib.unescape(str(value or ""))
+    if " - " in value:
+        head, suffix = value.rsplit(" - ", 1)
+        if suffix.lower().strip() in TRUSTED_AGGREGATOR_PUBLISHERS:
+            value = head
+    return re.sub(r"[^a-z0-9]+", " ", value.lower()).strip()
+
+
+def _trusted_direct_recovery_url(title, domains, direct_candidates=()):
+    """Find a real publisher link, never synthesize a URL from a headline.
+
+    Require an exact normalized headline and an allowed full-source domain.
+    Try already-fetched direct feed links first, then one bounded listing per
+    publisher. Unverified or ambiguous results remain discovery only.
+    """
+    from urllib.parse import urljoin
+    from html.parser import HTMLParser
+
+    class ListingLinks(HTMLParser):
+        def __init__(self):
+            super().__init__(convert_charrefs=True)
+            self.rows = []
+            self.anchor = None
+
+        def handle_starttag(self, tag, attrs):
+            if tag == "a" and len(self.rows) < 1200:
+                self.anchor = (dict(attrs), [])
+
+        def handle_data(self, data):
+            if self.anchor is not None:
+                self.anchor[1].append(data)
+
+        def handle_endtag(self, tag):
+            if tag != "a" or self.anchor is None:
+                return
+            attrs, text = self.anchor
+            self.anchor = None
+            href = attrs.get("href")
+            if href:
+                for label in (" ".join(text), attrs.get("aria-label"), attrs.get("title")):
+                    if label:
+                        self.rows.append((_publisher_recovery_title(label), href))
+
+    target = _publisher_recovery_title(title)
+    if not target or len(target.split()) < 5:
+        return ""
+    allowed = {str(d).lower() for d in domains}
+
+    def is_article(url):
+        parsed = urlsplit(str(url or ""))
+        return (
+            parsed.scheme == "https"
+            and not parsed.username and not parsed.password
+            and get_domain(url) in allowed
+            and classify_source(url) == "full_source"
+            and len(parsed.path.strip("/").split("/")) >= 2
+            and parsed.path.rstrip("/") not in {"/news/local", "/local-news"}
+        )
+
+    matches = {
+        _normalized_external_source_url(row.get("link"))
+        for row in direct_candidates
+        if is_article(row.get("link"))
+        and _publisher_recovery_title(row.get("title")) == target
+    }
+    if len(matches) == 1:
+        return next(iter(matches))
+    if matches:
+        return ""
+    for domain in sorted(allowed):
+        listing = _TRUSTED_RECOVERY_LISTINGS.get(domain)
+        if not listing:
+            continue
+        # Each listing is downloaded at most once per run, even when categories
+        # overlap. Keep only title/URL pairs, not the page body.
+        with _TRUSTED_RECOVERY_LISTING_LOCK:
+            if listing not in _TRUSTED_RECOVERY_LISTING_CACHE:
+                rows = []
+                try:
+                    response = requests.get(listing, timeout=4, allow_redirects=True)
+                    if response.status_code == 200 and get_domain(response.url) == domain:
+                        parser = ListingLinks()
+                        parser.feed(response.text[:1500000])
+                        for label, href in parser.rows:
+                            url = urljoin(listing, href)
+                            if is_article(url):
+                                rows.append((label, url))
+                except Exception:
+                    pass
+                _TRUSTED_RECOVERY_LISTING_CACHE[listing] = rows
+            rows = _TRUSTED_RECOVERY_LISTING_CACHE[listing]
+        matches.update(
+            _normalized_external_source_url(url) for label, url in rows
+            if label == target and is_article(url)
+        )
+        # The publisher's own exact headline is sufficient; do not query a
+        # second affiliated publisher after a unique primary-domain match.
+        if len(matches) == 1:
+            return next(iter(matches))
+        if matches:
+            return ""
+    return ""
+
+
 def _record_trusted_source_recovery(row):
     with TRUSTED_SOURCE_RECOVERY_LOCK:
         TRUSTED_SOURCE_RECOVERY_ROWS.append(copy.deepcopy(row))
@@ -4366,17 +4503,19 @@ def write_trusted_source_recovery_report(output_path=None):
     with TRUSTED_SOURCE_RECOVERY_LOCK:
         rows = copy.deepcopy(TRUSTED_SOURCE_RECOVERY_ROWS)
     recovered = sum(1 for row in rows if row.get("result") == "recovered")
+    attempted = sum(1 for row in rows if row.get("result") != "not_attempted")
     report = {
         "schema_version": 1,
         "generated_at": _utc_now_iso(),
-        "attempted": len(rows),
+        "attempted": attempted,
         "recovered": recovered,
-        "failed": len(rows) - recovered,
+        "failed": attempted - recovered,
+        "not_attempted": len(rows) - attempted,
         "rows": rows,
     }
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(f"  Trusted source recovery: {recovered}/{len(rows)} resolved to usable publisher pages")
+    print(f"  Trusted source recovery: {recovered}/{attempted} resolved to usable publisher pages")
     return report
 
 
@@ -4707,7 +4846,7 @@ def fetch_headlines(feeds, limit=HEADLINES_PER_CATEGORY, feed_cache=None):
         if (
             candidate.get("source_type") == "aggregator"
             and candidate.get("publisher_name")
-            and _has_treasure_coast_locality(candidate)
+            and _trusted_discovery_locality_hint(candidate)
         ):
             result.append(candidate)
 
@@ -4727,19 +4866,28 @@ def fetch_headlines(feeds, limit=HEADLINES_PER_CATEGORY, feed_cache=None):
             publisher = str(h.get("publisher_name") or "")
             domains = tuple(h.get("publisher_domains") or ())
             local = _has_treasure_coast_locality(h)
+            locality_hint = _trusted_discovery_locality_hint(h)
             recovery_row = {
                 "headline": h.get("title", ""),
                 "publisher": publisher,
                 "aggregator_url": h.get("aggregator_url") or link,
                 "expected_domains": list(domains),
                 "locality_confirmed": bool(local),
+                "locality_hint": bool(locality_hint),
+                "resolution_method": "",
                 "result": "not_attempted",
                 "resolved_url": "",
                 "source_word_count": 0,
                 "reason": "",
             }
-            if publisher and domains and local:
+            if publisher and domains and locality_hint:
                 resolved = resolve_google_news_url(h.get("aggregator_url") or link, domains)
+                if resolved:
+                    recovery_row["resolution_method"] = "google_wrapper"
+                else:
+                    resolved = _trusted_direct_recovery_url(h.get("title"), domains, entries)
+                    if resolved:
+                        recovery_row["resolution_method"] = "publisher_exact_headline"
                 recovery_row["resolved_url"] = resolved
                 if resolved:
                     full = fetch_article_text(resolved, max_words=2500, content_hint=_source_content_hint(h), source=h)
@@ -4774,7 +4922,12 @@ def fetch_headlines(feeds, limit=HEADLINES_PER_CATEGORY, feed_cache=None):
                     recovery_row["reason"] = f"resolved publisher text had {words} words"
                 else:
                     recovery_row["result"] = "resolution_failed"
-                    recovery_row["reason"] = "google wrapper did not resolve to the trusted publisher"
+                    recovery_row["reason"] = "no trusted publisher URL resolved from wrapper or direct discovery"
+                h["source_recovery_status"] = recovery_row["result"]
+                _record_trusted_source_recovery(recovery_row)
+            elif publisher and domains:
+                recovery_row["reason"] = "no discovery locality hint"
+                h["source_recovery_status"] = "no_discovery_locality_hint"
                 _record_trusted_source_recovery(recovery_row)
             h["source_quality"] = "brief" if summary_words >= 20 else "thin"
             return h
@@ -33345,6 +33498,8 @@ def _cross_source_same_event_evidence(
     topic_generic = {
         "2026", "approv", "board", "city", "commission", "county",
         "district", "meet", "school", "vote", "year",
+        "identify", "identifi", "identified", "wpec", "wpbf", "wptv",
+        "wflx", "cbs12", "cw34", "yahoo",
     }
     shared_topic_core = shared_topic_tokens - topic_generic
     generic_subject_tokens = {
@@ -44437,8 +44592,22 @@ def main():
         # thin/brief/discovery items before Claude sees them so they cannot become an
         # article at all. Permanent archive recovery handles categories with no usable
         # fresh source material.
-        _source_ready = [h for h in headlines if _source_candidate_publishable(h)]
-        _source_rejected = len(headlines) - len(_source_ready)
+        _source_ready = []
+        _source_depth_rejections = []
+        for h in headlines:
+            if _source_candidate_publishable(h):
+                _source_ready.append(h)
+            else:
+                _source_depth_rejections.append({
+                    "source_headline": h.get("title", ""),
+                    "source_url": h.get("link", ""),
+                    "source_type": h.get("source_type", ""),
+                    "source_quality": h.get("source_quality", ""),
+                    "source_word_count": _source_word_count(h),
+                    "source_recovery_status": h.get("source_recovery_status", ""),
+                })
+        _category_record["source_depth_rejections"] = _source_depth_rejections
+        _source_rejected = len(_source_depth_rejections)
         if _source_rejected:
             print(f"  Source-depth gate: rejected {_source_rejected} item(s) before article generation")
         headlines = _source_ready

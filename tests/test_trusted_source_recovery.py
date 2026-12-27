@@ -131,3 +131,105 @@ def test_trusted_local_discovery_just_below_normal_cap_still_gets_recovery(monke
     recovered = [row for row in rows if "firefighter/paramedic" in row["title"]]
     assert len(recovered) == 1
     assert recovered[0]["source_quality"] == "summary"
+
+
+
+def _stuart_entry():
+    return {
+        "title": "Police identify 67-year-old Stuart man killed in Christmas Eve scooter crash - WPEC",
+        "summary": "Police identify 67-year-old Stuart man killed in Christmas Eve scooter crash.",
+        "link": "https://news.google.com/rss/articles/CBMi-stuart-crash?oc=5",
+        "source": {"title": "WPEC", "href": "https://cbs12.com"},
+        "published": "Sat, 26 Dec 2026 21:47:00 GMT",
+    }
+
+
+def _stuart_verified_body():
+    return (
+        "Stuart, Florida police identified Frank Daniel Johnson as the person who died "
+        "when a scooter and a vehicle collided on Christmas Eve. The collision occurred "
+        "at U.S. 1 and Northwest Wright Boulevard in Martin County. "
+        "Witness statements informed the preliminary police investigation. "
+        "The scooter rider was pronounced dead at the scene. The other driver "
+        "stayed at the intersection and cooperated with investigators. "
+        "Police said they were continuing to investigate the sequence of events. "
+        "The police department released updated information on Saturday afternoon."
+    )
+
+
+def test_stuart_headline_discovery_does_not_grant_county_authority(monkeypatch):
+    g = _load_generate_module()
+    entry = _stuart_entry()
+    direct = "https://cbs12.com/news/local/stuart-police-identify-frank-daniel-johnson-fatal-christmas-eve-scooter-crash"
+    calls = []
+    monkeypatch.setattr(g.feedparser, "parse", lambda *_a, **_kw: types.SimpleNamespace(entries=[entry]))
+    monkeypatch.setattr(g, "resolve_google_news_url", lambda *_a, **_kw: calls.append(True) or direct)
+    monkeypatch.setattr(g, "fetch_article_text", lambda *_a, **_kw: _stuart_verified_body())
+    raw = dict(entry, source_type="aggregator")
+    assert not g._county_locality_evidence("martin", raw)
+    assert g._trusted_discovery_locality_hint(raw)
+    rows = g.fetch_headlines(["https://news.google.com/rss/search?q=stuart"], limit=10)
+    assert calls == [True]
+    assert rows[0]["link"] == direct
+    assert g._source_candidate_publishable(rows[0])
+    assert g._county_locality_evidence("martin", rows[0])
+
+
+def test_unresolved_google_wrapper_uses_exact_publisher_listing(monkeypatch):
+    g = _load_generate_module()
+    entry = _stuart_entry()
+    direct = "https://cbs12.com/news/local/stuart-fatal-crash-identification"
+    listing = "https://cbs12.com/news/local"
+    headline = entry["title"].rsplit(" - ", 1)[0]
+    response = _HttpResponse(
+        url=listing, text=(
+            f'<a href="https://untrusted.example/news/local/crash">{headline}</a>'
+            '<a href="/news/local/different-crash">Police identify another crash victim</a>'
+            f'<a href="/news/local/stuart-fatal-crash-identification">{headline}</a>'
+        ),
+    )
+    monkeypatch.setattr(g, "_TRUSTED_RECOVERY_LISTING_CACHE", {})
+    monkeypatch.setattr(g, "_TRUSTED_RECOVERY_LISTINGS", {"cbs12.com": listing})
+    monkeypatch.setattr(g.requests, "get", lambda *_a, **_kw: response)
+    monkeypatch.setattr(g.feedparser, "parse", lambda *_a, **_kw: types.SimpleNamespace(entries=[entry]))
+    monkeypatch.setattr(g, "resolve_google_news_url", lambda *_a, **_kw: "")
+    monkeypatch.setattr(g, "fetch_article_text", lambda *_a, **_kw: _stuart_verified_body())
+    rows = g.fetch_headlines(["https://news.google.com/rss/search?q=stuart"], limit=10)
+    assert rows[0]["link"] == direct
+    assert g._source_candidate_publishable(rows[0])
+    assert g.TRUSTED_SOURCE_RECOVERY_ROWS[-1]["resolution_method"] == "publisher_exact_headline"
+
+
+def test_publisher_listing_without_exact_match_cannot_create_source(monkeypatch):
+    g = _load_generate_module()
+    monkeypatch.setattr(g, "_TRUSTED_RECOVERY_LISTING_CACHE", {})
+    monkeypatch.setattr(g, "_TRUSTED_RECOVERY_LISTINGS", {"cbs12.com": "https://cbs12.com/news/local"})
+    monkeypatch.setattr(g.requests, "get", lambda *_a, **_kw: _HttpResponse(
+        url="https://cbs12.com/news/local",
+        text='<a href="/news/local/wrong-crash">Police identify another crash victim</a>',
+    ))
+    assert g._trusted_direct_recovery_url(_stuart_entry()["title"], ("cbs12.com",)) == ""
+
+
+def test_previously_discovered_unpublished_story_is_not_suppressed():
+    g = _load_generate_module()
+    row = dict(
+        _stuart_entry(), _editorial_route="skip",
+        editorial_story_id="story_discovered_only", source_quality="summary",
+        article_text=_stuart_verified_body(),
+        link="https://cbs12.com/news/local/stuart-fatal-crash-identification",
+    )
+    kept, suppressed = g._filter_published_skip_candidates([row], [], "martin")
+    assert kept == [row]
+    assert not suppressed
+    assert g._source_candidate_publishable(row)
+
+
+def test_generic_identification_and_publisher_tokens_are_not_event_identity():
+    from tct_engine.event_identity_authority import decide_cross_source_identity
+    decision = decide_cross_source_identity(
+        shared_headline_topic_core=2, shared_locality=True,
+        shared_event_family=False, shared_distinctive_facts=3, time_safe=True,
+    )
+    assert decision.outcome == "new_story"
+    assert not decision.write_authorized
