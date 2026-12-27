@@ -4,28 +4,29 @@
 
 ## Hero
 
-- Current: **Fort Pierce apartment fire affects seven adults; all occupants evacuate safely**
-- Recommended: **Fort Pierce apartment fire affects seven adults; all occupants evacuate safely**
+- Current: **Port St. Lucie crash kills one, sends two to hospital**
+- Recommended: **Port St. Lucie crash kills one, sends two to hospital**
 - Recommendation: KEEP (not enforced)
 
 ## Top Stories deck
 
 | Rank | Current | Recommended | Score | Why |
 | ---: | --- | --- | ---: | --- |
-| 1 | Indian River County to weigh conservation easement for 1,093-acre Palmetto Ranch | 11 of the best New Year’s Eve events on the Treasure Coast to ring in 2027 | 53 | importance 0; freshness 99.97; urgency 6/10 |
-| 2 | Surgeon urges Christmas e-bike safety as Martin County drafts riding rules | Police identify Stuart man killed in Christmas Eve scooter crash on U.S. 1 | 52 | importance 0; freshness 73.11; urgency 7/10 |
-| 3 | Police identify Stuart man killed in Christmas Eve scooter crash on U.S. 1 | Indian River County to weigh conservation easement for 1,093-acre Palmetto Ranch | 52 | importance 0; freshness 62.87; urgency 8/10 |
-| 4 | 11 of the best New Year’s Eve events on the Treasure Coast to ring in 2027 | Missing 74-year-old Vero Beach man found | 45 | importance 0; freshness 62.88; urgency 5/10 |
-| 5 | Missing 74-year-old Vero Beach man found | Surgeon urges Christmas e-bike safety as Martin County drafts riding rules | 42 | importance 0; freshness 19.59; urgency 8/10 |
-| 6 | Palm City family's 3,943 nutcrackers keep a loved one's memory alive | Palm City family's 3,943 nutcrackers keep a loved one's memory alive | 32 | importance 0; freshness 26.27; urgency 3/10; -6 category saturation |
+| 1 | Fort Pierce apartment fire affects seven adults; all occupants evacuate safely | Fort Pierce apartment fire affects seven adults; all occupants evacuate safely | 59 | importance 0; freshness 91.57; urgency 8/10 |
+| 2 | Indian River County to weigh conservation easement for 1,093-acre Palmetto Ranch | 11 of the best New Year’s Eve events on the Treasure Coast to ring in 2027 | 52 | importance 0; freshness 96.96; urgency 6/10 |
+| 3 | Surgeon urges Christmas e-bike safety as Martin County drafts riding rules | Police identify Stuart man killed in Christmas Eve scooter crash on U.S. 1 | 52 | importance 0; freshness 70.1; urgency 7/10 |
+| 4 | Police identify Stuart man killed in Christmas Eve scooter crash on U.S. 1 | Indian River County to weigh conservation easement for 1,093-acre Palmetto Ranch | 51 | importance 0; freshness 59.86; urgency 8/10 |
+| 5 | 11 of the best New Year’s Eve events on the Treasure Coast to ring in 2027 | Missing 74-year-old Vero Beach man found | 45 | importance 0; freshness 59.87; urgency 5/10 |
+| 6 | Missing 74-year-old Vero Beach man found | Surgeon urges Christmas e-bike safety as Martin County drafts riding rules | 41 | importance 0; freshness 16.58; urgency 8/10 |
+| 7 | Palm City family's 3,943 nutcrackers keep a loved one's memory alive | Palm City family's 3,943 nutcrackers keep a loved one's memory alive | 31 | importance 0; freshness 23.25; urgency 3/10 |
 
 ## Recommended moves
 
-- **11 of the best New Year’s Eve events on the Treasure Coast to ring in 2027**: 4 → 1 — importance 0; freshness 99.97; urgency 6/10
-- **Surgeon urges Christmas e-bike safety as Martin County drafts riding rules**: 2 → 5 — importance 0; freshness 19.59; urgency 8/10
-- **Indian River County to weigh conservation easement for 1,093-acre Palmetto Ranch**: 1 → 3 — importance 0; freshness 62.87; urgency 8/10
-- **Police identify Stuart man killed in Christmas Eve scooter crash on U.S. 1**: 3 → 2 — importance 0; freshness 73.11; urgency 7/10
-- **Missing 74-year-old Vero Beach man found**: 5 → 4 — importance 0; freshness 62.88; urgency 5/10
+- **11 of the best New Year’s Eve events on the Treasure Coast to ring in 2027**: 5 → 2 — importance 0; freshness 96.96; urgency 6/10
+- **Surgeon urges Christmas e-bike safety as Martin County drafts riding rules**: 3 → 6 — importance 0; freshness 16.58; urgency 8/10
+- **Indian River County to weigh conservation easement for 1,093-acre Palmetto Ranch**: 2 → 4 — importance 0; freshness 59.86; urgency 8/10
+- **Police identify Stuart man killed in Christmas Eve scooter crash on U.S. 1**: 4 → 3 — importance 0; freshness 70.1; urgency 7/10
+- **Missing 74-year-old Vero Beach man found**: 6 → 5 — importance 0; freshness 59.87; urgency 5/10
 
 ## Guardrails
 
