@@ -533,7 +533,7 @@ class App:
                         if route:
                             with self.catalog.article(route,None) as (_,article):
                                 collision=article is not None or (self.catalog.root/"articles"/(route+".html")).exists()
-                        return page("Saved new article preview",new.preview(saved,collision),"new-articles")
+                        return page("Saved new article preview",new.preview(saved,collision,csrf=session.csrf,can_check=role!="reader"),"new-articles")
 
                     if path=="/staging-publication":
                         if self.staging_publisher is None:return send("404 Not Found","Private staging publishing is not enabled.","text/plain")
@@ -684,6 +684,19 @@ class App:
                 if path=="/logout":
                     self.sessions.drop(sid);return redirect("/login",cookie("",0))
                 if role=="reader":return send("403 Forbidden","Read-only account.","text/plain")
+                if path=="/new-article-engine-check":
+                    if not new_enabled:return send("404 Not Found","New article drafts are private staging only.","text/plain")
+                    from first_publication import prepare as check_first_publication, PreflightError
+                    ident=new.draft_id(f.get("id")); revision=revision_value(f.get("revision"))
+                    saved=new.record(backend.new_read(ident),ident)
+                    if not saved or saved["revision"]!=revision:raise PolicyError("This draft changed. Review its latest saved revision.")
+                    try:
+                        result=check_first_publication(self.catalog.root,saved,self.directory,backend=backend,storage=self.storage)
+                    except PreflightError as error:
+                        return page("Site-engine rehearsal blocked",new.preview(saved,csrf=session.csrf,can_check=True,error=str(error)),"new-articles","409 Conflict")
+                    if new.record(backend.new_read(ident),ident)!=saved:
+                        raise PolicyError("The draft changed during rehearsal. Run the check again.")
+                    return page("Site-engine rehearsal",new.preview(saved,csrf=session.csrf,can_check=True,rehearsal=result),"new-articles")
                 if path=="/new-article":
                     if not new_enabled:return send("404 Not Found","New article drafts are private staging only.","text/plain")
                     ident=new.draft_id(f.get("id")); revision=revision_value(f.get("revision"),zero=True)

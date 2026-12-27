@@ -46,7 +46,9 @@ def empty_payload():
 def proposed_slug(p):
     # A proposal only; actual route reservation belongs to the existing engine.
     name=unicodedata.normalize("NFKD",p["headline"]).encode("ascii","ignore").decode().lower()
-    name=re.sub(r"[^a-z0-9]+","-",name).strip("-")[:180].rstrip("-")
+    name=re.sub(r"[^a-z0-9\s_-]+","",name).strip()
+    name=re.sub(r"[\s_]+","-",name)
+    name=re.sub(r"-+","-",name).strip("-")[:80].strip("-")
     if not name:return ""
     return p["publish_on"]+"-"+name
 
@@ -158,7 +160,7 @@ def editor(ident, saved, csrf, *, role, shared_media=False, notice="", submitted
     return body
 
 
-def preview(saved, collision=False):
+def preview(saved, collision=False, *, csrf="", can_check=False, rehearsal=None, error=""):
     p=saved["payload"]; ident=saved["id"]; photos=json.loads(p["carousel_json"])
     issues=[]
     if not p["teaser"]:issues.append("Add a teaser.")
@@ -172,7 +174,12 @@ def preview(saved, collision=False):
     e=ui.esc
     body='<div class="heading"><div><a href="'+e(link(ident))+'">Back to draft</a><h1>Saved draft preview</h1><p class="muted">Revision '+str(saved["revision"])+' · Unpublished</p></div></div><section class="panel"><h2>Preflight</h2>'
     if issues:body+='<ul>'+''.join('<li>'+e(x)+'</li>' for x in issues)+'</ul>'
-    else:body+='<p>Editorial fields are ready for review. Rendered-site validation and publication approval are not enabled for new stories yet.</p>'
+    else:body+='<p>Editorial fields are ready for review. First publication is not enabled yet.</p>'
+    if not issues and can_check and csrf:
+        body+='<form method="post" action="/new-article-engine-check"><input type="hidden" name="token" value="'+e(csrf)+'"><input type="hidden" name="id" value="'+e(ident)+'"><input type="hidden" name="revision" value="'+str(saved["revision"])+'"><button type="submit" class="secondary">Check with site engine</button></form><p class="muted">Read-only rehearsal of the exact saved revision. No approval, deployment or public upload.</p>'
+    if error:body+='<p class="notice">'+e(error)+'</p>'
+    if rehearsal:
+        body+='<h3>Site-engine rehearsal passed</h3><ul>'+''.join('<li>'+e(check)+'</li>' for check in rehearsal["checks"])+'</ul><p>Proposed route: '+e(rehearsal["slug"])+'.html</p><p class="muted">Archive rows: '+str(rehearsal["archive_count_before"])+' → '+str(rehearsal["archive_count_after"])+' (disposable output only). '+str(rehearsal["photo_count"])+' verified photos.</p><p><strong>Still required before publication:</strong> '+e("; ".join(rehearsal["not_ready"]))+'.</p>'
     body+='<p class="muted">Suggested route: '+e(proposed_slug(p))+'.html (not reserved)</p></section><div class="editor-card rich-editor"><p class="muted">'+e(CATEGORIES[p["category"]])+' · '+e(p["publish_on"])+(' · '+e(p["town"]) if p["town"] else '')+'</p>'
     if p["sponsor_name"]:body+='<p><strong>Sponsored by '+e(p["sponsor_name"])+'</strong></p>'
     body+='<h1>'+e(p["headline"])+'</h1><p>'+e(p["teaser"])+'</p><p>By '+e(p["byline"])+'</p>'
