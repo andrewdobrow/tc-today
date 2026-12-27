@@ -1,0 +1,203 @@
+"""Creation release projection tests; never deploy or contact shared storage."""
+from datetime import datetime
+from email.utils import format_datetime
+import json
+import os
+from pathlib import Path
+import tempfile
+import unittest
+import xml.etree.ElementTree as ET
+from zoneinfo import ZoneInfo
+
+import creation_authority as authority
+import creation_projection as projection
+import first_publication as first
+from test_first_publication import saved, NOW, ROOT
+
+HEAD="1"*64
+GENERATION="2"*40
+SITE="https://treasurecoast.today"
+
+
+def material_event(record,stamp,proof,head=HEAD,active=None):
+    import new_article
+    slug=new_article.proposed_slug(record["payload"])
+    result={"slug":slug,"publication_id":"publication:"+first.sha(slug.encode())[:24],
+            "material":{"photos":[dict(json.loads(record["payload"]["carousel_json"])[0],url=proof["url"])],
+                        "proofs":[proof],"receipts":[]}}
+    return authority.event(record,result,head,1,GENERATION,stamp,active or {})
+
+
+class CreationContract(unittest.TestCase):
+    def sample(self):
+        record=saved()
+        url=json.loads(record["payload"]["carousel_json"])[0]["url"]
+        return material_event(record,NOW,{"url":url,"size":20,"digest":"a"*64})
+
+    def test_canonical_proof_and_frozen_approval(self):
+        e=self.sample()
+        self.assertEqual(authority.validate(e),e)
+        for field,value in (("slug","wrong"),("source_digest","f"*64),("saved_revision",2),
+                            ("draft_id","invalid"),("proofs",[])):
+            bad=dict(e,**{field:value});bad["stage_digest"]=authority.digest(authority.spec(bad))
+            if field=="saved_revision":
+                # The saved revision is bound by the event digest; modifying it
+                # without the original ledger event digest must fail.
+                bad["stage_digest"]=e["stage_digest"]
+            with self.assertRaises(ValueError):authority.validate(bad)
+
+    def test_duplicate_identity_refused(self):
+        e=self.sample()
+        with self.assertRaisesRegex(ValueError,"already reserved"):
+            authority.validate(e,active={e["publication_id"]:e})
+
+    def test_preserve_existing_feed_items_and_photo_authority(self):
+        def rss(slug,photo,title):
+            xml='<rss xmlns:media="http://search.yahoo.com/mrss/"><channel><lastBuildDate>today</lastBuildDate><item><title>'+title+'</title><guid>'+SITE+'/articles/'+slug+'.html</guid><media:content url="'+photo+'"/></item></channel></rss>'
+            proof={"article_url":SITE+"/articles/"+slug+".html","image_url":photo}
+            return xml,{"generated_at":"today","item_count":1,"items":[proof]}
+        old,a=rss("old",SITE+"/images/old.webp","Old")
+        new,b=rss("new",SITE+"/images/new.webp","New")
+        merged,report=projection.merge_rss(old,new,a,b)
+        self.assertIn(old[old.index("<item>"):old.index("</item>")+7],merged)
+        self.assertEqual([x["article_url"] for x in report["items"]],[SITE+"/articles/new.html",SITE+"/articles/old.html"])
+        with self.assertRaises(ValueError):projection.merge_rss(old,new,a,a)
+        with self.assertRaises(ValueError):projection.merge_rss(old,old,a,a)
+
+    def test_sitemap_additive_only(self):
+        old='<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>old</loc></url></urlset>'
+        new=old.replace("old","new")
+        f=lambda text:projection.append_xml(old,text,item_pattern=r"<url>.*?</url>",closing="</urlset>",key=lambda n:n.findtext(projection.NS+"loc"))
+        self.assertIn("<url><loc>old</loc></url>",f(new))
+        self.assertIn("<url><loc>new</loc></url>",f(new))
+        with self.assertRaises(ValueError):f(old)
+
+    def test_data_chronology_not_weekday_order(self):
+        from datetime import timedelta
+        from tct_engine.top_news_app_feed import build_top_news_app_feed
+        def row(slug,dt):
+            return {"slug":slug,"headline":slug,"teaser":"Teaser","body":"Body","first_published":format_datetime(dt),
+                    "category_key":"business","county_keys":["martin"],"category_label":"Business","image_url":SITE+"/images/a.webp",
+                    "date":dt.date().isoformat(),"ranking_eligible":True}
+        old=row("older",NOW-timedelta(days=1));new=row("newer",NOW)
+        doc={"front_page":{"hero":"KEEP"},"categories":[{"key":"business","cards":[]},{"key":"martin","cards":[]}]}
+        app={"hero":{"slug":"keep"},"top_stories":[],"more_news":[{"slug":"previous"}]}
+        keep=row("keep",NOW);previous=row("previous",NOW)
+        builder=lambda **kw:build_top_news_app_feed(**kw,now=NOW)
+        doc,app=projection.project_data(doc,app,[old,new],[old,new,keep,previous],builder)
+        self.assertEqual([x["slug"] for x in app["more_news"]],["newer","older","previous"])
+        self.assertEqual(doc["front_page"],{"hero":"KEEP"})
+        self.assertEqual([x["headline"] for x in doc["categories"][0]["cards"]],["newer","older"])
+
+
+
+class FixtureCreationIntegration(unittest.TestCase):
+    def setUp(self):
+        from test_first_publication import RehearsalTests, ENGINE
+        import shutil
+        RehearsalTests.setUp(self)
+        # Actual audience, design and app helpers, small engine interface fixture.
+        shutil.copyfile(ROOT/"scripts/apply_design_v8.py", self.root/"scripts/apply_design_v8.py")
+        (self.root/"tct_engine").mkdir()
+        shutil.copyfile(ROOT/"tct_engine/top_news_app_feed.py",self.root/"tct_engine/top_news_app_feed.py")
+        home='<html data-tct-design="v8"><head>'+''.join('<link rel="stylesheet" href="/'+x+'">' for x in
+                ("style.css","nav.css","tct-v8.css","tct-fixes.css"))+'</head><body><header class="site-masthead">TCT</header><main><div class="latest-list"><a>old</a></div><a class="latest-more">More</a><div class="articles-grid" id="articlesGrid"></div></main><footer>TCT</footer><script src="/main.js"></script></body></html>'
+        from scripts import apply_design_v8 as design
+        for name in design.SHARED_STACK:
+            if '/'+name+'"' not in home:home=home.replace("</head>",'<link rel="stylesheet" href="/'+name+'"></head>')
+        (self.root/"index.html").write_text(home)
+        (self.root/"about.html").write_text(home)
+        # Real discovery requires 3 canonical stories to establish a county hub.
+        self.old=[{"slug":"old-"+str(i),"headline":"Stuart past article "+str(i),"teaser":"Stuart reporting",
+                   "category_key":"martin","category_label":"Martin County","ranking_eligible":True,
+                   "county_keys":["martin"],"date":NOW.date().isoformat(),"first_published":format_datetime(NOW),
+                   "image_url":SITE+"/images/rehearsal.webp"} for i in range(2)]
+        (self.root/"archive.json").write_text(json.dumps(self.old))
+        for row in self.old:
+            (self.root/"articles"/(row["slug"]+".html")).write_text('<html><head><link rel="canonical" href="'+projection.route(row)+'"></head><body><h1 class="article-headline">Old</h1></body></html>')
+        for d in ("martin","stuart"):
+            (self.root/d).mkdir();(self.root/d/"index.html").write_text(home)
+        (self.root/"archive.html").write_text(home)
+        (self.root/"data/story-index.json").write_text(json.dumps({"stories":{r["slug"]:{"url":"/articles/"+r["slug"]+".html"} for r in self.old}}))
+        (self.root/"data.json").write_text(json.dumps({"front_page":{"hero":"KEEP"},"categories":[{"key":"business","cards":[]},{"key":"martin","cards":[]}]}))
+        (self.root/"data/top-news-app-feed.json").write_text(json.dumps({"hero":{"slug":"old-0"},"top_stories":[],"more_news":[{"slug":"old-1"}]}))
+        old=self.old[0];url=projection.route(old);img=old["image_url"]
+        (self.root/"feed.xml").write_text('<rss xmlns:media="http://search.yahoo.com/mrss/"><channel><lastBuildDate>old</lastBuildDate><item><guid>'+url+'</guid><media:content url="'+img+'"/></item></channel></rss>')
+        (self.root/"data/rss-social-image-authority.json").write_text(json.dumps({"generated_at":"old","items":[{"article_url":url,"image_url":img}]}))
+        for name in ("sitemap.xml","news-sitemap.xml"):
+            (self.root/name).write_text('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>'+url+'</loc></url></urlset>')
+        fixture=ENGINE+"""
+_old_rss=render_rss_feed
+def render_rss_feed(a,b):
+    result=_old_rss(a,b).replace("<channel>","<channel><lastBuildDate>new</lastBuildDate>")
+    row=json.loads((OUTPUT_DIR/"archive.json").read_text())[0]
+    (OUTPUT_DIR/"data/rss-social-image-authority.json").write_text(json.dumps({"generated_at":"new","items":[{"article_url":SITE+"/articles/"+row["slug"]+".html","image_url":row["image_url"]}]}))
+    return result
+def _select_latest_news_entries(rows,limit=5):
+    return list(reversed(rows))[:limit]
+def _latest_news_display_timestamp(row,archive):return row["date"]
+def _parse_any_datetime(value):return parsedate_to_datetime(value)
+def update_news_sitemap(rows):return update_sitemap(rows)
+"""
+        (self.root/"scripts/generate.py").write_text(fixture)
+    def test_projection_preserves_source_and_adds_discovery(self):
+        photo=SITE+"/images/rehearsal.webp"
+        e=material_event(saved(photo),NOW,first.local_photo(self.root,photo))
+        before={str(p.relative_to(self.root)):first.sha(p.read_bytes()) for p in self.root.rglob("*") if p.is_file()}
+        work=self.runtime/"projection"
+        files=projection.prepare(self.root,work,[e])
+        names={item["path"] for item in files}
+        self.assertTrue({"articles/"+e["slug"]+".html","martin/index.html","stuart/index.html","feed.xml","archive.json"}<=names)
+        self.assertEqual(json.loads((work/"rendered/archive.json").read_text())[1:],self.old)
+        self.assertEqual(before,{str(p.relative_to(self.root)):first.sha(p.read_bytes()) for p in self.root.rglob("*") if p.is_file()})
+
+
+
+class RealCreationIntegration(unittest.TestCase):
+    @unittest.skipUnless(os.environ.get("TCT_RUN_ENGINE_REHEARSAL")=="1",
+                         "opt-in full frozen checkout and installed engine dependencies required")
+    def test_full_creation_projection(self):
+        archive=json.loads((ROOT/"archive.json").read_text(encoding="utf-8"))
+        proof=None
+        for row in reversed(archive):
+            try:proof=first.local_photo(ROOT,row.get("image_url") or "")
+            except (ValueError,OSError):continue
+            break
+        self.assertIsNotNone(proof,"Need a real frozen local image")
+        now=datetime.now(ZoneInfo("America/New_York")).replace(microsecond=0)
+        record=saved(proof["url"],headline="Stuart TCT unpublished release rehearsal fixture",publish_on=now.date().isoformat())
+        def digest_surfaces():
+            return {str(p.relative_to(ROOT)):first.sha(p.read_bytes())
+                    for p in (ROOT/rel for rel in projection.REQUIRED) if p.is_file()}
+        baseline=digest_surfaces()
+        with tempfile.TemporaryDirectory() as tmp:
+            with tempfile.TemporaryDirectory(dir=tmp) as rehearsal:
+                evidence=first.prepare(ROOT,record,rehearsal,now=now,include_material=True)
+            e=authority.event(record,evidence,HEAD,1,GENERATION,now,{})
+            work=Path(tmp)/"projection"
+            files=projection.prepare(ROOT,work,[e])
+            paths={item["path"] for item in files}
+            article="articles/"+e["slug"]+".html"
+            self.assertIn(article,paths);self.assertFalse((ROOT/article).exists())
+            self.assertTrue({"archive.json","archive.html","feed.xml","index.html","data/story-index.json",
+                             "martin/index.html","stuart/index.html","sitemap.xml","news-sitemap.xml"}<=paths)
+            output=work/"rendered"
+            rows=json.loads((output/"archive.json").read_text())
+            self.assertEqual(rows[0]["slug"],e["slug"])
+            self.assertEqual(rows[1:],archive)
+            self.assertEqual(rows[0]["image_url"],proof["url"])
+            self.assertIn(e["slug"],(output/"feed.xml").read_text())
+            home=(output/"index.html").read_text()
+            self.assertIn(e["slug"],home.split('<div class="latest-list">',1)[1].split('<a class="latest-more"',1)[0])
+            app=json.loads((output/"data/top-news-app-feed.json").read_text())
+            old_app=json.loads((ROOT/"data/top-news-app-feed.json").read_text())
+            self.assertEqual(app["hero"],old_app["hero"]);self.assertEqual(app["top_stories"],old_app["top_stories"])
+            self.assertIn({"slug":e["slug"]},app["more_news"])
+            self.assertEqual(json.loads((output/"data/story-index.json").read_text())["stories"][e["slug"]]["url"],"/"+article)
+            self.assertEqual(baseline,digest_surfaces())
+            print("TCT_FIRST_PUBLICATION_PROJECTION",json.dumps({"mode":"private-rehearsal-only","production_enabled":False,
+                   "archive_before":len(archive),"archive_after":len(rows),"projected_files":len(files),"source_unchanged":True},sort_keys=True))
+
+
+if __name__=="__main__":
+    unittest.main()

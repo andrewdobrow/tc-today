@@ -57,3 +57,29 @@ Local tests:
 
     PYTHONPATH=newsroom:newsroom/remote:scripts python -B -m unittest discover -s newsroom -p 'test_*.py'
     PYTHONPATH=newsroom:newsroom/remote:scripts python -B -m unittest discover -s newsroom/remote -p 'test_*.py'
+
+## Full candidate projection rehearsal (no publication)
+
+After the single-article real-engine check passes, run this against the complete
+reviewed branch checkout with the same engine environment:
+
+```bash
+TCT_RUN_ENGINE_REHEARSAL=1 PYTHONPATH=.:newsroom:newsroom/remote:scripts python -B -m unittest test_creation_projection.RealCreationIntegration -v
+```
+
+This creates a temporary fixture article only. The actual renderer verifies the
+canonical page, rich body and image metadata, homepage Latest News chronology,
+category cards, native app supplemental feed, archive and story index, RSS and
+social image authority, existing county/town discovery pages, and sitemap
+entries. Existing archive rows and hero/Top Stories decisions are preserved.
+Nothing is written to the repository, Supabase, Cloudflare or the live site.
+The temporary output is removed at the end of the test.
+
+Success prints `TCT_FIRST_PUBLICATION_PROJECTION` with
+`production_enabled: false` and `source_unchanged: true`.
+
+The creation authority envelope is prospective only: it does not reserve a
+route in shared storage, create an approval event, or enable the existing
+publisher to deploy a new article. Those protections will be wired and tested
+after actual release-projection compatibility is demonstrated. The existing
+edit approval and private publication flow is unchanged.

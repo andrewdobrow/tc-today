@@ -119,7 +119,7 @@ def verify_photos(root, photos, backend=None, storage=None):
             require(receipt["digest"] == digest and receipt["storage_key"] == asset["original_key"]
                     and all(receipt[k] == asset[k] for k in ("size", "mime", "width", "height")),
                     "Private image bytes differ from the stored original.")
-            proof = {"url": receipt["public_url"], "digest": digest, "size": receipt["size"]}
+            proof = {"url": receipt["public_url"], "digest": digest, "size": receipt["size"], "receipt": receipt}
         else:
             proof = local_photo(root, url)
         total += proof["size"]
@@ -130,7 +130,7 @@ def verify_photos(root, photos, backend=None, storage=None):
     return mapped, proofs
 
 
-def prepare(root, saved, directory, *, backend=None, storage=None, now=None):
+def prepare(root, saved, directory, *, backend=None, storage=None, now=None, include_material=False):
     """Run one read-only bounded engine check; return small private evidence only."""
     root = Path(root).resolve()
     directory = Path(directory).resolve()
@@ -170,6 +170,9 @@ def prepare(root, saved, directory, *, backend=None, storage=None, now=None):
         require(isinstance(result, dict) and result.get("mode") == "private-first-publication-rehearsal"
                 and result.get("draft_digest") == sha(canonical_json(saved).encode())
                 and result.get("production_enabled") is False, "Rehearsal response did not match this saved revision.")
+        if include_material:
+            result["material"]={"photos":mapped,"proofs":[{k:v for k,v in proof.items() if k!="receipt"} for proof in proofs],
+                                "receipts":[proof["receipt"] for proof in proofs if "receipt" in proof]}
         return result
 
 
