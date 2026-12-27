@@ -24,9 +24,11 @@ import tempfile
 from urllib.request import Request,build_opener,ProxyHandler
 from urllib.error import HTTPError,URLError
 from urllib.parse import parse_qs,urlencode,urlsplit,unquote
+from uuid import uuid4
 from wsgiref.simple_server import make_server,WSGIRequestHandler
 
 import newsroom as ui
+import new_article as new
 import shared_media as sm
 import draft_reconciliation as dr
 from bunny_delivery import Bunny,Config as BunnyConfig,deliver,asset_identity
@@ -80,6 +82,11 @@ class Backend(Remote):
         return self._post("/rest/v1/rpc/tct_newsroom_"+name,{"p_key":self._key,"p_generation":self.generation,**args})
     def access(self):return self.rpc("editor_access")
     def index(self):return self.rpc("draft_index")
+    def new_index(self):return self.rpc("new_draft_index")
+    def new_read(self,ident):return self.rpc("new_draft_read",p_id=ident)
+    def new_save(self,ident,revision,payload):
+        return self.rpc("new_draft_save",p_id=ident,p_expected_revision=revision,p_payload=payload)
+
     def read(self,slug):return self.rpc("draft_read",p_slug=slug)
     def save(self,slug,pub,digest,revision,payload,baseline):
         result=self.rpc("draft_save_v2",p_slug=slug,p_publication_id=pub,p_source_digest=digest,
@@ -489,8 +496,9 @@ class App:
                     raise RemoteError("Access changed")
             except Exception:
                 self.sessions.drop(sid);return redirect("/login",cookie("",0))
+            new_enabled=getattr(self.auth,"url",None)=="https://utnmiraoegzopctpzxdg.supabase.co"
             def page(title,body,active="articles",status="200 OK"):
-                return send(status,ui.page(title,('<p class="notice">'+ui.esc(self.source_status)+'</p>' if self.source_status else "")+body,active,shared=True,session={"role":role,"csrf":session.csrf},shared_media=self.storage is not None))
+                return send(status,ui.page(title,('<p class="notice">'+ui.esc(self.source_status)+'</p>' if self.source_status else "")+body,active,shared=True,session={"role":role,"csrf":session.csrf},shared_media=self.storage is not None,new_articles=new_enabled))
             def json_response(value,status="200 OK"):
                 return send(status,json.dumps(value,ensure_ascii=False),"application/json; charset=utf-8")
             def media_permission():
@@ -502,6 +510,31 @@ class App:
                 if method=="GET":
                     q=parse_qs(e.get("QUERY_STRING",""),max_num_fields=12)
                     if path=="/editor.js":return send("200 OK",ui.EDITOR_JS,"text/javascript; charset=utf-8")
+                    if path in ("/new-articles","/new-article","/new-article-preview","/new-article-export"):
+                        if not new_enabled:return send("404 Not Found","New article drafts are private staging only.","text/plain")
+                        if path=="/new-articles":
+                            return page("New article drafts",new.list_page(backend.new_index(),role),"new-articles")
+                        raw_id=q.get("id",[""])[0]
+                        if not raw_id and path=="/new-article":
+                            if role=="reader":return send("403 Forbidden","Read-only account.","text/plain")
+                            return page("New article",new.editor(str(uuid4()),None,session.csrf,role=role,shared_media=self.storage is not None),"new-articles")
+                        ident=new.draft_id(raw_id)
+                        saved=new.record(backend.new_read(ident),ident)
+                        if saved is None:return page("Not found","<h1>New article draft not found</h1>","new-articles","404 Not Found")
+                        if path=="/new-article":
+                            return page("New article",new.editor(ident,saved,session.csrf,role=role,shared_media=self.storage is not None,
+                                notice="Shared draft saved. Nothing was published." if q.get("saved")==["1"] else ""),"new-articles")
+                        if revision_value(q.get("revision",[""])[0])!=saved["revision"]:raise PolicyError("This draft changed. Review its latest saved revision.")
+                        if path=="/new-article-export":
+                            return send("200 OK",json.dumps(saved,ensure_ascii=False,indent=2),"application/json; charset=utf-8",
+                                [("Content-Disposition",'attachment; filename="new-article-draft.json"')])
+                        route=new.proposed_slug(saved["payload"])
+                        collision=False
+                        if route:
+                            with self.catalog.article(route,None) as (_,article):
+                                collision=article is not None or (self.catalog.root/"articles"/(route+".html")).exists()
+                        return page("Saved new article preview",new.preview(saved,collision),"new-articles")
+
                     if path=="/staging-publication":
                         if self.staging_publisher is None:return send("404 Not Found","Private staging publishing is not enabled.","text/plain")
                         if role!="publisher":return send("403 Forbidden","Publisher required.","text/plain")
@@ -512,7 +545,7 @@ class App:
                             stages={"preparing":"Preparing approved edits","validating":"Validating the public artifact","uploading":"Deploying to Cloudflare staging","verifying":"Verifying deployment and private access"}
                             body+='<section class="panel"><h2>'+ui.esc(stages.get(view.get("phase"),"Publishing"))+'</h2><p>Keep the Codespace running while publication is in progress.</p><a class="button secondary" href="/staging-publication">Refresh status</a></section>'
                         elif kind=="current":
-                            body+='<section class="panel"><h2>Approved edits are deployed</h2><p>'+str(view["count"])+' approved articles · '+str(view["changed_files"])+' changed files</p>'+ (('<p>'+str(view["gallery_count"])+' approved gallery revisions verified</p>') if view.get("gallery_count") else '') + (('<p>'+str(view["feature_count"])+' featured image revisions verified · '+str(view["media_count"])+' private image assets included</p>') if view.get("feature_count") else (('<p>'+str(view["media_count"])+' private image assets included</p>') if view.get("media_count") else '')) +'<p>Active Worker version: '+ui.esc(view["version"])+'</p><a class="button" href="'+ui.esc(view["url"])+'" target="_blank" rel="noopener noreferrer">Open staging website</a></section>'
+                            body+='<section class="panel"><h2>Approved edits are deployed</h2><p><strong>No pending approvals.</strong></p><p>'+str(view["count"])+' approved articles · '+str(view["changed_files"])+' changed files</p>'+ (('<p>'+str(view["gallery_count"])+' approved gallery revisions verified</p>') if view.get("gallery_count") else '') + (('<p>'+str(view["feature_count"])+' featured image revisions verified · '+str(view["media_count"])+' private image assets included</p>') if view.get("feature_count") else (('<p>'+str(view["media_count"])+' private image assets included</p>') if view.get("media_count") else '')) +'<p>Active Worker version: '+ui.esc(view["version"])+'</p><a class="button" href="'+ui.esc(view["url"])+'" target="_blank" rel="noopener noreferrer">Open staging website</a></section>'
                             scope=view.get("change_scope")
                             audited=False
                             if scope is None and q.get("scope")==["1"]:
@@ -536,10 +569,13 @@ class App:
                             nonce=secrets.token_urlsafe(32)
                             session.publication_review={"nonce":nonce,"expires":time.monotonic()+REVIEW_SECONDS,"view":view}
                             if view.get("previous_failed"):body+='<p class="notice">The previous attempt stopped. Review this release again before retrying.</p>'
-                            body+='<section class="panel"><h2>Review approved changes</h2><p>Publishes all '+str(view["count"])+' active, approved article revisions together. The existing Cloudflare version will remain available for rollback.</p><ul>'
+                            body+='<section class="panel"><h2>Review pending approvals</h2><p><strong>'+str(view["count"])+' pending article changes</strong> · '+str(view.get("retained_count",0))+' already published and retained.</p><p class="muted">Previously deployed edits stay protected and are replayed internally from the frozen source. They are not new work. The existing Worker version remains available for rollback.</p><ul>'
                             for article in view["articles"]:
-                                body+='<li><a href="'+ui.esc(ui.article_link(article["slug"]))+'">'+ui.esc(article["headline"])+'</a> — '+ui.esc(", ".join(article["fields"]))+'</li>'
+                                label="Restore frozen source" if article.get("status")=="released" else ", ".join(article["fields"])
+                                body+='<li><a href="'+ui.esc(ui.article_link(article["slug"]))+'">'+ui.esc(article["headline"])+'</a> — '+ui.esc(label)+'</li>'
                             body+='</ul><p class="muted">Expected current version: '+ui.esc(view["version"])+'</p><form action="/staging-publication" method="post">'+field("token",session.csrf)+field("publication",nonce)+'<button>Publish approved changes to staging</button></form></section>'
+                            if view.get("retained_articles"):
+                                body+='<section class="panel"><details><summary>Previously published ('+str(view["retained_count"])+')</summary><ul>'+''.join('<li><a href="'+ui.esc(ui.article_link(a["slug"]))+'">'+ui.esc(a["headline"])+'</a></li>' for a in view["retained_articles"])+'</ul></details></section>'
                         else:
                             body+='<section class="panel"><p class="notice">'+ui.esc(view["reason"])+'</p><a class="button secondary" href="/drafts">Return to drafts</a></section>'
                         return page("Publish to staging",body,"drafts")
@@ -551,6 +587,8 @@ class App:
                                 body+='<section class="panel"><h2>Drafts needing source reconciliation</h2>'+''.join('<a class="article-row" href="'+ui.esc(ui.article_link(r["slug"]))+'">'+ui.esc(r["headline"])+'</a>' for r in missing)+'</section>'
                         if self.staging_publisher is not None and role=="publisher" and route in ("overview","drafts"):
                             body='<section class="panel"><h2>Cloudflare staging</h2><a class="button secondary" href="/staging-publication">Review or publish approved edits</a></section>'+body
+                        if new_enabled and role!="reader":
+                            body='<div style="display:flex;justify-content:flex-end;gap:10px;margin-bottom:14px"><a class="button secondary" href="/new-articles">New article drafts</a><a class="button" href="/new-article">New article</a></div>'+body
                         return page(route.title(),body,route)
                     if path in ("/media","/media/assets"):
                         media_permission()
@@ -646,6 +684,22 @@ class App:
                 if path=="/logout":
                     self.sessions.drop(sid);return redirect("/login",cookie("",0))
                 if role=="reader":return send("403 Forbidden","Read-only account.","text/plain")
+                if path=="/new-article":
+                    if not new_enabled:return send("404 Not Found","New article drafts are private staging only.","text/plain")
+                    ident=new.draft_id(f.get("id")); revision=revision_value(f.get("revision"),zero=True)
+                    # Explicit CAS for the *new draft UUID*; no legacy article identity or approval rows.
+                    prior=new.record(backend.new_read(ident),ident)
+                    if revision!=(prior["revision"] if prior else 0):
+                        return page("Draft changed",'<h1>Another editor saved this draft</h1><p><a href="'+ui.esc(new.link(ident))+'">Open latest revision</a></p>'+new.recovery_fields(f),"new-articles","409 Conflict")
+                    try:
+                        p=new.validate(f,lambda refs:sm.require_refs(backend,self.storage,refs))
+                    except (ValueError,TypeError,KeyError) as error:
+                        # No unsanitized submitted HTML is rendered on the error page.
+                        return page("Draft not saved",'<h1>Draft not saved</h1><p class="notice">'+ui.esc(str(error))+'</p>'+new.recovery_fields(f),"new-articles","409 Conflict")
+                    saved=new.record(backend.new_save(ident,revision,p),ident)
+                    if not saved or saved["revision"]!=revision+1 or saved["payload"]!=p:
+                        raise PolicyError("Save acknowledgement uncertain. Reopen the draft before retrying.")
+                    return redirect(new.link(ident)+"&saved=1")
                 if path=="/draft":
                     slug=slug_value(f.get("slug"));revision=revision_value(f.get("revision"),zero=True);digest=hash_id(f.get("digest"))
                     v={k:f[k] for k in ui.FIELDS};v["body_html"]=f["body_html"]

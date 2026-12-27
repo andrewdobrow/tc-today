@@ -544,7 +544,7 @@ EDITOR_JS = """(() => {
  const update=()=>{htmlField.value=editor.innerHTML;textField.value=editor.innerText;};
  const change=()=>{update();dirty=true;status.textContent='Unsaved changes';};
  editor.addEventListener('input',change);
- form.querySelectorAll('input:not([type=hidden]),textarea').forEach(el=>el.addEventListener('input',change));
+ form.querySelectorAll('input:not([type=hidden]),textarea,select').forEach(el=>el.addEventListener('input',change));
  document.addEventListener('selectionchange',()=>{if(!editor.contains(document.getSelection()?.anchorNode))return; toolbar.querySelectorAll('[data-toggle]').forEach(b=>b.setAttribute('aria-pressed',document.queryCommandState(b.dataset.command)?'true':'false'));});
  toolbar.addEventListener('mousedown',e=>{if(e.target.closest('button'))e.preventDefault();});
  toolbar.addEventListener('click',e=>{const b=e.target.closest('button[data-command]');if(!b||!editable||previewing)return; editor.focus();let val=b.dataset.value||null; if(b.dataset.command==='createLink'){val=window.prompt('Link URL (https://, http://, mailto: or /...)');if(!val||!(/^(https?:\\/\\/|mailto:|\\/(?!\\/))/i.test(val.trim())))return;} document.execCommand(b.dataset.command,false,val);change();});
@@ -824,11 +824,12 @@ EDITOR_JS += r"""
 """
 
 
-def page(title, body, active="articles", crumb=None, *, shared=False, session=None, shared_media=False):
+def page(title, body, active="articles", crumb=None, *, shared=False, session=None, shared_media=False, new_articles=False):
     nav = [("overview", "/", "◫", "Overview"), ("articles", "/articles", "▤", "Articles"),
            ("drafts", "/drafts", "✎", "Drafts"), ("media", "/media", "▧", "Media library"), ("integrity", "/integrity", "✓", "Content integrity")]
     if shared:
         nav=[item for item in nav if item[0]!="integrity" and (item[0]!="media" or shared_media)]
+        if new_articles:nav.insert(3,("new-articles","/new-articles","+","New articles"))
     note=('<strong>Shared workspace</strong>Drafts are stored privately. No changes are published.' if shared else '<strong>Local workspace</strong>Drafts are saved on this computer. No edits are published.')
     badge=('<span class="local">Shared preview · '+esc(session["role"].title())+'</span><form action="/logout" method="post" style="margin:0"><input type="hidden" name="token" value="'+esc(session["csrf"])+'"><button class="secondary">Sign out</button></form>' if shared and session else '<span class="local">Local only</span>')
     links = "".join('<a class="nav-item'+(" active" if key==active else "")+'" href="'+url+'"><span class="nav-icon" aria-hidden="true">'+icon+'</span>'+label+'</a>' for key,url,icon,label in nav)
@@ -1040,6 +1041,19 @@ def media_editor(article, draft, stale, *, shared=False, shared_media=False):
     return body
 
 
+def formatting_buttons():
+    body=""
+    tools=[("formatBlock","p","P","Paragraph"),("formatBlock","h2","H2","Section heading"),("formatBlock","h3","H3","Subheading"),None,("bold","","<b>B</b>","Bold"),("italic","","<i>I</i>","Italic"),("underline","","<u>U</u>","Underline"),None,("insertUnorderedList","","• List","Bulleted list"),("insertOrderedList","","1. List","Numbered list"),("formatBlock","blockquote","❝","Quote"),None,("createLink","","Link","Insert link"),("unlink","","Unlink","Remove link"),("removeFormat","","Clear","Clear formatting"),("undo","","↶","Undo"),("redo","","↷","Redo")]
+    for tool in tools:
+        if tool is None:
+            body+='<span class="sep" aria-hidden="true"></span>'
+            continue
+        command,value,label,tooltip=tool
+        toggle=' data-toggle="true" aria-pressed="false"' if command in ("bold","italic","underline","insertUnorderedList","insertOrderedList") else ""
+        body+='<button type="button" data-command="'+command+'" data-value="'+value+'" title="'+tooltip+'" aria-label="'+tooltip+'"'+toggle+'> '+label+' </button>'
+    return body
+
+
 def editor_page(db, slug, token, saved=False, *, shared=False, read_only=False, history=None, shared_media=False):
     article=get_article(db,slug)
     if not article:
@@ -1062,14 +1076,7 @@ def editor_page(db, slug, token, saved=False, *, shared=False, read_only=False, 
     for key,value in (("slug",slug),("token",token),("digest",article["digest"]),("revision",draft["revision"] if draft else 0),("body_html",rich),("body",values["body"])):
         body+='<input type="hidden" id="'+key+'" name="'+key+'" value="'+esc(value)+'">'
     body+='<div class="editor-field"><label for="headline">Headline</label><textarea rows="2" class="headline-input" id="headline" name="headline" required'+(" readonly" if stale else "")+'>'+esc(values["headline"])+'</textarea></div><div class="editor-field"><label for="teaser">Teaser</label><textarea rows="3" id="teaser" name="teaser"'+(" readonly" if stale else "")+'>'+esc(values["teaser"])+'</textarea></div>'+media_editor(article,draft,stale,shared=shared,shared_media=shared_media)+'<div class="editor-field" style="padding-bottom:10px"><label style="margin:0">Article body</label></div><div class="toolbar" id="toolbar" role="toolbar" aria-label="Formatting tools">'
-    tools=[("formatBlock","p","P","Paragraph"),("formatBlock","h2","H2","Section heading"),("formatBlock","h3","H3","Subheading"),None,("bold","","<b>B</b>","Bold"),("italic","","<i>I</i>","Italic"),("underline","","<u>U</u>","Underline"),None,("insertUnorderedList","","• List","Bulleted list"),("insertOrderedList","","1. List","Numbered list"),("formatBlock","blockquote","❝","Quote"),None,("createLink","","Link","Insert link"),("unlink","","Unlink","Remove link"),("removeFormat","","Clear","Clear formatting"),("undo","","↶","Undo"),("redo","","↷","Redo")]
-    for tool in tools:
-        if tool is None:
-            body+='<span class="sep" aria-hidden="true"></span>'
-            continue
-        command,value,label,tooltip=tool
-        toggle=' data-toggle="true" aria-pressed="false"' if command in ("bold","italic","underline","insertUnorderedList","insertOrderedList") else ""
-        body+='<button type="button" data-command="'+command+'" data-value="'+value+'" title="'+tooltip+'" aria-label="'+tooltip+'"'+toggle+'> '+label+' </button>'
+    body+=formatting_buttons()
     body+='</div><div id="rich-editor" class="rich-editor" role="textbox" aria-label="Article body" aria-multiline="true" contenteditable="'+("false" if stale else "true")+'" data-editable="'+("false" if stale else "true")+'">'+rich+'</div></div><aside><section class="panel metadata"><h3>Publication details</h3><div class="detail"><span class="meta-label">Status</span>'+(('<span class="badge draft">'+("Shared draft" if shared else "Local draft")+'</span>') if draft else '<span class="badge">Archived</span>')+'</div><div class="detail"><span class="meta-label">Category</span>'+esc(article["category"])+'</div><div class="detail"><span class="meta-label">Published</span>'+esc(article["published"])+'</div><div class="detail"><span class="meta-label">Public article</span><a href="https://treasurecoast.today/articles/'+esc(slug)+'.html" target="_blank" rel="noopener noreferrer">Open live article ↗</a></div></section><section class="panel"><h3>Revision history</h3>'
     revisions=history if history is not None else db.execute("SELECT revision,saved_at FROM drafts WHERE slug=? ORDER BY revision DESC",(slug,)).fetchall()
     for r in revisions:

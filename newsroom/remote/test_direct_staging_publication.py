@@ -144,6 +144,27 @@ class ControllerTests(unittest.TestCase):
         self.assertEqual(self.controller.review(self.backend)["status"],"blocked")
         with self.assertRaises(ValueError):
             self.controller.start(self.backend,{"status":"ready","head":HEAD,"version":VERSION})
+    def test_queue_only_includes_revisions_after_verified_deployment(self):
+        def entry(pub_id,ident,kind="approve"):
+            return {"slug":pub_id,"publication_id":pub_id,"id":ident,
+                    "kind":kind,"locks":{"headline":{"desired":pub_id}}}
+        old=entry("first","a"*64); second=entry("second","b"*64)
+        revised=entry("second","c"*64); fresh=entry("third","d"*64)
+        release={"status":"verified","active_version":VERSION,"ledger_head":second["id"],"approved_articles":2}
+        history=[(1,self.folder,release,{})]
+        active={"first":old,"second":revised,"third":fresh}
+        events=[old,second,revised,fresh]
+        pending,retained=pub.review_queue(active,events,history,VERSION)
+        self.assertEqual([(x["slug"],x["status"]) for x in pending],[("second","revised"),("third","new")])
+        self.assertEqual([x["slug"] for x in retained],["first"])
+        rollback={**release,"status":"rolled_back","ledger_head":fresh["id"]}
+        self.assertEqual(pub.review_queue(active,events,history+[(2,self.folder,rollback,{})],VERSION),(pending,retained))
+        lost=entry("first","e"*64,"release")
+        pending,_=pub.review_queue({"second":revised,"third":fresh},events+[lost],history,VERSION)
+        self.assertEqual(pending[0]["status"],"released")
+        with self.assertRaises(ValueError):pub.review_queue(active,events,history,NEXT)
+        with self.assertRaises(ValueError):pub.review_queue(active,events[2:],history,VERSION)
+
     def test_audit_scope_requires_completed_head_and_matches_receipt_count(self):
         run=fixture_journal(self.folder)
         paths=["articles/test-article.html"]+["articles/related-"+str(n)+".html" for n in range(11)]

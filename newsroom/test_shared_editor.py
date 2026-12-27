@@ -9,6 +9,7 @@ from urllib.parse import urlencode
 from unittest.mock import patch
 
 import newsroom as ui
+import new_article as new
 import test_stage_copy
 from content_contract import canonical_json,sha
 from editorial_authority import GENESIS
@@ -18,7 +19,7 @@ from shared_editor import App,Auth,Catalog,PolicyError,save_values,prepare_revie
 class FakeStore:
     generation="a"*40
     def __init__(self):
-        self.drafts={};self.chain={"version":1,"head":GENESIS,"sequence":0,"events":[]}
+        self.drafts={};self.new_drafts={};self.chain={"version":1,"head":GENESIS,"sequence":0,"events":[]}
         self.roles={"publisher":"publisher","editor":"editor","reader":"reader"}
         self.writes=0;self.approvals=0
     def login(self,email,password):
@@ -34,6 +35,16 @@ class FakeBackend:
         return {"role":self.store.roles[self.actor],"actor":self.actor,"generation":self.store.generation}
     def index(self):
         return [{k:r[k] for k in ("slug","publication_id","source_digest","revision","saved_at")}|{"headline":r["payload"]["headline"]} for r in self.store.drafts.values()]
+    def new_index(self):
+        return [{"id":r["id"],"revision":r["revision"],"saved_at":r["saved_at"],"headline":r["payload"]["headline"],
+                 "category":r["payload"]["category"]} for r in self.store.new_drafts.values()]
+    def new_read(self,ident):return copy.deepcopy(self.store.new_drafts.get(ident))
+    def new_save(self,ident,revision,payload):
+        old=self.new_read(ident)
+        if revision!=(old["revision"] if old else 0):raise RemoteError("stale")
+        r={"id":ident,"revision":revision+1,"payload":payload,"saved_at":"2026-12-27T19:00:00+00:00"}
+        self.store.new_drafts[ident]=r
+        return copy.deepcopy(r)
     def read(self,slug):return copy.deepcopy(self.store.drafts.get(slug))
     def save(self,slug,pub,digest,revision,payload,baseline):
         old=self.read(slug);stamp="2026-12-23T19:00:00+00:00"
@@ -115,6 +126,33 @@ class SharedEditorTests(unittest.TestCase):
         self.assertEqual(self.request("/logout","POST",{"token":s2.csrf},second)["status"],"303 See Other")
         self.assertEqual(self.request("/articles",cookie=second)["headers"]["Location"],"/login")
         self.assertEqual(self.f.f.tree(),self.before)
+    def test_new_story_private_route_and_revision_cas(self):
+        c,s=self.login("editor")
+        self.assertEqual(self.request("/new-article",cookie=c)["status"],"404 Not Found")
+        self.store.url="https://utnmiraoegzopctpzxdg.supabase.co"
+        r=self.request("/new-article",cookie=c)
+        self.assertIn('id="rich-editor"',r["body"]);self.assertIn('name="category"',r["body"])
+        self.assertIn("first publication not yet enabled",r["body"])
+        ident="12345678-1234-4234-8234-123456789abc"
+        values=new.empty_payload()|{"headline":"New local story","category":"business","teaser":"Teaser","body_html":"<p>New <strong>reporting</strong>.</p><script>evil()</script>",
+                                   "id":ident,"revision":"0","token":s.csrf}
+        self.assertEqual(self.request("/new-article","POST",values,c,origin="https://evil.example")["status"],"403 Forbidden")
+        self.assertEqual(self.request("/new-article","POST",values|{"token":"wrong"},c)["status"],"403 Forbidden")
+        r=self.request("/new-article","POST",values,c)
+        self.assertEqual(r["status"],"303 See Other",r["body"][:500]);self.assertEqual(len(self.store.new_drafts),1)
+        self.assertNotIn("evil()",self.store.new_drafts[ident]["payload"]["body_html"])
+        self.assertIn("New local story",self.request("/new-articles",cookie=c)["body"])
+        self.assertEqual(self.request("/new-article","POST",values,c)["status"],"409 Conflict")
+        reader,sr=self.login("reader")
+        self.assertEqual(self.request("/new-article","POST",values|{"token":sr.csrf},reader)["status"],"403 Forbidden")
+        self.assertIn('contenteditable="false"',self.request(new.link(ident),cookie=reader)["body"])
+        preview="/new-article-preview?id="+ident+"&revision=1"
+        self.assertIn("Choose a featured image.",self.request(preview,cookie=reader)["body"])
+        self.assertEqual(self.request("/new-article","POST",values|{"revision":"1","headline":"Revised local story"},c)["status"],"303 See Other")
+        self.assertEqual(self.request(preview,cookie=reader)["status"],"409 Conflict")
+        self.assertEqual(self.store.approvals,0);self.assertFalse(self.store.drafts)
+        self.assertEqual(self.f.f.tree(),self.before)
+
     def test_exact_server_review_and_single_use_confirmation(self):
         c,s=self.login("publisher")
         self.assertEqual(self.request("/draft","POST",self.save_form(s),c)["status"],"303 See Other")

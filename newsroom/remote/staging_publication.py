@@ -18,7 +18,7 @@ import cloudflare_release as cloud
 import hosted_staging as stage
 from cms_cloudflare_publish import (staging_approvals, deploy_with_backend,
                                     publisher_dir, staging_context, verify_publisher, change_scope)
-from editorial_authority import connect, replay, state
+from editorial_authority import GENESIS, connect, replay, state
 from publication_guard import validate_overlay
 from remote_authority import mirror
 
@@ -57,6 +57,48 @@ def completed_journals(folder):
     if len({item[0] for item in items}) != len(items):
         raise ValueError("Duplicate completed publication fence")
     return sorted(items, key=lambda item: item[0])
+
+
+def review_queue(active, events, history, version):
+    """Separate pending revisions from already deployed authority locks.
+
+    The frozen source does not absorb prior edits, so the full active set is
+    still replayed. The queue is a comparison against a verified release,
+    never against an attempted or rolled-back deployment.
+    """
+    releases = [item[2] for item in history if item[2]["status"] == "verified"]
+    previous = {}
+    if releases:
+        last = releases[-1]
+        if last["active_version"] != version:
+            raise ValueError("Published approval baseline does not match the active Worker")
+        target = last["ledger_head"]
+        found = target == GENESIS
+        if not found:
+            for event in events:
+                pub = event["publication_id"]
+                if event["kind"] == "approve":
+                    previous[pub] = event
+                elif event["kind"] == "release":
+                    previous.pop(pub, None)
+                else:
+                    raise ValueError("Unsupported approval event")
+                if event["id"] == target:
+                    found = True
+                    break
+        if not found or len(previous) != last["approved_articles"]:
+            raise ValueError("Published approval baseline is not in the verified ledger")
+    def describe(entry, status):
+        return {"slug":entry["slug"],"fields":sorted(entry["locks"]),
+                "headline":entry["locks"].get("headline",{}).get("desired",entry["slug"]),
+                "status":status}
+    pending = [describe(entry,"new" if pub not in previous else "revised")
+               for pub,entry in active.items()
+               if pub not in previous or entry["id"] != previous[pub]["id"]]
+    pending.extend(describe(entry,"released") for pub,entry in previous.items() if pub not in active)
+    retained = [describe(entry,"published") for pub,entry in active.items()
+                if pub in previous and entry["id"] == previous[pub]["id"]]
+    return sorted(pending,key=lambda a:a["slug"]), sorted(retained,key=lambda a:a["slug"])
 
 
 class StagingPublisher:
@@ -102,7 +144,7 @@ class StagingPublisher:
             if history and history[-1][2]["active_version"] != version:
                 return {"status": "blocked", "reason": "The active Worker changed outside this publisher. Reconcile the release before retrying."}
             with mirror(backend.snapshot(), self.folder,private_staging=True) as (ledger, head), closing(connect(ledger)) as db:
-                verified, active, _ = state(db)
+                verified, active, events = state(db)
                 if verified != head:
                     raise ValueError("Approval chain changed during review")
                 if not active:
@@ -121,11 +163,14 @@ class StagingPublisher:
                             "feature_count":released.get("readback",{}).get("approved_feature_articles",0),
                             "media_count":released.get("readback",{}).get("private_media_assets",0),
                             "url": "https://" + cloud.HOST}
-                articles = [{"slug": entry["slug"], "fields": sorted(entry["locks"]),
-                             "headline": entry["locks"].get("headline", {}).get("desired", entry["slug"])}
-                            for _, entry in sorted(active.items(), key=lambda item:item[1]["slug"])]
+                try:
+                    pending, retained = review_queue(active, events, history, version)
+                except (ValueError,KeyError,TypeError):
+                    return {"status":"blocked","reason":"Cannot verify which approvals are already deployed. Reconcile the publication history before retrying."}
                 return {"status": "ready", "head": head, "version": version,
-                        "count": len(articles), "articles": articles,
+                        "count": len(pending), "articles": pending,
+                        "retained_count":len(retained), "retained_articles":retained,
+                        "replay_count":len(active),
                         "previous_failed": job.get("status") == "failed",
                         "url": "https://" + cloud.HOST}
 
