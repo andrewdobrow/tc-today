@@ -6124,7 +6124,7 @@ def _is_publisher_self_promotion(item):
         cleaned = value
         for brand in brands:
             cleaned = re.sub(
-                r"\s*(?:[-|—–]\s*)" + re.escape(brand) + r"\s*$",
+                r"\s*(?:[-|—–]\s*)" + re.escape(brand) + r"(?:\.com)?\s*$",
                 "", cleaned, flags=re.I,
             )
         brand_headlines.append(cleaned)
@@ -33970,7 +33970,22 @@ def _adopt_missing_canonical_story_id(
     if isinstance(ledger, dict):
         slug = str(canonical.get("slug") or "").strip()
         if slug:
-            ledger.setdefault("key_to_slug", {})[f"story:{story_id}"] = slug
+            key = f"story:{story_id}"
+            key_to_slug = ledger.setdefault("key_to_slug", {})
+            ambiguous = ledger.setdefault("ambiguous_identity_keys", {})
+            previous = key_to_slug.get(key)
+            if key in ambiguous or (
+                previous and previous != slug
+                and previous in CURRENT_RUN_COMMITTED_PERMALINKS
+                and slug in CURRENT_RUN_COMMITTED_PERMALINKS
+            ):
+                owners = set(ambiguous.get(key, ())) | {slug}
+                if previous:
+                    owners.add(previous)
+                ambiguous[key] = sorted(owners)
+                key_to_slug.pop(key, None)
+            else:
+                key_to_slug[key] = slug
     return story_id
 
 

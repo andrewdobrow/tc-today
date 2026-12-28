@@ -336,3 +336,16 @@ def test_archive_purge_catches_treasure_coast_coverage_status_page(tmp_path: Pat
     redirect = (articles / f"{slug}.html").read_text(encoding="utf-8")
     assert "noindex,follow" in redirect
     assert "/archive.html" in redirect
+
+
+def test_publisher_domain_attribution_is_not_self_promotion():
+    generate = _load_generate_module()
+    item = {
+        "slug": "2026-08-01-back-to-school-bash-in-port-st-lucie-offers-free-supplies-entertainment-saturday",
+        "headline": "Back-to-school bash in Port St. Lucie offers free supplies, entertainment Saturday",
+        "source_headline": "Fun things to do on the Treasure Coast and in Palm Beach this weekend - wpbf.com",
+        "source_url": "https://www.wpbf.com/article/florida-fun-things-across-treasure-coast-palm-beach-weekend-1784287590-1785499876/73316892",
+        "body": "The MIDFLORIDA Credit Union Event Center is hosting the community event as students return to classrooms.",
+    }
+    assert generate._is_publisher_self_promotion(item) is False
+    assert generate._is_publisher_self_promotion(dict(item, source_headline="WPBF hosts community event")) is True
