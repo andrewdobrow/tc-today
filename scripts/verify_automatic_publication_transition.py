@@ -95,6 +95,41 @@ def _is_stub(text):
     return bool(re.search(r'http-equiv\s*=\s*["\']refresh', text, re.I)
                 or re.search(r'(?:window\.)?location\.replace\s*\(', text, re.I) and not re.search(r'<h1[^>]+article-headline', text, re.I))
 
+def _host_redirects(text):
+    result = {}
+    for line in text.splitlines():
+        cols = line.split()
+        if len(cols) >= 2 and cols[0].startswith("/articles/"):
+            if cols[0] in result and result[cols[0]] != cols[1]:
+                raise RuntimeError(f"Conflicting host redirects for {cols[0]}")
+            result[cols[0]] = cols[1]
+    return result
+
+def _stub_target(html):
+    if not _is_stub(html):
+        return None
+    match = re.search(r'<link\b[^>]*rel=["\']canonical["\'][^>]*href=["\']([^"\']+)', html or "", re.I)
+    return match.group(1) if match else None
+
+def _approved_alias_change(source, target, approvals):
+    policy = approvals.get(source, {})
+    return policy.get("action") == "canonical_redirect" and target in {
+        f"/articles/{policy.get('target_slug')}.html",
+        f"https://treasurecoast.today/articles/{policy.get('target_slug')}.html",
+    }
+
+def alias_surface_violations(prior, before_host, after_host, before_stubs, after_stubs, approvals):
+    issues = []
+    for source in prior:
+        path = f"/articles/{source}.html"
+        old_host, new_host = before_host.get(path), after_host.get(path)
+        if old_host != new_host and not _approved_alias_change(source, new_host, approvals):
+            issues.append(f"existing host alias changed: {source}: {old_host} -> {new_host}")
+        old_stub, new_stub = before_stubs.get(source), after_stubs.get(source)
+        if old_stub and old_stub != new_stub and not _approved_alias_change(source, new_stub, approvals):
+            issues.append(f"existing HTML alias changed: {source}: {old_stub} -> {new_stub}")
+    return issues
+
 def verify(root, base):
     archive = json.loads(_git_show(root, base, "archive.json"))
     new_archive = json.loads((root / "archive.json").read_text())
@@ -109,11 +144,17 @@ def verify(root, base):
     new_rows = _by_slug(new_archive)
     changed = subprocess.check_output(["git", "-C", str(root), "diff", "--name-only", base, "--", "articles"], text=True).splitlines()
     changed_paths = set(changed)
-    host_redirects = {}
-    for line in (root / "_redirects").read_text().splitlines():
-        columns = line.split()
-        if len(columns) >= 2 and columns[0].startswith("/articles/"):
-            host_redirects[columns[0]] = columns[1]
+    host_redirects = _host_redirects((root / "_redirects").read_text())
+    base_host = _host_redirects(_git_show(root, base, "_redirects"))
+    before_stubs, after_stubs = {}, {}
+    for source in prior:
+        path = f"articles/{source}.html"
+        if path not in changed_paths and (root / path).is_file():
+            continue
+        before_stubs[source] = _stub_target(_git_show(root, base, path, optional=True))
+        current_path = root / path
+        after_stubs[source] = _stub_target(current_path.read_text(encoding="utf-8", errors="ignore") if current_path.is_file() else "")
+    issues.extend(alias_surface_violations(prior, base_host, host_redirects, before_stubs, after_stubs, approvals))
     for slug in old_rows:
         policy_row = approvals.get(slug, {})
         if slug not in new_rows and policy_row.get("action") in {"retire", "retire_corrected_record", "purge", "canonical_redirect"}:
