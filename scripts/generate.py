@@ -28385,6 +28385,16 @@ HISTORICAL_REDIRECT_STANDALONE_SLUGS = frozenset({
 # tests run before generation; the startup self-heal below restores their article
 # page and archive row from git history before the final redirect gate.
 EMERGENCY_RESTORABLE_STANDALONE_SLUGS = frozenset({
+    "2026-07-08-leon-county-judge-sets-hearing-on-ballot-challenge-that-could-remove-gop-guberna",
+    "2026-07-21-waterspouts-lightning-strikes-and-fires-batter-treasure-coast-and-palm-beach-cou",
+    "2026-06-30-two-killed-in-floridas-turnpike-crash-near-martin-county-mile-marker-132-fifth-t",
+    "2026-07-12-two-martin-county-brush-fires-contained-florida-forest-service-warns-more-expect",
+    "2026-07-17-treasure-coast-traffic-report-major-i-95-ramp-closures-planned-july-19-24",
+    "2026-08-01-back-to-school-bash-in-port-st-lucie-offers-free-supplies-entertainment-saturday",
+    "2026-08-16-82-year-old-melbourne-man-dies-in-crash-on-i-95-in-port-st-lucie",
+    "2026-08-21-newfield-farm-in-palm-city-hosts-fall-gardening-class-saturday",
+    "2026-07-21-fort-pierce-police-investigate-shooting-at-sugar-and-spice-restaurant-on-okeecho",
+    "2026-09-04-rollover-crash-on-i-95-southbound-in-palm-city-leaves-driver-with-traumatic-inju",
     "2026-12-27-port-st-lucie-crash-kills-one-sends-two-to-hospital",
     "2026-11-15-teen-airlifted-after-e-bike-and-vehicle-crash-on-us-highway-1-in-jensen-beach",
     "2026-08-08-port-st-lucie-police-investigate-death-of-77-year-old-man-found-in-pond-near-his",
@@ -28397,6 +28407,19 @@ PROTECTED_STANDALONE_SLUGS = frozenset(
 )
 
 HISTORICAL_REDIRECT_ALIAS_TARGETS = {
+    # December 28 historical audit: manually verified alias destinations.
+    "2026-08-11-centennial-high-school-student-hit-by-car-at-port-st-lucie-intersection":
+        "2026-08-10-centennial-high-school-student-hit-by-car-at-port-st-lucie-intersection",
+    "2026-08-23-fort-pierce-police-identify-suspect-in-july-5-homicide-on-south-14th-street":
+        "2026-07-07-28-year-old-man-dies-following-weekend-double-shooting-in-fort-pierce",
+    "2026-08-26-funnel-cloud-spotted-over-port-st-lucie-neighborhood-during-tornado-warning":
+        "2026-08-24-funnel-cloud-spotted-over-port-st-lucie-neighborhood-during-tornado-warning-sund",
+    "2026-09-05-driver-airlifted-after-single-car-rollover-on-i-95-southbound-near-high-meadows":
+        "2026-09-04-rollover-crash-on-i-95-southbound-in-palm-city-leaves-driver-with-traumatic-inju",
+    "2026-10-20-truck-fire-shuts-down-floridas-turnpike-south-in-st-lucie-county":
+        "2026-10-20-southbound-turnpike-lanes-reopen-after-tractor-trailer-fire-in-st-lucie-county",
+    "2026-12-19-amber-alert-issued-for-missing-11-year-old-brittney-ariel-miller-in-port-st-luci":
+        "2026-12-19-port-st-lucie-girl-11-found-safe-after-amber-alert",
     # Eight bad horse permalinks all came from the same WPBF source. Keep the
     # cleanest/earliest slug as the recovered canonical and preserve the rest as 301s.
     "2026-08-09-st-lucie-county-sheriffs-office-searches-for-stolen-american-paint-horse-from-wi":
