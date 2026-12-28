@@ -34418,7 +34418,7 @@ def _generic_same_event_publication_match(left, right):
 
 
 def _build_canonical_publication_ledger(archive, identity_index=None):
-    """Build the authoritative one-story/one-publication lookup used by the writer."""
+    """Build the publication lookup without choosing an owner for ambiguous keys."""
     archive = [entry for entry in (archive or []) if isinstance(entry, dict)]
     by_slug = {
         str(entry.get("slug") or "").strip(): entry
@@ -34454,16 +34454,31 @@ def _build_canonical_publication_ledger(archive, identity_index=None):
 
     key_to_slug = {}
     key_conflicts = {}
+    protected_historical_conflicts = {}
+    ambiguous_identity_keys = {}
     safe_story_ids = set(getattr(identity_index, "safe_story_ids", set()) or set())
     for key, members in key_members.items():
         unique = {str(row.get("slug") or ""): row for row in members if row.get("slug")}
         if not unique:
             continue
-        canonical = min(unique.values(), key=_publication_canonical_key)
-        key_to_slug[key] = canonical.get("slug", "")
         enforce_conflict = _publication_identity_key_can_consolidate(
             key, safe_story_ids
         )
+        owners = set(unique)
+        protected = owners & CURRENT_RUN_COMMITTED_PERMALINKS
+        if len(owners) > 1 and len(protected) >= 2:
+            # Established publications may coexist. An ambiguous historical key
+            # is not a write-authoritative pointer to any one of those URLs.
+            ambiguous_identity_keys[key] = sorted(owners)
+            if enforce_conflict:
+                if owners <= CURRENT_RUN_COMMITTED_PERMALINKS:
+                    protected_historical_conflicts[key] = sorted(owners)
+                else:
+                    # A newly generated owner is NOT grandfathered.
+                    key_conflicts[key] = sorted(owners)
+            continue
+        canonical = min(unique.values(), key=_publication_canonical_key)
+        key_to_slug[key] = canonical.get("slug", "")
         if len(unique) > 1 and enforce_conflict:
             key_conflicts[key] = sorted(unique)
     return {
@@ -34471,6 +34486,8 @@ def _build_canonical_publication_ledger(archive, identity_index=None):
         "by_slug": by_slug,
         "key_to_slug": key_to_slug,
         "key_conflicts": key_conflicts,
+        "protected_historical_conflicts": protected_historical_conflicts,
+        "ambiguous_identity_keys": ambiguous_identity_keys,
         "trusted_story_ids": tuple(sorted(safe_story_ids)),
         "cross_source_features": cross_source_features,
         "cross_source_candidate_index": {
@@ -34493,6 +34510,11 @@ def _canonical_publication_ledger_target(item, ledger, identity_index=None):
         if ledger.get("key_to_slug", {}).get(key)
     }
     slugs.discard(None)
+    ambiguous_keys = tuple(
+        key for key in keys if key in ledger.get("ambiguous_identity_keys", {})
+    )
+    if ambiguous_keys and len(slugs) != 1:
+        return None, "ambiguous_published_identity_requires_review", keys
     candidates = [
         ledger.get("by_slug", {}).get(slug)
         for slug in slugs
@@ -34571,6 +34593,11 @@ def _canonical_publication_ledger_target(item, ledger, identity_index=None):
         }
         return None, "candidate_only_uncorroborated_persistent_story_id", keys
 
+    # An ambiguous published identity cannot fall through to a similarity-based
+    # choice among established URLs. Unambiguous direct evidence above may bind.
+    if ambiguous_keys:
+        return None, "ambiguous_published_identity_requires_review", keys
+
     # Source-independent candidate retrieval. Candidate similarity itself has no
     # destructive authority; only the hard proof returned by the policy may bind.
     verified = []
@@ -34612,6 +34639,11 @@ def _canonical_publication_ledger_target(item, ledger, identity_index=None):
             )
         return None, "candidate_only_no_write", keys
 
+    if len({
+        str(row[0].get("slug") or "") for row in verified
+        if row[0].get("slug") in CURRENT_RUN_COMMITTED_PERMALINKS
+    }) > 1:
+        return None, "ambiguous_published_identity_requires_review", keys
     canonical = min((row[0] for row in verified), key=_publication_canonical_key)
     evidence = next(row[1] for row in verified if row[0] is canonical)
     if not _apply_cross_source_canonical_identity(
@@ -34856,12 +34888,12 @@ def _recover_verified_update_context(item, canonical, diagnostics, report):
 
 
 def _reconcile_canonical_publication_ledger(archive, identity_index, output_root):
-    """Collapse connected duplicate publication records before new writing begins.
+    """Reconcile current-run duplicates without collapsing published permalinks.
 
     Write-authoritative structured incident anchors, exact source URLs and explicit
-    custom/weather identities form the destructive identity graph. Persistent story
-    IDs may retrieve candidates but never create a graph edge by themselves. Each
-    independently proven component may retain one live slug.
+    custom/weather identities form the identity graph. Persistent story IDs may
+    retrieve candidates but never create a graph edge by themselves. Previously
+    published owners remain live; their shared keys are reported for review.
     """
     archive = [entry for entry in (archive or []) if isinstance(entry, dict)]
     safe_story_ids = set(getattr(identity_index, "safe_story_ids", set()) or set())
@@ -34965,7 +34997,11 @@ def _reconcile_canonical_publication_ledger(archive, identity_index, output_root
             if members and _repair_false_permalink_quarantine(members[0]):
                 repaired_quarantines += 1
             continue
-        canonical = min(members, key=_publication_canonical_key)
+        established_members = [
+            row for row in members
+            if row.get("slug") in CURRENT_RUN_COMMITTED_PERMALINKS
+        ]
+        canonical = min(established_members or members, key=_publication_canonical_key)
         canonical_slug = str(canonical.get("slug") or "")
         if _repair_false_permalink_quarantine(canonical):
             repaired_quarantines += 1
@@ -34996,6 +35032,13 @@ def _reconcile_canonical_publication_ledger(archive, identity_index, output_root
                 duplicate, canonical, identity_index
             )
             if not pair_authorized:
+                continue
+            if len(established_members) > 1 and any(
+                row is not canonical
+                and _published_pair_can_share_permalink(duplicate, row, identity_index)[0]
+                for row in established_members
+            ):
+                # A same-run row cannot choose between two protected owners.
                 continue
             merged_memberships.update(
                 _item_category_memberships(duplicate, duplicate.get("category_key"))
@@ -35053,15 +35096,24 @@ def _reconcile_canonical_publication_ledger(archive, identity_index, output_root
         "generic_same_event_edges": len(generic_pair_edges),
         "identity_key_count": ledger.get("identity_key_count", 0),
         "remaining_identity_conflicts": ledger.get("key_conflicts", {}),
+        "protected_historical_conflicts_for_review": ledger.get(
+            "protected_historical_conflicts", {}
+        ),
         "groups": groups,
     }
     path = Path(output_root) / "data" / "canonical-publication-ledger.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
+    if report["protected_historical_conflicts_for_review"]:
+        print(
+            "  Canonical publication ledger: preserved "
+            f"{len(report['protected_historical_conflicts_for_review'])} "
+            "historical shared identity key(s) for editorial review"
+        )
     if not report["passed"]:
         raise RuntimeError(
             "Canonical publication ledger FAILED: unresolved identity keys own "
-            "multiple live permalinks"
+            "multiple live permalinks, including an unprotected publication"
         )
     return cleaned, redirects, ledger, report
 

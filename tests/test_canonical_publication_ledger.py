@@ -315,3 +315,63 @@ def test_historical_generic_same_event_reconciliation_collapses_fragmented_ids(t
     assert redirects[0]["source_slug"] == duplicate["slug"]
     assert redirects[0]["target_slug"] == old["slug"]
     assert report["generic_same_event_edges"] == 1
+
+
+def test_protected_historical_identity_conflicts_are_advisory_not_redirects(tmp_path):
+    g = _load_generate(tmp_path)
+    rows = _traffic_rows()
+    slugs = {row["slug"] for row in rows}
+    g.CURRENT_RUN_COMMITTED_PERMALINKS = frozenset(slugs)
+    cleaned, redirects, ledger, report = g._reconcile_canonical_publication_ledger(
+        rows, _IdentityIndex(), tmp_path
+    )
+    key = f"incident:{TRAFFIC_ANCHOR}"
+    assert {row["slug"] for row in cleaned} == slugs
+    assert not redirects
+    assert report["passed"] is True
+    assert report["remaining_identity_conflicts"] == {}
+    assert report["protected_historical_conflicts_for_review"][key] == sorted(slugs)
+    assert key not in ledger["key_to_slug"]
+    assert "story:story_001294" not in ledger["key_to_slug"]
+    incoming = {
+        "headline": rows[0]["headline"], "teaser": rows[0]["teaser"],
+        "editorial_story_id": "story_001294",
+    }
+    target, basis, _ = g._canonical_publication_ledger_target(incoming, ledger, _IdentityIndex())
+    assert target is None
+    assert basis == "ambiguous_published_identity_requires_review"
+
+
+def test_new_owner_of_historical_conflict_is_not_grandfathered(tmp_path):
+    import pytest
+    g = _load_generate(tmp_path)
+    rows = _traffic_rows()
+    g.CURRENT_RUN_COMMITTED_PERMALINKS = frozenset(row["slug"] for row in rows)
+    rows.append(dict(rows[1], slug="2026-07-31-flashing-traffic-light-at-glades-cut-off-road-still-not-working", date="2026-07-31"))
+    key = f"incident:{TRAFFIC_ANCHOR}"
+    ledger = g._build_canonical_publication_ledger(rows, _IdentityIndex())
+    assert key in ledger["key_conflicts"]
+    assert key not in ledger["protected_historical_conflicts"]
+    # Simulate the unresolved new row: preservation of old publications cannot
+    # permit an unapproved new owner to pass the terminal publication barrier.
+    g._published_pair_can_share_permalink = lambda *args: (False, {})
+    with pytest.raises(RuntimeError, match="unprotected publication"):
+        g._reconcile_canonical_publication_ledger(rows, _IdentityIndex(), tmp_path)
+
+
+def test_committed_archive_reconciles_without_redirecting_any_published_permalink(tmp_path):
+    # Exercise the actual checked-out archive and registry, not only fixture rows.
+    g = _load_generate()
+    g.OUTPUT_DIR = ROOT
+    rows = g.load_archive(ROOT / "archive.json")
+    assert rows, "production archive baseline is missing"
+    slugs = frozenset(row["slug"] for row in rows if row.get("slug"))
+    g.CURRENT_RUN_COMMITTED_PERMALINKS = slugs
+    index = g._load_publication_identity_index(ROOT / "data" / "editorial_story_registry.json")
+    cleaned, redirects, ledger, report = g._reconcile_canonical_publication_ledger(rows, index, tmp_path)
+    assert report["passed"] is True
+    assert report["remaining_identity_conflicts"] == {}
+    assert not redirects
+    assert frozenset(row["slug"] for row in cleaned if row.get("slug")) == slugs
+    for key in ledger["ambiguous_identity_keys"]:
+        assert key not in ledger["key_to_slug"]
