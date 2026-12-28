@@ -432,3 +432,49 @@ def test_existing_psl_animal_cruelty_duplicate_redirects_to_oldest_canonical_and
     assert redirect["target_slug"] == canonical
     rendered = (articles / f"{duplicate}.html").read_text()
     assert f"/articles/{canonical}.html" in rendered
+
+def test_december_amber_alert_cannot_match_unrelated_missing_boy_through_city_name():
+    amber = build_unified_incident_evidence(
+        title="Amber Alert issued for missing 11-year-old girl in Port St. Lucie",
+        body="St. Lucie authorities said 11-year-old Brittney Ariel Miller was last seen Saturday.",
+        published_at="Sat, 19 Dec 2026 11:45:00 -0500",
+    )
+    boy = build_unified_incident_evidence(
+        title="Body believed to be missing 14-year-old boy recovered at St. Lucie County spillway",
+        body="St. Lucie authorities searched for the missing 14-year-old boy.",
+        published_at="Mon, 07 Dec 2026 11:45:00 -0500",
+    )
+    assert "lucie authorities" not in amber.people
+    assert "lucie authorities" not in boy.people
+    assert compare_unified_incident_evidence(amber, boy)[0] == 0.0
+
+
+def test_turnpike_vehicle_fires_months_apart_cannot_match_via_mile_marker():
+    october = build_unified_incident_evidence(
+        title="Tractor-Trailer Fire Shuts Down Florida's Turnpike Lanes in St. Lucie County",
+        body="Truck fire near Mile Marker 161 shuts down southbound Florida's Turnpike.",
+        published_at="Tue, 20 Oct 2026 08:49:55 -0400",
+    )
+    july = build_unified_incident_evidence(
+        title="St. Lucie County Fire District extinguishes Ford F-250 fire on Florida's Turnpike near Mile Marker 175",
+        body="Firefighters responded to a Ford F-250 fire near Mile Marker 175.",
+        published_at="Tue, 14 Jul 2026 11:00:00 -0400",
+    )
+    assert "mile marker" not in october.people + july.people
+    assert compare_unified_incident_evidence(october, july)[0] == 0.0
+
+
+def test_prior_publication_ownership_blocks_cleanup_even_for_verified_duplicate(tmp_path, monkeypatch):
+    generate = _load_generate_module()
+    articles = tmp_path / "articles"
+    articles.mkdir()
+    archive = [
+        {"slug": CANONICAL, "headline": "Fort Myers man arrested after road rage PIT maneuver crashes family's SUV into fence on I-95 in Martin County", "date": "2026-08-04"},
+        {"slug": DUPLICATE, "headline": "Florida man used police maneuver to run North Carolina family off road near Stuart", "date": "2026-08-05"},
+    ]
+    monkeypatch.setattr(generate, "CURRENT_RUN_COMMITTED_PERMALINKS", frozenset({CANONICAL,DUPLICATE}))
+    monkeypatch.setattr(generate, "CURRENT_RUN_PERMALINK_REVIEW", [])
+    cleaned, redirects = generate.apply_canonical_story_cleanup(archive, articles, tmp_path)
+    assert {row["slug"] for row in cleaned} == {CANONICAL,DUPLICATE}
+    assert not redirects
+    assert not (articles / f"{DUPLICATE}.html").exists()
