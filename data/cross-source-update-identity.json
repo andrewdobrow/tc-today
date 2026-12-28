@@ -1,18 +1,18 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-28T23:07:44Z",
+  "generated_at": "2026-12-28T23:50:14Z",
   "policy": "candidate_retrieval_is_not_canonical_write_authority",
   "passed": true,
   "summary": {
-    "observation_count": 11,
-    "match_count": 4,
-    "verified_same_event_count": 4,
-    "possible_relationship_count": 7,
-    "write_authorized_count": 4,
+    "observation_count": 10,
+    "match_count": 1,
+    "verified_same_event_count": 1,
+    "possible_relationship_count": 9,
+    "write_authorized_count": 1,
     "unauthorized_destructive_count": 0,
     "updated_existing_count": 0,
-    "preserved_or_held_count": 7,
-    "canonical_bound_before_generation_count": 4
+    "preserved_or_held_count": 9,
+    "canonical_bound_before_generation_count": 1
   },
   "authority_contract": {
     "allowed_write_outcome": "same_event_verified",
@@ -23,52 +23,48 @@
   "violations": [],
   "matches": [
     {
-      "incoming_headline": "Police seek occupants of SUV after deadly crash in Port St. Lucie",
+      "incoming_headline": "'A 53-year dream': Cuban Americans rally near Mar-a-Lago after U.S. military strikes on Cuba",
       "publisher": "www.wptv.com",
-      "resolved_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/police-seek-occupants-of-suv-after-deadly-crash-in-port-st-lucie",
-      "matched_canonical_slug": "2026-12-27-port-st-lucie-crash-kills-one-sends-two-to-hospital",
-      "matched_canonical_headline": "Police seek SUV occupants as possible witnesses to fatal Port St. Lucie crash",
-      "incoming_story_id": "story_036766",
-      "canonical_story_id": "story_036639",
+      "resolved_url": "https://www.wptv.com/news/trump/a-53-year-dream-cuban-americans-rally-near-mar-a-lago-after-u-s-military-strikes-on-cuba",
+      "matched_canonical_slug": "2026-12-28-florida-republicans-back-trumps-cuba-strikes-as-democrats-question-threat-legal",
+      "matched_canonical_headline": "Florida Republicans back Trump’s Cuba strikes as Democrats question threat, legal authority",
+      "incoming_story_id": "story_036811",
+      "canonical_story_id": "story_036857",
       "evidence_dimensions": [
         "bounded_time_window",
-        "shared_locality",
         "shared_event_family",
-        "shared_precise_location",
-        "shared_agency",
         "shared_headline_topic",
         "distinctive_fact_overlap"
       ],
-      "confidence": 0.95,
+      "confidence": 0.5,
       "confidence_semantics": "legacy_compatibility_score_not_probability",
-      "relationship": "same_event_verified",
-      "identity_outcome": "same_event_verified",
-      "evidence_tier": "hard_composite_identity",
-      "write_authorized": true,
-      "proof_type": "precise_location_plus_distinctive_facts",
+      "relationship": "possible_relationship",
+      "identity_outcome": "possible_relationship",
+      "evidence_tier": "candidate_only",
+      "write_authorized": false,
+      "proof_type": "candidate_similarity",
       "reason_codes": [
-        "shared_precise_location",
-        "distinctive_fact_overlap",
-        "compatible_event_family"
+        "candidate_only",
+        "write_forbidden"
       ],
-      "match_reason": "same_precise_location_and_multiple_distinctive_facts",
+      "match_reason": "possible_relationship_without_hard_event_proof",
       "decision_trace": [
         "left_identity_origin=source_derived",
         "right_identity_origin=source_derived",
-        "publication_gap_days=1",
-        "shared_locality=['port-st-lucie', 'st-lucie', 'stuart']",
-        "shared_event_families=['crash']",
+        "publication_gap_days=0",
+        "shared_locality=[]",
+        "shared_event_families=['vehicle-chase']",
         "shared_named_people=[]",
-        "shared_precise_locations=['southwest-rosser-boulevard']",
-        "shared_agencies=['port-st-lucie-police']",
+        "shared_precise_locations=[]",
+        "shared_agencies=[]",
         "shared_subject_phrases=[]",
-        "shared_headline_topic_core=['crash', 'seek']",
-        "shared_distinctive_token_count=64",
-        "identity_outcome=same_event_verified",
-        "evidence_tier=hard_composite_identity",
-        "write_authorized=True"
+        "shared_headline_topic_core=['cuba', 'military', 'strik']",
+        "shared_distinctive_token_count=55",
+        "identity_outcome=possible_relationship",
+        "evidence_tier=candidate_only",
+        "write_authorized=False"
       ],
-      "final_publication_action": "canonical_bound_before_generation"
+      "final_publication_action": "candidate_only_no_write"
     },
     {
       "incoming_headline": "Sheriff’s office: Stepfather accused in death of 3-year-old child - 828 News Now",
@@ -186,6 +182,50 @@
         "write_authorized=True"
       ],
       "final_publication_action": "canonical_bound_before_generation"
+    },
+    {
+      "incoming_headline": "Hundreds celebrate in Miami's Little Havana after U.S. military strikes on Cuba",
+      "publisher": "www.wptv.com",
+      "resolved_url": "https://www.wptv.com/news/state/miami-dade/hundreds-celebrate-in-miamis-little-havana-after-u-s-military-strikes-on-cuba",
+      "matched_canonical_slug": "2026-12-28-florida-republicans-back-trumps-cuba-strikes-as-democrats-question-threat-legal",
+      "matched_canonical_headline": "Florida Republicans back Trump’s Cuba strikes as Democrats question threat, legal authority",
+      "incoming_story_id": "story_036785",
+      "canonical_story_id": "story_036857",
+      "evidence_dimensions": [
+        "bounded_time_window",
+        "shared_event_family",
+        "shared_headline_topic",
+        "distinctive_fact_overlap"
+      ],
+      "confidence": 0.5,
+      "confidence_semantics": "legacy_compatibility_score_not_probability",
+      "relationship": "possible_relationship",
+      "identity_outcome": "possible_relationship",
+      "evidence_tier": "candidate_only",
+      "write_authorized": false,
+      "proof_type": "candidate_similarity",
+      "reason_codes": [
+        "candidate_only",
+        "write_forbidden"
+      ],
+      "match_reason": "possible_relationship_without_hard_event_proof",
+      "decision_trace": [
+        "left_identity_origin=source_derived",
+        "right_identity_origin=source_derived",
+        "publication_gap_days=0",
+        "shared_locality=[]",
+        "shared_event_families=['vehicle-chase']",
+        "shared_named_people=[]",
+        "shared_precise_locations=[]",
+        "shared_agencies=[]",
+        "shared_subject_phrases=[]",
+        "shared_headline_topic_core=['cuba', 'military', 'strik']",
+        "shared_distinctive_token_count=48",
+        "identity_outcome=possible_relationship",
+        "evidence_tier=candidate_only",
+        "write_authorized=False"
+      ],
+      "final_publication_action": "candidate_only_no_write"
     },
     {
       "incoming_headline": "Florida multivehicle fatal crash leaves 1 dead, 2 injured - Treasure Coast News",
@@ -361,63 +401,6 @@
         "write_authorized=False"
       ],
       "final_publication_action": "candidate_only_no_write"
-    },
-    {
-      "incoming_headline": "1 dead in Port St. Lucie crash; Police seek help identifying possible witnesses - WPBF",
-      "publisher": "www.wpbf.com",
-      "resolved_url": "https://www.wpbf.com/article/florida-one-dead-in-port-st-lucie-crash-police-seek-help-identifying-witnesses/74803938",
-      "matched_canonical_slug": "2026-12-27-port-st-lucie-crash-kills-one-sends-two-to-hospital",
-      "matched_canonical_headline": "Police seek SUV occupants as possible witnesses to fatal Port St. Lucie crash",
-      "incoming_story_id": "story_036766",
-      "canonical_story_id": "story_036639",
-      "evidence_dimensions": [
-        "source"
-      ],
-      "confidence": 0.99,
-      "confidence_semantics": "legacy_compatibility_score_not_probability",
-      "relationship": "same_event_verified",
-      "identity_outcome": "same_event_verified",
-      "evidence_tier": "exact_identity",
-      "write_authorized": true,
-      "proof_type": "exact_source_url",
-      "reason_codes": [
-        "deterministic_identity_key"
-      ],
-      "match_reason": "exact_source_url",
-      "decision_trace": [
-        "deterministic_identity_keys=source:https://www.wpbf.com/article/florida-one-dead-in-port-st-lucie-crash-police-seek-help-identifying-witnesses/74803938",
-        "write_authorized=True"
-      ],
-      "final_publication_action": "canonical_bound_before_generation"
-    },
-    {
-      "incoming_headline": "St. Lucie County firefighters, volunteers spread Christmas cheer to children in need - WPTV",
-      "publisher": "www.wptv.com",
-      "resolved_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/st-lucie-county-firefighters-volunteers-spread-christmas-cheer-to-children-in-need",
-      "matched_canonical_slug": "2026-12-25-firefighters-volunteers-deliver-christmas-gifts-to-st-lucie-county-children",
-      "matched_canonical_headline": "Firefighters, volunteers deliver Christmas gifts to St. Lucie County children",
-      "incoming_story_id": "story_036277",
-      "canonical_story_id": "story_036277",
-      "evidence_dimensions": [
-        "story",
-        "source"
-      ],
-      "confidence": 0.99,
-      "confidence_semantics": "legacy_compatibility_score_not_probability",
-      "relationship": "same_event_verified",
-      "identity_outcome": "same_event_verified",
-      "evidence_tier": "exact_identity",
-      "write_authorized": true,
-      "proof_type": "exact_source_url",
-      "reason_codes": [
-        "deterministic_identity_key"
-      ],
-      "match_reason": "exact_source_url",
-      "decision_trace": [
-        "deterministic_identity_keys=story:story_036277,source:https://www.wptv.com/news/treasure-coast/region-st-lucie-county/st-lucie-county-firefighters-volunteers-spread-christmas-cheer-to-children-in-need",
-        "write_authorized=True"
-      ],
-      "final_publication_action": "canonical_bound_before_generation"
     },
     {
       "incoming_headline": "Chandler man charged in Christmas Day shooting death of his roommate, Maricopa County records show - ABC15 Arizona",
