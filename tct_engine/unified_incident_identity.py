@@ -417,7 +417,11 @@ def compare_unified_incident_evidence(
             or ("missing_female_subject" in concepts_a and "missing_male_subject" in concepts_b)
         )
         if opposite_gender or (ages_a and ages_b and not ages_a & ages_b):
-            return 0.0, ("Missing-person subject facts conflict",)
+            return 0.0, (
+                "Missing-person subject facts conflict",
+                f"Missing-person age conflict: {bool(ages_a and ages_b and not ages_a & ages_b)}",
+                f"Missing-person gender conflict: {opposite_gender}",
+            )
 
     shared_locations = locations_a & locations_b
     shared_agencies = agencies_a & agencies_b

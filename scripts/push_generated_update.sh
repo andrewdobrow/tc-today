@@ -187,7 +187,7 @@ for attempt in 1 2 3; do
   rebase_onto_latest_main
   # Re-read the actual latest main after rebase; automated output cannot undo
   # a concurrent human permalink recovery or invent a historical redirect.
-  python scripts/verify_automatic_publication_transition.py --base origin/main
+  python "$(dirname "${BASH_SOURCE[0]}")/verify_automatic_publication_transition.py" --base origin/main --root "$PWD"
   if git push origin HEAD:main; then
     exit 0
   fi

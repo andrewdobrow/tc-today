@@ -23,7 +23,6 @@ GENERATED_OCT23 = (
     "data/canonical-cleanup-history.jsonl",
     "data/canonical-publication-ledger.json",
     "data/canonical-redirect-safety-audit.json",
-    "data/canonical-redirects.json",
     "data/editorial_activation.json",
     "data/editorial_activation_history.jsonl",
     "data/editorial-image-rotation.json",
@@ -71,6 +70,10 @@ GENERATED_OCT23 = (
 )
 
 NEVER_OVERWRITE = (
+    "archive.json",
+    "articles/already-published.html",
+    "data/canonical-redirects.json",
+    "_redirects",
     "data/article-content-overrides.json",
     "data/custom_articles.json",
     "data/manual_events.json",
@@ -108,6 +111,10 @@ def local_repos(tmp_path: Path, files: tuple[str, ...]):
     git("config", "user.email", "bot@example.test", cwd=bot)
     for path in files:
         write(bot, path, "base\n")
+    # Supply a real empty published baseline for the independent last-mile gate.
+    for path, content in (("archive.json", "[]\n"), ("data/canonical-redirects.json", '{"redirects":[]}\n'), ("_redirects", "")):
+        if path not in files:
+            write(bot, path, content)
     git("add", "-A", cwd=bot)
     git("commit", "-m", "Initial state", cwd=bot)
     git("push", "-u", "origin", "main", cwd=bot)

@@ -141,5 +141,6 @@ def verify(root, base):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--base", required=True)
+    parser.add_argument("--root", type=Path, default=Path.cwd())
     args = parser.parse_args()
-    verify(Path(__file__).resolve().parents[1], args.base)
+    verify(args.root.resolve(), args.base)
