@@ -1,5 +1,5 @@
 name: Deploy TCT site (safe content hotfix)
-# Emergency deployment: restore Dec 27 crash and Nov 15 Jensen Beach permalinks.
+# Emergency deployment: Dec 28 historical permalink recovery and verified alias repair.
 
 on:
   workflow_dispatch:
@@ -31,7 +31,9 @@ jobs:
           ref: main
 
       - name: Verify recovered crash permalinks
-        run: python scripts/verify_dec28_crash_recovery.py
+        run: |
+          python scripts/verify_dec28_crash_recovery.py
+          python scripts/verify_historical_permalink_recovery.py
 
       - name: Verify retained editorial correction before deployment
         run: python scripts/verify_safe_content_hotfix.py
