@@ -93,6 +93,9 @@ jobs:
       - name: Reconcile editor-approved images in retained published pages
         run: python scripts/reconcile_editorial_image_surfaces.py
 
+      - name: Rehearse canonical ledger against committed archive
+        run: python -m scripts.verify_committed_publication_ledger
+
       - name: Run editorial engine tests
         run: |
           python -m pytest tests -v \

@@ -254,6 +254,10 @@ jobs:
         if: ${{ !inputs.custom_only }}
         run: python scripts/reconcile_preston_lane_location.py
 
+      - name: Rehearse canonical ledger against committed archive
+        if: ${{ !inputs.custom_only }}
+        run: python -m scripts.verify_committed_publication_ledger
+
       - name: Run editorial engine tests
         if: ${{ !inputs.custom_only }}
         run: |

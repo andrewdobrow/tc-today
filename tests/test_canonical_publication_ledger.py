@@ -317,15 +317,46 @@ def test_historical_generic_same_event_reconciliation_collapses_fragmented_ids(t
     assert report["generic_same_event_edges"] == 1
 
 
+def _shared_source_rows(g):
+    # Two distinct reporting records may reference one source document. This is
+    # an enforceable source key, unlike candidate-only story/incident keys.
+    source = "https://www.wptv.com/news/treasure-coast/st-lucie-school-board-approves-new-attendance-zones"
+    rows = [
+        {
+            "slug": "2026-07-20-st-lucie-school-board-approves-new-attendance-zones",
+            "headline": "St. Lucie School Board approves new attendance zones for 2026-27 school year",
+            "teaser": "The St. Lucie County School Board approved new attendance zones for the 2026-27 school year Tuesday.",
+            "date": "2026-07-20",
+            "source_url": source,
+            "editorial_story_id": "story_001294",
+            "legacy_identity_status": "identified",
+            "ranking_eligible": True,
+        },
+        {
+            "slug": "2026-07-21-new-st-lucie-county-school-attendance-zones-approved",
+            "headline": "New St. Lucie County school attendance zones approved for 2026-27",
+            "teaser": "School Board members voted Tuesday to approve the new St. Lucie County attendance zones for the 2026-27 school year.",
+            "date": "2026-07-21",
+            "source_url": source,
+            "editorial_story_id": "story_001294",
+            "legacy_identity_status": "identified",
+            "ranking_eligible": True,
+        },
+    ]
+    key = "source:" + g._normalized_external_source_url(source)
+    assert g._publication_identity_key_can_consolidate(key)
+    assert all(key in g._publication_ledger_identity_keys(row, _IdentityIndex()) for row in rows)
+    return rows, key
+
+
 def test_protected_historical_identity_conflicts_are_advisory_not_redirects(tmp_path):
     g = _load_generate(tmp_path)
-    rows = _traffic_rows()
+    rows, key = _shared_source_rows(g)
     slugs = {row["slug"] for row in rows}
     g.CURRENT_RUN_COMMITTED_PERMALINKS = frozenset(slugs)
     cleaned, redirects, ledger, report = g._reconcile_canonical_publication_ledger(
         rows, _IdentityIndex(), tmp_path
     )
-    key = f"incident:{TRAFFIC_ANCHOR}"
     assert {row["slug"] for row in cleaned} == slugs
     assert not redirects
     assert report["passed"] is True
@@ -335,7 +366,7 @@ def test_protected_historical_identity_conflicts_are_advisory_not_redirects(tmp_
     assert "story:story_001294" not in ledger["key_to_slug"]
     incoming = {
         "headline": rows[0]["headline"], "teaser": rows[0]["teaser"],
-        "editorial_story_id": "story_001294",
+        "source_url": rows[0]["source_url"], "editorial_story_id": "story_001294",
     }
     target, basis, _ = g._canonical_publication_ledger_target(incoming, ledger, _IdentityIndex())
     assert target is None
@@ -345,10 +376,9 @@ def test_protected_historical_identity_conflicts_are_advisory_not_redirects(tmp_
 def test_new_owner_of_historical_conflict_is_not_grandfathered(tmp_path):
     import pytest
     g = _load_generate(tmp_path)
-    rows = _traffic_rows()
+    rows, key = _shared_source_rows(g)
     g.CURRENT_RUN_COMMITTED_PERMALINKS = frozenset(row["slug"] for row in rows)
-    rows.append(dict(rows[1], slug="2026-07-31-flashing-traffic-light-at-glades-cut-off-road-still-not-working", date="2026-07-31"))
-    key = f"incident:{TRAFFIC_ANCHOR}"
+    rows.append(dict(rows[1], slug="2026-07-22-st-lucie-school-attendance-zones-approved-for-2026-27", date="2026-07-22"))
     ledger = g._build_canonical_publication_ledger(rows, _IdentityIndex())
     assert key in ledger["key_conflicts"]
     assert key not in ledger["protected_historical_conflicts"]
@@ -357,21 +387,3 @@ def test_new_owner_of_historical_conflict_is_not_grandfathered(tmp_path):
     g._published_pair_can_share_permalink = lambda *args: (False, {})
     with pytest.raises(RuntimeError, match="unprotected publication"):
         g._reconcile_canonical_publication_ledger(rows, _IdentityIndex(), tmp_path)
-
-
-def test_committed_archive_reconciles_without_redirecting_any_published_permalink(tmp_path):
-    # Exercise the actual checked-out archive and registry, not only fixture rows.
-    g = _load_generate()
-    g.OUTPUT_DIR = ROOT
-    rows = g.load_archive(ROOT / "archive.json")
-    assert rows, "production archive baseline is missing"
-    slugs = frozenset(row["slug"] for row in rows if row.get("slug"))
-    g.CURRENT_RUN_COMMITTED_PERMALINKS = slugs
-    index = g._load_publication_identity_index(ROOT / "data" / "editorial_story_registry.json")
-    cleaned, redirects, ledger, report = g._reconcile_canonical_publication_ledger(rows, index, tmp_path)
-    assert report["passed"] is True
-    assert report["remaining_identity_conflicts"] == {}
-    assert not redirects
-    assert frozenset(row["slug"] for row in cleaned if row.get("slug")) == slugs
-    for key in ledger["ambiguous_identity_keys"]:
-        assert key not in ledger["key_to_slug"]
