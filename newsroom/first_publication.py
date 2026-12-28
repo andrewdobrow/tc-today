@@ -237,6 +237,8 @@ def rendered_page(engine, p, row):
         require(structured_data is not None, "Article renderer did not supply structured data.")
         structured_data = dict(structured_data)
         structured_data["description"] = p["teaser"]
+        structured_data["isAccessibleForFree"] = True
+        structured_data.pop("hasPart", None)
         # Use machine-readable timestamps while the archive retains engine RFC time.
         stamp = parsedate_to_datetime(row["first_published"]).isoformat()
         structured_data["datePublished"] = structured_data["dateModified"] = stamp
@@ -286,7 +288,8 @@ def verify_page(markup, row, p, body):
         require(evidence["meta"].get(field) == [value], "Social or search metadata failed exact readback.")
     schemas = [x for x in evidence["article_schemas"] if x.get("@type") == "NewsArticle"]
     require(len(schemas) == 1 and schemas[0].get("image") == [img]
-            and schemas[0].get("url") == canonical and schemas[0].get("description") == p["teaser"],
+            and schemas[0].get("url") == canonical and schemas[0].get("description") == p["teaser"]
+            and schemas[0].get("isAccessibleForFree") is True and "hasPart" not in schemas[0],
             "NewsArticle structured metadata differs from the prospective story.")
     require(evidence["sponsored_markup"] == bool(p["sponsor_name"]), "Sponsored labeling failed readback.")
     if p["sponsor_name"]:
@@ -342,7 +345,8 @@ def child(root, work, payload):
     sys.path[:0] = [str(root), str(root / "newsroom"), str(root / "scripts")]
     sandbox(work)
     from scripts import generate as engine
-    from scripts import build_audience_features as audience
+    from scripts import build_audience_features as audience, apply_design_v8 as design
+    import article_presentation
     archive = read_json(root / "archive.json", list)
     row = engine_row(engine, root, archive, saved, photos, stamp)
     # No call to main(), load_custom_articles(), normal generation, archive
@@ -351,6 +355,10 @@ def child(root, work, payload):
     (work / "articles").mkdir()
     (work / "data").mkdir()
     markup, body = rendered_page(engine, p, row)
+    try:
+        markup = article_presentation.render(root, markup, row, archive, body, audience=audience, design=design)
+    except article_presentation.PresentationError as exc:
+        raise PreflightError(str(exc)) from None
     page = work / "articles" / (row["slug"] + ".html")
     page.write_text(markup, encoding="utf-8")
     canonical = verify_page(markup, row, p, body)
@@ -394,7 +402,7 @@ def child(root, work, payload):
             "slug": row["slug"], "publication_id": row["publication_id"], "photo_count": len(photos),
             "archive_count_before": len(archive), "archive_count_after": len(archive) + 1,
             "checks": ["Canonical identity and route", "Article body, byline and gallery", "RSS item and social metadata",
-                       "Searchable archive and story index", "Sitemap entry"],
+                       "Searchable archive and story index", "Sitemap entry", "Current free-news article presentation"],
             "not_ready": ["Homepage/category placement", "Atomic route reservation and approval ledger", "Private Worker release"]}
 
 

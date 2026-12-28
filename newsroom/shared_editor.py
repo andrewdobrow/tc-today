@@ -633,11 +633,13 @@ class App:
                             nonce=secrets.token_urlsafe(32)
                             session.publication_review={"nonce":nonce,"expires":time.monotonic()+REVIEW_SECONDS,"view":view}
                             if view.get("previous_failed"):body+='<p class="notice">The previous attempt stopped. Review this release again before retrying.</p>'
+                            if view.get("presentation_refresh"):
+                                body+='<section class="panel"><h2>Rebuild staging article presentation</h2><p>The published new article used an older layout. Rebuild the same approved revisions with the current free-news template. No editorial changes or new approvals.</p></section>'
                             body+='<section class="panel"><h2>Review pending approvals</h2><p><strong>'+str(view["count"])+' pending article changes</strong> · '+str(view.get("retained_count",0))+' already published and retained.</p><p class="muted">Previously deployed edits stay protected and are replayed internally from the frozen source. They are not new work. The existing Worker version remains available for rollback.</p><ul>'
                             for article in view["articles"]:
                                 label="Restore frozen source" if article.get("status")=="released" else ", ".join(article["fields"])
                                 body+='<li><a href="'+ui.esc((new.link(article["draft_id"]) if article.get("draft_id") else ui.article_link(article["slug"])))+'">'+ui.esc(article["headline"])+'</a> — '+ui.esc(label)+'</li>'
-                            body+='</ul><p class="muted">Expected current version: '+ui.esc(view["version"])+'</p><form action="/staging-publication" method="post">'+field("token",session.csrf)+field("publication",nonce)+'<button>Publish approved changes to staging</button></form></section>'
+                            body+='</ul><p class="muted">Expected current version: '+ui.esc(view["version"])+'</p><form action="/staging-publication" method="post">'+field("token",session.csrf)+field("publication",nonce)+'<button>'+('Rebuild staging presentation' if view.get('presentation_refresh') else 'Publish approved changes to staging')+'</button></form></section>'
                             if view.get("retained_articles"):
                                 body+='<section class="panel"><details><summary>Previously published ('+str(view["retained_count"])+')</summary><ul>'+''.join('<li><a href="'+ui.esc((new.link(a["draft_id"]) if a.get("draft_id") else ui.article_link(a["slug"])))+'">'+ui.esc(a["headline"])+'</a></li>' for a in view["retained_articles"])+'</ul></details></section>'
                         else:

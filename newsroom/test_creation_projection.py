@@ -12,7 +12,7 @@ from zoneinfo import ZoneInfo
 import creation_authority as authority
 import creation_projection as projection
 import first_publication as first
-from test_first_publication import saved, NOW, ROOT
+from test_first_publication import saved, NOW, ROOT, reference_article
 
 HEAD="1"*64
 GENERATION="2"*40
@@ -147,7 +147,7 @@ class FixtureCreationIntegration(unittest.TestCase):
                    "image_url":SITE+"/images/rehearsal.webp"} for i in range(2)]
         (self.root/"archive.json").write_text(json.dumps(self.old))
         for row in self.old:
-            (self.root/"articles"/(row["slug"]+".html")).write_text('<html><head><link rel="canonical" href="'+projection.route(row)+'"></head><body><h1 class="article-headline">Old</h1></body></html>')
+            (self.root/"articles"/(row["slug"]+".html")).write_text(reference_article(row["slug"]))
         for d in ("martin","stuart"):
             (self.root/d).mkdir();(self.root/d/"index.html").write_text(home)
         (self.root/"archive.html").write_text(home)
@@ -182,6 +182,19 @@ def update_news_sitemap(rows):return update_sitemap(rows)
         names={item["path"] for item in files}
         self.assertTrue({"articles/"+e["slug"]+".html","martin/index.html","stuart/index.html","feed.xml","archive.json"}<=names)
         self.assertEqual(json.loads((work/"rendered/archive.json").read_text())[1:],self.old)
+        page=(work/"rendered"/"articles"/(e["slug"]+".html")).read_text()
+        self.assertNotIn('class="article-banner-slot',page)
+        self.assertNotIn("Get first month for $1",page)
+        self.assertNotIn("Old newsletter",page)
+        self.assertIn("One-time contribution",page)
+        self.assertIn('data-uid="30e15672d3"',page)
+        self.assertIn("footer-donation-ask",page)
+        self.assertIn("data-tct-headline-fit",page)
+        self.assertIn("TCT_BREADCRUMB_START",page)
+        self.assertIn("preferred-source-card",page)
+        self.assertIn("tct-read-next",page)
+        self.assertIn("Read <strong>more</strong>",page)
+
         self.assertEqual(before,{str(p.relative_to(self.root)):first.sha(p.read_bytes()) for p in self.root.rglob("*") if p.is_file()})
 
 
@@ -238,6 +251,12 @@ class RealCreationIntegration(unittest.TestCase):
             self.assertTrue({"archive.json","archive.html","feed.xml","index.html","data/story-index.json",
                              "martin/index.html","stuart/index.html","sitemap.xml","news-sitemap.xml"}<=paths)
             output=work/"rendered"
+            page=(output/article).read_text()
+            self.assertNotIn('class="article-banner-slot',page)
+            self.assertIn('footer-donation-ask',page)
+            self.assertIn('TCT_ARTICLE_READER_SUPPORT_START',page)
+            self.assertIn('data-tct-headline-fit',page)
+            self.assertIn('TCT_BREADCRUMB_START',page)
             rows=json.loads((output/"archive.json").read_text())
             self.assertEqual(rows[0]["slug"],e["slug"])
             self.assertEqual(rows[1:],archive)

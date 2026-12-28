@@ -114,3 +114,21 @@ Known staging limitation: creation locks cannot yet be withdrawn or edited
 after approval. The production cutover must implement durable source absorption,
 first-publication receipt timing and a safe correction/withdrawal path first.
 
+
+## Current article presentation
+
+The raw historical generator is not the deployed template. Both first-publication
+rehearsals and the final candidate now run the same free-news presentation
+adapter. It requires recent canonical published article chrome from the frozen
+source; it removes the obsolete top banner, retains the current voluntary
+reader-support appeal, Morning Brief, footer and current masthead, uses the
+production design/headline helpers, and renders story-specific breadcrumbs,
+Read Next and sidebar recommendations from the canonical archive. Approved
+body and media remain exact; sponsorship must remain ad-free. The Worker
+continues to disable payments, forms, ads and unrelated external scripts.
+
+An older verified creation release can be rebuilt once after a code-only
+generation refresh. This is an explicit publisher review of the same approval
+head and Worker version, with zero additional pending approvals. The resulting
+release records the current presentation contract. It does not reserve a
+second route, advance the editorial ledger or modify the live site.

@@ -104,6 +104,19 @@ def review_queue(active, events, history, version):
     return sorted(pending,key=lambda a:a["slug"]), sorted(retained,key=lambda a:a["slug"])
 
 
+def presentation_refresh_needed(last, generation):
+    """Permit one explicitly reviewed rebuild of an older creation release.
+
+    This is a renderer migration, not a new approval; never replay a release
+    with the same current contract or from the same frozen generation.
+    """
+    from article_presentation import CONTRACT
+    return bool(last.get("status")=="verified"
+                and last.get("readback",{}).get("approved_new_articles",0)>0
+                and last.get("source_generation")!=generation
+                and last.get("creation_presentation_contract")!=CONTRACT)
+
+
 class StagingPublisher:
     """A single job at a time. The Cloudflare token stays in process memory."""
     def __init__(self, workspace, token):
@@ -156,7 +169,10 @@ class StagingPublisher:
                     staging_approvals(active,media_enabled=self.storage is not None)
                 except ValueError:
                     return {"status": "blocked", "reason": "New staging images require the dedicated private media machine and verified media approval. Restart in media-enabled publishing mode."}
-                if history and history[-1][2]["status"] == "verified" and history[-1][2]["ledger_head"] == head:
+                refresh = bool(history and presentation_refresh_needed(history[-1][2], self.receipt["generation"])
+                               and history[-1][2]["ledger_head"] == head
+                               and any(e.get("kind")=="create" for e in active.values()))
+                if history and history[-1][2]["status"] == "verified" and history[-1][2]["ledger_head"] == head and not refresh:
                     released = history[-1][2]
                     return {"status": "current", "version": version, "head": head,
                             "changed_files": released["changed_files"], "count": released["approved_articles"],
@@ -175,7 +191,7 @@ class StagingPublisher:
                         "count": len(pending), "articles": pending,
                         "retained_count":len(retained), "retained_articles":retained,
                         "replay_count":len(active),
-                        "previous_failed": job.get("status") == "failed",
+                        "previous_failed": job.get("status") == "failed", "presentation_refresh":refresh,
                         "url": "https://" + cloud.HOST}
 
     def audit_scope(self,backend,review):
@@ -228,7 +244,9 @@ class StagingPublisher:
             history = completed_journals(self.folder)
             if history:
                 last = history[-1][2]
-                if last["active_version"] != version or (last["status"] == "verified" and last["ledger_head"] == head):
+                same_head = last["status"] == "verified" and last["ledger_head"] == head
+                refresh = review.get("presentation_refresh") is True and presentation_refresh_needed(last,self.receipt["generation"])
+                if last["active_version"] != version or (same_head and not refresh) or (review.get("presentation_refresh") is True and not (same_head and refresh)):
                     raise ValueError("Staging publication changed since review")
             self._job = {"status": "running", "phase": "preparing"}
             thread = threading.Thread(target=self._run, args=(backend, head, version),

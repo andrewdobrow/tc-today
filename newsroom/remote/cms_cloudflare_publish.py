@@ -278,6 +278,9 @@ def prepare(work, w, receipt, db, head, active,*,media_client=None):
                "source_generation": receipt["generation"], "approved_articles": len(slugs),
                "changed_files": len(manifest["files"]), "change_scope": change_scope(manifest,slugs),
                "timings_seconds":timings, "readback": readback, **summary}
+    if any(e.get("kind")=="create" for e in active.values()):
+        from article_presentation import CONTRACT
+        details["creation_presentation_contract"]=CONTRACT
     return projection, details
 
 

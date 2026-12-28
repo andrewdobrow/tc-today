@@ -21,6 +21,7 @@ import xml.etree.ElementTree as ET
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from content_contract import SITE, canonical_json, sha
 from first_publication import engine_row, rendered_page, verify_page, read_json, sandbox
+import article_presentation
 from creation_authority import validate, payload_record, verify_local_media
 from public_artifact import allowed, ROUTE_DIRS
 
@@ -167,6 +168,7 @@ def render(root,work,events,*,engine,audience,design):
     before=canonical_json(archive)
     engine.OUTPUT_DIR=scratch
     rows=[];bodies={};pages={};identities={}
+    presentation = article_presentation.shared_reference(root, archive)
     for event in sorted(events,key=lambda e:e["sequence"]):
         e=validate(event,active=identities);identities[e["publication_id"]]=e;verify_local_media(root,e)
         saved=payload_record(e);stamp=datetime.fromisoformat(e["approved_at"])
@@ -174,6 +176,7 @@ def render(root,work,events,*,engine,audience,design):
         require(row["slug"]==e["slug"] and row["publication_id"]==e["publication_id"],"Engine route differs from approved creation")
         row["ranking_eligible"]=True
         markup,body=rendered_page(engine,e["draft"],row)
+        markup=article_presentation.render(root,markup,row,archive,body,audience=audience,design=design,reference=presentation)
         verify_page(markup,row,e["draft"],body)
         pages[row["slug"]]=markup;bodies[row["slug"]]=body;rows.append(row)
     # Only new rows are fed to the RSS renderer. It cannot rewrite old rows.
@@ -210,11 +213,6 @@ def render(root,work,events,*,engine,audience,design):
     for e,row in zip(sorted(events,key=lambda e:e["sequence"]),new_rows):
         slug=row["slug"];rel="articles/"+slug+".html"
         page=(scratch/rel).read_text(encoding="utf-8")
-        page=design.normalize_shared_masthead(design.transform(page,rel),rel,source_home)
-        page=design.enable_large_article_previews(page,rel)
-        if e["draft"]["sponsor_name"]:
-            from stage_publish import sponsored_stage_transform
-            page=sponsored_stage_transform(page,slug)
         verify_page(page,row,e["draft"],bodies[slug]);write(rel,page)
         (scratch/rel).write_text(page,encoding="utf-8")
     write("archive.json",encoded(whole))

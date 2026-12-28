@@ -144,6 +144,31 @@ class ControllerTests(unittest.TestCase):
         self.assertEqual(self.controller.review(self.backend)["status"],"blocked")
         with self.assertRaises(ValueError):
             self.controller.start(self.backend,{"status":"ready","head":HEAD,"version":VERSION})
+    def test_creation_layout_rebuild_requires_refreshed_generation_and_explicit_review(self):
+        from article_presentation import CONTRACT
+        run=fixture_journal(self.folder)
+        release=json.loads((run/"release.json").read_text())
+        release.update(source_generation="8"*40,readback={"approved_new_articles":1})
+        (run/"release.json").write_text(json.dumps(release))
+        self.assertTrue(pub.presentation_refresh_needed(release,GEN))
+        self.assertFalse(pub.presentation_refresh_needed(release,"8"*40))
+        self.assertFalse(pub.presentation_refresh_needed(dict(release,creation_presentation_contract=CONTRACT),GEN))
+        creation={"kind":"create","id":HEAD,"slug":"new-article","publication_id":"new","draft_id":"new-id","draft":{"headline":"New article"}}
+        with patch.object(pub.cloud,"active_version",return_value=VERSION),patch.object(pub,"mirror",self.mirror), \
+             patch.object(pub,"connect",return_value=Mock()),patch.object(pub,"state",return_value=(HEAD,{"new":creation},[creation])), \
+             patch.object(pub,"staging_approvals"),patch.object(pub,"deploy_with_backend",return_value={"status":"verified","ledger_head":HEAD,"active_version":NEXT}) as deploy:
+            view=self.controller.review(self.backend)
+            self.assertEqual(view["status"],"ready")
+            self.assertTrue(view["presentation_refresh"])
+            self.assertEqual(view["count"],0)
+            self.assertEqual(view["retained_count"],1)
+            with self.assertRaises(ValueError):
+                self.controller.start(self.backend,dict(view,presentation_refresh=False))
+            self.controller.start(self.backend,view)
+            self.controller._thread.join(5)
+            deploy.assert_called_once()
+            self.assertEqual(self.controller._job["status"],"complete")
+
     def test_queue_only_includes_revisions_after_verified_deployment(self):
         def entry(pub_id,ident,kind="approve"):
             return {"slug":pub_id,"publication_id":pub_id,"id":ident,
@@ -250,4 +275,3 @@ class ControllerTests(unittest.TestCase):
 
 if __name__=="__main__":
     unittest.main()
-

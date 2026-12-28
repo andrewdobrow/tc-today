@@ -58,7 +58,7 @@ def render_article_page(row,label,key,date,slug):
     if row.get("sponsored"):
         byline='<span class="article-byline article-sponsored-byline">Sponsored by '+html.escape(row["sponsor_name"])+'</span>'
     else:byline='<span class="article-byline">By Andrew Dobrow</span>'
-    return '<html><head>'+head+'</head><body>'+byline+'<h1 class="article-headline">'+row["headline"]+'</h1><figure class="article-hero-image"><img src="'+image+'"></figure><div class="article-body"><p>Stub body</p></div></body></html>'
+    return '<html><head>'+head+'<link rel="stylesheet" href="/style.css?v=old"></head><body><header class="site-masthead">Old</header><main class="article-page-main"><div class="article-wrap"><a class="article-banner-slot article-ad-banner" href="/subscribe.html"><img src="/images/support-banner.png"></a><div class="article-meta"><span class="article-category">'+label+'</span>'+byline+'</div><div class="article-times">Published</div><h1 class="article-headline">'+row["headline"]+'</h1><div class="article-editorial-grid"><div class="article-main-column"><figure class="article-hero-image"><img src="'+image+'"></figure><div class="article-body"><p>Stub body</p></div><aside class="newsletter-inline-slot newsletter-inline-slot--article">Old newsletter</aside></div><aside class="article-side-rail">Old related</aside></div></div></main><footer class="footer-membership-ask">Get first month for $1</footer><script src="/main.js?v=old"></script></body></html>'
 def render_rss_feed(a,b):
     row=json.loads((OUTPUT_DIR/"archive.json").read_text())[0]; url=SITE+"/articles/"+row["slug"]+".html"
     return '<rss xmlns:media="http://search.yahoo.com/mrss/"><channel><item><title>'+escape(row["headline"])+'</title><description>'+escape(row["teaser"][:1200])+'</description><guid>'+url+'</guid><link>'+url+'</link><pubDate>'+row["first_published"]+'</pubDate><media:content url="'+row["image_url"]+'"/></item></channel></rss>'
@@ -66,6 +66,22 @@ def update_sitemap(rows):
     return '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+SITE+'/articles/'+row["slug"]+'.html</loc></url>' for row in rows)+'</urlset>'
 '''
 
+
+def fixture_home():
+    from scripts import apply_design_v8 as design
+    return ('<html data-tct-design="v8"><head><link rel="stylesheet" href="/style.css?v=current">'
+            + ''.join('<link rel="stylesheet" href="/'+name+'">' for name in design.SHARED_STACK)
+            + '</head><body><header class="site-masthead">Current TCT</header><footer>TCT</footer><script src="/main.js?v=current"></script></body></html>')
+
+
+def reference_article(slug):
+    return ('<html><head><link rel="canonical" href="https://treasurecoast.today/articles/'+slug+'.html">'
+            '<script data-tct-mediavine-member-gate data-tct-mediavine-src="//scripts.mediavine.com/tags/example.js" src="/member-ad-gate.js?v=current"></script>'
+            '</head><body><h1 class="article-headline">Current story</h1><div class="article-body"><p>Current copy.</p></div>'
+            '<!-- TCT_ARTICLE_READER_SUPPORT_START --><section class="tct-article-reader-support"><a href="https://donate.stripe.com/example">One-time contribution</a></section><!-- TCT_ARTICLE_READER_SUPPORT_END -->'
+            '<aside class="newsletter-inline-slot newsletter-inline-slot--article"><script async data-uid="30e15672d3" src="https://treasure-coast-today.kit.com/30e15672d3/index.js"></script></aside>'
+            '<footer><div class="footer-donation-ask">Every story stays free</div></footer>'
+            '<script async data-uid="bdf645fbde" src="https://treasure-coast-today.kit.com/bdf645fbde/index.js"></script></body></html>')
 
 def saved(image="/images/rehearsal.webp", **changes):
     p = new.empty_payload() | {
@@ -95,11 +111,13 @@ class RehearsalTests(unittest.TestCase):
                 shutil.copyfile(module,self.root/"newsroom"/module.name)
         (self.root / "scripts/__init__.py").touch()
         (self.root / "scripts/generate.py").write_text(ENGINE)
-        for name in ("build_audience_features.py", "audience_discovery.py", "editorial_chronology.py"):
+        for name in ("build_audience_features.py", "audience_discovery.py", "editorial_chronology.py", "apply_design_v8.py"):
             shutil.copyfile(ROOT / "scripts" / name, self.root / "scripts" / name)
         (self.root / "archive.json").write_text(json.dumps([{"slug":"existing","headline":"Existing article","date":"2026-12-26","category_key":"martin","category_label":"Martin County"}]))
         (self.root / "custom_articles.json").write_text("[]")
-        (self.root / "about.html").write_text('<header class="site-masthead">TCT</header><footer>TCT</footer>')
+        (self.root / "about.html").write_text(fixture_home())
+        (self.root / "index.html").write_text(fixture_home())
+        (self.root / "articles/existing.html").write_text(reference_article("existing"))
         (self.root / "data/canonical-redirects.json").write_text('{"redirects":[]}')
         (self.root / "data/custom-retirements.json").write_text('{"slugs":[],"headlines":[]}')
         Image.new("RGB",(640,480),"white").save(self.root/"images/rehearsal.webp")
@@ -111,10 +129,20 @@ class RehearsalTests(unittest.TestCase):
         self.assertEqual(r["archive_count_after"],2)
         self.assertEqual(r["archive_count_before"],1)
         self.assertEqual(r["photo_count"],1)
+        self.assertIn("Current free-news article presentation",r["checks"])
         self.assertEqual(r["slug"],new.proposed_slug(saved()["payload"]))
         self.assertFalse(r["production_enabled"])
         self.assertEqual(before,{str(p.relative_to(self.root)):p.read_bytes() for p in self.root.rglob("*") if p.is_file()})
         self.assertEqual(list(self.runtime.iterdir()),[])
+    def test_legacy_reference_fail_closed(self):
+        path=self.root/"articles/existing.html"
+        path.write_text(path.read_text().replace("footer-donation-ask","footer-membership-ask"))
+        with self.assertRaisesRegex(check.PreflightError,"No recent canonical free-news article"):self.run_check()
+
+    def test_sponsored_presentation_retains_ad_free_policy(self):
+        r=self.run_check(saved(sponsor_name="Example Sponsor",sponsor_url="https://example.org/"))
+        self.assertIn("Current free-news article presentation",r["checks"])
+
     def test_collision_and_retirement_block(self):
         route = new.proposed_slug(saved()["payload"])
         path = self.root / "data/canonical-redirects.json"
