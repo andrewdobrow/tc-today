@@ -110,6 +110,11 @@ def record(value, ident):
         raise ValueError("Invalid new-story record.")
     p=validate(value["payload"])
     if p!=value["payload"]:raise ValueError("Stored draft failed validation.")
+    approved=value.get("approved")
+    if approved is not None:
+        if (not isinstance(approved,dict) or approved.get("revision")!=value["revision"]
+                or approved.get("slug")!=proposed_slug(p) or not re.fullmatch(r"[a-f0-9]{64}",str(approved.get("digest","")))):
+            raise ValueError("Stored creation reservation failed validation.")
     return value
 
 
@@ -119,14 +124,14 @@ def link(ident):
 
 def list_page(rows, role):
     if not isinstance(rows,list) or len(rows)>1000:raise ValueError("Invalid new-story draft list.")
-    body='<div class="heading"><div><h1>New article drafts</h1><p class="muted">Articles that do not yet have a published page.</p></div>'
+    body='<div class="heading"><div><h1>New article drafts</h1><p class="muted">New drafts and reserved first publications.</p></div>'
     if role!="reader":body+='<a class="button" href="/new-article">New article</a>'
     body+='</div><section class="panel">'
     for r in rows:
         if (not isinstance(r,dict) or not isinstance(r.get("headline"),str)
                 or not isinstance(r.get("saved_at"),str) or r.get("category") not in CATEGORIES
                 or type(r.get("revision")) is not int):raise ValueError("Invalid new-story list record.")
-        body+='<a class="article-row" href="'+ui.esc(link(r["id"]))+'"><div><strong>'+ui.esc(r["headline"])+'</strong><p class="muted">'+ui.esc(CATEGORIES[r["category"]])+' · Revision '+str(r["revision"])+'</p></div><span class="badge draft">Unpublished</span></a>'
+        body+='<a class="article-row" href="'+ui.esc(link(r["id"]))+'"><div><strong>'+ui.esc(r["headline"])+'</strong><p class="muted">'+ui.esc(CATEGORIES[r["category"]])+' · Revision '+str(r["revision"])+'</p></div><span class="badge draft">'+('Approved for staging' if r.get("approved") else 'Unpublished')+'</span></a>'
     if not rows:body+='<p>No new article drafts yet.</p>'
     return body+'</section>'
 
@@ -134,7 +139,8 @@ def list_page(rows, role):
 def editor(ident, saved, csrf, *, role, shared_media=False, notice="", submitted=None):
     p=submitted if submitted is not None else saved["payload"] if saved else empty_payload()
     revision=saved["revision"] if saved else 0
-    stale=role=="reader"
+    approved=bool(saved and saved.get("approved"))
+    stale=role=="reader" or approved
     ro=" readonly" if stale else ""
     disabled=" disabled" if stale else ""
     esc=ui.esc
@@ -142,9 +148,10 @@ def editor(ident, saved, csrf, *, role, shared_media=False, notice="", submitted
         return '<label for="'+key+'">'+label+'</label><input id="'+key+'" name="'+key+'" type="'+kind+'" value="'+esc(p[key])+'"'+ro+(' required' if required else '')+'>'
     def select(key,label,choices):
         return '<label for="'+key+'">'+label+'</label><select id="'+key+'" name="'+key+'" style="width:100%"'+disabled+'>'+''.join('<option value="'+esc(k)+'"'+(' selected' if p[key]==k else '')+'>'+esc(v)+'</option>' for k,v in choices.items())+'</select>'
-    body='<div class="heading"><div><a href="/new-articles">All new drafts</a><h1>New article</h1><p class="muted">Private authoring · first publication not yet enabled</p></div><div class="editor-actions"><button type="button" id="preview" class="secondary">Preview body</button>'
+    body='<div class="heading"><div><a href="/new-articles">All new drafts</a><h1>New article</h1><p class="muted">Private authoring · staging only</p></div><div class="editor-actions"><button type="button" id="preview" class="secondary">Preview body</button>'
     if not stale:body+='<button form="article-form">Save draft</button>'
     body+='</div></div>'
+    if approved:body+='<p class="notice success">This exact revision is approved and reserved for the private staging release. Changes are locked until source integration. <a href="/staging-publication">Review staging publication</a></p>'
     if notice:body+='<p class="notice">'+esc(notice)+'</p>'
     body+='<form id="article-form" method="post" action="/new-article"><div class="editor-grid"><div class="editor-card">'
     for key,value in (("id",ident),("token",csrf),("revision",revision),("body_html",p["body_html"]),("body",p["body"])):
@@ -153,15 +160,15 @@ def editor(ident, saved, csrf, *, role, shared_media=False, notice="", submitted
     unrendered={"metadata":"{}","source_html":"","image_url":""}
     body+=ui.media_editor(unrendered,p,stale,shared=True,shared_media=shared_media)
     body+='<div class="editor-field"><label>Article body</label></div><div id="toolbar" class="toolbar" role="toolbar" aria-label="Formatting tools">'+ui.formatting_buttons()+'</div><div id="rich-editor" class="rich-editor" role="textbox" aria-label="Article body" aria-multiline="true" data-editable="'+str(not stale).lower()+'" contenteditable="'+str(not stale).lower()+'">'+ui.sanitize(p["body_html"])+'</div></div>'
-    body+='<aside><section class="panel metadata"><h3>Publication details</h3><span class="badge draft">Unpublished</span>'+select("category","Category",{"":"Choose a category",**CATEGORIES})+select("county","County / coverage",COUNTIES)+input_field("town","Town or location")+input_field("byline","Byline",required=True)+input_field("publish_on","Proposed Eastern publication date","date",True)+'<p class="muted">A proposed date does not schedule publication.</p><h3>Sponsorship</h3>'+input_field("sponsor_name","Sponsor name (optional)")+input_field("sponsor_url","Sponsor website (optional)","url")+'</section><section class="panel"><h3>Draft status</h3><p id="edit-status" class="muted">'+("Saved revision "+str(revision) if saved else "Not saved yet")+'</p>'
+    body+='<aside><section class="panel metadata"><h3>Publication details</h3><span class="badge draft">'+("Approved for staging" if approved else "Unpublished")+'</span>'+select("category","Category",{"":"Choose a category",**CATEGORIES})+select("county","County / coverage",COUNTIES)+input_field("town","Town or location")+input_field("byline","Byline",required=True)+input_field("publish_on","Proposed Eastern publication date","date",True)+'<p class="muted">A proposed date does not schedule publication.</p><h3>Sponsorship</h3>'+input_field("sponsor_name","Sponsor name (optional)")+input_field("sponsor_url","Sponsor website (optional)","url")+'</section><section class="panel"><h3>Draft status</h3><p id="edit-status" class="muted">'+("Saved revision "+str(revision) if saved else "Not saved yet")+'</p>'
     if saved:
         body+='<a class="button secondary" href="/new-article-preview?'+esc(urlencode({"id":ident,"revision":revision}))+'">Review saved draft</a><p><a href="/new-article-export?'+esc(urlencode({"id":ident,"revision":revision}))+'">Download private draft JSON</a></p>'
     body+='</section></aside></div></form>'
     return body
 
 
-def preview(saved, collision=False, *, csrf="", can_check=False, rehearsal=None, error=""):
-    p=saved["payload"]; ident=saved["id"]; photos=json.loads(p["carousel_json"])
+def preview(saved, collision=False, *, csrf="", can_check=False, rehearsal=None, error="",creation_review=None):
+    p=saved["payload"]; ident=saved["id"]; photos=json.loads(p["carousel_json"]);approved=bool(saved.get("approved"))
     issues=[]
     if not p["teaser"]:issues.append("Add a teaser.")
     if not p["body"].strip():issues.append("Write the article body.")
@@ -172,15 +179,18 @@ def preview(saved, collision=False, *, csrf="", can_check=False, rehearsal=None,
     if not proposed_slug(p):issues.append("The headline cannot produce a canonical route.")
     if collision:issues.append("Proposed route already exists in the frozen archive.")
     e=ui.esc
-    body='<div class="heading"><div><a href="'+e(link(ident))+'">Back to draft</a><h1>Saved draft preview</h1><p class="muted">Revision '+str(saved["revision"])+' · Unpublished</p></div></div><section class="panel"><h2>Preflight</h2>'
+    body='<div class="heading"><div><a href="'+e(link(ident))+'">Back to draft</a><h1>Saved draft preview</h1><p class="muted">Revision '+str(saved["revision"])+' · '+('Approved for staging' if approved else 'Unpublished')+'</p></div></div><section class="panel"><h2>Preflight</h2>'
     if issues:body+='<ul>'+''.join('<li>'+e(x)+'</li>' for x in issues)+'</ul>'
-    else:body+='<p>Editorial fields are ready for review. First publication is not enabled yet.</p>'
-    if not issues and can_check and csrf:
+    elif approved:body+='<p class="notice success">This revision is reserved for private staging. <a href="/staging-publication">Review staging publication</a></p>'
+    else:body+='<p>Editorial fields are ready for review.</p>' 
+    if not issues and not approved and can_check and csrf:
         body+='<form method="post" action="/new-article-engine-check"><input type="hidden" name="token" value="'+e(csrf)+'"><input type="hidden" name="id" value="'+e(ident)+'"><input type="hidden" name="revision" value="'+str(saved["revision"])+'"><button type="submit" class="secondary">Check with site engine</button></form><p class="muted">Read-only rehearsal of the exact saved revision. No approval, deployment or public upload.</p>'
     if error:body+='<p class="notice">'+e(error)+'</p>'
     if rehearsal:
-        body+='<h3>Site-engine rehearsal passed</h3><ul>'+''.join('<li>'+e(check)+'</li>' for check in rehearsal["checks"])+'</ul><p>Proposed route: '+e(rehearsal["slug"])+'.html</p><p class="muted">Archive rows: '+str(rehearsal["archive_count_before"])+' → '+str(rehearsal["archive_count_after"])+' (disposable output only). '+str(rehearsal["photo_count"])+' verified photos.</p><p><strong>Still required before publication:</strong> '+e("; ".join(rehearsal["not_ready"]))+'.</p>'
-    body+='<p class="muted">Suggested route: '+e(proposed_slug(p))+'.html (not reserved)</p></section><div class="editor-card rich-editor"><p class="muted">'+e(CATEGORIES[p["category"]])+' · '+e(p["publish_on"])+(' · '+e(p["town"]) if p["town"] else '')+'</p>'
+        body+='<h3>Site-engine rehearsal passed</h3><ul>'+''.join('<li>'+e(check)+'</li>' for check in rehearsal["checks"])+'</ul><p>Proposed route: '+e(rehearsal["slug"])+'.html</p><p class="muted">Archive rows: '+str(rehearsal["archive_count_before"])+' → '+str(rehearsal["archive_count_after"])+' (disposable output only). '+str(rehearsal["photo_count"])+' verified photos.</p>'+('' if creation_review else '<p><strong>Still required before publication:</strong> '+e("; ".join(rehearsal["not_ready"]))+'.</p>')
+    if creation_review and not approved and not issues:
+        body+='<h3>Private first-publication review</h3><p>The complete candidate projection passed. '+str(creation_review["projected_files"])+' files in the creation projection. The live website will not change.</p><form method="post" action="/new-article-approve"><input type="hidden" name="token" value="'+e(csrf)+'"><input type="hidden" name="review" value="'+e(creation_review["nonce"])+'"><label><input type="checkbox" name="private_consent" value="1" required> Reserve this exact revision and approve it for private staging only.</label><p><button type="submit">Approve new article for staging</button></p></form><p class="muted">Approval locks this revision. Publishing is a separate action.</p>'
+    body+='<p class="muted">'+('Reserved route: ' if approved else 'Suggested route: ')+e(proposed_slug(p))+('.html' if approved else '.html (not reserved)')+'</p></section><div class="editor-card rich-editor"><p class="muted">'+e(CATEGORIES[p["category"]])+' · '+e(p["publish_on"])+(' · '+e(p["town"]) if p["town"] else '')+'</p>'
     if p["sponsor_name"]:body+='<p><strong>Sponsored by '+e(p["sponsor_name"])+'</strong></p>'
     body+='<h1>'+e(p["headline"])+'</h1><p>'+e(p["teaser"])+'</p><p>By '+e(p["byline"])+'</p>'
     for photo in photos:

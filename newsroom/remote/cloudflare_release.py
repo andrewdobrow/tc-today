@@ -202,8 +202,9 @@ def token_env(token=None):
 
 def access_check(*,extra_paths=()):
     for path in extra_paths:
-        if not re.fullmatch(r"/images/newsroom-private/[0-9a-f]{64}\.(?:jpg|png|webp)",path):
-            raise ValueError("Unexpected private media access-check path")
+        if not (re.fullmatch(r"/images/newsroom-private/[0-9a-f]{64}\.(?:jpg|png|webp)",path)
+                or re.fullmatch(r"/articles/[0-9]{4}-[0-9]{2}-[0-9]{2}-[a-z0-9][a-z0-9-]{0,79}\.html",path)):
+            raise ValueError("Unexpected private staging access-check path")
     for path in (*ACCESS_PATHS,*extra_paths):
         conn = http.client.HTTPSConnection(HOST, timeout=20)
         try:

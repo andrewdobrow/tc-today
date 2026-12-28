@@ -122,11 +122,18 @@ def retained_gallery(approval):
 
 
 def staging_approvals(active,*,media_enabled=False):
-    """Allow copy and retained-gallery approvals only; no new image delivery."""
+    """Allow verified staging-only creations and existing editorial approvals."""
     if not active:
-        raise ValueError("Approve a saved text or retained-gallery revision first")
+        raise ValueError("Approve a saved revision first")
     galleries={}
     for approval in active.values():
+        if approval.get("kind")=="create":
+            from creation_authority import validate
+            e=validate(approval)
+            if e["receipts"] and not media_enabled:
+                raise ValueError("Private media publication requires the dedicated staging media machine")
+            galleries[e["slug"]]={"slug":e["slug"],"lead_url":e["photos"][0]["url"],"photos":e["photos"]}
+            continue
         fields = set(approval.get("locks", {}))
         if approval.get("receipts"):
             if not media_enabled or not fields or not fields <= COPY_FIELDS | RETAINED_GALLERY_FIELDS | FEATURE_FIELDS:
@@ -169,6 +176,37 @@ def change_scope(manifest,slugs):
     return counts
 
 
+
+def commit_creations(candidate,work,base,commit,manifest,creations):
+    """Commit only verified first-publication outputs to a disposable candidate."""
+    # Old edits converge before first publication projection adds routes.
+    print("Rendering approved new article releases in the disposable candidate...",flush=True)
+    import creation_projection as creation
+    prior=commit
+    new_manifest=creation.prepare(candidate,work/"creations",creations)
+    creation.apply(candidate,work/"creations",new_manifest)
+    paths=[x["path"] for x in new_manifest]
+    if not paths:raise ValueError("No first-publication changes")
+    stage.git(candidate,"add","-f","--",*paths)
+    if set(stage.git(candidate,"diff","--cached","--name-only",prior).splitlines())!=set(paths):
+        raise ValueError("First-publication index differs from verified creation delta")
+    tree=stage.git(candidate,"write-tree")
+    for item in new_manifest:
+        data=stage.git(candidate,"rev-parse",":"+item["path"])
+        if data!=stage.git(candidate,"hash-object","--no-filters",item["path"]):
+            raise ValueError("Creation index bytes differ from verified output")
+        if hashlib.sha256((candidate/item["path"]).read_bytes()).hexdigest()!=item["after_sha256"]:
+            raise ValueError("Creation output changed before commit")
+    stage.git(candidate,"commit","-qm","Private approved first-publication projection")
+    commit=stage.git(candidate,"rev-parse","HEAD")
+    union={x["path"] for x in manifest["files"]}|set(paths)
+    if (stage.git(candidate,"rev-parse","HEAD^{tree}")!=tree
+            or set(stage.git(candidate,"diff","--name-only",base,commit).splitlines())!=union
+            or stage.git(candidate,"status","--porcelain","--untracked-files=all") or stage.git(candidate,"remote")):
+        raise ValueError("First-publication candidate differs from the reviewed release")
+    manifest={"files":[{"path":p} for p in sorted(union)]}
+    return commit,tree,manifest
+
 def prepare(work, w, receipt, db, head, active,*,media_client=None):
     slugs,galleries = staging_approvals(active,media_enabled=media_client is not None)
     timings={};started=time.monotonic()
@@ -181,7 +219,9 @@ def prepare(work, w, receipt, db, head, active,*,media_client=None):
     repo = Path(stage.git(candidate, "rev-parse", "--absolute-git-dir"))
     overlay = work / "replay"
     print("Replaying approved editorial changes across public surfaces...", flush=True)
-    evidence = replay(candidate, db, overlay, public_presentation=True,private_staging=True)
+    creations=[e for e in active.values() if e.get("kind")=="create"]
+    creation_options={"exclude_creations":True} if creations else {}
+    evidence = replay(candidate, db, overlay, public_presentation=True,private_staging=True,**creation_options)
     # Only file paths from the verified private manifest, never draft or report
     # contents, appear in local diagnostics. The guard below remains mandatory.
     for diagnostic in evidence.get("diagnostics", []):
@@ -189,30 +229,33 @@ def prepare(work, w, receipt, db, head, active,*,media_client=None):
         if isinstance(path,str) and len(path)<=256 and all(ch.isalnum() or ch in "._/-" for ch in path):
             print("TCT_STAGING_REFERENCE_BLOCKED", path, flush=True)
     manifest = validate_overlay(candidate, overlay, head,private_staging=True)
-    if not manifest["files"]:
+    if not manifest["files"] and not creations:
         raise ValueError("No approved publication changes relative to the frozen staging source")
     tree, _ = project_tree(repo, base, candidate, inventory(repo, base), overlay, work / "verify-index")
     apply_overlay(candidate, overlay, manifest)
     stage.git(candidate, "add", "-u", "--", ".")
     if stage.git(candidate, "write-tree") != tree:
         raise ValueError("Candidate tree differs from the reviewed replay")
-    stage.git(candidate, "commit", "-qm", "Private CMS Cloudflare rehearsal")
+    if manifest["files"]:stage.git(candidate, "commit", "-qm", "Private CMS Cloudflare rehearsal")
     commit = stage.git(candidate, "rev-parse", "HEAD")
     if (stage.git(candidate, "rev-parse", "HEAD^{tree}") != tree
             or stage.git(candidate, "status", "--porcelain", "--untracked-files=all")
             or stage.git(candidate, "remote")):
         raise ValueError("Candidate is not an isolated, exact clean tree")
     timings["replay_and_tree"]=round(time.monotonic()-started,3);started=time.monotonic()
-    confirm_aligned(candidate, db, work, head,private_staging=True)
+    confirm_aligned(candidate, db, work, head,private_staging=True,**creation_options)
+    if creations:
+        commit,tree,manifest=commit_creations(candidate,work,base,commit,manifest,creations)
     timings["convergence_check"]=round(time.monotonic()-started,3);started=time.monotonic()
     print("Verifying the full public artifact and changed article HTTP readbacks...", flush=True)
     bundle = work / "bundle"
     artifact = build(candidate, bundle)
-    features={e["slug"]:e["locks"]["featured"]["desired"] for e in active.values() if "featured" in e["locks"]}
+    features={e["slug"]:e["locks"]["featured"]["desired"] for e in active.values() if "featured" in e.get("locks",{})}
     readback = http_readback(bundle / "site", artifact,
                              extra_paths=tuple("articles/" + slug + ".html" for slug in slugs),
                              **({"approved_galleries":galleries} if galleries else {}),
                              **({"approved_features":features} if features else {}))
+    if creations:readback["approved_new_articles"]=len(creations)
     timings["artifact_and_readback"]=round(time.monotonic()-started,3);started=time.monotonic()
     projection = work / "projection"
     projection.mkdir(mode=0o700)
@@ -296,6 +339,7 @@ def deploy_with_backend(workspace, expected, backend, token, *, expected_head=No
                 projection, details = prepare(work, w, receipt, db, head, active,media_client=client)
                 from staging_media import collect,validate_receipt
                 media_paths=tuple("/"+validate_receipt(r) for r in collect(active).values())
+                media_paths+=tuple("/articles/"+e["slug"]+".html" for e in active.values() if e.get("kind")=="create")
             if media_paths:cloud.access_check(extra_paths=media_paths)
             if progress is not None:
                 progress("validating")

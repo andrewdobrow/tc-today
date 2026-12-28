@@ -1,9 +1,8 @@
-"""Proposed immutable, staging-only approval contract for new article identities.
+"""Immutable, staging-only approval contract for new article identities.
 
-A draft UUID is not a route. This module validates a prospective creation
-event for the isolated projection rehearsal. It does not append authority
-events, reserve routes in shared storage, or enable publication. A future
-atomic reservation must validate all of these fields before accepting it.
+A draft UUID is not a route. This module validates the exact creation
+event. The guarded staging RPC reserves both the draft and route atomically.
+Ordinary production readers and replayers reject this event type.
 """
 from __future__ import annotations
 from datetime import datetime
@@ -80,7 +79,8 @@ def validate(event, *, active=None):
         for other in active.values():
             if (other["publication_id"]==pub or other["slug"]==slug
                     or other.get("draft_id")==e["draft_id"]
-                    or other.get("kind")=="create" and other["draft"]["headline"].casefold()==p["headline"].casefold()):
+                    or other.get("kind")=="create" and other["draft"]["headline"].casefold()==p["headline"].casefold()
+                    or str(other.get("locks",{}).get("headline",{}).get("desired","")).casefold()==p["headline"].casefold()):
                 raise ValueError("A new article identity or route is already reserved")
     return e
 

@@ -51,6 +51,39 @@ class CreationContract(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"already reserved"):
             authority.validate(e,active={e["publication_id"]:e})
 
+
+    def test_private_ledger_and_queue_are_compatible_with_old_approvals(self):
+        from editorial_authority import GENESIS,connect,state,release,append
+        from remote_authority import mirror,RemoteError
+        from staging_publication import review_queue
+        from cms_cloudflare_publish import staging_approvals
+        from contextlib import closing
+        old={"version":1,"kind":"approve","sequence":1,"previous":GENESIS,"prior_approval":None,
+             "publication_id":"historic","slug":"old-story","stage_digest":"b"*64,"source_digest":"c"*64,
+             "locks":{"headline":{"accepted":["Old","Revised"],"desired":"Revised"}},"receipts":[]}
+        old_id=first.sha(first.canonical_json(old).encode())
+        e=self.sample();e.update(sequence=2,previous=old_id)
+        ident=first.sha(first.canonical_json(e).encode())
+        snapshot={"version":1,"sequence":2,"head":ident,"events":[
+            {"seq":1,"event_json":first.canonical_json(old),"digest":old_id},
+            {"seq":2,"event_json":first.canonical_json(e),"digest":ident}]}
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(RemoteError):
+                with mirror(snapshot,tmp):pass
+            with mirror(snapshot,tmp,private_staging=True) as (path,head),closing(connect(path,create=True)) as db:
+                self.assertEqual(head,ident);_,active,events=state(db)
+                self.assertEqual(len(active),2)
+                slugs,galleries=staging_approvals(active)
+                self.assertIn(e["slug"],slugs);self.assertEqual(galleries[e["slug"]]["photos"],e["photos"])
+                with self.assertRaises(ValueError):release(db,e["publication_id"],head,ident)
+                release1={"status":"verified","active_version":"version","ledger_head":old_id,"approved_articles":1}
+                pending,retained=review_queue(active,events,[(1,None,release1)],"version")
+                self.assertEqual(pending[0]["draft_id"],e["draft_id"])
+                self.assertEqual(retained[0]["slug"],"old-story")
+                release2={**release1,"ledger_head":ident,"approved_articles":2}
+                pending,retained=review_queue(active,events,[(2,None,release2)],"version")
+                self.assertFalse(pending);self.assertEqual(len(retained),2)
+
     def test_preserve_existing_feed_items_and_photo_authority(self):
         def rss(slug,photo,title):
             xml='<rss xmlns:media="http://search.yahoo.com/mrss/"><channel><lastBuildDate>today</lastBuildDate><item><title>'+title+'</title><guid>'+SITE+'/articles/'+slug+'.html</guid><media:content url="'+photo+'"/></item></channel></rss>'
@@ -151,6 +184,29 @@ def update_news_sitemap(rows):return update_sitemap(rows)
         self.assertEqual(json.loads((work/"rendered/archive.json").read_text())[1:],self.old)
         self.assertEqual(before,{str(p.relative_to(self.root)):first.sha(p.read_bytes()) for p in self.root.rglob("*") if p.is_file()})
 
+
+
+    def test_git_candidate_creation_preserves_prior_edit_and_exact_delta(self):
+        from cms_cloudflare_publish import commit_creations
+        import hosted_staging as stage
+        stage.git(self.root,"init","-q","--initial-branch=staging")
+        stage.git(self.root,"add","-f","--",".")
+        stage.git(self.root,"commit","-qm","Frozen fixture")
+        base=stage.git(self.root,"rev-parse","HEAD")
+        rel="data/story-index.json"
+        doc=json.loads((self.root/rel).read_text());doc["stories"]["old-0"]["headline"]="Existing approved headline"
+        (self.root/rel).write_text(json.dumps(doc))
+        stage.git(self.root,"add","--",rel)
+        stage.git(self.root,"commit","-qm","Existing approved change")
+        prior=stage.git(self.root,"rev-parse","HEAD")
+        photo=SITE+"/images/rehearsal.webp"
+        event=material_event(saved(photo),NOW,first.local_photo(self.root,photo))
+        commit,tree,manifest=commit_creations(self.root,self.runtime,base,prior,{"files":[{"path":rel}]},[event])
+        self.assertEqual(stage.git(self.root,"rev-parse","HEAD"),commit)
+        self.assertEqual(stage.git(self.root,"rev-parse","HEAD^{tree}"),tree)
+        self.assertEqual(set(stage.git(self.root,"diff","--name-only",base,commit).splitlines()),{x["path"] for x in manifest["files"]})
+        self.assertEqual(json.loads((self.root/rel).read_text())["stories"]["old-0"]["headline"],"Existing approved headline")
+        self.assertFalse(stage.git(self.root,"status","--porcelain"))
 
 
 class RealCreationIntegration(unittest.TestCase):

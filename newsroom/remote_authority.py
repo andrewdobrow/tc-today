@@ -140,7 +140,14 @@ def read_rows(snapshot,*,private_staging=False):
         e=json.loads(raw)
         if not isinstance(e,dict) or canonical_json(e)!=raw or e.get("previous")!=(rows[-1][2] if rows else GENESIS):
             raise RemoteError("Invalid shared chain")
-        if e.get("kind")=="approve":
+        if e.get("kind")=="create":
+            if not private_staging:raise RemoteError("Private creation cannot enter production authority")
+            from creation_authority import validate
+            validate(e)
+            stage=hash_id(e["stage_digest"])
+            if stage in stages:raise RemoteError("Duplicate approved stage")
+            stages.add(stage)
+        elif e.get("kind")=="approve":
             stage=hash_id(e.get("stage_digest"));hash_id(e.get("source_digest"))
             if stage in stages:raise RemoteError("Duplicate approved stage")
             stages.add(stage)

@@ -186,9 +186,19 @@ def state(db):
         if not valid_slug(slug) or not isinstance(pub,str) or not pub:raise ValueError("Invalid approval identity")
         current=active.get(pub)
         if e.get("prior_approval")!=(current["id"] if current else None):raise ValueError("Broken publication approval ancestry")
-        if e.get("kind")=="approve":
+        if current and current.get("kind")=="create":
+            raise ValueError("A first-publication approval is immutable until source absorption")
+        if e.get("kind")=="create":
+            from creation_authority import validate
+            validate(e,active=active)
+            if slug in slugs:raise ValueError("Two approvals claim one canonical route")
+            active[pub]=dict(e,id=ident);slugs[slug]=pub
+        elif e.get("kind")=="approve":
             if slug in slugs and slugs[slug]!=pub:raise ValueError("Two approvals claim one canonical route")
             if not e.get("locks") or set(e["locks"])-LOCK_FIELDS:raise ValueError("Unsupported authority field")
+            title=e["locks"].get("headline",{}).get("desired")
+            if isinstance(title,str) and any(a.get("kind")=="create" and a["draft"]["headline"].casefold()==title.casefold() for a in active.values()):
+                raise ValueError("Headline conflicts with reserved creation")
             for lock in e["locks"].values():
                 if not isinstance(lock.get("accepted"),list) or lock["desired"] not in lock["accepted"]:raise ValueError("Invalid approval lock")
             active[pub]=dict(e,id=ident);slugs[slug]=pub
@@ -225,6 +235,11 @@ def approve(db,stage,expected_head,confirm,*,delivery_client=None,allow_simulate
         if any(e.get("stage_digest")==v["stage_digest"] for e in events):raise ValueError("Stage was already approved; review current authority")
         pub=v["publication_id"];old=active.get(pub)
         if any(e["slug"]==v["slug"] and e["publication_id"]!=pub for e in active.values()):raise ValueError("Approved canonical route belongs to another publication")
+        if old and old.get("kind")=="create":raise ValueError("New article identity is immutable until source absorption")
+        headline=v["stage_desired"].get("headline")
+        if headline and any(e.get("kind")=="create" and e["draft"]["headline"].casefold()==headline.casefold()
+                            for e in active.values()):
+            raise ValueError("Headline conflicts with a reserved new article")
         locks=copy.deepcopy(old["locks"]) if old else {}
         if old:
             if old["slug"]!=v["slug"] or old["anchor"]!=v["anchor"]:
@@ -263,6 +278,7 @@ def release(db,pub,expected_head,confirm):
         db.execute("BEGIN IMMEDIATE")
         head,active,events=state(db);old=active.get(pub)
         if head!=expected_head or not old or old["id"]!=confirm:raise ValueError("Stale or unconfirmed release")
+        if old.get("kind")=="create":raise ValueError("First-publication identity cannot be released by the ordinary editor")
         return append(db,{"version":VERSION,"sequence":len(events)+1,"previous":head,"kind":"release",
                           "prior_approval":old["id"],"publication_id":pub,"slug":old["slug"],
                           "approved_at":datetime.now(timezone.utc).isoformat()})
@@ -340,13 +356,17 @@ def check_exclusions(read,row,entry):
         if slug in load_json(read,OVERRIDES)["overrides"]:raise ValueError("Existing production image authority conflicts with newsroom approval")
 
 
-def replay(root,db,output,*,allow_simulated=False,public_presentation=False,private_staging=False):
+def replay(root,db,output,*,allow_simulated=False,public_presentation=False,private_staging=False,exclude_creations=False):
     """Project all active approvals into a private overlay; fail before writing on conflict."""
     root=Path(root).resolve();output=Path(output).resolve()
     if output.exists() or output.is_relative_to(root) or root.is_relative_to(output):raise ValueError("Choose a new private replay directory outside source")
     ledger=Path(db.execute("PRAGMA database_list").fetchone()[2]).resolve()
     if ledger.is_relative_to(root):raise ValueError("Private authority ledger must stay outside publication checkout")
     head,active,_=state(db)
+    if any(e.get("kind")=="create" for e in active.values()):
+        if not private_staging or not exclude_creations:
+            raise ValueError("First-publication events require the isolated creation projection")
+        active={pub:e for pub,e in active.items() if e.get("kind")!="create"}
     # Build the exact target list from the source archive, then bind the bytes
     # to the single checked inventory scan before using them for replay.
     archive_raw=safe_path(root,"archive.json").read_bytes()

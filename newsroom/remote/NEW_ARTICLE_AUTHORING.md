@@ -1,8 +1,8 @@
 # First-publication authoring (private staging)
 
 This increment separates new/unpublished drafts from existing canonical article
-edits. It does **not** authorize new-article publication. The regular staging
-publication publisher continues to work only with verified existing approvals.
+edits and connects verified new article approvals to the same **private staging
+publisher**. No production publication, DNS change or live CDN delivery is enabled.
 
 - New articles have independent UUIDs and append-only shared revisions.
 - The editor reuses the existing rich text and photo library controls, and records
@@ -38,11 +38,13 @@ arbitrary author identities remain unsupported for first publication. A passing
 check does not reserve a route or approve a revision. No production or Worker
 state changes and no new Supabase migration is needed for this check.
 
-Before enabling first publication, finish homepage/category placement, the
-complete publication candidate (including all feed/discovery surfaces), atomic
-route reservation and an explicit creation approval event. Bind replay to the
-current ledger head and verify the complete release with the existing guarded
-private publisher. Do not bypass the existing production guards.
+After the authoring and approval schemas have been installed in the isolated
+staging project and its refreshed CMS is started with staging publishing enabled,
+a publisher may reserve the exact reviewed draft for private staging. The final
+release replays the existing edits and then applies the approved creation delta
+in a disposable checkout, verifies the combined Git tree, artifact, gallery and
+article readbacks, and uses the existing guarded Worker release. Ordinary
+production authority rejects first-publication staging events.
 
 The fixture tests cover the adapter and the real archive/search renderer. The
 full engine import and article/RSS renderer can only be exercised in a complete
@@ -78,8 +80,37 @@ The temporary output is removed at the end of the test.
 Success prints `TCT_FIRST_PUBLICATION_PROJECTION` with
 `production_enabled: false` and `source_unchanged: true`.
 
-The creation authority envelope is prospective only: it does not reserve a
-route in shared storage, create an approval event, or enable the existing
-publisher to deploy a new article. Those protections will be wired and tested
-after actual release-projection compatibility is demonstrated. The existing
-edit approval and private publication flow is unchanged.
+## Private first-publication approval and release
+
+1. Create and save a new article with its photo(s), individual alt text, teaser,
+   rich content and today's Eastern date.
+2. Open **Review saved draft**, then **Check with site engine**. In the
+   publisher-enabled staging CMS, the full candidate projector rehearses the
+   selected revision and prior first-publication approvals together.
+3. Explicitly check the staging-only confirmation and click **Approve new
+   article for staging**. The server verifies the draft, images, generation and
+   approval head again. `new_article_approval.sql` reserves the UUID, revision,
+   route and identity in one fenced database transaction. No deployment occurs.
+4. Open **Review staging publication** and use the existing publication button.
+   The pending queue separates new approval events from already deployed ones.
+   The final candidate is disposable and has no Git remotes. Only the known
+   Access-protected Worker can receive it.
+5. Verify the article, RSS, archive, and gallery in the staging website. The
+   approved draft is readable but cannot be rewritten or released by the
+   ordinary editor until source integration is implemented. Use a disposable
+   staging test article for this rehearsal, not a time-sensitive production
+   story. The preview timestamp represents the reviewed first-publication
+   proposal, not a live production release receipt.
+
+The approval migration is a one-time, staging-only schema change guarded to the
+pre-refresh editor generation. The approval procedure remains generation-scoped
+after code-only refresh. Both the existing edit approval head and the prior
+verified Worker release are retained. Do not apply this migration against the
+production membership database. A failed/ambiguous approval must be inspected
+by reopening the saved draft; do not retry blindly. A failed publication must
+be reconciled with the existing release controller before another deployment.
+
+Known staging limitation: creation locks cannot yet be withdrawn or edited
+after approval. The production cutover must implement durable source absorption,
+first-publication receipt timing and a safe correction/withdrawal path first.
+

@@ -121,9 +121,9 @@ def apply_overlay(root,overlay,manifest):
             if os.path.exists(tmp):os.unlink(tmp)
 
 
-def confirm_aligned(snapshot,db,work,head,*,private_staging=False):
+def confirm_aligned(snapshot,db,work,head,*,private_staging=False,exclude_creations=False):
     overlay=work/"confirm"
-    replay(snapshot,db,overlay,public_presentation=True,private_staging=private_staging)
+    replay(snapshot,db,overlay,public_presentation=True,private_staging=private_staging,exclude_creations=exclude_creations)
     m=validate_overlay(snapshot,overlay,head,private_staging=private_staging)
     if m["files"]:raise GuardError("Reconciliation did not converge")
 

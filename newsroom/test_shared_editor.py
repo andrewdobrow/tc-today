@@ -29,7 +29,7 @@ class FakeStore:
     def backend(self,token):return FakeBackend(self,token)
 
 class FakeBackend:
-    def __init__(self,store,actor):self.store=store;self.actor=actor
+    def __init__(self,store,actor):self.store=store;self.actor=actor;self.generation=store.generation
     def access(self):
         if self.actor not in self.store.roles:raise RemoteError("denied")
         return {"role":self.store.roles[self.actor],"actor":self.actor,"generation":self.store.generation}
@@ -45,6 +45,16 @@ class FakeBackend:
         r={"id":ident,"revision":revision+1,"payload":payload,"saved_at":"2026-12-27T19:00:00+00:00"}
         self.store.new_drafts[ident]=r
         return copy.deepcopy(r)
+    def new_approve(self,event):
+        from content_contract import canonical_json,sha
+        saved=self.store.new_drafts[event["draft_id"]]
+        if (self.actor!="publisher" or saved.get("approved") or saved["revision"]!=event["saved_revision"]
+            or self.store.chain["head"]!=event["previous"]):raise RemoteError("stale")
+        raw=canonical_json(event);ident=sha(raw.encode());seq=self.store.chain["sequence"]+1
+        self.store.chain={"version":1,"head":ident,"sequence":seq,"events":self.store.chain["events"]+[{"seq":seq,"event_json":raw,"digest":ident}]}
+        saved["approved"]={"revision":saved["revision"],"slug":event["slug"],"digest":ident}
+        self.store.approvals+=1
+        return {"status":"committed","digest":ident,"sequence":seq}
     def read(self,slug):return copy.deepcopy(self.store.drafts.get(slug))
     def save(self,slug,pub,digest,revision,payload,baseline):
         old=self.read(slug);stamp="2026-12-23T19:00:00+00:00"
@@ -132,7 +142,7 @@ class SharedEditorTests(unittest.TestCase):
         self.store.url="https://utnmiraoegzopctpzxdg.supabase.co"
         r=self.request("/new-article",cookie=c)
         self.assertIn('id="rich-editor"',r["body"]);self.assertIn('name="category"',r["body"])
-        self.assertIn("first publication not yet enabled",r["body"])
+        self.assertIn("Private authoring · staging only",r["body"])
         ident="12345678-1234-4234-8234-123456789abc"
         values=new.empty_payload()|{"headline":"New local story","category":"business","teaser":"Teaser","body_html":"<p>New <strong>reporting</strong>.</p><script>evil()</script>",
                                    "id":ident,"revision":"0","token":s.csrf}
@@ -167,6 +177,46 @@ class SharedEditorTests(unittest.TestCase):
         self.assertEqual(self.request("/approve","POST",{"token":s.csrf,"review":nonce},c)["status"],"409 Conflict")
         self.assertIn("editorial approval",self.request(ui.article_link(self.slug),cookie=c)["body"])
         self.assertEqual(self.f.f.tree(),self.before)
+
+    def test_first_publication_requires_explicit_publisher_review(self):
+        from unittest.mock import patch
+        from test_first_publication import saved as fixture
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+        self.store.url="https://utnmiraoegzopctpzxdg.supabase.co";self.app.staging_publisher=object()
+        now=datetime.now(ZoneInfo("America/New_York"))
+        record=fixture("https://treasurecoast.today/images/fixture.webp",publish_on=now.date().isoformat())
+        ident=record["id"];self.store.new_drafts[ident]=record
+        slug=new.proposed_slug(record["payload"])
+        from content_contract import sha
+        photo=json.loads(record["payload"]["carousel_json"])[0]
+        result={"slug":slug,"publication_id":"publication:"+sha(slug.encode())[:24],
+                "checks":["Test renderer"],"archive_count_before":1,"archive_count_after":2,"photo_count":1,"not_ready":["Approval"],
+                "material":{"photos":[photo],"proofs":[{"url":photo["url"],"digest":"a"*64,"size":123}],"receipts":[]}}
+        pc,ps=self.login("publisher");ec,es=self.login("editor")
+        check={"token":ps.csrf,"id":ident,"revision":"1"}
+        with patch("first_publication.prepare",return_value=result) as check_engine,patch("creation_projection.prepare",return_value=[{"path":"articles/"+slug+".html"}]):
+            editor=self.request("/new-article-engine-check","POST",dict(check,token=es.csrf),ec)
+            self.assertNotIn("Approve new article for staging",editor["body"])
+            denied=self.request("/new-article-approve","POST",{"token":es.csrf,"review":"not","private_consent":"1"},ec)
+            self.assertEqual(denied["status"],"403 Forbidden")
+            review=self.request("/new-article-engine-check","POST",check,pc)
+            self.assertIn("Approve new article for staging",review["body"])
+            self.assertEqual(self.store.approvals,0)
+            nonce=ps.new_review["nonce"]
+            self.request("/new-article-approve","POST",{"token":ps.csrf,"review":nonce},pc)
+            self.assertEqual(self.store.approvals,0)
+            outcome=self.request("/new-article-approve","POST",{"token":ps.csrf,"review":nonce,"private_consent":"1"},pc)
+            self.assertIn("New article approved for staging",outcome["body"])
+            self.assertEqual(self.store.approvals,1)
+            self.assertIsNone(ps.new_review)
+            page=self.request(new.link(ident),cookie=pc)
+            self.assertIn("This exact revision is approved",page["body"])
+            self.assertNotIn('form="article-form">Save draft',page["body"])
+            self.request("/new-article-approve","POST",{"token":ps.csrf,"review":nonce,"private_consent":"1"},pc)
+            self.assertEqual(self.store.approvals,1)
+            self.assertGreaterEqual(check_engine.call_count,3)
+
     def test_review_blocks_new_draft_and_changed_source(self):
         save_values(self.catalog,self.pub,self.slug,0,self.article["digest"],self.values())
         review,_,_=prepare_review(self.catalog,self.pub,self.f.f.audit_path,self.slug,1,self.base)

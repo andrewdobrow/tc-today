@@ -86,6 +86,17 @@ class Backend(Remote):
     def new_read(self,ident):return self.rpc("new_draft_read",p_id=ident)
     def new_save(self,ident,revision,payload):
         return self.rpc("new_draft_save",p_id=ident,p_expected_revision=revision,p_payload=payload)
+    def new_approve(self,event):
+        from creation_authority import validate
+        event=validate(event)
+        if self._url!="https://utnmiraoegzopctpzxdg.supabase.co" or event["source_generation"]!=self.generation:
+            raise PolicyError("New article approval requires the isolated staging generation.")
+        raw=canonical_json(event);ident=sha(raw.encode())
+        result=self.rpc("new_draft_approve",p_expected_head=event["previous"],p_event_json=raw,p_digest=ident)
+        if (not isinstance(result,dict) or result.get("digest")!=ident
+                or result.get("sequence")!=event["sequence"] or result.get("status") not in ("committed","already_committed")):
+            raise RemoteError("Approval acknowledgement uncertain; reopen the draft before retrying.")
+        return result
 
     def read(self,slug):return self.rpc("draft_read",p_slug=slug)
     def save(self,slug,pub,digest,revision,payload,baseline):
@@ -175,6 +186,7 @@ class Session:
     expires:float
     review:Review|None=None
     publication_review:dict|None=field(default=None,repr=False)
+    new_review:dict|None=field(default=None,repr=False)
     opened:dict=field(default_factory=dict,repr=False)
     lock:threading.RLock=field(default_factory=threading.RLock,repr=False)
 
@@ -405,6 +417,57 @@ def commit_review(catalog,backend,audit_path,review,directory,storage=None,deliv
                 raise
 
 
+
+def creation_state(backend,directory):
+    with mirror(backend.snapshot(),directory,private_staging=True) as (ledger,head),closing(ledger_connect(ledger)) as db:
+        verified,active,events=state(db)
+        if verified!=head:raise PolicyError("Approval chain changed; review again.")
+        return head,active,len(events)+1
+
+
+def prepare_creation_review(root,backend,saved,directory,storage):
+    from first_publication import prepare, ET_ZONE
+    from creation_authority import event
+    from creation_projection import prepare as project
+    from datetime import datetime
+    if saved.get("approved"):raise PolicyError("This draft is already approved.")
+    stamp=datetime.now(ET_ZONE).replace(microsecond=0)
+    head,active,sequence=creation_state(backend,directory)
+    result=prepare(root,saved,directory,backend=backend,storage=storage,now=stamp,include_material=True)
+    approval=event(saved,result,head,sequence,backend.generation,stamp,active)
+    # Rehearse all immutable new article identities together before adding
+    # another to the chain. Existing edit replay runs again at deployment.
+    with tempfile.TemporaryDirectory(prefix="creation-review-",dir=directory) as tmp:
+        paths=project(root,Path(tmp)/"projection",[e for e in active.values() if e.get("kind")=="create"]+[approval])
+    if creation_state(backend,directory)[0]!=head or new.record(backend.new_read(saved["id"]),saved["id"])!=saved:
+        raise PolicyError("The saved draft or approval queue changed during review. Review again.")
+    return {k:v for k,v in result.items() if k!="material"},{
+        "nonce":secrets.token_urlsafe(32),"event":approval,"projected_files":len(paths),
+        "expires":time.monotonic()+REVIEW_SECONDS}
+
+
+def commit_creation_review(root,backend,directory,storage,review):
+    from first_publication import prepare,ET_ZONE
+    from creation_authority import event
+    from datetime import datetime
+    if time.monotonic()>review["expires"]:raise PolicyError("Review expired. Run the site-engine check again.")
+    expected=review["event"];stamp=datetime.fromisoformat(expected["approved_at"])
+    if stamp.astimezone(ET_ZONE).date()!=datetime.now(ET_ZONE).date():
+        raise PolicyError("Publication date changed. Review the draft again.")
+    ident=expected["draft_id"];saved=new.record(backend.new_read(ident),ident)
+    if not saved or saved.get("approved") or saved["revision"]!=expected["saved_revision"]:
+        raise PolicyError("Draft changed or was already approved. Reopen it.")
+    head,active,sequence=creation_state(backend,directory)
+    if head!=expected["previous"] or sequence!=expected["sequence"] or backend.generation!=expected["source_generation"]:
+        raise PolicyError("Approval queue or generation changed. Review the draft again.")
+    result=prepare(root,saved,directory,backend=backend,storage=storage,now=stamp,include_material=True)
+    actual=event(saved,result,head,sequence,backend.generation,stamp,active)
+    if actual!=expected:raise PolicyError("Reviewed draft or photo bytes changed. Review again.")
+    # The RPC atomically compares the saved revision, approval head and
+    # reserved route. An ambiguous response is never blindly retried.
+    return backend.new_approve(actual)
+
+
 def form(e):
     if e.get("HTTP_TRANSFER_ENCODING") or e.get("CONTENT_TYPE","").split(";")[0]!="application/x-www-form-urlencoded":
         raise PolicyError("Unsupported request type.")
@@ -497,6 +560,7 @@ class App:
             except Exception:
                 self.sessions.drop(sid);return redirect("/login",cookie("",0))
             new_enabled=getattr(self.auth,"url",None)=="https://utnmiraoegzopctpzxdg.supabase.co"
+            creation_enabled=new_enabled and self.staging_publisher is not None and role=="publisher"
             def page(title,body,active="articles",status="200 OK"):
                 return send(status,ui.page(title,('<p class="notice">'+ui.esc(self.source_status)+'</p>' if self.source_status else "")+body,active,shared=True,session={"role":role,"csrf":session.csrf},shared_media=self.storage is not None,new_articles=new_enabled))
             def json_response(value,status="200 OK"):
@@ -545,7 +609,7 @@ class App:
                             stages={"preparing":"Preparing approved edits","validating":"Validating the public artifact","uploading":"Deploying to Cloudflare staging","verifying":"Verifying deployment and private access"}
                             body+='<section class="panel"><h2>'+ui.esc(stages.get(view.get("phase"),"Publishing"))+'</h2><p>Keep the Codespace running while publication is in progress.</p><a class="button secondary" href="/staging-publication">Refresh status</a></section>'
                         elif kind=="current":
-                            body+='<section class="panel"><h2>Approved edits are deployed</h2><p><strong>No pending approvals.</strong></p><p>'+str(view["count"])+' approved articles · '+str(view["changed_files"])+' changed files</p>'+ (('<p>'+str(view["gallery_count"])+' approved gallery revisions verified</p>') if view.get("gallery_count") else '') + (('<p>'+str(view["feature_count"])+' featured image revisions verified · '+str(view["media_count"])+' private image assets included</p>') if view.get("feature_count") else (('<p>'+str(view["media_count"])+' private image assets included</p>') if view.get("media_count") else '')) +'<p>Active Worker version: '+ui.esc(view["version"])+'</p><a class="button" href="'+ui.esc(view["url"])+'" target="_blank" rel="noopener noreferrer">Open staging website</a></section>'
+                            body+='<section class="panel"><h2>Approved edits are deployed</h2><p><strong>No pending approvals.</strong></p><p>'+str(view["count"])+' approved articles · '+str(view["changed_files"])+' changed files</p>'+ (('<p>'+str(view["gallery_count"])+' approved gallery revisions verified</p>') if view.get("gallery_count") else '') + (('<p>'+str(view["feature_count"])+' featured image revisions verified · '+str(view["media_count"])+' private image assets included</p>') if view.get("feature_count") else (('<p>'+str(view["media_count"])+' private image assets included</p>') if view.get("media_count") else '')) + (('<p>'+str(view["creation_count"])+' approved new articles verified</p>') if view.get("creation_count") else '')+'<p>Active Worker version: '+ui.esc(view["version"])+'</p><a class="button" href="'+ui.esc(view["url"])+'" target="_blank" rel="noopener noreferrer">Open staging website</a></section>'
                             scope=view.get("change_scope")
                             audited=False
                             if scope is None and q.get("scope")==["1"]:
@@ -553,7 +617,7 @@ class App:
                             if scope is None:
                                 body+='<section class="panel"><h2>Publication scope</h2><p>Inspect which types of files changed without publishing again. The audit may take a moment.</p><a class="button secondary" href="/staging-publication?scope=1">Audit changed files</a></section>'
                             else:
-                                labels={"approved_article_pages":"Edited article pages","linked_article_pages":"Other article pages with linked display copy","other_html_pages":"Homepage, archive and other page files","structured_data_files":"Structured data files","feed_files":"RSS feed files","other_files":"Other files"}
+                                labels={"approved_article_pages":"Approved article pages" if view.get("creation_count") else "Edited article pages","linked_article_pages":"Other article pages with linked display copy","other_html_pages":"Homepage, archive and other page files","structured_data_files":"Structured data files","feed_files":"RSS feed files","other_files":"Other files"}
                                 if (set(scope)!=set(labels) or any(type(v) is not int or v<0 for v in scope.values())
                                         or sum(scope.values())!=view["changed_files"]):
                                     raise ValueError("Invalid publication scope evidence")
@@ -572,10 +636,10 @@ class App:
                             body+='<section class="panel"><h2>Review pending approvals</h2><p><strong>'+str(view["count"])+' pending article changes</strong> · '+str(view.get("retained_count",0))+' already published and retained.</p><p class="muted">Previously deployed edits stay protected and are replayed internally from the frozen source. They are not new work. The existing Worker version remains available for rollback.</p><ul>'
                             for article in view["articles"]:
                                 label="Restore frozen source" if article.get("status")=="released" else ", ".join(article["fields"])
-                                body+='<li><a href="'+ui.esc(ui.article_link(article["slug"]))+'">'+ui.esc(article["headline"])+'</a> — '+ui.esc(label)+'</li>'
+                                body+='<li><a href="'+ui.esc((new.link(article["draft_id"]) if article.get("draft_id") else ui.article_link(article["slug"])))+'">'+ui.esc(article["headline"])+'</a> — '+ui.esc(label)+'</li>'
                             body+='</ul><p class="muted">Expected current version: '+ui.esc(view["version"])+'</p><form action="/staging-publication" method="post">'+field("token",session.csrf)+field("publication",nonce)+'<button>Publish approved changes to staging</button></form></section>'
                             if view.get("retained_articles"):
-                                body+='<section class="panel"><details><summary>Previously published ('+str(view["retained_count"])+')</summary><ul>'+''.join('<li><a href="'+ui.esc(ui.article_link(a["slug"]))+'">'+ui.esc(a["headline"])+'</a></li>' for a in view["retained_articles"])+'</ul></details></section>'
+                                body+='<section class="panel"><details><summary>Previously published ('+str(view["retained_count"])+')</summary><ul>'+''.join('<li><a href="'+ui.esc((new.link(a["draft_id"]) if a.get("draft_id") else ui.article_link(a["slug"])))+'">'+ui.esc(a["headline"])+'</a></li>' for a in view["retained_articles"])+'</ul></details></section>'
                         else:
                             body+='<section class="panel"><p class="notice">'+ui.esc(view["reason"])+'</p><a class="button secondary" href="/drafts">Return to drafts</a></section>'
                         return page("Publish to staging",body,"drafts")
@@ -690,18 +754,34 @@ class App:
                     ident=new.draft_id(f.get("id")); revision=revision_value(f.get("revision"))
                     saved=new.record(backend.new_read(ident),ident)
                     if not saved or saved["revision"]!=revision:raise PolicyError("This draft changed. Review its latest saved revision.")
+                    session.new_review=None
+                    if saved.get("approved"):raise PolicyError("This draft is already approved.")
                     try:
-                        result=check_first_publication(self.catalog.root,saved,self.directory,backend=backend,storage=self.storage)
+                        if creation_enabled:
+                            result,session.new_review=prepare_creation_review(self.catalog.root,backend,saved,self.directory,self.storage)
+                        else:result=check_first_publication(self.catalog.root,saved,self.directory,backend=backend,storage=self.storage)
                     except PreflightError as error:
                         return page("Site-engine rehearsal blocked",new.preview(saved,csrf=session.csrf,can_check=True,error=str(error)),"new-articles","409 Conflict")
                     if new.record(backend.new_read(ident),ident)!=saved:
                         raise PolicyError("The draft changed during rehearsal. Run the check again.")
-                    return page("Site-engine rehearsal",new.preview(saved,csrf=session.csrf,can_check=True,rehearsal=result),"new-articles")
+                    return page("Site-engine rehearsal",new.preview(saved,csrf=session.csrf,can_check=True,rehearsal=result,creation_review=session.new_review),"new-articles")
+                if path=="/new-article-approve":
+                    if not creation_enabled:return send("403 Forbidden","Private staging publisher required.","text/plain")
+                    review=session.new_review
+                    if (not review or not secrets.compare_digest(f.get("review",""),review["nonce"])
+                            or f.get("private_consent")!="1"):
+                        raise PolicyError("Confirm the exact private first-publication review.")
+                    session.new_review=None
+                    commit_creation_review(self.catalog.root,backend,self.directory,self.storage,review)
+                    ident=review["event"]["draft_id"]
+                    return page("New article approved",'<h1>New article approved for staging</h1><p>The exact saved revision and route are reserved. Nothing has been deployed or published to the live site.</p><a class="button secondary" href="'+ui.esc(new.link(ident))+'">Return to article</a> <a class="button" href="/staging-publication">Review staging publication</a>',"new-articles")
                 if path=="/new-article":
                     if not new_enabled:return send("404 Not Found","New article drafts are private staging only.","text/plain")
                     ident=new.draft_id(f.get("id")); revision=revision_value(f.get("revision"),zero=True)
                     # Explicit CAS for the *new draft UUID*; no legacy article identity or approval rows.
                     prior=new.record(backend.new_read(ident),ident)
+                    if prior and prior.get("approved"):raise PolicyError("Approved first-publication drafts are locked until source integration.")
+                    session.new_review=None
                     if revision!=(prior["revision"] if prior else 0):
                         return page("Draft changed",'<h1>Another editor saved this draft</h1><p><a href="'+ui.esc(new.link(ident))+'">Open latest revision</a></p>'+new.recovery_fields(f),"new-articles","409 Conflict")
                     try:

@@ -77,7 +77,7 @@ def review_queue(active, events, history, version):
         if not found:
             for event in events:
                 pub = event["publication_id"]
-                if event["kind"] == "approve":
+                if event["kind"] in ("approve","create"):
                     previous[pub] = event
                 elif event["kind"] == "release":
                     previous.pop(pub, None)
@@ -89,6 +89,9 @@ def review_queue(active, events, history, version):
         if not found or len(previous) != last["approved_articles"]:
             raise ValueError("Published approval baseline is not in the verified ledger")
     def describe(entry, status):
+        if entry.get("kind")=="create":
+            return {"slug":entry["slug"],"fields":["new article"],"headline":entry["draft"]["headline"],
+                    "draft_id":entry["draft_id"],"status":status}
         return {"slug":entry["slug"],"fields":sorted(entry["locks"]),
                 "headline":entry["locks"].get("headline",{}).get("desired",entry["slug"]),
                 "status":status}
@@ -148,7 +151,7 @@ class StagingPublisher:
                 if verified != head:
                     raise ValueError("Approval chain changed during review")
                 if not active:
-                    return {"status": "empty", "reason": "Approve a saved text or retained-gallery revision before publishing."}
+                    return {"status": "empty", "reason": "Approve a saved article revision before publishing."}
                 try:
                     staging_approvals(active,media_enabled=self.storage is not None)
                 except ValueError:
@@ -162,6 +165,7 @@ class StagingPublisher:
                             "gallery_count":released.get("readback",{}).get("approved_gallery_articles",0),
                             "feature_count":released.get("readback",{}).get("approved_feature_articles",0),
                             "media_count":released.get("readback",{}).get("private_media_assets",0),
+                            "creation_count":released.get("readback",{}).get("approved_new_articles",0),
                             "url": "https://" + cloud.HOST}
                 try:
                     pending, retained = review_queue(active, events, history, version)
@@ -196,6 +200,8 @@ class StagingPublisher:
                     if verified!=head or head!=last["ledger_head"]:
                         raise ValueError("Approval head changed during audit")
                     slugs,_=staging_approvals(active,media_enabled=self.storage is not None)
+                    if any(e.get("kind")=="create" for e in active.values()):
+                        raise ValueError("Creation release scope must be present in its verified release receipt")
                     overlay=w/"overlay"
                     replay(self.workspace/"source",db,overlay,public_presentation=True,private_staging=True)
                     manifest=validate_overlay(self.workspace/"source",overlay,head,private_staging=True)
@@ -257,4 +263,3 @@ class StagingPublisher:
             print("TCT_STAGING_PUBLISH_FAILED", type(error).__name__, locations, flush=True)
             with self._lock:
                 self._job = {"status": "failed", "phase": self._job.get("phase", "unknown")}
-
