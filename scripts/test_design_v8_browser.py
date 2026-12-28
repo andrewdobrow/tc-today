@@ -1,12 +1,13 @@
 """Release gate: smoke-test real production HTML after the V8 adapter."""
 from pathlib import Path
 import os
+import json
 from functools import partial
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from threading import Thread
 from playwright.sync_api import sync_playwright
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(os.environ.get('TCT_DESIGN_ROOT', Path(__file__).resolve().parents[1])).resolve()
 server = ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,directory=str(ROOT)))
 Thread(target=server.serve_forever,daemon=True).start()
 origin=f'http://127.0.0.1:{server.server_port}'
@@ -506,6 +507,17 @@ with sync_playwright() as p:
     page.goto(origin+'/?cat=sports',wait_until='domcontentloaded')
     page.locator('.homepage-v2.tct-v8-ready').wait_for()
     assert page.locator('#articlesGrid > .mv-grid-ad').count()==0
+    if os.environ.get("TCT_DESIGN_ROOT"):
+        # Artifact-specific compatibility: this older partner landing page
+        # deliberately consumes the existing ranking report, not the app feed.
+        ranking = json.loads((ROOT/"data/top-stories-ranking-report.json").read_text())
+        expected = ["/articles/"+row["slug"]+".html" for row in ranking["selected"][:4]
+                    if row.get("slug") and row.get("headline")]
+        assert expected
+        page.goto(origin+"/partners/treasure-coast-community-news.html",wait_until="domcontentloaded")
+        links=page.locator("[data-membership-top-stories] .membership-story-card-link")
+        links.first.wait_for()
+        assert links.evaluate_all("(nodes) => nodes.map(a => new URL(a.href).pathname)") == expected
     browser.close()
 server.shutdown()
 print('PASS: production V8 browser smoke test, article photo, category navigation, mobile drawer and utility pages.')
