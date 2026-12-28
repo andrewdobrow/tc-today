@@ -844,6 +844,27 @@ FORWARD_IDENTITY_VERSION = "1.7"
 FORWARD_IDENTITY_RECENT_DAYS = 30
 CURRENT_RUN_EDITORIAL_IDENTITIES = {}
 CURRENT_RUN_CUSTOM_PUBLICATION_BINDINGS = []
+# A scored match is candidate evidence, never permission to sacrifice an existing
+# public permalink. Activated by the production entrypoint, not isolated tests.
+CURRENT_RUN_COMMITTED_PERMALINKS = frozenset()
+CURRENT_RUN_COMMITTED_ALIAS_TARGETS = {}
+CURRENT_RUN_PERMALINK_REVIEW = []
+
+def _auto_redirect_source_allowed(slug, target_slug=""):
+    slug = str(slug or "")
+    target_slug = str(target_slug or "")
+    if slug in CURRENT_RUN_COMMITTED_PERMALINKS:
+        if target_slug:
+            item = {"source_slug": slug, "target_slug": target_slug,
+                    "reason": "previously_published_permalink_requires_editor_approval"}
+            if item not in CURRENT_RUN_PERMALINK_REVIEW:
+                CURRENT_RUN_PERMALINK_REVIEW.append(item)
+        return False
+    prior_target = CURRENT_RUN_COMMITTED_ALIAS_TARGETS.get(slug)
+    if prior_target and target_slug and prior_target != target_slug:
+        return False
+    return True
+
 CROSS_SOURCE_IDENTITY_OBSERVATIONS = []
 CURRENT_RUN_QUARANTINED_STORY_IDS = set()
 CURRENT_RUN_TIMELINE_INCOHERENT_STORY_IDS = set()
@@ -28507,6 +28528,8 @@ def _migrate_archive_entry_to_claim_aligned_slug(
     new_slug = _claim_aligned_slug(item, entry, archive, today=today)
     if not old_slug or not new_slug or old_slug == new_slug:
         return None
+    if not _auto_redirect_source_allowed(old_slug, new_slug):
+        return None
 
     articles_dir = Path(articles_dir)
     old_path = articles_dir / f"{old_slug}.html"
@@ -28649,6 +28672,8 @@ def _repair_exact_headline_incident_duplicates(archive, articles_dir, output_roo
             source_slug = str(duplicate.get("slug") or "")
             target_slug = str(canonical.get("slug") or "")
             if not source_slug or not target_slug or source_slug == target_slug:
+                continue
+            if not _auto_redirect_source_allowed(source_slug, target_slug):
                 continue
             removed.add(source_slug)
             _merge_category_memberships(
@@ -30541,6 +30566,9 @@ def _repair_recent_late_reprint_archive_duplicates(archive, output_root, *, phas
         source_slug = str(row.get("slug") or "")
         target_slug = str(canonical.get("slug") or "")
         if not source_slug or not target_slug or source_slug == target_slug:
+            survivors.append(row)
+            continue
+        if not _auto_redirect_source_allowed(source_slug, target_slug):
             survivors.append(row)
             continue
         removed.add(source_slug)
@@ -32862,6 +32890,11 @@ def _repair_recent_semantic_archive_duplicates(
     duplicate_redirects = 0
     material_update_redirects = 0
     for row in recent:
+        # Historical articles remain active and can serve as candidates for new items.
+        # Never compose a retroactive update or redirect one based on model scoring.
+        if str(row.get("slug") or "") in CURRENT_RUN_COMMITTED_PERMALINKS:
+            survivors.append(row)
+            continue
         candidate_pool = [
             prior for prior in survivors
             if str(prior.get("slug") or "") not in removed
@@ -33133,6 +33166,8 @@ def _repair_verified_martin_cocaine_operation_duplicate(archive, report):
     removed = set()
     for duplicate in sorted(duplicates, key=_publication_canonical_key):
         source_slug = str(duplicate.get("slug") or "")
+        if not _auto_redirect_source_allowed(source_slug, MARTIN_COCAINE_OPERATION_CANONICAL_SLUG):
+            continue
         removed.add(source_slug)
         _merge_category_memberships(
             canonical,
@@ -34932,6 +34967,8 @@ def _reconcile_canonical_publication_ledger(archive, identity_index, output_root
             slug = str(duplicate.get("slug") or "")
             if not slug or slug == canonical_slug:
                 continue
+            if not _auto_redirect_source_allowed(slug, canonical_slug):
+                continue
             pair_authorized, pair_evidence = _published_pair_can_share_permalink(
                 duplicate, canonical, identity_index
             )
@@ -35164,6 +35201,8 @@ def apply_canonical_story_cleanup(archive, articles_dir, output_root):
         # authority side of the matrix. Skip their candidate-side feature preparation.
         if candidate.get("is_custom") or candidate.get("authoritative_custom"):
             continue
+        if str(candidate.get("slug") or "") in CURRENT_RUN_COMMITTED_PERMALINKS:
+            continue
         best = None
         best_confidence = 0
         candidate_inputs = _custom_identity_inputs(candidate, authority=False)
@@ -35254,6 +35293,8 @@ def apply_canonical_story_cleanup(archive, articles_dir, output_root):
             source_slug = duplicate.get("slug", "")
             if not source_slug or source_slug == canonical.get("slug") or source_slug in existing_redirect_sources:
                 continue
+            if not _auto_redirect_source_allowed(source_slug, canonical.get("slug")):
+                continue
             removed_slugs.add(source_slug)
             existing_redirect_sources.add(source_slug)
             redirects.append({
@@ -35314,6 +35355,8 @@ def apply_canonical_story_cleanup(archive, articles_dir, output_root):
             source_slug = duplicate["slug"]
             if source_slug in existing_redirect_sources:
                 continue
+            if not _auto_redirect_source_allowed(source_slug, canonical.get("slug")):
+                continue
             pair_authorized, pair_evidence = _published_pair_can_share_permalink(
                 duplicate, canonical
             )
@@ -35356,6 +35399,8 @@ def apply_canonical_story_cleanup(archive, articles_dir, output_root):
         for duplicate in active:
             source_slug = str(duplicate.get("slug") or "")
             if not source_slug or source_slug == canonical.get("slug"):
+                continue
+            if not _auto_redirect_source_allowed(source_slug, canonical.get("slug")):
                 continue
             pair_authorized, pair_evidence = _published_pair_can_share_permalink(
                 duplicate, canonical
@@ -35475,7 +35520,7 @@ def apply_canonical_story_cleanup(archive, articles_dir, output_root):
                 target_date = _redirect_slug_date(canonical.get("slug"))
                 if not source_date or not target_date or abs((source_date - target_date).days) > 21:
                     continue
-                if source_slug in PROTECTED_STANDALONE_SLUGS:
+                if source_slug in PROTECTED_STANDALONE_SLUGS or not _auto_redirect_source_allowed(source_slug, canonical.get("slug")):
                     continue
                 if _explicit_unique_custom_slug(duplicate) or _explicit_unique_custom_slug(canonical):
                     continue
@@ -35940,6 +35985,9 @@ def apply_canonical_story_cleanup(archive, articles_dir, output_root):
     safe_redirects = []
     rejected_redirects = []
     for record in redirects:
+        if not _auto_redirect_source_allowed(record.get("source_slug"), record.get("target_slug")):
+            removed_slugs.discard(str(record.get("source_slug") or ""))
+            continue
         subject_conflict = _missing_person_redirect_subject_conflict(
             str(record.get("source_headline") or ""),
             str(record.get("target_headline") or ""),
@@ -36381,6 +36429,23 @@ def enforce_canonical_redirects(archive, articles_dir, output_root, current_run_
         }
 
     records = list(merged.values())[-CANONICAL_REDIRECT_LIMIT:]
+    # Last writer must not invent, change or enforce a new redirect for an
+    # established substantive public URL, irrespective of which producer
+    # supplied the record. Checked-in editor retirement rules are the only
+    # in-engine exception (exact source and target, never a model score).
+    approved = _source_retirement_policy_by_slug(output_root)
+    for record in records:
+        source = str(record.get("source_slug") or "")
+        target = str(record.get("target_slug") or "")
+        p = approved.get(source) or {}
+        permitted = p.get("action") == "canonical_redirect" and p.get("target_slug") == target
+        if not permitted and not _auto_redirect_source_allowed(source, target):
+            raise RuntimeError(f"Published-permalink ownership violation: {source} -> {target}")
+    review_path = output_root / "data" / "published-permalink-review.json"
+    review_path.write_text(json.dumps({
+        "schema_version": 1, "protected_count": len(CURRENT_RUN_COMMITTED_PERMALINKS),
+        "review_candidates": CURRENT_RUN_PERMALINK_REVIEW,
+    }, indent=2), encoding="utf-8")
 
     # A cumulative redirect is destructive: it replaces the substantive article file
     # and emits a permanent 301.  Keep a hard regression barrier around the Ronald
@@ -36484,7 +36549,7 @@ def validate_archive_incident_uniqueness(archive, output_root):
                 left = archive_by_slug.get(left_row["slug"])
                 right = archive_by_slug.get(right_row["slug"])
                 authorized, evidence = _published_pair_can_share_permalink(left, right)
-                if authorized:
+                if authorized and not (left_row["slug"] in CURRENT_RUN_COMMITTED_PERMALINKS and right_row["slug"] in CURRENT_RUN_COMMITTED_PERMALINKS):
                     verified_pairs.append({
                         "left_slug": left_row["slug"],
                         "right_slug": right_row["slug"],
@@ -36513,7 +36578,7 @@ def validate_archive_incident_uniqueness(archive, output_root):
         verified = []
         for duplicate in ordered[1:]:
             evidence = _exact_headline_incident_evidence(duplicate, canonical)
-            if evidence.get("write_authorized"):
+            if evidence.get("write_authorized") and not (duplicate.get("slug") in CURRENT_RUN_COMMITTED_PERMALINKS and canonical.get("slug") in CURRENT_RUN_COMMITTED_PERMALINKS):
                 verified.append({
                     "slug": duplicate.get("slug", ""),
                     "headline": duplicate.get("headline", ""),
@@ -38271,6 +38336,8 @@ def _reconcile_archive_publication_identity(archive, identity_index):
                 continue
             source_slug = duplicate.get("slug", "")
             if not source_slug:
+                continue
+            if not _auto_redirect_source_allowed(source_slug, canonical.get("slug")):
                 continue
             removed.add(source_slug)
             group_removed += 1
@@ -44279,6 +44346,15 @@ def main():
     # prior run's canonical decision influence the next shadow comparison.
     SEMANTIC_PUBLICATION_SOURCE_OUTCOMES.clear()
     ASSIGNMENT_SHADOW_SEMANTIC_PAIR_CACHE.clear()
+    global CURRENT_RUN_COMMITTED_PERMALINKS, CURRENT_RUN_COMMITTED_ALIAS_TARGETS
+    global CURRENT_RUN_PERMALINK_REVIEW
+    CURRENT_RUN_COMMITTED_PERMALINKS = frozenset(
+        str(row.get("slug")) for row in load_archive(OUTPUT_DIR / "archive.json")
+        if isinstance(row, dict) and row.get("slug")
+    )
+    CURRENT_RUN_COMMITTED_ALIAS_TARGETS = _load_canonical_redirect_slug_map(OUTPUT_DIR)
+    CURRENT_RUN_PERMALINK_REVIEW = []
+    print(f"  Immutable published-permalink boundary: {len(CURRENT_RUN_COMMITTED_PERMALINKS)} established URLs")
     print("Treasure Coast Today — building site...")
     # Keep the July house-fire permalink out of all canonical matching inputs.
     from scripts.repair_cat_incident_permalink import repair as _repair_cat_permalink

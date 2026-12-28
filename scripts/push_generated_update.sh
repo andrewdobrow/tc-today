@@ -8,7 +8,7 @@ set -euo pipefail
 is_generated_conflict() {
   local path="$1"
   case "$path" in
-    data/custom_articles.json|data/manual_events.json)
+    archive.json|articles/*|data/canonical-redirects.json|_redirects|data/custom_articles.json|data/manual_events.json)
       return 1
       ;;
     sitemap.xml|feed.xml|archive.html|archive.json|rss.xml|data.json|story-registry.json|index.html|events.html|search.html|subscribe.html|account.html|weather.html)
@@ -185,6 +185,9 @@ git commit -m "Update: $(date -u '+%b %d %Y %H:%M UTC')"
 for attempt in 1 2 3; do
   echo "Push attempt ${attempt}/3: rebasing generated update onto latest main"
   rebase_onto_latest_main
+  # Re-read the actual latest main after rebase; automated output cannot undo
+  # a concurrent human permalink recovery or invent a historical redirect.
+  python scripts/verify_automatic_publication_transition.py --base origin/main
   if git push origin HEAD:main; then
     exit 0
   fi

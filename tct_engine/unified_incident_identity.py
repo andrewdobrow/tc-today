@@ -11,7 +11,7 @@ from email.utils import parsedate_to_datetime
 import re
 from typing import Any, Iterable, Mapping
 
-UNIFIED_INCIDENT_EVIDENCE_VERSION = 7
+UNIFIED_INCIDENT_EVIDENCE_VERSION = 8
 _STORY_EVIDENCE_CACHE: dict[tuple[Any, ...], tuple["UnifiedIncidentEvidence", ...]] = {}
 _STORY_EVIDENCE_CACHE_LIMIT = 10000
 
@@ -38,6 +38,8 @@ _GENERIC = frozenset({
 # rather than attempting a fuzzy place/person classifier.
 _NONPERSON_NAME_ALIASES = frozenset({
     "port st", "port saint", "st lucie", "saint lucie",
+    "mile marker", "lucie authorities", "deputy chief", "fire chief",
+    "traffic homicide", "highway patrol", "police department",
     "fort pierce", "port st lucie", "port saint lucie", "st lucie",
     "saint lucie", "st lucie county", "saint lucie county", "vero beach",
     "jensen beach", "hobe sound", "palm city", "port salerno", "indian river",
@@ -70,7 +72,7 @@ def _person_alias_key(value: object) -> str:
     parts = [token for token in _WORD_RE.findall(normalized) if token]
     while parts and parts[-1] in {"jr", "sr", "ii", "iii", "iv", "v"}:
         parts.pop()
-    if len(parts) < 2:
+    if len(parts) < 2 or any(token in {"authorities", "authority", "police", "sheriff", "deputy", "chief", "officer", "county", "mile", "marker", "highway", "patrol", "department", "district", "bureau", "city", "road", "boulevard", "avenue", "officials", "rescue"} for token in parts):
         return ""
     alias = f"{parts[0]} {parts[-1]}"
     return "" if alias in _NONPERSON_NAME_ALIASES else alias
@@ -236,6 +238,7 @@ def _person_names(text: str) -> set[str]:
     return {
         value for value in names
         if _norm(value) not in excluded
+        and _person_alias_key(value)
         and not any(
             token in {"county", "sheriff", "police", "office", "facility", "living"}
             for token in value.split()
@@ -405,6 +408,17 @@ def compare_unified_incident_evidence(
             people_a, people_b, distinctive_a, distinctive_b
         )
     effective_shared_people = shared_people or shared_person_aliases
+    # An alias must never bypass conflicting missing-person subject facts.
+    if incoming.family == "missing_person":
+        ages_a = {v for v in concepts_a if v.startswith("age_")}
+        ages_b = {v for v in concepts_b if v.startswith("age_")}
+        opposite_gender = (
+            ("missing_male_subject" in concepts_a and "missing_female_subject" in concepts_b)
+            or ("missing_female_subject" in concepts_a and "missing_male_subject" in concepts_b)
+        )
+        if opposite_gender or (ages_a and ages_b and not ages_a & ages_b):
+            return 0.0, ("Missing-person subject facts conflict",)
+
     shared_locations = locations_a & locations_b
     shared_agencies = agencies_a & agencies_b
     shared_distinctive = distinctive_a & distinctive_b
