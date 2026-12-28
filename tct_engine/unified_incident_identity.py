@@ -7,10 +7,11 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
 import re
 from typing import Any, Iterable, Mapping
 
-UNIFIED_INCIDENT_EVIDENCE_VERSION = 6
+UNIFIED_INCIDENT_EVIDENCE_VERSION = 7
 _STORY_EVIDENCE_CACHE: dict[tuple[Any, ...], tuple["UnifiedIncidentEvidence", ...]] = {}
 _STORY_EVIDENCE_CACHE_LIMIT = 10000
 
@@ -36,6 +37,7 @@ _GENERIC = frozenset({
 # missing-person identity anchor.  This list is intentionally local and explicit
 # rather than attempting a fuzzy place/person classifier.
 _NONPERSON_NAME_ALIASES = frozenset({
+    "port st", "port saint", "st lucie", "saint lucie",
     "fort pierce", "port st lucie", "port saint lucie", "st lucie",
     "saint lucie", "st lucie county", "saint lucie county", "vero beach",
     "jensen beach", "hobe sound", "palm city", "port salerno", "indian river",
@@ -233,7 +235,7 @@ def _person_names(text: str) -> set[str]:
     }
     return {
         value for value in names
-        if value not in excluded
+        if _norm(value) not in excluded
         and not any(
             token in {"county", "sheriff", "police", "office", "facility", "living"}
             for token in value.split()
@@ -251,7 +253,10 @@ def _iso(value: object) -> str:
         try:
             dt = datetime.fromisoformat(text.replace("Z", "+00:00"))
         except ValueError:
-            return ""
+            try:
+                dt = parsedate_to_datetime(text)
+            except (TypeError, ValueError, OverflowError):
+                return ""
     if dt.tzinfo is None:
         dt = dt.replace(tzinfo=timezone.utc)
     return dt.astimezone(timezone.utc).isoformat()
@@ -384,7 +389,9 @@ def compare_unified_incident_evidence(
         return 0.0, (f"Publication window days: {days:.1f}", "Within incident window: false")
 
     concepts_a, concepts_b = set(incoming.concepts), set(known.concepts)
-    people_a, people_b = set(incoming.people), set(known.people)
+    # Reject malformed geographic aliases even when reading legacy stored evidence.
+    people_a = {p for p in incoming.people if _person_alias_key(p)}
+    people_b = {p for p in known.people if _person_alias_key(p)}
     locations_a, locations_b = set(incoming.locations), set(known.locations)
     agencies_a, agencies_b = set(incoming.agencies), set(known.agencies)
     distinctive_a, distinctive_b = set(incoming.distinctive_tokens), set(known.distinctive_tokens)
@@ -410,6 +417,12 @@ def compare_unified_incident_evidence(
 
     confidence = 0.0
     qualified = False
+    # A traffic crash cannot be established by a person-like token alone.
+    # Names may be reporters, witnesses, or officials cited across incidents.
+    if incoming.family == "traffic_crash" and days is None:
+        return 0.0, ("Missing publication date for traffic crash identity",)
+    if incoming.family == "traffic_crash" and effective_shared_people and not shared_locations and distinctive_overlap < 0.50:
+        return 0.0, ("Traffic crash lacks independent incident corroboration",)
     if effective_shared_people:
         confidence = 0.94 + min(0.04, 0.01 * len(shared_concepts))
         # Missing-person first+surname aliases are intentionally treated as the same

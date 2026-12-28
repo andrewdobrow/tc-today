@@ -28364,6 +28364,8 @@ HISTORICAL_REDIRECT_STANDALONE_SLUGS = frozenset({
 # tests run before generation; the startup self-heal below restores their article
 # page and archive row from git history before the final redirect gate.
 EMERGENCY_RESTORABLE_STANDALONE_SLUGS = frozenset({
+    "2026-12-27-port-st-lucie-crash-kills-one-sends-two-to-hospital",
+    "2026-11-15-teen-airlifted-after-e-bike-and-vehicle-crash-on-us-highway-1-in-jensen-beach",
     "2026-08-08-port-st-lucie-police-investigate-death-of-77-year-old-man-found-in-pond-near-his",
     "2026-10-01-family-still-searching-8-months-after-fort-pierce-man-vanished",
 })
@@ -35467,6 +35469,13 @@ def apply_canonical_story_cleanup(archive, articles_dir, output_root):
                 except Exception:
                     direct_score, direct_trace = 0.0, ()
                 if direct_score < 0.86:
+                    continue
+                # Independent immutable publication dates are required for destructive redirects.
+                source_date = _redirect_slug_date(source_slug)
+                target_date = _redirect_slug_date(canonical.get("slug"))
+                if not source_date or not target_date or abs((source_date - target_date).days) > 21:
+                    continue
+                if source_slug in PROTECTED_STANDALONE_SLUGS:
                     continue
                 if _explicit_unique_custom_slug(duplicate) or _explicit_unique_custom_slug(canonical):
                     continue
