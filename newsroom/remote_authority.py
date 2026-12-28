@@ -140,7 +140,7 @@ def read_rows(snapshot,*,private_staging=False):
         e=json.loads(raw)
         if not isinstance(e,dict) or canonical_json(e)!=raw or e.get("previous")!=(rows[-1][2] if rows else GENESIS):
             raise RemoteError("Invalid shared chain")
-        if e.get("kind")=="create":
+        if e.get("kind") in ("create","withdraw_create"):
             if not private_staging:raise RemoteError("Private creation cannot enter production authority")
             from creation_authority import validate
             validate(e)

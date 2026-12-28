@@ -170,9 +170,10 @@ def render(root,work,events,*,engine,audience,design):
     rows=[];bodies={};pages={};identities={}
     presentation = article_presentation.shared_reference(root, archive)
     for event in sorted(events,key=lambda e:e["sequence"]):
-        e=validate(event,active=identities);identities[e["publication_id"]]=e;verify_local_media(root,e)
-        saved=payload_record(e);stamp=datetime.fromisoformat(e["approved_at"])
-        row=engine_row(engine,root,archive+rows,saved,e["photos"],stamp)
+        e=validate(event);require(e["publication_id"] not in identities and e["slug"] not in {x["slug"] for x in identities.values()},"Duplicate creation identity");identities[e["publication_id"]]=e;verify_local_media(root,e)
+        from creation_authority import first_stamp,identity
+        saved=payload_record(e);stamp=datetime.fromisoformat(first_stamp(e))
+        row=engine_row(engine,root,archive+rows,saved,e["photos"],stamp,identity=identity(e) if e.get("prior_approval") else None)
         require(row["slug"]==e["slug"] and row["publication_id"]==e["publication_id"],"Engine route differs from approved creation")
         row["ranking_eligible"]=True
         markup,body=rendered_page(engine,e["draft"],row)

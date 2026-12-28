@@ -121,9 +121,9 @@ def retained_gallery(approval):
     return {"slug":approval["slug"],"lead_url":approval["lead_url"],"photos":desired}
 
 
-def staging_approvals(active,*,media_enabled=False):
+def staging_approvals(active,*,media_enabled=False,allow_empty=False):
     """Allow verified staging-only creations and existing editorial approvals."""
-    if not active:
+    if not active and not allow_empty:
         raise ValueError("Approve a saved revision first")
     galleries={}
     for approval in active.values():
@@ -208,7 +208,9 @@ def commit_creations(candidate,work,base,commit,manifest,creations):
     return commit,tree,manifest
 
 def prepare(work, w, receipt, db, head, active,*,media_client=None):
-    slugs,galleries = staging_approvals(active,media_enabled=media_client is not None)
+    _,_,events=state(db)
+    withdrawals=[e for e in events if e["kind"]=="withdraw_create"]
+    slugs,galleries = staging_approvals(active,media_enabled=media_client is not None,allow_empty=bool(withdrawals))
     timings={};started=time.monotonic()
     candidate = work / "source"
     stage.require_disk_space(work,4*1024**3,"staging publication")
@@ -220,7 +222,7 @@ def prepare(work, w, receipt, db, head, active,*,media_client=None):
     overlay = work / "replay"
     print("Replaying approved editorial changes across public surfaces...", flush=True)
     creations=[e for e in active.values() if e.get("kind")=="create"]
-    creation_options={"exclude_creations":True} if creations else {}
+    creation_options={"exclude_creations":True} if creations or withdrawals else {}
     evidence = replay(candidate, db, overlay, public_presentation=True,private_staging=True,**creation_options)
     # Only file paths from the verified private manifest, never draft or report
     # contents, appear in local diagnostics. The guard below remains mandatory.
@@ -229,7 +231,7 @@ def prepare(work, w, receipt, db, head, active,*,media_client=None):
         if isinstance(path,str) and len(path)<=256 and all(ch.isalnum() or ch in "._/-" for ch in path):
             print("TCT_STAGING_REFERENCE_BLOCKED", path, flush=True)
     manifest = validate_overlay(candidate, overlay, head,private_staging=True)
-    if not manifest["files"] and not creations:
+    if not manifest["files"] and not creations and not withdrawals:
         raise ValueError("No approved publication changes relative to the frozen staging source")
     tree, _ = project_tree(repo, base, candidate, inventory(repo, base), overlay, work / "verify-index")
     apply_overlay(candidate, overlay, manifest)
@@ -256,6 +258,18 @@ def prepare(work, w, receipt, db, head, active,*,media_client=None):
                              **({"approved_galleries":galleries} if galleries else {}),
                              **({"approved_features":features} if features else {}))
     if creations:readback["approved_new_articles"]=len(creations)
+    if withdrawals:
+        # Rebuilding from the frozen source must not leave any article or
+        # discoverable reference to a withdrawn creation.
+        site=bundle/"site"
+        for e in withdrawals:
+            slug=e["slug"]
+            if (site/"articles"/(slug+".html")).exists():raise ValueError("Withdrawn article route still exists")
+            needle=slug.encode()
+            for path in site.rglob("*"):
+                if path.is_file() and path.suffix in (".html",".json",".xml") and needle in path.read_bytes():
+                    raise ValueError("Withdrawn article reference still exists: "+str(path.relative_to(site)))
+        readback["withdrawn_new_articles"]=len(withdrawals)
     timings["artifact_and_readback"]=round(time.monotonic()-started,3);started=time.monotonic()
     projection = work / "projection"
     projection.mkdir(mode=0o700)
@@ -332,7 +346,7 @@ def deploy_with_backend(workspace, expected, backend, token, *, expected_head=No
         with tempfile.TemporaryDirectory(prefix="candidate-", dir=folder) as tmp:
             work = Path(tmp)
             with mirror(backend.snapshot(), work,private_staging=True) as (ledger, head), closing(connect(ledger)) as db:
-                verified, active, _ = state(db)
+                verified, active, events = state(db)
                 if verified != head or (expected_head is not None and head != expected_head):
                     raise ValueError("Approvals changed since publication review; review the current head again")
                 client=None
@@ -342,7 +356,7 @@ def deploy_with_backend(workspace, expected, backend, token, *, expected_head=No
                 projection, details = prepare(work, w, receipt, db, head, active,media_client=client)
                 from staging_media import collect,validate_receipt
                 media_paths=tuple("/"+validate_receipt(r) for r in collect(active).values())
-                media_paths+=tuple("/articles/"+e["slug"]+".html" for e in active.values() if e.get("kind")=="create")
+                media_paths+=tuple(sorted({"/articles/"+e["slug"]+".html" for e in events if e.get("kind") in ("create","withdraw_create")}))
             if media_paths:cloud.access_check(extra_paths=media_paths)
             if progress is not None:
                 progress("validating")

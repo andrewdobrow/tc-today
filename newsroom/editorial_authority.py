@@ -177,7 +177,7 @@ def stage_values(path,*,private_staging=False):
 
 
 def state(db):
-    active={};head=GENESIS;events=[];slugs={}
+    active={};head=GENESIS;events=[];slugs={};withdrawn={}
     for seq,raw,ident in db.execute("SELECT seq,event,digest FROM events ORDER BY seq"):
         e=json.loads(raw)
         if seq!=len(events)+1 or e.get("sequence")!=seq or e.get("previous")!=head or e.get("version")!=VERSION or digest(e)!=ident:
@@ -186,12 +186,18 @@ def state(db):
         if not valid_slug(slug) or not isinstance(pub,str) or not pub:raise ValueError("Invalid approval identity")
         current=active.get(pub)
         if e.get("prior_approval")!=(current["id"] if current else None):raise ValueError("Broken publication approval ancestry")
-        if current and current.get("kind")=="create":
+        if current and current.get("kind")=="create" and e.get("kind") not in ("create","withdraw_create"):
             raise ValueError("A first-publication approval is immutable until source absorption")
-        if e.get("kind")=="create":
+        if any(pub==a["publication_id"] or slug==a["slug"] or e.get("draft_id")==a["draft_id"] for a in withdrawn.values()):
+            raise ValueError("Withdrawn article identity cannot be reused")
+        if e.get("kind")=="withdraw_create":
+            from creation_authority import validate
+            validate(e,active=active);withdrawn[pub]=current
+            del active[pub];slugs.pop(slug,None)
+        elif e.get("kind")=="create":
             from creation_authority import validate
             validate(e,active=active)
-            if slug in slugs:raise ValueError("Two approvals claim one canonical route")
+            if slug in slugs and slugs[slug]!=pub:raise ValueError("Two approvals claim one canonical route")
             active[pub]=dict(e,id=ident);slugs[slug]=pub
         elif e.get("kind")=="approve":
             if slug in slugs and slugs[slug]!=pub:raise ValueError("Two approvals claim one canonical route")
@@ -362,8 +368,8 @@ def replay(root,db,output,*,allow_simulated=False,public_presentation=False,priv
     if output.exists() or output.is_relative_to(root) or root.is_relative_to(output):raise ValueError("Choose a new private replay directory outside source")
     ledger=Path(db.execute("PRAGMA database_list").fetchone()[2]).resolve()
     if ledger.is_relative_to(root):raise ValueError("Private authority ledger must stay outside publication checkout")
-    head,active,_=state(db)
-    if any(e.get("kind")=="create" for e in active.values()):
+    head,active,events=state(db)
+    if any(e.get("kind") in ("create","withdraw_create") for e in events):
         if not private_staging or not exclude_creations:
             raise ValueError("First-publication events require the isolated creation projection")
         active={pub:e for pub,e in active.items() if e.get("kind")!="create"}

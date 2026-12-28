@@ -84,6 +84,55 @@ class CreationContract(unittest.TestCase):
                 pending,retained=review_queue(active,events,[(2,None,release2)],"version")
                 self.assertFalse(pending);self.assertEqual(len(retained),2)
 
+    def test_article_lifecycle_preserves_identity_and_rejects_reuse(self):
+        from datetime import timedelta
+        from editorial_authority import GENESIS,connect,state,append
+        from remote_authority import mirror,RemoteError
+        from staging_publication import review_queue
+        from contextlib import closing
+        import new_article as new
+        e=self.sample();e["previous"]=GENESIS
+        first_id=authority.digest(e)
+        prior=dict(e,id=first_id)
+        active={e["publication_id"]:prior}
+        record=authority.payload_record(e)
+        record.update(revision=2,approved={"revision":1,"slug":e["slug"],"digest":first_id})
+        record["payload"]=dict(record["payload"],headline="A corrected headline on a later day")
+        self.assertEqual(new.reserved_route(new.record(record,record["id"])),e["slug"])
+        self.assertFalse(new.current(record))
+        result={"slug":e["slug"],"publication_id":e["publication_id"],
+                "material":{k:e[k] for k in ("photos","proofs","receipts")}}
+        edited=authority.event(record,result,first_id,2,GENERATION,NOW+timedelta(days=2),active)
+        self.assertEqual(authority.first_stamp(edited),e["approved_at"])
+        edited_id=authority.digest(edited)
+        active={e["publication_id"]:dict(edited,id=edited_id)}
+        record["approved"]={"revision":2,"slug":e["slug"],"digest":edited_id}
+        withdrawn=authority.withdrawal(record,edited_id,3,GENERATION,NOW+timedelta(days=2),active)
+        with tempfile.TemporaryDirectory() as tmp:
+            with closing(connect(Path(tmp)/"ledger.sqlite",create=True)) as db:
+                append(db,e);append(db,edited)
+                head,live,events=state(db)
+                self.assertEqual(live[e["publication_id"]]["draft"]["headline"],record["payload"]["headline"])
+                deployed={"status":"verified","active_version":"version","ledger_head":first_id,"approved_articles":1}
+                pending,_=review_queue(live,events,[(1,None,deployed)],"version")
+                self.assertEqual(pending[0]["status"],"revised")
+                append(db,withdrawn)
+                head,live,events=state(db)
+                self.assertFalse(live)
+                pending,_=review_queue(live,events,[(1,None,deployed)],"version")
+                self.assertEqual(pending[0]["status"],"withdrawn")
+                recreated=dict(e,previous=head,sequence=4)
+                append(db,recreated)
+                with self.assertRaises(ValueError):state(db)
+        raw=[{"seq":i+1,"event_json":first.canonical_json(x),"digest":authority.digest(x)}
+             for i,x in enumerate((e,edited,withdrawn))]
+        snapshot={"version":1,"sequence":3,"head":raw[-1]["digest"],"events":raw}
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(RemoteError):
+                with mirror(snapshot,tmp):pass
+            with mirror(snapshot,tmp,private_staging=True) as (path,_),closing(connect(path)) as db:
+                self.assertFalse(state(db)[1])
+
     def test_preserve_existing_feed_items_and_photo_authority(self):
         def rss(slug,photo,title):
             xml='<rss xmlns:media="http://search.yahoo.com/mrss/"><channel><lastBuildDate>today</lastBuildDate><item><title>'+title+'</title><guid>'+SITE+'/articles/'+slug+'.html</guid><media:content url="'+photo+'"/></item></channel></rss>'
@@ -199,6 +248,32 @@ def update_news_sitemap(rows):return update_sitemap(rows)
 
 
 
+    def test_corrected_creation_projection_preserves_original_publication(self):
+        from datetime import timedelta
+        photo=SITE+"/images/rehearsal.webp"
+        original=material_event(saved(photo),NOW,first.local_photo(self.root,photo))
+        ident=authority.digest(original)
+        record=authority.payload_record(original)
+        record.update(revision=2,approved={"revision":1,"slug":original["slug"],"digest":ident})
+        record["payload"]=dict(record["payload"],headline="Corrected news headline")
+        result={"slug":original["slug"],"publication_id":original["publication_id"],
+                "material":{k:original[k] for k in ("photos","proofs","receipts")}}
+        revision=authority.event(record,result,ident,2,GENERATION,NOW+timedelta(days=1),
+                                 {original["publication_id"]:dict(original,id=ident)})
+        work=self.runtime/"corrected"
+        projection.prepare(self.root,work,[revision])
+        rows=json.loads((work/"rendered/archive.json").read_text())
+        row=rows[0]
+        self.assertEqual(row["headline"],"Corrected news headline")
+        self.assertEqual(row["slug"],original["slug"])
+        self.assertEqual(row["publication_id"],original["publication_id"])
+        self.assertEqual(row["first_published"],format_datetime(NOW))
+        self.assertEqual(len(rows),len(self.old)+1)
+        self.assertEqual(rows[1:],self.old)
+        feed=ET.fromstring((work/"rendered/feed.xml").read_text())
+        self.assertEqual(feed.findtext("./channel/item/title"),"Corrected news headline")
+        self.assertEqual(feed.findtext("./channel/item/guid"),SITE+"/articles/"+original["slug"]+".html")
+
     def test_git_candidate_creation_preserves_prior_edit_and_exact_delta(self):
         from cms_cloudflare_publish import commit_creations
         import hosted_staging as stage
@@ -269,6 +344,24 @@ class RealCreationIntegration(unittest.TestCase):
             self.assertEqual(app["hero"],old_app["hero"]);self.assertEqual(app["top_stories"],old_app["top_stories"])
             self.assertIn({"slug":e["slug"]},app["more_news"])
             self.assertEqual(json.loads((output/"data/story-index.json").read_text())["stories"][e["slug"]]["url"],"/"+article)
+            # Recheck a later-day correction against the unchanged original
+            # route/date using the actual engine, not the fixture renderer.
+            from datetime import timedelta
+            ident=authority.digest(e)
+            revised=dict(record,revision=2,payload=dict(record["payload"],headline="Stuart TCT corrected release rehearsal fixture"),
+                         approved={"revision":1,"slug":e["slug"],"digest":ident})
+            later=now+timedelta(days=1)
+            with tempfile.TemporaryDirectory(dir=tmp) as rehearsal:
+                evidence=first.prepare(ROOT,revised,rehearsal,now=later,identity=authority.identity(e),include_material=True)
+            revision=authority.event(revised,evidence,ident,2,GENERATION,later,{e["publication_id"]:dict(e,id=ident)})
+            revised_work=Path(tmp)/"revised"
+            projection.prepare(ROOT,revised_work,[revision])
+            revised_rows=json.loads((revised_work/"rendered/archive.json").read_text())
+            self.assertEqual(revised_rows[0]["headline"],revised["payload"]["headline"])
+            self.assertEqual(revised_rows[0]["publication_id"],rows[0]["publication_id"])
+            self.assertEqual(revised_rows[0]["slug"],rows[0]["slug"])
+            self.assertEqual(revised_rows[0]["first_published"],rows[0]["first_published"])
+            self.assertEqual(revised_rows[1:],archive)
             self.assertEqual(baseline,digest_surfaces())
             print("TCT_FIRST_PUBLICATION_PROJECTION",json.dumps({"mode":"private-rehearsal-only","production_enabled":False,
                    "archive_before":len(archive),"archive_after":len(rows),"projected_files":len(files),"source_unchanged":True},sort_keys=True))

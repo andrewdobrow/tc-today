@@ -26,7 +26,7 @@ def digest(obj):
 
 
 def spec(event):
-    return {k:event[k] for k in sorted(FIELDS-{"stage_digest","version","kind","sequence","previous","prior_approval"})}
+    return {k:event[k] for k in sorted(set(event)-{"id"}-{"stage_digest","version","kind","sequence","previous","prior_approval"})}
 
 
 def payload_record(event):
@@ -34,18 +34,33 @@ def payload_record(event):
             "payload":event["draft"],"saved_at":event["approved_at"]}
 
 
+def first_stamp(e):
+    return e.get("first_published",e["approved_at"])
+
+
+def identity(e):
+    return {"slug":e["slug"],"publication_id":e["publication_id"],"first_published":first_stamp(e)}
+
+
 def validate(event, *, active=None):
     e={k:v for k,v in event.items() if k!="id"}
-    if (set(e)!=FIELDS or e["kind"]!="create" or type(e["version"]) is not int or e["version"]!=1
-            or type(e["sequence"]) is not int or e["sequence"]<1 or e["prior_approval"] is not None
+    if e.get("kind")=="withdraw_create":
+        return validate_withdrawal(e,active=active)
+    revision=e.get("prior_approval") is not None
+    if (set(e)!=(FIELDS|{"first_published"} if revision else FIELDS) or e["kind"]!="create" or type(e["version"]) is not int or e["version"]!=1
+            or type(e["sequence"]) is not int or e["sequence"]<1 or (revision and not HASH.fullmatch(str(e["prior_approval"])))
             or not HASH.fullmatch(str(e["previous"])) or not GENERATION.fullmatch(str(e["source_generation"]))
             or not HASH.fullmatch(str(e["stage_digest"])) or e["stage_digest"]!=digest(spec(e))):
         raise ValueError("Invalid private creation approval")
     stamp=datetime.fromisoformat(e["approved_at"])
     if stamp.tzinfo is None or stamp.microsecond:raise ValueError("Invalid reviewed publication timestamp")
     new.draft_id(e["draft_id"])
-    p,originals=check_draft(payload_record(e),stamp)
-    slug=new.proposed_slug(p)
+    first=datetime.fromisoformat(first_stamp(e))
+    if first.tzinfo is None or first.microsecond or first>stamp:raise ValueError("Invalid first publication date")
+    p,originals=check_draft(payload_record(e),first)
+    slug=e["slug"] if revision else new.proposed_slug(p)
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}-[a-z0-9][a-z0-9-]{0,79}",slug) or slug.endswith("-") or slug[:10]!=p["publish_on"]:
+        raise ValueError("Invalid reserved route")
     pub="publication:"+sha(slug.encode())[:24]
     if not slug or e["slug"]!=slug or e["publication_id"]!=pub or e["source_digest"]!=digest(p):
         raise ValueError("Creation identity or saved draft digest mismatch")
@@ -76,7 +91,14 @@ def validate(event, *, active=None):
             raise ValueError("Creation photo must be frozen first-party bytes or approved private media")
     if used!=set(by_digest) or total>128*1024*1024:raise ValueError("Unused or oversized creation image receipt")
     if active is not None:
+        prior=active.get(pub)
+        if revision:
+            if (not prior or prior.get("kind")!="create" or prior.get("id")!=e["prior_approval"]
+                    or identity(prior)!=identity(e) or prior["draft_id"]!=e["draft_id"]
+                    or prior["saved_revision"]>=e["saved_revision"]):
+                raise ValueError("Creation revision does not extend its reserved identity")
         for other in active.values():
+            if revision and other is prior:continue
             if (other["publication_id"]==pub or other["slug"]==slug
                     or other.get("draft_id")==e["draft_id"]
                     or other.get("kind")=="create" and other["draft"]["headline"].casefold()==p["headline"].casefold()
@@ -92,6 +114,12 @@ def event(saved,result,head,sequence,generation,stamp,active):
        "draft_id":saved["id"],"saved_revision":saved["revision"],"draft":saved["payload"],
        "photos":material["photos"],"proofs":material["proofs"],"receipts":material["receipts"],
        "source_generation":generation,"source_digest":digest(saved["payload"])}
+    reservation=saved.get("approved")
+    if reservation:
+        prior=active.get(e["publication_id"])
+        if not prior or reservation.get("withdrawn") or reservation["digest"]!=prior.get("id"):
+            raise ValueError("Reserved revision changed")
+        e.update(prior_approval=prior["id"],first_published=first_stamp(prior))
     e["stage_digest"]=digest(spec(e))
     return validate(e,active=active)
 
@@ -102,3 +130,38 @@ def verify_local_media(root,e):
         if proof["url"].startswith("https://treasurecoast.today/"):
             if local_photo(root,proof["url"])!=proof:
                 raise ValueError("Approved first-publication image bytes changed")
+
+
+WITHDRAW_FIELDS={"version","kind","sequence","previous","prior_approval","publication_id","slug",
+                 "draft_id","saved_revision","approved_at","source_generation","stage_digest"}
+
+def validate_withdrawal(e,*,active=None):
+    if (set(e)!=WITHDRAW_FIELDS or e["kind"]!="withdraw_create" or type(e["version"]) is not int or e["version"]!=1
+            or type(e["sequence"]) is not int or e["sequence"]<1
+            or any(not HASH.fullmatch(str(e[k])) for k in ("previous","prior_approval","stage_digest"))
+            or not GENERATION.fullmatch(str(e["source_generation"]))
+            or not re.fullmatch(r"\d{4}-\d{2}-\d{2}-[a-z0-9][a-z0-9-]{0,79}",e["slug"])
+            or e["publication_id"]!="publication:"+sha(e["slug"].encode())[:24]
+            or type(e["saved_revision"]) is not int or not 1<=e["saved_revision"]<=500
+            or e["stage_digest"]!=digest(spec(e))):
+        raise ValueError("Invalid creation withdrawal")
+    new.draft_id(e["draft_id"])
+    stamp=datetime.fromisoformat(e["approved_at"])
+    if stamp.tzinfo is None or stamp.microsecond:raise ValueError("Invalid withdrawal timestamp")
+    if active is not None:
+        prior=active.get(e["publication_id"])
+        if (not prior or prior.get("kind")!="create" or prior.get("id")!=e["prior_approval"]
+                or prior["slug"]!=e["slug"] or prior["draft_id"]!=e["draft_id"]
+                or e["saved_revision"]<prior["saved_revision"]):
+            raise ValueError("Withdrawal must reference the current creation")
+    return e
+
+def withdrawal(saved,head,sequence,generation,stamp,active):
+    reservation=saved.get("approved") or {}
+    prior=next((e for e in active.values() if e.get("id")==reservation.get("digest")),None)
+    if not prior or reservation.get("withdrawn"):raise ValueError("No active creation to withdraw")
+    e=dict(version=1,kind="withdraw_create",sequence=sequence,previous=head,prior_approval=prior["id"],
+           publication_id=prior["publication_id"],slug=prior["slug"],draft_id=saved["id"],
+           saved_revision=saved["revision"],approved_at=stamp.isoformat(),source_generation=generation)
+    e["stage_digest"]=digest(spec(e))
+    return validate_withdrawal(e,active=active)

@@ -43,16 +43,19 @@ class FakeBackend:
         old=self.new_read(ident)
         if revision!=(old["revision"] if old else 0):raise RemoteError("stale")
         r={"id":ident,"revision":revision+1,"payload":payload,"saved_at":"2026-12-27T19:00:00+00:00"}
+        if old and old.get("approved"):
+            if old["approved"].get("withdrawn"):raise RemoteError("withdrawn")
+            r["approved"]=old["approved"]
         self.store.new_drafts[ident]=r
         return copy.deepcopy(r)
     def new_approve(self,event):
         from content_contract import canonical_json,sha
         saved=self.store.new_drafts[event["draft_id"]]
-        if (self.actor!="publisher" or saved.get("approved") or saved["revision"]!=event["saved_revision"]
+        if (self.actor!="publisher" or (saved.get("approved") or {}).get("withdrawn") or (saved.get("approved") or {}).get("digest")!=event["prior_approval"] or saved["revision"]!=event["saved_revision"]
             or self.store.chain["head"]!=event["previous"]):raise RemoteError("stale")
         raw=canonical_json(event);ident=sha(raw.encode());seq=self.store.chain["sequence"]+1
         self.store.chain={"version":1,"head":ident,"sequence":seq,"events":self.store.chain["events"]+[{"seq":seq,"event_json":raw,"digest":ident}]}
-        saved["approved"]={"revision":saved["revision"],"slug":event["slug"],"digest":ident}
+        saved["approved"]={"revision":saved["revision"],"slug":event["slug"],"digest":ident,"withdrawn":event["kind"]=="withdraw_create"}
         self.store.approvals+=1
         return {"status":"committed","digest":ident,"sequence":seq}
     def read(self,slug):return copy.deepcopy(self.store.drafts.get(slug))
@@ -211,11 +214,34 @@ class SharedEditorTests(unittest.TestCase):
             self.assertEqual(self.store.approvals,1)
             self.assertIsNone(ps.new_review)
             page=self.request(new.link(ident),cookie=pc)
-            self.assertIn("This exact revision is approved",page["body"])
-            self.assertNotIn('form="article-form">Save draft',page["body"])
+            self.assertIn("Approved for staging",page["body"])
+            self.assertIn('form="article-form">Save draft',page["body"])
             self.request("/new-article-approve","POST",{"token":ps.csrf,"review":nonce,"private_consent":"1"},pc)
             self.assertEqual(self.store.approvals,1)
             self.assertGreaterEqual(check_engine.call_count,3)
+            # Saving into a reserved draft does not change the deployment head.
+            prior=self.store.chain["head"]
+            revised=dict(record["payload"],headline="Corrected published headline")
+            outcome=self.request("/new-article","POST",dict(revised,token=ps.csrf,id=ident,revision="1"),pc)
+            self.assertEqual(outcome["status"],"303 See Other")
+            self.assertEqual(self.store.chain["head"],prior)
+            self.assertIn("Unapproved edits",self.request(new.link(ident),cookie=pc)["body"])
+            review=self.request("/new-article-engine-check","POST",dict(check,revision="2"),pc)
+            self.assertIn("Approve article revision for staging",review["body"])
+            nonce=ps.new_review["nonce"]
+            self.request("/new-article-approve","POST",{"token":ps.csrf,"review":nonce,"private_consent":"1"},pc)
+            self.assertEqual(self.store.approvals,2)
+            self.assertEqual(self.store.new_drafts[ident]["approved"]["slug"],slug)
+            denied=self.request("/new-article-withdraw-review","POST",dict(check,token=es.csrf,revision="2"),ec)
+            self.assertEqual(denied["status"],"403 Forbidden")
+            page=self.request("/new-article-withdraw-review","POST",dict(check,revision="2"),pc)
+            self.assertIn("Approve withdrawal",page["body"])
+            nonce=ps.new_review["nonce"]
+            self.request("/new-article-withdraw","POST",{"token":ps.csrf,"review":nonce,"private_consent":"1"},pc)
+            self.assertEqual(self.store.approvals,3)
+            page=self.request(new.link(ident),cookie=pc)
+            self.assertIn("Withdrawn",page["body"])
+            self.assertNotIn('form="article-form">Save draft',page["body"])
 
     def test_review_blocks_new_draft_and_changed_source(self):
         save_values(self.catalog,self.pub,self.slug,0,self.article["digest"],self.values())

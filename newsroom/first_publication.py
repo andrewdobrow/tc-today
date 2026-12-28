@@ -130,15 +130,16 @@ def verify_photos(root, photos, backend=None, storage=None):
     return mapped, proofs
 
 
-def prepare(root, saved, directory, *, backend=None, storage=None, now=None, include_material=False):
+def prepare(root, saved, directory, *, backend=None, storage=None, now=None, include_material=False, identity=None):
     """Run one read-only bounded engine check; return small private evidence only."""
     root = Path(root).resolve()
     directory = Path(directory).resolve()
     require(not directory.is_relative_to(root), "Use a private runtime directory outside the frozen source.")
     now = now or datetime.now(ET_ZONE)
-    p, photos = check_draft(saved, now)
+    p, photos = check_draft(saved, datetime.fromisoformat(identity["first_published"]) if identity else now)
     mapped, proofs = verify_photos(root, photos, backend, storage)
     payload = {"saved": saved, "photos": mapped, "proofs": proofs, "now": now.isoformat()}
+    if identity:payload["identity"]=identity
     raw = canonical_json(payload).encode()
     require(len(raw) <= MAX_INPUT, "First-publication rehearsal input exceeds the limit.")
     # No production credentials, Git access, or network in the renderer child.
@@ -176,11 +177,12 @@ def prepare(root, saved, directory, *, backend=None, storage=None, now=None, inc
         return result
 
 
-def engine_row(engine, root, archive, saved, photos, stamp):
+def engine_row(engine, root, archive, saved, photos, stamp, identity=None):
     p = saved["payload"]
     # Use the engine's exact normalization, not the approximate draft preview.
     slug = engine._validated_custom_requested_slug(p["publish_on"] + "-" + engine.slugify(p["headline"]))
-    require(engine.slugify(p["headline"]) and slug == new.proposed_slug(p), "The headline cannot form a canonical route.")
+    if identity:slug=engine._validated_custom_requested_slug(identity["slug"])
+    require((identity and slug==identity["slug"] and slug[:10]==p["publish_on"]) or (engine.slugify(p["headline"]) and slug == new.proposed_slug(p)), "The headline cannot form a canonical route.")
     custom_id = "cms-" + saved["id"]
     row = {
         "slug": slug, "headline": p["headline"], "teaser": p["teaser"], "body": p["body"],
@@ -201,6 +203,7 @@ def engine_row(engine, root, archive, saved, photos, stamp):
     row["custom_body_hash"] = engine._custom_body_hash(row["body"])
     row["custom_fingerprint"] = engine._custom_story_fingerprint(row["headline"], row["teaser"])
     engine._ensure_publication_identity_fields(row)
+    require(not identity or row["publication_id"]==identity["publication_id"], "Reserved publication identity changed.")
     # Check exact paths, both directions of redirects, retired slugs/headlines
     # and previous identities, including article rows outside the CMS catalog.
     redirects = read_json(root / "data/canonical-redirects.json", dict)
@@ -326,6 +329,8 @@ def sandbox(work):
 def child(root, work, payload):
     saved = payload["saved"]
     stamp = datetime.fromisoformat(payload["now"]).astimezone(ET_ZONE).replace(microsecond=0)
+    identity=payload.get("identity")
+    if identity:stamp=datetime.fromisoformat(identity["first_published"])
     p, originals = check_draft(saved, stamp)
     photos = payload["photos"]
     proofs = payload["proofs"]
@@ -348,7 +353,7 @@ def child(root, work, payload):
     from scripts import build_audience_features as audience, apply_design_v8 as design
     import article_presentation
     archive = read_json(root / "archive.json", list)
-    row = engine_row(engine, root, archive, saved, photos, stamp)
+    row = engine_row(engine, root, archive, saved, photos, stamp,identity=identity)
     # No call to main(), load_custom_articles(), normal generation, archive
     # repair or publish. RSS receives ONLY the new row in isolated output.
     engine.OUTPUT_DIR = work

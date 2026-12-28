@@ -92,7 +92,7 @@ class Backend(Remote):
         if self._url!="https://utnmiraoegzopctpzxdg.supabase.co" or event["source_generation"]!=self.generation:
             raise PolicyError("New article approval requires the isolated staging generation.")
         raw=canonical_json(event);ident=sha(raw.encode())
-        result=self.rpc("new_draft_approve",p_expected_head=event["previous"],p_event_json=raw,p_digest=ident)
+        result=self.rpc("new_draft_withdraw" if event["kind"]=="withdraw_create" else "new_draft_approve",p_expected_head=event["previous"],p_event_json=raw,p_digest=ident)
         if (not isinstance(result,dict) or result.get("digest")!=ident
                 or result.get("sequence")!=event["sequence"] or result.get("status") not in ("committed","already_committed")):
             raise RemoteError("Approval acknowledgement uncertain; reopen the draft before retrying.")
@@ -425,20 +425,30 @@ def creation_state(backend,directory):
         return head,active,len(events)+1
 
 
+def creation_identity(saved,active):
+    from creation_authority import identity
+    if not saved.get("approved"):return None
+    reservation=saved["approved"]
+    prior=next((e for e in active.values() if e.get("id")==reservation["digest"]),None)
+    if not prior or prior.get("kind")!="create" or prior["draft_id"]!=saved["id"] or new.withdrawn(saved):
+        raise PolicyError("Reserved article changed. Reopen the draft.")
+    return identity(prior)
+
+
 def prepare_creation_review(root,backend,saved,directory,storage):
     from first_publication import prepare, ET_ZONE
     from creation_authority import event
     from creation_projection import prepare as project
     from datetime import datetime
-    if saved.get("approved"):raise PolicyError("This draft is already approved.")
+    if new.current(saved) or new.withdrawn(saved):raise PolicyError("This draft is already approved or withdrawn.")
     stamp=datetime.now(ET_ZONE).replace(microsecond=0)
     head,active,sequence=creation_state(backend,directory)
-    result=prepare(root,saved,directory,backend=backend,storage=storage,now=stamp,include_material=True)
+    result=prepare(root,saved,directory,backend=backend,storage=storage,now=stamp,include_material=True,identity=creation_identity(saved,active))
     approval=event(saved,result,head,sequence,backend.generation,stamp,active)
     # Rehearse all immutable new article identities together before adding
     # another to the chain. Existing edit replay runs again at deployment.
     with tempfile.TemporaryDirectory(prefix="creation-review-",dir=directory) as tmp:
-        paths=project(root,Path(tmp)/"projection",[e for e in active.values() if e.get("kind")=="create"]+[approval])
+        paths=project(root,Path(tmp)/"projection",[e for e in active.values() if e.get("kind")=="create" and e["draft_id"]!=saved["id"]]+[approval])
     if creation_state(backend,directory)[0]!=head or new.record(backend.new_read(saved["id"]),saved["id"])!=saved:
         raise PolicyError("The saved draft or approval queue changed during review. Review again.")
     return {k:v for k,v in result.items() if k!="material"},{
@@ -455,12 +465,12 @@ def commit_creation_review(root,backend,directory,storage,review):
     if stamp.astimezone(ET_ZONE).date()!=datetime.now(ET_ZONE).date():
         raise PolicyError("Publication date changed. Review the draft again.")
     ident=expected["draft_id"];saved=new.record(backend.new_read(ident),ident)
-    if not saved or saved.get("approved") or saved["revision"]!=expected["saved_revision"]:
+    if not saved or new.current(saved) or new.withdrawn(saved) or saved["revision"]!=expected["saved_revision"]:
         raise PolicyError("Draft changed or was already approved. Reopen it.")
     head,active,sequence=creation_state(backend,directory)
     if head!=expected["previous"] or sequence!=expected["sequence"] or backend.generation!=expected["source_generation"]:
         raise PolicyError("Approval queue or generation changed. Review the draft again.")
-    result=prepare(root,saved,directory,backend=backend,storage=storage,now=stamp,include_material=True)
+    result=prepare(root,saved,directory,backend=backend,storage=storage,now=stamp,include_material=True,identity=creation_identity(saved,active))
     actual=event(saved,result,head,sequence,backend.generation,stamp,active)
     if actual!=expected:raise PolicyError("Reviewed draft or photo bytes changed. Review again.")
     # The RPC atomically compares the saved revision, approval head and
@@ -592,7 +602,7 @@ class App:
                         if path=="/new-article-export":
                             return send("200 OK",json.dumps(saved,ensure_ascii=False,indent=2),"application/json; charset=utf-8",
                                 [("Content-Disposition",'attachment; filename="new-article-draft.json"')])
-                        route=new.proposed_slug(saved["payload"])
+                        route=new.reserved_route(saved)
                         collision=False
                         if route:
                             with self.catalog.article(route,None) as (_,article):
@@ -637,7 +647,7 @@ class App:
                                 body+='<section class="panel"><h2>Rebuild staging article presentation</h2><p>The published new article used an older layout. Rebuild the same approved revisions with the current free-news template. No editorial changes or new approvals.</p></section>'
                             body+='<section class="panel"><h2>Review pending approvals</h2><p><strong>'+str(view["count"])+' pending article changes</strong> · '+str(view.get("retained_count",0))+' already published and retained.</p><p class="muted">Previously deployed edits stay protected and are replayed internally from the frozen source. They are not new work. The existing Worker version remains available for rollback.</p><ul>'
                             for article in view["articles"]:
-                                label="Restore frozen source" if article.get("status")=="released" else ", ".join(article["fields"])
+                                label="Withdraw new article" if article.get("status")=="withdrawn" else "Restore frozen source" if article.get("status")=="released" else ", ".join(article["fields"])
                                 body+='<li><a href="'+ui.esc((new.link(article["draft_id"]) if article.get("draft_id") else ui.article_link(article["slug"])))+'">'+ui.esc(article["headline"])+'</a> — '+ui.esc(label)+'</li>'
                             body+='</ul><p class="muted">Expected current version: '+ui.esc(view["version"])+'</p><form action="/staging-publication" method="post">'+field("token",session.csrf)+field("publication",nonce)+'<button>'+('Rebuild staging presentation' if view.get('presentation_refresh') else 'Publish approved changes to staging')+'</button></form></section>'
                             if view.get("retained_articles"):
@@ -757,20 +767,49 @@ class App:
                     saved=new.record(backend.new_read(ident),ident)
                     if not saved or saved["revision"]!=revision:raise PolicyError("This draft changed. Review its latest saved revision.")
                     session.new_review=None
-                    if saved.get("approved"):raise PolicyError("This draft is already approved.")
+                    if new.current(saved) or new.withdrawn(saved):raise PolicyError("This draft is already approved or withdrawn.")
                     try:
                         if creation_enabled:
                             result,session.new_review=prepare_creation_review(self.catalog.root,backend,saved,self.directory,self.storage)
-                        else:result=check_first_publication(self.catalog.root,saved,self.directory,backend=backend,storage=self.storage)
+                        else:
+                            _,active,_=creation_state(backend,self.directory)
+                            result=check_first_publication(self.catalog.root,saved,self.directory,backend=backend,storage=self.storage,identity=creation_identity(saved,active))
                     except PreflightError as error:
                         return page("Site-engine rehearsal blocked",new.preview(saved,csrf=session.csrf,can_check=True,error=str(error)),"new-articles","409 Conflict")
                     if new.record(backend.new_read(ident),ident)!=saved:
                         raise PolicyError("The draft changed during rehearsal. Run the check again.")
                     return page("Site-engine rehearsal",new.preview(saved,csrf=session.csrf,can_check=True,rehearsal=result,creation_review=session.new_review),"new-articles")
+                if path=="/new-article-withdraw-review":
+                    if not creation_enabled:return send("403 Forbidden","Private staging publisher required.","text/plain")
+                    from creation_authority import withdrawal
+                    from first_publication import ET_ZONE
+                    from datetime import datetime
+                    ident=new.draft_id(f.get("id"));saved=new.record(backend.new_read(ident),ident)
+                    if not saved or saved["revision"]!=revision_value(f.get("revision")):raise PolicyError("Draft changed; reopen it.")
+                    head,active,sequence=creation_state(backend,self.directory)
+                    approved=withdrawal(saved,head,sequence,backend.generation,datetime.now(ET_ZONE).replace(microsecond=0),active)
+                    nonce=secrets.token_urlsafe(32)
+                    session.new_review={"nonce":nonce,"event":approved,"expires":time.monotonic()+REVIEW_SECONDS}
+                    return page("Review withdrawal",'<h1>Withdraw article from private staging</h1><p>'+ui.esc(approved["slug"])+'.html</p><p>The next verified release removes this article and its listing/feed references. Its history and permalink are permanently reserved. Pending edits will not be published.</p><form method="post" action="/new-article-withdraw"><input type="hidden" name="token" value="'+ui.esc(session.csrf)+'"><input type="hidden" name="review" value="'+ui.esc(nonce)+'"><label><input type="checkbox" required name="private_consent" value="1"> Withdraw this exact article from private staging only.</label><p><button>Approve withdrawal</button></p></form>',"new-articles")
+                if path=="/new-article-withdraw":
+                    if not creation_enabled:return send("403 Forbidden","Private staging publisher required.","text/plain")
+                    review=session.new_review
+                    if (not review or review["event"]["kind"]!="withdraw_create" or time.monotonic()>review["expires"]
+                        or not secrets.compare_digest(f.get("review",""),review["nonce"]) or f.get("private_consent")!="1"):
+                        raise PolicyError("Review and confirm the exact withdrawal.")
+                    session.new_review=None
+                    expected=review["event"];ident=expected["draft_id"];saved=new.record(backend.new_read(ident),ident)
+                    head,active,sequence=creation_state(backend,self.directory)
+                    from creation_authority import withdrawal
+                    from datetime import datetime
+                    if not saved or withdrawal(saved,head,sequence,backend.generation,datetime.fromisoformat(expected["approved_at"]),active)!=expected:
+                        raise PolicyError("Draft, approval, or generation changed. Review again.")
+                    backend.new_approve(expected)
+                    return page("Withdrawal approved",'<h1>Withdrawal approved</h1><p>The current site is unchanged until the next staging deployment.</p><a class="button" href="/staging-publication">Review staging publication</a>',"new-articles")
                 if path=="/new-article-approve":
                     if not creation_enabled:return send("403 Forbidden","Private staging publisher required.","text/plain")
                     review=session.new_review
-                    if (not review or not secrets.compare_digest(f.get("review",""),review["nonce"])
+                    if (not review or review["event"]["kind"]!="create" or not secrets.compare_digest(f.get("review",""),review["nonce"])
                             or f.get("private_consent")!="1"):
                         raise PolicyError("Confirm the exact private first-publication review.")
                     session.new_review=None
@@ -782,12 +821,13 @@ class App:
                     ident=new.draft_id(f.get("id")); revision=revision_value(f.get("revision"),zero=True)
                     # Explicit CAS for the *new draft UUID*; no legacy article identity or approval rows.
                     prior=new.record(backend.new_read(ident),ident)
-                    if prior and prior.get("approved"):raise PolicyError("Approved first-publication drafts are locked until source integration.")
+                    if prior and new.withdrawn(prior):raise PolicyError("Withdrawn article drafts are locked.")
                     session.new_review=None
                     if revision!=(prior["revision"] if prior else 0):
                         return page("Draft changed",'<h1>Another editor saved this draft</h1><p><a href="'+ui.esc(new.link(ident))+'">Open latest revision</a></p>'+new.recovery_fields(f),"new-articles","409 Conflict")
                     try:
                         p=new.validate(f,lambda refs:sm.require_refs(backend,self.storage,refs))
+                        if prior and prior.get("approved") and p["publish_on"]!=prior["payload"]["publish_on"]:raise ValueError("The original publication date cannot change.")
                     except (ValueError,TypeError,KeyError) as error:
                         # No unsanitized submitted HTML is rendered on the error page.
                         return page("Draft not saved",'<h1>Draft not saved</h1><p class="notice">'+ui.esc(str(error))+'</p>'+new.recovery_fields(f),"new-articles","409 Conflict")

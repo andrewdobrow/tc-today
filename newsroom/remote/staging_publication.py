@@ -79,7 +79,7 @@ def review_queue(active, events, history, version):
                 pub = event["publication_id"]
                 if event["kind"] in ("approve","create"):
                     previous[pub] = event
-                elif event["kind"] == "release":
+                elif event["kind"] in ("release","withdraw_create"):
                     previous.pop(pub, None)
                 else:
                     raise ValueError("Unsupported approval event")
@@ -98,7 +98,7 @@ def review_queue(active, events, history, version):
     pending = [describe(entry,"new" if pub not in previous else "revised")
                for pub,entry in active.items()
                if pub not in previous or entry["id"] != previous[pub]["id"]]
-    pending.extend(describe(entry,"released") for pub,entry in previous.items() if pub not in active)
+    pending.extend(describe(entry,"withdrawn" if entry["kind"]=="create" else "released") for pub,entry in previous.items() if pub not in active)
     retained = [describe(entry,"published") for pub,entry in active.items()
                 if pub in previous and entry["id"] == previous[pub]["id"]]
     return sorted(pending,key=lambda a:a["slug"]), sorted(retained,key=lambda a:a["slug"])
@@ -163,10 +163,10 @@ class StagingPublisher:
                 verified, active, events = state(db)
                 if verified != head:
                     raise ValueError("Approval chain changed during review")
-                if not active:
+                if not active and not any(e["kind"]=="withdraw_create" for e in events):
                     return {"status": "empty", "reason": "Approve a saved article revision before publishing."}
                 try:
-                    staging_approvals(active,media_enabled=self.storage is not None)
+                    staging_approvals(active,media_enabled=self.storage is not None,allow_empty=any(e["kind"]=="withdraw_create" for e in events))
                 except ValueError:
                     return {"status": "blocked", "reason": "New staging images require the dedicated private media machine and verified media approval. Restart in media-enabled publishing mode."}
                 refresh = bool(history and presentation_refresh_needed(history[-1][2], self.receipt["generation"])
@@ -212,14 +212,14 @@ class StagingPublisher:
             with tempfile.TemporaryDirectory(prefix="scope-audit-",dir=self.folder) as tmp:
                 w=Path(tmp)
                 with mirror(backend.snapshot(),w,private_staging=True) as (ledger,head),closing(connect(ledger)) as db:
-                    verified,active,_=state(db)
+                    verified,active,events=state(db)
                     if verified!=head or head!=last["ledger_head"]:
                         raise ValueError("Approval head changed during audit")
-                    slugs,_=staging_approvals(active,media_enabled=self.storage is not None)
+                    slugs,_=staging_approvals(active,media_enabled=self.storage is not None,allow_empty=any(e["kind"]=="withdraw_create" for e in events))
                     if any(e.get("kind")=="create" for e in active.values()):
                         raise ValueError("Creation release scope must be present in its verified release receipt")
                     overlay=w/"overlay"
-                    replay(self.workspace/"source",db,overlay,public_presentation=True,private_staging=True)
+                    replay(self.workspace/"source",db,overlay,public_presentation=True,private_staging=True,exclude_creations=any(e["kind"]=="withdraw_create" for e in events))
                     manifest=validate_overlay(self.workspace/"source",overlay,head,private_staging=True)
                     if (len(manifest["files"])!=last["changed_files"]
                             or len(slugs)!=last["approved_articles"]):
