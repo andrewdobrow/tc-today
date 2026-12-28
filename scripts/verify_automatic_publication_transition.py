@@ -111,6 +111,17 @@ def _stub_target(html):
     match = re.search(r'<link\b[^>]*rel=["\']canonical["\'][^>]*href=["\']([^"\']+)', html or "", re.I)
     return match.group(1) if match else None
 
+def _is_public_article(html):
+    return not _is_stub(html) and bool(
+        re.search(r'<h1[^>]+article-headline', html or "", re.I)
+        or ("NewsArticle" in (html or "") and "article-body" in (html or ""))
+    )
+
+def _orphan_page_violation(path, before, after):
+    if _is_public_article(before) and not _is_public_article(after):
+        return f"previously published article outside archive would be erased or replaced: {path}"
+    return None
+
 def _approved_alias_change(source, target, approvals):
     policy = approvals.get(source, {})
     return policy.get("action") == "canonical_redirect" and target in {
@@ -175,6 +186,20 @@ def verify(root, base):
             canonical = re.search(r'<link\b[^>]*rel=["\']canonical["\'][^>]*href=["\']([^"\']+)["\']', current, re.I)
             if canonical and not canonical.group(1).rstrip("/").endswith(f"/{path}"):
                 issues.append(f"committed article would declare another canonical: {slug}")
+    # A historical live article may already be missing from the archive. It
+    # still owns its public URL, independently of all mutable index records.
+    for path in changed_paths:
+        if not path.startswith("articles/") or not path.endswith(".html"):
+            continue
+        slug = path.removeprefix("articles/").removesuffix(".html")
+        if slug in old_rows or slug in prior or slug in approvals:
+            continue
+        old = _git_show(root, base, path, optional=True)
+        new_path = root / path
+        new_page = new_path.read_text(encoding="utf-8", errors="ignore") if new_path.is_file() else ""
+        issue = _orphan_page_violation(path, old, new_page)
+        if issue:
+            issues.append(issue)
     if issues:
         raise RuntimeError("PUBLICATION OWNERSHIP GATE BLOCKED AUTOMATION:\n" + "\n".join(dict.fromkeys(issues)))
     print(f"Published-permalink ownership verified against {base}: {len(old_rows)} prior articles, {len(prior)} prior redirects")

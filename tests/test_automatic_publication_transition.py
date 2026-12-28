@@ -1,4 +1,4 @@
-from scripts.verify_automatic_publication_transition import violations, _is_stub, alias_surface_violations, _host_redirects, _stub_target
+from scripts.verify_automatic_publication_transition import violations, _is_stub, alias_surface_violations, _host_redirects, _stub_target, _orphan_page_violation
 
 def article(slug="published", **kwargs):
     return dict(slug=slug, canonical_slug=slug, publication_id="publication:"+slug,
@@ -52,3 +52,9 @@ def test_conflicting_host_redirect_lines_fail_closed():
         pass
     else:
         raise AssertionError("duplicate conflicting redirects accepted")
+
+def test_orphaned_article_outside_archive_still_owns_its_url():
+    old='<h1 class="article-headline">Original story</h1><div class="article-body">Original reporting</div>'
+    new='<meta http-equiv="refresh" content="0;url=wrong">'
+    assert _orphan_page_violation("articles/orphan.html",old,new)
+    assert not _orphan_page_violation("articles/orphan.html",old,old)
