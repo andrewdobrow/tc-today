@@ -1,7 +1,7 @@
 {
   "schema_version": 5,
   "gate_version": "2.0",
-  "generated_at": "2026-12-27T23:53:20.273548+00:00",
+  "generated_at": "2026-12-28T02:52:33.525377+00:00",
   "policy": {
     "recent_window_days": 7,
     "max_candidates": 4,
@@ -62,20 +62,20 @@
     }
   },
   "summary": {
-    "evaluations": 22,
+    "evaluations": 23,
     "candidate_pairs": 0,
     "structured_conflict_overrides": 0,
     "model_calls": 0,
     "cache_hits": 0,
-    "no_candidate_passes": 22,
+    "no_candidate_passes": 23,
     "duplicates_preserved": 0,
     "canonical_updates_selected": 0,
-    "new_stories_allowed": 0,
+    "new_stories_allowed": 1,
     "retroactive_rows_retained": 22,
     "holds": 0,
     "retroactive_redirects": 0,
-    "registry_story_records_merged": 0,
-    "registry_aliases_written": 0,
+    "registry_story_records_merged": 1,
+    "registry_aliases_written": 1,
     "material_update_composer_calls": 0,
     "material_updates_applied": 0,
     "material_update_redirects": 0,
@@ -85,21 +85,21 @@
     "pre_generation_materiality_promotions": 0,
     "pre_generation_materiality_duplicates": 6,
     "pre_generation_materiality_holds": 0,
-    "pre_generation_materiality_model_calls": 1,
-    "pre_generation_materiality_cache_hits": 5,
-    "terminal_permalink_evaluations": 0,
-    "terminal_permalink_candidate_pairs": 0,
-    "terminal_permalink_model_calls": 0,
+    "pre_generation_materiality_model_calls": 0,
+    "pre_generation_materiality_cache_hits": 6,
+    "terminal_permalink_evaluations": 1,
+    "terminal_permalink_candidate_pairs": 12,
+    "terminal_permalink_model_calls": 1,
     "terminal_permalink_cache_hits": 0,
     "terminal_permalink_resolution_evaluations": 0,
     "terminal_permalink_resolution_model_calls": 0,
     "terminal_permalink_resolution_cache_hits": 0,
     "terminal_permalink_holds_resolved": 0,
     "terminal_permalink_new_authorized": 0,
-    "terminal_permalink_duplicates_blocked": 0,
+    "terminal_permalink_duplicates_blocked": 1,
     "terminal_permalink_updates_routed": 0,
     "terminal_permalink_holds": 0,
-    "late_published_skip_materiality_evaluations": 1,
+    "late_published_skip_materiality_evaluations": 0,
     "late_published_skip_materiality_promotions": 0
   },
   "pre_generation_materiality_decisions": [
@@ -176,8 +176,8 @@
       "eligibility_reason": "newer_source_requires_materiality_decision",
       "evaluated": true,
       "promoted": false,
-      "cache_hit": false,
-      "model_call": true,
+      "cache_hit": true,
+      "model_call": false,
       "action": "preserve_existing_canonical",
       "semantic_status": "validated",
       "semantic_action": "duplicate_use_existing_canonical",
@@ -725,16 +725,213 @@
         "reason": "No recent fuzzy candidates crossed the retrieval threshold.",
         "validation_errors": []
       }
+    },
+    {
+      "phase": "forward_publication",
+      "incoming_headline": "Fort Pierce apartment fire displaces seven adults; Red Cross provides aid",
+      "incoming_source_url": "https://cbs12.com/news/local/seven-adults-displaced-after-fort-pierce-apartment-fire-red-cross-treasure-coast-evacuation",
+      "incoming_story_id": "story_036592",
+      "candidates": [],
+      "decision": {
+        "status": "no_candidates",
+        "action": "new_story",
+        "selected_candidate_slug": "",
+        "same_real_world_event": false,
+        "material_new_update": false,
+        "independently_newsworthy_followup": false,
+        "confidence": 1.0,
+        "shared_anchors": [],
+        "novel_facts": [],
+        "reason": "No recent fuzzy candidates crossed the retrieval threshold.",
+        "validation_errors": []
+      }
+    },
+    {
+      "phase": "terminal_permalink_authority",
+      "gate_version": "1.2",
+      "resolution_version": "1.0",
+      "model": "gpt-6.1-sol",
+      "incoming_headline": "Fort Pierce apartment fire displaces seven adults; Red Cross provides aid",
+      "incoming_source_url": "https://cbs12.com/news/local/seven-adults-displaced-after-fort-pierce-apartment-fire-red-cross-treasure-coast-evacuation",
+      "incoming_story_id": "story_036592",
+      "candidates": [
+        {
+          "slug": "2026-12-27-fort-pierce-apartment-fire-affects-seven-adults-all-occupants-evacuate-safely",
+          "headline": "Fort Pierce apartment fire affects seven adults; all occupants evacuate safely",
+          "terminal_recall_tier": 1,
+          "terminal_recall_score": 0.8032,
+          "retrieval_score": 0.7632,
+          "reasons": [
+            "moderate_fuzzy_headline",
+            "publication_gap_0_days"
+          ]
+        },
+        {
+          "slug": "2026-12-18-fort-pierce-chimp-first-to-receive-a-pacemaker-has-normal-heart-reading",
+          "headline": "Fort Pierce chimp, first to receive a pacemaker, has normal heart reading",
+          "terminal_recall_tier": 1,
+          "terminal_recall_score": 0.505,
+          "retrieval_score": 0.492,
+          "reasons": [
+            "publication_gap_9_days"
+          ]
+        },
+        {
+          "slug": "2026-12-19-fort-pierce-police-search-for-missing-13-year-old-aaniya-wilson",
+          "headline": "Fort Pierce police confirm missing 13-year-old AA'Niya Wilson found safe",
+          "terminal_recall_tier": 1,
+          "terminal_recall_score": 0.501,
+          "retrieval_score": 0.482,
+          "reasons": [
+            "publication_gap_7_days"
+          ]
+        },
+        {
+          "slug": "2026-12-21-fort-pierce-revises-20-year-growth-plan-following-state-objections",
+          "headline": "Fort Pierce revises 20-year growth plan following state objections",
+          "terminal_recall_tier": 1,
+          "terminal_recall_score": 0.4483,
+          "retrieval_score": 0.4263,
+          "reasons": [
+            "publication_gap_6_days"
+          ]
+        },
+        {
+          "slug": "2026-12-20-fort-pierce-vero-beach-men-arrested-in-alleged-24000-scam-targeting-80-year-old",
+          "headline": "Fort Pierce, Vero Beach men arrested in alleged $24,000 scam targeting 80-year-old woman",
+          "terminal_recall_tier": 1,
+          "terminal_recall_score": 0.444,
+          "retrieval_score": 0.425,
+          "reasons": [
+            "publication_gap_7_days"
+          ]
+        },
+        {
+          "slug": "2026-12-19-fort-pierce-sunrise-boulevard-181-townhomes",
+          "headline": "Fort Pierce to consider 181-townhome development off Sunrise Boulevard",
+          "terminal_recall_tier": 1,
+          "terminal_recall_score": 0.4368,
+          "retrieval_score": 0.4208,
+          "reasons": [
+            "publication_gap_8_days"
+          ]
+        },
+        {
+          "slug": "2026-12-21-3-month-old-dies-after-being-found-in-toilet-at-fort-pierce-home",
+          "headline": "Woman charged with murder admitted putting Fort Pierce baby on toilet alive, report says",
+          "terminal_recall_tier": 1,
+          "terminal_recall_score": 0.4322,
+          "retrieval_score": 0.3982,
+          "reasons": [
+            "publication_gap_2_days"
+          ]
+        },
+        {
+          "slug": "2026-10-12-fort-pierce-ends-crabbys-dockside-lease-over-nearly-334000-debt",
+          "headline": "Fort Pierce terminates Crabby’s Dockside lease, holds off on lawsuit over nearly $334,000 debt",
+          "terminal_recall_tier": 1,
+          "terminal_recall_score": 0.43,
+          "retrieval_score": 0.405,
+          "reasons": [
+            "publication_gap_5_days"
+          ]
+        },
+        {
+          "slug": "2026-12-18-sgt-julio-torres-named-trooper-of-the-year-after-st-lucie-county-gunfire",
+          "headline": "Sgt. Julio Torres named Trooper of the Year after St. Lucie County gunfire",
+          "terminal_recall_tier": 1,
+          "terminal_recall_score": 0.4177,
+          "retrieval_score": 0.4047,
+          "reasons": [
+            "publication_gap_9_days"
+          ]
+        },
+        {
+          "slug": "2026-12-27-port-st-lucie-crash-kills-one-sends-two-to-hospital",
+          "headline": "Port St. Lucie crash kills one, sends two to hospital",
+          "terminal_recall_tier": 1,
+          "terminal_recall_score": 0.4067,
+          "retrieval_score": 0.3667,
+          "reasons": [
+            "publication_gap_0_days"
+          ]
+        },
+        {
+          "slug": "2026-12-16-port-st-lucie-driver-faces-upgraded-charge-in-fatal-scooter-hit-and-run",
+          "headline": "Port St. Lucie driver faces upgraded charge in fatal scooter hit-and-run",
+          "terminal_recall_tier": 1,
+          "terminal_recall_score": 0.4036,
+          "retrieval_score": 0.3966,
+          "reasons": [
+            "publication_gap_11_days"
+          ]
+        },
+        {
+          "slug": "2026-12-24-florida-animal-cruelty-hotline-draws-1665-calls-leads-to-rescues",
+          "headline": "Florida animal cruelty hotline draws 1,665 calls, leads to rescues",
+          "terminal_recall_tier": 1,
+          "terminal_recall_score": 0.3856,
+          "retrieval_score": 0.3546,
+          "reasons": [
+            "publication_gap_3_days"
+          ]
+        }
+      ],
+      "initial_decision": {
+        "status": "validated",
+        "action": "duplicate_use_existing_canonical",
+        "recommended_action": "duplicate_use_existing_canonical",
+        "selected_candidate_slug": "2026-12-27-fort-pierce-apartment-fire-affects-seven-adults-all-occupants-evacuate-safely",
+        "same_real_world_event": true,
+        "material_new_update": false,
+        "independently_newsworthy_followup": false,
+        "confidence": 0.99,
+        "shared_anchors": [
+          "Dec. 26 apartment fire on Ninth Street in Fort Pierce",
+          "Seven adults affected and receiving Red Cross assistance",
+          "Emergency financial assistance, health and mental health services, and recovery-resource referrals",
+          "Scene video showing smoke coming from the apartment roof"
+        ],
+        "novel_facts": [
+          "The incoming specifies North Ninth Street rather than Ninth Street."
+        ],
+        "reason": "The location, timing, seven affected adults, identical aid services and roof-smoke video establish the same fire. The canonical already covers the emergency assistance in greater detail. The street-direction clarification and displacement wording do not establish a material development or independently newsworthy follow-up.",
+        "validation_errors": [],
+        "consistency_repairs": []
+      },
+      "resolution_decision": {},
+      "decision": {
+        "status": "validated",
+        "action": "duplicate_use_existing_canonical",
+        "recommended_action": "duplicate_use_existing_canonical",
+        "selected_candidate_slug": "2026-12-27-fort-pierce-apartment-fire-affects-seven-adults-all-occupants-evacuate-safely",
+        "same_real_world_event": true,
+        "material_new_update": false,
+        "independently_newsworthy_followup": false,
+        "confidence": 0.99,
+        "shared_anchors": [
+          "Dec. 26 apartment fire on Ninth Street in Fort Pierce",
+          "Seven adults affected and receiving Red Cross assistance",
+          "Emergency financial assistance, health and mental health services, and recovery-resource referrals",
+          "Scene video showing smoke coming from the apartment roof"
+        ],
+        "novel_facts": [
+          "The incoming specifies North Ninth Street rather than Ninth Street."
+        ],
+        "reason": "The location, timing, seven affected adults, identical aid services and roof-smoke video establish the same fire. The canonical already covers the emergency assistance in greater detail. The street-direction clarification and displacement wording do not establish a material development or independently newsworthy follow-up.",
+        "validation_errors": [],
+        "consistency_repairs": []
+      }
     }
   ],
   "archive_repairs": [],
   "material_update_compositions": [],
   "material_updates": [],
   "registry_consolidation": {
-    "status": "no_changes",
+    "status": "consolidated",
     "directives_considered": 12,
-    "story_records_merged": 0,
-    "aliases_written": 0,
+    "story_records_merged": 1,
+    "aliases_written": 1,
     "already_consolidated": 0,
     "skipped": [
       {
@@ -1265,34 +1462,27 @@
       }
     ],
     "rejected_directives": [],
-    "merges": []
-  },
-  "late_published_skip_materiality_decisions": [
-    {
-      "phase": "late_published_skip_write_barrier",
-      "source_headline": "Seven people displaced after Fort Pierce apartment fire - WPEC",
-      "source_url": "https://cbs12.com/news/local/seven-adults-displaced-after-fort-pierce-apartment-fire-red-cross-treasure-coast-evacuation",
-      "canonical_slug": "2026-12-27-fort-pierce-apartment-fire-affects-seven-adults-all-occupants-evacuate-safely",
-      "canonical_headline": "Fort Pierce apartment fire affects seven adults; all occupants evacuate safely",
-      "identity_basis": "same_event_and_persistent_story_skip",
-      "eligibility_reason": "newer_source_requires_materiality_decision",
-      "evaluated": true,
-      "promoted": false,
-      "cache_hit": false,
-      "model_call": true,
-      "action": "preserve_existing_canonical",
-      "semantic_status": "validated",
-      "semantic_action": "duplicate_use_existing_canonical",
-      "confidence": 0.99,
-      "shared_anchors": [
-        "Dec. 26 apartment fire on Ninth Street in Fort Pierce",
-        "Seven adults affected",
-        "Video showing smoke coming from the roof",
-        "Red Cross emergency financial assistance, health and mental health services, and recovery-resource support"
-      ],
-      "novel_facts": [],
-      "reason": "The incoming article repeats the same fire and aid response already covered in greater detail by the canonical. Describing the seven adults receiving emergency aid as displaced does not establish a materially changed outcome, and no new investigative finding or consequential development is reported.",
-      "validation_errors": []
-    }
-  ]
+    "merges": [
+      {
+        "source_story_id": "story_036592",
+        "target_story_id": "story_036591",
+        "target_slug": "2026-12-27-fort-pierce-apartment-fire-affects-seven-adults-all-occupants-evacuate-safely",
+        "incoming_headline": "Fort Pierce apartment fire displaces seven adults; Red Cross provides aid",
+        "confidence": 0.99,
+        "shared_anchors": [
+          "Dec. 26 apartment fire on Ninth Street in Fort Pierce",
+          "Seven adults affected and receiving Red Cross assistance",
+          "Emergency financial assistance, health and mental health services, and recovery-resource referrals",
+          "Scene video showing smoke coming from the apartment roof"
+        ],
+        "reason": "The location, timing, seven affected adults, identical aid services and roof-smoke video establish the same fire. The canonical already covers the emergency assistance in greater detail. The street-direction clarification and displacement wording do not establish a material development or independently newsworthy follow-up.",
+        "relationship_type": "duplicate",
+        "novel_facts": [
+          "The incoming specifies North Ninth Street rather than Ninth Street."
+        ],
+        "resolved_source_story_id": "story_036592",
+        "resolved_target_story_id": "story_036591"
+      }
+    ]
+  }
 }
