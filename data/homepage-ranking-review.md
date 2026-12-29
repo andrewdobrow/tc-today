@@ -12,14 +12,15 @@
 
 | Rank | Current | Recommended | Score | Why |
 | ---: | --- | --- | ---: | --- |
-| 1 | Police seek SUV occupants as possible witnesses to fatal Port St. Lucie crash | Police seek SUV occupants as possible witnesses to fatal Port St. Lucie crash | 64 | importance 0; freshness 68.28; urgency 10/10; validated material update |
-| 2 | Florida Republicans back Trump’s Cuba strikes as Democrats question threat, legal authority | Florida Republicans back Trump’s Cuba strikes as Democrats question threat, legal authority | 54 | importance 0; freshness 78.75; urgency 9/10 |
-| 3 | Fort Pierce apartment fire affects seven adults; all occupants evacuate safely | Fort Pierce apartment fire affects seven adults; all occupants evacuate safely | 44 | importance 0; freshness 28.28; urgency 8/10 |
-| 4 | 11 of the best New Year’s Eve events on the Treasure Coast to ring in 2027 | 11 of the best New Year’s Eve events on the Treasure Coast to ring in 2027 | 37 | importance 0; freshness 33.67; urgency 6/10 |
+| 1 | Florida Republicans back Trump’s Cuba strikes as Democrats question threat, legal authority | Police seek SUV occupants as possible witnesses to fatal Port St. Lucie crash | 63 | importance 0; freshness 64.92; urgency 10/10; validated material update |
+| 2 | Police seek SUV occupants as possible witnesses to fatal Port St. Lucie crash | Florida Republicans back Trump’s Cuba strikes as Democrats question threat, legal authority | 53 | importance 0; freshness 75.39; urgency 9/10 |
+| 3 | Fort Pierce apartment fire affects seven adults; all occupants evacuate safely | Fort Pierce apartment fire affects seven adults; all occupants evacuate safely | 43 | importance 0; freshness 24.92; urgency 8/10 |
+| 4 | 11 of the best New Year’s Eve events on the Treasure Coast to ring in 2027 | 11 of the best New Year’s Eve events on the Treasure Coast to ring in 2027 | 36 | importance 0; freshness 30.31; urgency 6/10 |
 
 ## Recommended moves
 
-No top-deck moves recommended.
+- **Police seek SUV occupants as possible witnesses to fatal Port St. Lucie crash**: 2 → 1 — importance 0; freshness 64.92; urgency 10/10; validated material update
+- **Florida Republicans back Trump’s Cuba strikes as Democrats question threat, legal authority**: 1 → 2 — importance 0; freshness 75.39; urgency 9/10
 
 ## Guardrails
 
