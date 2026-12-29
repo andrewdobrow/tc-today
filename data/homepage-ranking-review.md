@@ -4,25 +4,26 @@
 
 ## Hero
 
-- Current: **Man arrested in Fort Pierce burglary, accused of lying beside sleeping child**
-- Recommended: **Man arrested in Fort Pierce burglary, accused of lying beside sleeping child**
+- Current: **Police seek Jeep after Port St. Lucie hit-and-run critically injures woman**
+- Recommended: **Police seek Jeep after Port St. Lucie hit-and-run critically injures woman**
 - Recommendation: KEEP (not enforced)
 
 ## Top Stories deck
 
 | Rank | Current | Recommended | Score | Why |
 | ---: | --- | --- | ---: | --- |
-| 1 | Missing Indian River County sisters, 14 and 17, may be headed to Miami | FWC reports customer information breach involving Go Outdoors Florida | 57 | importance 0; freshness 99.97; urgency 8/10 |
-| 2 | Florida Republicans back Trump’s Cuba strikes as Democrats question threat, legal authority | Missing Indian River County sisters, 14 and 17, may be headed to Miami | 55 | importance 0; freshness 65.33; urgency 9/10 |
-| 3 | FWC reports customer information breach involving Go Outdoors Florida | Florida Republicans back Trump’s Cuba strikes as Democrats question threat, legal authority | 51 | importance 0; freshness 65.34; urgency 9/10 |
-| 4 | Fort Pierce apartment fire affects seven adults; all occupants evacuate safely | Fort Pierce apartment fire affects seven adults; all occupants evacuate safely | 41 | importance 0; freshness 14.87; urgency 8/10 |
-| 5 | 11 of the best New Year’s Eve events on the Treasure Coast to ring in 2027 | 11 of the best New Year’s Eve events on the Treasure Coast to ring in 2027 | 34 | importance 0; freshness 20.26; urgency 6/10 |
+| 1 | Missing Indian River County sisters, 14 and 17, may be headed to Miami | FWC reports customer information breach involving Go Outdoors Florida | 56 | importance 0; freshness 96.73; urgency 8/10 |
+| 2 | Florida Republicans back Trump’s Cuba strikes as Democrats question threat, legal authority | Man arrested in Fort Pierce burglary, accused of lying beside sleeping child | 56 | importance 0; freshness 96.72; urgency 6/10 |
+| 3 | FWC reports customer information breach involving Go Outdoors Florida | Missing Indian River County sisters, 14 and 17, may be headed to Miami | 54 | importance 0; freshness 62.09; urgency 9/10 |
+| 4 | Man arrested in Fort Pierce burglary, accused of lying beside sleeping child | Florida Republicans back Trump’s Cuba strikes as Democrats question threat, legal authority | 50 | importance 0; freshness 62.1; urgency 9/10 |
+| 5 | Fort Pierce apartment fire affects seven adults; all occupants evacuate safely | Fort Pierce apartment fire affects seven adults; all occupants evacuate safely | 40 | importance 0; freshness 11.63; urgency 8/10 |
 
 ## Recommended moves
 
-- **FWC reports customer information breach involving Go Outdoors Florida**: 3 → 1 — importance 0; freshness 99.97; urgency 8/10
-- **Missing Indian River County sisters, 14 and 17, may be headed to Miami**: 1 → 2 — importance 0; freshness 65.33; urgency 9/10
-- **Florida Republicans back Trump’s Cuba strikes as Democrats question threat, legal authority**: 2 → 3 — importance 0; freshness 65.34; urgency 9/10
+- **FWC reports customer information breach involving Go Outdoors Florida**: 3 → 1 — importance 0; freshness 96.73; urgency 8/10
+- **Man arrested in Fort Pierce burglary, accused of lying beside sleeping child**: 4 → 2 — importance 0; freshness 96.72; urgency 6/10
+- **Missing Indian River County sisters, 14 and 17, may be headed to Miami**: 1 → 3 — importance 0; freshness 62.09; urgency 9/10
+- **Florida Republicans back Trump’s Cuba strikes as Democrats question threat, legal authority**: 2 → 4 — importance 0; freshness 62.1; urgency 9/10
 
 ## Guardrails
 
