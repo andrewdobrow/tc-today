@@ -22,7 +22,7 @@ from public_reference_projection import INDEXES, project_index
 from private_reference_policy import recognized_private_reference
 from stage_publish import (META,LD,ITEM,ANCHOR,APP,PROTECTED,OVERRIDES,AUTHORITY,esc,attr,
                            opener,set_attr,route,json_bytes,read_checked,sponsor_stage_eligible,
-                           sponsored_stage_transform,write_private_stage,card_publication_time_matches,archive_card_image_urls)
+                           sponsored_stage_transform,write_private_stage,card_matches_publication,bind_card_publication)
 
 CONTENT_LEDGER="data/article-content-overrides.json"
 COPY_VERSION=3
@@ -304,18 +304,12 @@ def patch_rss_copy(markup,row,new):
 
 def patch_data_copy(doc,row,rows,new,old_body,new_body,body_changed):
     count=0
-    unique=sum(x.get("headline")==row["headline"] for x in rows)==1
     def visit(obj):
         nonlocal count
         if isinstance(obj,list):
             for x in obj:visit(x)
         elif isinstance(obj,dict):
-            identity=obj.get("slug")==row["slug"] or route(obj.get("article_url") or obj.get("url"))==row["slug"]
-            title=obj.get("headline")==row["headline"] and "image_url" in obj
-            if identity or title:
-                if not identity and not (unique and obj.get("teaser")==row["teaser"] and obj.get("image_url") in archive_card_image_urls(row) and
-                    card_publication_time_matches(obj,row)):
-                    raise ValueError("Headline-only card cannot be safely matched to a publication")
+            if card_matches_publication(obj,row,rows):
                 old=copy.deepcopy(obj)
                 for k in ("headline","teaser"):
                     if k in obj:
@@ -324,7 +318,9 @@ def patch_data_copy(doc,row,rows,new,old_body,new_body,body_changed):
                 if body_changed and "body" in obj:
                     if normalized(obj["body"])!=normalized(old_body):raise ValueError("Mirrored data body differs from source article")
                     obj["body"]=new_body
-                if old!=obj:count+=1
+                if old!=obj:
+                    bind_card_publication(obj,row)
+                    count+=1
             for x in obj.values():visit(x)
     visit(doc);return count
 
@@ -368,7 +364,6 @@ def stage_copy(db,root,audit_path,slug,revision,dest):
     old_archive=read("archive.json");rows=json.loads(old_archive)
     matches=[r for r in rows if r.get("slug")==slug]
     if len(matches)!=1 or matches[0]!=row:raise ValueError("Archive selection changed")
-    if new["headline"]!=row["headline"] and any(r.get("slug")!=slug and normalized(r.get("headline","")).casefold()==normalized(new["headline"]).casefold() for r in rows):raise ValueError("Edited headline collides with another publication")
     record=matches[0];record.update(new)
     for key,field in (("seo_title","headline"),("meta_description","teaser")):
         if record.get(key) and record[key]==row[field]:record[key]=new[field]

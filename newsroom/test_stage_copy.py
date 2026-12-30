@@ -139,6 +139,51 @@ class CopyTests(unittest.TestCase):
         self.assertNotIn("Generated lead excerpt",out)
         self.assertTrue(any("Generated description differed" in x["reason"] for x in m["diagnostics"]))
 
+    def test_manual_edit_to_another_articles_headline_preserves_other_article(self):
+        self.save(headline=self.f.other["headline"])
+        before=self.f.tree()
+        other=dict(self.f.other)
+        self.stage()
+        rows=json.loads((self.dest/"rendered/archive.json").read_text())
+        self.assertEqual(rows[0]["headline"],other["headline"])
+        self.assertEqual(rows[1],other)
+        self.assertEqual(rows[0]["publication_id"],self.r["publication_id"])
+        self.assertEqual(self.f.tree(),before)
+
+    def test_legacy_same_headline_cards_use_exact_reference_not_title_ownership(self):
+        from copy import deepcopy
+        from stage_publish import patch_data_cards
+        from editorial_authority import project_data
+        row=self.r
+        other=dict(self.f.other,headline=row["headline"],teaser="Different reporting")
+        def card(r,explicit=False):
+            result={"headline":r["headline"],"teaser":r["teaser"],"image_url":r["image_url"],
+                    "published":r["first_published"]}
+            if explicit:result.update(slug=r["slug"],publication_id=r["publication_id"])
+            return result
+        original=[card(row),card(other),card(other,True)]
+        doc=deepcopy(original)
+        revised={"headline":"Revised headline","teaser":"New description"}
+        self.assertEqual(patch_data_copy(doc,row,[row,other],revised,"","",False),1)
+        self.assertEqual(doc[1:],original[1:])
+        self.assertEqual(doc[0]["publication_id"],row["publication_id"])
+        self.assertEqual(doc[0]["slug"],row["slug"])
+        doc=deepcopy(original)
+        locks={k:{"accepted":[row[k],v],"desired":v} for k,v in revised.items()}
+        project_data(doc,row,[row,other],locks,[])
+        self.assertEqual(doc[1:],original[1:])
+        self.assertEqual(doc[0]["headline"],revised["headline"])
+        doc=deepcopy(original)
+        self.assertEqual(patch_data_cards(doc,row,[row,other],"https://example.com/new.webp"),1)
+        self.assertEqual(doc[1:],original[1:])
+        # Genuine indistinguishability must stop; never guess a card's owner.
+        twin=dict(other,teaser=row["teaser"],image_url=row["image_url"],first_published=row["first_published"])
+        with self.assertRaisesRegex(ValueError,"permanent reference required"):
+            patch_data_copy([card(row)],row,[row,twin],revised,"","",False)
+        conflicting=card(row,True);conflicting["publication_id"]=other["publication_id"]
+        with self.assertRaisesRegex(ValueError,"conflicting permanent"):
+            patch_data_copy([conflicting],row,[row,other],revised,"","",False)
+
     def test_data_body_excerpt(self):
         row=self.r
         old="Opening with a long description. "*20

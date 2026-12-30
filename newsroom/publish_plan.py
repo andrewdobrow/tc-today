@@ -83,7 +83,7 @@ def scan_surfaces_many(root, targets):
                         elif rel.startswith("data/") or rel.endswith(".json"): group="Data and feed manifests"
                         else: group="Archive, county, town and topic pages"
                         matches[slug][group].append(rel)
-                    elif rel.endswith(".json") and any(term in data for term in headline_terms):
+                    elif rel=="data.json" and any(term in data for term in headline_terms):
                         # Some real TCT front-page data cards lack slugs. Treat
                         # exact headline-only hits as review candidates, not IDs.
                         matches[slug]["Headline-only data references (review)"].append(rel)

@@ -154,7 +154,8 @@ def project_data(doc,app,rows,archive,app_builder):
         for row in ordered:
             if cat.get("key") not in {row["category_key"],*row["county_keys"]}:continue
             require(isinstance(cat.get("cards"),list),"Category cards not found")
-            added.append({"headline":row["headline"],"teaser":row["teaser"],"body":row["body"],
+            added.append({"slug":row["slug"],"publication_id":row["publication_id"],
+                          "headline":row["headline"],"teaser":row["teaser"],"body":row["body"],
                           "published":row["first_published"],"cat_label":row["category_label"],
                           "urgency_score":0,"image_url":row["image_url"]})
         if added:cat["cards"]=(added+cat["cards"])[:6]

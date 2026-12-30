@@ -28,7 +28,7 @@ from inline_presentation import editorial_html, inline_blocks, restore_inline
 from stage_copy import (CONTENT_LEDGER,normalized,patch_article_copy,patch_copy_cards,BodyPolicy)
 from stage_publish import (verify_stage,json_bytes,route,FIGURE,attr,opener,esc,ITEM,
                            OVERRIDES,AUTHORITY,APP,PROTECTED,sponsored_stage_transform,
-                           STAGE_ORIGIN,card_publication_time_matches,archive_card_image_urls)
+                           STAGE_ORIGIN,archive_card_image_urls,card_matches_publication,bind_card_publication)
 
 from media_authority import (MEDIA_LOCKS,FEATURE_FIELDS,featured,metadata as feature_metadata,
                              schema_image,featured_values,project_article as project_feature_article,
@@ -202,9 +202,6 @@ def state(db):
         elif e.get("kind")=="approve":
             if slug in slugs and slugs[slug]!=pub:raise ValueError("Two approvals claim one canonical route")
             if not e.get("locks") or set(e["locks"])-LOCK_FIELDS:raise ValueError("Unsupported authority field")
-            title=e["locks"].get("headline",{}).get("desired")
-            if isinstance(title,str) and any(a.get("kind")=="create" and a["draft"]["headline"].casefold()==title.casefold() for a in active.values()):
-                raise ValueError("Headline conflicts with reserved creation")
             for lock in e["locks"].values():
                 if not isinstance(lock.get("accepted"),list) or lock["desired"] not in lock["accepted"]:raise ValueError("Invalid approval lock")
             active[pub]=dict(e,id=ident);slugs[slug]=pub
@@ -242,10 +239,6 @@ def approve(db,stage,expected_head,confirm,*,delivery_client=None,allow_simulate
         pub=v["publication_id"];old=active.get(pub)
         if any(e["slug"]==v["slug"] and e["publication_id"]!=pub for e in active.values()):raise ValueError("Approved canonical route belongs to another publication")
         if old and old.get("kind")=="create":raise ValueError("New article identity is immutable until source absorption")
-        headline=v["stage_desired"].get("headline")
-        if headline and any(e.get("kind")=="create" and e["draft"]["headline"].casefold()==headline.casefold()
-                            for e in active.values()):
-            raise ValueError("Headline conflicts with a reserved new article")
         locks=copy.deepcopy(old["locks"]) if old else {}
         if old:
             if old["slug"]!=v["slug"] or old["anchor"]!=v["anchor"]:
@@ -324,15 +317,8 @@ def project_data(doc,row,rows,locks,body_aliases,*,image_aliases=()):
         if isinstance(obj,list):
             for x in obj:visit(x)
         elif isinstance(obj,dict):
-            direct=obj.get("slug")==slug or route(obj.get("article_url") or obj.get("url"))==slug
-            candidate=obj.get("headline") in heads and "image_url" in obj
-            if direct or candidate:
-                if obj.get("publication_id") and obj["publication_id"]!=row["publication_id"]:
-                    raise ValueError("Data card publication identity conflicts with approval")
-                if not direct:
-                    if (any(r.get("slug")!=slug and r.get("headline")==obj["headline"] for r in rows) or obj.get("teaser") not in teasers or
-                        obj.get("image_url") not in img_values or not card_publication_time_matches(obj,row)):
-                        raise ValueError("Ambiguous headline-only data card on replay")
+            if card_matches_publication(obj,row,rows,heads=heads,teasers=teasers,images=img_values):
+                before=copy.deepcopy(obj)
                 for k in ("headline","teaser"):
                     if k in locks and k in obj:obj[k]=known(locks[k],obj[k],"data "+k)
                 if "featured" in locks and "image_url" in obj:
@@ -341,6 +327,7 @@ def project_data(doc,row,rows,locks,body_aliases,*,image_aliases=()):
                 if "body_html" in locks and "body" in obj:
                     if normalized(obj["body"]) not in body_values:raise ValueError("Conflicting generated mirrored body")
                     obj["body"]=text_from_html(locks["body_html"]["desired"])
+                if obj!=before:bind_card_publication(obj,row)
             for x in obj.values():visit(x)
     visit(doc)
 
@@ -419,8 +406,6 @@ def replay(root,db,output,*,allow_simulated=False,public_presentation=False,priv
         new={k:row[k] for k in ("headline","teaser")}
         for k in new:
             if k in locks:new[k]=known(locks[k],row[k],"archive "+k)
-        if "headline" in locks:
-            if any(r.get("slug")!=slug and r.get("headline") in locks["headline"]["accepted"] for r in rows):raise ValueError("Approved headline collides with another publication")
         old_body=editorial_html(before["body_html"]);old_plain=text_from_html(old_body)
         approved_body=known(locks["body_html"],old_body,"article body") if "body_html" in locks else None
         body_aliases=[text_from_html(v) for v in locks["body_html"]["accepted"]] if approved_body is not None else [old_plain]

@@ -204,8 +204,8 @@ def engine_row(engine, root, archive, saved, photos, stamp, identity=None):
     row["custom_fingerprint"] = engine._custom_story_fingerprint(row["headline"], row["teaser"])
     engine._ensure_publication_identity_fields(row)
     require(not identity or row["publication_id"]==identity["publication_id"], "Reserved publication identity changed.")
-    # Check exact paths, both directions of redirects, retired slugs/headlines
-    # and previous identities, including article rows outside the CMS catalog.
+    # Manual editorial authority: check exact routes and durable IDs only.
+    # No headline, body, incident, similarity or retired-headline veto.
     redirects = read_json(root / "data/canonical-redirects.json", dict)
     retirements = read_json(root / "data/custom-retirements.json", dict)
     require(isinstance(redirects.get("redirects"), list) and isinstance(retirements.get("slugs", []), list),
@@ -213,21 +213,20 @@ def engine_row(engine, root, archive, saved, photos, stamp, identity=None):
     reserved = set(engine._load_canonical_redirect_slug_map(root).items())
     require(not any(slug in pair for pair in reserved)
             and slug not in engine._load_custom_retired_slugs(root)
-            and row["custom_headline_key"] not in engine._load_custom_retirements(root)
             and not (root / "articles" / (slug + ".html")).exists(),
             "The proposed route is already published, redirected or retired. Review the existing story.")
     require(not any(isinstance(x, dict) and (
         slug in (x.get("slug"), x.get("canonical_slug"))
         or row["publication_id"] in (x.get("publication_id"), x.get("canonical_publication_id"))
-        or engine._custom_publication_identity_match(row, x)
-        or engine._exact_custom_headline(x.get("headline")) == row["custom_headline_key"]
-    ) for x in archive), "This draft matches an existing canonical identity or headline. Edit the existing story instead.")
+        or engine._custom_publication_key(x) == row["custom_publication_key"]
+    ) for x in archive), "This draft's exact publication ID, custom ID or URL is already reserved. No article was changed.")
     # The live queue can already have a pending explicit identity or route.
     queued = read_json(root / "custom_articles.json", list)
     require(not any(isinstance(x, dict) and (engine._custom_publication_key(x) == row["custom_publication_key"]
                 or engine._normalize_custom_slug(x.get("slug")) == slug
-                or engine._exact_custom_headline(x.get("headline")) == row["custom_headline_key"]) for x in queued),
-            "The existing custom-article queue already contains this story.")
+                or engine._normalize_custom_slug(x.get("canonical_slug")) == slug
+                or row["publication_id"] in (x.get("publication_id"), x.get("canonical_publication_id"))) for x in queued),
+            "The existing custom-article queue reserves this exact URL or publication identity.")
     return row
 
 

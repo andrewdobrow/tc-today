@@ -52,6 +52,27 @@ class CreationContract(unittest.TestCase):
             authority.validate(e,active={e["publication_id"]:e})
 
 
+    def test_manual_same_headline_distinct_identity_is_allowed(self):
+        from datetime import timedelta
+        first_event=self.sample()
+        active={first_event["publication_id"]:dict(first_event,id=authority.digest(first_event))}
+        later=NOW+timedelta(days=1)
+        draft=saved(publish_on=later.date().isoformat())
+        draft["id"]="22345678-1234-4234-8234-123456789abc"
+        proof=first_event["proofs"][0]
+        second=material_event(draft,later,proof,active=active)
+        self.assertEqual(second["draft"]["headline"],first_event["draft"]["headline"])
+        self.assertNotEqual(second["slug"],first_event["slug"])
+        self.assertNotEqual(second["publication_id"],first_event["publication_id"])
+        # An ordinary approved headline neither reserves a route nor owns the story.
+        active["historic"]={"kind":"approve","publication_id":"historic","slug":"older",
+                            "locks":{"headline":{"desired":second["draft"]["headline"].upper()}}}
+        self.assertEqual(authority.validate(second,active=active),second)
+        # Same slug is still forbidden even with a different draft UUID.
+        draft["payload"]["publish_on"]=NOW.date().isoformat()
+        with self.assertRaisesRegex(ValueError,"already reserved"):
+            material_event(draft,NOW,proof,active=active)
+
     def test_private_ledger_and_queue_are_compatible_with_old_approvals(self):
         from editorial_authority import GENESIS,connect,state,release,append
         from remote_authority import mirror,RemoteError
@@ -158,7 +179,7 @@ class CreationContract(unittest.TestCase):
         from datetime import timedelta
         from tct_engine.top_news_app_feed import build_top_news_app_feed
         def row(slug,dt):
-            return {"slug":slug,"headline":slug,"teaser":"Teaser","body":"Body","first_published":format_datetime(dt),
+            return {"slug":slug,"publication_id":"publication:"+slug,"headline":slug,"teaser":"Teaser","body":"Body","first_published":format_datetime(dt),
                     "category_key":"business","county_keys":["martin"],"category_label":"Business","image_url":SITE+"/images/a.webp",
                     "date":dt.date().isoformat(),"ranking_eligible":True}
         old=row("older",NOW-timedelta(days=1));new=row("newer",NOW)
@@ -170,6 +191,7 @@ class CreationContract(unittest.TestCase):
         self.assertEqual([x["slug"] for x in app["more_news"]],["newer","older","previous"])
         self.assertEqual(doc["front_page"],{"hero":"KEEP"})
         self.assertEqual([x["headline"] for x in doc["categories"][0]["cards"]],["newer","older"])
+        self.assertEqual([x["publication_id"] for x in doc["categories"][0]["cards"]],["publication:newer","publication:older"])
 
 
 

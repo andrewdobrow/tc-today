@@ -374,24 +374,58 @@ def archive_card_image_urls(row):
     return values
 
 
+def card_matches_publication(card,row,rows,*,heads=None,teasers=None,images=None):
+    """Reference synchronization, never a publication/deduplication rule.
+
+    Explicit permanent keys are authoritative. For a legacy card with no key,
+    require exact old copy, image and time to uniquely resolve its owner.
+    An independently owned card with the same title is not an edit target.
+    """
+    slug=row["slug"];pub=row.get("publication_id")
+    claims=[]
+    if card.get("slug"):claims.append(card["slug"]==slug)
+    for field in ("article_url","url"):
+        key=route(card.get(field))
+        if key:claims.append(key==slug)
+    if card.get("publication_id"):claims.append(card["publication_id"]==pub)
+    if claims:
+        if any(claims) and not all(claims):
+            raise ValueError("Data card has conflicting permanent publication keys")
+        return all(claims)
+    heads=[row.get("headline")] if heads is None else heads
+    teasers=[row.get("teaser")] if teasers is None else teasers
+    images=archive_card_image_urls(row) if images is None else images
+    if card.get("headline") not in heads or "image_url" not in card:
+        return False
+    target=(card.get("teaser") in teasers and card.get("image_url") in images
+            and card_publication_time_matches(card,row))
+    other=any(isinstance(r,dict) and r.get("slug")!=slug
+              and card.get("headline")==r.get("headline")
+              and card.get("teaser")==r.get("teaser")
+              and card.get("image_url") in archive_card_image_urls(r)
+              and card_publication_time_matches(card,r) for r in rows)
+    if target and not other:return True
+    if other and not target:return False
+    raise ValueError("Headline-only card cannot be safely matched to a publication; permanent reference required")
+
+
+def bind_card_publication(card,row):
+    """Add permanent keys only to a proven, edited display card."""
+    card.setdefault("slug",row["slug"])
+    if row.get("publication_id"):card.setdefault("publication_id",row["publication_id"])
+
+
 def patch_data_cards(doc,row,rows,new):
-    # Some production cards have no permalink: require unique exact headline,
-    # matching teaser, a verified publication/update instant and image identity.
-    slug=row["slug"]
-    unique=sum(r.get("headline")==row.get("headline") for r in rows if isinstance(r,dict))==1
     count=0
     def visit(obj):
         nonlocal count
         if isinstance(obj,list):
             for x in obj: visit(x)
         elif isinstance(obj,dict):
-            identity=obj.get("slug")==slug or route(obj.get("article_url") or obj.get("url"))==slug
-            title=obj.get("headline")==row.get("headline") and "image_url" in obj
-            if identity or title:
-                if not identity and not (unique and obj.get("teaser")==row.get("teaser") and card_publication_time_matches(obj,row) and obj.get("image_url") in archive_card_image_urls(row)):
-                    raise ValueError("Headline-only card cannot be safely matched to a publication")
-                if "image_url" in obj:
+            if card_matches_publication(obj,row,rows) and "image_url" in obj:
+                if obj["image_url"]!=new:
                     obj["image_url"]=new
+                    bind_card_publication(obj,row)
                     count+=1
             for x in obj.values(): visit(x)
     visit(doc)

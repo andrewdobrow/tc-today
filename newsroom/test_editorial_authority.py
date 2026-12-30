@@ -47,6 +47,26 @@ class AuthorityTests(unittest.TestCase):
         mixed=replay(source,self.db,self.base/"mixed")
         self.assertEqual({f["path"] for f in mixed["files"]},{"feed.xml","index.html"})
 
+    def test_manual_replay_same_headline_does_not_modify_other_publication(self):
+        approval=self.approve()
+        source=self.copy_source("same-headline")
+        rows=json.loads((source/"archive.json").read_text())
+        other=rows[1]
+        other["headline"]=approval["locks"]["headline"]["desired"]
+        other["teaser"]="Distinct report"
+        (source/"archive.json").write_text(json.dumps(rows))
+        doc=json.loads((source/"data.json").read_text())
+        card={"headline":other["headline"],"teaser":other["teaser"],"image_url":other["image_url"],
+              "published":other["first_published"],"slug":other["slug"],"publication_id":other["publication_id"]}
+        doc["front_page"]["cards"].append(card)
+        (source/"data.json").write_text(json.dumps(doc))
+        out=self.base/"same-headline-replay"
+        replay(source,self.db,out)
+        written=json.loads((out/"rendered/archive.json").read_text())
+        self.assertEqual(written[1],other)
+        self.assertEqual(written[0]["headline"],other["headline"])
+        self.assertEqual(json.loads((out/"rendered/data.json").read_text())["front_page"]["cards"],[card])
+
     def test_material_change_holds_all_outputs(self):
         self.approve()
         source=self.copy_source("later")

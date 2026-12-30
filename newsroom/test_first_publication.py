@@ -151,6 +151,27 @@ class RehearsalTests(unittest.TestCase):
         path.write_text('{"redirects":[]}')
         (self.root / "data/custom-retirements.json").write_text(json.dumps({"slugs":[route],"headlines":[]}))
         with self.assertRaisesRegex(check.PreflightError,"published, redirected or retired"):self.run_check()
+    def test_manual_same_title_not_deduplicated(self):
+        draft=saved();title=draft["payload"]["headline"]
+        archive=self.root/"archive.json"
+        rows=json.loads(archive.read_text())
+        rows[0]["headline"]=title
+        rows[0]["is_custom"]=True
+        archive.write_text(json.dumps(rows))
+        (self.root/"data/custom-retirements.json").write_text(json.dumps({"slugs":[],"headlines":[title]}))
+        (self.root/"custom_articles.json").write_text(json.dumps([{"headline":title,"slug":"2026-12-26-other"}]))
+        # A broad editorial matcher must never be called by manual creation.
+        engine=self.root/"scripts/generate.py"
+        engine.write_text(ENGINE+'\ndef _custom_publication_identity_match(*args):raise AssertionError("Forbidden editorial dedupe")\n')
+        before=archive.read_bytes()
+        result=self.run_check(draft)
+        self.assertEqual(result["archive_count_after"],2)
+        self.assertEqual(archive.read_bytes(),before)
+        # Real collision still stops instead of selecting another publication.
+        rows[0]["slug"]=new.proposed_slug(draft["payload"])
+        archive.write_text(json.dumps(rows))
+        with self.assertRaisesRegex(check.PreflightError,"exact publication ID, custom ID or URL"):self.run_check(draft)
+
     def test_future_date_and_missing_local_photo_block(self):
         with self.assertRaisesRegex(check.PreflightError,"today's Eastern date"):self.run_check(saved(publish_on="2026-12-28"))
         with self.assertRaisesRegex(check.PreflightError,"missing"):self.run_check(saved("/images/missing.webp"))

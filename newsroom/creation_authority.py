@@ -100,9 +100,7 @@ def validate(event, *, active=None):
         for other in active.values():
             if revision and other is prior:continue
             if (other["publication_id"]==pub or other["slug"]==slug
-                    or other.get("draft_id")==e["draft_id"]
-                    or other.get("kind")=="create" and other["draft"]["headline"].casefold()==p["headline"].casefold()
-                    or str(other.get("locks",{}).get("headline",{}).get("desired","")).casefold()==p["headline"].casefold()):
+                    or other.get("draft_id")==e["draft_id"]):
                 raise ValueError("A new article identity or route is already reserved")
     return e
 
