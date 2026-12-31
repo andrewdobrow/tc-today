@@ -521,7 +521,7 @@ def test_policy_change_reclassifies_stored_health_image_for_first_responder_stor
 
     assert selection["pool_id"] == "topics/crime-public-safety"
     assert selection["image_url"].endswith(f"/{public_safety.name}")
-    assert selection["selection_policy_version"] == 4
+    assert selection["selection_policy_version"] == 5
     assert selection["reused"] is False
 
 
@@ -558,9 +558,85 @@ def test_policy_v4_migration_repairs_geoffrey_lang_medical_fallback(tmp_path):
     updated = json.loads((tmp_path / "archive.json").read_text(encoding="utf-8"))
     html = article_path.read_text(encoding="utf-8")
 
-    assert report["selection_policy_version"] == 4
+    assert report["selection_policy_version"] == 5
     assert report["updated"] == 1
     assert report["article_pages_updated"] == 1
     assert updated[0]["image_url"].endswith(f"/{public_safety.name}")
     assert old_url not in html
     assert public_safety.name in html
+
+
+def test_congressional_and_administrative_districts_do_not_use_school_images(tmp_path):
+    generate = _configure(_load_generate(), tmp_path)
+    for pool in ("schools", "weather-environment", "local-government", "crime-public-safety"):
+        _image(tmp_path, f"topics/{pool}/example.webp")
+    _image(tmp_path, "general/treasure-coast/example.webp")
+
+    cases = [
+        ("florida", "FEMA extends flood aid deadline to Feb. 25 for Florida's 21st Congressional District", "topics/weather-environment"),
+        ("local_gov", "Indian River County Commission District 2 candidates outline priorities", "topics/local-government"),
+        ("florida", "Brian Mast wins reelection in Florida's 21st Congressional District", None),
+        ("martin", "South Florida Water Management District considers budget cuts", None),
+        ("st_lucie", "St. Lucie County Fire District contains residential fire", None),
+        ("st_lucie", "St. Lucie school district outlines new bus routes", "topics/schools"),
+    ]
+    for category, headline, expected in cases:
+        pool, _images, _basis = generate._editorial_pool_for_story(category, headline, {"headline": headline})
+        if expected:
+            assert pool == expected, headline
+        else:
+            assert pool != "topics/schools", headline
+    assert generate._detect_editorial_topic("Indian River County Commission District 2 election") != "topics/schools"
+    assert generate._detect_editorial_topic("Florida school district chooses new superintendent") == "topics/schools"
+
+
+def test_v5_migration_repairs_only_unapproved_district_school_fallbacks(tmp_path):
+    generate = _configure(_load_generate(), tmp_path)
+    _image(tmp_path, "topics/schools/school.webp")
+    _image(tmp_path, "topics/weather-environment/weather.webp")
+    _image(tmp_path, "topics/local-government/government.webp")
+    _image(tmp_path, "general/treasure-coast/general.webp")
+    school = "https://treasurecoast.today/images/editorial/topics/schools/school.webp"
+    weather = "https://treasurecoast.today/images/editorial/topics/weather-environment/weather.webp"
+    government = "https://treasurecoast.today/images/editorial/topics/local-government/government.webp"
+    root = tmp_path / "data"
+    root.mkdir()
+    (tmp_path / "articles").mkdir()
+    generate._EDITORIAL_IMAGE_ROTATION_STATE = {
+        "schema_version": 2, "selection_policy_version": 4, "archive_migration_policy_version": 4,
+        "pool_cursors": {}, "pool_last_image": {}, "global_last_image": "", "story_assignments": {},
+    }
+
+    headlines = [
+        ("fema", "FEMA extends flood aid deadline in Florida Congressional District 21", school),
+        ("education", "School district reviews school bus program", school),
+        ("editor-image", "Another Congressional District flood aid report", school),
+        ("other-pool", "Hurricane shelter opens", government),
+    ]
+    rows = [
+        {"slug": slug, "headline": head, "category_key": "florida",
+         "image_url": url, "image_source": "editorial_fallback", "is_fallback_image": True}
+        for slug, head, url in headlines
+    ]
+    (root / "article-image-overrides.json").write_text(
+        json.dumps({"overrides": {"editor-image": {"image_url": school}}}), encoding="utf-8"
+    )
+    (tmp_path / "archive.json").write_text(json.dumps(rows), encoding="utf-8")
+    for slug, head, url in headlines:
+        (tmp_path / "articles" / f"{slug}.html").write_text(
+            f'<meta property="og:image" content="{url}"><img src="{url}">', encoding="utf-8"
+        )
+
+    report = generate.refresh_archive_editorial_fallbacks(tmp_path)
+    assert report["selection_policy_version"] == 5
+    assert report["scope"] == "district_school_fallbacks"
+    assert report["updated"] == report["article_pages_updated"] == 1
+    assert report["skipped_manual"] == 1
+    repaired = {row["slug"]: row for row in json.loads((tmp_path / "archive.json").read_text())}
+    assert repaired["fema"]["image_url"] == weather
+    assert repaired["education"]["image_url"] == school
+    assert repaired["editor-image"]["image_url"] == school
+    assert repaired["other-pool"]["image_url"] == government
+    assert school not in (tmp_path / "articles" / "fema.html").read_text()
+    assert weather in (tmp_path / "articles" / "fema.html").read_text()
+    assert generate.refresh_archive_editorial_fallbacks(tmp_path)["skipped"] is True

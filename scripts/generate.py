@@ -1936,7 +1936,7 @@ EDITORIAL_IMAGE_ROOT = OUTPUT_DIR / "images" / "editorial"
 EDITORIAL_IMAGE_ROTATION_PATH = OUTPUT_DIR / "data" / "editorial-image-rotation.json"
 EDITORIAL_IMAGE_REPORT_PATH = OUTPUT_DIR / "data" / "editorial-image-rotation-report.json"
 EDITORIAL_IMAGE_SCHEMA_VERSION = 2
-EDITORIAL_IMAGE_SELECTION_POLICY_VERSION = 4
+EDITORIAL_IMAGE_SELECTION_POLICY_VERSION = 5
 EDITORIAL_IMAGE_EXTENSIONS = {".webp", ".jpg", ".jpeg", ".png"}
 EDITORIAL_IMAGE_EXTENSION_PRIORITY = {".webp": 0, ".jpg": 1, ".jpeg": 2, ".png": 3}
 EDITORIAL_IMAGE_MAX_ASSIGNMENTS = 3000
@@ -1974,6 +1974,8 @@ EDITORIAL_CATEGORY_TOPIC = {
     "things_to_do": "topics/things-to-do",
 }
 EDITORIAL_HIGH_SPECIFICITY_TOPIC_RULES = [
+    # Bare "district" is geographic/administrative, not an education signal.
+    # The explicit school/schools terms still match "school district".
     # First-responder and fire-service stories are visually public-safety stories,
     # even when an official condolence statement also mentions mental health or
     # well-being resources. Keep this narrow so routine government copy does not
@@ -1988,7 +1990,7 @@ EDITORIAL_HIGH_SPECIFICITY_TOPIC_RULES = [
     )),
     ("topics/schools", re.compile(
         r"\b(?:school|schools|student|students|teacher|teachers|classroom|education|"
-        r"district|campus|graduation|superintendent)\b", re.I
+        r"campus|graduation|superintendent)\b", re.I
     )),
     ("topics/health", re.compile(
         r"\b(?:health|hospital|medical|doctor|doctors|patient|patients|clinic|"
@@ -2013,7 +2015,7 @@ EDITORIAL_TOPIC_RULES = [
     )),
     ("topics/schools", re.compile(
         r"\b(?:school|schools|student|students|teacher|teachers|classroom|education|"
-        r"district|campus|graduation|superintendent)\b", re.I
+        r"campus|graduation|superintendent)\b", re.I
     )),
     ("topics/health", re.compile(
         r"\b(?:health|hospital|medical|doctor|doctors|patient|patients|clinic|"
@@ -3502,9 +3504,15 @@ def refresh_archive_editorial_fallbacks(output_root=None, force=False):
             "reason": "archive-unavailable",
         }
 
+    # v4 already completed the earlier broad migrations. The only v5 policy
+    # change is school-topic detection, so do not revisit unrelated image pools.
+    # Older installations and explicit force=True still receive the full migration.
+    district_repair_only = completed_version == 4 and not force
+    manual_overrides = _load_article_image_overrides(root / "data" / "article-image-overrides.json")
     updated_rows = []
     article_pages_updated = 0
     skipped_custom = 0
+    skipped_manual = 0
     for entry in archive:
         if not isinstance(entry, dict) or not entry.get("headline") or not entry.get("slug"):
             continue
@@ -3512,7 +3520,25 @@ def refresh_archive_editorial_fallbacks(output_root=None, force=False):
             skipped_custom += 1
             continue
 
+        # An editor-selected image is authoritative even when it happens to
+        # live in an editorial fallback folder.
+        if (entry.get("article_image_override")
+                or entry.get("image_source") == "manual_article_image_override"
+                or _article_image_override_for_item(entry, overrides=manual_overrides)[1]):
+            skipped_manual += 1
+            continue
+
         old_url = str(entry.get("image_url") or "").strip()
+        if district_repair_only:
+            if (not _is_managed_editorial_fallback_image(old_url)
+                    or not urlsplit(old_url).path.startswith("/images/editorial/topics/schools/")
+                    or not re.search(r"\bdistrict\b", _fallback_story_subject_blob(entry.get("headline", ""), entry), re.I)):
+                continue
+            new_pool, _images, _basis = _editorial_pool_for_story(
+                str(entry.get("category_key") or "top_news"), entry.get("headline", ""), item=entry
+            )
+            if not new_pool or new_pool == "topics/schools":
+                continue
         is_managed_editorial = _is_managed_editorial_fallback_image(old_url)
         if (
             old_url
@@ -3568,6 +3594,8 @@ def refresh_archive_editorial_fallbacks(output_root=None, force=False):
         "updated": len(updated_rows),
         "article_pages_updated": article_pages_updated,
         "skipped_custom": skipped_custom,
+        "skipped_manual": skipped_manual,
+        "scope": "district_school_fallbacks" if district_repair_only else "full_policy_migration",
         "skipped": False,
         "updates": updated_rows,
     }
@@ -8222,6 +8250,24 @@ _UPDATE_BASELINE_ANCHORS = (
     ("infrastructure_issue", re.compile(r"\b(?:traffic signal|traffic light|stoplight|bridge|road|intersection|crossing|station|facility|outage)\b", re.IGNORECASE)),
 )
 
+# Only accept these paraphrases when the canonical is specifically a burglary.
+# A bond, generic accusation, or another criminal-case label alone is not
+# evidence that the opening paragraph identifies the original break-in.
+_UPDATE_BURGLARY_BASELINE = re.compile(
+    r"\b(?:burglar\w*|break[- ]ins?|broke into)\b", re.I
+)
+_UPDATE_BURGLARY_LEAD_EQUIVALENTS = re.compile(
+    r"\bbreak[- ]ins?\b"
+    r"|\b(?:broke|breaks?|breaking|broken)\s+into\b[^.!?\n]{0,70}\b"
+    r"(?:home|house|residence|apartment|bedroom|building|business|property)\b"
+    r"|\b(?:accused|suspected)\s+of\s+(?:(?:unlawfully|illegally|forcibly)\s+)?"
+    r"entering\b[^.!?\n]{0,70}\b(?:home|house|residence|apartment|bedroom|building|business|property)\b"
+    r"|\benter(?:ed|ing)\b[^.!?\n]{0,70}\b(?:home|house|residence|apartment|bedroom|building|business|property)\b"
+    r"[^.!?\n]{0,40}\b(?:without permission|without consent|unlawfully|illegally)\b",
+    re.I,
+)
+
+
 _UPDATE_NOVELTY_ANCHORS = (
     ("disclosure", re.compile(
         r"\b(?:new details?|update|reveal(?:s|ed|ing)?|describe(?:s|d|ing)?|"
@@ -8389,6 +8435,17 @@ def _update_lead_diagnostics(item, source=None):
     baseline_anchor_present = bool(
         not baseline_pattern or baseline_pattern.search(anchor_lead)
     )
+    baseline_equivalent = ""
+    if (
+        not baseline_anchor_present and baseline_name == "criminal_case"
+        and canonical_headline and _UPDATE_BURGLARY_BASELINE.search(canonical_headline)
+        and _UPDATE_BURGLARY_LEAD_EQUIVALENTS.search(anchor_lead)
+    ):
+        # Recognize a grounded description of the original event, not a new
+        # authority to update it. The canonical detail and novelty gates below
+        # remain mandatory, as do the independent identity/publication checks.
+        baseline_anchor_present = True
+        baseline_equivalent = "burglary_paraphrase"
 
     canonical_tokens = _update_context_tokens(canonical_headline)
     lead_tokens = _update_context_tokens(lead)
@@ -8466,6 +8523,7 @@ def _update_lead_diagnostics(item, source=None):
         "story_form": story_form,
         "lead_word_count": lead_word_count,
         "baseline_anchor": baseline_name,
+        **({"baseline_equivalent": baseline_equivalent} if baseline_equivalent else {}),
         "baseline_present": baseline_present,
         "baseline_anchor_present": baseline_anchor_present,
         "baseline_details_present": baseline_details_present,
