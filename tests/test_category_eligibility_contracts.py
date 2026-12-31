@@ -693,3 +693,63 @@ def test_retry_candidates_are_bounded_and_cannot_bypass_category_score():
     different = dict(source, link="https://cbs12.com/news/local/other")
     assert generate._include_coverage_retry_candidates([], [(1, source)]) == []
     assert generate._include_coverage_retry_candidates([source], [(8, source), (5, different)]) == [source, different]
+
+
+def test_terminal_copydesk_holds_queue_exact_unpublished_source_and_invalidate_only_its_cache():
+    from datetime import datetime, timezone
+
+    now = datetime(2026, 12, 31, 22, 40, tzinfo=timezone.utc)
+    source = _stuart_investigation_source()
+    other = dict(source, link="https://cbs12.com/news/local/unrelated")
+    record = {"category_key": "crime"}
+    hold = {
+        "reason": "final_copydesk_quality_hold",
+        "category_key": "crime", "headline": "Woman sought after allegedly urinating on belongings at Stuart bar",
+        "source_url": source["link"], "coverage_retry_eligible": True,
+        "copydesk_failure": {"reason": "independent_prose_review_hold", "review_reason": "Revise lead"},
+    }
+    packets = {"crime": (record, [source], "crime-cache"), "martin": ({"category_key": "martin"}, [other], "martin-cache")}
+    pending = []
+    assert generate._recover_terminal_copy_holds({"publication_holds": [hold]}, pending, packets, [], now=now) == {"crime-cache"}
+    assert len(pending) == 1
+    assert pending[0]["source"]["link"] == source["link"]
+    assert pending[0]["source"]["published"] == source["published"]
+    assert "body" not in pending[0]["source"]
+    assert pending[0]["last_hold"] == "Revise lead"
+    for denied in (dict(hold, coverage_retry_eligible=False), dict(hold, source_url=other["link"]),
+                   dict(hold, copydesk_failure={"reason": "category_or_locality_ineligible"})):
+        assert not generate._recover_terminal_copy_holds({"publication_holds": [denied]}, [], packets, [], now=now)
+    assert not generate._recover_terminal_copy_holds(
+        {"publication_holds": [hold]}, [], packets, [{"slug": "published", "source_url": source["link"]}], now=now
+    )
+    assert not generate._recover_terminal_copy_holds(
+        {"publication_holds": [hold]}, [], packets, [], now=datetime(2027, 1, 3, tzinfo=timezone.utc)
+    )
+
+
+def test_previous_terminal_hold_recovers_cached_stuart_story_without_bypassing_source_gate():
+    from datetime import datetime, timezone
+
+    now = datetime(2026, 12, 31, 22, 40, tzinfo=timezone.utc)
+    source = _stuart_investigation_source()
+    title = "Woman sought after allegedly urinating on belongings at Stuart bar"
+    item = {"headline": title, "source_url": source["link"]}
+    cached = {"data": {"hero": item, "cards": []}}
+    record = {"category_key": "crime"}
+    # Exactly the legacy final-hold shape in production run 2048.
+    prior = {"publication_holds": [{"headline": title, "reason": "final_copydesk_quality_hold"}]}
+    pending = []
+    assert generate._recover_prior_terminal_copy_hold(cached, prior, pending, record, [source], [], now=now)
+    assert pending[0]["source"]["link"] == source["link"]
+    assert source["_coverage_retry_pending"] is True
+    assert not generate._recover_prior_terminal_copy_hold(cached, prior, [], record, [], [], now=now)
+    assert not generate._recover_prior_terminal_copy_hold(
+        cached, prior, [], record, [source], [{"slug": "published", "source_url": source["link"]}], now=now
+    )
+    assert not generate._recover_prior_terminal_copy_hold(
+        {"data": {"hero": dict(item, _semantic_material_update=True)}}, prior, [], record, [source], [], now=now
+    )
+    assert not generate._recover_prior_terminal_copy_hold(
+        cached, {"publication_holds": [dict(prior["publication_holds"][0], headline="Different story")]},
+        [], record, [source], [], now=now
+    )

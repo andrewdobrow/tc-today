@@ -19,6 +19,10 @@ The trial uses the configured newsroom provider (`TCT_LLM_PROVIDER`), with at mo
 
 To turn off the trial without reverting a merge, set repository Actions variable `TCT_FOLLOWUP_TRIAL_MODE=off`. To restart it set `shadow`. Custom-only and deploy-only runs remain unaffected. The review step is bounded and continues on error. No public URLs, archive rows, registry entries, rankings, feeds, sitemap, app data, or CMS state are written by the trial. It is safe to revert this PR.
 
+## Manual historical calibration
+
+The **Review historical follow-up decisions (shadow only)** workflow is manual only. It evaluates three pinned, committed material-update receipts: the solar-farm identification, second arrest in the Fort Pierce infant death case, and fatal Port St. Lucie crash arrest. The historical run uses each generation commit and its actual first parent, validates the exact receipt against those committed archive rows and editorial bodies, and calls the same semantic v2 assignment editor. The latest working tree cannot replace either historical body. It spends at most three model calls, sharing a bounded 150-second review window. Missing or mismatched evidence is review-required. It writes only a temporary report/artifact named `tct-followup-history-<run id>`, not production content or live activation state. The ordinary shadow workflow and publishing mode are unchanged.
+
 ## CMS / publishing architecture integration contract
 
 Develop the shadow editorial capability and the CMS in parallel against one publication model. The shadow output is a **proposal**, not a second database or an alternative publishing path. It uses the current production canonical slug and receipt story IDs for correlation, without inventing a new article ID, slug or schema for live storage. The eventual CMS adapter should resolve those identifiers to the CMS's stable publication records. Keep the existing staged, versioned CMS migration, immutable snapshots/revisions, and editor-approved overrides intact.

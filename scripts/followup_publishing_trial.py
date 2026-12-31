@@ -254,24 +254,35 @@ def git_text(repo, revision, relpath):
 
 
 def run(repo, out, baseline="HEAD", *, client=None, model=None, client_factory=init_client,
-        max_calls=MAX_CALLS, max_seconds=MAX_SECONDS):
+        max_calls=MAX_CALLS, max_seconds=MAX_SECONDS, snapshot=None, target_slug=None):
     repo, out = Path(repo).resolve(), Path(out).resolve()
     if out == repo or repo in out.parents:
         raise ValueError("Trial output must be outside the repository")
     old = {row["slug"]: row for row in json.loads(git_text(repo, baseline, "archive.json")) if row.get("slug")}
-    current = {row["slug"]: row for row in json.loads((repo / "archive.json").read_text()) if row.get("slug")}
-    gate = json.loads((repo / "data/semantic-publication-gate.json").read_text())
+    def final_text(path):
+        return git_text(repo, snapshot, path) if snapshot else (repo / path).read_text(encoding="utf-8")
+    current = {row["slug"]: row for row in json.loads(final_text("archive.json")) if row.get("slug")}
+    gate = json.loads(final_text("data/semantic-publication-gate.json"))
+    updates = gate.get("material_updates", [])
+    if target_slug is not None:
+        updates = [row for row in updates if row.get("target_slug") == target_slug]
+        if len(updates) != 1:
+            raise ValueError("Historical case must have exactly one matching forward receipt")
     out.mkdir(parents=True, exist_ok=True)
     result = {
         "schema_version": 2, "mode": "shadow", "classifier": "semantic_v2", "publication_changed": False,
         "generated_at": gate.get("generated_at"), "model": model, "model_calls": 0,
         "candidates": [], "decisions": [], "skipped": [], "upstream_decisions": [],
     }
+    if snapshot is not None:
+        result["historical_snapshot"] = snapshot
+        result["historical_baseline"] = baseline
+        result["historical_target_slug"] = target_slug
     seen = set()
     applied_targets = set()
     deadline = time.monotonic() + max_seconds
     client_failed = False
-    for update in gate.get("material_updates", []):
+    for update in updates:
         slug = str(update.get("target_slug") or "")
         row = {"original_slug": slug, "target_story_id": update.get("target_story_id"),
                "source_story_id": update.get("source_story_id"),
@@ -295,7 +306,7 @@ def run(repo, out, baseline="HEAD", *, client=None, model=None, client_factory=i
                 path = f"articles/{slug}.html"
                 try:
                     prior_html = git_text(repo, baseline, path)
-                    merged_html = (repo / path).read_text(encoding="utf-8")
+                    merged_html = final_text(path)
                     original_body, composed_body = article_text(prior_html), article_text(merged_html)
                 except (OSError, subprocess.CalledProcessError, UnicodeError):
                     original_body = composed_body = ""
@@ -372,10 +383,75 @@ def run(repo, out, baseline="HEAD", *, client=None, model=None, client_factory=i
     return result
 
 
+# Pin the exact committed forward receipts, not today's overwritten canonical
+# copy and not the heuristic registry title timeline. Each baseline is the
+# generated commit's first parent. This is a bounded manual calibration suite.
+HISTORICAL_CASES = (
+    ("solar-farm-identification", "f78f7137dc8f24e6893b940dc0e988b4eacb773a",
+     "2026-12-16-skeletal-human-remains-found-at-minute-maid-road-solar-farm-in-st-lucie-county"),
+    ("second-infant-death-case-arrest", "5fbe57ebca8b1724de161fbf1555e221f4d933e3",
+     "2026-12-21-3-month-old-dies-after-being-found-in-toilet-at-fort-pierce-home"),
+    ("fatal-port-st-lucie-crash-arrest", "3bcb05bb4dc4bef2db669e6de336b74a47819150",
+     "2026-12-27-port-st-lucie-crash-kills-one-sends-two-to-hospital"),
+)
+
+
+def run_historical_cases(repo, out, *, cases=HISTORICAL_CASES,
+                         client=None, model=None, client_factory=init_client,
+                         max_seconds=MAX_SECONDS):
+    """Run the same editorial policy against immutable before/after receipts.
+
+    Strictly observe-only, separate from ordinary workflow results and limited
+    to three model calls. Missing evidence is review-required, never an approval.
+    """
+    repo, out = Path(repo).resolve(), Path(out).resolve()
+    if out == repo or repo in out.parents:
+        raise ValueError("Trial output must be outside the repository")
+    if len(cases) > 3:
+        raise ValueError("At most three pinned historical cases per calibration")
+    deadline = time.monotonic() + max_seconds
+    result = {"schema_version": 1, "mode": "historical_shadow_calibration",
+              "publication_changed": False, "model_calls": 0, "cases": []}
+    out.mkdir(parents=True, exist_ok=True)
+    for label, snapshot, slug in cases:
+        if not SLUG.fullmatch(label) or not SLUG.fullmatch(slug) or not re.fullmatch(r"[0-9a-f]{40}", snapshot):
+            raise ValueError("Invalid pinned case identity")
+        row = {"case": label, "commit": snapshot, "original_slug": slug}
+        remaining = deadline - time.monotonic()
+        if remaining < 1:
+            row.update(decision("review_required", "Historical calibration budget exhausted.", status="budget_exhausted"))
+        else:
+            try:
+                baseline = subprocess.check_output(
+                    ["git", "-C", str(repo), "rev-parse", snapshot + "^1"], text=True
+                ).strip()
+                row["baseline_commit"] = baseline
+                review = run(
+                    repo, out / label, baseline=baseline, snapshot=snapshot, target_slug=slug,
+                    client=client, model=model, client_factory=client_factory,
+                    max_calls=1, max_seconds=min(CALL_TIMEOUT, remaining),
+                )
+                result["model_calls"] += review["model_calls"]
+                row.update(review["decisions"][0])
+            except (OSError, ValueError, KeyError, IndexError, subprocess.CalledProcessError):
+                row.update(decision("review_required", "Historical receipt or committed evidence unavailable.", status="historical_evidence_missing"))
+        result["cases"].append(row)
+    result["summary"] = dict(Counter(row["action"] for row in result["cases"]))
+    (out / "historical-report.json").write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")
+    print(f"Historical follow-up calibration: {len(result['cases'])} case(s), {result['model_calls']} model call(s); no publication changes.")
+    for row in result["cases"]:
+        print(f"  {row['action']} | {row['case']} | {row['status']} | {row['reason']}")
+    return result
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--repo", default=".")
     parser.add_argument("--out", required=True)
     parser.add_argument("--baseline", default="HEAD")
+    parser.add_argument("--historical", action="store_true", help="Review the three pinned committed historical cases only")
     args = parser.parse_args()
-    run(args.repo, args.out, args.baseline)
+    if args.historical:
+        run_historical_cases(args.repo, args.out)
+    else:
+        run(args.repo, args.out, args.baseline)

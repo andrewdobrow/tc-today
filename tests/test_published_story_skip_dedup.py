@@ -2452,3 +2452,61 @@ def test_ledger_recovery_does_not_reuse_authorization_for_unrelated_target(monke
     assert merged is None and receipt["promoted"] is False
     assert calls == [(item, canonical)]
     assert not g.CURRENT_RUN_SELECTED_MATERIAL_UPDATE_TARGETS
+
+
+def test_final_copydesk_framing_hold_recomposes_once_from_original_evidence(monkeypatch):
+    g = _load_generate()
+    canonical, incoming, _ = _authorized_bond_recovery_fixture(g)
+    decision = incoming["_semantic_material_update_decision"]
+    before = json.dumps(incoming, sort_keys=True)
+    calls = []
+    reviews = []
+    reject_reason = "Headline and lead overemphasize routine bond; retain the central arrest."
+    monkeypatch.setattr(g, "_PRODUCTION_PROSE_REVIEW", True)
+    monkeypatch.setattr(g, "_archive_article_body", lambda row: row.get("body", ""))
+    monkeypatch.setattr(g, "_prospective_archive_update_alignment", lambda *args: {"aligned": True})
+    monkeypatch.setattr(g, "_update_replacement_diagnostics", lambda *args: {"passed": True})
+    monkeypatch.setattr(g, "_article_copydesk_diagnostics", lambda *args: {"passed": True})
+    monkeypatch.setattr(g, "_rabies_alert_update_missing", lambda *args: [])
+    def composer(client, *, canonical, incoming, decision, **kwargs):
+        calls.append(decision)
+        assert canonical["body"] and incoming["body"]
+        assert incoming["headline"] != "Rejected draft"
+        return {"status": "validated", "headline": "Refreshed arrest headline",
+                "body": "Full contextual update with verified bond fact.", "teaser": "Contextual summary."}
+    monkeypatch.setattr(g, "compose_semantic_material_update", composer)
+    def review(items):
+        reviews.append(items[0])
+        if len(reviews) == 1:
+            items[0]["_prose_review_hold"] = reject_reason
+            items[0]["headline"] = "Rejected draft"
+            return False
+        return True
+    monkeypatch.setattr(g, "_review_production_copy", review)
+    report = {}
+    merged, result = g._semantic_material_update_composition(
+        canonical, incoming, decision, report, phase="forward_publication"
+    )
+    assert merged and result["status"] == "validated"
+    assert len(calls) == 2
+    assert calls[1]["novel_facts"] == decision["novel_facts"]
+    assert calls[1]["selected_candidate_slug"] == canonical["slug"]
+    assert reject_reason in calls[1]["reason"]
+    assert report["summary"]["material_update_copydesk_retries"] == 1
+    assert json.dumps(incoming, sort_keys=True) == before
+
+    # An unavailable provider must not provoke another composition, and two
+    # rejected reviewed drafts must leave the original canonical unchanged.
+    for reason, expected_calls in (("review_unavailable", 1), ("repair rejected: review_unavailable", 1), (reject_reason, 2)):
+        calls.clear()
+        def always_reject(items):
+            items[0]["_prose_review_hold"] = reason
+            return False
+        monkeypatch.setattr(g, "_review_production_copy", always_reject)
+        merged, result = g._semantic_material_update_composition(
+            canonical, incoming, decision, {}, phase="forward_publication"
+        )
+        assert merged is None
+        assert result["status"] == "copydesk_quality_hold"
+        assert len(calls) == expected_calls
+        assert json.dumps(incoming, sort_keys=True) == before

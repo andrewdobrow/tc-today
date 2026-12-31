@@ -261,3 +261,33 @@ def test_generated_placement_rejects_unvalidated_materiality_and_context():
     assert generated_placement_receipt(**{**data, "target_authorized": False}) is None
     assert generated_placement_receipt(**{**data, "materiality": {**data["materiality"], "status": "held"}}) is None
     assert generated_placement_receipt(**{**data, "materiality": {**data["materiality"], "selected_candidate_slug": "other"}}) is None
+
+
+def test_historical_calibration_uses_committed_receipt_and_ignores_working_tree(tmp_path):
+    from scripts.followup_publishing_trial import run_historical_cases
+
+    update, before, after = rows("Suspect sought", "Suspect arrested", ["Police arrested the suspect."])
+    repo, out, *_ = prepared(tmp_path, update, before, after, "Police sought a suspect.", "Police arrested the suspect.")
+    subprocess.run(["git", "-C", str(repo), "add", "."], check=True)
+    subprocess.run(["git", "-C", str(repo), "-c", "user.name=Test", "-c", "user.email=test@example.com",
+                    "commit", "-qm", "validated historical update"], check=True)
+    sha = subprocess.check_output(["git", "-C", str(repo), "rev-parse", "HEAD"], text=True).strip()
+    (repo / "articles/story.html").write_text(page("Unrelated current working tree story."))
+    (repo / "data/semantic-publication-gate.json").write_text("{}")
+    editor = FakeEditor()
+    result = run_historical_cases(repo, out, cases=(("fixture-arrest", sha, "story"),),
+                                  client=editor, model="gpt-6.1-sol")
+    assert result["mode"] == "historical_shadow_calibration"
+    assert not result["publication_changed"]
+    assert result["summary"] == {"new_article": 1}
+    assert result["model_calls"] == 1
+    evidence = json.loads(editor.calls[0]["messages"][0]["content"])
+    assert evidence["previous_body"] == "Police sought a suspect."
+    assert evidence["composed_body"] == "Police arrested the suspect."
+    assert (repo / "articles/story.html").read_text() == page("Unrelated current working tree story.")
+    assert (repo / "data/semantic-publication-gate.json").read_text() == "{}"
+    missing = run_historical_cases(repo, tmp_path / "missing", cases=(("wrong-slug", sha, "wrong"),),
+                                   client=editor, model="gpt-6.1-sol")
+    assert missing["summary"] == {"review_required": 1}
+    assert missing["model_calls"] == 0
+    assert len(editor.calls) == 1

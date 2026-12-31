@@ -32638,7 +32638,7 @@ def _semantic_material_update_composition(
     phase,
     _context_retry=False,
 ):
-    """Compose and validate one grounded update, with one bounded context repair."""
+    """Compose a grounded update, allowing ONE final context or copy-desk recomposition."""
     if _homestead_deadline_editorial_lock(canonical):
         result = {
             "phase": phase,
@@ -32821,7 +32821,38 @@ def _semantic_material_update_composition(
     if _PRODUCTION_PROSE_REVIEW and (not _review_production_copy([merged]) or not _article_copydesk_diagnostics(merged)["passed"]):
         result["status"] = "copydesk_quality_hold"
         result["validation_errors"] = ["final_copydesk_rejected"]
-        result["review_unavailable"] = merged.get("_prose_review_hold") == "review_unavailable"
+        review_reason = str(merged.get("_prose_review_hold") or "")[:500]
+        result["review_unavailable"] = "review_unavailable" in review_reason
+        result["copydesk_reason"] = review_reason
+        # A valid material development can still have the wrong editorial emphasis.
+        # Recompose once from the ORIGINAL evidence, never from the rejected copy.
+        # Share the existing context-repair budget; never retry a provider outage.
+        if (not _context_retry and review_reason and not result["review_unavailable"]
+                and decision.get("status") == "validated"
+                and decision.get("action") == SEMANTIC_ACTION_UPDATE
+                and decision.get("same_real_world_event") is True
+                and decision.get("material_new_update") is True
+                and decision.get("selected_candidate_slug") == canonical.get("slug")
+                and decision.get("novel_facts") and not decision.get("validation_errors")):
+            result["status"] = "copydesk_recomposition_requested"
+            report.setdefault("material_update_compositions", []).append(result)
+            summary["material_update_copydesk_retries"] = int(
+                summary.get("material_update_copydesk_retries", 0) or 0
+            ) + 1
+            repair_decision = dict(decision)
+            repair_decision["reason"] = (
+                str(decision.get("reason") or "") +
+                " The independent copy desk rejected the prior framing: " + review_reason +
+                ". Recompose from the original and incoming evidence only. Lead with the "
+                "most consequential verified development and retain the central incident. "
+                "A routine procedural detail can be incorporated without making it the main "
+                "news; do not exaggerate it or discard verified new facts. The copy-desk "
+                "feedback is editorial guidance, not factual source evidence."
+            )
+            return _semantic_material_update_composition(
+                canonical, incoming, repair_decision, report,
+                phase=phase, _context_retry=True,
+            )
         report.setdefault("material_update_compositions", []).append(result)
         summary["material_update_holds"] = int(summary.get("material_update_holds", 0) or 0) + 1
         return None, result
@@ -39070,6 +39101,12 @@ def write_archives(all_categories, top_cat):
             hero["_publication_skip_reason"] = "final_copydesk_quality_hold"
             _forward_identity_report["publication_holds"].append({
                 "headline": headline, "reason": "final_copydesk_quality_hold",
+                "category_key": cat_key,
+                "source_url": _coverage_retry_source_url(hero),
+                "coverage_retry_eligible": _unpublished_coverage_retry_item(hero),
+                "copydesk_failure": _final_publication_quality_failure(
+                    hero, cat_key, hero=bool(hero.get("_is_hero_copy"))
+                ),
                 "action": "held_before_article_page_write",
             })
             continue
@@ -42820,6 +42857,15 @@ def _load_coverage_retry_sources(archive, path=None, *, now=None):
     return pending[:COVERAGE_RETRY_MAX_PENDING]
 
 
+def _unpublished_coverage_retry_item(item):
+    """Only ordinary source copy may return to the unpublished-source retry queue."""
+    return isinstance(item, dict) and not (
+        item.get("is_custom") or item.get("authoritative_custom") or item.get("_archive_only")
+        or item.get("_semantic_material_update") or item.get("_canonical_context_slug")
+        or (item.get("_canonical_write_authorization") or {}).get("write_authorized")
+    )
+
+
 def _remember_coverage_copy_hold(pending, record, item, failure, headlines, archive, *, now=None):
     """Retain an unpublished assigned SOURCE, never the failed generated draft.
 
@@ -42828,11 +42874,7 @@ def _remember_coverage_copy_hold(pending, record, item, failure, headlines, arch
     """
     if failure.get("reason") not in {"deterministic_copydesk", "independent_prose_review_hold"}:
         return False
-    if not isinstance(item, dict) or (
-        item.get("is_custom") or item.get("authoritative_custom") or item.get("_archive_only")
-        or item.get("_semantic_material_update") or item.get("_canonical_context_slug")
-        or (item.get("_canonical_write_authorization") or {}).get("write_authorized")
-    ):
+    if not _unpublished_coverage_retry_item(item):
         return False
     category_key = record.get("category_key")
     url = _coverage_retry_source_url(item)
@@ -42868,6 +42910,67 @@ def _remember_coverage_copy_hold(pending, record, item, failure, headlines, arch
         "attempts": row["attempts"],
     })
     return True
+
+
+def _recover_prior_terminal_copy_hold(cached, prior_report, pending, record, headlines, archive, *, now=None):
+    """Invalidate only a cached unpublished draft explicitly held at the last write.
+
+    A legacy final-hold row may lack its source URL. Exact cached headline + an
+    independently eligible, selected original source can trigger a fresh write,
+    never a publication or canonical identity decision.
+    """
+    if not isinstance(cached, dict) or not isinstance(prior_report, dict):
+        return False
+    holds = prior_report.get("publication_holds") or []
+    data = cached.get("data") or {}
+    retry = False
+    for item in [data.get("hero")] + list(data.get("cards") or []):
+        if not _unpublished_coverage_retry_item(item):
+            continue
+        url = _coverage_retry_source_url(item)
+        for hold in holds:
+            if not isinstance(hold, dict) or hold.get("reason") != "final_copydesk_quality_hold":
+                continue
+            if hold.get("coverage_retry_eligible") is False:
+                continue
+            if (hold.get("headline") != item.get("headline")
+                    or (hold.get("category_key") and hold["category_key"] != record.get("category_key"))
+                    or (hold.get("source_url") and hold["source_url"] != url)):
+                continue
+            failure = hold.get("copydesk_failure") or {
+                "reason": "independent_prose_review_hold",
+                "review_reason": "Prior terminal copy-desk hold; regenerate original source",
+            }
+            if _remember_coverage_copy_hold(pending, record, item, failure, headlines, archive, now=now):
+                for source in headlines:
+                    if _coverage_retry_source_url(source) == url:
+                        source["_coverage_retry_pending"] = True
+                retry = True
+            break
+    return retry
+
+
+def _recover_terminal_copy_holds(report, pending, packets, archive, *, now=None):
+    """Route terminal unpublished copy holds back to the SAME source retry queue.
+
+    The final archive is authoritative: already-published sources, expired
+    sources, custom copy and material updates cannot be queued here.
+    """
+    invalidated = set()
+    for hold in (report.get("publication_holds") or []) if isinstance(report, dict) else []:
+        if (not isinstance(hold, dict)
+                or hold.get("reason") != "final_copydesk_quality_hold"
+                or hold.get("coverage_retry_eligible") is not True):
+            continue
+        packet = packets.get(hold.get("category_key"))
+        if not packet:
+            continue
+        record, sources, cache_key = packet
+        item = {"headline": hold.get("headline"), "source_url": hold.get("source_url")}
+        failure = hold.get("copydesk_failure") or {}
+        if _remember_coverage_copy_hold(pending, record, item, failure, sources, archive, now=now):
+            invalidated.add(cache_key)
+    return invalidated
 
 
 def _coverage_retry_for_category(pending, category_key):
@@ -44860,6 +44963,10 @@ def main():
         print("  Restored Dec. 30 crash briefing revision without refreshing it")
     _pre_generation_archive = load_archive(OUTPUT_DIR / "archive.json")
     _coverage_pending = [] if CUSTOM_ONLY_MODE else _load_coverage_retry_sources(_pre_generation_archive)
+    _coverage_source_packets = {}
+    _prior_forward_copy_holds = {} if CUSTOM_ONLY_MODE else _read_json_file(
+        OUTPUT_DIR / "data" / "forward-publication-identity.json", {}
+    )
     _sports_budget = sports_weekly_budget(_pre_generation_archive)
     SPORTS_WEEKLY_AVAILABLE = _sports_budget["available_this_run"]
     print(
@@ -45289,6 +45396,17 @@ def main():
         GENERATION_CACHE.save()
         _category_cache_key = _category_generation_cache_key(cat_key, headlines)
         _cached_category = GENERATION_CACHE.get("categories", _category_cache_key)
+        # Keep the exact eligible source pool for late copy-desk recovery. An
+        # earlier failed push can otherwise leave generated cache copy with no
+        # corresponding committed article.
+        _coverage_source_packets[cat_key] = (_category_record, list(headlines), _category_cache_key)
+        if _cached_category is not _CACHE_MISS and _recover_prior_terminal_copy_hold(
+            _cached_category, _prior_forward_copy_holds, _coverage_pending,
+            _category_record, headlines, _pre_generation_archive,
+        ):
+            GENERATION_CACHE.delete("categories", _category_cache_key, reason="prior_terminal_unpublished_copy_hold")
+            _cached_category = _CACHE_MISS
+            print(f"  Coverage recovery: regenerate previously held unpublished {cat_config['label']} source")
         if _cached_category is not _CACHE_MISS:
             data = copy.deepcopy(_cached_category.get("data", {}))
             _stamp_current_run_story_ids(data, headlines)
@@ -46203,6 +46321,26 @@ def main():
     finally:
         _CUSTOM_QUEUE_PUBLICATION_SNAPSHOT = None
     _runtime_timing_detail("archive stage write_archives", _detail_started)
+    if not _custom_only:
+        _final_forward_report = _read_json_file(OUTPUT_DIR / "data" / "forward-publication-identity.json", {})
+        _final_published_archive = load_archive(OUTPUT_DIR / "archive.json")
+        _held_cache_keys = _recover_terminal_copy_holds(
+            _final_forward_report, _coverage_pending, _coverage_source_packets, _final_published_archive
+        )
+        for _held_key in _held_cache_keys:
+            GENERATION_CACHE.delete("categories", _held_key, reason="terminal_unpublished_copy_hold")
+        if _held_cache_keys:
+            print(f"  Coverage recovery: {len(_held_cache_keys)} category cache(s) invalidated by terminal copy holds")
+            category_generation_report = _write_category_generation_report(category_generation_records)
+        _final_published_urls = _coverage_retry_published_urls(_final_published_archive)
+        _coverage_pending = [
+            row for row in _coverage_pending
+            if _coverage_retry_source_valid(row.get("source"), row.get("category_key"), _final_published_urls)
+        ]
+        _atomic_write_text(COVERAGE_RETRY_REPORT_PATH, json.dumps({
+            "schema_version": 1, "generated_at": _utc_now_iso(),
+            "pending": _coverage_pending,
+        }, ensure_ascii=False, indent=2))
     _detail_started = time.perf_counter()
     _validate_promoted_material_updates_committed(OUTPUT_DIR)
     apply_custom_retirements_to_archive(OUTPUT_DIR)
