@@ -121,6 +121,16 @@ def test_committed_editor_overlay_exact_archive_handoff():
 
         verify(root, base)
         rejected(unapproved, retired)  # Policy merely present in the working tree.
+        # Matching redirect metadata must not disguise an actual article.
+        for markup in (
+            '<h1 class="article-headline">Replacement story</h1><div class="article-body">Replacement reporting</div>',
+            '<div class="ARTICLE-BODY">Replacement reporting</div>',
+            '<h1 class="article-headline">Replacement story</h1>',
+            '<article>Replacement reporting</article>',
+            '<script type="application/ld+json">{"@type":"NewsArticle"}</script>',
+        ):
+            write(f"articles/{retired}.html", handoff + markup)
+            rejected(base, retired)
         write(f"articles/{retired}.html", handoff.replace(destination, "https://treasurecoast.today/articles/unrelated.html"))
         rejected(base, retired)
         write(f"articles/{retired}.html", handoff.replace("noindex,nofollow", "index,follow"))

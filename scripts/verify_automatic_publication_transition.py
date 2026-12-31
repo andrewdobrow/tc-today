@@ -183,6 +183,10 @@ def _editor_archive_retirements(root, base, old_rows, new_rows, new_redirects, h
         # archive deletion (or an HTML redirect to another article).
         if _stub_target(page) != destination:
             continue
+        # Redirect metadata is not enough: a real article must never qualify
+        # as the non-article handoff, even if its canonical/refresh match.
+        if re.search(r'article-headline|article-body|<article\b|\bNewsArticle\b', page, re.I):
+            continue
         if not re.search(r'<meta\b[^>]*name=["\']robots["\'][^>]*content=["\'][^"\']*\bnoindex\b', page, re.I):
             continue
         refresh = re.search(r'<meta\b[^>]*http-equiv=["\']refresh["\'][^>]*content=["\'][^"\']*?url\s*=\s*([^"\']+)', page, re.I)
