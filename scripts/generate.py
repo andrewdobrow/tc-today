@@ -3132,6 +3132,16 @@ def _social_syndication_image_url(item, category_key=""):
     key = _canonical_social_category_key(
         category_key, article.get("category_key"), article.get("category")
     )
+    # A verified, exact-slug editorial selection is the display and syndication
+    # authority even in mirror mode. A previously mirrored publisher image can
+    # remain in hosted_image_url after the editor selects a local site asset.
+    # Do not let that stale delivery URL override the approved photo.
+    if (article.get("article_image_override") is True
+            and article.get("image_source") == "manual_article_image_override"):
+        _, approved = _article_image_override_for_item(article)
+        if approved and _absolute_image_url(article.get("image_url")) == approved:
+            if _is_real_source_image_url(approved) or _is_social_editorial_photo(approved):
+                return approved
     fields = ("hosted_image_url", "source_image_url", "image_url") if _article_image_delivery_mode() == "mirror" else ("source_image_url", "image_url")
     for field in fields:
         candidate = _absolute_image_url(article.get(field))
