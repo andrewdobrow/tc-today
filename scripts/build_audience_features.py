@@ -27,6 +27,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from scripts import audience_discovery as discovery
+from scripts.news_submission import ensure_submission_footer
 
 SITE_URL = "https://treasurecoast.today"
 NEWSLETTER_URL = "https://treasure-coast-today.kit.com/cb848255f8"
@@ -130,7 +131,7 @@ def _page_footer() -> str:
                'src="https://treasure-coast-today.kit.com/bdf645fbde/index.js"></script>')
     if 'data-uid="bdf645fbde"' not in footer:
         footer = footer.replace('<script src="/main.js', kit_tag + '\n<script src="/main.js', 1)
-    return footer
+    return ensure_submission_footer(footer)
 
 
 def _normalize_mediavine_script(text: str) -> str:
@@ -490,20 +491,31 @@ def render_searchable_archive(archive: list[dict]) -> dict:
 
 
 def render_news_tip_page() -> None:
-    schema = {"@context": "https://schema.org", "@type": "ContactPage", "name": "Send a News Tip | Treasure Coast Today", "url": f"{SITE_URL}/news-tip.html", "description": "Contact the Treasure Coast Today newsroom with a local news tip."}
-    head = _page_head("Send a News Tip | Treasure Coast Today", "Contact the Treasure Coast Today newsroom about a local story, issue, document, photo or event we should investigate.", "/news-tip.html", structured_data=schema)
+    title = "Submit News Tips & Press Releases | Treasure Coast Today"
+    description = "Submit news tips, press releases, community announcements and story ideas to Treasure Coast Today in Martin, St. Lucie and Indian River counties."
+    schema = {"@context": "https://schema.org", "@type": "ContactPage", "name": title, "url": f"{SITE_URL}/news-tip.html", "description": description}
+    head = _page_head(title, description, "/news-tip.html", structured_data=schema)
     page = f'''<!DOCTYPE html><html lang="en"><head>{head}</head><body>
 {_page_header(active='')}
 <main class="news-tip-page"><div class="news-tip-shell">
-<nav class="tct-breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><a href="/newsroom.html">Newsroom</a><span aria-hidden="true">›</span><span aria-current="page">Send a News Tip</span></nav>
-<header class="news-tip-hero"><span class="news-tip-eyebrow">TCT Newsroom</span><h1>Send us a news tip</h1><p>Know something happening in Martin, St. Lucie or Indian River County that we should look into? Contact the newsroom directly.</p></header>
+<nav class="tct-breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><a href="/newsroom.html">Newsroom</a><span aria-hidden="true">›</span><span aria-current="page">News Tips &amp; Press Releases</span></nav>
+<header class="news-tip-hero"><span class="news-tip-eyebrow">TCT Newsroom</span><h1>Submit News Tips &amp; Press Releases</h1><p>Treasure Coast Today welcomes news tips, press releases, community announcements and story ideas from residents, businesses, nonprofit organizations and government agencies across Martin, St. Lucie and Indian River counties.</p></header>
 <div class="news-tip-layout"><section class="news-tip-contact-card">
 <h2>Email the TCT newsroom</h2>
-<p>Tell us what happened, where and when it happened, why it matters, and how you know about it. You can attach supporting photos or documents in your email.</p>
-<a class="news-tip-email-button" href="mailto:hello@treasurecoast.today?subject=News%20tip%20for%20Treasure%20Coast%20Today">Email a news tip</a>
-<p class="news-tip-email-address"><a href="mailto:hello@treasurecoast.today">hello@treasurecoast.today</a></p>
-<p class="news-tip-privacy">There is currently no web submission form on this page. Your email is sent through your own email provider directly to Treasure Coast Today.</p>
-</section><aside class="news-tip-aside"><h2>What makes a useful tip?</h2><p>Specific details help: names, dates, locations, public documents, photos and how you learned about the situation.</p><h2>Emergency?</h2><p>Do not use email for emergencies. Call 911 or the appropriate local agency.</p><p class="news-tip-privacy">Avoid sending sensitive personal information unless it is necessary to understand the tip. Sending a tip does not guarantee publication.</p></aside></div>
+<p>Send your news tip or press release directly to <a href="mailto:hello@treasurecoast.today">hello@treasurecoast.today</a>. Include relevant dates, locations, contact information and supporting links. Attach photos, documents or other materials to your email and include photo credits and permission to publish.</p>
+<a class="news-tip-email-button" href="mailto:hello@treasurecoast.today?subject=News%20tip%20or%20press%20release%20for%20Treasure%20Coast%20Today">Email the newsroom</a>
+<h2>News tips and story ideas</h2>
+<p>Tell us about breaking news, public safety issues, local government decisions, potential investigations or other stories that matter to your community. Explain what happened, where and when, why it matters and how you know about it.</p>
+<h2>Press releases and community announcements</h2>
+<p>We welcome local business openings and developments, nonprofit initiatives, government announcements and other newsworthy developments. Include the full release, its relevance to the Treasure Coast and a contact for follow-up questions.</p>
+<p>Editorial submissions are reviewed independently. Sending a tip or press release does not guarantee publication.</p>
+</section><aside class="news-tip-aside">
+<h2>Community events</h2><p>To submit an upcoming public event for calendar consideration, visit our <a href="/events.html">Events page</a> for submission instructions.</p>
+<h2>Advertising &amp; sponsored content</h2><p>For paid promotional coverage, including Community Spotlight articles and event promotions, please visit our <a href="/advertise.html">Advertising page</a>. Paid placements are separate from editorial submissions.</p>
+<h2>What makes a useful tip?</h2><p>Specific details help: names, dates, locations, public documents, photos and how you learned about the situation.</p>
+<h2>Emergency?</h2><p>Do not use email for emergencies. Call 911 or the appropriate local agency.</p>
+<p class="news-tip-privacy">Avoid sending sensitive personal information unless it is necessary to understand the tip. Your email is sent through your own email provider directly to Treasure Coast Today.</p>
+</aside></div>
 </div></main>
 {_page_footer()}
 </body></html>'''
@@ -2018,15 +2030,8 @@ def inject_site_navigation() -> dict:
             text = text.replace('<a href="/contact.html" class="mobile-nav-link">Contact</a>', '<a href="/news-tip.html" class="mobile-nav-link">News Tip</a>\n          <a href="/contact.html" class="mobile-nav-link">Contact</a>')
             # Desktop More menu: place after Archive.
             text = text.replace('<a href="/archive.html" class="nav-section-link">Archive</a>', '<a href="/archive.html" class="nav-section-link">Archive</a>\n              <a href="/news-tip.html" class="nav-section-link">News Tip</a>')
-            # Common footer variants.
-            text = text.replace('<a href="/contact.html">Contact</a>', '<a href="/news-tip.html">News Tip</a>\n        <a href="/contact.html">Contact</a>')
-            text = text.replace('<a href="contact.html">Contact</a>', '<a href="/news-tip.html">News Tip</a>\n        <a href="contact.html">Contact</a>')
-        if '/news-tip.html' not in text:
-            footer_links = re.search(r'(<div\b[^>]*class=["\'][^"\']*footer-links[^"\']*["\'][^>]*>)(.*?)(</div>)', text, re.I | re.S)
-            if footer_links:
-                inner = footer_links.group(2) + '\n        <a href="/news-tip.html">News Tip</a>'
-                text = text[:footer_links.start()] + footer_links.group(1) + inner + footer_links.group(3) + text[footer_links.end():]
-
+        # The footer is independent of masthead and body links.
+        text = ensure_submission_footer(text)
         text = _normalize_quick_links_columns(text)
 
         # Sitewide article search: keep a desktop trigger with account controls
