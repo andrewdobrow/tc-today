@@ -16,7 +16,9 @@ def check_submission_page(text):
     assert schema['@type'] == 'ContactPage'
     assert schema['name'] == 'Submit News Tips & Press Releases | Treasure Coast Today'
     main = re.search(r'<main class="news-tip-page">.*?</main>', text, re.S).group()
-    assert 'mailto:hello@treasurecoast.today' in main
+    assert 'href="mailto:tips@treasurecoast.today">tips@treasurecoast.today</a>' in main
+    assert 'href="mailto:tips@treasurecoast.today?subject=' in main
+    assert 'hello@treasurecoast.today' not in main
     assert 'does not guarantee publication' in main
     assert 'href="/events.html"' in main
     assert 'href="/advertise.html"' in main
