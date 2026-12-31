@@ -1,0 +1,38 @@
+name: Review historical follow-up decisions (shadow only)
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Checkout immutable source history
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install existing editorial provider and HTML parser
+        run: python -m pip install beautifulsoup4 anthropic 'openai>=2,<3'
+      - name: Calibrate three committed material developments
+        timeout-minutes: 4
+        run: python scripts/followup_publishing_trial.py --historical --out "$RUNNER_TEMP/tct-followup-history"
+        env:
+          TCT_LLM_PROVIDER: ${{ vars.TCT_LLM_PROVIDER || 'anthropic' }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      - name: Save historical review artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: tct-followup-history-${{ github.run_id }}
+          path: ${{ runner.temp }}/tct-followup-history/
+          if-no-files-found: error
+          retention-days: 7
