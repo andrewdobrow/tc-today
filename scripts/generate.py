@@ -39945,6 +39945,7 @@ def write_archives(all_categories, top_cat):
                     f"'{slug}'"
                 )
 
+            _followup_forward_receipt = None
             if hero.get("_semantic_material_update"):
                 _semantic_update_decision = dict(
                     hero.get("_semantic_material_update_decision") or {}
@@ -39960,9 +39961,10 @@ def write_archives(all_categories, top_cat):
                     _context_diagnostics,
                     today=today,
                 )
-                _semantic_gate_report.setdefault("material_updates", []).append({
+                _followup_forward_receipt = {
                     "phase": "forward_publication",
                     "source_slug": "",
+                    "source_url": normalized_source_url,
                     "target_slug": slug,
                     "source_story_id": str(
                         hero.get("_incoming_fragmented_story_id") or ""
@@ -39981,8 +39983,7 @@ def write_archives(all_categories, top_cat):
                     ),
                     "updated_at": existing.get("updated_at", ""),
                     "composition": _semantic_update_composition,
-                })
-                _semantic_gate_report["summary"]["material_updates_applied"] += 1
+                }
 
             _persist_event_identity(hero, existing)
             _related = [e for e in archive
@@ -39992,7 +39993,34 @@ def write_archives(all_categories, top_cat):
                 hero, cat_label, cat_key, today, slug, related=_related
             )
             validate_custom_body_fidelity(hero, _page_html)
-            (articles_dir / f"{slug}.html").write_text(_page_html, encoding="utf-8")
+            _published_path = articles_dir / f"{slug}.html"
+            # A verified pre-generation update can pass the writer without the
+            # late composer. Record that actual path, never invent a composer receipt.
+            if (
+                _followup_forward_receipt is not None
+                and not _semantic_update_composition
+                and not (hero.get("is_custom") or hero.get("authoritative_custom"))
+                and _has_target_bound_pre_generation_material_update_authority(hero, existing)
+            ):
+                try:
+                    from scripts.followup_publishing_trial import generated_placement_receipt
+                    _placement = generated_placement_receipt(
+                        slug=slug, headline=headline, source_url=normalized_source_url,
+                        materiality=_semantic_update_decision,
+                        context_passed=_context_diagnostics.get("passed") is True,
+                        target_authorized=_canonical_write_authorized(hero, existing),
+                        publishable=_publishable_article(hero),
+                        prior_html=_published_path.read_text(encoding="utf-8"),
+                        final_html=_page_html,
+                    )
+                    if _placement:
+                        _followup_forward_receipt["generated_placement"] = _placement
+                except Exception as exc:
+                    print(f"  Follow-up receipt unavailable: {type(exc).__name__}")
+            _published_path.write_text(_page_html, encoding="utf-8")
+            if _followup_forward_receipt is not None:
+                _semantic_gate_report.setdefault("material_updates", []).append(_followup_forward_receipt)
+                _semantic_gate_report["summary"]["material_updates_applied"] += 1
             if hero.get("is_custom") or hero.get("authoritative_custom"):
                 _forward_identity_report["custom_payloads_verified"] += 1
             if not hero.get("_archive_only") or hero.get("_custom_active_queue"):

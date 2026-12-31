@@ -6,6 +6,7 @@ registry, archive, feeds, and public HTML are never changed by this script.
 from __future__ import annotations
 
 import argparse
+import hashlib
 from collections import Counter
 import json
 import os
@@ -43,6 +44,9 @@ rewrite the article, invent facts, infer motive, or use outside knowledge.
 Compare the original article BODY against the composed article BODY and the
 numbered verified novel facts. Judge the concrete change, NOT the headline or
 whether familiar words (arrested, charged, approved, bond) occur in both stories.
+A numbered fact is usable only if supported by the actual composed body and
+absent from the previous body; do not authorize a new article for omitted,
+contradicted or already-covered developments.
 A new person arrested, materially different or escalated charges, a verdict,
 sentence, consequential court ruling, major official decision or independently
 newsworthy public consequence can merit a new article even within the same case.
@@ -86,8 +90,10 @@ def eligibility(update, before, after):
     if update.get("phase") != "forward_publication":
         return decision("review_required", "Not a forward-publication receipt.")
     composition = update.get("composition")
-    if not isinstance(composition, dict) or composition.get("status") != "validated" or composition.get("validation_errors"):
-        return decision("review_required", "No successful validated update composition.")
+    composed = (isinstance(composition, dict) and composition.get("status") == "validated"
+                and not composition.get("validation_errors"))
+    if not composed and not valid_generated_placement_receipt(update, update.get("generated_placement")):
+        return decision("review_required", "No validated composition or source-bound final generated placement.")
     old = str(before.get("headline") or "")
     new = str(after.get("headline") or "")
     if not old or not new or new != update.get("updated_headline"):
@@ -113,6 +119,53 @@ def article_text(html):
     for node in body.select("aside, script, style, nav, figure, .tct-related-inline, .tct-article-reader-support, [data-tct-recirculation], [data-ad]"):
         node.decompose()
     return " ".join(body.stripped_strings)
+
+
+def body_digest(html):
+    body = article_text(html)
+    return hashlib.sha256(body.encode("utf-8")).hexdigest() if body else ""
+
+
+def generated_placement_receipt(*, slug, headline, source_url, materiality,
+                                context_passed, target_authorized, publishable,
+                                prior_html, final_html):
+    """Attest to an actual generated update, not a composer invocation."""
+    if (
+        not SLUG.fullmatch(slug) or not headline or not source_url
+        or not (context_passed is True and target_authorized is True and publishable is True)
+        or materiality.get("status") != "validated"
+        or materiality.get("action") != "update_existing_canonical"
+        or materiality.get("same_real_world_event") is not True
+        or materiality.get("material_new_update") is not True
+        or materiality.get("selected_candidate_slug") != slug
+        or materiality.get("validation_errors")
+        or not materiality.get("novel_facts")
+    ):
+        return None
+    before_digest, after_digest = body_digest(prior_html), body_digest(final_html)
+    if not before_digest or not after_digest:
+        return None
+    return {
+        "version": 1, "kind": "validated_generated_placement", "target_slug": slug,
+        "headline": headline, "source_url": source_url, "context_passed": True,
+        "target_authorized": True, "publishable": True, "materiality_validated": True,
+        "before_body_sha256": before_digest, "after_body_sha256": after_digest,
+    }
+
+
+def valid_generated_placement_receipt(update, receipt):
+    if not isinstance(receipt, dict):
+        return False
+    return bool(
+        receipt.get("version") == 1 and receipt.get("kind") == "validated_generated_placement"
+        and receipt.get("target_slug") == update.get("target_slug")
+        and receipt.get("headline") == update.get("updated_headline")
+        and receipt.get("source_url") and receipt.get("source_url") == update.get("source_url")
+        and all(receipt.get(key) is True for key in
+                ("context_passed", "target_authorized", "publishable", "materiality_validated"))
+        and all(re.fullmatch(r"[a-f0-9]{64}", str(receipt.get(key) or ""))
+                for key in ("before_body_sha256", "after_body_sha256"))
+    )
 
 
 def validate_response(raw, facts):
@@ -228,8 +281,10 @@ def run(repo, out, baseline="HEAD", *, client=None, model=None, client_factory=i
                "followup_headline": current.get(slug, {}).get("headline"),
                "novel_facts": update.get("novel_facts") or []}
         prior_html = merged_html = ""
-        if not SLUG.fullmatch(slug) or slug not in old or slug not in current:
-            verdict = decision("review_required", "Invalid or missing before/after article identity.")
+        if not SLUG.fullmatch(slug) or slug not in current:
+            verdict = decision("review_required", "Invalid or missing final article identity.")
+        elif slug not in old:
+            verdict = decision("review_required", "No independently published baseline before this run; do not split a same-run article.", status="same_run_no_baseline")
         elif slug in seen:
             verdict = decision("review_required", "Repeated receipt for this URL; final composition already reviewed.", status="repeated_receipt")
         else:
@@ -246,6 +301,11 @@ def run(repo, out, baseline="HEAD", *, client=None, model=None, client_factory=i
                     original_body = composed_body = ""
                 if not original_body or not composed_body:
                     verdict = decision("review_required", "Missing before/after editorial body.")
+                elif valid_generated_placement_receipt(update, update.get("generated_placement")) and (
+                    body_digest(prior_html) != update["generated_placement"]["before_body_sha256"]
+                    or body_digest(merged_html) != update["generated_placement"]["after_body_sha256"]
+                ):
+                    verdict = decision("review_required", "Final editorial body or baseline differs from the writer attestation.", status="placement_digest_mismatch")
                 elif original_body == composed_body:
                     verdict = decision("duplicate", "No changed editorial body in the final article.", confidence=1.0, status="body_unchanged")
                 elif max(len(original_body), len(composed_body)) > MAX_BODY_CHARS or sum(map(len, update["novel_facts"])) > MAX_FACT_CHARS:

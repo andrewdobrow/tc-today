@@ -3,7 +3,7 @@ import subprocess
 from types import SimpleNamespace
 
 from scripts.followup_publishing_trial import (
-    EDITORIAL_POLICY, article_text, eligibility, run, validate_response,
+    EDITORIAL_POLICY, article_text, eligibility, generated_placement_receipt, run, validate_response,
 )
 
 
@@ -200,3 +200,64 @@ def test_only_article_body_is_read_and_decorations_excluded():
     raw = '<html><nav>Menu</nav><div class="article-body"><p>Reporting <strong>text</strong>.</p><aside><p>Other article</p></aside><section class="tct-article-reader-support">Donate</section></div><p>Footer</p></html>'
     assert article_text(raw) == "Reporting text ."
     assert article_text("<html><p>Not editorial copy</p></html>") == ""
+
+
+def generated_rows():
+    old_body, new_body = "Police arrested the suspect.", "A jury convicted the suspect after the arrest."
+    update, before, after = rows("Suspect arrested", "Suspect convicted", ["A jury convicted the suspect."])
+    update["composition"] = {}
+    update["source_url"] = "https://source.example/update"
+    materiality = {"status": "validated", "action": "update_existing_canonical",
+                   "same_real_world_event": True, "material_new_update": True,
+                   "selected_candidate_slug": "story", "novel_facts": update["novel_facts"]}
+    update["generated_placement"] = generated_placement_receipt(
+        slug="story", headline=after["headline"], source_url=update["source_url"],
+        materiality=materiality, context_passed=True, target_authorized=True,
+        publishable=True, prior_html=page(old_body), final_html=page(new_body))
+    return update, before, after, old_body, new_body
+
+
+def test_validated_generated_placement_reaches_editor_without_composer(tmp_path):
+    update, before, after, old_body, new_body = generated_rows()
+    assert update["generated_placement"]
+    assert eligibility(update, before, after) is None
+    repo, out, *_ = prepared(tmp_path, update, before, after, old_body, new_body)
+    editor = FakeEditor()
+    result = run(repo, out, client=editor, model="gpt-6.1-sol")
+    assert result["model_calls"] == 1
+    assert result["summary"] == {"new_article": 1}
+    assert not result["publication_changed"]
+
+
+def test_generated_placement_cannot_attest_to_different_final_copy(tmp_path):
+    update, before, after, old_body, new_body = generated_rows()
+    repo, out, *_ = prepared(tmp_path, update, before, after, old_body, "The suspect surrendered.")
+    editor = FakeEditor()
+    result = run(repo, out, client=editor, model="gpt-6.1-sol")
+    assert result["decisions"][0]["status"] == "placement_digest_mismatch"
+    assert not editor.calls
+
+
+def test_generated_placement_requires_matching_source_target_and_checks():
+    import copy
+    update, before, after, *_ = generated_rows()
+    for key, value in (("source_url", "https://other.example/update"), ("target_slug", "other"),
+                       ("context_passed", False), ("target_authorized", False), ("publishable", False),
+                       ("materiality_validated", False), ("before_body_sha256", "")):
+        corrupt = copy.deepcopy(update)
+        corrupt["generated_placement"][key] = value
+        assert eligibility(corrupt, before, after)["action"] == "review_required"
+
+
+def test_generated_placement_rejects_unvalidated_materiality_and_context():
+    data = dict(slug="story", headline="New development", source_url="https://source.example/update",
+                materiality={"status": "validated", "action": "update_existing_canonical",
+                             "same_real_world_event": True, "material_new_update": True,
+                             "selected_candidate_slug": "story", "novel_facts": ["new fact"]},
+                context_passed=True, target_authorized=True, publishable=True,
+                prior_html=page("Prior context"), final_html=page("New development and prior context"))
+    assert generated_placement_receipt(**data)
+    assert generated_placement_receipt(**{**data, "context_passed": False}) is None
+    assert generated_placement_receipt(**{**data, "target_authorized": False}) is None
+    assert generated_placement_receipt(**{**data, "materiality": {**data["materiality"], "status": "held"}}) is None
+    assert generated_placement_receipt(**{**data, "materiality": {**data["materiality"], "selected_candidate_slug": "other"}}) is None
