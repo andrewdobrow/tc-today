@@ -383,3 +383,68 @@ def test_semantic_material_update_accepts_paraphrased_quantified_new_development
     assert diagnostics["novelty_present"] is True
     assert "95000" in diagnostics["semantic_novel_fact_hits"]
     assert "new_development_missing" not in diagnostics["missing"]
+
+
+@pytest.mark.parametrize("lead", [
+    "A $30,500 bond was set for the man accused of entering a Fort Pierce home and lying beside a sleeping child on Dec. 23.",
+    "A $30,500 bond was set for the man accused in a Fort Pierce break-in in which he allegedly lay beside a sleeping child.",
+    "A $30,500 bond was set for a man who police say broke into a Fort Pierce home and lay beside a sleeping child.",
+])
+def test_fort_pierce_burglary_bond_update_accepts_grounded_original_event_paraphrase(lead):
+    generate = _load_generate_module()
+    canonical = {
+        "slug": "fort-pierce-burglary-original",
+        "headline": "Man arrested in Fort Pierce burglary, accused of lying beside sleeping child",
+        "body": "Police said a man entered a home in Fort Pierce on Dec. 23 and lay beside a sleeping child.",
+    }
+    item = {
+        "headline": "Bond set at $30,500 for man accused in Fort Pierce break-in",
+        "body": lead,
+        "source_headline": "Fort Pierce police: Suspect broke in and got into bed",
+        "_semantic_material_update_decision": {
+            "status": "validated", "action": "update_existing_canonical", "material_new_update": True,
+            "novel_facts": ["The incoming report states that the man's bond is set at $30,500."],
+        },
+    }
+    diagnostics = generate._update_replacement_diagnostics(item, canonical)
+    assert diagnostics["passed"], diagnostics
+    assert diagnostics["baseline_equivalent"] == "burglary_paraphrase"
+    assert diagnostics["baseline_details_present"]
+    assert diagnostics["novelty_present"]
+
+
+def test_burglary_equivalence_never_waives_original_details_or_new_development():
+    generate = _load_generate_module()
+    canonical = {
+        "slug": "fort-pierce-burglary-original",
+        "headline": "Man arrested in Fort Pierce burglary, accused of lying beside sleeping child",
+        "body": "Police reported the man entered a Fort Pierce home on Dec. 23 and lay beside a sleeping child.",
+    }
+    source = {
+        "headline": "Bond set at $30,500 for accused man",
+        "source_headline": "New bond information in Fort Pierce burglary",
+        "_semantic_material_update_decision": {"novel_facts": ["Bond set at $30,500."]},
+    }
+    leads = [
+        ("A $30,500 bond was set for the man accused of lying beside a sleeping child in Fort Pierce, according to the latest report.",
+         "original_event_context_missing"),
+        ("A $30,500 bond was set in connection with a break-in reported elsewhere last week, according to an updated statement issued today.",
+         "original_event_details_missing"),
+        ("The man accused of entering a Fort Pierce home and lying beside a sleeping child on Dec. 23 appeared before a judge this week.",
+         "new_development_missing"),
+        ("A $30,500 bond was set for a man accused of entering a contest in Fort Pierce, where a child was sleeping beside a relative.",
+         "original_event_context_missing"),
+    ]
+    for lead, missing in leads:
+        diag = generate._update_replacement_diagnostics(dict(source, body=lead), canonical)
+        assert not diag["passed"], diag
+        assert missing in diag["missing"], diag
+
+    # The paraphrase is scoped to a burglary baseline, not another criminal case.
+    unrelated = dict(canonical, headline="Man arrested in Fort Pierce fraud case")
+    diag = generate._update_replacement_diagnostics(
+        dict(source, body="A $30,500 bond was set for the man accused of entering a Fort Pierce home and lying beside a sleeping child."),
+        unrelated,
+    )
+    assert not diag["passed"]
+    assert "original_event_context_missing" in diag["missing"]
