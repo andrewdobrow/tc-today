@@ -16,6 +16,7 @@ import json
 import re
 import subprocess
 from pathlib import Path
+from urllib.parse import urlsplit
 
 def _by_slug(rows):
     return {str(r["slug"]): r for r in rows if isinstance(r, dict) and r.get("slug")}
@@ -141,6 +142,58 @@ def alias_surface_violations(prior, before_host, after_host, before_stubs, after
             issues.append(f"existing HTML alias changed: {source}: {old_stub} -> {new_stub}")
     return issues
 
+def _editor_archive_retirements(root, base, old_rows, new_rows, new_redirects, host_redirects):
+    """Authorize exact, committed editor retirements to a non-article archive page.
+
+    The generator also consumes the editor overlay. Do not trust its working
+    tree copy or extend this exception to article-to-article redirects.
+    """
+    payload = json.loads(_git_show(root, base, "data/source-retirement-editor-overrides.json", optional=True) or "{}")
+    approved = []
+    for row in payload.get("retirements", []):
+        if not isinstance(row, dict) or row.get("action") != "retire" or not row.get("reason"):
+            continue
+        slug = row.get("slug")
+        target = row.get("target_path")
+        if not isinstance(slug, str) or not re.fullmatch(r"[a-z0-9-]+", slug):
+            continue
+        if target not in {"/archive.html", "/indian_river.html", "/martin.html", "/st_lucie.html"}:
+            continue
+        if slug in new_rows:
+            continue
+        expected = str(row.get("source_domain") or "").strip().lower().lstrip(".")
+        if expected:
+            hosts = []
+            for key in ("source_url", "latest_source_url"):
+                try:
+                    hosts.append((urlsplit(str(old_rows.get(slug, {}).get(key) or "")).hostname or "").lower())
+                except ValueError:
+                    continue
+            if not any(host == expected or host.endswith("." + expected) for host in hosts):
+                continue
+        path = f"articles/{slug}.html"
+        if slug in new_redirects or f"/{path}" in host_redirects:
+            continue
+        current = root / path
+        if not current.is_file():
+            continue
+        page = current.read_text(encoding="utf-8", errors="ignore")
+        destination = "https://treasurecoast.today" + target
+        # Match the generator's actual noindex section handoff, not merely an
+        # archive deletion (or an HTML redirect to another article).
+        if _stub_target(page) != destination:
+            continue
+        if not re.search(r'<meta\b[^>]*name=["\']robots["\'][^>]*content=["\'][^"\']*\bnoindex\b', page, re.I):
+            continue
+        refresh = re.search(r'<meta\b[^>]*http-equiv=["\']refresh["\'][^>]*content=["\'][^"\']*?url\s*=\s*([^"\']+)', page, re.I)
+        if not refresh or refresh.group(1).strip() != destination:
+            continue
+        replacements = re.findall(r'(?:window\.)?location\.replace\s*\(\s*["\']([^"\']+)["\']\s*\)', page, re.I)
+        if any(value != destination for value in replacements):
+            continue
+        approved.append(row)
+    return approved
+
 def verify(root, base):
     archive = json.loads(_git_show(root, base, "archive.json"))
     new_archive = json.loads((root / "archive.json").read_text())
@@ -149,13 +202,14 @@ def verify(root, base):
     policy = json.loads(_git_show(root, base, "data/source-retirement-cleanup.json", optional=True) or "{}")
     custom = json.loads(_git_show(root, base, "data/custom-retirements.json", optional=True) or "{}")
     approval = list(policy.get("retirements", [])) + [r for r in custom.get("slugs", []) if isinstance(r,dict) and r.get("action") == "purge"]
-    issues = violations(archive, new_archive, prior, new, approval)
-    approvals = {p.get("slug"): p for p in approval}
+    host_redirects = _host_redirects((root / "_redirects").read_text())
     old_rows = _by_slug(archive)
     new_rows = _by_slug(new_archive)
+    approval += _editor_archive_retirements(root, base, old_rows, new_rows, new, host_redirects)
+    issues = violations(archive, new_archive, prior, new, approval)
+    approvals = {p.get("slug"): p for p in approval}
     changed = subprocess.check_output(["git", "-C", str(root), "diff", "--name-only", base, "--", "articles"], text=True).splitlines()
     changed_paths = set(changed)
-    host_redirects = _host_redirects((root / "_redirects").read_text())
     base_host = _host_redirects(_git_show(root, base, "_redirects"))
     before_stubs, after_stubs = {}, {}
     for source in prior:
