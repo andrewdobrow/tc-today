@@ -1,0 +1,36 @@
+name: News tip design audit
+on:
+  pull_request:
+    paths:
+      - 'news-tip.html'
+      - 'news-tip.css'
+      - 'scripts/build_audience_features.py'
+      - 'scripts/test_news_tip_layout_browser.py'
+      - 'tests/test_news_submission.py'
+      - '.github/workflows/news-tip-design-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  responsive-layout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install pytest playwright
+      - run: python -m pytest tests/test_news_submission.py tests/test_news_tip_header_containment.py -q
+      - run: python -m playwright install chromium
+      - name: Check desktop and mobile layouts
+        env:
+          TCT_TIP_SCREENSHOTS: ${{ runner.temp }}
+        run: python scripts/test_news_tip_layout_browser.py
+      - name: Save newsroom page previews
+        uses: actions/upload-artifact@v4
+        with:
+          name: news-tip-layout-previews
+          path: |
+            ${{ runner.temp }}/news-tip-1440.png
+            ${{ runner.temp }}/news-tip-390.png
