@@ -12,33 +12,33 @@
 
 | Rank | Current | Recommended | Score | Why |
 | ---: | --- | --- | ---: | --- |
-| 1 | Florida Republicans back Trump’s Cuba strikes as Democrats question threat, legal authority | About 1,000 gallons spill at Port St. Lucie gas station; roads reopen | 65 | importance 0; freshness 91.46; urgency 8/10; validated material update |
-| 2 | About 1,000 gallons spill at Port St. Lucie gas station; roads reopen | Two overnight fires destroy Martin County home and shed, displace five people | 65 | importance 0; freshness 91.45; urgency 8/10; validated material update |
-| 3 | Police seek Jeep after Port St. Lucie hit-and-run critically injures woman | U.S. Marshals arrest Port St. Lucie man in Riviera Beach crash that killed two | 56 | importance 0; freshness 88.13; urgency 7/10 |
-| 4 | Missing Indian River County sisters, 14 and 17, may be headed to Miami | Disability Rights Florida alleges neglect at 'Deportation Depot,' seeks fixes or closure | 55 | importance 0; freshness 91.47; urgency 8/10 |
-| 5 | Florida homeowners face Dec. 31 residency deadline for homestead tax savings | Former Florida senator floats county mergers to offset property tax cuts | 55 | importance 0; freshness 91.43; urgency 8/10 |
-| 6 | Two overnight fires destroy Martin County home and shed, displace five people | Police seek Jeep after Port St. Lucie hit-and-run critically injures woman | 52 | importance 0; freshness 51.21; urgency 9/10 |
-| 7 | Fort Pierce children's summer camp faces cancellation without grant funding | Fort Pierce children's summer camp faces cancellation without grant funding | 50 | importance 0; freshness 86.93; urgency 6/10 |
-| 8 | Disability Rights Florida alleges neglect at 'Deportation Depot,' seeks fixes or closure | Treasure Coast traffic report: I-95 ramp closures, roadwork planned Dec. 30–Jan. 8 | 50 | importance 0; freshness 86.93; urgency 6/10 |
-| 9 | Treasure Coast traffic report: I-95 ramp closures, roadwork planned Dec. 30–Jan. 8 | Florida homeowners face Dec. 31 residency deadline for homestead tax savings | 48 | importance 0; freshness 54.49; urgency 9/10; -6 category saturation |
-| 10 | U.S. Marshals arrest Port St. Lucie man in Riviera Beach crash that killed two | Missing Indian River County sisters, 14 and 17, may be headed to Miami | 42 | importance 0; freshness 13.32; urgency 9/10 |
-| 11 | FWC reports customer information breach involving Go Outdoors Florida | Man arrested in Fort Pierce burglary, accused of lying beside sleeping child | 44 | importance 0; freshness 47.95; urgency 6/10; -6 category saturation; -4 county saturation |
-| 12 | Man arrested in Fort Pierce burglary, accused of lying beside sleeping child | FWC reports customer information breach involving Go Outdoors Florida | 45 | importance 0; freshness 47.96; urgency 8/10; -12 category saturation |
+| 1 | Missing Indian River County sisters, 14 and 17, may be headed to Miami | Indian River County approves $15.8 million Palmetto Ranch conservation easement | 65 | importance 0; freshness 92.88; urgency 8/10; validated material update |
+| 2 | Police seek Jeep after Port St. Lucie hit-and-run critically injures woman | About 1,000 gallons spill at Port St. Lucie gas station; roads reopen | 65 | importance 0; freshness 90.41; urgency 8/10; validated material update |
+| 3 | About 1,000 gallons spill at Port St. Lucie gas station; roads reopen | Two overnight fires destroy Martin County home and shed, displace five people | 65 | importance 0; freshness 90.41; urgency 8/10; validated material update |
+| 4 | Indian River County approves $15.8 million Palmetto Ranch conservation easement | U.S. Marshals arrest Port St. Lucie man in Riviera Beach crash that killed two | 56 | importance 0; freshness 87.09; urgency 7/10 |
+| 5 | Florida homeowners face Dec. 31 residency deadline for homestead tax savings | Disability Rights Florida alleges neglect at 'Deportation Depot,' seeks fixes or closure | 55 | importance 0; freshness 90.43; urgency 8/10 |
+| 6 | Two overnight fires destroy Martin County home and shed, displace five people | Former Florida senator floats county mergers to offset property tax cuts | 55 | importance 0; freshness 90.39; urgency 8/10 |
+| 7 | Florida Republicans back Trump’s Cuba strikes as Democrats question threat, legal authority | Police seek Jeep after Port St. Lucie hit-and-run critically injures woman | 51 | importance 0; freshness 50.17; urgency 9/10 |
+| 8 | U.S. Marshals arrest Port St. Lucie man in Riviera Beach crash that killed two | Fort Pierce children's summer camp faces cancellation without grant funding | 50 | importance 0; freshness 85.89; urgency 6/10 |
+| 9 | Fort Pierce children's summer camp faces cancellation without grant funding | Treasure Coast traffic report: I-95 ramp closures, roadwork planned Dec. 30–Jan. 8 | 50 | importance 0; freshness 85.89; urgency 6/10 |
+| 10 | FWC reports customer information breach involving Go Outdoors Florida | Florida homeowners face Dec. 31 residency deadline for homestead tax savings | 48 | importance 0; freshness 53.45; urgency 9/10; -6 category saturation |
+| 11 | Treasure Coast traffic report: I-95 ramp closures, roadwork planned Dec. 30–Jan. 8 | Missing Indian River County sisters, 14 and 17, may be headed to Miami | 42 | importance 0; freshness 12.28; urgency 9/10 |
+| 12 | Disability Rights Florida alleges neglect at 'Deportation Depot,' seeks fixes or closure | Man arrested in Fort Pierce burglary, accused of lying beside sleeping child | 44 | importance 0; freshness 46.91; urgency 6/10; -4 county saturation |
 
 ## Recommended moves
 
-- **Former Florida senator floats county mergers to offset property tax cuts**: 17 → 5 — importance 0; freshness 91.43; urgency 8/10
-- **Florida Republicans back Trump’s Cuba strikes as Democrats question threat, legal authority**: 1 → 13 — importance 0; freshness 13.33; urgency 9/10
-- **U.S. Marshals arrest Port St. Lucie man in Riviera Beach crash that killed two**: 10 → 3 — importance 0; freshness 88.13; urgency 7/10
-- **Missing Indian River County sisters, 14 and 17, may be headed to Miami**: 4 → 10 — importance 0; freshness 13.32; urgency 9/10
-- **Two overnight fires destroy Martin County home and shed, displace five people**: 6 → 2 — importance 0; freshness 91.45; urgency 8/10; validated material update
-- **Disability Rights Florida alleges neglect at 'Deportation Depot,' seeks fixes or closure**: 8 → 4 — importance 0; freshness 91.47; urgency 8/10
-- **Florida homeowners face Dec. 31 residency deadline for homestead tax savings**: 5 → 9 — importance 0; freshness 54.49; urgency 9/10; -6 category saturation
-- **Police seek Jeep after Port St. Lucie hit-and-run critically injures woman**: 3 → 6 — importance 0; freshness 51.21; urgency 9/10
-- **About 1,000 gallons spill at Port St. Lucie gas station; roads reopen**: 2 → 1 — importance 0; freshness 91.46; urgency 8/10; validated material update
-- **Treasure Coast traffic report: I-95 ramp closures, roadwork planned Dec. 30–Jan. 8**: 9 → 8 — importance 0; freshness 86.93; urgency 6/10
-- **FWC reports customer information breach involving Go Outdoors Florida**: 11 → 12 — importance 0; freshness 47.96; urgency 8/10; -12 category saturation
-- **Man arrested in Fort Pierce burglary, accused of lying beside sleeping child**: 12 → 11 — importance 0; freshness 47.95; urgency 6/10; -6 category saturation; -4 county saturation
+- **Man arrested in Fort Pierce burglary, accused of lying beside sleeping child**: 27 → 12 — importance 0; freshness 46.91; urgency 6/10; -4 county saturation
+- **Former Florida senator floats county mergers to offset property tax cuts**: 17 → 6 — importance 0; freshness 90.39; urgency 8/10
+- **Missing Indian River County sisters, 14 and 17, may be headed to Miami**: 1 → 11 — importance 0; freshness 12.28; urgency 9/10
+- **Disability Rights Florida alleges neglect at 'Deportation Depot,' seeks fixes or closure**: 12 → 5 — importance 0; freshness 90.43; urgency 8/10
+- **Florida Republicans back Trump’s Cuba strikes as Democrats question threat, legal authority**: 7 → 13 — importance 0; freshness 12.29; urgency 9/10
+- **Police seek Jeep after Port St. Lucie hit-and-run critically injures woman**: 2 → 7 — importance 0; freshness 50.17; urgency 9/10
+- **Florida homeowners face Dec. 31 residency deadline for homestead tax savings**: 5 → 10 — importance 0; freshness 53.45; urgency 9/10; -6 category saturation
+- **U.S. Marshals arrest Port St. Lucie man in Riviera Beach crash that killed two**: 8 → 4 — importance 0; freshness 87.09; urgency 7/10
+- **FWC reports customer information breach involving Go Outdoors Florida**: 10 → 14 — importance 0; freshness 46.92; urgency 8/10
+- **Indian River County approves $15.8 million Palmetto Ranch conservation easement**: 4 → 1 — importance 0; freshness 92.88; urgency 8/10; validated material update
+- **Two overnight fires destroy Martin County home and shed, displace five people**: 6 → 3 — importance 0; freshness 90.41; urgency 8/10; validated material update
+- **Treasure Coast traffic report: I-95 ramp closures, roadwork planned Dec. 30–Jan. 8**: 11 → 9 — importance 0; freshness 85.89; urgency 6/10
 
 ## Guardrails
 
