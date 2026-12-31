@@ -1,0 +1,35 @@
+name: Stage standalone follow-up publication (no deploy)
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install production renderer dependencies
+        run: python -m pip install feedparser anthropic 'openai>=2,<3' requests beautifulsoup4 json-repair pytest pypdf pymupdf pillow
+      - name: Validate immutable edition transaction
+        run: python -m pytest tests/test_followup_publication.py -q
+      - name: Stage real historical copy through existing publication renderers
+        run: python scripts/stage_followup_publication.py --out "$RUNNER_TEMP/tct-followup-stage"
+        env:
+          TCT_ARTICLE_IMAGE_MODE: external
+      - name: Upload preview and mechanical validation report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tct-followup-stage-${{ github.run_id }}
+          path: ${{ runner.temp }}/tct-followup-stage/
+          if-no-files-found: warn
+          retention-days: 7
