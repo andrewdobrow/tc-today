@@ -578,3 +578,118 @@ def test_outside_area_crime_cannot_enter_local_crime_section_even_if_classifier_
     finally:
         generate.STORY_CLASSIFICATION = previous
     assert selected == []
+
+
+def _stuart_investigation_source(**updates):
+    source = _item(
+        "Woman accused of damaging belongings at Stuart bar after being refused service",
+        source_type="full_source",
+        source_quality="full",
+        link="https://cbs12.com/news/local/stuart-bar-investigation-example",
+        published="Wed, 30 Dec 2026 21:54:00 GMT",
+        article_text=(
+            "A patron was accused of damaging belongings at a Stuart bar, according to "
+            "the Martin County Sheriff's Office. Staff said she was refused further service. "
+            "See also: Gasoline spill closes roads in Port St. Lucie. "
+            "Staff reported that surveillance recorded the incident. "
+            "MCSO is currently still searching for the suspect."
+        ),
+    )
+    source.update(updates)
+    return source
+
+
+def test_verified_source_investigation_passes_crime_gate_without_rss_crime_keywords():
+    source = _stuart_investigation_source()
+    assessment = generate._category_eligibility_contract_assessment("crime", source)
+    assert assessment["eligible"], assessment
+    assert any(s.startswith("verified_source_investigation:") for s in assessment["positive_signals"])
+
+
+def test_verified_source_exception_does_not_bypass_visible_copy_or_source_depth():
+    original = _stuart_investigation_source()
+    for updates in (
+        {"body": "The venue has a new special menu."},
+        {"source_quality": "thin"},
+        {"source_type": "discovery_only"},
+        {"article_text": "The bar is popular. See also: Deputies are investigating a different case."},
+        {"title": "Stuart bar changes its menu", "headline": "Stuart bar changes its menu"},
+    ):
+        candidate = dict(original, **updates)
+        assessment = generate._category_eligibility_contract_assessment("crime", candidate)
+        assert not assessment["eligible"], updates
+
+
+def test_copy_hold_retries_exact_source_not_failed_draft_and_retains_original_date(tmp_path):
+    import json
+    from datetime import datetime, timezone
+
+    now = datetime(2026, 12, 31, 12, tzinfo=timezone.utc)
+    source = _stuart_investigation_source(source_published="2026-12-30T21:54:00Z")
+    item = {"headline": "Rejected generated draft", "source_url": source["link"], "body": "Failed copy"}
+    failure = {"reason": "independent_prose_review_hold", "review_reason": "Lead needs a supported attribution"}
+    pending = []
+    record = {"category_key": "martin"}
+    assert generate._remember_coverage_copy_hold(pending, record, item, failure, [source], [], now=now)
+    assert generate._remember_coverage_copy_hold(pending, record, item, failure, [source], [], now=now)
+    assert len(pending) == 1
+    assert pending[0]["source"]["link"] == generate._normalized_external_source_url(source["link"])
+    assert pending[0]["source"]["published"] == source["source_published"]
+    assert "body" not in pending[0]["source"]
+    assert pending[0]["last_hold"] == failure["review_reason"]
+    assert generate._coverage_retry_for_category(pending, "crime") == []
+    assert generate._coverage_retry_for_category(pending, "martin")[0]["attempts"] == 1
+
+    report = tmp_path / "coverage-retry-report.json"
+    report.write_text(json.dumps({"pending": pending}), encoding="utf-8")
+    assert len(generate._load_coverage_retry_sources([], report, now=now)) == 1
+    assert not generate._load_coverage_retry_sources(
+        [{"slug": "already-published", "source_url": source["link"]}], report, now=now
+    )
+    assert not generate._load_coverage_retry_sources(
+        [], report, now=datetime(2027, 1, 3, tzinfo=timezone.utc)
+    )
+    pending[0]["attempts"] = generate.COVERAGE_RETRY_MAX_ATTEMPTS
+    report.write_text(json.dumps({"pending": pending}), encoding="utf-8")
+    assert not generate._load_coverage_retry_sources([], report, now=now)
+    assert not generate._remember_coverage_copy_hold(
+        [], record, dict(item, _semantic_material_update=True), failure, [source], [], now=now
+    )
+    assert not generate._remember_coverage_copy_hold(
+        [], record, dict(item, is_custom=True), failure, [source], [], now=now
+    )
+    assert not generate._remember_coverage_copy_hold(
+        [], record, dict(item, source_url="https://cbs12.com/news/local/different-story"),
+        failure, [source], [], now=now
+    )
+
+
+def test_final_copy_quality_rejection_never_caches_partial_category():
+    failure = {"source_url": "https://cbs12.com/news/local/example", "reason": "independent_prose_review_hold"}
+    record = {"final_publication_quality_rejections": [failure]}
+    assert generate._category_partial_coverage_reason({}, record) == "unpublished_copy_quality_hold"
+    assert generate._category_partial_coverage_reason({}, {}) == ""
+    assert generate._category_partial_coverage_reason({"_coverage_writer_holds": ["hold"]}, {}) == "coverage_writer_hold"
+    assert generate._category_partial_coverage_reason({}, {
+        "final_publication_quality_rejections": [dict(failure, material_update_authorized=True)]
+    }) == ""
+
+
+def test_final_quality_diagnostics_preserve_actual_prose_hold_reason(monkeypatch):
+    item = {"headline": "Draft", "_prose_review_hold": "Lead does not establish the latest development"}
+    monkeypatch.setattr(generate, "_article_copydesk_diagnostics", lambda item: {"passed": True, "issues": []})
+    failure = generate._final_publication_quality_failure(item, "martin")
+    assert failure["reason"] == "independent_prose_review_hold"
+    assert failure["review_reason"] == item["_prose_review_hold"]
+    monkeypatch.setattr(generate, "_article_copydesk_diagnostics", lambda item: {
+        "passed": False, "issues": [{"field": "body", "code": "chained_and", "snippet": "A and B and C"}]
+    })
+    failure = generate._final_publication_quality_failure(item, "martin")
+    assert failure["copydesk_issues"] == [{"field": "body", "code": "chained_and", "detail": "A and B and C"}]
+
+
+def test_retry_candidates_are_bounded_and_cannot_bypass_category_score():
+    source = _stuart_investigation_source(_coverage_retry_pending=True)
+    different = dict(source, link="https://cbs12.com/news/local/other")
+    assert generate._include_coverage_retry_candidates([], [(1, source)]) == []
+    assert generate._include_coverage_retry_candidates([source], [(8, source), (5, different)]) == [source, different]
