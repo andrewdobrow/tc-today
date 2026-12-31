@@ -428,7 +428,11 @@ def test_final_quality_rejection_diagnostics_preserve_fail_closed_gate(monkeypat
 
         held = dict(item, _prose_review_hold="review_unavailable")
         failure = generate._final_publication_quality_failure(held, "martin", hero=hero)
-        assert failure == {"reason": "independent_prose_review_hold", "review_unavailable": True}
+        assert failure == {
+            "reason": "independent_prose_review_hold",
+            "review_reason": "review_unavailable",
+            "review_unavailable": True,
+        }
         assert not generate._generated_item_passes_final_publication_quality(held, "martin", hero=hero)
 
     monkeypatch.setattr(generate, "_hero_eligible", lambda *args: False)
@@ -442,9 +446,15 @@ def test_final_quality_rejection_diagnostics_preserve_fail_closed_gate(monkeypat
     assert failure["source_word_count"] == 160
     assert not generate._generated_item_passes_final_publication_quality(item, "martin")
 
-    monkeypatch.setattr(generate, "_article_copydesk_diagnostics", lambda x: {"passed": False, "issues": [{"code": "repetition"}]})
+    monkeypatch.setattr(generate, "_article_copydesk_diagnostics", lambda x: {
+        "passed": False, "issues": [{"field": "body", "code": "repetition", "snippet": "Repeated factual statement"}]
+    })
     failure = generate._final_publication_quality_failure(item, "martin")
-    assert failure == {"reason": "deterministic_copydesk", "issue_codes": ["repetition"]}
+    assert failure == {
+        "reason": "deterministic_copydesk",
+        "issue_codes": ["repetition"],
+        "copydesk_issues": [{"field": "body", "code": "repetition", "detail": "Repeated factual statement"}],
+    }
     assert not generate._generated_item_passes_final_publication_quality(item, "martin")
 
     monkeypatch.setattr(generate, "_has_self_consistent_pre_generation_material_update_authority", lambda x: False)
