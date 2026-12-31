@@ -24,6 +24,11 @@ def check_submission_page(text):
     assert 'Do not use email for emergencies' in main
     assert 'Avoid sending sensitive personal information' in main
     assert SUBMISSION_LINK in text
+    assert 'href="/news-tip.css?v=1"' in text
+    assert '<div class="news-tip-contact-checklist">' in main
+    assert main.count('<section class="news-tip-section">') == 2
+    assert '<div class="news-tip-editorial">' in main
+    assert '<aside class="news-tip-aside">' in main
 
 
 def test_checked_in_submission_page():
