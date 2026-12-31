@@ -83,3 +83,59 @@ def test_manual_first_party_cdn_photo_is_valid_only_with_exact_editor_authority(
             item["reason"] == "mirrored_source_authority_not_persisted_to_archive"
             for item in report["issues"]
         )
+
+
+def test_local_editor_photo_replaces_stale_mirror_in_rss(tmp_path, monkeypatch):
+    """A local editorial override must win over a previously mirrored photo."""
+    generate = _generate()
+    monkeypatch.setattr(generate, "OUTPUT_DIR", tmp_path)
+    monkeypatch.setenv("TCT_ARTICLE_IMAGE_MODE", "mirror")
+    override_path = tmp_path / "article-image-overrides.json"
+    monkeypatch.setattr(generate, "ARTICLE_IMAGE_OVERRIDES_PATH", override_path)
+
+    slug = "2026-12-26-test-conservation-update"
+    photo = "https://treasurecoast.today/images/palmetto-ranch.webp"
+    override_path.write_text(json.dumps({
+        "overrides": {slug: {"image_url": photo}}
+    }), encoding="utf-8")
+    row = {
+        "slug": slug,
+        "headline": "County approves conservation easement",
+        "teaser": "Commissioners approved an easement.",
+        "category_key": "indian_river",
+        "first_published": "Sat, 26 Dec 2026 16:49:08 -0500",
+        "image_url": PHOTO,
+        "source_image_url": "https://example.com/original-photo.jpg",
+        "hosted_image_url": PHOTO,
+    }
+    assert generate._apply_article_image_override(row)
+    # The old hosted URL may remain as delivery provenance; it must not win.
+    assert row["hosted_image_url"] == PHOTO
+    assert generate._social_syndication_image_url(row) == photo
+    (tmp_path / "archive.json").write_text(json.dumps([row]), encoding="utf-8")
+    (tmp_path / "articles").mkdir()
+    page = tmp_path / "articles" / f"{slug}.html"
+    page.write_text(
+        f'<meta property="og:image" content="{PHOTO}">'
+        f'<meta name="twitter:image" content="{PHOTO}">'
+        f'<figure class="article-hero-image"><img src="{photo}"></figure>',
+        encoding="utf-8",
+    )
+
+    feed = generate.render_rss_feed([], {}, max_items=10)
+    (tmp_path / "feed.xml").write_text(feed, encoding="utf-8")
+    assert photo in feed
+    assert PHOTO not in feed
+    report = generate.validate_rss_social_image_contract(tmp_path)
+    assert report["status"] == "passed", report["issues"]
+    assert report["article_social_metadata_matches"] == 1
+    assert photo in page.read_text(encoding="utf-8")
+    assert PHOTO not in page.read_text(encoding="utf-8")
+    persisted = json.loads((tmp_path / "archive.json").read_text())[0]
+    assert persisted["rss_social_image_url"] == photo
+    assert persisted["source_image_url"] == photo
+
+    # Merely claiming manual provenance is insufficient without exact ledger
+    # agreement on the selected image; ordinary mirror priority is unchanged.
+    unrelated = dict(row, slug="2026-12-26-unapproved-photo")
+    assert generate._social_syndication_image_url(unrelated) == PHOTO
