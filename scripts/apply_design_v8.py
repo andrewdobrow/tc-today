@@ -10,7 +10,12 @@ import html as html_lib
 import json
 import re
 
+import sys
+
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from scripts.news_submission import ensure_submission_footer
 MARK = 'data-tct-design="v8"'
 PHOTO = '<img class="tct-v8-author-photo" src="/images/andrew-dobrow.png" alt="" width="40" height="40" decoding="async">'
 CSS = '<link rel="stylesheet" href="/tct-v8.css?v=28" data-tct-v8-style>'
@@ -399,6 +404,8 @@ def run(root=ROOT):
         if buying_guides_live:
             after = add_buying_guide_navigation(after)
             assert add_buying_guide_navigation(after) == after, ('Non-idempotent buying guide navigation', relative)
+        after = ensure_submission_footer(after)
+        assert ensure_submission_footer(after) == after, ('Non-idempotent submission footer', relative)
         # Keep normal presentation invariants intact, then apply the explicit
         # paid-content exception before uploading the Pages artifact.
         after = enable_large_article_previews(after, relative)
