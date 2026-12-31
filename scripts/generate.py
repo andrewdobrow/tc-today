@@ -37,6 +37,7 @@ from scripts.sanitize_generation_cache import sanitize_cache_payload
 from scripts.compact_editorial_audit import compact_editorial_audit_log
 from scripts.sync_search_identity import publisher as search_publisher, site_schema_tags
 from tct_engine.model_usage import ModelUsageTracker, instrument_anthropic_client
+from tct_engine.followup_publication import edition_family_slugs
 from tct_engine.missing_person_identity import missing_person_headlines_conflict
 from scripts.validate_final_homepage import validate_final_homepage
 from tct_engine.model_bakeoff import write_bakeoff_artifacts
@@ -15717,6 +15718,7 @@ def _build_final_canonical_surface_context(
     return {
         "archive": archive_rows,
         "archive_by_slug": archive_by_slug,
+        "followup_edition_slugs": edition_family_slugs(archive_by_slug),
         "redirect_map": dict(redirect_map or {}),
         "identity_index": identity_index,
         "safe_story_ids": safe_story_ids,
@@ -15781,7 +15783,13 @@ def _final_canonical_surface_identity(item, permalink, context):
 
     # Explicitly distinct editor-owned publications outrank incident grouping
     # in the final rendered URL projection as well as in archive writes.
-    if _explicit_unique_custom_slug(raw_entry or {}):
+    if raw_slug in context.get("followup_edition_slugs", ()) and raw_entry is not None:
+        # An explicitly validated edition relationship is an event family, not
+        # a license to replace either public article with its predecessor.
+        preferred_slug = raw_slug
+        identity_key = f"slug:{raw_slug}"
+        identity_basis = "validated_followup_publication"
+    elif _explicit_unique_custom_slug(raw_entry or {}):
         preferred_slug = raw_slug
         identity_key = f"slug:{raw_slug}"
         identity_basis = "editor_locked_publication"
