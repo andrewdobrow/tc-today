@@ -881,6 +881,7 @@ def test_material_update_without_new_source_photo_inherits_canonical_source_imag
         canonical, incoming, merged, decision, {}, today="2026-09-07"
     )
 
+    assert canonical["body"] == merged["body"]
     assert canonical["image_url"] == source_image
     assert canonical["source_image_url"] == source_image
     assert merged["image_url"] == source_image
@@ -1089,3 +1090,57 @@ def test_long_material_update_rechecks_headline_changed_by_copydesk(tmp_path, mo
     assert merged is None
     assert result["status"] == "final_headline_repair_validation_hold", result
     assert "headline_not_refreshed_for_material_update" in result["validation_errors"]
+
+
+def test_materiality_reads_latest_published_revision_not_stale_archive_body(tmp_path):
+    generate = _load_generate(tmp_path)
+    slug = "2026-12-27-crash-revision"
+    path = tmp_path / "articles" / f"{slug}.html"
+    path.parent.mkdir()
+    old = "A crash occurred and police sought witnesses."
+    new = "Police identified the driver and confirmed that he was released on bond."
+    path.write_text(f'<div class="article-body"><p>{new}</p></div>', encoding="utf-8")
+    row = {
+        "slug": slug, "headline": "Police identify driver in crash",
+        "body": old, "meaningful_update_validated": True,
+    }
+    canonical = generate._semantic_gate_article_payload(row, include_archive_body=True)
+    assert canonical["body"] == new
+    assert canonical["lead"] == new
+    assert generate._semantic_gate_article_payload(row)["body"] == old
+    path.unlink()
+    assert generate._semantic_gate_article_payload(row, include_archive_body=True)["body"] == old
+
+
+def test_dec31_crash_recovery_preserves_identity_and_later_revisions(tmp_path):
+    from scripts.repair_dec31_crash_regression import (
+        SLUG, REGRESSED_HEADLINE, REGRESSED_RECEIPT, REPLAY_SOURCE, RESTORED, repair,
+    )
+    history = [{"role": "material_update", "source_url": REPLAY_SOURCE}]
+    row = {
+        "slug": SLUG, "headline": REGRESSED_HEADLINE,
+        "canonical_last_material_update_at": REGRESSED_RECEIPT,
+        "body": "Original crash report", "source_history": history,
+        "first_published": "2026-12-27", "publication_id": "stable",
+        "image_url": "https://treasurecoast.today/images/editor-selected.webp",
+    }
+    other = {"slug": "unrelated", "headline": "Unrelated story"}
+    path = tmp_path / "archive.json"
+    path.write_text(json.dumps([row, other]), encoding="utf-8")
+    article = tmp_path / "articles" / f"{SLUG}.html"
+    article.parent.mkdir()
+    article.write_text(f'<h1 class="article-headline">{RESTORED["headline"]}</h1>', encoding="utf-8")
+    assert repair(tmp_path)
+    updated, untouched = json.loads(path.read_text())
+    assert updated["body"] == RESTORED["body"]
+    assert updated["canonical_last_material_update_at"] == RESTORED["canonical_last_material_update_at"]
+    assert updated["source_history"] == history
+    assert updated["publication_id"] == "stable"
+    assert updated["first_published"] == "2026-12-27"
+    assert updated["image_url"] == row["image_url"]
+    assert untouched == other
+    assert not repair(tmp_path)
+    updated.update(headline="Genuine later development", canonical_last_material_update_at="2027-01-01T00:00:00Z")
+    path.write_text(json.dumps([updated, other]), encoding="utf-8")
+    assert not repair(tmp_path)
+    assert json.loads(path.read_text())[0] == updated

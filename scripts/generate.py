@@ -30693,8 +30693,12 @@ def _semantic_gate_article_payload(item, *, include_archive_body=False):
     if not isinstance(item, dict):
         return {}
     body = str(item.get("body") or item.get("article_text") or "").strip()
-    if include_archive_body and not body:
-        body = str(_archive_article_body(item) or "").strip()
+    if include_archive_body:
+        # Previously published updates could leave an older archive body behind.
+        # On the canonical side, the actual published revision is the authority;
+        # keep the stored body as a fallback if no article page can be extracted.
+        if item.get("meaningful_update_validated") is True or not body:
+            body = str(_archive_article_body(item) or body).strip()
     teaser = str(item.get("teaser") or item.get("summary") or "").strip()
     features = _final_publication_identity_features(
         {**item, "body": body or item.get("body", "")},
@@ -32732,6 +32736,8 @@ def _apply_semantic_material_update_metadata(
         canonical["canonical_first_published_at"] = canonical_first
     canonical["headline"] = str(merged.get("headline") or canonical.get("headline") or "")
     canonical["teaser"] = str(merged.get("teaser") or "")
+    if str(merged.get("body") or "").strip():
+        canonical["body"] = str(merged["body"])
     canonical["article_word_count"] = _word_count(merged.get("body", ""))
     canonical["article_paragraph_count"] = _paragraph_count(merged.get("body", ""))
     canonical["lastmod"] = today
@@ -39994,6 +40000,10 @@ def write_archives(all_categories, top_cat):
                     existing["urgency_score"] = editorial_urgency(hero)
             existing["headline"]  = headline
             existing["teaser"]    = hero.get("teaser","") or hero.get("body","")[:180]
+            # Keep the persisted text in sync with the successfully written page.
+            # Otherwise the next materiality check can compare against old facts.
+            if str(hero.get("body") or "").strip():
+                existing["body"] = str(hero["body"])
             incoming_image = str(hero.get("source_image_url") or hero.get("image_url") or "").strip()
             if _is_real_source_image_url(incoming_image) or not _is_real_source_image_url(existing.get("image_url")):
                 existing["image_url"] = incoming_image or hero.get("image_url","")
@@ -44515,6 +44525,11 @@ def main():
         )
     # Current published identities are needed before model generation so a registry
     # ``skip`` decision can suppress an already-published story at the source boundary.
+    # Correct the exact audited Dec. 31 crash regression before source novelty
+    # checks. The recovery is receipt-bound and becomes a no-op after one run.
+    from scripts.repair_dec31_crash_regression import repair as _repair_dec31_crash
+    if _repair_dec31_crash(OUTPUT_DIR):
+        print("  Restored Dec. 30 crash briefing revision without refreshing it")
     _pre_generation_archive = load_archive(OUTPUT_DIR / "archive.json")
     _sports_budget = sports_weekly_budget(_pre_generation_archive)
     SPORTS_WEEKLY_AVAILABLE = _sports_budget["available_this_run"]
