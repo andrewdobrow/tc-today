@@ -39,7 +39,7 @@ with sync_playwright() as p:
         assert main.is_visible()
         assert main.locator("h1").count() == 1
         assert main.locator("form").count() == 0
-        assert main.locator(".news-tip-email-button").get_attribute("href").startswith("mailto:hello@treasurecoast.today")
+        assert main.locator(".news-tip-email-button").get_attribute("href").startswith("mailto:tips@treasurecoast.today")
         assert main.locator(".news-tip-email-button").is_visible()
         assert page.locator(".news-tip-hero").evaluate("(e) => getComputedStyle(e).position") == "static"
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), width

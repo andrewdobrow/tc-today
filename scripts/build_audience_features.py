@@ -504,8 +504,8 @@ def render_news_tip_page() -> None:
 <section class="news-tip-contact-card" aria-labelledby="news-tip-contact-title">
   <div class="news-tip-contact-action">
     <h2 id="news-tip-contact-title">Email the TCT newsroom</h2>
-    <p>Send your news tip or press release directly to <a href="mailto:hello@treasurecoast.today">hello@treasurecoast.today</a>.</p>
-    <a class="news-tip-email-button" href="mailto:hello@treasurecoast.today?subject=News%20tip%20or%20press%20release%20for%20Treasure%20Coast%20Today">Email a news tip or press release</a>
+    <p>Send your news tip or press release directly to <a href="mailto:tips@treasurecoast.today">tips@treasurecoast.today</a>.</p>
+    <a class="news-tip-email-button" href="mailto:tips@treasurecoast.today?subject=News%20tip%20or%20press%20release%20for%20Treasure%20Coast%20Today">Email a news tip or press release</a>
   </div>
   <div class="news-tip-contact-checklist">
     <h3>What to include</h3>
@@ -2548,7 +2548,7 @@ def validate_features(archive: list[dict]) -> dict:
     for token in ("data-archive-query","data-archive-county","data-archive-city","data-archive-category","data-archive-from","data-archive-to"):
         if token not in archive_text: failures.append(f"archive missing {token}")
     tip=(ROOT/"news-tip.html").read_text(encoding="utf-8")
-    if 'mailto:hello@treasurecoast.today' not in tip:
+    if 'mailto:tips@treasurecoast.today' not in tip or 'mailto:hello@treasurecoast.today' in tip.split('<main class="news-tip-page">', 1)[-1].split('</main>', 1)[0]:
         failures.append("news tip missing newsroom email link")
     for forbidden in ('news-tip-form', 'formspree.io', 'multipart/form-data', 'name="attachment"', 'name="form_type"'):
         if forbidden.lower() in tip.lower(): failures.append(f"news tip contains forbidden form token {forbidden}")
