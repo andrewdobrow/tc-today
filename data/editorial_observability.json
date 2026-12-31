@@ -7,7 +7,7 @@
     "resolver_version": "3.0",
     "relationship_engine_version": "1.5"
   },
-  "generated_at": "2026-12-31T16:54:55Z",
+  "generated_at": "2026-12-31T19:00:31Z",
   "mode": "enforce",
   "publication_behavior_changed": false,
   "activation": {
@@ -49,19 +49,19 @@
   },
   "registry_path": "data/editorial_story_registry.json",
   "audit": {
-    "candidates_processed": 167,
+    "candidates_processed": 176,
     "routes": {
-      "generate_new": 45,
-      "skip": 122
+      "generate_new": 38,
+      "skip": 138
     },
     "eligibility": {
-      "low_value": 127,
-      "publishable": 40
+      "low_value": 135,
+      "publishable": 41
     },
     "source_classes": {
-      "aggregator": 127,
-      "local_news": 23,
-      "regional_news": 15,
+      "aggregator": 135,
+      "local_news": 21,
+      "regional_news": 18,
       "unknown": 2
     },
     "rejected_count": 0,
@@ -69,14 +69,14 @@
   },
   "relationships": {
     "counts": {
-      "new_story": 33,
-      "same_event": 134
+      "new_story": 28,
+      "same_event": 148
     },
     "examples": [
       {
         "story_id": "story_037471",
-        "title": "Woman accused of urinating on chair, backpack and carpet at bar after cutoff - WTVC",
-        "event_key": "unknown-event-27d1881bff",
+        "title": "Woman accused of urinating on chair, backpack and carpet at bar after cutoff - KATU",
+        "event_key": "unknown-event-d81fe0c3a4",
         "relationship": "same_event",
         "confidence": 1.0,
         "reason": "Exact normalized title already belongs to this story",
@@ -90,17 +90,19 @@
         "story_id": "story_037500",
         "title": "From record heat and freezing cold to flooding and tornadoes, South Florida saw wild weather extremes in 2026",
         "event_key": "unknown-event-13be2fee8e",
-        "relationship": "new_story",
-        "confidence": 0.0,
-        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "reason": "Exact event key already belongs to this story",
         "decision_trace": [
-          "Sparse event-key resolver guard: true",
-          "Resolver same-event merge bypassed: true"
+          "Relationship: same_event",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
+          "Confidence: 1.00"
         ]
       },
       {
         "story_id": "story_037472",
-        "title": "Here are the notable Lehigh Valley people who died in 2026 - The Morning Call",
+        "title": "Remembering the notable Lehigh Valley people who died in 2026 - The Morning Call",
         "event_key": "named-person-death:lehigh-valley",
         "relationship": "same_event",
         "confidence": 1.0,
@@ -118,10 +120,11 @@
         "event_key": "traffic-crash-2123fee243-2123fee243",
         "relationship": "same_event",
         "confidence": 1.0,
-        "reason": "Exact source article URL already belongs to this story",
+        "reason": "Exact event key already belongs to this story",
         "decision_trace": [
-          "Exact source article identity: true",
-          "Normalized source URL: https://www.wptv.com/news/region-c-palm-beach-county/riviera-beach/all-lanes-closed-on-i-95-northbound-at-blue-heron-blvd",
+          "Relationship: same_event",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
           "Confidence: 1.00"
         ]
       },
@@ -157,20 +160,6 @@
         "story_id": "story_037424",
         "title": "Coming Up! New Year’s Eve celebrations have a nice ring to them! - Vero News",
         "event_key": "unknown-event-73fd65543e",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_037425",
-        "title": "Cleveland Clinic’s Mini-Med Schools capture kids’ imaginations - Vero News",
-        "event_key": "unknown-event-708f5b7836",
         "relationship": "same_event",
         "confidence": 1.0,
         "reason": "Exact event key already belongs to this story",
@@ -269,6 +258,20 @@
         "story_id": "story_036639",
         "title": "Driver arrested in deadly Port St. Lucie crash involving vehicles traveling over 87 mph; 2nd driver sought",
         "event_key": "traffic-crash-port-st-lucie-049f7b1c9a",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "reason": "Exact event key already belongs to this story",
+        "decision_trace": [
+          "Relationship: same_event",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
+          "Confidence: 1.00"
+        ]
+      },
+      {
+        "story_id": "story_037279",
+        "title": "Gasoline spill at Port St. Lucie gas station prompts evacuations, road closures - WPEC",
+        "event_key": "fire-port-st-lucie-2ac67a0ac8",
         "relationship": "same_event",
         "confidence": 1.0,
         "reason": "Exact event key already belongs to this story",
@@ -353,8 +356,8 @@
     "decision_trace_examples": [
       {
         "story_id": "story_037471",
-        "title": "Woman accused of urinating on chair, backpack and carpet at bar after cutoff - WTVC",
-        "event_key": "unknown-event-27d1881bff",
+        "title": "Woman accused of urinating on chair, backpack and carpet at bar after cutoff - KATU",
+        "event_key": "unknown-event-d81fe0c3a4",
         "relationship": "same_event",
         "confidence": 1.0,
         "matched_existing": true,
@@ -369,18 +372,20 @@
         "story_id": "story_037500",
         "title": "From record heat and freezing cold to flooding and tornadoes, South Florida saw wild weather extremes in 2026",
         "event_key": "unknown-event-13be2fee8e",
-        "relationship": "new_story",
-        "confidence": 0.0,
-        "matched_existing": false,
-        "reason": "Created new story: sparse event keys require exact-title identity or a supported follow-up",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "matched_existing": true,
+        "reason": "Exact event key already belongs to this story",
         "decision_trace": [
-          "Sparse event-key resolver guard: true",
-          "Resolver same-event merge bypassed: true"
+          "Relationship: same_event",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
+          "Confidence: 1.00"
         ]
       },
       {
         "story_id": "story_037472",
-        "title": "Here are the notable Lehigh Valley people who died in 2026 - The Morning Call",
+        "title": "Remembering the notable Lehigh Valley people who died in 2026 - The Morning Call",
         "event_key": "named-person-death:lehigh-valley",
         "relationship": "same_event",
         "confidence": 1.0,
@@ -400,10 +405,11 @@
         "relationship": "same_event",
         "confidence": 1.0,
         "matched_existing": true,
-        "reason": "Exact source article URL already belongs to this story",
+        "reason": "Exact event key already belongs to this story",
         "decision_trace": [
-          "Exact source article identity: true",
-          "Normalized source URL: https://www.wptv.com/news/region-c-palm-beach-county/riviera-beach/all-lanes-closed-on-i-95-northbound-at-blue-heron-blvd",
+          "Relationship: same_event",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
           "Confidence: 1.00"
         ]
       },
@@ -441,21 +447,6 @@
         "story_id": "story_037424",
         "title": "Coming Up! New Year’s Eve celebrations have a nice ring to them! - Vero News",
         "event_key": "unknown-event-73fd65543e",
-        "relationship": "same_event",
-        "confidence": 1.0,
-        "matched_existing": true,
-        "reason": "Exact event key already belongs to this story",
-        "decision_trace": [
-          "Relationship: same_event",
-          "Exact event-key mapping: true",
-          "No novel follow-up milestone: true",
-          "Confidence: 1.00"
-        ]
-      },
-      {
-        "story_id": "story_037425",
-        "title": "Cleveland Clinic’s Mini-Med Schools capture kids’ imaginations - Vero News",
-        "event_key": "unknown-event-708f5b7836",
         "relationship": "same_event",
         "confidence": 1.0,
         "matched_existing": true,
@@ -561,6 +552,21 @@
         "story_id": "story_036639",
         "title": "Driver arrested in deadly Port St. Lucie crash involving vehicles traveling over 87 mph; 2nd driver sought",
         "event_key": "traffic-crash-port-st-lucie-049f7b1c9a",
+        "relationship": "same_event",
+        "confidence": 1.0,
+        "matched_existing": true,
+        "reason": "Exact event key already belongs to this story",
+        "decision_trace": [
+          "Relationship: same_event",
+          "Exact event-key mapping: true",
+          "No novel follow-up milestone: true",
+          "Confidence: 1.00"
+        ]
+      },
+      {
+        "story_id": "story_037279",
+        "title": "Gasoline spill at Port St. Lucie gas station prompts evacuations, road closures - WPEC",
+        "event_key": "fire-port-st-lucie-2ac67a0ac8",
         "relationship": "same_event",
         "confidence": 1.0,
         "matched_existing": true,
@@ -653,51 +659,55 @@
     "mode": "observe_only",
     "publication_behavior_changed": false,
     "candidate_count": 1,
-    "high_confidence_candidate_count": 0,
+    "high_confidence_candidate_count": 1,
     "unanchored_candidate_suppressed_count": 0,
     "current_relationships": {
       "new_story": 1
     },
     "milestones": {
-      "arrest": 1
+      "death": 1
     },
     "reason_codes": {
+      "agency_match": 1,
       "entity_match": 1,
+      "event_type_match": 1,
       "identity_anchor_qualified": 1,
       "location_match": 1,
       "novel_milestone": 1
     },
     "examples": [
       {
-        "headline": "Man arrested in Sebastian on aggravated assault charge after parking-lot dispute - Sebastian Daily",
-        "event_key": "unknown-event-dd13f4ef13",
-        "current_story_id": "story_037503",
+        "headline": "Port St. Lucie Police Chief Describes Head-On Crash That Killed 57-Year-Old Man - 1290 WJNO",
+        "event_key": "traffic-crash-port-st-lucie-da6b56292f",
+        "current_story_id": "story_037560",
         "current_relationship": "new_story",
-        "candidate_story_id": "story_036899",
-        "candidate_confidence": 0.628571,
+        "candidate_story_id": "story_034371",
+        "candidate_confidence": 0.801429,
         "candidate_milestones": [
-          "arrest"
+          "death"
         ],
         "candidate_reason_codes": [
           "novel_milestone",
           "location_match",
+          "agency_match",
+          "event_type_match",
           "entity_match",
           "identity_anchor_qualified"
         ],
         "candidate_trace": [
           "Follow-up candidate mode: observe_only",
-          "Candidate story: story_036899",
-          "Novel milestones: arrest",
+          "Candidate story: story_034371",
+          "Novel milestones: death",
           "Exact event-key anchor: False",
           "Facts overlap: 0.00",
-          "Title overlap: 0.29",
+          "Title overlap: 0.21",
           "Location match: True",
-          "Agency match: False",
-          "Event type match: False",
+          "Agency match: True",
+          "Event type match: True",
           "Entity match: True",
           "Agency conflict: False",
           "Event type conflict: False",
-          "Candidate confidence: 0.63"
+          "Candidate confidence: 0.80"
         ]
       }
     ],
@@ -707,9 +717,9 @@
     "retrospective": {
       "mode": "retrospective_observe_only",
       "publication_behavior_changed": false,
-      "stories_with_timelines": 330,
-      "timeline_entries_examined": 1022,
-      "transitions_examined": 662,
+      "stories_with_timelines": 328,
+      "timeline_entries_examined": 1023,
+      "transitions_examined": 665,
       "candidate_scope": "distinct_article_transitions",
       "candidate_count": 9,
       "high_confidence_candidate_count": 6,
@@ -1566,26 +1576,26 @@
   },
   "local_relevance": {
     "scopes": {
-      "florida": 572,
-      "treasure_coast_local": 527,
-      "treasure_coast_region": 134,
-      "unknown": 1618
+      "florida": 566,
+      "treasure_coast_local": 529,
+      "treasure_coast_region": 132,
+      "unknown": 1621
     },
-    "average_score": 55.85
+    "average_score": 55.82
   },
   "editorial_proximity": {
     "scopes": {
-      "florida": 572,
-      "treasure_coast_local": 527,
-      "treasure_coast_region": 134,
-      "unknown": 1618
+      "florida": 566,
+      "treasure_coast_local": 529,
+      "treasure_coast_region": 132,
+      "unknown": 1621
     },
-    "average_priority": 2.52
+    "average_priority": 2.54
   },
   "story_lifecycle": {
     "counts": {
-      "active": 1867,
-      "developing": 78,
+      "active": 1863,
+      "developing": 79,
       "ongoing": 904,
       "resolved": 2
     }
@@ -1624,17 +1634,17 @@
     "unified_incident_groups_resolved": 0,
     "unified_incident_story_records_removed": 0,
     "remaining_unified_incident_groups": 0,
-    "generated_at": "2026-12-31T16:41:58Z",
-    "quarantined_story_records_retained": 5389,
-    "active_story_count": 2851
+    "generated_at": "2026-12-31T18:48:14Z",
+    "quarantined_story_records_retained": 5392,
+    "active_story_count": 2848
   },
   "stories": {
-    "total": 2851,
+    "total": 2848,
     "importance_levels": {
       "breaking": 2,
-      "high": 44,
-      "normal": 333,
-      "low": 2472,
+      "high": 45,
+      "normal": 330,
+      "low": 2471,
       "archived": 0
     },
     "average_importance": 5.94,
@@ -1643,16 +1653,16 @@
         "story_id": "story_036639",
         "title": "Driver arrested in deadly Port St. Lucie crash involving vehicles traveling over 87 mph; 2nd driver sought",
         "score": 75,
-        "editorial_priority": 85,
-        "editorial_score": 85,
+        "editorial_priority": 81,
+        "editorial_score": 81,
         "score_breakdown": {
-          "score": 85,
+          "score": 81,
           "importance": 75,
           "proximity_multiplier": 1.0,
-          "freshness_multiplier": 1.0,
+          "freshness_multiplier": 0.95,
           "source_multiplier": 1.135,
           "source_trust": 95,
-          "age_hours": 5.09
+          "age_hours": 7.2
         },
         "level": "high",
         "importance_reasons": [
@@ -1697,7 +1707,7 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-31T11:43:41.219463+00:00",
-          "hours_since_update": 5.09,
+          "hours_since_update": 7.2,
           "event_count": 20,
           "timeline_entries": 20
         }
@@ -1715,7 +1725,7 @@
           "freshness_multiplier": 0.95,
           "source_multiplier": 1.135,
           "source_trust": 95,
-          "age_hours": 19.09
+          "age_hours": 21.13
         },
         "level": "high",
         "importance_reasons": [
@@ -1758,68 +1768,7 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-30T21:43:41.478160+00:00",
-          "hours_since_update": 19.09,
-          "event_count": 2,
-          "timeline_entries": 2
-        }
-      },
-      {
-        "story_id": "story_037383",
-        "title": "Port St. Lucie Man, 25, Arrested in Deadly I-95 Crash That Killed Two in Riviera Beach - Hoodline",
-        "score": 75,
-        "editorial_priority": 74,
-        "editorial_score": 74,
-        "score_breakdown": {
-          "score": 74,
-          "importance": 75,
-          "proximity_multiplier": 1.0,
-          "freshness_multiplier": 1.0,
-          "source_multiplier": 0.985,
-          "source_trust": 45,
-          "age_hours": 5.09
-        },
-        "level": "high",
-        "importance_reasons": [
-          {
-            "code": "fatality",
-            "label": "Fatality reported",
-            "points": 40
-          },
-          {
-            "code": "public_safety",
-            "label": "Public-safety event",
-            "points": 25
-          },
-          {
-            "code": "follow_up",
-            "label": "Story has follow-up coverage",
-            "points": 10
-          }
-        ],
-        "local_relevance": {
-          "scope": "treasure_coast_local",
-          "score": 100,
-          "counties": [
-            "St. Lucie County"
-          ],
-          "places": [
-            "Port St. Lucie"
-          ]
-        },
-        "editorial_proximity": {
-          "score": 100,
-          "scope": "treasure_coast_local",
-          "reason": "Directly affects a Treasure Coast county or municipality"
-        },
-        "event_count": 2,
-        "timeline_entries": 2,
-        "relationship_decisions": 0,
-        "canonical_source_candidates": 2,
-        "lifecycle": {
-          "state": "developing",
-          "reason": "Multiple events or follow-up decisions show the story is evolving",
-          "last_updated": "2026-12-31T11:43:41.219463+00:00",
-          "hours_since_update": 5.09,
+          "hours_since_update": 21.13,
           "event_count": 2,
           "timeline_entries": 2
         }
@@ -1837,7 +1786,7 @@
           "freshness_multiplier": 0.95,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 19.0
+          "age_hours": 21.12
         },
         "level": "high",
         "importance_reasons": [
@@ -1881,9 +1830,70 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-30T21:43:41.478160+00:00",
-          "hours_since_update": 19.0,
+          "hours_since_update": 21.12,
           "event_count": 43,
           "timeline_entries": 43
+        }
+      },
+      {
+        "story_id": "story_037383",
+        "title": "Port St. Lucie Man, 25, Arrested in Deadly I-95 Crash That Killed Two in Riviera Beach - Hoodline",
+        "score": 75,
+        "editorial_priority": 70,
+        "editorial_score": 70,
+        "score_breakdown": {
+          "score": 70,
+          "importance": 75,
+          "proximity_multiplier": 1.0,
+          "freshness_multiplier": 0.95,
+          "source_multiplier": 0.985,
+          "source_trust": 45,
+          "age_hours": 7.12
+        },
+        "level": "high",
+        "importance_reasons": [
+          {
+            "code": "fatality",
+            "label": "Fatality reported",
+            "points": 40
+          },
+          {
+            "code": "public_safety",
+            "label": "Public-safety event",
+            "points": 25
+          },
+          {
+            "code": "follow_up",
+            "label": "Story has follow-up coverage",
+            "points": 10
+          }
+        ],
+        "local_relevance": {
+          "scope": "treasure_coast_local",
+          "score": 100,
+          "counties": [
+            "St. Lucie County"
+          ],
+          "places": [
+            "Port St. Lucie"
+          ]
+        },
+        "editorial_proximity": {
+          "score": 100,
+          "scope": "treasure_coast_local",
+          "reason": "Directly affects a Treasure Coast county or municipality"
+        },
+        "event_count": 2,
+        "timeline_entries": 2,
+        "relationship_decisions": 0,
+        "canonical_source_candidates": 2,
+        "lifecycle": {
+          "state": "developing",
+          "reason": "Multiple events or follow-up decisions show the story is evolving",
+          "last_updated": "2026-12-31T11:43:41.219463+00:00",
+          "hours_since_update": 7.12,
+          "event_count": 2,
+          "timeline_entries": 2
         }
       },
       {
@@ -1899,7 +1909,7 @@
           "freshness_multiplier": 0.95,
           "source_multiplier": 1.135,
           "source_trust": 95,
-          "age_hours": 21.0
+          "age_hours": 23.12
         },
         "level": "high",
         "importance_reasons": [
@@ -1942,7 +1952,7 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-30T19:43:39.696715+00:00",
-          "hours_since_update": 21.0,
+          "hours_since_update": 23.12,
           "event_count": 5,
           "timeline_entries": 5
         }
@@ -1960,7 +1970,7 @@
           "freshness_multiplier": 0.95,
           "source_multiplier": 1.12,
           "source_trust": 90,
-          "age_hours": 19.0
+          "age_hours": 21.11
         },
         "level": "high",
         "importance_reasons": [
@@ -1998,7 +2008,63 @@
           "state": "active",
           "reason": "Single-event story is current",
           "last_updated": "2026-12-30T21:43:41.478160+00:00",
-          "hours_since_update": 19.0,
+          "hours_since_update": 21.11,
+          "event_count": 1,
+          "timeline_entries": 1
+        }
+      },
+      {
+        "story_id": "story_037560",
+        "title": "Port St. Lucie Police Chief Describes Head-On Crash That Killed 57-Year-Old Man - 1290 WJNO",
+        "score": 65,
+        "editorial_priority": 64,
+        "editorial_score": 64,
+        "score_breakdown": {
+          "score": 64,
+          "importance": 65,
+          "proximity_multiplier": 1.0,
+          "freshness_multiplier": 1.0,
+          "source_multiplier": 0.985,
+          "source_trust": 45,
+          "age_hours": 0.09
+        },
+        "level": "high",
+        "importance_reasons": [
+          {
+            "code": "fatality",
+            "label": "Fatality reported",
+            "points": 40
+          },
+          {
+            "code": "public_safety",
+            "label": "Public-safety event",
+            "points": 25
+          }
+        ],
+        "local_relevance": {
+          "scope": "treasure_coast_local",
+          "score": 100,
+          "counties": [
+            "St. Lucie County"
+          ],
+          "places": [
+            "Port St. Lucie"
+          ]
+        },
+        "editorial_proximity": {
+          "score": 100,
+          "scope": "treasure_coast_local",
+          "reason": "Directly affects a Treasure Coast county or municipality"
+        },
+        "event_count": 1,
+        "timeline_entries": 1,
+        "relationship_decisions": 1,
+        "canonical_source_candidates": 1,
+        "lifecycle": {
+          "state": "active",
+          "reason": "Single-event story is current",
+          "last_updated": "2026-12-31T18:50:29.298803+00:00",
+          "hours_since_update": 0.09,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -2016,7 +2082,7 @@
           "freshness_multiplier": 0.7,
           "source_multiplier": 1.12,
           "source_trust": 90,
-          "age_hours": 165.01
+          "age_hours": 167.13
         },
         "level": "high",
         "importance_reasons": [
@@ -2059,7 +2125,7 @@
           "state": "ongoing",
           "reason": "Established multi-event story has not updated in the past 72 hours",
           "last_updated": "2026-12-24T19:43:09.005700+00:00",
-          "hours_since_update": 165.01,
+          "hours_since_update": 167.13,
           "event_count": 5,
           "timeline_entries": 5
         }
@@ -2077,7 +2143,7 @@
           "freshness_multiplier": 0.7,
           "source_multiplier": 1.12,
           "source_trust": 90,
-          "age_hours": 96.01
+          "age_hours": 98.21
         },
         "level": "high",
         "importance_reasons": [
@@ -2120,7 +2186,7 @@
           "state": "ongoing",
           "reason": "Established multi-event story has not updated in the past 72 hours",
           "last_updated": "2026-12-27T16:43:06.495085+00:00",
-          "hours_since_update": 96.01,
+          "hours_since_update": 98.21,
           "event_count": 8,
           "timeline_entries": 8
         }
@@ -2138,7 +2204,7 @@
           "freshness_multiplier": 0.7,
           "source_multiplier": 1.126,
           "source_trust": 92,
-          "age_hours": 108.91
+          "age_hours": 111.02
         },
         "level": "high",
         "importance_reasons": [
@@ -2181,7 +2247,7 @@
           "state": "ongoing",
           "reason": "Established multi-event story has not updated in the past 72 hours",
           "last_updated": "2026-12-27T03:49:21.275976+00:00",
-          "hours_since_update": 108.91,
+          "hours_since_update": 111.02,
           "event_count": 6,
           "timeline_entries": 6
         }
@@ -2199,7 +2265,7 @@
           "freshness_multiplier": 0.85,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 65.8
+          "age_hours": 67.92
         },
         "level": "high",
         "importance_reasons": [
@@ -2237,7 +2303,7 @@
           "state": "ongoing",
           "reason": "Story is older than 48 hours but remains within the active news window",
           "last_updated": "2026-12-28T22:55:33.170245+00:00",
-          "hours_since_update": 65.8,
+          "hours_since_update": 67.92,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -2255,7 +2321,7 @@
           "freshness_multiplier": 0.55,
           "source_multiplier": 1.135,
           "source_trust": 95,
-          "age_hours": 192.0
+          "age_hours": 194.11
         },
         "level": "breaking",
         "importance_reasons": [
@@ -2303,7 +2369,7 @@
           "state": "active",
           "reason": "Multi-event story remains open but is no longer rapidly developing",
           "last_updated": "2026-12-23T16:43:58.414185+00:00",
-          "hours_since_update": 192.0,
+          "hours_since_update": 194.11,
           "event_count": 4,
           "timeline_entries": 4
         }
@@ -2321,7 +2387,7 @@
           "freshness_multiplier": 0.85,
           "source_multiplier": 1.135,
           "source_trust": 95,
-          "age_hours": 41.02
+          "age_hours": 43.13
         },
         "level": "high",
         "importance_reasons": [
@@ -2370,7 +2436,7 @@
           "state": "resolved",
           "reason": "Explicit resolution language appears in the story record",
           "last_updated": "2026-12-29T23:42:52.466859+00:00",
-          "hours_since_update": 41.02,
+          "hours_since_update": 43.13,
           "event_count": 32,
           "timeline_entries": 32
         }
@@ -2388,7 +2454,7 @@
           "freshness_multiplier": 0.7,
           "source_multiplier": 1.135,
           "source_trust": 95,
-          "age_hours": 113.01
+          "age_hours": 115.12
         },
         "level": "high",
         "importance_reasons": [
@@ -2424,14 +2490,14 @@
           "state": "ongoing",
           "reason": "Story is older than 48 hours but remains within the active news window",
           "last_updated": "2026-12-26T23:43:11.145919+00:00",
-          "hours_since_update": 113.01,
+          "hours_since_update": 115.12,
           "event_count": 1,
           "timeline_entries": 1
         }
       },
       {
-        "story_id": "story_037279",
-        "title": "Roads reopen after gasoline spill prompts evacuations in Port St. Lucie",
+        "story_id": "story_037500",
+        "title": "From record heat and freezing cold to flooding and tornadoes, South Florida saw wild weather extremes in 2026",
         "score": 45,
         "editorial_priority": 51,
         "editorial_score": 51,
@@ -2442,7 +2508,66 @@
           "freshness_multiplier": 1.0,
           "source_multiplier": 1.135,
           "source_trust": 95,
-          "age_hours": 5.09
+          "age_hours": 2.18
+        },
+        "level": "normal",
+        "importance_reasons": [
+          {
+            "code": "weather_emergency",
+            "label": "Weather emergency",
+            "points": 35
+          },
+          {
+            "code": "follow_up",
+            "label": "Story has follow-up coverage",
+            "points": 10
+          }
+        ],
+        "local_relevance": {
+          "scope": "treasure_coast_local",
+          "score": 100,
+          "counties": [
+            "St. Lucie County",
+            "Indian River County"
+          ],
+          "places": [
+            "Port St. Lucie",
+            "Fort Pierce",
+            "Sebastian"
+          ]
+        },
+        "editorial_proximity": {
+          "score": 100,
+          "scope": "treasure_coast_local",
+          "reason": "Directly affects a Treasure Coast county or municipality"
+        },
+        "event_count": 2,
+        "timeline_entries": 2,
+        "relationship_decisions": 0,
+        "canonical_source_candidates": 2,
+        "lifecycle": {
+          "state": "developing",
+          "reason": "Multiple events or follow-up decisions show the story is evolving",
+          "last_updated": "2026-12-31T16:43:36.602151+00:00",
+          "hours_since_update": 2.18,
+          "event_count": 2,
+          "timeline_entries": 2
+        }
+      },
+      {
+        "story_id": "story_037279",
+        "title": "Roads reopen after gasoline spill prompts evacuations in Port St. Lucie",
+        "score": 45,
+        "editorial_priority": 49,
+        "editorial_score": 49,
+        "score_breakdown": {
+          "score": 49,
+          "importance": 45,
+          "proximity_multiplier": 1.0,
+          "freshness_multiplier": 0.95,
+          "source_multiplier": 1.135,
+          "source_trust": 95,
+          "age_hours": 7.2
         },
         "level": "normal",
         "importance_reasons": [
@@ -2485,68 +2610,9 @@
           "state": "developing",
           "reason": "Multiple events or follow-up decisions show the story is evolving",
           "last_updated": "2026-12-31T11:43:41.219463+00:00",
-          "hours_since_update": 5.09,
+          "hours_since_update": 7.2,
           "event_count": 6,
           "timeline_entries": 6
-        }
-      },
-      {
-        "story_id": "story_037500",
-        "title": "From record heat and freezing cold to flooding and tornadoes, South Florida saw wild weather extremes in 2026",
-        "score": 45,
-        "editorial_priority": 51,
-        "editorial_score": 51,
-        "score_breakdown": {
-          "score": 51,
-          "importance": 45,
-          "proximity_multiplier": 1.0,
-          "freshness_multiplier": 1.0,
-          "source_multiplier": 1.135,
-          "source_trust": 95,
-          "age_hours": 0.08
-        },
-        "level": "normal",
-        "importance_reasons": [
-          {
-            "code": "weather_emergency",
-            "label": "Weather emergency",
-            "points": 35
-          },
-          {
-            "code": "follow_up",
-            "label": "Story has follow-up coverage",
-            "points": 10
-          }
-        ],
-        "local_relevance": {
-          "scope": "treasure_coast_local",
-          "score": 100,
-          "counties": [
-            "St. Lucie County",
-            "Indian River County"
-          ],
-          "places": [
-            "Port St. Lucie",
-            "Fort Pierce",
-            "Sebastian"
-          ]
-        },
-        "editorial_proximity": {
-          "score": 100,
-          "scope": "treasure_coast_local",
-          "reason": "Directly affects a Treasure Coast county or municipality"
-        },
-        "event_count": 2,
-        "timeline_entries": 2,
-        "relationship_decisions": 1,
-        "canonical_source_candidates": 2,
-        "lifecycle": {
-          "state": "developing",
-          "reason": "Multiple events or follow-up decisions show the story is evolving",
-          "last_updated": "2026-12-31T16:43:36.602151+00:00",
-          "hours_since_update": 0.08,
-          "event_count": 2,
-          "timeline_entries": 2
         }
       },
       {
@@ -2562,7 +2628,7 @@
           "freshness_multiplier": 0.55,
           "source_multiplier": 1.135,
           "source_trust": 95,
-          "age_hours": 189.0
+          "age_hours": 191.11
         },
         "level": "high",
         "importance_reasons": [
@@ -2605,7 +2671,7 @@
           "state": "active",
           "reason": "Multi-event story remains open but is no longer rapidly developing",
           "last_updated": "2026-12-23T19:43:56.331458+00:00",
-          "hours_since_update": 189.0,
+          "hours_since_update": 191.11,
           "event_count": 10,
           "timeline_entries": 10
         }
@@ -2623,7 +2689,7 @@
           "freshness_multiplier": 0.55,
           "source_multiplier": 1.12,
           "source_trust": 90,
-          "age_hours": 192.0
+          "age_hours": 194.11
         },
         "level": "high",
         "importance_reasons": [
@@ -2666,7 +2732,7 @@
           "state": "active",
           "reason": "Multi-event story remains open but is no longer rapidly developing",
           "last_updated": "2026-12-23T16:43:58.414185+00:00",
-          "hours_since_update": 192.0,
+          "hours_since_update": 194.11,
           "event_count": 14,
           "timeline_entries": 14
         }
@@ -2684,7 +2750,7 @@
           "freshness_multiplier": 0.7,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 163.01
+          "age_hours": 165.12
         },
         "level": "high",
         "importance_reasons": [
@@ -2718,7 +2784,7 @@
           "state": "ongoing",
           "reason": "Story is older than 48 hours but remains within the active news window",
           "last_updated": "2026-12-24T21:43:27.592800+00:00",
-          "hours_since_update": 163.01,
+          "hours_since_update": 165.12,
           "event_count": 1,
           "timeline_entries": 1
         }
@@ -2736,7 +2802,7 @@
           "freshness_multiplier": 0.7,
           "source_multiplier": 0.985,
           "source_trust": 45,
-          "age_hours": 72.02
+          "age_hours": 74.13
         },
         "level": "high",
         "importance_reasons": [
@@ -2770,68 +2836,9 @@
           "state": "ongoing",
           "reason": "Story is older than 48 hours but remains within the active news window",
           "last_updated": "2026-12-28T16:42:46.371426+00:00",
-          "hours_since_update": 72.02,
+          "hours_since_update": 74.13,
           "event_count": 1,
           "timeline_entries": 1
-        }
-      },
-      {
-        "story_id": "story_036277",
-        "title": "St. Lucie County firefighters, volunteers spread Christmas cheer to children in need - WPTV",
-        "score": 45,
-        "editorial_priority": 43,
-        "editorial_score": 43,
-        "score_breakdown": {
-          "score": 43,
-          "importance": 45,
-          "proximity_multiplier": 1.0,
-          "freshness_multiplier": 0.85,
-          "source_multiplier": 1.135,
-          "source_trust": 95,
-          "age_hours": 65.8
-        },
-        "level": "normal",
-        "importance_reasons": [
-          {
-            "code": "public_safety",
-            "label": "Public-safety event",
-            "points": 25
-          },
-          {
-            "code": "follow_up",
-            "label": "Story has follow-up coverage",
-            "points": 10
-          },
-          {
-            "code": "multi_agency",
-            "label": "Multiple agencies involved",
-            "points": 10
-          }
-        ],
-        "local_relevance": {
-          "scope": "treasure_coast_local",
-          "score": 100,
-          "counties": [
-            "St. Lucie County"
-          ],
-          "places": []
-        },
-        "editorial_proximity": {
-          "score": 100,
-          "scope": "treasure_coast_local",
-          "reason": "Directly affects a Treasure Coast county or municipality"
-        },
-        "event_count": 3,
-        "timeline_entries": 3,
-        "relationship_decisions": 0,
-        "canonical_source_candidates": 3,
-        "lifecycle": {
-          "state": "developing",
-          "reason": "Multiple events or follow-up decisions show the story is evolving",
-          "last_updated": "2026-12-28T22:55:33.170245+00:00",
-          "hours_since_update": 65.8,
-          "event_count": 3,
-          "timeline_entries": 3
         }
       }
     ]
@@ -2839,7 +2846,7 @@
   "status": "healthy",
   "category_generation": {
     "schema_version": 7,
-    "generated_at": "2026-12-31T16:51:20Z",
+    "generated_at": "2026-12-31T18:57:33Z",
     "policy": {
       "mode": "fail_closed_archive_recovery",
       "model_call_timeout_seconds": 120.0,
@@ -2856,23 +2863,23 @@
       "final_publication_quality_rejection_count": 2,
       "statuses": {
         "cache_hit": 2,
-        "category_eligibility_archive_recovery": 3,
+        "category_eligibility_archive_recovery": 2,
         "generated_live": 1,
-        "no_publishable_sources": 1,
+        "no_publishable_sources": 2,
         "quality_gate_archive_recovery": 2
       },
       "failures": {
-        "no_category_eligible_sources": 3,
+        "no_category_eligible_sources": 2,
         "publication_quality_rejected": 2
       },
       "model_attempt_count": 3,
-      "model_elapsed_seconds": 119.772,
+      "model_elapsed_seconds": 111.027,
       "archive_recovery_requested_count": 6,
       "sports_expired_event_preview_count": 0,
       "contextual_update_lead_rejection_count": 0,
       "article_framing_rejection_count": 0,
-      "category_eligibility_rejection_count": 6,
-      "published_story_duplicate_suppression_count": 44,
+      "category_eligibility_rejection_count": 5,
+      "published_story_duplicate_suppression_count": 46,
       "story_aware_update_context_count": 0,
       "material_update_promotion_evaluation_count": 2,
       "material_update_promotion_count": 0,
@@ -2885,7 +2892,7 @@
         "category_label": "Local Government",
         "status": "category_eligibility_archive_recovery",
         "fetched_candidate_count": 24,
-        "fresh_candidate_count": 19,
+        "fresh_candidate_count": 18,
         "publishable_source_count": 7,
         "selected_source_count": 0,
         "cache_hit": false,
@@ -2921,7 +2928,7 @@
             "source_url": "https://www.wptv.com/weather/weather-news/from-record-heat-and-freezing-cold-to-flooding-and-tornadoes-south-florida-saw-wild-weather-extremes-in-2026"
           }
         ],
-        "published_story_duplicate_suppression_count": 5,
+        "published_story_duplicate_suppression_count": 6,
         "published_story_duplicate_suppressions": [
           {
             "category_key": "local_gov",
@@ -2929,8 +2936,18 @@
             "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/driver-arrested-in-deadly-port-st-lucie-crash-involving-vehicles-traveling-over-87-mph-2nd-driver-sought",
             "editorial_story_id": "story_036639",
             "canonical_slug": "2026-12-27-port-st-lucie-crash-kills-one-sends-two-to-hospital",
-            "canonical_headline": "Driver surrenders on homicide charge in fatal Port St. Lucie crash",
+            "canonical_headline": "Vehicles topped 87 mph before fatal Port St. Lucie crash, police say",
             "basis": "registry_same_event_and_persistent_story_skip",
+            "reason": "registry_skip_story_already_published"
+          },
+          {
+            "category_key": "local_gov",
+            "source_headline": "Gasoline spill at Port St. Lucie gas station prompts evacuations, road closures - WPEC",
+            "source_url": "https://cbs12.com/news/local/gasoline-spill-at-port-st-lucie-gas-station-prompts-evacuations-road-closures",
+            "editorial_story_id": "story_037279",
+            "canonical_slug": "2026-12-30-gasoline-spill-prompts-evacuations-road-closures-in-port-st-lucie",
+            "canonical_headline": "Port St. Lucie drinking water unaffected by gasoline spill, city says",
+            "basis": "exact_source_and_persistent_story_skip",
             "reason": "registry_skip_story_already_published"
           },
           {
@@ -2986,9 +3003,24 @@
             "source_headline": "Driver arrested in deadly Port St. Lucie crash involving vehicles traveling over 87 mph; 2nd driver sought",
             "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/driver-arrested-in-deadly-port-st-lucie-crash-involving-vehicles-traveling-over-87-mph-2nd-driver-sought",
             "canonical_slug": "2026-12-27-port-st-lucie-crash-kills-one-sends-two-to-hospital",
-            "canonical_headline": "Driver surrenders on homicide charge in fatal Port St. Lucie crash",
+            "canonical_headline": "Vehicles topped 87 mph before fatal Port St. Lucie crash, police say",
             "canonical_is_custom": false,
             "identity_basis": "registry_same_event_and_persistent_story_skip",
+            "eligibility_reason": "material_update_source_already_absorbed",
+            "evaluated": false,
+            "promoted": false,
+            "cache_hit": false,
+            "model_call": false,
+            "action": "preserve_existing_canonical"
+          },
+          {
+            "category_key": "local_gov",
+            "source_headline": "Gasoline spill at Port St. Lucie gas station prompts evacuations, road closures - WPEC",
+            "source_url": "https://cbs12.com/news/local/gasoline-spill-at-port-st-lucie-gas-station-prompts-evacuations-road-closures",
+            "canonical_slug": "2026-12-30-gasoline-spill-prompts-evacuations-road-closures-in-port-st-lucie",
+            "canonical_headline": "Port St. Lucie drinking water unaffected by gasoline spill, city says",
+            "canonical_is_custom": false,
+            "identity_basis": "exact_source_and_persistent_story_skip",
             "eligibility_reason": "material_update_source_already_absorbed",
             "evaluated": false,
             "promoted": false,
@@ -3060,19 +3092,19 @@
         "new_publication_stale_rejected_count": 0,
         "source_depth_rejections": [
           {
-            "source_headline": "Woman accused of urinating on chair, backpack and carpet at bar after cutoff - WTVC",
-            "source_url": "https://news.google.com/rss/articles/CBMiugJBVV95cUxNRmdUcXhEQXotZXVSOEJkOURaOURpUTlxS2hNSHBjdVJxY1ZEZWg5RTdNbFFIVjZGdUc3ak8tYndha1B1ZmFhd0w4UktnMUNkNUVVTWNoYVptTXNHZTluX1hGV0lGTm1IYVFWQ0JnUks4TWNHVWdfU00zUDVWV1VKWHJTa25rY09kUzRRSE94Wm5aLXBzYmpyQmNTMkxNX2c3aTlmc2xGY3lVMXlOcnYwWVBwaWI5SVFHcThQeHhyOExBekpjaXp5cXRIbW0wN1p6bGtWS1BSSFJxTm9fTWhLbXdEaG9kVjM1UUJWOFVwTm9ncDZZVVloVG1KSzZqWlRLRUZ2c2lBWHBSNnU3cG1Td0pSeW5kQUltbXd2bl9hSGFXZzFhYmZEWDMtQjdLejNXX3lDeHQyd3otUQ?oc=5",
+            "source_headline": "Woman accused of urinating on chair, backpack and carpet at bar after cutoff - KATU",
+            "source_url": "https://news.google.com/rss/articles/CBMirwJBVV95cUxQUUhtODM3NVRGanc1N0NMUnNhMEFGRFQxVzJYZi1GQWJNdUsweDYzdHRULTlsRDBTQ3VMckdtbGFRNDZZTjl3Z296dllYSEFoenpHb3Q5YVlab0pqWmZZU0NRdWtSTk5nU0Q2Y3RYZ0U1RmdnOUdRMU1lLUlzX1Etb09NOUo5Nk9PZFZjZmJyME1TLW16WDNTZ2dobzU1SE0tVWsySklpSGN1UzNKbGh5c0hUbGVSWGlDYjZKOWVUQjNaT0dzWEU2dE9SUDdLV2VrU056QXIwZDNYSnRyOHhHYTBZeGItenlCeHBXUmJyU1RnaFZuZ0dWMkp5WTlVdmVQa1ZEdkMyVGxTY01xQWtGSVRwX2hZcE1CbTNFTGRxM1FlUWNWdVRVSzRCcjVxWTQ?oc=5",
             "source_type": "aggregator",
             "source_quality": "thin",
             "source_word_count": 16,
             "source_recovery_status": ""
           },
           {
-            "source_headline": "Here are the notable Lehigh Valley people who died in 2026 - The Morning Call",
+            "source_headline": "Remembering the notable Lehigh Valley people who died in 2026 - The Morning Call",
             "source_url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxOUHowUzN4WUpYd1hWVmlBb2RBc184Qnd3aDdJQWFwMHd2OTd1TldpSlVrbjFTYTlBTEdKUkhtOXVhZGNhb3lna3ljTkNJWWJZVmNabWhMZ3lUc3F5SnRTaFE3TlNGbDQ2VkdYY1Y5ZlhDaVVmem1WdDlOSi1NT096c19CaUtJZEVTUE5DcEZWdEIyOHk1V01R?oc=5",
             "source_type": "aggregator",
             "source_quality": "thin",
-            "source_word_count": 16,
+            "source_word_count": 15,
             "source_recovery_status": ""
           },
           {
@@ -3089,14 +3121,6 @@
             "source_type": "aggregator",
             "source_quality": "thin",
             "source_word_count": 17,
-            "source_recovery_status": ""
-          },
-          {
-            "source_headline": "Cleveland Clinic’s Mini-Med Schools capture kids’ imaginations - Vero News",
-            "source_url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxNbWRuSXFIM2xMNjFkQ3loUUZ4V3NGRXpISXZ2V291NkJudzVNUEhxNHZtbjctbDlhclJoLVBKeW1YdnR2ZHBTdWdZVl9IbGZVSVNpZ2ZBYUNRQVZXbm1wcVctSGlsLTVTdWVDSWxaMGFRRjd6TnlVZmZ1VElfdmNlV3BzYndyZzJMZkNjeExMNFpDMGVUa3phSQ?oc=5",
-            "source_type": "aggregator",
-            "source_quality": "thin",
-            "source_word_count": 12,
             "source_recovery_status": ""
           },
           {
@@ -3156,28 +3180,21 @@
             "source_recovery_status": ""
           }
         ],
-        "elapsed_seconds": 36.15
+        "elapsed_seconds": 31.292
       },
       {
         "category_key": "crime",
         "category_label": "Crime & Safety",
-        "status": "generated_live",
+        "status": "cache_hit",
         "fetched_candidate_count": 30,
-        "fresh_candidate_count": 21,
+        "fresh_candidate_count": 19,
         "publishable_source_count": 7,
         "selected_source_count": 1,
-        "cache_hit": false,
+        "cache_hit": true,
         "archive_recovery_requested": false,
-        "attempt_count": 1,
-        "attempts": [
-          {
-            "attempt": 1,
-            "timeout_seconds": 120.0,
-            "elapsed_seconds": 19.9,
-            "result": "success"
-          }
-        ],
-        "model_elapsed_seconds": 19.9,
+        "attempt_count": 0,
+        "attempts": [],
+        "model_elapsed_seconds": 0.0,
         "failure_code": "",
         "failure_summary": "",
         "sports_expired_event_preview_count": 0,
@@ -3188,8 +3205,8 @@
         "article_framing_rejections": [],
         "category_eligibility_mode": "enforce",
         "category_eligibility_policy": "primary_crime_safety_focus_required",
-        "category_eligibility_assessed_count": 4,
-        "category_eligibility_rejection_count": 2,
+        "category_eligibility_assessed_count": 3,
+        "category_eligibility_rejection_count": 1,
         "category_eligibility_rejections": [
           {
             "contract_version": "1.0-primary-crime-safety-focus",
@@ -3204,24 +3221,30 @@
             "local_nexus_signals": [],
             "headline": "From record heat and freezing cold to flooding and tornadoes, South Florida saw wild weather extremes in 2026",
             "source_url": "https://www.wptv.com/weather/weather-news/from-record-heat-and-freezing-cold-to-flooding-and-tornadoes-south-florida-saw-wild-weather-extremes-in-2026"
-          },
-          {
-            "contract_version": "1.0-primary-crime-safety-focus",
-            "category_key": "crime",
-            "mode": "enforce",
-            "policy": "primary_crime_safety_focus_required",
-            "eligible": false,
-            "would_reject": true,
-            "reason": "missing_primary_crime_safety_focus",
-            "positive_signals": [],
-            "competing_signals": [],
-            "local_nexus_signals": [],
-            "headline": "Woman accused of urinating on chair, backpack and carpet at Stuart bar after cutoff - WPEC",
-            "source_url": "https://cbs12.com/news/local/woman-accused-of-urinating-on-chair-backpack-and-carpet-at-stuart-bar-after-cutoff-florida-news-local-news-florida-crime-local-crime"
           }
         ],
-        "published_story_duplicate_suppression_count": 9,
+        "published_story_duplicate_suppression_count": 11,
         "published_story_duplicate_suppressions": [
+          {
+            "category_key": "crime",
+            "source_headline": "Deputy chase ends with SUV abandoned in St. Lucie County - WPBF",
+            "source_url": "https://www.wpbf.com/article/vero-beach-st-lucie-county-traffic-stop/74822815",
+            "editorial_story_id": "story_037501",
+            "canonical_slug": "2026-12-31-two-vero-beach-men-arrested-on-false-name-charges-in-st-lucie-county",
+            "canonical_headline": "Two Vero Beach men arrested on false-name charges in St. Lucie County",
+            "basis": "exact_source_and_persistent_story_skip",
+            "reason": "registry_skip_story_already_published"
+          },
+          {
+            "category_key": "crime",
+            "source_headline": "Gasoline spill at Port St. Lucie gas station prompts evacuations, road closures - cw34.com",
+            "source_url": "https://cw34.com/news/local/gasoline-spill-at-port-st-lucie-gas-station-prompts-evacuations-road-closures?teaserSource=trending",
+            "editorial_story_id": "story_037279",
+            "canonical_slug": "2026-12-30-gasoline-spill-prompts-evacuations-road-closures-in-port-st-lucie",
+            "canonical_headline": "Port St. Lucie drinking water unaffected by gasoline spill, city says",
+            "basis": "registry_same_event_and_persistent_story_skip",
+            "reason": "registry_skip_story_already_published"
+          },
           {
             "category_key": "crime",
             "source_headline": "WATCH: Deputies use PIT maneuver to end 100 mph chase in Martin County, arrest driver - WPEC",
@@ -3238,7 +3261,7 @@
             "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/driver-arrested-in-deadly-port-st-lucie-crash-involving-vehicles-traveling-over-87-mph-2nd-driver-sought",
             "editorial_story_id": "story_036639",
             "canonical_slug": "2026-12-27-port-st-lucie-crash-kills-one-sends-two-to-hospital",
-            "canonical_headline": "Driver surrenders on homicide charge in fatal Port St. Lucie crash",
+            "canonical_headline": "Vehicles topped 87 mph before fatal Port St. Lucie crash, police say",
             "basis": "registry_same_event_and_persistent_story_skip",
             "reason": "registry_skip_story_already_published"
           },
@@ -3258,7 +3281,7 @@
             "source_url": "https://cw34.com/news/local/man-arrested-in-deadly-port-st-lucie-crash-that-knocked-out-power?teaserSource=trending",
             "editorial_story_id": "story_036639",
             "canonical_slug": "2026-12-27-port-st-lucie-crash-kills-one-sends-two-to-hospital",
-            "canonical_headline": "Driver surrenders on homicide charge in fatal Port St. Lucie crash",
+            "canonical_headline": "Vehicles topped 87 mph before fatal Port St. Lucie crash, police say",
             "basis": "registry_same_event_and_persistent_story_skip",
             "reason": "registry_skip_story_already_published"
           },
@@ -3268,7 +3291,7 @@
             "source_url": "https://cbs12.com/news/local/man-arrested-in-deadly-port-st-lucie-crash-that-knocked-out-power",
             "editorial_story_id": "story_036639",
             "canonical_slug": "2026-12-27-port-st-lucie-crash-kills-one-sends-two-to-hospital",
-            "canonical_headline": "Driver surrenders on homicide charge in fatal Port St. Lucie crash",
+            "canonical_headline": "Vehicles topped 87 mph before fatal Port St. Lucie crash, police say",
             "basis": "registry_same_event_and_persistent_story_skip",
             "reason": "registry_skip_story_already_published"
           },
@@ -3298,7 +3321,7 @@
             "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/police-arrest-suspect-involved-in-deadly-crash-in-port-st-lucie",
             "editorial_story_id": "story_036639",
             "canonical_slug": "2026-12-27-port-st-lucie-crash-kills-one-sends-two-to-hospital",
-            "canonical_headline": "Driver surrenders on homicide charge in fatal Port St. Lucie crash",
+            "canonical_headline": "Vehicles topped 87 mph before fatal Port St. Lucie crash, police say",
             "basis": "registry_same_event_and_persistent_story_skip",
             "reason": "registry_skip_story_already_published"
           },
@@ -3322,6 +3345,36 @@
         "material_update_promotion_decisions": [
           {
             "category_key": "crime",
+            "source_headline": "Deputy chase ends with SUV abandoned in St. Lucie County - WPBF",
+            "source_url": "https://www.wpbf.com/article/vero-beach-st-lucie-county-traffic-stop/74822815",
+            "canonical_slug": "2026-12-31-two-vero-beach-men-arrested-on-false-name-charges-in-st-lucie-county",
+            "canonical_headline": "Two Vero Beach men arrested on false-name charges in St. Lucie County",
+            "canonical_is_custom": false,
+            "identity_basis": "exact_source_and_persistent_story_skip",
+            "eligibility_reason": "incoming_not_newer_than_canonical",
+            "evaluated": false,
+            "promoted": false,
+            "cache_hit": false,
+            "model_call": false,
+            "action": "preserve_existing_canonical"
+          },
+          {
+            "category_key": "crime",
+            "source_headline": "Gasoline spill at Port St. Lucie gas station prompts evacuations, road closures - cw34.com",
+            "source_url": "https://cw34.com/news/local/gasoline-spill-at-port-st-lucie-gas-station-prompts-evacuations-road-closures?teaserSource=trending",
+            "canonical_slug": "2026-12-30-gasoline-spill-prompts-evacuations-road-closures-in-port-st-lucie",
+            "canonical_headline": "Port St. Lucie drinking water unaffected by gasoline spill, city says",
+            "canonical_is_custom": false,
+            "identity_basis": "registry_same_event_and_persistent_story_skip",
+            "eligibility_reason": "incoming_not_newer_than_canonical",
+            "evaluated": false,
+            "promoted": false,
+            "cache_hit": false,
+            "model_call": false,
+            "action": "preserve_existing_canonical"
+          },
+          {
+            "category_key": "crime",
             "source_headline": "WATCH: Deputies use PIT maneuver to end 100 mph chase in Martin County, arrest driver - WPEC",
             "source_url": "https://cbs12.com/news/local/watch-deputies-use-pit-maneuver-to-end-100-mph-chase-in-martin-county-arrest-driver-florida-news-local-news-florida-crime-local-crime",
             "canonical_slug": "2026-12-31-deputies-end-christmas-eve-chase-from-jensen-beach-to-stuart-with-pit-maneuver",
@@ -3340,7 +3393,7 @@
             "source_headline": "Driver arrested in deadly Port St. Lucie crash involving vehicles traveling over 87 mph; 2nd driver sought",
             "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/driver-arrested-in-deadly-port-st-lucie-crash-involving-vehicles-traveling-over-87-mph-2nd-driver-sought",
             "canonical_slug": "2026-12-27-port-st-lucie-crash-kills-one-sends-two-to-hospital",
-            "canonical_headline": "Driver surrenders on homicide charge in fatal Port St. Lucie crash",
+            "canonical_headline": "Vehicles topped 87 mph before fatal Port St. Lucie crash, police say",
             "canonical_is_custom": false,
             "identity_basis": "registry_same_event_and_persistent_story_skip",
             "eligibility_reason": "material_update_source_already_absorbed",
@@ -3370,7 +3423,7 @@
             "source_headline": "Man arrested in deadly Port St. Lucie crash that knocked out power - cw34.com",
             "source_url": "https://cw34.com/news/local/man-arrested-in-deadly-port-st-lucie-crash-that-knocked-out-power?teaserSource=trending",
             "canonical_slug": "2026-12-27-port-st-lucie-crash-kills-one-sends-two-to-hospital",
-            "canonical_headline": "Driver surrenders on homicide charge in fatal Port St. Lucie crash",
+            "canonical_headline": "Vehicles topped 87 mph before fatal Port St. Lucie crash, police say",
             "canonical_is_custom": false,
             "identity_basis": "registry_same_event_and_persistent_story_skip",
             "eligibility_reason": "incoming_not_newer_than_canonical",
@@ -3385,7 +3438,7 @@
             "source_headline": "Man arrested in deadly Port St. Lucie crash that knocked out power - WPEC",
             "source_url": "https://cbs12.com/news/local/man-arrested-in-deadly-port-st-lucie-crash-that-knocked-out-power",
             "canonical_slug": "2026-12-27-port-st-lucie-crash-kills-one-sends-two-to-hospital",
-            "canonical_headline": "Driver surrenders on homicide charge in fatal Port St. Lucie crash",
+            "canonical_headline": "Vehicles topped 87 mph before fatal Port St. Lucie crash, police say",
             "canonical_is_custom": false,
             "identity_basis": "registry_same_event_and_persistent_story_skip",
             "eligibility_reason": "material_update_source_already_absorbed",
@@ -3430,7 +3483,7 @@
             "source_headline": "Police arrest suspect involved in deadly crash in Port St. Lucie - WPTV",
             "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/police-arrest-suspect-involved-in-deadly-crash-in-port-st-lucie",
             "canonical_slug": "2026-12-27-port-st-lucie-crash-kills-one-sends-two-to-hospital",
-            "canonical_headline": "Driver surrenders on homicide charge in fatal Port St. Lucie crash",
+            "canonical_headline": "Vehicles topped 87 mph before fatal Port St. Lucie crash, police say",
             "canonical_is_custom": false,
             "identity_basis": "registry_same_event_and_persistent_story_skip",
             "eligibility_reason": "incoming_not_newer_than_canonical",
@@ -3473,6 +3526,14 @@
         "new_publication_stale_rejected_count": 0,
         "source_depth_rejections": [
           {
+            "source_headline": "Sheriff: Armed Man At Taylor Sheridan's Wyoming Ranch Pleaded Guilty To Breach Of Peace - Cowboy State Daily",
+            "source_url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxOdm5GOG1zMGtuN0NHN3dHVDN3R3FFajRtRGhxVDZNdHk4WnU5VmY0bjNlbE1CN05RVkhfNG5OdzEydkF4ZENkUURPaE9iWWpZWGc2TGlyR214UVRKb0dwMWZDZFRha0x2MkdtQlZWeWJtVW55X1lhd0t4SjBuUFo0aER1aTNTbWNqc3V1azdkSjdMZVFuMTVqMEp1ajhyZEFYc1FsbDJ5TXdYQU5YempYTDV4M2Y4d2dBVnBkaA?oc=5",
+            "source_type": "aggregator",
+            "source_quality": "thin",
+            "source_word_count": 19,
+            "source_recovery_status": ""
+          },
+          {
             "source_headline": "Port St. Lucie Crash Kills Man, Driver Charged, 2nd Sought - Hoodline",
             "source_url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxQd2o3eFd4UE85LThNRWhQOUhlM3Y0NHc5bmZ0RnZRckVTVVM2Rnk4c2VtVGQ4X05YOFh4N0VLdDlBVHpRbkpLZkdET3RpNlZaOU1TUEUwNkVFcWNPZWpLMWhjeTN1OVBxcThHaVpja1VxLVVBOFNJY2lyUFVWOVc1R01nS2xtQmxXaU82S0FRanlZTHpoekdTSTlnSzJzb1Z4RjNN?oc=5",
             "source_type": "aggregator",
@@ -3487,14 +3548,6 @@
             "source_quality": "thin",
             "source_word_count": 15,
             "source_recovery_status": "insufficient_source_depth"
-          },
-          {
-            "source_headline": "Police Say an F-250 and SUV Topped 87 MPH in a 40 Zone. Only One Driver Is Charged - MotorBiscuit",
-            "source_url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxPdjNGemJyTkt4c3V1WE1zTmZ4MjlpZkE0eEdoSDd6Sm5vc3lTcldER0JaUm82SV9nVk5nR3VIb0p5VzJhRjVXWXJKNVlOQ0xWV3doRXU1cEtlRW1XVUJfUl9NemJWMHI5dF9rcl9CbExCTzZfNm56WlBWZVV4WnB3VGQ2WWt4TmRZQVlvdlJZZFhJdzh2cnNKVGJBbjhleTZJMzA1enZEeHFZbFJJME5MSA?oc=5",
-            "source_type": "aggregator",
-            "source_quality": "brief",
-            "source_word_count": 21,
-            "source_recovery_status": ""
           },
           {
             "source_headline": "Florida man jailed after alleged early morning beating, sex assault - Treasure Coast News",
@@ -3513,14 +3566,6 @@
             "source_recovery_status": ""
           },
           {
-            "source_headline": "Wrong-way driver involved in fiery I-95 crash - NewsBreak: Local News & Alerts",
-            "source_url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxOQ1BFWnBCTVhxTUNQb2hLRlFLN0lvaTllcmVFWXd0elB0cUJmOWZlNnJ1ejJfSV9JRndpdnBhcENwTERWY0tXQ2h4OGVBWVhRZkpQVC1XWGNTVGljeHZ6UmtoOXAtaG4wZTQ5UWRNMXdzYkgwNy0wTmJtNS1sRE9EZXZGQkdpd09nM195aWs5VkFKM2VFeGNUc01HVWVjdzMyazFGZWNPbWVtMGNKa1NudXdoWQ?oc=5",
-            "source_type": "aggregator",
-            "source_quality": "thin",
-            "source_word_count": 13,
-            "source_recovery_status": ""
-          },
-          {
             "source_headline": "Former police officer charged with raping teen in Seattle; detectives seek more victims - WCIV",
             "source_url": "https://news.google.com/rss/articles/CBMiswJBVV95cUxOMFRQajByTVJfNExZNTlMdy1BV0h0RlFoQjlRNHhRZk5MRDBZUmJRMVVlOURqUGRKRVo4NWFmMS1Od3hGdkVBdXZWNlZGX2JuN0l6QXRhSmNYWDhrMlpDVEpaN241NFFMWkIzeVREcGJtNUZ6N0RHZktnbGw1Q0pHdVhTdXdidEpFQ0h4RnREcTNjMzFmWUZZOGFjUkx6ZzJRcTA5TkhfVzQ2MF9KOVpUZ29ZRWV0cjVnWlNxR2F2NC15ZER6Q1JGdzV1dG9rOW0zclVoeG5wR0JsRDdWSjJIT1dKUTdJT1VZd0JwZGkzZ3gwZVp6NThuSUZiRzhvajdkT1pKZnVtMHYzME5vZDNneXplNi1PdFp6NmpRenhOVDZOcUFmY0xiWkZwMHI1RnJoMXNF?oc=5",
             "source_type": "aggregator",
@@ -3529,15 +3574,7 @@
             "source_recovery_status": ""
           },
           {
-            "source_headline": "Rapper Soulja Boy arrested, could face decade in prison - WPEC",
-            "source_url": "https://news.google.com/rss/articles/CBMiywFBVV95cUxQZ09kZWNlaE10bnFBZGlMN2hkbTRMU1B6VU5uYURQRERqV1FfREFoNm9XMHJDc1NzN01xdzhrYkktRXNGSVlhLUp3VzAwMGlNNnlQRmZwMlZkVGpnR2k1bXdUZmhXUUJyR1ZuMmUzNFBVS1pQYkxGMXBjQ0xkRkVicThQTnpXcS1sNkUxN0tmaU43bXBXYTdBdWdCNmRiS256djFqbTlKbEFfakptRlBPb1Z5WHZxTUlHQWNqOS02b3hrYjBWdkhpSGZIUQ?oc=5",
-            "source_type": "aggregator",
-            "source_quality": "thin",
-            "source_word_count": 12,
-            "source_recovery_status": "no_discovery_locality_hint"
-          },
-          {
-            "source_headline": "The Top 10 Most-Read Palm Beach County Stories of 2026 - WPTV",
+            "source_headline": "The top 10 most-read Palm Beach County stories of 2026 - WPTV",
             "source_url": "https://news.google.com/rss/articles/CBMilgFBVV95cUxOajJSRFlTbWs3QUNLNEExd2RKSlVKcC1jeEktSnR6WHdLSmlOMS1aMzdoSmpDc1dsMzJuTjFVd1Fya19xQTVHdFVvWkZTUGkwYVRWNTdqWFJCNzBJOU5zS2cxeGdyZzVtYjFJTlBmOGFrZVVSb1c5Ylk2ZGk5N3NkOWlLX3VpRWdESnUzYUMxODVKZjRyQUE?oc=5",
             "source_type": "aggregator",
             "source_quality": "thin",
@@ -3585,11 +3622,8 @@
             "source_recovery_status": ""
           }
         ],
-        "generation_status": "success",
-        "budget_seconds": 180.0,
-        "live_hero_headline": "Two Vero Beach men arrested on false-name charges in St. Lucie County",
-        "generated_card_count": 0,
-        "elapsed_seconds": 68.365
+        "live_hero_headline": "Man arrested after allegedly getting into bed beside teen in Fort Pierce home",
+        "elapsed_seconds": 36.574
       },
       {
         "category_key": "business",
@@ -3606,11 +3640,11 @@
           {
             "attempt": 1,
             "timeout_seconds": 120.0,
-            "elapsed_seconds": 49.286,
+            "elapsed_seconds": 49.095,
             "result": "success"
           }
         ],
-        "model_elapsed_seconds": 49.286,
+        "model_elapsed_seconds": 49.095,
         "failure_code": "publication_quality_rejected",
         "failure_summary": "Generated content did not pass final publication quality gates",
         "sports_expired_event_preview_count": 0,
@@ -3691,7 +3725,7 @@
             "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/driver-arrested-in-deadly-port-st-lucie-crash-involving-vehicles-traveling-over-87-mph-2nd-driver-sought",
             "editorial_story_id": "story_036639",
             "canonical_slug": "2026-12-27-port-st-lucie-crash-kills-one-sends-two-to-hospital",
-            "canonical_headline": "Driver surrenders on homicide charge in fatal Port St. Lucie crash",
+            "canonical_headline": "Vehicles topped 87 mph before fatal Port St. Lucie crash, police say",
             "basis": "registry_same_event_and_persistent_story_skip",
             "reason": "registry_skip_story_already_published"
           },
@@ -3751,7 +3785,7 @@
             "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/police-arrest-suspect-involved-in-deadly-crash-in-port-st-lucie",
             "editorial_story_id": "story_036639",
             "canonical_slug": "2026-12-27-port-st-lucie-crash-kills-one-sends-two-to-hospital",
-            "canonical_headline": "Driver surrenders on homicide charge in fatal Port St. Lucie crash",
+            "canonical_headline": "Vehicles topped 87 mph before fatal Port St. Lucie crash, police say",
             "basis": "registry_same_event_and_persistent_story_skip",
             "reason": "registry_skip_story_already_published"
           }
@@ -3768,7 +3802,7 @@
             "source_headline": "Driver arrested in deadly Port St. Lucie crash involving vehicles traveling over 87 mph; 2nd driver sought",
             "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/driver-arrested-in-deadly-port-st-lucie-crash-involving-vehicles-traveling-over-87-mph-2nd-driver-sought",
             "canonical_slug": "2026-12-27-port-st-lucie-crash-kills-one-sends-two-to-hospital",
-            "canonical_headline": "Driver surrenders on homicide charge in fatal Port St. Lucie crash",
+            "canonical_headline": "Vehicles topped 87 mph before fatal Port St. Lucie crash, police say",
             "canonical_is_custom": false,
             "identity_basis": "registry_same_event_and_persistent_story_skip",
             "eligibility_reason": "material_update_source_already_absorbed",
@@ -3858,7 +3892,7 @@
             "source_headline": "Police arrest suspect involved in deadly crash in Port St. Lucie",
             "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/police-arrest-suspect-involved-in-deadly-crash-in-port-st-lucie",
             "canonical_slug": "2026-12-27-port-st-lucie-crash-kills-one-sends-two-to-hospital",
-            "canonical_headline": "Driver surrenders on homicide charge in fatal Port St. Lucie crash",
+            "canonical_headline": "Vehicles topped 87 mph before fatal Port St. Lucie crash, police say",
             "canonical_is_custom": false,
             "identity_basis": "registry_same_event_and_persistent_story_skip",
             "eligibility_reason": "incoming_not_newer_than_canonical",
@@ -3920,11 +3954,11 @@
             "source_recovery_status": ""
           },
           {
-            "source_headline": "New I-95 Interchange opens early, paves way for growth in Indian River County - NewsBreak: Local News & Alerts",
-            "source_url": "https://news.google.com/rss/articles/CBMi3AFBVV95cUxPLWhyaXgwNnpnWGpwY3otbkU0NzhjS05CSmV1Qy0zTE5zOXhBY2tHZUtLZHR5eGlNVEZ3R0NKZDVweks0cWk3X1JFSDdWX3owS3FvMnBCVUhIaGdDaG5HVmVOb0k2RlNTRjVkS2xwT1Z2WF9HMWFZVnlhTEhaN0NpUUlidDROTXNuemw1UDBWUkdGLWgyc2lCbDRsMl9Ld3NIT0VqWDdtUVE4bFZhVGF0cHEwWTd4Z2g4dngwX2F2Z1ZobldwTHc3eEJMTHRZVEcyODdDWHFCX2VFNzJY?oc=5",
+            "source_headline": "New I-95 interchange opens early, paves way for growth - NewsBreak: Local News & Alerts",
+            "source_url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxQYmo3WnZlNVFsamxWbDBHeGpyQzJrRzVHRngwS1R0X1BoUHFyWTI5bHNyZFhBMmo3SXNwZWM1bkdCZXV2bGxUeHo0Z1o4c2NIdlNxVFlkYWR5aFRCTmVYeGl6akVGY001QVlNM1c0c2NBWE8wOW1CZUhkTGRtaTJ5OF9UU3A0TzFrb0hvQjZOU1gyY0wwMEJNR3dHTE5CYURCSzd5RzZmb21NNjVQZXFuSF9OMlRMcGRqQkJNdVNB?oc=5",
             "source_type": "aggregator",
             "source_quality": "thin",
-            "source_word_count": 19,
+            "source_word_count": 15,
             "source_recovery_status": ""
           }
         ],
@@ -3933,7 +3967,7 @@
         "final_publication_quality_rejections": [
           {
             "surface": "hero",
-            "headline": "Oslo Road I-95 interchange improves access to Indian River County business land",
+            "headline": "Oslo Road interchange improves access to Indian River County commercial and industrial land",
             "source_url": "https://www.wptv.com/news/treasure-coast/region-indian-river-county/new-i-95-interchange-opens-early-paves-way-for-growth-in-indian-river-county",
             "canonical_slug": "",
             "material_update_authorized": false,
@@ -3943,23 +3977,23 @@
             ]
           }
         ],
-        "elapsed_seconds": 86.732
+        "elapsed_seconds": 83.033
       },
       {
         "category_key": "sports",
         "category_label": "Sports",
-        "status": "category_eligibility_archive_recovery",
+        "status": "no_publishable_sources",
         "fetched_candidate_count": 24,
         "fresh_candidate_count": 24,
-        "publishable_source_count": 1,
+        "publishable_source_count": 0,
         "selected_source_count": 0,
         "cache_hit": false,
         "archive_recovery_requested": true,
         "attempt_count": 0,
         "attempts": [],
         "model_elapsed_seconds": 0.0,
-        "failure_code": "no_category_eligible_sources",
-        "failure_summary": "No source passed Sports category eligibility contract",
+        "failure_code": "",
+        "failure_summary": "",
         "sports_expired_event_preview_count": 0,
         "sports_expired_event_previews": [],
         "contextual_update_lead_rejection_count": 0,
@@ -3990,6 +4024,54 @@
         },
         "new_publication_stale_rejected_count": 0,
         "source_depth_rejections": [
+          {
+            "source_headline": "Is Draymond Green a Good Fit for The Miami Heat? - Audacy",
+            "source_url": "https://news.google.com/rss/articles/CBMikwFBVV95cUxOV1ZYS2VZX0RBcG5Fcnc5X3pFMVczVGxFTEw4NVN1LWpfbGRYY1hLNXBEaEdQeFZ5RE00Q0lFQjBDVU53QUtuZHdwVV9xUTR0QVZVdEdBUUdOOVNtX1lOUnlFTGpMUC1XOW4xTFdpWkFJOXB1RU8yM3RmOElmTU0zSjcwMy1jZ3hzN1I3V2JtQXhKamc?oc=5",
+            "source_type": "aggregator",
+            "source_quality": "thin",
+            "source_word_count": 13,
+            "source_recovery_status": ""
+          },
+          {
+            "source_headline": "Sal Capaccio PREVIEWS a HUGE Bills-Dolphins Matchup! | WGR Middays - Audacy",
+            "source_url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxQcVlKZ251RlVRQ1FueHBjcmNWcm1KemxvX1ZrWl9tWDJMUzVNZVlBRDVGbDNBZGhTT1BNa0NvZ0dfREx5YjNFcUlZamRTVVlnSWRuTWMzME8yTGc0YzVjZ3lLaV9TdFh1UWdsdnNMSHhhcXhBZFdRQjJ0NGozWHhnVWxGcV8wZERjM0lSRGxESi1aX2JmbFl4djE0dEswY0hwNU12aHRYYzVrcjQ?oc=5",
+            "source_type": "aggregator",
+            "source_quality": "thin",
+            "source_word_count": 12,
+            "source_recovery_status": ""
+          },
+          {
+            "source_headline": "Florio's Dolphins draft strategy: When trading down makes more sense - Audacy",
+            "source_url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxNTi1ySmNZWU9YZElGQXhkS2hXSkRtOHd6TDhJY24xQjd3Sk5wMnNnUHJwdF9nV1hOc3ZLcFRxdlY0NzJPdWFLX3pkdGxGcTFEUVYxN0tjSXhSNy1FV0dpOFA4V0hKUG1XRUlTMzJncXdKMkRNQXNFUXAwa01oNDQ2OU5Ud3FfMG5IWVk1NVZRS3pLV2o5eXpMTk1zZTc3M1BKNDZ3c3oyS0NBZjVoR3c?oc=5",
+            "source_type": "aggregator",
+            "source_quality": "thin",
+            "source_word_count": 13,
+            "source_recovery_status": ""
+          },
+          {
+            "source_headline": "Is Bills Roster Better? - Audacy",
+            "source_url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE1kMk5sNnUyaHB1Qm40SzZYeFVWMnFkbkpyOHFQRlNvV1lCSnQzejlJYTV1dmtZY1BLUjUzZWFNTnRHd20teHdkdVVxbjVhSmVxNGpYamtGb2NLa3JKdUVXUFJTTmViUGhUQ0hlY3FQdGliWGdo?oc=5",
+            "source_type": "aggregator",
+            "source_quality": "thin",
+            "source_word_count": 7,
+            "source_recovery_status": ""
+          },
+          {
+            "source_headline": "UPL was GOOD - Audacy",
+            "source_url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE16UnAxbkR2WEhFOFMtd0hVN1kyN2NSaGdPRk9Kekp1TmhQclV0Z2J2am54eml5b19lV0ZlU3hMRmRRMjJKZEF5MkRvZ053S21saUFESHlaTWpReVh6TXBIZ3pqakt1TWM?oc=5",
+            "source_type": "aggregator",
+            "source_quality": "thin",
+            "source_word_count": 6,
+            "source_recovery_status": ""
+          },
+          {
+            "source_headline": "Canes Fiesta Bowl Collapse: Did Utah Just Expose Every Flaw on Miami's Roster? - Audacy",
+            "source_url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxNbUVtWTU4VDlpeVE5UE54T19GaE84LVdLYmE4OENhNnRuYkJ5ZW84bGRYNExKYmJDbVBmWnJFc0E1Y0U4cDNmeFVGOFpVTGFOVVF5MGlVbkJ2c1M3TnFDcDZNUHVybU9mZWFvUjU3eTZPalVlUkFHdmF0VHpQQWxCeHRSdlR3TWFkWE9rZHpsZzFadzdIQ0tPZUFLWVZrOXBMdGtJdEJxNTN1V3lrRlA2SmVUdHhqLTE4dGc?oc=5",
+            "source_type": "aggregator",
+            "source_quality": "thin",
+            "source_word_count": 16,
+            "source_recovery_status": ""
+          },
           {
             "source_headline": "Canes wasted a dominant first half against Utah - Audacy",
             "source_url": "https://news.google.com/rss/articles/CBMikwFBVV95cUxNSUlRbFY3U09kSmJzM1djcEJaUy1keFQwZ3NuamV3RkVONVkxMmtac2lLRlFlN3pqYmFHWGdBcHlDUU1KeUhGVWt6bW9QTWpXTHJXRmYyZ0RFZ1UwX3FnWlh6WVA5VEQ0T09FTXNlRGhnRWEybzJ1MUh3aHlGanpvYkE4RV82WWl2cWt1WnZaZHR5Q2s?oc=5",
@@ -4023,8 +4105,16 @@
             "source_recovery_status": ""
           },
           {
+            "source_headline": "South Fork vs Treasure Coast - Girls Varsity Basketball 01/08/2027 | Watch Live & On Demand - NFHS Network",
+            "source_url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxQUXVMWnRKQklFbEdzWTBLQ2xnNUpoVmwzQTdJZ1p6Yk5aemdmaV9uVTgxY2FmV1dzWktpZlBGbS1zT21fNVFBSV8waWxTdU83TDVpYnVCMTc3LUtKbXVJbTRTYURmS3NleVhvaEdrT3ZueTZsei12WC1qOHZIc2NIUmZKY2trdWNH?oc=5",
+            "source_type": "aggregator",
+            "source_quality": "thin",
+            "source_word_count": 19,
+            "source_recovery_status": ""
+          },
+          {
             "source_headline": "High school roundup: Locals mostly settle for splits in holiday hoops showcase - reflector.com",
-            "source_url": "https://news.google.com/rss/articles/CBMiggJBVV95cUxNck8wNkY0MXRJZXZGOFBnZ3JVTFk0WGFqRklmdTBldzRMeVl2elg0ZDFFN0tCNzJJdEtoRmxpenpHeDdjN3VLcDlUTWlKa2Y2NTFOaHNCTWxUOHdMQ1p2TUgwS0t1VUJwNm1hczhYTHphUjBub0JidDVvNVg1TVlUWUdYZEVzTVR4NFpfZGtXWkNkWHlLU3ptTzlTT2E4cWlZZFo4WS1XQV9QMjJKa2FqMWZqOTJqcmtPSTljSGViM1B2TWpQT2phMVRoYlEweFZZMDU4Zjd1VVFLUWcxUFRab05pT1RJUEwyU1pOaUpYRlFDczJnYnUyaUpnMTVETjJ4OVE?oc=5",
+            "source_url": "https://news.google.com/rss/articles/CBMigwJBVV95cUxOTDZfVjNtYTk4TGFmbFBGN3dfZGF3T19SOEpvQkNQRkFJRWI4Q2dWVFloMW55andIOUN5aXpqUWE2cVh1OEM2Mkprako0UUVVcVFnX1hqRDN2Rjc4bGtPbmR6akJpbW54bjFGNGZ5OVRBY0xlNDN4TFRraXpWWjZQXzVNbFBadHNDNVBTcHRXdHJQUlR1VHBtNGhBWnhnU3Z3MlNORkJvNWlqbzRPalloUXIyQnpMaTdBSk5OZ3NlM2dXUWw0YlNGY2FFUzhlSUJ6cFJJZkxnbThNZ1ZYX2NsRTFzcF9vdGV4cVBzeUZHekxGdVFmcGxHMTZPSVlPRTdWb0ow?oc=5",
             "source_type": "aggregator",
             "source_quality": "thin",
             "source_word_count": 16,
@@ -4039,27 +4129,11 @@
             "source_recovery_status": ""
           },
           {
-            "source_headline": "Vic Carucci on Allen MVP Talk - Audacy",
-            "source_url": "https://news.google.com/rss/articles/CBMifkFVX3lxTE9lcktJTWctM1lIakdaU2VReGJud0JMT0dTdDJ2MFVkRnI5b3hVZVcwTU1Mc09wTWRxYlk5dGNQV3E5bjkxZ0s5RzFWekwzZDh6bXg1N1U5M2xIY0I3Yl9iai1XS2U5N1hFVGo2NWd6RWJHXzRYZUVEblJCOUNHUQ?oc=5",
-            "source_type": "aggregator",
-            "source_quality": "thin",
-            "source_word_count": 9,
-            "source_recovery_status": ""
-          },
-          {
             "source_headline": "Week 17 fantasy finals: Start/sit advice with Dave Richard | The Sports Junkies - Audacy",
             "source_url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxOWWl2TkRyNmNya2wxeVN1cTNNTXNOLUMtSlpHWk8zS3FFUkFkbnVoN2pHbEVQdllnVWt4VnJ4Q2l5SEVvbTlaLUtZRU9NSlUwaHhGb05IMjd3SElhZEZYOGhoc20tZDVEYkVsMDA5aVd6WE9wemJ5blIzeFpZZWRWYk5wNW03Um0yd0g0ZzlOeEFLdWRjS2Z3YlJtb3BqRWJja2wxbzRiaDBUZU4tcnRqcTVhNHlJNWRyZ1lwcHViOA?oc=5",
             "source_type": "aggregator",
             "source_quality": "thin",
             "source_word_count": 16,
-            "source_recovery_status": ""
-          },
-          {
-            "source_headline": "Sal Capaccio on Bills Injury Report - Audacy",
-            "source_url": "https://news.google.com/rss/articles/CBMihgFBVV95cUxQSzJmdUJDWWNKY3hVSG5VWHJGUGNia2g4MXRYLVljUjJVVTdsbXBNV2tZNllSWVdtVjUweEJoYUY0dk9yUjN4MG1iOVNVUGMzUVF0NjBoSGM4V2JrTG4yOXFRWC1sMEJUVW5SREJVeXlYMHN1cVFYbFd0T3ZDUFhZWXY5YlBIZw?oc=5",
-            "source_type": "aggregator",
-            "source_quality": "thin",
-            "source_word_count": 9,
             "source_recovery_status": ""
           },
           {
@@ -4071,11 +4145,11 @@
             "source_recovery_status": ""
           },
           {
-            "source_headline": "Jensen Beach vs Martin County - Girls Junior Varsity Flag Football 02/16/2027 | Live & On Demand - NFHS Network",
-            "source_url": "https://news.google.com/rss/articles/CBMikwFBVV95cUxQTEFRaHYwLUp3OVJaYkVoQldjRTUzb1V3MkFkcmZ1dGJKbDNyUEFubG9QR2ZnN3dUMk4waGN1bkpmU0NGdG15QWRfa3pORHFKR0c4R3lUcnBoS3BTTHF0dWhlMzdNSFRvVExzSlRfR2dRelNUcGQyYS1fZ2M4WjVsbWg3cmFtV1BXRXMyVmNjTFM0WXc?oc=5",
+            "source_headline": "Sleepy Eye vs Martin County West Girls Basketball - Jan 4, 2027 - Sports Illustrated",
+            "source_url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxQZllhWFJVYzRfQ3BrN05aYkRPZEt4akxySGVySkVHLUZZY0dweGZnYlhUeWs1azZoYVo2SUNXNGJwOVVIT1p6Y2xxNTNpLXQ3ZTAxeEVKQjBtUHEyZjUyQXJOSXlsWlFkMXlUeWoweW5vTDVRYjc5djhud182Vl9UMFVQeXptM044UlZHaWg4alBva3YyYlBLWHQ1T2IydkZ3V3R4VmFXT3FaSDFaYjBj?oc=5",
             "source_type": "aggregator",
-            "source_quality": "brief",
-            "source_word_count": 20,
+            "source_quality": "thin",
+            "source_word_count": 15,
             "source_recovery_status": ""
           },
           {
@@ -4087,11 +4161,11 @@
             "source_recovery_status": ""
           },
           {
-            "source_headline": "Tri-County Academy (Flora, MS) Basketball - MaxPreps",
-            "source_url": "https://news.google.com/rss/articles/CBMie0FVX3lxTFBObE5ZYmpjRTQwUm9XM25KMVp1RzJ4LW1WTnFEc1BfWlJ2a3JVMzFHZkF4ZEdmb3ZWYVFBXy1oT0ZyZG1vd0ZvWFFWdmhkNmlHbjhxekY4NEgtYjFSM0dIeGgyeGVYSEwtS29OOTFnTmJLSEMzOGtCeDlCcw?oc=5",
+            "source_headline": "Nicollet vs Martin County West Girls Basketball - Feb 2, 2027 - Sports Illustrated",
+            "source_url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxPLUxlV2RSVmszYXlTOXg5bXpOS2dLZVlxa25EdWlEanMta002TV8tLS1KbGRoaGVPdlVDNWtWZnZWX21YRGVId3JqOGNHZGx5SUVGTWRFLVhFbmV5bF9ueHR5ZWFnR081WU00OTA2RHJ2NTJqZmlhbmZKUHBPcm9fNzBDVExUcTVUU05mN0VMSDZ1eUFjd1poSmF3d284Tk0tUmVQNjQ3Zk8xUWVi?oc=5",
             "source_type": "aggregator",
             "source_quality": "thin",
-            "source_word_count": 8,
+            "source_word_count": 14,
             "source_recovery_status": ""
           },
           {
@@ -4119,11 +4193,11 @@
             "source_recovery_status": ""
           },
           {
-            "source_headline": "Six Bills selected to Pro Bowl - Audacy",
-            "source_url": "https://news.google.com/rss/articles/CBMifkFVX3lxTE1hWmtPYnpIMTFTbFJacXFkM0VBOUZsWFFGTVJxUE9WRUFuMUdqZE5qd2tQNVBtNFFCcHBzdm84ZUw0TEZCdDdENzFIZ2VOdmpOT0JOdUVSVjlEWDZER2FhZHg5ZzcxYnM1dWp2MWl1ejlTbnF1aTNCVWxELWxWQQ?oc=5",
+            "source_headline": "New Richland-Hartland-Ellendale-Geneva vs Martin County West Boys Basketball - Jan 15, 2027 - Sports Illustrated",
+            "source_url": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxNb2JFNnZGb1lnZnhKdkdZakc1Wks1d1dSMjhZZ2YtVlJfSWw0QVFNYUdtX1ZuRXl2VTFwUTZRVS0ySS1mMlQ3TUtUdzMyNmM2eEVsWHlXTHlVdXA3a09tcndHRG9FNVNVYi10X0dYb1RsblhFNXY1bHJPcGdsOXZFcVRyOUEwT2VhczJUQlJOQjE3aFlzUC16aTE0TGlyeGhXZ0JTTzFYbS1HUUV4c1JNdERNYlozMU9MempraGFLZjM3b2RMTHB0cw?oc=5",
             "source_type": "aggregator",
             "source_quality": "thin",
-            "source_word_count": 9,
+            "source_word_count": 15,
             "source_recovery_status": ""
           },
           {
@@ -4135,55 +4209,22 @@
             "source_recovery_status": ""
           },
           {
-            "source_headline": "Preview - Monroe County vs Martin County Girls Basketball - Dec 31, 2026 - Sports Illustrated",
-            "source_url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxQOHRERnNNZTlBem56dDhhX29kTkdlM3FCWjNyQUwtMHQySzJIdVU2OUEzdUFTUjBPb2dRalNNcUpIdHRYNzdycW5XZHMxRnhSQjc3anQzLXRja1BFNHJTdjJ6UzZiSFlUbW5KSVVhdDhqRGV0TXg4ZkJhRnk4amhQbFYtcGZHOS1nVi1LOGN3ZzNUeUdaZEZWclVScHFZNzZxU0NpRFp0OWZnd0pWUlNaUVNXNTE?oc=5",
-            "source_type": "aggregator",
-            "source_quality": "thin",
-            "source_word_count": 15,
-            "source_recovery_status": ""
-          },
-          {
             "source_headline": "Monroe County vs Martin County Girls Basketball - Dec 31, 2026 - Sports Illustrated",
             "source_url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxQWUREclZLM2RjNHoyWVRqOFdVME1GNnJ1X0dRREdkQUdfMmxyZ3RYc0F3cHBjeVpxSmJOMkhzTWpKMFd0ekxJa3BZNmlZUGZMN3cwOTFqcExHNGlVRkVicDJwR2N2dGRyVVZ0SFp0QzFxMmZiRlJfb2tRQk5RQy1EaEFnVkxoeVlDLXBNeUt3M2xSRjZXbHpjd2MyWUU3cExDMk0zZm5oLUdKQQ?oc=5",
             "source_type": "aggregator",
             "source_quality": "thin",
             "source_word_count": 14,
             "source_recovery_status": ""
-          },
-          {
-            "source_headline": "New York Mets Release Two Pitchers From Low-A Affiliate - Yardbarker",
-            "source_url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxPOHpYU3pUT1pQWTkwbVlYRC1SRUFJV2NrLVVfSHIzeVI1MHZXMHlkQTk0eFM0enBNWmlUUXJpbUgtaHc5SVFoLVN3d1REOTBoUXNXb3FOT0dHa0s1RnVUNkhZZ05vTUxLS2hENXNJOEl2N05zVzNkNkpCekoyVTJGRFN2M0pKR1NGT0pnY3MyZWxHWFpaaUI2UVRJWXZDMXpZWFJsbEJnU3piMm12cnR5b1dwUQ?oc=5",
-            "source_type": "aggregator",
-            "source_quality": "thin",
-            "source_word_count": 12,
-            "source_recovery_status": ""
-          },
-          {
-            "source_headline": "Pleasant Grove vs Marin County - Boys Varsity Basketball 12/30/2026 | Watch Live & On Demand - NFHS Network",
-            "source_url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxPWjQwSDZjS0U1aG5aYzNpS1VYamY0UDlZSGtwMGRtMkxjVERyRFlBV0tjMHAtblo1S1BIdzl3bkp0V2dqdnBiWVVQZzY0YzRmVXdSdGxpTmhvWnJjcVlZSWtvWmY4LUpaOEp3UGtYX3l1bVRvZUg1VEEwaHFPMW82Y2ZZNTJyRUxhbzJsUWg0OTVLQQ?oc=5",
-            "source_type": "aggregator",
-            "source_quality": "thin",
-            "source_word_count": 19,
-            "source_recovery_status": ""
-          },
-          {
-            "source_headline": "Windom Area vs Martin County West Girls Basketball | December 30, 2026 - Star Tribune",
-            "source_url": "https://news.google.com/rss/articles/CBMieEFVX3lxTE9hVHJfclpOMHpnQ1lGRWRDRGtOMmw3Tk5zal9sSUVEazB2UGI2VWtLVTNjTzhJdDBmVjVTVENSNW9JbFA1NFU2ZlJQTXpucHdQU3hvV3pjeWc2Q0t4T01rek02SVU1alJLTzEzb3pQVkN4R3diUDdVYg?oc=5",
-            "source_type": "aggregator",
-            "source_quality": "thin",
-            "source_word_count": 15,
-            "source_recovery_status": ""
           }
         ],
-        "sports_editorial_source_rejections": [],
-        "elapsed_seconds": 30.182
+        "elapsed_seconds": 25.669
       },
       {
         "category_key": "things_to_do",
         "category_label": "Things To Do",
         "status": "category_eligibility_archive_recovery",
         "fetched_candidate_count": 24,
-        "fresh_candidate_count": 19,
+        "fresh_candidate_count": 20,
         "publishable_source_count": 1,
         "selected_source_count": 0,
         "cache_hit": false,
@@ -4242,6 +4283,14 @@
         ],
         "new_publication_stale_rejected_count": 0,
         "source_depth_rejections": [
+          {
+            "source_headline": "12 Can't-Miss January Events In Tampa Bay To Kick Off 2027 - Patch",
+            "source_url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxPMXlSV3kzcm41VlJhbFNmaW1TN1dlVkFGcEo3blFBUVZmY3pwMDc0UVhfcVRjU3ZGZXJ1T2hDNGVzYzFGcXNXS3F2UnNva253RG84RTRlUkVOaFQtMWRTLVc4RUh3alc5a2hLX2VTZ1ZESk1zSTJwNWRtVHp4TUs0bTVyOUpyM2o20gGnAUFVX3lxTE1nMkVyUjJ2LUhGLXJ1eXpCc3ZKN0ZWd2Z6U3Q1ZWVFY2hWd1hJQ0RIY3BNRWxxa1g3cDBZRENJTDM5b1RaMklnU1hFZ0xGTDI2Nmdfb2tOVU93WjlNaGxwY1hnbkl4WkNUSlZtWURwMVU2UW1XMENacHV1NFJUZWhOSUJxUWhtRVB5bkYxZk9xVHF1Y2NRVEk4WUl1NlR6NnlJbFJKcHhN?oc=5",
+            "source_type": "aggregator",
+            "source_quality": "thin",
+            "source_word_count": 14,
+            "source_recovery_status": ""
+          },
           {
             "source_headline": "Space Coast Renaissance Fair Opens Saturday, Jan. 9 in Viera, Will Feature Master Falconer Ash Cary's Thrilling Free-Flight Birds of Prey Show - Space Coast Daily",
             "source_url": "https://news.google.com/rss/articles/CBMihgJBVV95cUxQaGFMU2JYX0pWbU1pRUdHVkZEVFBYZnFTM05rSWlmNW1fcjJrMVR0V1JLTGFGSHdGb2NENFoxcG50a3dHX3dfcm1wSE41SmZueERNeFd0NFRHWmVtcVZVZHBleTZRYVNhUDIteWZEVWd0SzBXdEVseVpudXdPRzQ4LXZidG5uM1hSbUtoYmhNME45cS1kZ1d0N0V2T1p1UlprakRjY3RqeFJpckNDR083YzBfTEpaMEJ3LVlPbDNKM3dwNUp5NVpJV0gxdmRrM0lIRDc4WmxPLU5oVlJWSVM1TklVNVJTaEkyMmp4eUllcG9pWDJSbTNycDhwSEhBbjNoX0NEbWpn?oc=5",
@@ -4304,6 +4353,14 @@
             "source_type": "aggregator",
             "source_quality": "thin",
             "source_word_count": 14,
+            "source_recovery_status": ""
+          },
+          {
+            "source_headline": "Tour a New Exhibition of Juried Works at MartinArts - NewsBreak: Local News & Alerts",
+            "source_url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxNNTlVd0l3MXZEOE5tU2E1VHRXNU1jNHlXLXhsMVFLUENIcU5lZjhSUWlDZFczNTg0WXNRMW9nNHZBYnVySDBXWlQ4VWZpb0NBT2hSaXAxcUpvWlBhWXlXeGJXeUVlN0FNTXhWYkd2NlgtV3dvT0NMNGlSZ1E5VGI2V2t5Wk1aS044ZV9qM2k1ekMwN3JmLXE2OGhuXzNGM2xYUTY4aVJtTWxTaU5LTXNuY3BaTkhxQQ?oc=5",
+            "source_type": "aggregator",
+            "source_quality": "thin",
+            "source_word_count": 15,
             "source_recovery_status": ""
           },
           {
@@ -4377,17 +4434,9 @@
             "source_quality": "thin",
             "source_word_count": 12,
             "source_recovery_status": ""
-          },
-          {
-            "source_headline": "SJC Cultural Events generated millions with almost 200 ticketed events in 2026 - The Business Journals",
-            "source_url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxNZkNQRlluX1BpWnp3TUtoS0RYZUI5RmZoX0I4QXM3eWxPSzk4RE1YR2tYcno4S2NDZWprTFBlaENBWVc3bXc3LUJibmR2LVliLWlQRC1CYnJZRVBURGFCU1FSb3B2SGsxUFpDRlJXa0hkbWdzeVhaSG9PejlUNVVCUDdUbTFHRmZYQXU5Y01HWXdhMVBoTXJvcTNOSDljb19MY3c?oc=5",
-            "source_type": "aggregator",
-            "source_quality": "thin",
-            "source_word_count": 17,
-            "source_recovery_status": ""
           }
         ],
-        "elapsed_seconds": 30.994
+        "elapsed_seconds": 25.305
       },
       {
         "category_key": "florida",
@@ -4479,6 +4528,14 @@
         "new_publication_stale_rejected_count": 0,
         "source_depth_rejections": [
           {
+            "source_headline": "Snow flurries, drought and a quiet hurricane season: 2026 weather on Florida’s Gulf Coast - Gulf Coast News and Weather",
+            "source_url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxNQk92dXJyYkhtSGF2TFVrUlNIeVJ5eUY2QV9wcjBvdHNDUjRwZ0RSTlRSUF9Cb0ZxNTc3cDdyVHpvdElLaFpaOHhtZ1dDUlU2WkF3b2tGUkJrakxFSEl5dWF6ejVFdVZyYU5EU1JSRGk0aWNlUWxhNjBxTEhlbWdXUDkwU2dzc1lpVjdfYURnTGFXUUFxbVpoRnlKXzBIOUU?oc=5",
+            "source_type": "aggregator",
+            "source_quality": "brief",
+            "source_word_count": 22,
+            "source_recovery_status": ""
+          },
+          {
             "source_headline": "The Lowcountry's top weather highlights of 2026 - WCIV",
             "source_url": "https://news.google.com/rss/articles/CBMihAFBVV95cUxPcUV2cXVidFNOVU1BT3hEdjIyNlh3U2NzaF8ya0RZTV9kaks1UFczYV81WnY3RXlHWV9nb0lKOUVHbDhsdTJobXhySG5DY2pnTXEzY0ZKWjZicnlxU244SFdLY3JPYjJhMnhDSVlCZm9ZSGxCSWJLc0NFdGhDR2p2Qi10V1Y?oc=5",
             "source_type": "aggregator",
@@ -4487,11 +4544,19 @@
             "source_recovery_status": ""
           },
           {
-            "source_headline": "El Nino rains still on the horizon as coastal waters turn brown - The News-Press",
-            "source_url": "https://news.google.com/rss/articles/CBMi4gFBVV95cUxOY0t5Q0cxM3RxQXVwcmNiX1ZPUVIwalZyemtWLVNGRDUwbEwxSFVDUVJxUlRJYlFGYVNZS0hqSEhQWUk5M1dvMnFyZHdMMVNaSTUwLU1jelhkYUtlWFpKNDRIaWVGT2syQ2gxQ0hTU1RGeFNCU0YybTJJS2JOQTQzZ2E1NWZYSHdQMVJyTzlaa2QxdWtGSkU2MzBrODVNbWZDV3ZHRk9Fb3J0eFQ1c0hYNmlmVTlvZXZHaFk3U1kxYUp5cG1PU2pnQkQwRTd1SGJTQldWUi1nS2RVeDNTOHlySHZR?oc=5",
+            "source_headline": "Remembering K9 Judge - Action News Jax",
+            "source_url": "https://news.google.com/rss/articles/CBMikwFBVV95cUxOakxRTWh5dVp5NnVYSWQ0eF9ZVml4VHpoYmtpdXFEc3JQWGtDVW14ajJEektvYmtYem5SaVNySnBVV0JKYXEtdG1DNVVrY3pFY3VVdktHNk96a3VmMXBMVFRrVENpUlFGOEhhVHFTWTVxRDlXZEtDV29zbXdwQjZ1SkpyaDZ3NklkUnVtVWpoaUJLaTQ?oc=5",
             "source_type": "aggregator",
             "source_quality": "thin",
-            "source_word_count": 16,
+            "source_word_count": 8,
+            "source_recovery_status": ""
+          },
+          {
+            "source_headline": "New Florida laws include gas tax hike, voter ID and Amendment 3 exemptions - Orlando Sentinel",
+            "source_url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxQMGtNYWpMRENnYUM3aGZ6eUlCQUhGUFYzdk8wM0E0VkJJTU1Hazc4WGxmVmZHV2FGak1Ed0hJRUJUOGd2dVpYejBOLU5uME5UaVZkWTRJY3NsVnNfODg5Mzc1b3l3eGF6enB1dTh2QzhIN3FwR3dVNXRJNEZpVHlzeE9UUHhQYXVnbkI5WWh5aTktbEZiNWJlWU95Rmttc2tYQWtlM1VkanBhWWlsTU5BTWkyOEtKWm03?oc=5",
+            "source_type": "aggregator",
+            "source_quality": "thin",
+            "source_word_count": 17,
             "source_recovery_status": ""
           },
           {
@@ -4540,14 +4605,6 @@
             "source_type": "aggregator",
             "source_quality": "brief",
             "source_word_count": 21,
-            "source_recovery_status": ""
-          },
-          {
-            "source_headline": "Hurricane Isaias path and tracker: After landfall, storm moves over Florida Panhandle - ABC News - Breaking News, Latest News and Videos",
-            "source_url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxPSS00cE83Q2hWaGs3QWVuaFdJZk1FQzIzdDUxZ2VhY1BZdWRpbHpFSnNVV3N1UmFPc1NITHdBRTFaUHJ6c0syRVFUWlB1ZkxFemRlcmtBeC1YVE5GSTZOZ3lvWV9OWFBfLVZPaGJOTVVDWld5cTN3SmVqY1J0d3loNkxBZzJWX3JkT2UwQk8xSdIBlAFBVV95cUxQRFlwalcwRXFYVmQwWmlheUVJSERpTERmdVR1Z0JIQWptdUxnUk4zUllzNE9rMEk3TVBWUWhrZkZhdG9vVTE1d053SWhZbjlUOVpZUXNPWGJiUzJ1enhsMThGbDJVWW5yZktuVm9JQ3YyRkJHUUtma19tNG5tZFZfWXU4TGpURUo5RkFxNUJPYm5INE5s?oc=5",
-            "source_type": "aggregator",
-            "source_quality": "brief",
-            "source_word_count": 22,
             "source_recovery_status": ""
           },
           {
@@ -4631,14 +4688,6 @@
             "source_recovery_status": ""
           },
           {
-            "source_headline": "Florida laws taking effect in 2027 include property tax, voting and insurance changes - WINK News",
-            "source_url": "https://news.google.com/rss/articles/CBMi7gFBVV95cUxNUzd1RndEMjRoS2g1SDcxT2tIaFlqS0hZSTl5c1NDd1h6V01tMndnUzBzckN3Y2NtX2lfcUFsWm9wc3NrY1NDZXd4VHBERHdIeG1mVy1wNWU1OWVJZ0FQdnBfcGt4R1Q1MDBaOXdZdHpYQVJaSWZkMGdFbGNMa1BiVjFzOFY5TXpVek15MFFaLXhRSVZDZ05jdzF4WnJVN3JHT01mX2tMMXVxUjdTS1JMQ1FQVlVxeTFuS0xWUUdXek90SF9sNnBkYWRvZXdzX2wwQThMZVFvdzlMSGphWkNxWWQ5SGJUR25NWXVJSm9B?oc=5",
-            "source_type": "aggregator",
-            "source_quality": "thin",
-            "source_word_count": 17,
-            "source_recovery_status": ""
-          },
-          {
             "source_headline": "Moved to Florida? New York Still Billed This Couple $59,648. I’m a CPA: How to Prove You Really Left - Money Talks News",
             "source_url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxQX3VkNjFaZXFqNGFVNlZXd3YzY1cxTnBvUFU4R3ZCcFVtTVBTNnlGMy0yRlQ0V0VrZno0RHIwWnBoN0hMSU45MUJ4Tk82c0ZMR213VDdRU0NaZlp4cGN4MlJBUndlQVBoSnRzYl9SZ0h6cFdVZERsYWYxdER2dGswSk1zSWJkeTFnZnlJSXFvVDlIT2ZUMEhYaEpnUUpOY1pxNVBaMDlUUzUwc25Rb3QyMVM3eDZFdEhjUXQ3Zw?oc=5",
             "source_type": "aggregator",
@@ -4655,21 +4704,28 @@
             "source_recovery_status": ""
           }
         ],
-        "elapsed_seconds": 27.736
+        "elapsed_seconds": 24.01
       },
       {
         "category_key": "martin",
         "category_label": "Martin County",
-        "status": "cache_hit",
-        "fetched_candidate_count": 27,
-        "fresh_candidate_count": 24,
-        "publishable_source_count": 5,
-        "selected_source_count": 2,
-        "cache_hit": true,
+        "status": "generated_live",
+        "fetched_candidate_count": 30,
+        "fresh_candidate_count": 27,
+        "publishable_source_count": 6,
+        "selected_source_count": 3,
+        "cache_hit": false,
         "archive_recovery_requested": false,
-        "attempt_count": 0,
-        "attempts": [],
-        "model_elapsed_seconds": 0.0,
+        "attempt_count": 1,
+        "attempts": [
+          {
+            "attempt": 1,
+            "timeout_seconds": 120.0,
+            "elapsed_seconds": 14.931,
+            "result": "success"
+          }
+        ],
+        "model_elapsed_seconds": 14.931,
         "failure_code": "",
         "failure_summary": "",
         "sports_expired_event_preview_count": 0,
@@ -4680,7 +4736,7 @@
         "article_framing_rejections": [],
         "category_eligibility_mode": "existing_geographic_enforce",
         "category_eligibility_policy": "county_locality",
-        "category_eligibility_assessed_count": 5,
+        "category_eligibility_assessed_count": 6,
         "category_eligibility_rejection_count": 0,
         "category_eligibility_rejections": [],
         "published_story_duplicate_suppression_count": 3,
@@ -4772,11 +4828,59 @@
         "new_publication_stale_rejected_count": 0,
         "source_depth_rejections": [
           {
+            "source_headline": "Woman accused of urinating on chair, backpack and carpet at bar after cutoff - KOKI FOX 23",
+            "source_url": "https://news.google.com/rss/articles/CBMisAJBVV95cUxNckFXRTVXY3YyS1FJVmJUNzMtTWxtZ21Pa3l1RTVoTXprZGd6bU53V1ZMZWFqOHFNMlQyT3dLLWNLYXNKOFNPWDNZb3dnWHk1ZWpOVXhLMV9LZW83bHAzSDV4VHpHQTRwamVKUGYyT3NoSnY5VDVKNnR2SXlEdnpmT1VPSmdoaURrSVNGOXpkdlM4b2UtNGhtSnpxQU5RRHdwYWtveEdxN2gtYWtqWWRjeUhDMjVIeUFLbjRkbzE0S3h1czhiSS1sMmRMSUdWaXhHVjR3bHdlQmFyaW16Rm5oeThBNkMzU0dldFA3WmxSVm02NS1qd1J5RGZHTHpBVUJ2dTY3Q3dvQUdEbGd0cTNQWFFoZWJVV3NiZTdfZ3V4Qzg5SlpoMk03ZlJsMkp2UUhU?oc=5",
+            "source_type": "aggregator",
+            "source_quality": "thin",
+            "source_word_count": 18,
+            "source_recovery_status": ""
+          },
+          {
+            "source_headline": "Woman accused of urinating on chair, backpack and carpet at bar after cutoff - WTOV",
+            "source_url": "https://news.google.com/rss/articles/CBMisAJBVV95cUxOcVpDeWk1enhYSDJpdXhiSi0wUVF3VXgzZXI0LWVfX0JxdmxZN3U4WEtZbU9vRFdUNE9VWGg0UjZKaFFaYlRKSFJYVlBFU0tUcEVrMEF2b2JmSG9mUGJjQ1RlQjVrVDRBaW9wUjhSXy1XNTc3UjdselZJaGdGbHhQNXhIQ1lWX3BoU1hzRTVQd1N0UHFQd1RmcjRadXd4bjFsTllVRnJZX1RTUl9QTzZzWjN5ME1tQ1RNaFdmR0oyRDhsLWtaaC1EeXQ5SzQ5QVdOUXV5UFZxS0pkZnhVR0hzbEQ2MmRHRjZteEJVN1RpeWpvOVg0V2thd19MeGFRQnI5bFg0R2JfVnpQc1BsWjhCVXNrY3hKdUZSU2E3LUJNM0RRZks1cEdVeTdxUW4zLXQx?oc=5",
+            "source_type": "aggregator",
+            "source_quality": "thin",
+            "source_word_count": 16,
+            "source_recovery_status": ""
+          },
+          {
+            "source_headline": "Palm Coast council to consider animal welfare rule changes Jan. 5 - WFTV",
+            "source_url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxNaTBfR2ZLcG5yMnhTdHhZSUh6c1kxMW5BNk5pUjVXOUw5RDRKQkhJb05YWlcxTktibVdtWE1oSndIa2IwNWpUMzRYTG04Snh3U3hiM2h5c21SZXpkTFAwaFo1VDFvVUZDWHgwTDBBSmtiN3I2N1dvR3I2eDVOaFFiQUp1MzhjVU1OT1Mzb1BGS3hoSEtrc3BUSDk5bXZnRnFySW5EanU5YTdHMkQ2cnNPZ2ZFVS1CZ0luTmVNZ1p30gHSAUFVX3lxTFBJRTRidzFoc3kzSm1GTVYxcjBPNUl4U3BaNkk4YngxbWdJRFVOWWN6b29sSEtxendZVWo3WFlhXzhOTXdnNXgyLXloQzVuS3pmVHRsMXJPZ09vbV9Qb0cxM1RMOFNUYXlLZXdqY1ZDT0wyQmFKRUVUelFzc3JfUERHN3ZWd2VHakY0S3Vya1dCYmdIcWR0cF9XR1k0Ui1hNFZwb1lCV0pPUlZwMVk1djNET1NkcHJ5T2JvaGwxWHFmWVBYM1VmM0RqZV9nNzZUMllJZw?oc=5",
+            "source_type": "aggregator",
+            "source_quality": "thin",
+            "source_word_count": 14,
+            "source_recovery_status": ""
+          },
+          {
+            "source_headline": "City Council Business Meeting on Tuesday, January 5, 2027, at 6:00 p.m. - City of Palm Coast (.gov)",
+            "source_url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxNX2YzcEluM05FSVJPNEZoWW52Y2ZMc05fbXNhR3VVRG41dy1yZmszcTQtVzVMcTh1b1JzSUVyLXRCNkIwNXl2NVF0aC1hMHY1S1NIYk9PTHRsLXhjUWFDMm5RY2RueHlBOGNYOE9OcU1PMGFKZjFiOVNCdVNsLVQzTmlzOHNoNFItVnRvc0puMXJnVm1uaFZuaWlMNlBvTGJLNWtBTkxoUTg0UklRaUdHVjRMYmNvQQ?oc=5",
+            "source_type": "aggregator",
+            "source_quality": "thin",
+            "source_word_count": 21,
+            "source_recovery_status": ""
+          },
+          {
             "source_headline": "Could a Mobile Home Go In Next Door? A New Florida Law Starts Friday - AskFlagler",
             "source_url": "https://news.google.com/rss/articles/CBMicEFVX3lxTFBZWVNnR2NKekJjZGJucTVmMnFKamRtcUVLcFliZE9OOUN3X3FhYTVocnktYktaQ05mN25LMkxsbzJkVmlXOFFhLU9aT016aV9faEREQ2xrVDB6RnRUX1B1aGpMX096X01ZdXpIdGZqUm8?oc=5",
             "source_type": "aggregator",
             "source_quality": "thin",
             "source_word_count": 17,
+            "source_recovery_status": ""
+          },
+          {
+            "source_headline": "Florida Property Tax Disclosure Deadline Nears; Free Calculator Covers All 67 Counties - The Detroit News",
+            "source_url": "https://news.google.com/rss/articles/CBMi2AFBVV95cUxPRDh1SU9vdEkxNWFtVm1zRW1hckN4OFMyX1pUYnNWTnRMVlhsY2lyQkF3TXBQOWFfdG5mNWFEOHlXQ1A2aTJINFhkU1ZqY2tyRlZJeGMxLTdvUXNhZjVTNVlUNVM2ZXRzX2ZwODgxb2ZpUVBFdkFVMTBweW41aHplY3NCUmRxazRaZnpJX21hTkFqU2o2UjlSbFotVmlvUWUwN3lsdkJsbHhXRWFtclBxZmM5NFlWMnBLa0JZYmotNUJNZ0VCZ1BPang1V3V0U3JjSHdrMVp4X3I?oc=5",
+            "source_type": "aggregator",
+            "source_quality": "thin",
+            "source_word_count": 17,
+            "source_recovery_status": ""
+          },
+          {
+            "source_headline": "Woman accused of urinating on chair, backpack and carpet at bar after cutoff - WGME",
+            "source_url": "https://news.google.com/rss/articles/CBMirwJBVV95cUxOWjFuX2JWLThicnVHcElPbmxKZHlua2FPbi03MFcwX0dXanNwS1ZsanBkay05SFNhTER0cWRrSWk5RDRlTS1mcXhqV1E3WFlFTVJ2ZVlSVmtfd3ZuTkdGQkh2MmZWUVRjYlBILWRoZ1VlV3hPQ21RVnJja0lCWkNfaEZZTXdpNXpmeWFTeWY0REdncnNjdF9xWG9qUHozQjltRHRyUXVnZHVCUTROS1FrWmdxV1QyWUFzckdGU0FUbmlEMmlhakRZSDlsS1MxVmJMT0tFLXF6RDZXVTZrSDE2RmhacjBybWFOQnA3MVJNZ0xhamhxdk84RktEcE1yOW81MTJBVHF0d0hsRzMzT3RkZERTbFRVQjloNFkyazY4UTRWZEdEVlpuRVFKOTBMcms?oc=5",
+            "source_type": "aggregator",
+            "source_quality": "thin",
+            "source_word_count": 16,
             "source_recovery_status": ""
           },
           {
@@ -4788,16 +4892,16 @@
             "source_recovery_status": ""
           },
           {
-            "source_headline": "Woman accused of urinating on chair, backpack and carpet at bar after cutoff - WLUK",
-            "source_url": "https://news.google.com/rss/articles/CBMiuAJBVV95cUxQOFp5aDIxUHVQZkE5X0o3LXpmYU5CVmh5SkJ1UFpja1E3QW9BZnhRWm13OUlycUIxZjBaWkRtZGtGNTlueXJZamhTMFdiY0tZQWYxRDlNcmV4dk9oTE1Wd0s0cnNTNlh2b1FxWjIwX0E3enUyOGN5NFB1bVNBa1VxT1hwNEdYR090eWdMa2s3c1FvRkpqX2VQbmVNSExGNFpHaFRuRkN5X0xuaThjQ3hMV0xKbkZPVVpPOW1HX19PdGJDaG5wSFJ1T21vQkFqSEk0X092bnktRG5tUDFQcm1DcFMxMjJTZGdfT2U0d1Z5SU9adWtoWTRUM201UHlBZ2hPZTVsR1ZQRGpuRjRFMm9EbXFfeWdBcW5YM3JZai1vWVJXU3luQ1NLNTJpWVFPamtQV0liN255Mlo?oc=5",
+            "source_headline": "Woman accused of urinating on chair, backpack and carpet at bar after cutoff - WKRC",
+            "source_url": "https://news.google.com/rss/articles/CBMi0AJBVV95cUxQUkpFdmdBWllHdkNVak82c0xXV3l5NUFjMjItSjRRTmVJcVJrX0lFbmZabVB6QnhhZFVESmpJQV9uX1dzUmlscEMzYVJYWFg4VzN4MkVoN1l0RE9xYUJnTXRsNFBWYmdGcW5aZXFoTVVEd0VmYWlNXzZLZXdqQmFwRFdGUWQ4b1hhZmFaMktFSmlseUhYbG14dlZwYWNTY2tsdzE0M0V6dTFBVDEzWFdpTzBfNHBXUE04YnVMdjF6UVp2Qi16ZVdXN0dRdWhNSTd4V25hWmdfa0p1VHN3ZTF3SUtuakItcVZUUmljVGpndmU1UE9SNEhCenkwRTgyT3BneU9vN3BwYU5MMlh2RTlTNG16VW1leGkzWWs4cXdFNTgtTk9sbzlSM0ZEZTBJbjlLUGhabW1VTFJmcHloeW44X1JLbjg2Q1VsTmRxYnNBSnU?oc=5",
             "source_type": "aggregator",
             "source_quality": "thin",
             "source_word_count": 16,
             "source_recovery_status": ""
           },
           {
-            "source_headline": "Woman accused of urinating on chair, backpack and carpet at bar after cutoff - WZTV",
-            "source_url": "https://news.google.com/rss/articles/CBMisAJBVV95cUxPNWpxcHZETEl4Vm9WZThEdGJGWm0wdkN4NHhaeGFWR2ZETDJ2WEhNUU9xek5LNjNucDl1NEJ1dFMwcTV4anVTZGJfUzZJZEN2YWZRTVpEQVJpRW5DWjlJQjVlX3ppSjhTd2NEYmRFV3lYVDhERDRjb3JuOVpxdUppVS15VU1uZWhtUDJkbXEzaDZ1ZU9UeVJfejhwVVlhQlhCN2hhSzVmc2dzaENyVENNSVRCVllKdWVXdzlCWnpmQmNONGhId0JkOTktX1RDTTlSSlNQQ2o5dlJLZ2hIa1lEM2tSeWhTOXJOX0V6ejFCS2l0RS0zZmdGQmdkMk40eVQ4dnNWc3RvaXBQeEJ5Vmc3OUtUQkpzNE15SDR6NS1TTWxqc2dSM3JVV2lvOVlKV0Rj?oc=5",
+            "source_headline": "Woman accused of urinating on chair, backpack and carpet at bar after cutoff - WSMH",
+            "source_url": "https://news.google.com/rss/articles/CBMivAJBVV95cUxQcWlvc3BDVmluUW5VWVNteFl4UXNtY0xBaHZ2N3hid3NKSEdTakZHcEJxdmY3TS1FQldueEpuWGZqdy02c2JaS2plbHZFVzFZZEtrUTBrbUxEcDZFMklIYlJ6U0ZPVTJHYVlMU29OVkZhVEdia3g4OE5rMkpkRlVwTVVMNVFlbmhwMVVuWXNjWmVham5nRGw0VDdjbzZPX1dVUGFTc3BmY3Z4UHBIVXFKVWNJMWdrdldwOS15SGlWOUdTZEF3SDZ4M2hzanI2RzBVZ3loMnVHaWZsSTVna0Zsb25QQnJ2ZTVuQzlBX3pHZWJaVXRQZjlRMG9jNWJwYVdPVG9JUFFNSWdtSFVfVjhNU2FOLTNraGtLX2Q1M1lzU2Vzd1BfUHAzU2wzZms5T3RXOS1OdzBJU2xnNmRm?oc=5",
             "source_type": "aggregator",
             "source_quality": "thin",
             "source_word_count": 16,
@@ -4805,7 +4909,15 @@
           },
           {
             "source_headline": "Woman accused of urinating on chair, backpack and carpet at bar after cutoff - KABB",
-            "source_url": "https://news.google.com/rss/articles/CBMiuwJBVV95cUxPUUcwQkxuU1JoM1JyaF91Tjh6LUE1Mk4xMjlQTTluRUlNeDhJU0c5Z2hqMEQxMy1jN2gyR0cwWmM2N3JGRlZzRml6ODM4V2VncGJfM0s4bW50bHV4X0dQTTFGNS1iS0traFpHWEpnNGtONzlWME51eGNyVmtMUzdlZmI3VjV2M2V2N0JGdnIxRUV5OWJfSEgxdEQ3Uktmckg0bXp1dW5FVklVQVNDVFJsMThYUXF6MTJabWdKdUoyWDVOeFJyV2JsNnR1c1dQZnNyVHBkMWl0eDVGSFFhMjJtcmNuTGo5clVCcVYyaHBMQmluc3hrVHJ3XzdCRWh0d3VNakRGUkdWbnRPZGZzTEdSR3RJOHdJNlAydG5WaTFadW9Oc1d1MXBZeWxpYWdUeGRIdmVqVGozUFdBdVk?oc=5",
+            "source_url": "https://news.google.com/rss/articles/CBMi2AJBVV95cUxOTlZGY0dDWmdZdnVJVHdjSUxueVV1SHhmSG00VXM3R2h1emI2RzFlemtHb20zTUdBbmxjZjBkVHNleXZpOElvNDZfS1plV292Qm8zMXNiQk1qdXFqa2JWNWk2UVVoalY1MHYyelpzb21uY0pZdm4yOVhkd19HWGZhMzZ3dm5pbmlwblNYamRlcHhmckstTHdYX05DZGE1ZnBidVBrOVdzMW1BNFhVQ3l5RGh4ZkpabWh1SWdVVUNaZm9yenBSUHpqdGlFZ2MtbVhGVGdfVE52elRNOGZQVjllZGhFb1Q1S0lZMzVKX2tnSnRPckY5TG1zalc5M1EzYXZlWjdFR2FrNjNMeTRHRk93SEp2QlVWOXRDYkR2QS1nM2hoRDdhY0pGU3N5Uk5mRDVDeWUwMVY5eWM0LVpUaU9iMmFfRGR5c3ZtNlVYcG9LaHFrNmtDbmpaSQ?oc=5",
+            "source_type": "aggregator",
+            "source_quality": "thin",
+            "source_word_count": 16,
+            "source_recovery_status": ""
+          },
+          {
+            "source_headline": "Woman accused of urinating on chair, backpack and carpet at bar after cutoff - WGXA",
+            "source_url": "https://news.google.com/rss/articles/CBMirgJBVV95cUxOZm9ZNFNmOFlhQ0JRZElPeThZTkU0ZVZ2UHR2d3VkblJibkdFOVVMTTdOZlFxV2tXWkVJOE8wWHlJd29ramhyaXhKUWt2elJBSm5EdmsxMDBXSkZBTFVBLVV2UlFHTW5iZ2F3UjdoWjBfUi1VOVpfOHVGQVZHeXQzXzF4OXhITmhOR2VJaVU3X1R1anBBTnp0cXZETlktTlNVcGx6S09abnNhOVR6ZDJEZ1lnTVloUjBpQ2lfSnFZWnhha3hZRUJpUlg4R0owa0pSeXlyazV4VUFpOGxTWENHMzJ0c1E4cVQtSHdIak5YRVpsRW1HMWk1V3dBTkZ1YS1OUFNIWTdjNXUxeFpYNzdhUUU1c1I1RFB5RlNKSnZTLVh2UXZfYUlXbFlVM1g1Zw?oc=5",
             "source_type": "aggregator",
             "source_quality": "thin",
             "source_word_count": 16,
@@ -4817,30 +4929,6 @@
             "source_type": "aggregator",
             "source_quality": "thin",
             "source_word_count": 15,
-            "source_recovery_status": ""
-          },
-          {
-            "source_headline": "Dry and warmer pattern begins today - WPEC",
-            "source_url": "https://news.google.com/rss/articles/CBMickFVX3lxTFBqSXdwLTV5b05BODFZOHhHUXllci1EWFBWTVJzVlRQTE1BOVVfRG5MbVVaR2wzNU4tTFd3aWhLWlNxb1IySi1aRkN0ZWtHV1hFMWFTZHh3OG9BV09HXy1ZVTFMY2FYNVhMcExLaHBfNjdVUQ?oc=5",
-            "source_type": "aggregator",
-            "source_quality": "thin",
-            "source_word_count": 9,
-            "source_recovery_status": "no_discovery_locality_hint"
-          },
-          {
-            "source_headline": "Jensen Beach vs Martin County - Girls Junior Varsity Flag Football 02/16/2027 | Live & On Demand - NFHS Network",
-            "source_url": "https://news.google.com/rss/articles/CBMikwFBVV95cUxQTEFRaHYwLUp3OVJaYkVoQldjRTUzb1V3MkFkcmZ1dGJKbDNyUEFubG9QR2ZnN3dUMk4waGN1bkpmU0NGdG15QWRfa3pORHFKR0c4R3lUcnBoS3BTTHF0dWhlMzdNSFRvVExzSlRfR2dRelNUcGQyYS1fZ2M4WjVsbWg3cmFtV1BXRXMyVmNjTFM0WXc?oc=5",
-            "source_type": "aggregator",
-            "source_quality": "brief",
-            "source_word_count": 20,
-            "source_recovery_status": ""
-          },
-          {
-            "source_headline": "Orangewood Chr. vs Foundation Aca. - Boys Varsity Basketball 01/26/2027 | Live & On Demand - NFHS Network",
-            "source_url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxOanppRG9iTlZvN3dWMUhqQTMwZGRLVTNOUEdoVkV3bC1OcGZwRjVFV2V4VC1WdGQ1Z1pHTmtCUHZfcTcyNy15WlI1QkU5a1NnQnhOSjJtSF8xc1dqY0k3bnpTSldxdWRESnNCaGZEazd5QUUyWUItYkItdFZXdzNhUWd1d3d2YUcxaEc5NXJhVGNyQQ?oc=5",
-            "source_type": "aggregator",
-            "source_quality": "thin",
-            "source_word_count": 18,
             "source_recovery_status": ""
           },
           {
@@ -4906,33 +4994,20 @@
             "source_quality": "thin",
             "source_word_count": 12,
             "source_recovery_status": ""
-          },
-          {
-            "source_headline": "Palm Bay protesters rally against U.S. strikes on Cuba - Florida Today",
-            "source_url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxONjk4OWp2UlloTHBaSzNYbm9qQTBCZTlod3VQTW1WaWNNVkphR0ZEM1E0UUVFcmNoRExMT2d0VEZjUno2MmJhYW82MzF3VU5FQko5OXhaMXBKQ25RNFVKQjg0VWlua2YtU3BIWEEyODhVUXdXVE9Xb3N2SFFROV9YUjB0ZmoweGRiOVJOR3JVSVNGS2Rfc3pQOEFaLVNoVXpNLTh6QnREWG9mN1ZCYjFoa1RwbEw0ZHJx?oc=5",
-            "source_type": "aggregator",
-            "source_quality": "thin",
-            "source_word_count": 14,
-            "source_recovery_status": ""
-          },
-          {
-            "source_headline": "Wednesday's Scores - News-Times",
-            "source_url": "https://news.google.com/rss/articles/CBMifEFVX3lxTE8ydER0VGRXam5rWGJnWEs0Q0RPVG5ZaXR4dE5kQy1pUi1mNEtTWkl1eFdyeVVWMlJQOHF1dk9tYzdBN3kyMHZPbjZJLW9Tc1JGTVVDcUYxY1N6VktDNmdIZUMzdnZLelcwYVVnMVdSYzVGSHRfNVN0NHQxMkU?oc=5",
-            "source_type": "aggregator",
-            "source_quality": "thin",
-            "source_word_count": 5,
-            "source_recovery_status": ""
           }
         ],
-        "live_hero_headline": "Fire destroys Martin County family’s home and shed; everyone escapes safely",
-        "elapsed_seconds": 33.352
+        "generation_status": "success",
+        "budget_seconds": 180.0,
+        "live_hero_headline": "Crews return after fire reignites at Southwest Conners Highway home in Martin County",
+        "generated_card_count": 0,
+        "elapsed_seconds": 50.912
       },
       {
         "category_key": "st_lucie",
         "category_label": "St. Lucie County",
         "status": "cache_hit",
-        "fetched_candidate_count": 29,
-        "fresh_candidate_count": 15,
+        "fetched_candidate_count": 30,
+        "fresh_candidate_count": 17,
         "publishable_source_count": 1,
         "selected_source_count": 1,
         "cache_hit": true,
@@ -4953,8 +5028,18 @@
         "category_eligibility_assessed_count": 1,
         "category_eligibility_rejection_count": 0,
         "category_eligibility_rejections": [],
-        "published_story_duplicate_suppression_count": 14,
+        "published_story_duplicate_suppression_count": 13,
         "published_story_duplicate_suppressions": [
+          {
+            "category_key": "st_lucie",
+            "source_headline": "Deputy chase ends with SUV abandoned in St. Lucie County - WPBF",
+            "source_url": "https://www.wpbf.com/article/vero-beach-st-lucie-county-traffic-stop/74822815",
+            "editorial_story_id": "story_037501",
+            "canonical_slug": "2026-12-31-two-vero-beach-men-arrested-on-false-name-charges-in-st-lucie-county",
+            "canonical_headline": "Two Vero Beach men arrested on false-name charges in St. Lucie County",
+            "basis": "exact_source_and_persistent_story_skip",
+            "reason": "registry_skip_story_already_published"
+          },
           {
             "category_key": "st_lucie",
             "source_headline": "Gasoline spill at Port St. Lucie gas station prompts evacuations, road closures - WPBF",
@@ -4971,7 +5056,7 @@
             "source_url": "https://www.wpbf.com/article/florida-port-st-lucie-crash-speeding-police-investigation/74820135",
             "editorial_story_id": "story_036639",
             "canonical_slug": "2026-12-27-port-st-lucie-crash-kills-one-sends-two-to-hospital",
-            "canonical_headline": "Driver surrenders on homicide charge in fatal Port St. Lucie crash",
+            "canonical_headline": "Vehicles topped 87 mph before fatal Port St. Lucie crash, police say",
             "basis": "same_event_and_persistent_story_skip",
             "reason": "registry_skip_story_already_published"
           },
@@ -4987,21 +5072,11 @@
           },
           {
             "category_key": "st_lucie",
-            "source_headline": "Driver arrested in deadly Port St. Lucie crash involving vehicles traveling over 87 mph; 2nd driver sought - WPTV",
-            "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/driver-arrested-in-deadly-port-st-lucie-crash-involving-vehicles-traveling-over-87-mph-2nd-driver-sought",
-            "editorial_story_id": "story_036639",
-            "canonical_slug": "2026-12-27-port-st-lucie-crash-kills-one-sends-two-to-hospital",
-            "canonical_headline": "Driver surrenders on homicide charge in fatal Port St. Lucie crash",
-            "basis": "registry_same_event_and_persistent_story_skip",
-            "reason": "registry_skip_story_already_published"
-          },
-          {
-            "category_key": "st_lucie",
             "source_headline": "Driver arrested in deadly Port St. Lucie crash involving vehicles traveling over 87 mph; 2nd driver sought",
             "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/driver-arrested-in-deadly-port-st-lucie-crash-involving-vehicles-traveling-over-87-mph-2nd-driver-sought",
             "editorial_story_id": "story_036639",
             "canonical_slug": "2026-12-27-port-st-lucie-crash-kills-one-sends-two-to-hospital",
-            "canonical_headline": "Driver surrenders on homicide charge in fatal Port St. Lucie crash",
+            "canonical_headline": "Vehicles topped 87 mph before fatal Port St. Lucie crash, police say",
             "basis": "registry_same_event_and_persistent_story_skip",
             "reason": "registry_skip_story_already_published"
           },
@@ -5017,21 +5092,21 @@
           },
           {
             "category_key": "st_lucie",
-            "source_headline": "U.S. Marshals arrest Port St. Lucie man for November crash that killed 2 in Riviera Beach - cw34.com",
-            "source_url": "https://cw34.com/news/local/us-marshals-arrest-port-st-lucie-man-for-november-crash-that-killed-2-in-riviera-beach",
-            "editorial_story_id": "story_037306",
-            "canonical_slug": "2026-12-30-port-st-lucie-man-arrested-on-dui-manslaughter-charges-in-riviera-beach-crash-th",
-            "canonical_headline": "U.S. Marshals arrest Port St. Lucie man in Riviera Beach crash that killed two",
-            "basis": "same_event_and_persistent_story_skip",
-            "reason": "registry_skip_story_already_published"
-          },
-          {
-            "category_key": "st_lucie",
             "source_headline": "Man arrested in deadly Port St. Lucie crash that knocked out power - WPEC",
             "source_url": "https://cbs12.com/news/local/man-arrested-in-deadly-port-st-lucie-crash-that-knocked-out-power",
             "editorial_story_id": "story_036639",
             "canonical_slug": "2026-12-27-port-st-lucie-crash-kills-one-sends-two-to-hospital",
-            "canonical_headline": "Driver surrenders on homicide charge in fatal Port St. Lucie crash",
+            "canonical_headline": "Vehicles topped 87 mph before fatal Port St. Lucie crash, police say",
+            "basis": "registry_same_event_and_persistent_story_skip",
+            "reason": "registry_skip_story_already_published"
+          },
+          {
+            "category_key": "st_lucie",
+            "source_headline": "Roads reopen after gasoline spill prompts evacuations in Port St. Lucie - WPTV",
+            "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/port-st-lucie-gasoline-spill-prompts-evacuations-road-closures",
+            "editorial_story_id": "story_037279",
+            "canonical_slug": "2026-12-30-gasoline-spill-prompts-evacuations-road-closures-in-port-st-lucie",
+            "canonical_headline": "Port St. Lucie drinking water unaffected by gasoline spill, city says",
             "basis": "registry_same_event_and_persistent_story_skip",
             "reason": "registry_skip_story_already_published"
           },
@@ -5047,21 +5122,11 @@
           },
           {
             "category_key": "st_lucie",
-            "source_headline": "Police arrest suspect involved in deadly crash in Port St. Lucie",
-            "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/police-arrest-suspect-involved-in-deadly-crash-in-port-st-lucie",
-            "editorial_story_id": "story_036639",
-            "canonical_slug": "2026-12-27-port-st-lucie-crash-kills-one-sends-two-to-hospital",
-            "canonical_headline": "Driver surrenders on homicide charge in fatal Port St. Lucie crash",
-            "basis": "registry_same_event_and_persistent_story_skip",
-            "reason": "registry_skip_story_already_published"
-          },
-          {
-            "category_key": "st_lucie",
             "source_headline": "Police arrest suspect involved in deadly crash in Port St. Lucie - WPTV",
             "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/police-arrest-suspect-involved-in-deadly-crash-in-port-st-lucie",
             "editorial_story_id": "story_036639",
             "canonical_slug": "2026-12-27-port-st-lucie-crash-kills-one-sends-two-to-hospital",
-            "canonical_headline": "Driver surrenders on homicide charge in fatal Port St. Lucie crash",
+            "canonical_headline": "Vehicles topped 87 mph before fatal Port St. Lucie crash, police say",
             "basis": "registry_same_event_and_persistent_story_skip",
             "reason": "registry_skip_story_already_published"
           },
@@ -5081,7 +5146,7 @@
             "source_url": "https://cbs12.com/news/local/port-st-lucie-fatal-multivehicle-crash-southwest-rosser-boulevard-power-outages-road-closures-fpl-st-lucie-county-florida-news-december-27-2026",
             "editorial_story_id": "story_036639",
             "canonical_slug": "2026-12-27-port-st-lucie-crash-kills-one-sends-two-to-hospital",
-            "canonical_headline": "Driver surrenders on homicide charge in fatal Port St. Lucie crash",
+            "canonical_headline": "Vehicles topped 87 mph before fatal Port St. Lucie crash, police say",
             "basis": "registry_same_event_and_persistent_story_skip",
             "reason": "registry_skip_story_already_published"
           },
@@ -5105,6 +5170,21 @@
         "material_update_promotion_decisions": [
           {
             "category_key": "st_lucie",
+            "source_headline": "Deputy chase ends with SUV abandoned in St. Lucie County - WPBF",
+            "source_url": "https://www.wpbf.com/article/vero-beach-st-lucie-county-traffic-stop/74822815",
+            "canonical_slug": "2026-12-31-two-vero-beach-men-arrested-on-false-name-charges-in-st-lucie-county",
+            "canonical_headline": "Two Vero Beach men arrested on false-name charges in St. Lucie County",
+            "canonical_is_custom": false,
+            "identity_basis": "exact_source_and_persistent_story_skip",
+            "eligibility_reason": "incoming_not_newer_than_canonical",
+            "evaluated": false,
+            "promoted": false,
+            "cache_hit": false,
+            "model_call": false,
+            "action": "preserve_existing_canonical"
+          },
+          {
+            "category_key": "st_lucie",
             "source_headline": "Gasoline spill at Port St. Lucie gas station prompts evacuations, road closures - WPBF",
             "source_url": "https://www.wpbf.com/article/florida-gasoline-spill-at-port-st-lucie-gas-station-prompts-evacuations-road-closures/74817346",
             "canonical_slug": "2026-12-30-gasoline-spill-prompts-evacuations-road-closures-in-port-st-lucie",
@@ -5123,7 +5203,7 @@
             "source_headline": "'I heard a loud bang': Port St. Lucie police arrest driver in fatal crash and seek SUV driver - WPBF",
             "source_url": "https://www.wpbf.com/article/florida-port-st-lucie-crash-speeding-police-investigation/74820135",
             "canonical_slug": "2026-12-27-port-st-lucie-crash-kills-one-sends-two-to-hospital",
-            "canonical_headline": "Driver surrenders on homicide charge in fatal Port St. Lucie crash",
+            "canonical_headline": "Vehicles topped 87 mph before fatal Port St. Lucie crash, police say",
             "canonical_is_custom": false,
             "identity_basis": "same_event_and_persistent_story_skip",
             "eligibility_reason": "material_update_source_already_absorbed",
@@ -5150,25 +5230,10 @@
           },
           {
             "category_key": "st_lucie",
-            "source_headline": "Driver arrested in deadly Port St. Lucie crash involving vehicles traveling over 87 mph; 2nd driver sought - WPTV",
-            "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/driver-arrested-in-deadly-port-st-lucie-crash-involving-vehicles-traveling-over-87-mph-2nd-driver-sought",
-            "canonical_slug": "2026-12-27-port-st-lucie-crash-kills-one-sends-two-to-hospital",
-            "canonical_headline": "Driver surrenders on homicide charge in fatal Port St. Lucie crash",
-            "canonical_is_custom": false,
-            "identity_basis": "registry_same_event_and_persistent_story_skip",
-            "eligibility_reason": "material_update_source_already_absorbed",
-            "evaluated": false,
-            "promoted": false,
-            "cache_hit": false,
-            "model_call": false,
-            "action": "preserve_existing_canonical"
-          },
-          {
-            "category_key": "st_lucie",
             "source_headline": "Driver arrested in deadly Port St. Lucie crash involving vehicles traveling over 87 mph; 2nd driver sought",
             "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/driver-arrested-in-deadly-port-st-lucie-crash-involving-vehicles-traveling-over-87-mph-2nd-driver-sought",
             "canonical_slug": "2026-12-27-port-st-lucie-crash-kills-one-sends-two-to-hospital",
-            "canonical_headline": "Driver surrenders on homicide charge in fatal Port St. Lucie crash",
+            "canonical_headline": "Vehicles topped 87 mph before fatal Port St. Lucie crash, police say",
             "canonical_is_custom": false,
             "identity_basis": "registry_same_event_and_persistent_story_skip",
             "eligibility_reason": "material_update_source_already_absorbed",
@@ -5195,13 +5260,13 @@
           },
           {
             "category_key": "st_lucie",
-            "source_headline": "U.S. Marshals arrest Port St. Lucie man for November crash that killed 2 in Riviera Beach - cw34.com",
-            "source_url": "https://cw34.com/news/local/us-marshals-arrest-port-st-lucie-man-for-november-crash-that-killed-2-in-riviera-beach",
-            "canonical_slug": "2026-12-30-port-st-lucie-man-arrested-on-dui-manslaughter-charges-in-riviera-beach-crash-th",
-            "canonical_headline": "U.S. Marshals arrest Port St. Lucie man in Riviera Beach crash that killed two",
+            "source_headline": "Man arrested in deadly Port St. Lucie crash that knocked out power - WPEC",
+            "source_url": "https://cbs12.com/news/local/man-arrested-in-deadly-port-st-lucie-crash-that-knocked-out-power",
+            "canonical_slug": "2026-12-27-port-st-lucie-crash-kills-one-sends-two-to-hospital",
+            "canonical_headline": "Vehicles topped 87 mph before fatal Port St. Lucie crash, police say",
             "canonical_is_custom": false,
-            "identity_basis": "same_event_and_persistent_story_skip",
-            "eligibility_reason": "incoming_not_newer_than_canonical",
+            "identity_basis": "registry_same_event_and_persistent_story_skip",
+            "eligibility_reason": "material_update_source_already_absorbed",
             "evaluated": false,
             "promoted": false,
             "cache_hit": false,
@@ -5210,10 +5275,10 @@
           },
           {
             "category_key": "st_lucie",
-            "source_headline": "Man arrested in deadly Port St. Lucie crash that knocked out power - WPEC",
-            "source_url": "https://cbs12.com/news/local/man-arrested-in-deadly-port-st-lucie-crash-that-knocked-out-power",
-            "canonical_slug": "2026-12-27-port-st-lucie-crash-kills-one-sends-two-to-hospital",
-            "canonical_headline": "Driver surrenders on homicide charge in fatal Port St. Lucie crash",
+            "source_headline": "Roads reopen after gasoline spill prompts evacuations in Port St. Lucie - WPTV",
+            "source_url": "https://www.wptv.com/news/treasure-coast/region-st-lucie-county/port-st-lucie-gasoline-spill-prompts-evacuations-road-closures",
+            "canonical_slug": "2026-12-30-gasoline-spill-prompts-evacuations-road-closures-in-port-st-lucie",
+            "canonical_headline": "Port St. Lucie drinking water unaffected by gasoline spill, city says",
             "canonical_is_custom": false,
             "identity_basis": "registry_same_event_and_persistent_story_skip",
             "eligibility_reason": "material_update_source_already_absorbed",
@@ -5240,25 +5305,10 @@
           },
           {
             "category_key": "st_lucie",
-            "source_headline": "Police arrest suspect involved in deadly crash in Port St. Lucie",
-            "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/police-arrest-suspect-involved-in-deadly-crash-in-port-st-lucie",
-            "canonical_slug": "2026-12-27-port-st-lucie-crash-kills-one-sends-two-to-hospital",
-            "canonical_headline": "Driver surrenders on homicide charge in fatal Port St. Lucie crash",
-            "canonical_is_custom": false,
-            "identity_basis": "registry_same_event_and_persistent_story_skip",
-            "eligibility_reason": "incoming_not_newer_than_canonical",
-            "evaluated": false,
-            "promoted": false,
-            "cache_hit": false,
-            "model_call": false,
-            "action": "preserve_existing_canonical"
-          },
-          {
-            "category_key": "st_lucie",
             "source_headline": "Police arrest suspect involved in deadly crash in Port St. Lucie - WPTV",
             "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/police-arrest-suspect-involved-in-deadly-crash-in-port-st-lucie",
             "canonical_slug": "2026-12-27-port-st-lucie-crash-kills-one-sends-two-to-hospital",
-            "canonical_headline": "Driver surrenders on homicide charge in fatal Port St. Lucie crash",
+            "canonical_headline": "Vehicles topped 87 mph before fatal Port St. Lucie crash, police say",
             "canonical_is_custom": false,
             "identity_basis": "registry_same_event_and_persistent_story_skip",
             "eligibility_reason": "incoming_not_newer_than_canonical",
@@ -5302,7 +5352,7 @@
             "source_headline": "Fatal multivehicle crash causes road closures, power outages in Port St. Lucie - WPEC",
             "source_url": "https://cbs12.com/news/local/port-st-lucie-fatal-multivehicle-crash-southwest-rosser-boulevard-power-outages-road-closures-fpl-st-lucie-county-florida-news-december-27-2026",
             "canonical_slug": "2026-12-27-port-st-lucie-crash-kills-one-sends-two-to-hospital",
-            "canonical_headline": "Driver surrenders on homicide charge in fatal Port St. Lucie crash",
+            "canonical_headline": "Vehicles topped 87 mph before fatal Port St. Lucie crash, police say",
             "canonical_is_custom": false,
             "identity_basis": "registry_same_event_and_persistent_story_skip",
             "eligibility_reason": "incoming_not_newer_than_canonical",
@@ -5328,8 +5378,16 @@
             "action": "preserve_existing_canonical"
           }
         ],
-        "new_publication_stale_rejected_count": 0,
+        "new_publication_stale_rejected_count": 1,
         "source_depth_rejections": [
+          {
+            "source_headline": "Port St. Lucie Police Chief Describes Head-On Crash That Killed 57-Year-Old Man - 1290 WJNO",
+            "source_url": "https://news.google.com/rss/articles/CBMi3AFBVV95cUxOckZmeTNQdFpIR056QVFYWHVkX3lEalNCYmY4clkxdDJTV21QVjl3dHZseGJNV2RBdktidlQ3T1RDUS1wbHZnZmEzdjhlTjNsUExJZi1tWERfQkNhcjF3MHlzclJ3eW1hZDBxeEdHdDg1MmdfaXZXaTNGTVR3V3J1QTRpQUNCMUprTXNuZnh3djBnaTk0QndEem9rbTI4ZEh6Nks5aWxub2lCeXRFd3JRTUJYdnI4d3RDZnJJZVU0dnY0MHg5cnRPWTFrYzRKREFvMkRpSmxsSHpoLW44?oc=5",
+            "source_type": "aggregator",
+            "source_quality": "thin",
+            "source_word_count": 16,
+            "source_recovery_status": ""
+          },
           {
             "source_headline": "Florida man jailed after alleged early morning beating, sex assault - Treasure Coast News",
             "source_url": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxORVVYMG5BcjE1RldTVDFUeHowSkFGNlRzQjhoVFUyRGZVLUtPeVlwTUhYeUdReU4yWlBSSTJpbEJBbEh5QVd1WTcycGI2NHJqYms2MUhNTExvSnBWWG1XSnhFZ0VlQmpUaGFQVVZ5bWNzTEYyYkxNY3NENXRNYjZyUmt6UVJrS2F2SzVVWXY3Uno1OUc1NEdVY2tGNmI4TnRmS0wwSmxDT1pNMC02Wml4SW5VNlBFTjFjNG5QcERyZGh5Njl1OTU3RVBNal9ZZjd6QWc?oc=5",
@@ -5344,6 +5402,14 @@
             "source_type": "aggregator",
             "source_quality": "thin",
             "source_word_count": 16,
+            "source_recovery_status": ""
+          },
+          {
+            "source_headline": "See TCPalm's 2026 nature photos of the year - Treasure Coast News",
+            "source_url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxPeGZ6dmkzNGF0UmhBaWxkMFVNR2xrQTlrd25CcFVTbDdLaThvMlpDMmYyd0FvcTEzaTF3VE5ac2NVX2NOYWR5aC1nZi1ucTVXeW1FeUpJZzRGa2lGN2tyZTk3d2JhOXhZYXhRc0dRTzk2a21yRU5Ed215UjQyVE1xcTBhRVZWYXZTRVI5VUdac09XOHFLX01Jc0I3VG4zeGlOejhXRXpnaVpyU1dQeTBr?oc=5",
+            "source_type": "aggregator",
+            "source_quality": "thin",
+            "source_word_count": 13,
             "source_recovery_status": ""
           },
           {
@@ -5363,11 +5429,19 @@
             "source_recovery_status": "no_discovery_locality_hint"
           },
           {
-            "source_headline": "Swan Park, Port St. Lucie, FL - U.S. News Real Estate",
-            "source_url": "https://news.google.com/rss/articles/CBMiigFBVV95cUxPLVdIdkhVNjNhQXQ5djA2TVdJOVVNUVVJS0JBeDJoZFdsQ2djLXB6eVpTR2Jlby1VVjFneGY2eVJSZlkxNUVkOWdvc2lxem8xM3owSzN4RlZUdkYwQU5MSnozV2FLM3ByY0VNc1ZCRTlhTWxOMmhkN2RHdTk0b3R0ZmpCM1BDQlJKc3c?oc=5",
+            "source_headline": "Palm Trails, Port St. Lucie, FL - U.S. News Real Estate",
+            "source_url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxOMHFJQzU2akNFLUFrRU5mY1M2Y2tYcEhBenVYMEg2QVFKbEtENU11Z3lrYjV1LVk2UnhHLWtxZmt6NzBfUlJyejFidVluQTNSMkZnYm1SYVh6SFVrbGRYVVUtSER0REhJZlBqQnNINndyV3FPTVVKeE85UEUtQjBUU09Wal9aZllpbTBQRw?oc=5",
             "source_type": "aggregator",
             "source_quality": "thin",
             "source_word_count": 13,
+            "source_recovery_status": ""
+          },
+          {
+            "source_headline": "Tradition, Port St. Lucie, FL - U.S. News Real Estate",
+            "source_url": "https://news.google.com/rss/articles/CBMiigFBVV95cUxQOXdLVGNMMlUtMFAxZzJVUDJKTDZPSWw5SFp4WGRTaXVpUFFOZGh3SHBRbjd6VkF2XzU4djhCU2lNN0ktdVJobURyd2xvNzhyVlMtVTVRWU9DbjljaFRiYlB5TTBJbG5tMVZLRzNaS1ZuOEY4WVNMXy1xbVJXWW9UMlB5UkNMSGxQS3c?oc=5",
+            "source_type": "aggregator",
+            "source_quality": "thin",
+            "source_word_count": 12,
             "source_recovery_status": ""
           },
           {
@@ -5376,22 +5450,6 @@
             "source_type": "aggregator",
             "source_quality": "thin",
             "source_word_count": 16,
-            "source_recovery_status": ""
-          },
-          {
-            "source_headline": "Port St. Lucie Man, 25, Arrested in Deadly I-95 Crash That Killed Two in Riviera Beach - Hoodline",
-            "source_url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxNcFBQTkoySVRJcHBtaVNjd1JvbVN0Rk9CS3NScTlPZFRpMEdWU1VQeTJsOENwVjlXR2tPRmxiZHMyTjJfc3dWLWFlSTVZbHZhbjJqcmFsSXpZckJaS1ZjRncwUldMSzNnekt0WlQzSWhpV3h0N091OUlZX3hzZWRfTUtCZXUtNUNxMDB4Y0RtZERvZU93aFNFdVMxaEsyRURhSVlyVTJEM1lOUWpfWHBIdG1kaw?oc=5",
-            "source_type": "aggregator",
-            "source_quality": "thin",
-            "source_word_count": 19,
-            "source_recovery_status": ""
-          },
-          {
-            "source_headline": "Police in Florida make arrest in deadly, head-on crash - Treasure Coast News",
-            "source_url": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxONUJ2UUNSekNzYXpUSFhWdk9UdHhLTG5Sd21PTFB2M0owdEZiTkxoZUFJVE1sdU5PV3ZMdGpqODhjZURPcGVSV0pwaXBwY3k0dDRkanVtOTJNN2FoYWtURUNZNUUxWHNLYWRJcGlvZDFzUUhFR0NtRDZXOGJVMmN0blNmdlFJTnB6b1E2STgtU2JURnJBMWs1dDdxaS15RmlRdW9hdFN0d3JHaFFiZm9aVzVFQmc4Z1NZYm8yc1RfQmFtdw?oc=5",
-            "source_type": "aggregator",
-            "source_quality": "thin",
-            "source_word_count": 14,
             "source_recovery_status": ""
           },
           {
@@ -5444,14 +5502,14 @@
           }
         ],
         "live_hero_headline": "Fort Pierce man arrested after police say he lay beside sleeping 13-year-old",
-        "elapsed_seconds": 30.998
+        "elapsed_seconds": 30.525
       },
       {
         "category_key": "indian_river",
         "category_label": "Indian River County",
         "status": "quality_gate_archive_recovery",
-        "fetched_candidate_count": 25,
-        "fresh_candidate_count": 22,
+        "fetched_candidate_count": 27,
+        "fresh_candidate_count": 24,
         "publishable_source_count": 9,
         "selected_source_count": 1,
         "cache_hit": false,
@@ -5461,11 +5519,11 @@
           {
             "attempt": 1,
             "timeout_seconds": 120.0,
-            "elapsed_seconds": 50.586,
+            "elapsed_seconds": 47.001,
             "result": "success"
           }
         ],
-        "model_elapsed_seconds": 50.586,
+        "model_elapsed_seconds": 47.001,
         "failure_code": "publication_quality_rejected",
         "failure_summary": "Generated content did not pass final publication quality gates",
         "sports_expired_event_preview_count": 0,
@@ -5483,11 +5541,21 @@
         "published_story_duplicate_suppressions": [
           {
             "category_key": "indian_river",
+            "source_headline": "Deputy chase ends with SUV abandoned in St. Lucie County - WPBF",
+            "source_url": "https://www.wpbf.com/article/vero-beach-st-lucie-county-traffic-stop/74822815",
+            "editorial_story_id": "story_037501",
+            "canonical_slug": "2026-12-31-two-vero-beach-men-arrested-on-false-name-charges-in-st-lucie-county",
+            "canonical_headline": "Two Vero Beach men arrested on false-name charges in St. Lucie County",
+            "basis": "exact_source_and_persistent_story_skip",
+            "reason": "registry_skip_story_already_published"
+          },
+          {
+            "category_key": "indian_river",
             "source_headline": "Driver arrested in deadly Port St. Lucie crash involving vehicles traveling over 87 mph; 2nd driver sought",
             "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/driver-arrested-in-deadly-port-st-lucie-crash-involving-vehicles-traveling-over-87-mph-2nd-driver-sought",
             "editorial_story_id": "story_036639",
             "canonical_slug": "2026-12-27-port-st-lucie-crash-kills-one-sends-two-to-hospital",
-            "canonical_headline": "Driver surrenders on homicide charge in fatal Port St. Lucie crash",
+            "canonical_headline": "Vehicles topped 87 mph before fatal Port St. Lucie crash, police say",
             "basis": "registry_same_event_and_persistent_story_skip",
             "reason": "registry_skip_story_already_published"
           },
@@ -5498,16 +5566,6 @@
             "editorial_story_id": "story_037340",
             "canonical_slug": "2026-12-30-former-florida-senator-floats-county-mergers-to-offset-property-tax-cuts",
             "canonical_headline": "Former Florida senator floats county mergers to offset property tax cuts",
-            "basis": "exact_source_and_persistent_story_skip",
-            "reason": "registry_skip_story_already_published"
-          },
-          {
-            "category_key": "indian_river",
-            "source_headline": "New report raises fresh allegations of abuse and neglect inside Florida's 'Deportation Depot'",
-            "source_url": "https://www.wptv.com/wptv-investigates/new-report-raises-fresh-allegations-of-abuse-and-neglect-inside-floridas-deportation-depot",
-            "editorial_story_id": "story_037342",
-            "canonical_slug": "2026-12-30-disability-rights-florida-alleges-neglect-at-deportation-depot-seeks-fixes-or-cl",
-            "canonical_headline": "Disability Rights Florida alleges neglect at 'Deportation Depot,' seeks fixes or closure",
             "basis": "exact_source_and_persistent_story_skip",
             "reason": "registry_skip_story_already_published"
           }
@@ -5521,10 +5579,25 @@
         "material_update_promotion_decisions": [
           {
             "category_key": "indian_river",
+            "source_headline": "Deputy chase ends with SUV abandoned in St. Lucie County - WPBF",
+            "source_url": "https://www.wpbf.com/article/vero-beach-st-lucie-county-traffic-stop/74822815",
+            "canonical_slug": "2026-12-31-two-vero-beach-men-arrested-on-false-name-charges-in-st-lucie-county",
+            "canonical_headline": "Two Vero Beach men arrested on false-name charges in St. Lucie County",
+            "canonical_is_custom": false,
+            "identity_basis": "exact_source_and_persistent_story_skip",
+            "eligibility_reason": "incoming_not_newer_than_canonical",
+            "evaluated": false,
+            "promoted": false,
+            "cache_hit": false,
+            "model_call": false,
+            "action": "preserve_existing_canonical"
+          },
+          {
+            "category_key": "indian_river",
             "source_headline": "Driver arrested in deadly Port St. Lucie crash involving vehicles traveling over 87 mph; 2nd driver sought",
             "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/driver-arrested-in-deadly-port-st-lucie-crash-involving-vehicles-traveling-over-87-mph-2nd-driver-sought",
             "canonical_slug": "2026-12-27-port-st-lucie-crash-kills-one-sends-two-to-hospital",
-            "canonical_headline": "Driver surrenders on homicide charge in fatal Port St. Lucie crash",
+            "canonical_headline": "Vehicles topped 87 mph before fatal Port St. Lucie crash, police say",
             "canonical_is_custom": false,
             "identity_basis": "registry_same_event_and_persistent_story_skip",
             "eligibility_reason": "material_update_source_already_absorbed",
@@ -5540,21 +5613,6 @@
             "source_url": "https://www.wptv.com/money/real-estate-news/former-florida-senator-proposes-merging-some-counties-to-offset-amendment-3-tax-cuts",
             "canonical_slug": "2026-12-30-former-florida-senator-floats-county-mergers-to-offset-property-tax-cuts",
             "canonical_headline": "Former Florida senator floats county mergers to offset property tax cuts",
-            "canonical_is_custom": false,
-            "identity_basis": "exact_source_and_persistent_story_skip",
-            "eligibility_reason": "incoming_not_newer_than_canonical",
-            "evaluated": false,
-            "promoted": false,
-            "cache_hit": false,
-            "model_call": false,
-            "action": "preserve_existing_canonical"
-          },
-          {
-            "category_key": "indian_river",
-            "source_headline": "New report raises fresh allegations of abuse and neglect inside Florida's 'Deportation Depot'",
-            "source_url": "https://www.wptv.com/wptv-investigates/new-report-raises-fresh-allegations-of-abuse-and-neglect-inside-floridas-deportation-depot",
-            "canonical_slug": "2026-12-30-disability-rights-florida-alleges-neglect-at-deportation-depot-seeks-fixes-or-cl",
-            "canonical_headline": "Disability Rights Florida alleges neglect at 'Deportation Depot,' seeks fixes or closure",
             "canonical_is_custom": false,
             "identity_basis": "exact_source_and_persistent_story_skip",
             "eligibility_reason": "incoming_not_newer_than_canonical",
@@ -5608,16 +5666,8 @@
             "source_recovery_status": ""
           },
           {
-            "source_headline": "See TCPalm's 2026 nature photos of the year - Treasure Coast News",
-            "source_url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxPeGZ6dmkzNGF0UmhBaWxkMFVNR2xrQTlrd25CcFVTbDdLaThvMlpDMmYyd0FvcTEzaTF3VE5ac2NVX2NOYWR5aC1nZi1ucTVXeW1FeUpJZzRGa2lGN2tyZTk3d2JhOXhZYXhRc0dRTzk2a21yRU5Ed215UjQyVE1xcTBhRVZWYXZTRVI5VUdac09XOHFLX01Jc0I3VG4zeGlOejhXRXpnaVpyU1dQeTBr?oc=5",
-            "source_type": "aggregator",
-            "source_quality": "thin",
-            "source_word_count": 13,
-            "source_recovery_status": ""
-          },
-          {
-            "source_headline": "Capturing Treasure Coast's beauty: See our 2026 nature photos of the year - Treasure Coast News",
-            "source_url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxQWlgtd2RqMFVKbGlWZUFhazZrT0dvUHN0YXBRNVNKVVRzNnA4TW55bGhPVUhPR1hUUUgzY0hram85dWVsUjhOZW5TTl9jTUczOGtrVkNUbm9YWkhEZG5HenFkZEg5YlN4MnBjTUhZOE9hVHpEbV9uWWZDTUs1N1M0ZTFUa3BxazI4RWhjdGFMOHdfbVliSzNHcy1MN0NybE5hbVE4WUJhUl9sTnJnODFvUGo4RzNjRUNv?oc=5",
+            "source_headline": "Work on boardwalk at Vero Beach oceanfront park continues into new year - Treasure Coast News",
+            "source_url": "https://news.google.com/rss/articles/CBMi9gFBVV95cUxQSkpUYzJTbUo5YVZQWlN1cGxtZGlxNWJrblJINWlXNzltVjVGNTZLUmx3MjVCWGFiR2Vfd0FoNF9PQVFhajJUY1dXZEE4cEJxdXRyREt1aElRUVNoQTBzbkVyckxzMDJaYkpEX21iUEg0cmY4aWJYUG5uMUVmT3JVOUlGTkR5MjM1UHVlcFE2WVNNX3R3enNXUXpEelFiZk9lWnhBcWNmMlR3Rkpkd0gzRWtQQTlpZy1GbTh2dXlOZUl4OUxOWFlLbi03TktYSlgyOGxWRGVtNnNYS19Kc0NVTFdLdE9lMENHZnRGWW54d1lsZEpzV3c?oc=5",
             "source_type": "aggregator",
             "source_quality": "thin",
             "source_word_count": 17,
@@ -5640,6 +5690,30 @@
             "source_recovery_status": ""
           },
           {
+            "source_headline": "Vero Beach Girls Varsity Soccer @ West Shore - MaxPreps",
+            "source_url": "https://news.google.com/rss/articles/CBMiywFBVV95cUxQWFBQc05tUVBtYVJRYzU4MzEydWNtZmptbmVJaGVRWThtbmFFbF9WMHl5d3pGeUNNeUE4TGhjT1J0TW9NRndxNFZ5WHVwM29KZlU5VWVfTEtPOUxzdEJiSmJOUlphVFpNSlV6VTVJMGhod2lRWXhXc1poYnFrU3F5dTFjc0hTTTNLMmU2RUtnVFZucFNPWmNpeGMxSndNengxc19WUGNVWDU0cTdNdFZiRVZqWjBiM3JKZ2JIZHBwTllnRVg0SFY2dU9CRQ?oc=5",
+            "source_type": "aggregator",
+            "source_quality": "thin",
+            "source_word_count": 10,
+            "source_recovery_status": ""
+          },
+          {
+            "source_headline": "SSG Landers Sends Kim Gwang-hyeon, Noh Kyung-eun, Choi Jeong to U.S. Rehab Camp - 조선일보",
+            "source_url": "https://news.google.com/rss/articles/CBMihgFBVV95cUxQUzNhSFJrTVo4WHV6R3FXZXVuYnd2U3hLdmQ5R1QyQnpxMHJaRjdTRWFvYW53dGNPYWhXbkRPNzdRX24xLUFlU0tXU0lrbWFZcUtSMnpzcTRKT0JUWkdOb25MX2E4YzVTMGZ3VUgyTnltLWFVRmFOV1FSRnNwSC1venExVnhnQQ?oc=5",
+            "source_type": "aggregator",
+            "source_quality": "thin",
+            "source_word_count": 17,
+            "source_recovery_status": ""
+          },
+          {
+            "source_headline": "SSG Landers Sends Three Injured Veterans to U.S. Rehab Camp - 조선일보",
+            "source_url": "https://news.google.com/rss/articles/CBMihgFBVV95cUxPeFlMOXc2Q01oNEJuMFBFeEpvR0dBUGd4WkpaMHRLWktYelB5TVFuckM2QVF3dGlPbG84QTRBQmxFZThDaEQxVU43MUpLYklwNzdVZmJ4OWFnVEphMFpFWEFkSFYyemFhLVNuOXByck9SMm5oLWlPY1RYOWxhRF9wS19fR2lmUQ?oc=5",
+            "source_type": "aggregator",
+            "source_quality": "thin",
+            "source_word_count": 14,
+            "source_recovery_status": ""
+          },
+          {
             "source_headline": "Indialantic Surf Report, Surf Forecast and Surf Cam - Surfline",
             "source_url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxNaHJ2YzdiM2dyT3p4a1h3M1R2Nm5uWDdwWE1QZnNQbEhsSk1NTXhrZzM0SFNKcDZTd2NQaHpFUDFlSVpNMlpDdWxCdUd6ZEpYMEVTcU1sZHNLUFFNNXRMOWtyZnVEYmhBU0FJZHQ4eFNqSTRVTjY3cjQwZC1CYkpmS21idzhaUnBvYU9oMlRlc014NG80MUpEa3d6S2pIU3R4RVRxVW1XV1ZaRDhjZmVUMHE1aTc?oc=5",
             "source_type": "aggregator",
@@ -5656,20 +5730,20 @@
             "source_recovery_status": "insufficient_source_depth"
           },
           {
-            "source_headline": "Florida restaurants opened in Port St. Lucie, Vero, Stuart, Fort Pierce - Treasure Coast News",
-            "source_url": "https://news.google.com/rss/articles/CBMigwJBVV95cUxQQVUzbXR0YTM5SkEzRi03Mm9YSVpiN0xENy1yVjF3eVY5X1VKUHVSV1dXWjMwN0hnZHFmb1MxSk5yakJwNGhDQzdOZnMxQjgyZDRraWRWT1ozMHZpR3VkMXppaFo1cE9kbHdTMG53TnJLNzF2OFJRU0x0TWg2OXh1eUtwYjZPS2pITnRtMVBrWUhmbS11amw2LV90NWJ4dWY1VDJNVEsxdUdQSjhSMTZVZFV3ZkxYV3lHUHZuZ3R0QUtheE5WYmxQb0RzQ1hYcXVuTUFWU1gwSG5GMFdKTVMxU0ZuVmRlckdBMHd2ejFGUE82UEo5b2VrS2VoaVpXXzBBMjEw?oc=5",
+            "source_headline": "Gloria Estefan’s Miami: Her Hotels, Favorite Restaurants and Live Music - Pursuitist",
+            "source_url": "https://news.google.com/rss/articles/CBMieEFVX3lxTE5xSEtWazBWUXFXUFNMRlRmQWhMdEFadm9odERta09GVHFvX3d1R1BZWDdyZ3Y4bVBQU3M0ZWg5d3BEaUZKT1haQ0dmOFBEQ3BpT1BOTlhxNWhGWTFpUFZZNXR3YkZ2S01xZUNiZG1nZU9ZdkRQWXhvcA?oc=5",
             "source_type": "aggregator",
             "source_quality": "thin",
-            "source_word_count": 16,
+            "source_word_count": 14,
             "source_recovery_status": ""
           },
           {
-            "source_headline": "Traffic incident involving silver Volvo SUV, Vero Beach FL - NewsBreak: Local News & Alerts",
-            "source_url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxQUi1CaG54S3NleUNZbFFHaUlLengxWDBjbDU2NlJLRng3NXFJODVOYm9qSTVfU2tsZnk5QXd4NUVnZEhWOW92LUlvWFpzZmdsRmZBVUYyeHN3T0pXTjZZSl9oUUNyYk1HVTF1SU9Zb0ZEcGVBeDdiMExOamZ3M0YtUkk2VHY2VHRjRXZ3UHRIWngyWTJwNExCcnZ2dFQyaXhxeVpOWS1saVBsNzAwNktCWll3Sm9MZw?oc=5",
+            "source_headline": "New I-95 interchange at Oslo Road opens a year early in Indian River County - WPTV",
+            "source_url": "https://news.google.com/rss/articles/CBMikAJBVV95cUxQOWZId09oRFNMTm0zeExQVnZ5ODNZaVRZSUdfaVdQaUVpQWFmX2ZtOHpHdVNsOFJuTTAwWHFoU1ZDZ3JiakVLUDRtNWdhQ3ZGdWpXWERfc2FCTE95bFo2NXdmRlAtVmZRTkRjd2txSHBNaWNGamlZbXhSM1d1X0thWWQ5NWxRUlRsZ0lnYkZSbGJBenNTV08xempra2xjbTlqZTVaTlRESDRleHJQMUY4X2hkdy1xcVJ5cjl6SExCMHV4X0IzWWlNRm5UTUw1WjFnTnNtUENXNVo1d1FHMWpIVDB3SlBIOGNsRkhsOEhhU1RiNGQ3NTVsR3RQR2tCZ204Mi1nckRUWVdKY0MzOFdlQg?oc=5",
             "source_type": "aggregator",
             "source_quality": "thin",
-            "source_word_count": 15,
-            "source_recovery_status": ""
+            "source_word_count": 17,
+            "source_recovery_status": "insufficient_source_depth"
           }
         ],
         "generation_status": "success",
@@ -5677,7 +5751,7 @@
         "final_publication_quality_rejections": [
           {
             "surface": "hero",
-            "headline": "Oslo Road I-95 interchange opens a year early in Indian River County",
+            "headline": "Oslo Road interchange expands I-95 access in southern Indian River County",
             "source_url": "https://www.wptv.com/news/treasure-coast/region-indian-river-county/new-i-95-interchange-opens-early-paves-way-for-growth-in-indian-river-county",
             "canonical_slug": "",
             "material_update_authorized": false,
@@ -5687,7 +5761,7 @@
             ]
           }
         ],
-        "elapsed_seconds": 87.066
+        "elapsed_seconds": 81.86
       }
     ]
   }
