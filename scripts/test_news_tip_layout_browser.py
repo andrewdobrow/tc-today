@@ -43,6 +43,7 @@ with sync_playwright() as p:
         assert main.locator(".news-tip-email-button").is_visible()
         assert page.locator(".news-tip-hero").evaluate("(e) => getComputedStyle(e).position") == "static"
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), width
+        assert page.evaluate("""() => document.querySelector('.news-tip-hero').getBoundingClientRect().top >= document.querySelector('header.site-masthead').getBoundingClientRect().bottom - 2"""), width
 
         def box(selector):
             result = main.locator(selector).bounding_box()
@@ -76,7 +77,8 @@ with sync_playwright() as p:
         assert b["y"] - bottom(a) >= 32, width
         screenshot_dir = os.environ.get("TCT_TIP_SCREENSHOTS")
         if screenshot_dir and width in (1440, 390):
-            main.screenshot(path=str(Path(screenshot_dir) / f"news-tip-{width}.png"))
+            page.evaluate("window.scrollTo(0, 0)")
+            page.screenshot(path=str(Path(screenshot_dir) / f"news-tip-{width}.png"), full_page=True)
         print(f"PASS: submission layout at {width}px")
         page.close()
     browser.close()
