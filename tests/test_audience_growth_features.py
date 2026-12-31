@@ -67,7 +67,7 @@ def test_news_tip_page_is_email_only_and_has_no_third_party_form(tmp_path, monke
     _setup_root(tmp_path, monkeypatch)
     features.render_news_tip_page()
     page=(tmp_path/"news-tip.html").read_text(encoding="utf-8")
-    assert 'mailto:hello@treasurecoast.today' in page
+    assert 'mailto:tips@treasurecoast.today' in page
     assert 'Email a news tip' in page
     assert 'news-tip-form' not in page
     assert 'formspree.io' not in page
