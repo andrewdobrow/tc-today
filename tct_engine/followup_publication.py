@@ -213,6 +213,53 @@ def edition_candidate(archive, event_story_id, source_url=""):
     return {"slug": leaf, "basis": "latest_verified_edition_candidate", "write_authorized": False}
 
 
+
+def superseded_editions(archive, eligible_slugs):
+    """Map earlier editions to the latest *eligible* verified descendant.
+
+    Presentation-only: never mutate an archive row, infer a relationship from
+    a headline/shared event ID, or demote a story because of an unverified,
+    ambiguous, retired or ineligible edition. An unavailable newer edition
+    must not make its predecessor disappear from a specific news surface.
+    """
+    eligible = set(eligible_slugs or ())
+    rows = [row for row in archive or () if isinstance(row, dict) and row.get("slug")]
+    if not eligible or not any(row.get("followup_publication_receipt") for row in rows):
+        return {}
+    by_slug = {row["slug"]: row for row in rows}
+    if len(by_slug) != len(rows):
+        return {}  # Ambiguous archive ownership is not ranking authority.
+    events = {row["editorial_story_id"] for row in rows if valid_edition(row)}
+    families = {event: [] for event in events}
+    for row in rows:
+        if row.get("editorial_story_id") in families:
+            families[row["editorial_story_id"]].append(row)
+    result = {}
+    for event, family in families.items():
+        if not any(row["slug"] in eligible for row in family):
+            continue
+        choice = edition_candidate(family, event)
+        cursor = by_slug.get(choice["slug"])
+        if not valid_edition(cursor):
+            continue
+        newest = ""
+        seen = set()
+        while cursor is not None and cursor["slug"] not in seen:
+            slug = cursor["slug"]
+            seen.add(slug)
+            if slug in eligible and cursor.get("canonical_slug", slug) == slug and not any(cursor.get(key) for key in (
+                "retired_custom", "exclude_from_live_recovery",
+                "identity_quarantine_reason", "identity_quarantine_persistent",
+                "is_sponsored", "sponsored",
+            )) and cursor.get("ranking_eligible") is not False:
+                if newest:
+                    result[slug] = newest
+                else:
+                    newest = slug
+            cursor = edition_parent(cursor, by_slug)
+    return result
+
+
 def prepare_followup(*, archive, parent_slug, composed, receipt, verdict, previous_body,
                      composed_body, slug, published_at, context_passed, target_authorized,
                      publishable):

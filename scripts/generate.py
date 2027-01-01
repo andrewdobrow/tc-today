@@ -37,7 +37,7 @@ from scripts.sanitize_generation_cache import sanitize_cache_payload
 from scripts.compact_editorial_audit import compact_editorial_audit_log
 from scripts.sync_search_identity import publisher as search_publisher, site_schema_tags
 from tct_engine.model_usage import ModelUsageTracker, instrument_anthropic_client
-from tct_engine.followup_publication import edition_family_slugs
+from tct_engine.followup_publication import edition_family_slugs, superseded_editions
 from tct_engine.missing_person_identity import missing_person_headlines_conflict
 from scripts.validate_final_homepage import validate_final_homepage
 from tct_engine.model_bakeoff import write_bakeoff_artifacts
@@ -11824,6 +11824,9 @@ def _recent_canonical_archive_homepage_hero(archive, output_root, *, now=None, m
         # category-page placements, overwrite archived content or alter URLs.
         verified.append((age, row))
 
+    superseded = superseded_editions(archive, (row["_archived_slug"] for _, row in verified))
+    verified = [(age, row) for age, row in verified
+                if row["_archived_slug"] not in superseded or row.get("force_hero")]
     if candidate_sink is not None:
         candidate_sink.extend({"category_key": row["category_key"], "category_label": row["category_label"],
                                "hero": row, "cards": []} for _, row in verified)
@@ -11872,9 +11875,11 @@ def enforce_final_canonical_hero_freshness(all_categories, top_cat, output_root=
     # Examine the entire PUBLISHED canonical archive after write_archives(), so
     # hundreds of recent articles cannot silently disappear from hero competition.
     latest_archive = load_archive(output_root / "archive.json")
+    _edition_archive_pool = []
     archive_lead, archive_pool_report = _recent_canonical_archive_homepage_hero(
         latest_archive, output_root, now=now,
         max_age_hours=CANONICAL_HERO_FALLBACK_MAX_AGE_HOURS,
+        candidate_sink=_edition_archive_pool if any(r.get("followup_publication_receipt") for r in latest_archive if isinstance(r, dict)) else None,
     )
 
     fresh_candidates = []
@@ -11942,14 +11947,25 @@ def enforce_final_canonical_hero_freshness(all_categories, top_cat, output_root=
 
     action = "retained_fresh_canonical_hero"
     selected = top_cat
-    if refreshed_candidates:
+    _before_slug = _top_story_archive_slug(before)
+    _successors = superseded_editions(
+        latest_archive, [_before_slug] + [_top_story_archive_slug(c["hero"]) for c in _edition_archive_pool]
+    )
+    if _before_slug in _successors and not before.get("force_hero"):
+        selected = select_front_page_hero(
+            list(all_categories or []) + _edition_archive_pool,
+            deterministic_only=True, archive_entries=latest_archive,
+        ) or top_cat
+        action = "reselected_after_verified_followup"
+    elif refreshed_candidates:
         # A canonical can become legitimately fresh only inside write_archives(),
         # which runs after the initial homepage hero selection. Reopen the normal
         # guarded hero competition exactly once when that happens so the refreshed
         # canonical is not excluded merely because its permalink is older. Use the
         # normal selector (including its editorial model choice) rather than forcing
         # a deterministic promotion of the updated story.
-        selected = select_front_page_hero(all_categories, deterministic_only=HOMEPAGE_DESK_ENABLED)
+        selected = select_front_page_hero(all_categories, deterministic_only=HOMEPAGE_DESK_ENABLED,
+                                          archive_entries=latest_archive)
         if selected is None:
             raise RuntimeError(
                 "Canonical hero freshness contract FAILED: a same-run validated material "
@@ -11957,7 +11973,8 @@ def enforce_final_canonical_hero_freshness(all_categories, top_cat, output_root=
             )
         action = "reselected_after_same_run_material_update"
     elif before_assessment.get("stale") and (fresh_candidates or recent_candidates):
-        selected = select_front_page_hero(all_categories, deterministic_only=True)
+        selected = select_front_page_hero(all_categories, deterministic_only=True,
+                                          archive_entries=latest_archive)
         if selected is None:
             raise RuntimeError(
                 "Canonical hero freshness contract FAILED: a recent canonical candidate exists "
@@ -12065,7 +12082,7 @@ def _write_front_page_hero_audit(output_root=None):
     )
     return path
 
-def select_front_page_hero(all_categories, deterministic_only=False, editorial_order=None):
+def select_front_page_hero(all_categories, deterministic_only=False, editorial_order=None, archive_entries=()):
     """Select the strongest current front-page story across every live placement.
 
     Section heroes are editorial layout choices, not the complete candidate pool. A
@@ -12438,10 +12455,30 @@ def select_front_page_hero(all_categories, deterministic_only=False, editorial_o
                 "using fresh canonical archive recovery"
             )
 
+    def _latest_edition_candidates(candidates):
+        superseded = superseded_editions(
+            archive_entries, (_top_story_archive_slug(c.get("hero")) for c in candidates)
+        )
+        if not superseded:
+            return candidates
+        retained = []
+        for candidate in candidates:
+            item = candidate.get("hero") or {}
+            slug = _top_story_archive_slug(item)
+            if slug in superseded and not item.get("force_hero"):
+                HERO_PREFILTER_AUDIT.append({
+                    **_candidate_audit(candidate), "reason": "newer_verified_followup",
+                    "newer_edition_slug": superseded[slug],
+                })
+            else:
+                retained.append(candidate)
+        return retained
+
     if fresh_candidates:
+        fresh_candidates = _latest_edition_candidates(fresh_candidates)
         for row in HERO_PREFILTER_AUDIT:
             print(
-                "  Hero pre-filter excluded stale candidate: "
+                "  Hero pre-filter excluded candidate: "
                 f"{row['headline'][:60]} | reason={row['reason']} | "
                 f"date={row.get('date_value') or 'unknown'} | age_hours={row.get('age_hours')}"
             )
@@ -12468,6 +12505,7 @@ def select_front_page_hero(all_categories, deterministic_only=False, editorial_o
                     recent.append(candidate)
             if not recent:
                 continue
+            recent = _latest_edition_candidates(recent)
             # A 25-hour-old story should beat a 44-hour-old one before
             # urgency and other editorial weighting break ties.
             if not editorial_order:
@@ -16931,6 +16969,8 @@ def _select_latest_news_entries(archive_entries, limit=5):
         candidates.append((effective_at, slug, normalized))
         seen_publications.add(publication_key)
 
+    superseded = superseded_editions(archive_entries, (row[1] for row in candidates))
+    candidates = [row for row in candidates if row[1] not in superseded]
     candidates.sort(key=lambda row: (row[0], row[1]), reverse=True)
     return [row[2] for row in candidates[:limit]]
 
@@ -17216,6 +17256,20 @@ def _rank_section_editorial_candidates(cards, archive_entries=(), *, category_ke
         else:
             excluded.append({k: v for k, v in row.items() if k != "card"})
 
+    superseded = superseded_editions(
+        archive_entries, (_top_story_archive_slug(row["card"]) for row in rows)
+    )
+    if superseded:
+        retained = []
+        for row in rows:
+            slug = _top_story_archive_slug(row["card"])
+            if slug in superseded and not row["forced"] and not row["card"].get("pin_position"):
+                excluded.append({**{k: v for k, v in row.items() if k != "card"},
+                                 "eligibility_reason": "newer_verified_followup",
+                                 "newer_edition_slug": superseded[slug]})
+            else:
+                retained.append(row)
+        rows = retained
     rows.sort(key=lambda row: (
         0 if row["forced"] else 1,
         HOMEPAGE_DESK_ORDER.get(_top_story_archive_slug(row["card"]), 10**9),
@@ -17371,7 +17425,7 @@ def _apply_top_story_event_diversity(rows, archive_by_slug, limit):
     return selected, excluded
 
 
-def _select_top_story_cards(cards, archive_entries=(), *, hero_headline="", limit=TOP_STORIES_LIMIT, now=None):
+def _select_top_story_cards(cards, archive_entries=(), *, hero_headline="", hero_slug="", limit=TOP_STORIES_LIMIT, now=None):
     """Select a small, deterministic set of genuinely current Top Stories.
 
     Top Stories are not an archive and are not a model-generated importance list.
@@ -17490,6 +17544,17 @@ def _select_top_story_cards(cards, archive_entries=(), *, hero_headline="", limi
         row["input_position"],
         row["headline"].lower(),
     )
+    eligible_slugs = [row["slug"] for row in rows if row["primary_eligible"]]
+    if hero_slug:
+        eligible_slugs.append(hero_slug)
+    superseded = superseded_editions(archive_entries, eligible_slugs)
+    for row in rows:
+        if row["slug"] in superseded and row["primary_eligible"] and not (row["pinned"] or row["card"].get("force_hero")):
+            row["primary_eligible"] = False
+            row["fallback_eligible"] = False
+            row["eligibility_reason"] = "newer_verified_followup"
+            row["newer_edition_slug"] = superseded[row["slug"]]
+            excluded.append({**{k: v for k, v in row.items() if k != "card"}, "reason": "newer_verified_followup"})
     primary = sorted([row for row in rows if row["primary_eligible"]], key=sort_key)
     selected_rows, diversity_excluded = _apply_top_story_event_diversity(
         primary, archive_by_slug, limit
@@ -17538,7 +17603,7 @@ def _select_top_story_cards(cards, archive_entries=(), *, hero_headline="", limi
             ("editorial_desk_order; " if HOMEPAGE_DESK_ORDER else "deterministic_urgency_plus_recency; ") +
             "normal<=48h; high_urgency<=60h; "
             "transient_and_routine_sports<=24h; no_stale_backfill; max_12; "
-            "event_cluster_max_2"
+            "event_cluster_max_2; latest_verified_edition_priority"
         ),
         "limit": limit,
         "minimum_target": 0,
@@ -17609,6 +17674,7 @@ def _write_latest_news_rail_contract(entries, archive_entries, output_root):
         "schema_version": LATEST_NEWS_RAIL_SCHEMA_VERSION,
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "policy": "strict_reverse_tct_validated_editorial_activity",
+        "verified_followup_priority": True,
         "passed": passed,
         "limit": len(selected),
         "selected_slugs": selected_slugs,
@@ -17747,7 +17813,7 @@ def reconcile_homepage_hero_headline_permalink(top_cat, output_root):
 
 
 
-def enforce_final_homepage_hero_feed_parity(top_cat, output_root):
+def enforce_final_homepage_hero_feed_parity(top_cat, output_root, *, all_categories=()):
     """Verify final homepage selection against the exact native-feed archive gate.
 
     A live card can retain an eligible-looking timestamp even when the canonical
@@ -17805,6 +17871,35 @@ def enforce_final_homepage_hero_feed_parity(top_cat, output_root):
 
     current = (top_cat or {}).get("hero") or {}
     verified, reason = _verify(current)
+    # Check the final selected permalink too: a late surface rebind must not
+    # restore a predecessor after the ranking desk has preferred its successor.
+    current_slug = _top_story_archive_slug(current)
+    if verified and not current.get("force_hero") and current_slug in superseded_editions(
+        archive, (row.get("slug") for row in archive if isinstance(row, dict))
+    ):
+        candidates = []
+        recovered, recovery_report = _recent_canonical_archive_homepage_hero(
+            archive, root, max_age_hours=CANONICAL_HERO_FALLBACK_MAX_AGE_HOURS,
+            candidate_sink=candidates,
+        )
+        superseded = superseded_editions(
+            archive, [current_slug] + [_top_story_archive_slug(c["hero"]) for c in candidates]
+        )
+        if current_slug in superseded:
+            proposed = select_front_page_hero(
+                [dict(cat, cards=list(cat.get("cards") or [])) for cat in all_categories or ()] + candidates,
+                deterministic_only=True, editorial_order=HOMEPAGE_DESK_ORDER, archive_entries=archive,
+            )
+            if proposed and _top_story_archive_slug(proposed.get("hero")) not in superseded:
+                if _verify(proposed.get("hero"))[0]:
+                    return proposed
+            if recovered and _verify(recovered.get("hero"))[0]:
+                # Make the final selection report agree with the recovery.
+                select_front_page_hero([recovered], deterministic_only=True, archive_entries=archive)
+                return recovered
+            # Never override the existing exact publication/feed contract for
+            # an unavailable successor. A valid current hero remains safe.
+            print("  Verified follow-up hero preference unavailable; preserving verified current hero")
     if verified:
         return top_cat
 
@@ -17969,8 +18064,13 @@ def _final_homepage_editorial_desk(all_categories, top_cat, output_root):
             "age_hours": age, "categories": _item_category_memberships(entry),
             "material_update": bool(entry.get("meaningful_update_validated"))})
         seen.add(slug)
+    # Keep the shared editorial desk's inputs complete: a successor may be
+    # eligible in one topic but not in another. The per-surface selectors below
+    # enforce verified edition priority only after their own eligibility gates.
+    superseded = superseded_editions(archive, (row["slug"] for row in candidates))
     report = {"version": 1, "generated_at": now.isoformat(), "candidate_count": len(candidates),
-              "candidates": candidates, "custom_only": CUSTOM_ONLY_MODE}
+              "candidates": candidates, "custom_only": CUSTOM_ONLY_MODE,
+              "superseded_editions": superseded}
     try:
         decision = rank_candidates(HOMEPAGE_DESK_CLIENT, MODEL_SELECTION, candidates)
         HOMEPAGE_DESK_ORDER = {slug: i for i, slug in enumerate(decision["order"])}
@@ -17984,7 +18084,8 @@ def _final_homepage_editorial_desk(all_categories, top_cat, output_root):
     # Do not let an ineligible live placement hide a verified archive candidate.
     # The selector deduplicates after eligibility and honors live publisher pins.
     pool = [dict(cat, cards=list(cat.get("cards") or [])) for cat in all_categories] + extra
-    selected = select_front_page_hero(pool, deterministic_only=True, editorial_order=HOMEPAGE_DESK_ORDER)
+    selected = select_front_page_hero(pool, deterministic_only=True, editorial_order=HOMEPAGE_DESK_ORDER,
+                                      archive_entries=archive)
     return selected or top_cat, report
 
 
@@ -18463,6 +18564,7 @@ def render_index(all_categories, top_cat):
         enriched_pool,
         _bf_archive,
         hero_headline=top_cat["hero"].get("headline", ""),
+        hero_slug=_top_story_archive_slug(top_cat["hero"]),
         limit=TOP_STORIES_LIMIT,
         now=_now_bf,
     )
@@ -18508,6 +18610,7 @@ def render_index(all_categories, top_cat):
         all_cards_display,
         archive_for_links,
         hero_headline=top_cat["hero"].get("headline", ""),
+        hero_slug=_top_story_archive_slug(top_cat["hero"]),
         limit=TOP_STORIES_LIMIT,
         now=datetime.now(timezone.utc),
     )
@@ -18527,12 +18630,28 @@ def render_index(all_categories, top_cat):
             all_cards_display,
             archive_for_links,
             hero_headline=top_cat["hero"].get("headline", ""),
+            hero_slug=_top_story_archive_slug(top_cat["hero"]),
             limit=TOP_STORIES_LIMIT,
             now=datetime.now(timezone.utc),
         )
         topnews_ids = {id(c) for c in topnews}
         remaining = [c for c in all_cards_display if id(c) not in topnews_ids]
         all_cards_display = topnews + remaining
+
+    # Keep the older edition in lower-priority placements if it is still
+    # relevant, but place it after the other current news. This also controls
+    # the supplemental native feed, not the archive or article RSS.
+    _prominent_slugs = [_top_story_archive_slug(top_cat["hero"])] + [
+        _top_story_archive_slug(c) for c in all_cards_display
+    ]
+    _older_editions = superseded_editions(archive_for_links, _prominent_slugs)
+    if _older_editions:
+        _topnews_ids = {id(c) for c in topnews}
+        _remaining_cards = [c for c in all_cards_display if id(c) not in _topnews_ids]
+        _remaining_cards.sort(key=lambda c: (
+            _top_story_archive_slug(c) in _older_editions and not c.get("pin_position") and not c.get("force_hero")
+        ))
+        all_cards_display = topnews + _remaining_cards
 
     _homepage_permalink_report = {
         "schema_version": 3,
@@ -46810,7 +46929,7 @@ def main():
     # Last gate: the homepage hero must be the very same ranking-eligible,
     # canonical publication the native Top News feed is allowed to mirror.
     # Late archive rebinding can invalidate a previously fresh live selection.
-    top_cat = enforce_final_homepage_hero_feed_parity(top_cat, OUTPUT_DIR)
+    top_cat = enforce_final_homepage_hero_feed_parity(top_cat, OUTPUT_DIR, all_categories=all_categories)
     _write_front_page_hero_audit(OUTPUT_DIR)
     # Snapshot the verified selection before rendering; render_index and the
     # rendered canonical projection may otherwise mutate top_cat in place.

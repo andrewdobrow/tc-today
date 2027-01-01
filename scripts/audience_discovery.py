@@ -681,7 +681,7 @@ def insert_directory(page, block):
     return page[:match.start()] + block + page[match.start():]
 
 
-def render_hubs(root, archive, *, page_head, page_header, page_footer, story_card, county_keys, cities, entry_date, entry_cities, activity_sort_key=None):
+def render_hubs(root, archive, *, page_head, page_header, page_footer, story_card, county_keys, cities, entry_date, entry_cities, activity_sort_key=None, prioritize_editions=None):
     targets = public_targets(root, archive)
     # The production caller shares the archive's verified material-update chronology.
     # Retain the original-date callback for legacy standalone callers.
@@ -702,6 +702,8 @@ def render_hubs(root, archive, *, page_head, page_header, page_footer, story_car
             report[slug] = {"stories": len(matches), "rendered": False}
             continue
         url = "https://treasurecoast.today/" + slug + "/"
+        if prioritize_editions is not None:
+            matches = prioritize_editions(matches)
         # Development and Housing are cumulative reporting resources, not 40-story feeds.
         latest = matches if slug in {"development", "housing", "buying-guides"} else matches[:40]
         schema = {"@context": "https://schema.org", "@type": "CollectionPage", "name": title, "description": desc, "url": url,

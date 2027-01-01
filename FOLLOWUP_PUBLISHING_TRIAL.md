@@ -68,3 +68,20 @@ Keep the variable off until PR tests and isolated staging pass. Staging uses
 fixed fixture verdicts and real article renderers, never provider credentials or
 production publishing. CMS/editor approval round-trip and a normal live-mode
 production observation remain separate rollout checks.
+
+
+## Homepage and section prominence
+
+An independently published follow-up replaces its predecessor as the current
+representative of that verified edition chain when both qualify for a news
+surface. The homepage lead, Top Stories, Latest News rail and county/topic
+editorial decks prefer the latest eligible edition; previous editions fall to
+lower-priority news placements or More Stories. County/topic hubs retain their
+coverage inventory, ordering superseded editions after other current coverage.
+Explicit publisher hero and Top Stories pins retain authority. A successor
+that is not eligible for the relevant surface cannot suppress its predecessor.
+
+This is a deterministic presentation policy only. It does not alter article
+content, publication dates, archive/search membership, RSS, sitemap or related
+coverage and adds no provider calls. Ambiguous chains, shared story IDs without
+a verified publication receipt, and malformed receipts do not authorize demotion.

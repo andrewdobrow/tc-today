@@ -215,5 +215,109 @@ class TestLiveForwardEdition(unittest.TestCase):
         self.assertEqual(kw["desk"].calls, 0)
 
 
+
+class TestFollowupProminence(unittest.TestCase):
+    def recent_editions(self, now=NOW):
+        from datetime import timedelta
+        from email.utils import format_datetime
+        args = fixture()
+        parent = args["archive"][0]
+        parent.update(
+            date=(now - timedelta(hours=2)).date().isoformat(),
+            first_published=format_datetime(now - timedelta(hours=2)),
+            category_key="st_lucie", category_label="St. Lucie County",
+            urgency_score=10,
+        )
+        args["published_at"] = now - timedelta(hours=1)
+        args["composed"].update(urgency_score=2, category_key="st_lucie", category_label="St. Lucie County")
+        row = prepare_followup(**args)
+        return args, parent, row
+
+    def test_presentation_priority_requires_unambiguous_receipt_and_eligible_descendant(self):
+        from tct_engine.followup_publication import superseded_editions
+        args, parent, row = self.recent_editions()
+        ids = {parent["slug"], row["slug"]}
+        archive = [parent, row]
+        original = copy.deepcopy(archive)
+        self.assertEqual(superseded_editions(archive, ids), {parent["slug"]: row["slug"]})
+        self.assertEqual(superseded_editions(archive, {parent["slug"]}), {})
+        self.assertEqual(archive, original)
+        unrelated = dict(parent, slug="unrelated", canonical_slug="unrelated")
+        # Even an identical story ID without a valid edition receipt is not
+        # enough authority to suppress any of these distinct publications.
+        self.assertEqual(superseded_editions([parent, unrelated], {parent["slug"], "unrelated"}), {})
+        corrupt = copy.deepcopy(row)
+        corrupt["followup_publication_receipt"]["transaction_id"] = "invalid"
+        self.assertEqual(superseded_editions([parent, corrupt], ids), {})
+        held = dict(row, ranking_eligible=False)
+        self.assertEqual(superseded_editions([parent, held], ids), {})
+        branch_args = copy.deepcopy(args)
+        branch_args["slug"] = "another-edition"
+        branch_args["composed"]["source_url"] = branch_args["receipt"]["source_url"] = "https://example.org/other-milestone"
+        branch = prepare_followup(**branch_args)
+        self.assertEqual(superseded_editions([parent, row, branch], ids | {branch["slug"]}), {})
+
+    def test_later_edition_can_supersede_multiple_earlier_editions(self):
+        from datetime import timedelta
+        from tct_engine.followup_publication import superseded_editions
+        args, parent, child = self.recent_editions()
+        newer_body = NEW + " A judge ordered the suspect to appear in court."
+        composed = dict(child, headline="Judge sets court appearance after arrest", body=newer_body,
+                        source_url="https://example.org/court")
+        receipt = dict(args["receipt"], target_slug=child["slug"], updated_headline=composed["headline"],
+                       source_url=composed["source_url"], novel_facts=["A judge ordered the suspect to appear in court."])
+        grandchild = prepare_followup(
+            archive=[parent, child], parent_slug=child["slug"], composed=composed, receipt=receipt,
+            verdict=args["verdict"], previous_body=NEW, composed_body=newer_body, slug="court-update",
+            published_at=NOW + timedelta(minutes=10), context_passed=True,
+            target_authorized=True, publishable=True)
+        archive = [parent, child, grandchild]
+        self.assertEqual(superseded_editions(archive, {r["slug"] for r in archive}),
+                         {parent["slug"]: grandchild["slug"], child["slug"]: grandchild["slug"]})
+        self.assertEqual(superseded_editions(archive, {parent["slug"], child["slug"]}),
+                         {parent["slug"]: child["slug"]})
+
+    def test_actual_homepage_selectors_keep_latest_and_respect_manual_override(self):
+        from scripts import generate as g
+        args, parent, child = self.recent_editions()
+        archive = [parent, child]
+        unchanged = copy.deepcopy(archive)
+        # Strongly favor the predecessor by urgency; it still loses once a
+        # newer edition has passed the same surface's eligibility gate.
+        section, report = g._rank_section_editorial_candidates(
+            archive, archive, category_key="st_lucie", now=NOW)
+        self.assertEqual([r["slug"] for r in section], [child["slug"]])
+        self.assertTrue(any(r.get("eligibility_reason") == "newer_verified_followup" for r in report["excluded"]))
+        top, report = g._select_top_story_cards(archive, archive, now=NOW)
+        self.assertEqual([r["slug"] for r in top], [child["slug"]])
+        self.assertTrue(any(r.get("reason") == "newer_verified_followup" for r in report["excluded"]))
+        top, _ = g._select_top_story_cards([parent], archive, hero_headline=child["headline"],
+                                         hero_slug=child["slug"], now=NOW)
+        self.assertEqual(top, [])
+        self.assertEqual([r["slug"] for r in g._select_latest_news_entries(archive)], [child["slug"]])
+        # A new edition missing from a particular category's eligible pool
+        # must not prevent the original from appearing there.
+        section, _ = g._rank_section_editorial_candidates([parent], archive, now=NOW)
+        self.assertEqual([r["slug"] for r in section], [parent["slug"]])
+        pinned = dict(parent, pin_position=1)
+        top, _ = g._select_top_story_cards([pinned, child], archive, now=NOW)
+        self.assertEqual(top[0]["slug"], parent["slug"])
+        section, _ = g._rank_section_editorial_candidates([dict(parent, force_hero=True), child], archive, now=NOW)
+        self.assertEqual(section[0]["slug"], parent["slug"])
+        self.assertEqual(archive, unchanged)
+
+    def test_fresh_homepage_hero_prefers_latest_verified_edition(self):
+        from scripts import generate as g
+        args, parent, child = self.recent_editions(datetime.now(timezone.utc))
+        views = [{"category_key": "st_lucie", "category_label": "St. Lucie County", "hero": row, "cards": []}
+                 for row in (parent, child)]
+        selected = g.select_front_page_hero(views, deterministic_only=True, archive_entries=[parent, child],
+                                            editorial_order={parent["slug"]: 0, child["slug"]: 1})
+        self.assertEqual(selected["hero"]["slug"], child["slug"])
+        views[0]["hero"] = dict(parent, force_hero=True)
+        pinned = g.select_front_page_hero(views, deterministic_only=True, archive_entries=[parent, child])
+        self.assertEqual(pinned["hero"]["slug"], parent["slug"])
+
+
 if __name__ == "__main__":
     unittest.main()
