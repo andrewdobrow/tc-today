@@ -8,11 +8,20 @@ different headline will not be overwritten.
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = "data/headline-copyedits.json"
+
+
+def _replace_copyedit(text: str, old: str, new: str) -> str:
+    # When a headline is extended, the corrected headline still contains the
+    # original. Match the corrected form first so repeat runs are idempotent.
+    if old in new:
+        return re.sub(f"{re.escape(new)}|{re.escape(old)}", lambda _: new, text)
+    return text.replace(old, new)
 
 
 def repair(root: Path = ROOT) -> dict[str, int]:
@@ -69,9 +78,9 @@ def repair(root: Path = ROOT) -> dict[str, int]:
             new = str(entry["to"])
             if not old or not new or old == new:
                 raise ValueError("Invalid headline copyedit mapping")
-            after = after.replace(old, new)
+            after = _replace_copyedit(after, old, new)
             if entry.get("all_html") and path.suffix == ".html":
-                after = after.replace(quote(old, safe=""), quote(new, safe=""))
+                after = _replace_copyedit(after, quote(old, safe=""), quote(new, safe=""))
         if after != before:
             path.write_text(after, encoding="utf-8")
             updated += 1
