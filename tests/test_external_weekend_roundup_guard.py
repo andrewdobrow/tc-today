@@ -199,3 +199,111 @@ def test_editor_retirement_overlay_merges_with_baseline_policy(tmp_path):
     rows = generate._load_source_retirement_cleanup(tmp_path)
     by_slug = {row["slug"]: row for row in rows}
     assert set(by_slug) == {"baseline-story", "editor-story"}
+
+NEW_YEAR_SOURCE = "https://www.wpbf.com/article/palm-beach-county-new-years-eve-family-events/74823424"
+NEW_YEAR_REPRINT = "2027-01-01-families-can-welcome-2027-with-countdowns-and-fireworks-in-palm-beach-county-and"
+NEW_YEAR_TCT_GUIDE = "2026-12-27-treasure-coast-new-years-eve-events-2027"
+
+
+def test_holiday_roundup_caught_even_when_the_generated_title_changes():
+    item = _roundup_item(
+        title="Families can welcome 2027 with countdowns and fireworks in Palm Beach County and on the Treasure Coast",
+        headline="Families can welcome 2027 with countdowns and fireworks in Palm Beach County and on the Treasure Coast",
+        source_headline="Family-friendly New Year's Eve events across Palm Beach County and the Treasure Coast - WPBF",
+        source_title="",
+        link=NEW_YEAR_SOURCE,
+    )
+    assert generate._is_external_weekend_event_roundup(item)
+    assert not generate._publishable_article(item)
+    assert not generate._category_eligibility_contract_assessment("things_to_do", item)["eligible"]
+
+
+def test_holiday_roundup_guard_does_not_block_single_event_or_hard_news():
+    for title in (
+        "Fort Pierce businesses planned celebrations despite New Year's Eve fireworks cancellation",
+        "Fort Pierce cancels New Year's Eve fireworks, citing budget concerns",
+        "Palm City to host New Year's Eve fireworks at Charlie Leighton Park",
+        "New Year's Eve events canceled after severe storm",
+    ):
+        item = dict(title=title, headline=title, source_headline=title)
+        assert not generate._is_external_weekend_event_roundup(item)
+    assert not generate._is_external_weekend_event_roundup({
+        "headline": "Family-friendly New Year's Eve events across the Treasure Coast",
+        "authoritative_custom": True,
+    })
+
+
+def test_retired_exact_source_stays_blocked_regardless_of_headline_or_new_slug(tmp_path):
+    from pathlib import Path
+    data_dir = tmp_path / "data"
+    data_dir.mkdir()
+    overlay = Path(__file__).resolve().parents[1] / "data" / "source-retirement-editor-overrides.json"
+    (data_dir / overlay.name).write_text(overlay.read_text(encoding="utf-8"), encoding="utf-8")
+    item = {"headline": "An entirely different rewritten title", "slug": "2027-01-02-a-different-slug",
+            "link": NEW_YEAR_SOURCE + "?utm_source=feed"}
+    assert generate._editor_retired_source_republication(item, tmp_path)
+    assert generate._editor_retired_source_republication({"source_url": NEW_YEAR_SOURCE}, tmp_path)
+    assert not generate._editor_retired_source_republication({
+        "source_url": "https://www.wpbf.com/article/different-story/74823425"
+    }, tmp_path)
+    assert not generate._editor_retired_source_republication(dict(item, is_custom=True), tmp_path)
+    # URL blocking is forward-only: it does not add permission to retire a changed historical slug.
+    assert generate._source_retirement_policy_for_slug(
+        item["slug"], generate._source_retirement_policy_by_slug(tmp_path)
+    ) is None
+
+
+def test_holiday_source_is_blocked_after_google_wrapper_resolution(monkeypatch, tmp_path):
+    from pathlib import Path
+    data_dir = tmp_path / "data"
+    data_dir.mkdir()
+    overlay = Path(__file__).resolve().parents[1] / "data" / "source-retirement-editor-overrides.json"
+    (data_dir / overlay.name).write_text(overlay.read_text(encoding="utf-8"), encoding="utf-8")
+    monkeypatch.setattr(generate, "OUTPUT_DIR", tmp_path)
+    wrapper = {
+        "title": "Family celebrations and local fireworks - WPBF",
+        "summary": "A story about local family celebrations.",
+        "link": "https://news.google.com/rss/articles/example?oc=5",
+        "published": "Thu, 31 Dec 2026 16:08:00 GMT",
+        "source": {"title": "WPBF", "href": "https://www.wpbf.com"},
+    }
+    normal = {
+        "title": "Martin County lifeguards rescue teen",
+        "summary": "A local lifeguard rescue.",
+        "link": "https://www.wpbf.com/article/unrelated-local-news/74823425",
+        "published": "Thu, 31 Dec 2026 16:08:00 GMT",
+        "source": {"title": "WPBF", "href": "https://www.wpbf.com"},
+    }
+    monkeypatch.setattr(generate.feedparser, "parse", lambda *args, **kwargs:
+                        types.SimpleNamespace(entries=[wrapper, normal]))
+    monkeypatch.setattr(generate, "_trusted_discovery_locality_hint", lambda item: True)
+    monkeypatch.setattr(generate, "_trusted_publisher_identity", lambda *args: ("wpbf", ("wpbf.com",)))
+    monkeypatch.setattr(generate, "resolve_google_news_url", lambda *args: NEW_YEAR_SOURCE)
+    monkeypatch.setattr(generate, "fetch_article_text", lambda *args, **kwargs: "Verified source text. " * 100)
+    rows = generate.fetch_headlines(["https://example.test/rss"], limit=10)
+    assert [r["link"] for r in rows] == [normal["link"]]
+
+
+def test_january_1_duplicate_exact_retirement_preserves_original_custom_guide(tmp_path):
+    from pathlib import Path
+    data_dir = tmp_path / "data"
+    data_dir.mkdir()
+    overlay = Path(__file__).resolve().parents[1] / "data" / "source-retirement-editor-overrides.json"
+    (data_dir / overlay.name).write_text(overlay.read_text(encoding="utf-8"), encoding="utf-8")
+    articles = tmp_path / "articles"
+    articles.mkdir()
+    original = "<html>Original custom guide content</html>"
+    (articles / (NEW_YEAR_TCT_GUIDE + ".html")).write_text(original, encoding="utf-8")
+    (articles / (NEW_YEAR_REPRINT + ".html")).write_text("<html>Duplicate</html>", encoding="utf-8")
+    rows = [
+        {"slug": NEW_YEAR_TCT_GUIDE, "headline": "11 of the best New Year's Eve events on the Treasure Coast",
+         "is_custom": True, "authoritative_custom": True},
+        {"slug": NEW_YEAR_REPRINT, "headline": "Families can welcome 2027", "source_url": NEW_YEAR_SOURCE},
+    ]
+    kept, redirects, report = generate.apply_source_retirement_cleanup_to_archive(rows, articles, tmp_path)
+    assert [row["slug"] for row in kept] == [NEW_YEAR_TCT_GUIDE]
+    assert not redirects
+    assert report["retired_count"] == 1
+    assert "noindex" in (articles / (NEW_YEAR_REPRINT + ".html")).read_text(encoding="utf-8")
+    assert (articles / (NEW_YEAR_TCT_GUIDE + ".html")).read_text(encoding="utf-8") == original
+

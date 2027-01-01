@@ -4622,9 +4622,9 @@ def get_domain(url):
 
 
 def _is_external_weekend_event_roundup(item):
-    """Return True for publisher-authored multi-event weekend roundups.
+    """Return True for publisher-authored multi-event weekend or holiday roundups.
 
-    TCT publishes its own curated recurring weekend guide. Publisher roundups such as
+    TCT publishes its own curated recurring weekend and holiday guides. Publisher roundups such as
     "Fun things to do ... this weekend" are therefore duplicate-prone and poor
     persistent-story identities because outlets can recycle a generic page/headline
     shape across editions. Custom/TCT-authored articles are explicitly exempt.
@@ -4646,6 +4646,8 @@ def _is_external_weekend_event_roundup(item):
         r"\b(?:top|best)\s+\d+\s+(?:local\s+)?events?\b",
         r"\b(?:events?|activities)\s+(?:this|for the)\s+weekend\b",
         r"\bweekend\s+(?:events?|guide|roundup)\b",
+        # Plural regional holiday listings, not individual events or cancellation news.
+        r"\bnew year[’\']?s\s+(?:eve|day)\s+(?:events|activities)\s+(?:across|around)\b",
         r"\bfun things\b.*\b(?:treasure coast|palm beach)\b",
     )
     if any(re.search(pattern, title, flags=re.I) for pattern in direct_patterns):
@@ -4847,7 +4849,8 @@ def fetch_headlines(feeds, limit=HEADLINES_PER_CATEGORY, feed_cache=None, *, ret
 
                 raw_link = entry.get("link", "") or getattr(entry, "link", "")
                 link = extract_publisher_url(entry)
-                if _is_excluded_source_entry(entry, title=title, link=link):
+                if (_is_excluded_source_entry(entry, title=title, link=link)
+                        or _editor_retired_source_republication({"link": link})):
                     excluded_source_count += 1
                     continue
                 if _is_external_weekend_event_roundup({
@@ -5083,6 +5086,13 @@ def fetch_headlines(feeds, limit=HEADLINES_PER_CATEGORY, feed_cache=None, *, ret
     except Exception:
         # If the timeout trips, use whatever was enriched so far.
         pass
+
+    # A Google discovery can reveal its real publisher URL only after enrichment.
+    # Recheck before the candidate reaches story identity, model or retry logic.
+    retired_source_count = sum(_editor_retired_source_republication(h) for h in result)
+    if retired_source_count:
+        result = [h for h in result if not _editor_retired_source_republication(h)]
+        print(f"  Source-retirement guard excluded {retired_source_count} resolved source(s)")
 
     if retry_urls:
         # A Google wrapper may have resolved to the queued direct URL. Prefer
@@ -6339,7 +6349,7 @@ def _publishable_article(item, hero=False):
         return False
     if _is_publisher_self_promotion(item):
         return False
-    if _is_external_weekend_event_roundup(item):
+    if _is_external_weekend_event_roundup(item) or _editor_retired_source_republication(item):
         return False
     if item.get("is_custom") or item.get("is_weather_alert"):
         return True
@@ -19803,6 +19813,36 @@ def _source_retirement_policy_by_slug(output_root=None):
         for row in _load_source_retirement_cleanup(output_root)
         if row.get("slug")
     }
+
+
+def _editor_retired_source_republication(item, output_root=None):
+    """Block a new automated publication from an explicitly retired article URL.
+
+    This is a forward eligibility guard, not permission to change an existing
+    permalink. Only an editor-listed exact source identity is blocked. A newly
+    worded headline, date, Google wrapper, or tracking query cannot restore it.
+    Existing archives still require their own exact editor-approved slug policy.
+    """
+    if not isinstance(item, dict) or item.get("is_custom") or item.get("authoritative_custom"):
+        return False
+    urls = {
+        normalized for key in ("source_url", "latest_source_url", "_source_url", "original_url", "link")
+        if (normalized := _normalized_external_source_url(item.get(key)))
+    }
+    if not urls:
+        return False
+    for policy in _load_source_retirement_cleanup(output_root):
+        if policy.get("action") != "retire":
+            continue
+        blocked = policy.get("blocked_source_urls")
+        if not isinstance(blocked, list):
+            continue
+        if urls.intersection(
+            normalized for raw in blocked
+            if (normalized := _normalized_external_source_url(raw))
+        ):
+            return True
+    return False
 
 
 def _source_retirement_policy_for_slug(slug, policies):
@@ -39454,6 +39494,11 @@ def write_archives(all_categories, top_cat):
             continue
         # Copy-desk repair may have revised the live headline; use the reviewed text.
         headline = str(hero.get("headline") or "").strip()
+        # This editor decision cannot be bypassed by an update/recomposition stamp.
+        if _editor_retired_source_republication(hero) or _is_external_weekend_event_roundup(hero):
+            hero["_publication_skip_reason"] = "editorial_source_roundup_or_retirement_hold"
+            print(f"  Source policy blocked before permalink creation: {headline[:60]}")
+            continue
         if not (
             _publishable_article(hero, hero=bool(hero.get("_is_hero_copy")))
             or _protected_material_update_pending_recomposition(hero)
@@ -43139,6 +43184,10 @@ def _final_publication_quality_failure(item, category_key, *, hero=False):
     """Explain the existing fail-closed decision without changing its authority."""
     if not isinstance(item, dict):
         return {"reason": "invalid_item"}
+    if _editor_retired_source_republication(item):
+        return {"reason": "editor_retired_source_republication"}
+    if _is_external_weekend_event_roundup(item):
+        return {"reason": "publisher_roundup_reserved_for_tct_guide"}
     if not _protected_material_update_pending_recomposition(item):
         diagnostics = _article_copydesk_diagnostics(item)
         if not diagnostics["passed"]:
@@ -43216,6 +43265,7 @@ def _coverage_retry_source_valid(source, category_key, published_urls, *, now=No
         or _is_excluded_source_entry(source, title=title, link=url)
         or _looks_like_obituary_listing(title, "")
         or _is_external_weekend_event_roundup(source)
+        or _editor_retired_source_republication(source)
     ):
         return False
     # Unknown dates are deliberately NOT eligible for replay, even where ordinary
