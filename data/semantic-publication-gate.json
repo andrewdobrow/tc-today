@@ -1,7 +1,7 @@
 {
   "schema_version": 5,
   "gate_version": "2.0",
-  "generated_at": "2027-01-01T02:21:31.945904+00:00",
+  "generated_at": "2027-01-01T02:56:02.509257+00:00",
   "policy": {
     "recent_window_days": 7,
     "max_candidates": 4,
@@ -62,15 +62,15 @@
     }
   },
   "summary": {
-    "evaluations": 0,
+    "evaluations": 1,
     "candidate_pairs": 0,
     "structured_conflict_overrides": 0,
     "model_calls": 0,
     "cache_hits": 0,
-    "no_candidate_passes": 0,
+    "no_candidate_passes": 1,
     "duplicates_preserved": 0,
     "canonical_updates_selected": 0,
-    "new_stories_allowed": 0,
+    "new_stories_allowed": 1,
     "retroactive_rows_retained": 0,
     "holds": 0,
     "retroactive_redirects": 0,
@@ -81,15 +81,15 @@
     "material_update_redirects": 0,
     "material_update_holds": 0,
     "material_update_replays_suppressed": 1,
-    "pre_generation_materiality_evaluations": 2,
+    "pre_generation_materiality_evaluations": 1,
     "pre_generation_materiality_promotions": 0,
-    "pre_generation_materiality_duplicates": 2,
+    "pre_generation_materiality_duplicates": 1,
     "pre_generation_materiality_holds": 0,
     "pre_generation_materiality_model_calls": 0,
-    "pre_generation_materiality_cache_hits": 2,
-    "terminal_permalink_evaluations": 0,
-    "terminal_permalink_candidate_pairs": 0,
-    "terminal_permalink_model_calls": 0,
+    "pre_generation_materiality_cache_hits": 1,
+    "terminal_permalink_evaluations": 1,
+    "terminal_permalink_candidate_pairs": 12,
+    "terminal_permalink_model_calls": 1,
     "terminal_permalink_cache_hits": 0,
     "terminal_permalink_resolution_evaluations": 0,
     "terminal_permalink_resolution_model_calls": 0,
@@ -97,7 +97,7 @@
     "terminal_permalink_holds_resolved": 0,
     "terminal_permalink_new_authorized": 0,
     "terminal_permalink_duplicates_blocked": 0,
-    "terminal_permalink_updates_routed": 0,
+    "terminal_permalink_updates_routed": 1,
     "terminal_permalink_holds": 0,
     "late_published_skip_materiality_evaluations": 0,
     "late_published_skip_materiality_promotions": 0,
@@ -105,35 +105,6 @@
     "standalone_followups_published": 0
   },
   "pre_generation_materiality_decisions": [
-    {
-      "category_key": "crime",
-      "source_headline": "Fort Pierce burglary suspect accused of changing into child's clothes, lying beside them - WPBF",
-      "source_url": "https://www.wpbf.com/article/florida-man-accused-of-breaking-into-fort-pierce-home-lying-next-to-sleeping-juvenile/74811806",
-      "canonical_slug": "2026-12-29-man-arrested-in-fort-pierce-burglary-accused-of-lying-beside-sleeping-child",
-      "canonical_headline": "Man arrested in Fort Pierce burglary, accused of lying beside sleeping child",
-      "canonical_is_custom": false,
-      "identity_basis": "exact_source_and_persistent_story_skip",
-      "eligibility_reason": "newer_source_requires_materiality_decision",
-      "evaluated": true,
-      "promoted": false,
-      "cache_hit": true,
-      "model_call": false,
-      "action": "preserve_existing_canonical",
-      "semantic_status": "validated",
-      "semantic_action": "duplicate_use_existing_canonical",
-      "confidence": 1.0,
-      "shared_anchors": [
-        "Jamail R. McNair, 34, arrested in the Dec. 23 Fort Pierce burglary",
-        "Police response shortly after 8 a.m. in the 700 block of Worlington Lane",
-        "Entry through a bedroom window, changing into the child's clothing and lying beside the sleeping child",
-        "Gathering household items before being confronted by occupants",
-        "Identical three charges and booking into the St. Lucie County Jail",
-        "Identical WPBF source URL"
-      ],
-      "novel_facts": [],
-      "reason": "The incoming article repeats all substantive facts already present in the canonical body. The later publication date adds no development, correction or independently newsworthy follow-up; preserve the existing canonical without rewriting it.",
-      "validation_errors": []
-    },
     {
       "category_key": "st_lucie",
       "source_headline": "Fort Pierce burglary suspect accused of changing into child's clothes, lying beside them - WPBF",
@@ -164,9 +135,218 @@
       "validation_errors": []
     }
   ],
-  "decisions": [],
+  "decisions": [
+    {
+      "phase": "forward_publication",
+      "incoming_headline": "Treasure Coast family holiday lineup pairs fireworks with New Year's Day storytime",
+      "incoming_source_url": "https://www.wpbf.com/article/palm-beach-county-new-years-eve-family-events/74823424",
+      "incoming_story_id": "story_037525",
+      "candidates": [],
+      "decision": {
+        "status": "no_candidates",
+        "action": "new_story",
+        "selected_candidate_slug": "",
+        "same_real_world_event": false,
+        "material_new_update": false,
+        "independently_newsworthy_followup": false,
+        "confidence": 1.0,
+        "shared_anchors": [],
+        "novel_facts": [],
+        "reason": "No recent fuzzy candidates crossed the retrieval threshold.",
+        "validation_errors": []
+      }
+    },
+    {
+      "phase": "terminal_permalink_authority",
+      "gate_version": "1.2",
+      "resolution_version": "1.0",
+      "model": "gpt-6.1-sol",
+      "incoming_headline": "Treasure Coast family holiday lineup pairs fireworks with New Year's Day storytime",
+      "incoming_source_url": "https://www.wpbf.com/article/palm-beach-county-new-years-eve-family-events/74823424",
+      "incoming_story_id": "story_037525",
+      "candidates": [
+        {
+          "slug": "2026-12-30-treasure-coast-traffic-report-i-95-ramp-closures-dec-30-jan-8",
+          "headline": "Treasure Coast traffic report: I-95 ramp closures, roadwork planned Dec. 30–Jan. 8",
+          "terminal_recall_tier": 1,
+          "terminal_recall_score": 0.5626,
+          "retrieval_score": 0.5256,
+          "reasons": [
+            "publication_gap_1_days"
+          ]
+        },
+        {
+          "slug": "2026-12-27-treasure-coast-new-years-eve-events-2027",
+          "headline": "11 of the best New Year’s Eve events on the Treasure Coast to ring in 2027",
+          "terminal_recall_tier": 1,
+          "terminal_recall_score": 0.5577,
+          "retrieval_score": 0.5297,
+          "reasons": [
+            "publication_gap_4_days"
+          ]
+        },
+        {
+          "slug": "2026-12-25-palm-city-familys-3943-nutcrackers-keep-a-loved-ones-memory-alive",
+          "headline": "Palm City family's 3,943 nutcrackers keep a loved one's memory alive",
+          "terminal_recall_tier": 1,
+          "terminal_recall_score": 0.4789,
+          "retrieval_score": 0.4569,
+          "reasons": [
+            "publication_gap_6_days"
+          ]
+        },
+        {
+          "slug": "2026-12-26-missing-74-year-old-vero-beach-man-found",
+          "headline": "Missing 74-year-old Vero Beach man found",
+          "terminal_recall_tier": 1,
+          "terminal_recall_score": 0.4725,
+          "retrieval_score": 0.4475,
+          "reasons": [
+            "publication_gap_5_days"
+          ]
+        },
+        {
+          "slug": "2026-12-23-creative-arts-academy-of-st-lucie-names-hailey-baccaray-outstanding-first-year-t",
+          "headline": "Creative Arts Academy of St. Lucie names Hailey Baccaray Outstanding First-Year Teacher",
+          "terminal_recall_tier": 1,
+          "terminal_recall_score": 0.4665,
+          "retrieval_score": 0.4505,
+          "reasons": [
+            "publication_gap_8_days"
+          ]
+        },
+        {
+          "slug": "2026-12-16-skeletal-human-remains-found-at-minute-maid-road-solar-farm-in-st-lucie-county",
+          "headline": "Remains found at St. Lucie County solar farm identified as 30-year-old Davie man",
+          "terminal_recall_tier": 1,
+          "terminal_recall_score": 0.4635,
+          "retrieval_score": 0.4535,
+          "reasons": [
+            "publication_gap_10_days"
+          ]
+        },
+        {
+          "slug": "2026-12-21-treasure-coast-traffic-report-road-closures-i-95-dec-21-30",
+          "headline": "Treasure Coast traffic report: Road closures, I-95 lane restrictions and holiday construction schedules Dec. 21–30",
+          "terminal_recall_tier": 1,
+          "terminal_recall_score": 0.4567,
+          "retrieval_score": 0.4467,
+          "reasons": [
+            "publication_gap_10_days"
+          ]
+        },
+        {
+          "slug": "2026-12-24-man-arrested-in-christmas-eve-vehicle-burglaries-in-st-lucie-county",
+          "headline": "Man arrested in Christmas Eve vehicle burglaries in St. Lucie County",
+          "terminal_recall_tier": 1,
+          "terminal_recall_score": 0.4481,
+          "retrieval_score": 0.4291,
+          "reasons": [
+            "publication_gap_7_days"
+          ]
+        },
+        {
+          "slug": "2026-12-30-gasoline-spill-prompts-evacuations-road-closures-in-port-st-lucie",
+          "headline": "Port St. Lucie drinking water unaffected by gasoline spill, city says",
+          "terminal_recall_tier": 1,
+          "terminal_recall_score": 0.4393,
+          "retrieval_score": 0.3993,
+          "reasons": [
+            "publication_gap_0_days"
+          ]
+        },
+        {
+          "slug": "2026-12-25-surgeon-urges-christmas-e-bike-safety-as-martin-county-drafts-riding-rules",
+          "headline": "Surgeon urges Christmas e-bike safety as Martin County drafts riding rules",
+          "terminal_recall_tier": 1,
+          "terminal_recall_score": 0.4359,
+          "retrieval_score": 0.4139,
+          "reasons": [
+            "publication_gap_6_days"
+          ]
+        },
+        {
+          "slug": "2026-12-24-hca-florida-st-lucie-hospital-plans-65-million-expansion-starting-in-january",
+          "headline": "HCA Florida St. Lucie Hospital plans $65 million expansion starting in January",
+          "terminal_recall_tier": 1,
+          "terminal_recall_score": 0.4241,
+          "retrieval_score": 0.4051,
+          "reasons": [
+            "publication_gap_7_days"
+          ]
+        },
+        {
+          "slug": "2026-12-30-former-florida-senator-floats-county-mergers-to-offset-property-tax-cuts",
+          "headline": "Former Florida senator floats county mergers to offset property tax cuts",
+          "terminal_recall_tier": 1,
+          "terminal_recall_score": 0.4132,
+          "retrieval_score": 0.3762,
+          "reasons": [
+            "publication_gap_1_days"
+          ]
+        }
+      ],
+      "initial_decision": {
+        "status": "validated",
+        "action": "update_existing_canonical",
+        "recommended_action": "update_existing_canonical",
+        "selected_candidate_slug": "2026-12-27-treasure-coast-new-years-eve-events-2027",
+        "same_real_world_event": true,
+        "material_new_update": true,
+        "independently_newsworthy_followup": false,
+        "confidence": 0.88,
+        "shared_anchors": [
+          "Dec. 31, 2026, Palm City celebration at Charlie Leighton Park from 6 to 9 p.m., featuring music, food trucks and fireworks.",
+          "Dec. 31, 2026, celebration at Tradition Square featuring live music, food trucks and fireworks at 9 p.m."
+        ],
+        "novel_facts": [
+          "Hobe Sound Nature Center storytime scheduled for Jan. 1 from 10 to 10:30 a.m.",
+          "Free Dec. 31 crafts at North Indian River County Library in Sebastian from 10 a.m. to 5 p.m.",
+          "Dec. 31 children's celebration at Texas Roadhouse in Port St. Lucie from 11 a.m. to 1 p.m.",
+          "Dec. 31 Enchanted Snow Queen celebration at Tutu School in Stuart from 11:30 a.m. to 1 p.m."
+        ],
+        "reason": "The incoming holiday guide repeats two specifically identified celebrations already covered by the canonical roundup. Its additional named activities and schedules meaningfully expand actionable family options, including New Year's Day programming, rather than merely changing wording or adding color. Incorporate those listings into the existing guide, distinguishing their dates and any activities already concluded; they do not establish a separate accountability or consequence follow-up.",
+        "validation_errors": [],
+        "consistency_repairs": []
+      },
+      "resolution_decision": {},
+      "decision": {
+        "status": "validated",
+        "action": "update_existing_canonical",
+        "recommended_action": "update_existing_canonical",
+        "selected_candidate_slug": "2026-12-27-treasure-coast-new-years-eve-events-2027",
+        "same_real_world_event": true,
+        "material_new_update": true,
+        "independently_newsworthy_followup": false,
+        "confidence": 0.88,
+        "shared_anchors": [
+          "Dec. 31, 2026, Palm City celebration at Charlie Leighton Park from 6 to 9 p.m., featuring music, food trucks and fireworks.",
+          "Dec. 31, 2026, celebration at Tradition Square featuring live music, food trucks and fireworks at 9 p.m."
+        ],
+        "novel_facts": [
+          "Hobe Sound Nature Center storytime scheduled for Jan. 1 from 10 to 10:30 a.m.",
+          "Free Dec. 31 crafts at North Indian River County Library in Sebastian from 10 a.m. to 5 p.m.",
+          "Dec. 31 children's celebration at Texas Roadhouse in Port St. Lucie from 11 a.m. to 1 p.m.",
+          "Dec. 31 Enchanted Snow Queen celebration at Tutu School in Stuart from 11:30 a.m. to 1 p.m."
+        ],
+        "reason": "The incoming holiday guide repeats two specifically identified celebrations already covered by the canonical roundup. Its additional named activities and schedules meaningfully expand actionable family options, including New Year's Day programming, rather than merely changing wording or adding color. Incorporate those listings into the existing guide, distinguishing their dates and any activities already concluded; they do not establish a separate accountability or consequence follow-up.",
+        "validation_errors": [],
+        "consistency_repairs": []
+      }
+    }
+  ],
   "archive_repairs": [],
-  "material_update_compositions": [],
+  "material_update_compositions": [
+    {
+      "phase": "terminal_permalink_authority",
+      "canonical_slug": "2026-12-27-treasure-coast-new-years-eve-events-2027",
+      "status": "custom_update_requires_target_authority",
+      "reason": "Custom canonical retrieved for comparison; new copy requires target-bound material-update authority.",
+      "validation_errors": [
+        "custom_update_requires_target_authority"
+      ]
+    }
+  ],
   "material_updates": [],
   "registry_consolidation": {
     "status": "no_changes",
