@@ -18064,8 +18064,10 @@ def _final_homepage_editorial_desk(all_categories, top_cat, output_root):
             "age_hours": age, "categories": _item_category_memberships(entry),
             "material_update": bool(entry.get("meaningful_update_validated"))})
         seen.add(slug)
+    # Keep the shared editorial desk's inputs complete: a successor may be
+    # eligible in one topic but not in another. The per-surface selectors below
+    # enforce verified edition priority only after their own eligibility gates.
     superseded = superseded_editions(archive, (row["slug"] for row in candidates))
-    candidates = [row for row in candidates if row["slug"] not in superseded]
     report = {"version": 1, "generated_at": now.isoformat(), "candidate_count": len(candidates),
               "candidates": candidates, "custom_only": CUSTOM_ONLY_MODE,
               "superseded_editions": superseded}
