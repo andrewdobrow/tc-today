@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2027-01-01T02:53:54Z",
+  "generated_at": "2027-01-01T12:29:59Z",
   "contract_version": "1.0-local-government-central-action",
   "category_contract_versions": {
     "local_gov": "1.0-local-government-central-action",
@@ -10,8 +10,8 @@
   },
   "rollout_policy": "shared_contract_interface; Local Government, Business & Development, Crime & Safety, and Things To Do enforced; remaining topic contracts observe-only until regression fixtures are production-validated",
   "summary": {
-    "assessed_count": 31,
-    "rejected_count": 5,
+    "assessed_count": 28,
+    "rejected_count": 6,
     "enforced_categories": [
       "business",
       "crime",
@@ -58,7 +58,7 @@
       "category_label": "Crime & Safety",
       "mode": "enforce",
       "policy": "primary_crime_safety_focus_required",
-      "assessed_count": 4,
+      "assessed_count": 5,
       "rejected_count": 2,
       "rejections": [
         {
@@ -97,7 +97,7 @@
       "mode": "enforce",
       "policy": "primary_business_development_focus_required",
       "assessed_count": 4,
-      "rejected_count": 2,
+      "rejected_count": 3,
       "rejections": [
         {
           "contract_version": "1.0-business-development-primary-focus",
@@ -139,6 +139,24 @@
           ],
           "headline": "The top 10 most-read Palm Beach County stories of 2026",
           "source_url": "https://www.wptv.com/news/local-news/the-top-10-most-read-palm-beach-county-stories-of-2026"
+        },
+        {
+          "contract_version": "1.0-business-development-primary-focus",
+          "category_key": "business",
+          "mode": "enforce",
+          "policy": "primary_business_development_focus_required",
+          "eligible": false,
+          "would_reject": true,
+          "reason": "competing_story_form_without_business_development_focus",
+          "positive_signals": [],
+          "competing_signals": [
+            "crime_public_safety:arrested"
+          ],
+          "local_nexus_signals": [
+            "source_locality:port st lucie"
+          ],
+          "headline": "Driver arrested in deadly Port St. Lucie crash involving vehicles traveling over 87 mph; 2nd driver sought",
+          "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/driver-arrested-in-deadly-port-st-lucie-crash-involving-vehicles-traveling-over-87-mph-2nd-driver-sought"
         }
       ]
     },
@@ -174,7 +192,7 @@
       "category_label": "Martin County",
       "mode": "existing_geographic_enforce",
       "policy": "county_locality",
-      "assessed_count": 5,
+      "assessed_count": 4,
       "rejected_count": 0,
       "rejections": []
     },
@@ -183,7 +201,7 @@
       "category_label": "St. Lucie County",
       "mode": "existing_geographic_enforce",
       "policy": "county_locality",
-      "assessed_count": 5,
+      "assessed_count": 4,
       "rejected_count": 0,
       "rejections": []
     },
@@ -192,7 +210,7 @@
       "category_label": "Indian River County",
       "mode": "existing_geographic_enforce",
       "policy": "county_locality",
-      "assessed_count": 8,
+      "assessed_count": 6,
       "rejected_count": 0,
       "rejections": []
     }

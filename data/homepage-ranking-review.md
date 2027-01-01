@@ -4,41 +4,41 @@
 
 ## Hero
 
-- Current: **Fort Pierce police report cocaine, fentanyl and more than $194,000 seized**
-- Recommended: **Fort Pierce police report cocaine, fentanyl and more than $194,000 seized**
-- Recommendation: KEEP (not enforced)
+- Current: **Lifeguards rescue drowning teen from rip current at Tiger Shores Beach**
+- Recommended: **Fort Pierce businesses planned celebrations despite New Year’s Eve fireworks cancellation**
+- Recommendation: CHANGE (not enforced)
 
 ## Top Stories deck
 
 | Rank | Current | Recommended | Score | Why |
 | ---: | --- | --- | ---: | --- |
-| 1 | Vehicles topped 87 mph before fatal Port St. Lucie crash, police say | FEMA extends flood aid deadline to Feb. 25 for Florida's 21st Congressional District | 58 | importance 0; freshness 88.33; urgency 8/10 |
-| 2 | FEMA extends flood aid deadline to Feb. 25 for Florida's 21st Congressional District | Vehicles topped 87 mph before fatal Port St. Lucie crash, police say | 58 | importance 0; freshness 60.27; urgency 8/10; validated material update |
-| 3 | Indian River County approves $15.8 million Palmetto Ranch conservation easement | Port St. Lucie drinking water unaffected by gasoline spill, city says | 57 | importance 0; freshness 75.02; urgency 6/10; validated material update |
-| 4 | Police seek Jeep after Port St. Lucie hit-and-run critically injures woman | Indian River County approves $15.8 million Palmetto Ranch conservation easement | 56 | importance 0; freshness 54.21; urgency 8/10; validated material update |
-| 5 | Port St. Lucie drinking water unaffected by gasoline spill, city says | Two overnight fires destroy Martin County home and shed, displace five people | 56 | importance 0; freshness 51.75; urgency 8/10; validated material update |
-| 6 | Florida homeowners face Dec. 31 residency deadline for homestead tax savings | Two Vero Beach men arrested on false-name charges in St. Lucie County | 53 | importance 0; freshness 83.23; urgency 6/10 |
-| 7 | Two overnight fires destroy Martin County home and shed, displace five people | Lifeguards rescue drowning teen from rip current at Tiger Shores Beach | 54 | importance 0; freshness 88.32; urgency 6/10; -4 county saturation |
-| 8 | Fort Pierce children's summer camp faces cancellation without grant funding | Disability Rights Florida alleges neglect at 'Deportation Depot,' seeks fixes or closure | 45 | importance 0; freshness 51.76; urgency 8/10 |
-| 9 | FWC reports customer information breach involving Go Outdoors Florida | U.S. Marshals arrest Port St. Lucie man in Riviera Beach crash that killed two | 47 | importance 0; freshness 48.42; urgency 7/10; -4 county saturation |
-| 10 | Treasure Coast traffic report: I-95 ramp closures, roadwork planned Dec. 30–Jan. 8 | Fort Pierce children's summer camp faces cancellation without grant funding | 41 | importance 0; freshness 47.22; urgency 6/10 |
-| 11 | U.S. Marshals arrest Port St. Lucie man in Riviera Beach crash that killed two | Treasure Coast traffic report: I-95 ramp closures, roadwork planned Dec. 30–Jan. 8 | 41 | importance 0; freshness 47.22; urgency 6/10 |
-| 12 | Disability Rights Florida alleges neglect at 'Deportation Depot,' seeks fixes or closure | Former Florida senator floats county mergers to offset property tax cuts | 45 | importance 0; freshness 51.72; urgency 8/10; -6 category saturation |
+| 1 | Vehicles topped 87 mph before fatal Port St. Lucie crash, police say | Fort Pierce businesses planned celebrations despite New Year’s Eve fireworks cancellation | 61 | importance 0; freshness 99.96; urgency 8/10 |
+| 2 | Indian River County approves $15.8 million Palmetto Ranch conservation easement | FEMA extends flood aid deadline to Feb. 25 for Florida's 21st Congressional District | 55 | importance 0; freshness 72.34; urgency 8/10 |
+| 3 | Port St. Lucie drinking water unaffected by gasoline spill, city says | Fort Pierce police report cocaine, fentanyl and more than $194,000 seized | 54 | importance 0; freshness 78.95; urgency 7/10 |
+| 4 | FEMA extends flood aid deadline to Feb. 25 for Florida's 21st Congressional District | Port St. Lucie drinking water unaffected by gasoline spill, city says | 53 | importance 0; freshness 59.04; urgency 6/10; validated material update |
+| 5 | Fort Pierce children's summer camp faces cancellation without grant funding | Deputies seek woman accused of urinating on chair, backpack and carpet at Stuart bar | 52 | importance 0; freshness 99.98; urgency 4/10 |
+| 6 | Two overnight fires destroy Martin County home and shed, displace five people | Indian River County approves $15.8 million Palmetto Ranch conservation easement | 52 | importance 0; freshness 38.23; urgency 8/10; validated material update |
+| 7 | Disability Rights Florida alleges neglect at 'Deportation Depot,' seeks fixes or closure | Two overnight fires destroy Martin County home and shed, displace five people | 52 | importance 0; freshness 35.76; urgency 8/10; validated material update |
+| 8 | U.S. Marshals arrest Port St. Lucie man in Riviera Beach crash that killed two | Two Vero Beach men arrested on false-name charges in St. Lucie County | 49 | importance 0; freshness 67.24; urgency 6/10 |
+| 9 | Treasure Coast traffic report: I-95 ramp closures, roadwork planned Dec. 30–Jan. 8 | Vehicles topped 87 mph before fatal Port St. Lucie crash, police say | 49 | importance 0; freshness 44.28; urgency 6/10; validated material update; -6 category saturation |
+| 10 | Fort Pierce police report cocaine, fentanyl and more than $194,000 seized | Disability Rights Florida alleges neglect at 'Deportation Depot,' seeks fixes or closure | 42 | importance 0; freshness 35.77; urgency 8/10 |
+| 11 | Former Florida senator floats county mergers to offset property tax cuts | Fort Pierce children's summer camp faces cancellation without grant funding | 37 | importance 0; freshness 31.24; urgency 6/10 |
+| 12 | Deputies end Christmas Eve chase from Jensen Beach to Stuart with PIT maneuver | Treasure Coast traffic report: I-95 ramp closures, roadwork planned Dec. 30–Jan. 8 | 37 | importance 0; freshness 31.24; urgency 6/10 |
 
 ## Recommended moves
 
-- **Lifeguards rescue drowning teen from rip current at Tiger Shores Beach**: 27 → 7 — importance 0; freshness 88.32; urgency 6/10; -4 county saturation
-- **Two Vero Beach men arrested on false-name charges in St. Lucie County**: 24 → 6 — importance 0; freshness 83.23; urgency 6/10
-- **Police seek Jeep after Port St. Lucie hit-and-run critically injures woman**: 4 → 13 — importance 0; freshness 11.5; urgency 9/10
-- **Florida homeowners face Dec. 31 residency deadline for homestead tax savings**: 6 → 14 — importance 0; freshness 14.79; urgency 9/10
-- **Former Florida senator floats county mergers to offset property tax cuts**: 18 → 12 — importance 0; freshness 51.72; urgency 8/10; -6 category saturation
-- **FWC reports customer information breach involving Go Outdoors Florida**: 9 → 15 — importance 0; freshness 8.25; urgency 8/10
-- **Disability Rights Florida alleges neglect at 'Deportation Depot,' seeks fixes or closure**: 12 → 8 — importance 0; freshness 51.76; urgency 8/10
-- **Port St. Lucie drinking water unaffected by gasoline spill, city says**: 5 → 3 — importance 0; freshness 75.02; urgency 6/10; validated material update
-- **Two overnight fires destroy Martin County home and shed, displace five people**: 7 → 5 — importance 0; freshness 51.75; urgency 8/10; validated material update
-- **U.S. Marshals arrest Port St. Lucie man in Riviera Beach crash that killed two**: 11 → 9 — importance 0; freshness 48.42; urgency 7/10; -4 county saturation
-- **Fort Pierce children's summer camp faces cancellation without grant funding**: 8 → 10 — importance 0; freshness 47.22; urgency 6/10
-- **FEMA extends flood aid deadline to Feb. 25 for Florida's 21st Congressional District**: 2 → 1 — importance 0; freshness 88.33; urgency 8/10
+- **Deputies seek woman accused of urinating on chair, backpack and carpet at Stuart bar**: 35 → 5 — importance 0; freshness 99.98; urgency 4/10
+- **Two Vero Beach men arrested on false-name charges in St. Lucie County**: 27 → 8 — importance 0; freshness 67.24; urgency 6/10
+- **Fort Pierce businesses planned celebrations despite New Year’s Eve fireworks cancellation**: 18 → 1 — importance 0; freshness 99.96; urgency 8/10
+- **Vehicles topped 87 mph before fatal Port St. Lucie crash, police say**: 1 → 9 — importance 0; freshness 44.28; urgency 6/10; validated material update; -6 category saturation
+- **Fort Pierce police report cocaine, fentanyl and more than $194,000 seized**: 10 → 3 — importance 0; freshness 78.95; urgency 7/10
+- **Fort Pierce children's summer camp faces cancellation without grant funding**: 5 → 11 — importance 0; freshness 31.24; urgency 6/10
+- **U.S. Marshals arrest Port St. Lucie man in Riviera Beach crash that killed two**: 8 → 13 — importance 0; freshness 32.43; urgency 7/10
+- **Indian River County approves $15.8 million Palmetto Ranch conservation easement**: 2 → 6 — importance 0; freshness 38.23; urgency 8/10; validated material update
+- **Deputies end Christmas Eve chase from Jensen Beach to Stuart with PIT maneuver**: 12 → 15 — importance 0; freshness 59.03; urgency 6/10
+- **Disability Rights Florida alleges neglect at 'Deportation Depot,' seeks fixes or closure**: 7 → 10 — importance 0; freshness 35.77; urgency 8/10
+- **Former Florida senator floats county mergers to offset property tax cuts**: 11 → 14 — importance 0; freshness 35.73; urgency 8/10
+- **Treasure Coast traffic report: I-95 ramp closures, roadwork planned Dec. 30–Jan. 8**: 9 → 12 — importance 0; freshness 31.24; urgency 6/10
 
 ## Guardrails
 
