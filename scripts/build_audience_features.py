@@ -28,7 +28,6 @@ if str(ROOT) not in sys.path:
 
 from scripts import audience_discovery as discovery
 from scripts.news_submission import ensure_submission_footer
-from tct_engine.followup_publication import edition_parent, edition_pair
 
 SITE_URL = "https://treasurecoast.today"
 NEWSLETTER_URL = "https://treasure-coast-today.kit.com/cb848255f8"
@@ -639,13 +638,23 @@ def _specific_recirculation_topics(entry: dict) -> set[str]:
     # Avoid entertainer/weather references to ice, even if capitalization varies.
     return {key for key, pattern in RECIRCULATION_SPECIFIC.items() if pattern.search(text)}
 
+def _followup_edition_pair(entry: dict, candidate: dict) -> bool:
+    # Calendar and sitemap-only invocations do not require the editorial engine.
+    # Import the edition contract only when real receipt-bearing coverage exists.
+    if not (entry.get("followup_publication_receipt") or candidate.get("followup_publication_receipt")):
+        return False
+    from tct_engine.followup_publication import edition_pair
+
+    return edition_pair(entry, candidate)
+
+
 def _related_strength(entry: dict, candidate: dict) -> tuple[bool, bool, int, bool]:
     """Identity, series, number of shared meaningful terms, shared topic."""
     event = str(entry.get("editorial_event_key") or "").strip()
     anchor = str(entry.get("incident_anchor_key") or "").strip()
     series = str(entry.get("custom_series_key") or "").strip()
     same_story = bool(
-        edition_pair(entry, candidate) or (event and event == str(candidate.get("editorial_event_key") or "").strip())
+        _followup_edition_pair(entry, candidate) or (event and event == str(candidate.get("editorial_event_key") or "").strip())
         or (anchor and anchor == str(candidate.get("incident_anchor_key") or "").strip())
     )
     same_series = bool(series and series == str(candidate.get("custom_series_key") or "").strip())
@@ -662,7 +671,7 @@ def _related_strength(entry: dict, candidate: dict) -> tuple[bool, bool, int, bo
 
 def _strong_related_match(entry: dict, candidate: dict) -> bool:
     """A mid-story link needs an actual topical connection, not mere geography."""
-    if edition_pair(entry, candidate):
+    if _followup_edition_pair(entry, candidate):
         return True
     story, series, overlap, topic = _related_strength(entry, candidate)
     if discovery.same_incident(entry, candidate):
@@ -716,7 +725,7 @@ def _related_entries(entry: dict, candidates: list[dict], limit: int = 5, *, now
             eligible = deadline is None or now < deadline or discovery.same_incident(entry, candidate)
         else:
             eligible = discovery.recommendation_eligible(entry, candidate, now)
-        direct_edition = edition_pair(entry, candidate)
+        direct_edition = _followup_edition_pair(entry, candidate)
         if not eligible and not direct_edition:
             continue
         candidate_cities = candidate["_tct_cities"] if "_tct_cities" in candidate else {c["slug"] for c in _entry_cities(candidate)}
@@ -1147,6 +1156,10 @@ def enhance_articles(archive: list[dict]) -> dict:
     index = {str(e.get("slug") or ""): e for e in archive if str(e.get("slug") or "")}
     edition_neighbors = defaultdict(list)
     for row in ranked_archive:
+        if not row.get("followup_publication_receipt"):
+            continue
+        from tct_engine.followup_publication import edition_parent
+
         parent = edition_parent(row, index)
         if parent is not None:
             edition_neighbors[row["slug"]].append(parent)
