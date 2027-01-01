@@ -48,3 +48,23 @@ The exact-slug final-surface projection honors only validated parent/child recei
 **Stage standalone follow-up publication (no deploy)** exercises the actual new-edition transaction against the same three pinned historical snapshots. It uses fixed *test* dispositions based on the successful calibration (two standalone articles and one canonical update), not simulated fresh news or a new semantic-provider vote. It invokes the normal production article renderer, archive renderer, canonical-surface resolution, RSS and sitemap functions, and native app feed builder for the two-record fixture. It verifies preserved parent headline/body/ownership, new canonical URL, idempotence, future-edition retrieval and separate distribution. Staging files are confined to a new temporary directory outside the repository, use no provider or cloud secrets, and are uploaded only as preview artifacts. There are zero additional AI calls.
 
 This is a mechanical staging implementation; automatic production promotion remains disabled. There is intentionally no live toggle in this PR: after the staging output is verified, the authoritative forward writer must invoke the transaction *before* modifying a canonical article; the existing selected-material-update receipt invariant, registry/ledger reconciliation, reciprocal related links, full homepage/category surfaces and CMS revision/publishing integration must pass before live cutover. Do not publish the historical test artifacts or use this staging runner to backfill articles.
+
+
+## Forward writer opt-in (not yet enabled)
+
+`TCT_FOLLOWUP_PUBLICATION_MODE=live` opts the normal generator into the standalone
+route only after its existing source, materiality, copy, context and target
+authorization checks. The default is `off`; changing it back to `off` stops
+creating new editions without deleting or merging any existing editions. Custom-only,
+protected public safety/editorial, and historical runs do not create editions.
+The existing semantic assignment policy is reused with a per-run maximum of
+five calls and 150 seconds; a held decision or provider failure stays in the
+canonical writer. The final Git-based publication gate independently verifies
+new edition receipts, original copy, distinct source ownership and distribution
+before the normal commit. The former post-run shadow trial is skipped when live
+mode is enabled, to avoid paying twice.
+
+Keep the variable off until PR tests and isolated staging pass. Staging uses
+fixed fixture verdicts and real article renderers, never provider credentials or
+production publishing. CMS/editor approval round-trip and a normal live-mode
+production observation remain separate rollout checks.

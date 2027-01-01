@@ -850,10 +850,13 @@ CURRENT_RUN_CUSTOM_PUBLICATION_BINDINGS = []
 CURRENT_RUN_COMMITTED_PERMALINKS = frozenset()
 CURRENT_RUN_COMMITTED_ALIAS_TARGETS = {}
 CURRENT_RUN_PERMALINK_REVIEW = []
+CURRENT_RUN_FOLLOWUP_NEW_SLUGS = set()
 
 def _auto_redirect_source_allowed(slug, target_slug=""):
     slug = str(slug or "")
     target_slug = str(target_slug or "")
+    if slug in CURRENT_RUN_FOLLOWUP_NEW_SLUGS:
+        return False  # verified distinct edition; final receipt gate checks its survival
     if slug in CURRENT_RUN_COMMITTED_PERMALINKS:
         if target_slug:
             item = {"source_slug": slug, "target_slug": target_slug,
@@ -24119,6 +24122,8 @@ def _rebind_live_items_to_published_archive(all_categories, archive, current_cus
     archive = list(archive or [])
     current_customs = list(current_customs or [])
     rebound = 0
+    _edition_rows_by_slug = {r["slug"]: r for r in archive if isinstance(r, dict) and r.get("slug")}
+    _edition_family = edition_family_slugs(_edition_rows_by_slug)
 
     for category in all_categories or []:
         items = []
@@ -24196,7 +24201,21 @@ def _rebind_live_items_to_published_archive(all_categories, archive, current_cus
                 or ""
             )
             matched = None
-            if story_id:
+            if _edition_family:
+                _family_direct = str(item.get("_archived_slug") or item.get("slug") or "")
+                if _family_direct in _edition_family and (
+                    item.get("_archive_only") or item.get("_current_followup_publication_slug") == _family_direct
+                ):
+                    matched = _edition_rows_by_slug[_family_direct]
+                else:
+                    _edition, _edition_basis = _followup_edition_target(item, archive, story_id)
+                    if _edition_basis == "exact_source_edition":
+                        matched = _edition
+                    elif _edition_basis:
+                        # This could be a later material development awaiting
+                        # final authorization. Never bind it to the oldest edition.
+                        continue
+            if not matched and story_id:
                 story_entries = [
                     entry for entry in archive
                     if str(entry.get("editorial_story_id") or "") == story_id
@@ -34712,6 +34731,7 @@ def _build_canonical_publication_ledger(archive, identity_index=None):
     return {
         "version": CANONICAL_PUBLICATION_LEDGER_VERSION,
         "by_slug": by_slug,
+        "has_followup_editions": any(r.get("followup_publication_receipt") for r in archive),
         "key_to_slug": key_to_slug,
         "key_conflicts": key_conflicts,
         "protected_historical_conflicts": protected_historical_conflicts,
@@ -34732,6 +34752,15 @@ def _canonical_publication_ledger_target(item, ledger, identity_index=None):
     if not isinstance(item, dict) or not isinstance(ledger, dict):
         return None, "", ()
     keys = _publication_ledger_identity_keys(item, identity_index)
+    _edition, _edition_basis = (_followup_edition_target(item, list(ledger.get("by_slug", {}).values()))
+                                if ledger.get("has_followup_editions") else (None, ""))
+    if _edition_basis:
+        if _edition is None or not _publication_ledger_candidate_safe(_edition):
+            return None, "ambiguous_followup_edition", keys
+        evidence = _persistent_story_independent_identity_evidence(item, _edition)
+        if evidence and _apply_cross_source_canonical_identity(item, _edition, evidence, action="canonical_bound_before_generation"):
+            return _edition, "followup_edition:" + _edition_basis, keys
+        return None, "followup_edition_requires_independent_identity", keys
     slugs = {
         ledger.get("key_to_slug", {}).get(key)
         for key in keys
@@ -36843,6 +36872,8 @@ def validate_archive_incident_uniqueness(archive, output_root):
         for row in (archive or [])
         if isinstance(row, dict) and str(row.get("slug") or "")
     }
+    from tct_engine.followup_publication import edition_candidate, source_urls
+    edition_slugs = edition_family_slugs(archive_by_slug)
     for anchor, rows in sorted(groups.items()):
         if len({row["slug"] for row in rows}) < 2:
             continue
@@ -36851,6 +36882,12 @@ def validate_archive_incident_uniqueness(archive, output_root):
             for right_row in rows[offset + 1:]:
                 left = archive_by_slug.get(left_row["slug"])
                 right = archive_by_slug.get(right_row["slug"])
+                if (left_row["slug"] in edition_slugs and right_row["slug"] in edition_slugs
+                        and left.get("editorial_story_id") == right.get("editorial_story_id")
+                        and not (source_urls(left) & source_urls(right))
+                        and edition_candidate(archive, left.get("editorial_story_id"))["slug"]):
+                    # The approved distinct editions intentionally share an incident.
+                    continue
                 authorized, evidence = _published_pair_can_share_permalink(left, right)
                 if authorized and not (left_row["slug"] in CURRENT_RUN_COMMITTED_PERMALINKS and right_row["slug"] in CURRENT_RUN_COMMITTED_PERMALINKS):
                     verified_pairs.append({
@@ -38288,6 +38325,11 @@ def _find_forward_publication_target(item, archive, story_id=""):
             return exact_source, "exact_source_url"
 
     route = str(item.get("_editorial_route") or "").strip().lower()
+    _edition, _edition_basis = _followup_edition_target(item, archive, story_id)
+    if _edition_basis:
+        if _edition is not None and _archive_entry_live_identity_safe(_edition) and _persistent_story_independent_identity_evidence(item, _edition):
+            return _edition, "persistent_story_id"
+        return None, "followup_edition_requires_independent_identity"
     if story_id and route != "generate_new":
         matches = [
             entry for entry in archive or []
@@ -38692,12 +38734,183 @@ def _runtime_timing_detail(label, started):
 _CUSTOM_QUEUE_PUBLICATION_SNAPSHOT = None
 
 
+
+def _followup_edition_target(item, archive, story_id=""):
+    """Retrieve an explicitly related edition; never authorize a write here."""
+    if not isinstance(item, dict) or any(item.get(k) for k in ("is_custom", "authoritative_custom", "is_weather_alert", "sponsored", "is_sponsored")):
+        return None, ""
+    if not any(isinstance(r, dict) and r.get("followup_publication_receipt") for r in archive or []):
+        return None, ""
+    from tct_engine.followup_publication import edition_candidate, source_identity, source_urls
+    rows = [r for r in archive or [] if isinstance(r, dict) and r.get("slug")]
+    by_slug = {r["slug"]: r for r in rows}
+    family = edition_family_slugs(by_slug)
+    if not family:
+        return None, ""
+    source = source_identity(item.get("source_url") or item.get("_source_url") or item.get("link"))
+    owners = [by_slug[slug] for slug in family if source and source in source_urls(by_slug[slug])]
+    if len(owners) == 1:
+        return owners[0], "exact_source_edition"
+    if len(owners) > 1:
+        return None, "ambiguous_followup_edition"
+    event = str(story_id or item.get("editorial_story_id") or item.get("_editorial_story_id") or "")
+    if not any(by_slug[slug].get("editorial_story_id") == event for slug in family):
+        return None, ""
+    choice = edition_candidate(rows, event, source)
+    slug = choice["slug"]
+    if slug and slug in family:
+        return by_slug[slug], choice["basis"]
+    return None, "ambiguous_followup_edition"
+
+
+def _standalone_followup_mode():
+    # Missing, misspelled, or off is the existing canonical writer. A rollback
+    # disables NEW edition creation, never removes an already published edition.
+    return not CUSTOM_ONLY_MODE and os.getenv("TCT_FOLLOWUP_PUBLICATION_MODE", "").strip().lower() == "live"
+
+
+def _live_followup_baseline():
+    """Read the immutable pre-generation archive, not mutable model output."""
+    if not _standalone_followup_mode():
+        return None, {}
+    try:
+        base = subprocess.check_output(["git", "-C", str(OUTPUT_DIR), "rev-parse", "HEAD"], text=True).strip()
+        rows = json.loads(subprocess.check_output(
+            ["git", "-C", str(OUTPUT_DIR), "show", base + ":archive.json"], text=True))
+        return base, {r["slug"]: r for r in rows if isinstance(r, dict) and r.get("slug")}
+    except (OSError, ValueError, subprocess.CalledProcessError):
+        return None, {}
+
+
+def _try_standalone_forward_publication(hero, existing, archive, articles_dir, cat_key, cat_label,
+                                        source_url, diagnostics, report, baseline, committed, desk):
+    """Only the ordinary forward writer calls this, after final context/identity gates."""
+    if desk is None or not baseline or not hero.get("_semantic_material_update"):
+        return None, None
+    if any(row.get("is_custom") or row.get("authoritative_custom") or row.get("is_weather_alert")
+           or row.get("sponsored") or row.get("is_sponsored") for row in (hero, existing)):
+        return None, None
+    from scripts.followup_publishing_trial import generated_placement_receipt
+    from scripts.live_followup_publication import prepare_forward_edition
+    from tct_engine.followup_publication import source_identity
+    slug = str(existing.get("slug") or "")
+    decision = hero.get("_semantic_material_update_decision") or {}
+    if (slug not in committed or slug not in CURRENT_RUN_COMMITTED_PERMALINKS
+            or decision.get("status") != "validated" or decision.get("action") != SEMANTIC_ACTION_UPDATE
+            or decision.get("same_real_world_event") is not True or decision.get("material_new_update") is not True
+            or decision.get("selected_candidate_slug") != slug or decision.get("validation_errors")
+            or not decision.get("novel_facts") or diagnostics.get("passed") is not True
+            or not _canonical_write_authorized(hero, existing) or not _publishable_article(hero)
+            or not _article_copydesk_diagnostics(hero)["passed"]):
+        return None, None
+    source_age = _source_publication_age_hours(hero)
+    if source_age is None or source_age >= new_publication_source_max_age_hours(cat_key):
+        return None, None
+    selected = CURRENT_RUN_SELECTED_MATERIAL_UPDATE_TARGETS.get(slug) or {}
+    selected_sources = {source_identity(url) for url in selected.get("source_urls", [])}
+    selected_sources.discard("")
+    if selected_sources and selected_sources != {source_identity(source_url)}:
+        # A coalesced multi-source material update remains in the old writer
+        # until all of its selected sources can be independently attested.
+        return None, None
+    try:
+        prior_html = (articles_dir / (slug + ".html")).read_text(encoding="utf-8")
+        committed_html = subprocess.check_output(
+            ["git", "-C", str(OUTPUT_DIR), "show", baseline + ":articles/" + slug + ".html"], text=True)
+    except (OSError, subprocess.CalledProcessError):
+        return None, None
+    draft_html = '<div class="article-body">' + make_paragraphs(hero.get("body", ""), preserve_all=False) + '</div>'
+    composition = copy.deepcopy(hero.get("_semantic_material_update_composition") or {})
+    receipt = {
+        "phase": "forward_publication", "target_slug": slug,
+        "target_story_id": str(existing.get("editorial_story_id") or ""),
+        "source_story_id": str(hero.get("_incoming_fragmented_story_id") or ""),
+        "source_url": source_url, "source_headline": str(hero.get("source_headline") or ""),
+        "updated_headline": str(hero.get("headline") or ""),
+        "novel_facts": list(decision["novel_facts"]), "composition": composition,
+    }
+    if not composition:
+        if not _has_target_bound_pre_generation_material_update_authority(hero, existing):
+            return None, None
+        receipt["generated_placement"] = generated_placement_receipt(
+            slug=slug, headline=receipt["updated_headline"], source_url=source_url, materiality=decision,
+            context_passed=True, target_authorized=True, publishable=True,
+            prior_html=prior_html, final_html=draft_html)
+    now = datetime.now(timezone.utc)
+    new_slug = _allocate_new_publication_slug(
+        _generated_custom_publication_slug({}, _today_eastern_iso(now), receipt["updated_headline"]),
+        archive, OUTPUT_DIR)
+    if not new_slug or (articles_dir / (new_slug + ".html")).exists() or new_slug in _load_canonical_redirect_slug_map(OUTPUT_DIR):
+        return None, None
+    composed = dict(hero, category_key=cat_key, category_label=cat_label, source_url=source_url)
+    composed["category_keys"] = _item_category_memberships(hero, cat_key)
+    composed["county_keys"] = [k for k in composed["category_keys"] if k in COUNTY_KEYS]
+    composed["article_word_count"] = _word_count(hero.get("body", ""))
+    composed["article_paragraph_count"] = _paragraph_count(hero.get("body", ""))
+    composed["event_identity"] = _event_identity_snapshot(hero)
+    composed["incident_anchor_key"] = _durable_incident_anchor(hero)
+    composed["urgency_score"] = editorial_urgency(hero)
+
+    def render(row, parent):
+        return render_article_page(row, cat_label, cat_key, row["date"], row["slug"], related=[parent])
+
+    row, page, result = prepare_forward_edition(
+        archive=archive, parent=existing, hero=composed, receipt=receipt,
+        prior_html=prior_html, committed_html=committed_html, committed_parent=committed[slug],
+        draft_html=draft_html, slug=new_slug, published_at=now, desk=desk,
+        render=render, context_passed=True, target_authorized=True, publishable=True)
+    report.setdefault("standalone_followup_decisions", []).append({
+        "target_slug": slug, "source_url": source_url, "headline": receipt["updated_headline"], **result,
+    })
+    if row is None:
+        return None, None
+    # No caller may get a row without the receipt and its exact rendered copy.
+    return row, page
+
+
+def _bind_standalone_edition_to_live(hero, row, all_categories, top_cat):
+    """Bind only this actual publication/source, never all articles in the event."""
+    from tct_engine.followup_publication import source_identity
+    source = source_identity(row.get("source_url"))
+    items = [hero]
+    for category in list(all_categories or []) + ([top_cat] if isinstance(top_cat, dict) else []):
+        items.extend([category.get("hero")] + list(category.get("cards") or []))
+    for item in items:
+        if not isinstance(item, dict):
+            continue
+        candidate = source_identity(item.get("source_url") or item.get("_source_url") or item.get("link"))
+        if item is not hero and (not source or candidate != source):
+            continue
+        # The selected/update lock remains in the audit report; do not allow
+        # its old target to retarget the successfully published new edition.
+        for key in list(item):
+            if key.startswith(("_canonical_", "_pre_generation_material_update", "_semantic_material_update",
+                               "_editorial_material_update", "_force_semantic_material_update")):
+                item.pop(key, None)
+        for key in ("updated_at", "last_meaningful_update_at", "meaningful_update_validated", "meaningful_update_basis", "_publication_skip_reason"):
+            item.pop(key, None)
+        item.update(copy.deepcopy(row))
+        item["_editorial_story_id"] = row["editorial_story_id"]
+        item["_editorial_route"] = "generate_new"
+        item["story_form"] = "new"
+        item["_current_followup_publication_slug"] = row["slug"]
+        item["_archived_slug"] = row["slug"]
+        item["link"] = f"{SITE_URL}/articles/{row['slug']}.html"
+        item["_canonical_freshness_bound"] = True
+
+
 def write_archives(all_categories, top_cat):
     global CURRENT_RUN_CUSTOM_PUBLICATION_BINDINGS
     global CURRENT_RUN_PREARCHIVE_PLACEMENT_SEMANTIC_REPORT
     _write_archives_started = time.perf_counter()
     _detail_started = time.perf_counter()
     CURRENT_RUN_CUSTOM_PUBLICATION_BINDINGS = []
+    CURRENT_RUN_FOLLOWUP_NEW_SLUGS.clear()
+    _followup_base, _followup_committed = _live_followup_baseline()
+    _followup_desk = None
+    if _followup_base:
+        from scripts.live_followup_publication import LiveFollowupDesk
+        _followup_desk = LiveFollowupDesk()
     articles_dir = OUTPUT_DIR / "articles"
     archive_path = OUTPUT_DIR / "archive.json"
     articles_dir.mkdir(exist_ok=True)
@@ -39042,6 +39255,8 @@ def write_archives(all_categories, top_cat):
 
     _detail_started = time.perf_counter()
     for cat_key, cat_label, hero in all_articles:
+        if hero.get("_current_followup_publication_slug") in CURRENT_RUN_FOLLOWUP_NEW_SLUGS:
+            continue
         _apply_category_memberships(hero, cat_key)
         # Archive recovery items already have permanent article pages. They are reused
         # for section continuity only and must not rewrite/degrade those pages from a
@@ -40116,6 +40331,45 @@ def write_archives(all_categories, top_cat):
                     )
                     continue
 
+            # Both identity and full original-event context passed. This is the
+            # only point at which a verified material update can become a new
+            # edition. The predecessor has not yet been rendered or mutated.
+            _edition_target, _edition_basis = _followup_edition_target(hero, archive, existing.get("editorial_story_id"))
+            if _edition_basis and (_edition_target is None or _edition_target.get("slug") != slug):
+                hero["_publication_skip_reason"] = "followup_edition_target_conflict"
+                _forward_identity_report["publication_holds"].append({
+                    "headline": headline, "source_url": normalized_source_url,
+                    "candidate_slug": slug, "reason": "followup_edition_target_conflict",
+                    "action": "hold_without_overwrite_or_new_permalink",
+                })
+                _waive_selected_material_update_target(hero, slug, "followup_edition_target_conflict")
+                continue
+            _edition, _edition_html = _try_standalone_forward_publication(
+                hero, existing, archive, articles_dir, cat_key, cat_label, normalized_source_url,
+                _context_diagnostics, _semantic_gate_report, _followup_base, _followup_committed, _followup_desk)
+            if _edition is not None:
+                _edition_slug = _edition["slug"]
+                # Exclusive create, never replace an existing or retired permalink.
+                with (articles_dir / f"{_edition_slug}.html").open("x", encoding="utf-8") as _new_page:
+                    _new_page.write(_edition_html)
+                archive.append(_edition)
+                CURRENT_RUN_FOLLOWUP_NEW_SLUGS.add(_edition_slug)
+                _bind_standalone_edition_to_live(hero, _edition, all_categories, top_cat)
+                _semantic_gate_report.setdefault("standalone_followups", []).append({
+                    "target_slug": slug, "new_slug": _edition_slug, "source_url": _edition["source_url"],
+                    "updated_headline": _edition["headline"],
+                    "transaction_id": _edition["followup_publication_receipt"]["transaction_id"],
+                })
+                _forward_identity_report.setdefault("standalone_followups", []).append({
+                    "parent_slug": slug, "new_slug": _edition_slug, "source_url": normalized_source_url,
+                })
+                _forward_identity_report["new_articles_stamped"] += 1
+                _publication_ledger = _build_canonical_publication_ledger(archive, _publication_identity)
+                _finalize_cross_source_identity_observation(hero, "standalone_followup_published")
+                new_count += 1
+                print(f"  STANDALONE FOLLOW-UP: preserved '{slug}', published '{_edition_slug}'")
+                continue
+
             if hero.get("_custom_payload_unchanged") and (hero.get("is_custom") or hero.get("authoritative_custom")):
                 if _published_article_path(slug, articles_dir):
                     if hero.get("_custom_active_queue") and hero.get("urgency_score") is not None:
@@ -40624,6 +40878,9 @@ def write_archives(all_categories, top_cat):
     validate_no_unverified_active_alerts(archive=archive)
     archive_path.write_text(json.dumps(archive, indent=2), encoding="utf-8")
     _save_semantic_publication_gate_cache(_semantic_gate_cache)
+    if _followup_desk is not None:
+        _semantic_gate_report["summary"]["standalone_followup_editor_calls"] = _followup_desk.calls
+        _semantic_gate_report["summary"]["standalone_followups_published"] = len(CURRENT_RUN_FOLLOWUP_NEW_SLUGS)
     _write_semantic_publication_gate_report(_semantic_gate_report, OUTPUT_DIR)
     _semantic_summary = _semantic_gate_report.get("summary", {})
     print(
@@ -41876,6 +42133,11 @@ def _published_skip_canonical(item, archive):
             corroborated.append((entry, "registry_same_event_and_persistent_story_skip"))
 
     if not corroborated:
+        return None, ""
+    _edition, _edition_basis = _followup_edition_target(item, archive, story_id)
+    if _edition_basis:
+        if _edition is not None and any(row[0].get("slug") == _edition.get("slug") for row in corroborated):
+            return _edition, "followup_edition:" + _edition_basis
         return None, ""
     canonical = min((row[0] for row in corroborated), key=_publication_canonical_key)
     basis = next(row[1] for row in corroborated if row[0] is canonical)
@@ -44295,6 +44557,12 @@ def _validate_promoted_material_updates_committed(output_root=None):
         for row in (gate.get("material_updates", []) if isinstance(gate, dict) else [])
         if isinstance(row, dict) and str(row.get("target_slug") or "").strip()
     }
+    if gate.get("standalone_followups"):
+        from scripts.live_followup_publication import verify_forward_edition_receipts
+        edition_applied = verify_forward_edition_receipts(root, gate["standalone_followups"], load_archive(root / "archive.json"))
+        if set(edition_applied) & set(applied_rows):
+            raise RuntimeError("Both standalone and canonical writes claimed the same validated update")
+        applied_rows.update(edition_applied)
     applied = set(applied_rows)
     missing = sorted(set(expected) - applied)
     stale_headlines = []

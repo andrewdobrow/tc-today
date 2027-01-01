@@ -638,13 +638,23 @@ def _specific_recirculation_topics(entry: dict) -> set[str]:
     # Avoid entertainer/weather references to ice, even if capitalization varies.
     return {key for key, pattern in RECIRCULATION_SPECIFIC.items() if pattern.search(text)}
 
+def _followup_edition_pair(entry: dict, candidate: dict) -> bool:
+    # Calendar and sitemap-only invocations do not require the editorial engine.
+    # Import the edition contract only when real receipt-bearing coverage exists.
+    if not (entry.get("followup_publication_receipt") or candidate.get("followup_publication_receipt")):
+        return False
+    from tct_engine.followup_publication import edition_pair
+
+    return edition_pair(entry, candidate)
+
+
 def _related_strength(entry: dict, candidate: dict) -> tuple[bool, bool, int, bool]:
     """Identity, series, number of shared meaningful terms, shared topic."""
     event = str(entry.get("editorial_event_key") or "").strip()
     anchor = str(entry.get("incident_anchor_key") or "").strip()
     series = str(entry.get("custom_series_key") or "").strip()
     same_story = bool(
-        (event and event == str(candidate.get("editorial_event_key") or "").strip())
+        _followup_edition_pair(entry, candidate) or (event and event == str(candidate.get("editorial_event_key") or "").strip())
         or (anchor and anchor == str(candidate.get("incident_anchor_key") or "").strip())
     )
     same_series = bool(series and series == str(candidate.get("custom_series_key") or "").strip())
@@ -661,6 +671,8 @@ def _related_strength(entry: dict, candidate: dict) -> tuple[bool, bool, int, bo
 
 def _strong_related_match(entry: dict, candidate: dict) -> bool:
     """A mid-story link needs an actual topical connection, not mere geography."""
+    if _followup_edition_pair(entry, candidate):
+        return True
     story, series, overlap, topic = _related_strength(entry, candidate)
     if discovery.same_incident(entry, candidate):
         return True
@@ -713,7 +725,8 @@ def _related_entries(entry: dict, candidates: list[dict], limit: int = 5, *, now
             eligible = deadline is None or now < deadline or discovery.same_incident(entry, candidate)
         else:
             eligible = discovery.recommendation_eligible(entry, candidate, now)
-        if not eligible:
+        direct_edition = _followup_edition_pair(entry, candidate)
+        if not eligible and not direct_edition:
             continue
         candidate_cities = candidate["_tct_cities"] if "_tct_cities" in candidate else {c["slug"] for c in _entry_cities(candidate)}
         candidate_counties = candidate["_tct_counties"] if "_tct_counties" in candidate else _entry_county_keys(candidate)
@@ -738,7 +751,7 @@ def _related_entries(entry: dict, candidates: list[dict], limit: int = 5, *, now
         substantive = bool(discovery.recommendation_topics(entry) & discovery.recommendation_topics(candidate))
         if _strong_related_match(entry, candidate):
             # A real follow-up always outranks merely geographic suggestions.
-            strength = (10000 if same_story else 0) + (5000 if same_series else 0)
+            strength = (20000 if direct_edition else 0) + (10000 if same_story else 0) + (5000 if same_series else 0)
             strength += min(overlap, 6) * 80 + (20 if topic else 0)
             strength += 300 if specific_match else 0
             strength += 450 if named else 0
@@ -1141,6 +1154,16 @@ def enhance_articles(archive: list[dict]) -> dict:
             if row.get(key):
                 identity_index[(key, str(row[key]))].append(row)
     index = {str(e.get("slug") or ""): e for e in archive if str(e.get("slug") or "")}
+    edition_neighbors = defaultdict(list)
+    for row in ranked_archive:
+        if not row.get("followup_publication_receipt"):
+            continue
+        from tct_engine.followup_publication import edition_parent
+
+        parent = edition_parent(row, index)
+        if parent is not None:
+            edition_neighbors[row["slug"]].append(parent)
+            edition_neighbors[parent["slug"]].append(row)
     # Canonical slugs can differ from retained row slugs after historical migrations.
     for e in archive:
         canonical = str(e.get("canonical_slug") or "")
@@ -1185,7 +1208,7 @@ def enhance_articles(archive: list[dict]) -> dict:
         for key in ("editorial_event_key", "incident_anchor_key", "custom_series_key"):
             if entry.get(key):
                 relevant_pool.extend(identity_index[(key, str(entry[key]))])
-        pool = candidates + relevant_pool
+        pool = candidates + relevant_pool + edition_neighbors.get(slug, [])
         if discovery.slug_for(entry) in public_targets:
             pool = [row for row in pool if discovery.slug_for(row) in public_targets]
         title, related = _related_entries(entry, pool, now=now, expiry_by_slug=expiry_by_slug)

@@ -295,6 +295,7 @@ jobs:
           TCT_LLM_PROVIDER: ${{ vars.TCT_LLM_PROVIDER || 'anthropic' }}
           # Repository variables provide an immediate, no-code rollout control.
           # Missing or invalid values always fall back to shadow mode.
+          TCT_FOLLOWUP_PUBLICATION_MODE: ${{ vars.TCT_FOLLOWUP_PUBLICATION_MODE || 'off' }}
           TCT_ENGINE_MODE: ${{ vars.TCT_ENGINE_MODE || 'shadow' }}
           TCT_ENGINE_MAX_ACTIONS: ${{ vars.TCT_ENGINE_MAX_ACTIONS || '8' }}
           TCT_ENGINE_KILL_SWITCH: ${{ vars.TCT_ENGINE_KILL_SWITCH || 'false' }}
@@ -324,7 +325,7 @@ jobs:
       # Read-only trial: reuse validated generated copy without creating public URLs.
       # Turn off immediately with repository variable TCT_FOLLOWUP_TRIAL_MODE=off.
       - name: Preview standalone follow-up candidates
-        if: ${{ !inputs.custom_only && (vars.TCT_FOLLOWUP_TRIAL_MODE == '' || vars.TCT_FOLLOWUP_TRIAL_MODE == 'shadow') }}
+        if: ${{ !inputs.custom_only && vars.TCT_FOLLOWUP_PUBLICATION_MODE != 'live' && (vars.TCT_FOLLOWUP_TRIAL_MODE == '' || vars.TCT_FOLLOWUP_TRIAL_MODE == 'shadow') }}
         continue-on-error: true
         timeout-minutes: 4
         run: python scripts/followup_publishing_trial.py --out "$RUNNER_TEMP/tct-followup-trial"
@@ -335,7 +336,7 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
 
       - name: Upload follow-up trial review
-        if: ${{ !inputs.custom_only && (vars.TCT_FOLLOWUP_TRIAL_MODE == '' || vars.TCT_FOLLOWUP_TRIAL_MODE == 'shadow') }}
+        if: ${{ !inputs.custom_only && vars.TCT_FOLLOWUP_PUBLICATION_MODE != 'live' && (vars.TCT_FOLLOWUP_TRIAL_MODE == '' || vars.TCT_FOLLOWUP_TRIAL_MODE == 'shadow') }}
         continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
