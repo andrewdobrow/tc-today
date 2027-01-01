@@ -258,6 +258,14 @@ def verify(root, base):
         issue = _orphan_page_violation(path, old, new_page)
         if issue:
             issues.append(issue)
+    if any(r.get("followup_publication_receipt") for r in archive + new_archive if isinstance(r, dict)):
+        import sys
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+        from scripts.live_followup_publication import transition_violations
+        issues.extend(transition_violations(
+            root, archive, new_archive, lambda path: _git_show(root, base, path, optional=True),
+            approved_retirements={slug for slug, row in approvals.items()
+                                  if row.get("action") in {"retire", "retire_corrected_record", "purge", "canonical_redirect"}}))
     if issues:
         raise RuntimeError("PUBLICATION OWNERSHIP GATE BLOCKED AUTOMATION:\n" + "\n".join(dict.fromkeys(issues)))
     print(f"Published-permalink ownership verified against {base}: {len(old_rows)} prior articles, {len(prior)} prior redirects")

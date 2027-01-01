@@ -134,5 +134,86 @@ class TestFollowupPublication(unittest.TestCase):
             prepare_followup(**args)
 
 
+
+def _page(row, body, related=""):
+    link = f'<a href="/articles/{related}.html">Related coverage</a>' if related else ""
+    return (f'<link rel="canonical" href="https://treasurecoast.today/articles/{row["slug"]}.html">'
+            f'<h1 class="article-headline">{row["headline"]}</h1><div class="article-body">{body}</div>{link}')
+
+
+class TestLiveForwardEdition(unittest.TestCase):
+    def forward_fixture(self):
+        from scripts.live_followup_publication import prepare_forward_edition
+        args = fixture()
+        parent = args["archive"][0]
+        class Desk:
+            calls = 0
+            def review(self, *unused):
+                self.calls += 1
+                return args["verdict"]
+        desk = Desk()
+        kw = dict(archive=args["archive"], parent=parent, hero=args["composed"], receipt=args["receipt"],
+                  prior_html=_page(parent, OLD), committed_html=_page(parent, OLD), committed_parent=copy.deepcopy(parent),
+                  draft_html=_page(args["composed"], NEW), slug=args["slug"], published_at=NOW, desk=desk,
+                  render=lambda row, parent: _page(row, NEW, parent["slug"]),
+                  context_passed=True, target_authorized=True, publishable=True)
+        return prepare_forward_edition, kw, args
+
+    def test_writer_and_independent_final_gate(self):
+        import tempfile
+        from pathlib import Path
+        from scripts.live_followup_publication import transition_violations, verify_forward_edition_receipts
+        prepare, kw, args = self.forward_fixture()
+        parent = kw["parent"]
+        row, page, result = prepare(**kw)
+        self.assertEqual(result["status"], "standalone_prepared")
+        self.assertEqual(kw["desk"].calls, 1)
+        self.assertTrue(valid_edition(row))
+        self.assertEqual(args["archive"], [kw["committed_parent"]])
+        combined = args["archive"] + [row]
+        record = {"new_slug": row["slug"], "target_slug": parent["slug"], "source_url": row["source_url"],
+                  "updated_headline": row["headline"], "transaction_id": row["followup_publication_receipt"]["transaction_id"]}
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "articles").mkdir()
+            old_page = _page(parent, OLD)
+            parent_path = root / "articles" / (parent["slug"] + ".html")
+            parent_path.write_text(_page(parent, OLD, row["slug"]))
+            new_path = root / "articles" / (row["slug"] + ".html")
+            new_path.write_text(page)
+            for filename in ("archive.html", "feed.xml", "sitemap.xml", "news-sitemap.xml"):
+                (root / filename).write_text(f"/articles/{row['slug']}.html")
+            baseline = lambda path: old_page if path == f"articles/{parent['slug']}.html" else None
+            self.assertEqual(verify_forward_edition_receipts(root, [record], combined), {parent["slug"]: record})
+            self.assertEqual(transition_violations(root, args["archive"], combined, baseline), [])
+            parent_path.write_text(_page(parent, "Original body overwritten", row["slug"]))
+            self.assertTrue(transition_violations(root, args["archive"], combined, baseline))
+            parent_path.write_text(_page(parent, OLD, row["slug"]))
+            (root / "feed.xml").write_text("")
+            self.assertTrue(transition_violations(root, args["archive"], combined, baseline))
+            corrupt = copy.deepcopy(combined)
+            corrupt[-1]["followup_publication_receipt"]["source_url"] = "https://example.org/different"
+            self.assertTrue(transition_violations(root, combined, corrupt, baseline))
+
+    def test_writer_authority_rejections_and_fallback(self):
+        for change in ({"target_authorized": False}, {"context_passed": False}, {"publishable": False},
+                       {"committed_html": '<div class="article-body">Changed parent</div>'}):
+            prepare, kw, _ = self.forward_fixture()
+            row, page, result = prepare(**{**kw, **change})
+            self.assertIsNone(row)
+            self.assertIsNone(page)
+            self.assertEqual(kw["desk"].calls, 0)
+        prepare, kw, args = self.forward_fixture()
+        args["verdict"]["action"] = "update_existing"
+        self.assertIsNone(prepare(**kw)[0])
+        prepare, kw, args = self.forward_fixture()
+        kw["render"] = lambda row, parent: _page(parent, NEW, row["slug"])
+        self.assertIsNone(prepare(**kw)[0])
+        prepare, kw, args = self.forward_fixture()
+        kw["archive"].append({"slug": "source-already-used", "source_url": args["receipt"]["source_url"]})
+        self.assertIsNone(prepare(**kw)[0])
+        self.assertEqual(kw["desk"].calls, 0)
+
+
 if __name__ == "__main__":
     unittest.main()

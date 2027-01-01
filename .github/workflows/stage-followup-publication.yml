@@ -1,6 +1,16 @@
 name: Stage standalone follow-up publication (no deploy)
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/stage-followup-publication.yml'
+      - 'scripts/generate.py'
+      - 'scripts/stage_followup_publication.py'
+      - 'scripts/live_followup_publication.py'
+      - 'scripts/verify_automatic_publication_transition.py'
+      - 'scripts/build_audience_features.py'
+      - 'tct_engine/followup_publication.py'
+      - 'tests/test_followup_publication.py'
 
 permissions:
   contents: read

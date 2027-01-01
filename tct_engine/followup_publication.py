@@ -153,6 +153,17 @@ def edition_parent(row, archive_by_slug):
     return parent
 
 
+def edition_pair(left, right):
+    """A validated direct relationship, not a shared story-ID shortcut."""
+    if not isinstance(left, dict) or not isinstance(right, dict):
+        return False
+    left_slug, right_slug = left.get("slug"), right.get("slug")
+    if not left_slug or not right_slug or left_slug == right_slug:
+        return False
+    return (edition_parent(left, {right_slug: right}) is right
+            or edition_parent(right, {left_slug: left}) is left)
+
+
 def edition_family_slugs(archive_by_slug):
     """Only validated parent/child edges give exact-slug projection priority."""
     slugs = set()

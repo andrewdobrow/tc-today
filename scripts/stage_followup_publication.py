@@ -109,6 +109,7 @@ def run(repo, out):
     os.environ.pop("OPENAI_API_KEY", None)
     from scripts import generate as g
     from scripts.verify_automatic_publication_transition import violations
+    from scripts.live_followup_publication import prepare_forward_edition, verify_forward_edition_receipts
     from tct_engine.top_news_app_feed import build_top_news_app_feed
     out.mkdir()
     findings = []
@@ -146,15 +147,25 @@ def run(repo, out):
                     raise AssertionError("Ordinary update acquired a new URL")
                 findings.append({"case": label, "status": "passed", "result": "no_new_edition"})
                 continue
-            row = prepare_followup(**args)
             g.OUTPUT_DIR = root
             prior_bytes = json.dumps(before, sort_keys=True)
             parent_path = root / "articles" / (slug + ".html")
             parent_path.write_text(old_html, encoding="utf-8")
             # Same renderer as the live archive writer. No edited copy or
             # metadata string replacement of the historical article page.
-            page = g.render_article_page(copy.deepcopy(row), row["category_label"], row["category_key"],
-                                         row["date"], row["slug"], related=[parent])
+            class FixtureDesk:
+                def review(self, *args):
+                    return fixture
+
+            row, page, result = prepare_forward_edition(
+                archive=before, parent=parent, hero=composed, receipt=report, prior_html=old_html,
+                committed_html=old_html, committed_parent=parent, draft_html=new_html, slug=candidate,
+                published_at=clock, desk=FixtureDesk(),
+                render=lambda row, original: g.render_article_page(row, row["category_label"], row["category_key"],
+                                                                    row["date"], row["slug"], related=[original]),
+                context_passed=True, target_authorized=True, publishable=True)
+            if row is None:
+                raise AssertionError(f"Forward writer did not prepare the isolated edition: {result}")
             assert_page(page, row["slug"], row["headline"])
             combined = apply_prepared_followup(before, row, current_parent_body=article_text(parent_path.read_text()),
                                                rendered_body=article_text(page))
@@ -163,6 +174,10 @@ def run(repo, out):
             if parent_path.read_text(encoding="utf-8") != old_html:
                 raise AssertionError("Original HTML was overwritten")
             (root / "articles" / (row["slug"] + ".html")).write_text(page, encoding="utf-8")
+            verify_forward_edition_receipts(root, [{
+                "new_slug": row["slug"], "target_slug": slug, "source_url": row["source_url"],
+                "updated_headline": row["headline"], "transaction_id": row["followup_publication_receipt"]["transaction_id"],
+            }], combined)
             if violations(before, combined, {}, {}):
                 raise AssertionError("Existing ownership contract failed")
             try:
