@@ -173,10 +173,30 @@ def test_published_short_breaking_brief_is_not_falsely_rejected(tmp_path, monkey
 
 
 def test_writer_is_called_only_after_canonical_homepage_parity_gate():
+    import ast
+
     source = (ROOT / "scripts" / "generate.py").read_text(encoding="utf-8")
-    fn = source.split("def main(", 1)[1]
-    after_reconcile = fn.index("reconcile_homepage_hero_headline_permalink(")
-    after_gate = fn.index("top_cat = enforce_final_homepage_hero_feed_parity(top_cat, OUTPUT_DIR)")
-    after_render = fn.index("index_html = render_index(all_categories, top_cat)")
-    assert after_reconcile < after_gate < after_render
+    main = next(node for node in ast.parse(source).body
+                if isinstance(node, ast.FunctionDef) and node.name == "main")
+
+    def assigned_call(function, target):
+        matches = [
+            node for node in ast.walk(main)
+            if isinstance(node, ast.Assign)
+            and any(isinstance(name, ast.Name) and name.id == target for name in node.targets)
+            and isinstance(node.value, ast.Call)
+            and isinstance(node.value.func, ast.Name)
+            and node.value.func.id == function
+        ]
+        assert len(matches) == 1, (function, target)
+        return matches[0]
+
+    reconcile = assigned_call("reconcile_homepage_hero_headline_permalink",
+                              "_hero_headline_permalink_reconciliation")
+    gate = assigned_call("enforce_final_homepage_hero_feed_parity", "top_cat")
+    render = assigned_call("render_index", "index_html")
+    assert reconcile.lineno < gate.lineno < render.lineno
+    assert [ast.unparse(arg) for arg in gate.value.args] == ["top_cat", "OUTPUT_DIR"]
+    assert {kw.arg: ast.unparse(kw.value) for kw in gate.value.keywords}["all_categories"] == "all_categories"
+    assert [ast.unparse(arg) for arg in render.value.args] == ["all_categories", "top_cat"]
     assert "write_top_news_app_feed(" in source
