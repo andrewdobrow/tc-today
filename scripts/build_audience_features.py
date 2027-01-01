@@ -2604,9 +2604,26 @@ def validate_features(archive: list[dict]) -> dict:
 
 
 def render_discovery_hubs(archive: list[dict]) -> dict:
+    # The event-only/sitemap entry point must remain independent of the
+    # newsroom engine. Only real receipt-bearing article hubs need this rule.
+    prioritize = None
+    if any(isinstance(row, dict) and row.get("followup_publication_receipt") for row in archive):
+        from tct_engine.followup_publication import superseded_editions
+
+        def prioritize(matches):
+            superseded = superseded_editions(archive, (discovery.slug_for(row) for row in matches))
+            if not superseded:
+                return matches
+            # Prioritize the current 40-story front without burying earlier
+            # editions at the end of cumulative multi-year topic collections.
+            front = [row for row in matches if discovery.slug_for(row) not in superseded][:40]
+            front_slugs = {discovery.slug_for(row) for row in front}
+            return front + [row for row in matches if discovery.slug_for(row) not in front_slugs]
+
     return discovery.render_hubs(ROOT, archive, page_head=_page_head, page_header=_page_header, page_footer=_page_footer,
                                  story_card=_render_story_card, county_keys=_entry_county_keys, cities=CITY_CONFIG, entry_date=_entry_date, entry_cities=_entry_cities,
-                                 activity_sort_key=_archive_activity_sort_key)
+                                 activity_sort_key=_archive_activity_sort_key,
+                                 **({"prioritize_editions": prioritize} if prioritize is not None else {}))
 
 
 def build() -> dict:
