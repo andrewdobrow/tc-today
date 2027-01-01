@@ -15,6 +15,15 @@ from urllib.parse import quote
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = "data/headline-copyedits.json"
 
+# These are historical publication ownership metadata, not display copy. Keep
+# their original JSON bytes even when they contain the headline being changed.
+# A string-token pattern also handles escaped quotes/backslashes in old titles.
+_IMMUTABLE_JSON_FIELD = re.compile(
+    r'("(?:slug|canonical_slug|publication_id|canonical_publication_id|'
+    r'permalink_origin_headline|permalink_origin_date|date|'
+    r'canonical_first_published_at|first_published)"\s*:\s*"(?:\\.|[^"\\])*")'
+)
+
 
 def _replace_copyedit(text: str, old: str, new: str) -> str:
     # When a headline is extended, the corrected headline still contains the
@@ -22,6 +31,14 @@ def _replace_copyedit(text: str, old: str, new: str) -> str:
     if old in new:
         return re.sub(f"{re.escape(new)}|{re.escape(old)}", lambda _: new, text)
     return text.replace(old, new)
+
+
+def _replace_json_copyedit(text: str, old: str, new: str) -> str:
+    # Splitting on the protected key/value pairs preserves serialization and
+    # legacy escaped-text mappings without mutating permalink identity.
+    parts = _IMMUTABLE_JSON_FIELD.split(text)
+    parts[::2] = [_replace_copyedit(part, old, new) for part in parts[::2]]
+    return "".join(parts)
 
 
 def repair(root: Path = ROOT) -> dict[str, int]:
@@ -78,7 +95,10 @@ def repair(root: Path = ROOT) -> dict[str, int]:
             new = str(entry["to"])
             if not old or not new or old == new:
                 raise ValueError("Invalid headline copyedit mapping")
-            after = _replace_copyedit(after, old, new)
+            if path.suffix == ".json":
+                after = _replace_json_copyedit(after, old, new)
+            else:
+                after = _replace_copyedit(after, old, new)
             if entry.get("all_html") and path.suffix == ".html":
                 after = _replace_copyedit(after, quote(old, safe=""), quote(new, safe=""))
         if after != before:
