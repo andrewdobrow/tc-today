@@ -1,6 +1,6 @@
 {
   "schema_version": 7,
-  "generated_at": "2026-12-31T22:32:22Z",
+  "generated_at": "2026-12-31T23:53:39Z",
   "policy": {
     "mode": "fail_closed_archive_recovery",
     "model_call_timeout_seconds": 120.0,
@@ -14,29 +14,25 @@
   },
   "summary": {
     "category_count": 9,
-    "final_publication_quality_rejection_count": 2,
+    "final_publication_quality_rejection_count": 6,
     "statuses": {
       "cache_hit": 1,
-      "category_eligibility_archive_recovery": 2,
       "generated_live": 1,
-      "generation_failed_archive_recovery": 1,
       "no_publishable_sources": 2,
-      "quality_gate_archive_recovery": 2
+      "quality_gate_archive_recovery": 5
     },
     "failures": {
-      "article_framing_integrity": 1,
-      "no_category_eligible_sources": 2,
-      "publication_quality_rejected": 2
+      "publication_quality_rejected": 5
     },
-    "model_attempt_count": 5,
-    "model_elapsed_seconds": 165.48,
+    "model_attempt_count": 6,
+    "model_elapsed_seconds": 164.171,
     "archive_recovery_requested_count": 7,
     "sports_expired_event_preview_count": 0,
     "contextual_update_lead_rejection_count": 0,
-    "article_framing_rejection_count": 2,
-    "category_eligibility_rejection_count": 4,
-    "published_story_duplicate_suppression_count": 47,
-    "story_aware_update_context_count": 1,
+    "article_framing_rejection_count": 0,
+    "category_eligibility_rejection_count": 5,
+    "published_story_duplicate_suppression_count": 42,
+    "story_aware_update_context_count": 0,
     "material_update_promotion_evaluation_count": 2,
     "material_update_promotion_count": 0,
     "material_update_promotion_cache_hit_count": 2,
@@ -46,18 +42,25 @@
     {
       "category_key": "local_gov",
       "category_label": "Local Government",
-      "status": "category_eligibility_archive_recovery",
+      "status": "quality_gate_archive_recovery",
       "fetched_candidate_count": 24,
-      "fresh_candidate_count": 19,
-      "publishable_source_count": 7,
-      "selected_source_count": 0,
+      "fresh_candidate_count": 20,
+      "publishable_source_count": 8,
+      "selected_source_count": 2,
       "cache_hit": false,
       "archive_recovery_requested": true,
-      "attempt_count": 0,
-      "attempts": [],
-      "model_elapsed_seconds": 0.0,
-      "failure_code": "no_category_eligible_sources",
-      "failure_summary": "No source passed Local Government category eligibility contract",
+      "attempt_count": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "timeout_seconds": 120.0,
+          "elapsed_seconds": 14.289,
+          "result": "success"
+        }
+      ],
+      "model_elapsed_seconds": 14.289,
+      "failure_code": "publication_quality_rejected",
+      "failure_summary": "Generated content did not pass final publication quality gates",
       "sports_expired_event_preview_count": 0,
       "sports_expired_event_previews": [],
       "contextual_update_lead_rejection_count": 0,
@@ -66,7 +69,7 @@
       "article_framing_rejections": [],
       "category_eligibility_mode": "enforce",
       "category_eligibility_policy": "central_government_action_required",
-      "category_eligibility_assessed_count": 2,
+      "category_eligibility_assessed_count": 4,
       "category_eligibility_rejection_count": 1,
       "category_eligibility_rejections": [
         {
@@ -84,7 +87,7 @@
           "source_url": "https://www.wptv.com/weather/weather-news/from-record-heat-and-freezing-cold-to-flooding-and-tornadoes-south-florida-saw-wild-weather-extremes-in-2026"
         }
       ],
-      "published_story_duplicate_suppression_count": 5,
+      "published_story_duplicate_suppression_count": 4,
       "published_story_duplicate_suppressions": [
         {
           "category_key": "local_gov",
@@ -123,16 +126,6 @@
           "editorial_story_id": "story_037340",
           "canonical_slug": "2026-12-30-former-florida-senator-floats-county-mergers-to-offset-property-tax-cuts",
           "canonical_headline": "Former Florida senator floats county mergers to offset property tax cuts",
-          "basis": "exact_source_and_persistent_story_skip",
-          "reason": "registry_skip_story_already_published"
-        },
-        {
-          "category_key": "local_gov",
-          "source_headline": "New report raises fresh allegations of abuse and neglect inside Florida's 'Deportation Depot'",
-          "source_url": "https://www.wptv.com/wptv-investigates/new-report-raises-fresh-allegations-of-abuse-and-neglect-inside-floridas-deportation-depot",
-          "editorial_story_id": "story_037342",
-          "canonical_slug": "2026-12-30-disability-rights-florida-alleges-neglect-at-deportation-depot-seeks-fixes-or-cl",
-          "canonical_headline": "Disability Rights Florida alleges neglect at 'Deportation Depot,' seeks fixes or closure",
           "basis": "exact_source_and_persistent_story_skip",
           "reason": "registry_skip_story_already_published"
         }
@@ -203,25 +196,18 @@
           "cache_hit": false,
           "model_call": false,
           "action": "preserve_existing_canonical"
-        },
-        {
-          "category_key": "local_gov",
-          "source_headline": "New report raises fresh allegations of abuse and neglect inside Florida's 'Deportation Depot'",
-          "source_url": "https://www.wptv.com/wptv-investigates/new-report-raises-fresh-allegations-of-abuse-and-neglect-inside-floridas-deportation-depot",
-          "canonical_slug": "2026-12-30-disability-rights-florida-alleges-neglect-at-deportation-depot-seeks-fixes-or-cl",
-          "canonical_headline": "Disability Rights Florida alleges neglect at 'Deportation Depot,' seeks fixes or closure",
-          "canonical_is_custom": false,
-          "identity_basis": "exact_source_and_persistent_story_skip",
-          "eligibility_reason": "incoming_not_newer_than_canonical",
-          "evaluated": false,
-          "promoted": false,
-          "cache_hit": false,
-          "model_call": false,
-          "action": "preserve_existing_canonical"
         }
       ],
       "new_publication_stale_rejected_count": 0,
       "source_depth_rejections": [
+        {
+          "source_headline": "In memoriam: Remembering local figures we lost in 2026 - seMissourian",
+          "source_url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxQWUFmemVneTV5X2QzOTVoMmRZc3R1a0RlSUZwNGZIR1JzcC1rWWNYU1lva3NMUmlldHNHNmpjcnFCalNkS0E0QWEyQXZoSTFILVA0QmVaV2JraEZ6Nm9aYmw0azNzRG1tZ0x5TXE1QzJxbUFOMVA5MHZJT0NfVHFpMlVWZG00UGJYWS1LUA?oc=5",
+          "source_type": "aggregator",
+          "source_quality": "thin",
+          "source_word_count": 12,
+          "source_recovery_status": ""
+        },
         {
           "source_headline": "Woman accused of urinating on chair, backpack and carpet at bar after cutoff - WHP Harrisburg",
           "source_url": "https://news.google.com/rss/articles/CBMiuAJBVV95cUxNRnI1Sm5vdHl1SG1aRkpLdTI2dGR5enY3amZBRHNQckJRaFRRdlZ6OEpTOWxDd3duTTI0TkFoYnpJcU5rb0F2eWFPX2VlaDR6WERrX1RKR3VFWkhXcXRxTXpSRHZpSnBHLTVNbU1ld0gzbUxwd0Z5TmpMNFExZ0MwSHdjM3FUT0p1RllobWFBTE8tY21kWUxRU1Y2eUgwaXRMbV9JY2ZKNjFRc3FwdmpMMFdXdW8wUXhpUmpraXFwUXBVR1RHNjV3QWhfU1VIMFgzNHdjYmhLLUhHbjlKcXh0aVB3M0tsekJxUzN6RkJOc1FWMU10OTVoM3c2U3JFYzNmNWFMM29KZUt0V0VIc0dudGRoR2RhUk9XcVVCdktuSEx0ZGtwTkExZUhVSDNhV1p1X1pXellEUC0?oc=5",
@@ -309,33 +295,54 @@
           "source_quality": "thin",
           "source_word_count": 16,
           "source_recovery_status": ""
-        },
-        {
-          "source_headline": "No school Jan 18, 2027 for Martin Luther King Jr. Day - NewsBreak: Local News & Alerts",
-          "source_url": "https://news.google.com/rss/articles/CBMixAFBVV95cUxORlNpZTN0YkdiVVRvbUd0cHFhTTRaaUVtSEhGQmhkRTBzcXptLVB5b1psaTZpQUlnMUhFWmF0SkdBQl91UDgzcEFyZlB0QnVfazduQVcwVWZjejlUaGw0eHd0aWxrNUlsYVcxYXdfOEhJNHNjUmdsN19sUWtVWGtrd29ESmE4aDY5UWpISzRNNXZBc2swWFNZbjVIOUJUNWg3bktTNUdBbF96MzRKdmxxTGc5UkM3WjZfdHl4b3ZDWHhvUWNN?oc=5",
-          "source_type": "aggregator",
-          "source_quality": "thin",
-          "source_word_count": 17,
-          "source_recovery_status": ""
         }
       ],
-      "elapsed_seconds": 38.666
+      "generation_status": "success",
+      "budget_seconds": 180.0,
+      "final_publication_quality_rejections": [
+        {
+          "surface": "hero",
+          "headline": "Fort Pierce cancels New Year's Eve fireworks, citing property tax concerns",
+          "source_url": "https://cbs12.com/news/local/fort-pierce-cancels-new-years-eve-fireworks-over-amendment-3-community-weighs-in-florida-news-local-news-new-years-eve",
+          "canonical_slug": "",
+          "material_update_authorized": false,
+          "reason": "independent_prose_review_hold",
+          "review_reason": "The lead calls the canceled display “tonight's” fireworks, but the supplied evidence identifies only this year's New Year's Eve event and provides no publication date establishing that it was scheduled for tonight. That unsupported timing needs correction.",
+          "review_unavailable": false
+        }
+      ],
+      "coverage_copy_retry_sources": [
+        {
+          "source_url": "https://cbs12.com/news/local/fort-pierce-cancels-new-years-eve-fireworks-over-amendment-3-community-weighs-in-florida-news-local-news-new-years-eve",
+          "source_title": "Fort Pierce cancels New Year's Eve fireworks over Amendment 3, community weighs in - WPEC",
+          "reason": "The lead calls the canceled display “tonight's” fireworks, but the supplied evidence identifies only this year's New Year's Eve event and provides no publication date establishing that it was scheduled for tonight. That unsupported timing needs correction.",
+          "attempts": 0
+        }
+      ],
+      "elapsed_seconds": 67.456
     },
     {
       "category_key": "crime",
       "category_label": "Crime & Safety",
-      "status": "cache_hit",
+      "status": "quality_gate_archive_recovery",
       "fetched_candidate_count": 30,
-      "fresh_candidate_count": 20,
-      "publishable_source_count": 7,
-      "selected_source_count": 2,
-      "cache_hit": true,
-      "archive_recovery_requested": false,
-      "attempt_count": 0,
-      "attempts": [],
-      "model_elapsed_seconds": 0.0,
-      "failure_code": "",
-      "failure_summary": "",
+      "fresh_candidate_count": 19,
+      "publishable_source_count": 6,
+      "selected_source_count": 1,
+      "cache_hit": false,
+      "archive_recovery_requested": true,
+      "attempt_count": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "timeout_seconds": 120.0,
+          "elapsed_seconds": 19.282,
+          "result": "success"
+        }
+      ],
+      "model_elapsed_seconds": 19.282,
+      "failure_code": "publication_quality_rejected",
+      "failure_summary": "Generated content did not pass final publication quality gates",
       "sports_expired_event_preview_count": 0,
       "sports_expired_event_previews": [],
       "contextual_update_lead_rejection_count": 0,
@@ -345,8 +352,22 @@
       "category_eligibility_mode": "enforce",
       "category_eligibility_policy": "primary_crime_safety_focus_required",
       "category_eligibility_assessed_count": 4,
-      "category_eligibility_rejection_count": 1,
+      "category_eligibility_rejection_count": 2,
       "category_eligibility_rejections": [
+        {
+          "contract_version": "1.1-verified-source-investigation-focus",
+          "category_key": "crime",
+          "mode": "enforce",
+          "policy": "primary_crime_safety_focus_required",
+          "eligible": false,
+          "would_reject": true,
+          "reason": "missing_primary_crime_safety_focus",
+          "positive_signals": [],
+          "competing_signals": [],
+          "local_nexus_signals": [],
+          "headline": "No Fort Pierce Fireworks This New Year's Eve",
+          "source_url": "https://www.wptv.com/news/local-news/our-community/fort-pierce/no-fort-pierce-fireworks-this-new-years-eve"
+        },
         {
           "contract_version": "1.1-verified-source-investigation-focus",
           "category_key": "crime",
@@ -362,7 +383,7 @@
           "source_url": "https://www.wptv.com/weather/weather-news/from-record-heat-and-freezing-cold-to-flooding-and-tornadoes-south-florida-saw-wild-weather-extremes-in-2026"
         }
       ],
-      "published_story_duplicate_suppression_count": 10,
+      "published_story_duplicate_suppression_count": 11,
       "published_story_duplicate_suppressions": [
         {
           "category_key": "crime",
@@ -386,6 +407,16 @@
         },
         {
           "category_key": "crime",
+          "source_headline": "Gasoline spill at Port St. Lucie gas station prompts evacuations, road closures - cw34.com",
+          "source_url": "https://cw34.com/news/local/gasoline-spill-at-port-st-lucie-gas-station-prompts-evacuations-road-closures?teaserSource=trending",
+          "editorial_story_id": "story_037279",
+          "canonical_slug": "2026-12-30-gasoline-spill-prompts-evacuations-road-closures-in-port-st-lucie",
+          "canonical_headline": "Port St. Lucie drinking water unaffected by gasoline spill, city says",
+          "basis": "registry_same_event_and_persistent_story_skip",
+          "reason": "registry_skip_story_already_published"
+        },
+        {
+          "category_key": "crime",
           "source_headline": "WATCH: Deputies use PIT maneuver to end 100 mph chase in Martin County, arrest driver - WPEC",
           "source_url": "https://cbs12.com/news/local/watch-deputies-use-pit-maneuver-to-end-100-mph-chase-in-martin-county-arrest-driver-florida-news-local-news-florida-crime-local-crime",
           "editorial_story_id": "story_037429",
@@ -396,7 +427,7 @@
         },
         {
           "category_key": "crime",
-          "source_headline": "Driver arrested in deadly Port St. Lucie crash involving vehicles traveling over 87 mph; 2nd driver sought",
+          "source_headline": "Driver arrested in deadly Port St. Lucie crash involving vehicles traveling over 87 mph; 2nd driver sought - WPTV",
           "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/driver-arrested-in-deadly-port-st-lucie-crash-involving-vehicles-traveling-over-87-mph-2nd-driver-sought",
           "editorial_story_id": "story_036639",
           "canonical_slug": "2026-12-27-port-st-lucie-crash-kills-one-sends-two-to-hospital",
@@ -406,12 +437,12 @@
         },
         {
           "category_key": "crime",
-          "source_headline": "Former Florida state senator proposes merging some counties to offset Amendment 3 tax cuts",
-          "source_url": "https://www.wptv.com/money/real-estate-news/former-florida-senator-proposes-merging-some-counties-to-offset-amendment-3-tax-cuts",
-          "editorial_story_id": "story_037340",
-          "canonical_slug": "2026-12-30-former-florida-senator-floats-county-mergers-to-offset-property-tax-cuts",
-          "canonical_headline": "Former Florida senator floats county mergers to offset property tax cuts",
-          "basis": "exact_source_and_persistent_story_skip",
+          "source_headline": "Driver arrested in deadly Port St. Lucie crash involving vehicles traveling over 87 mph; 2nd driver sought",
+          "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/driver-arrested-in-deadly-port-st-lucie-crash-involving-vehicles-traveling-over-87-mph-2nd-driver-sought",
+          "editorial_story_id": "story_036639",
+          "canonical_slug": "2026-12-27-port-st-lucie-crash-kills-one-sends-two-to-hospital",
+          "canonical_headline": "Vehicles topped 87 mph before fatal Port St. Lucie crash, police say",
+          "basis": "registry_same_event_and_persistent_story_skip",
           "reason": "registry_skip_story_already_published"
         },
         {
@@ -504,6 +535,21 @@
         },
         {
           "category_key": "crime",
+          "source_headline": "Gasoline spill at Port St. Lucie gas station prompts evacuations, road closures - cw34.com",
+          "source_url": "https://cw34.com/news/local/gasoline-spill-at-port-st-lucie-gas-station-prompts-evacuations-road-closures?teaserSource=trending",
+          "canonical_slug": "2026-12-30-gasoline-spill-prompts-evacuations-road-closures-in-port-st-lucie",
+          "canonical_headline": "Port St. Lucie drinking water unaffected by gasoline spill, city says",
+          "canonical_is_custom": false,
+          "identity_basis": "registry_same_event_and_persistent_story_skip",
+          "eligibility_reason": "incoming_not_newer_than_canonical",
+          "evaluated": false,
+          "promoted": false,
+          "cache_hit": false,
+          "model_call": false,
+          "action": "preserve_existing_canonical"
+        },
+        {
+          "category_key": "crime",
           "source_headline": "WATCH: Deputies use PIT maneuver to end 100 mph chase in Martin County, arrest driver - WPEC",
           "source_url": "https://cbs12.com/news/local/watch-deputies-use-pit-maneuver-to-end-100-mph-chase-in-martin-county-arrest-driver-florida-news-local-news-florida-crime-local-crime",
           "canonical_slug": "2026-12-31-deputies-end-christmas-eve-chase-from-jensen-beach-to-stuart-with-pit-maneuver",
@@ -519,7 +565,7 @@
         },
         {
           "category_key": "crime",
-          "source_headline": "Driver arrested in deadly Port St. Lucie crash involving vehicles traveling over 87 mph; 2nd driver sought",
+          "source_headline": "Driver arrested in deadly Port St. Lucie crash involving vehicles traveling over 87 mph; 2nd driver sought - WPTV",
           "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/driver-arrested-in-deadly-port-st-lucie-crash-involving-vehicles-traveling-over-87-mph-2nd-driver-sought",
           "canonical_slug": "2026-12-27-port-st-lucie-crash-kills-one-sends-two-to-hospital",
           "canonical_headline": "Vehicles topped 87 mph before fatal Port St. Lucie crash, police say",
@@ -534,13 +580,13 @@
         },
         {
           "category_key": "crime",
-          "source_headline": "Former Florida state senator proposes merging some counties to offset Amendment 3 tax cuts",
-          "source_url": "https://www.wptv.com/money/real-estate-news/former-florida-senator-proposes-merging-some-counties-to-offset-amendment-3-tax-cuts",
-          "canonical_slug": "2026-12-30-former-florida-senator-floats-county-mergers-to-offset-property-tax-cuts",
-          "canonical_headline": "Former Florida senator floats county mergers to offset property tax cuts",
+          "source_headline": "Driver arrested in deadly Port St. Lucie crash involving vehicles traveling over 87 mph; 2nd driver sought",
+          "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/driver-arrested-in-deadly-port-st-lucie-crash-involving-vehicles-traveling-over-87-mph-2nd-driver-sought",
+          "canonical_slug": "2026-12-27-port-st-lucie-crash-kills-one-sends-two-to-hospital",
+          "canonical_headline": "Vehicles topped 87 mph before fatal Port St. Lucie crash, police say",
           "canonical_is_custom": false,
-          "identity_basis": "exact_source_and_persistent_story_skip",
-          "eligibility_reason": "incoming_not_newer_than_canonical",
+          "identity_basis": "registry_same_event_and_persistent_story_skip",
+          "eligibility_reason": "material_update_source_already_absorbed",
           "evaluated": false,
           "promoted": false,
           "cache_hit": false,
@@ -640,11 +686,27 @@
       "new_publication_stale_rejected_count": 0,
       "source_depth_rejections": [
         {
+          "source_headline": "Port St. Lucie Police Chief Describes Head-On Crash That Killed 57-Year-Old Man - NewsBreak: Local News & Alerts",
+          "source_url": "https://news.google.com/rss/articles/CBMi1wFBVV95cUxOdjVhUmRjUVpLQ1U5XzduaXdkcU8tZHg3czJuWjNJZHREREp2bVoyNV8yMnFOMmU3MmdlbHBfN0oyZWxvT3c3YU85VWdkSzBtWUpyLVowYVotOUtKY2tJTlBsSFpENXRpSzBuU1gxMHd0WG95RVI1R3JBeVNhUWZkSXhFc1ZoRXpHR1Rra0ktV0tKc1VucnJoWkI3Qnd3UXBvTDNFVnBocWdxUFFlMXBHU2FJQzByZmNrNG5pYU1JUGxmUWhqLVlQem1MdDBSRl9Gb21ieG13RQ?oc=5",
+          "source_type": "aggregator",
+          "source_quality": "thin",
+          "source_word_count": 18,
+          "source_recovery_status": ""
+        },
+        {
           "source_headline": "Counselor in Florida jailed after grooming, sexual allegations - Treasure Coast News",
           "source_url": "https://news.google.com/rss/articles/CBMi2gFBVV95cUxOQktwSzJqek40c0hIR3ZSdHNBbXBIaHhMUFltNEdGcTBnNXdQbU92empiZjBRUmNTWFd1VE5LdEdydElLN3Rka2w1dFBfa1dZM1JZSl9ueTBtRWNhNTI2YVJqY2dXZXNpOTQtVW9MWF9hSGxhV283Ym5QWVJRTm9TSS1GalpzSkFJZlE4cXZzMi1MTHBqN3U4a1lfd2tqeklYRG5XOHRSUjR4RUJ1U09nMXBfVU5abUlKcE5wdzd3WGdaOWtWaExadDNHbTctNERpeFpaR0NDRTYwdw?oc=5",
           "source_type": "aggregator",
           "source_quality": "thin",
           "source_word_count": 13,
+          "source_recovery_status": ""
+        },
+        {
+          "source_headline": "Woman accused of urinating on chair, backpack and carpet at bar after cutoff - KOKI FOX 23",
+          "source_url": "https://news.google.com/rss/articles/CBMisAJBVV95cUxNckFXRTVXY3YyS1FJVmJUNzMtTWxtZ21Pa3l1RTVoTXprZGd6bU53V1ZMZWFqOHFNMlQyT3dLLWNLYXNKOFNPWDNZb3dnWHk1ZWpOVXhLMV9LZW83bHAzSDV4VHpHQTRwamVKUGYyT3NoSnY5VDVKNnR2SXlEdnpmT1VPSmdoaURrSVNGOXpkdlM4b2UtNGhtSnpxQU5RRHdwYWtveEdxN2gtYWtqWWRjeUhDMjVIeUFLbjRkbzE0S3h1czhiSS1sMmRMSUdWaXhHVjR3bHdlQmFyaW16Rm5oeThBNkMzU0dldFA3WmxSVm02NS1qd1J5RGZHTHpBVUJ2dTY3Q3dvQUdEbGd0cTNQWFFoZWJVV3NiZTdfZ3V4Qzg5SlpoMk03ZlJsMkp2UUhU?oc=5",
+          "source_type": "aggregator",
+          "source_quality": "thin",
+          "source_word_count": 18,
           "source_recovery_status": ""
         },
         {
@@ -726,35 +788,40 @@
           "source_quality": "thin",
           "source_word_count": 13,
           "source_recovery_status": ""
-        },
-        {
-          "source_headline": "ICE arrests 53 alleged murderers, rapists and pedos in operation in Boston - KABB",
-          "source_url": "https://news.google.com/rss/articles/CBMihwJBVV95cUxOZ25vZ3FLN2d5NWFqSzJFbFRHTV8xRnY1TThBY0lLSkRka1BGZ2xGeGM3dUZZNlF2QlB2ZTZhSmlodmNhaW42R3dnVUlhS1ZxMnBhYXQ4Q3VNeUczU3FxMmJ6VXhYNVhGQkxDV2xoXzlzUm9CMWRzV2laQmpraWExZUxfODVGRUQ2T3ZwQ3JIWHhKR3dORVRfRXVwU2pkVmY1SHJrWDJXQ3Nyd2ptQ2lZX3FxNFlrVFdhdEt2YUp5N1VGRDdrWXZjR2NudUlROVpfWURJYWpjcUtLUUhOOU5OcHlWaEZsS1J1cV96NUR0RUs4V3FuRjRHWkVsYjExeWxpZGV3RWJBOA?oc=5",
-          "source_type": "aggregator",
-          "source_quality": "thin",
-          "source_word_count": 15,
-          "source_recovery_status": ""
-        },
-        {
-          "source_headline": "Police in Florida make arrest in deadly, head-on crash - Treasure Coast News",
-          "source_url": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxONUJ2UUNSekNzYXpUSFhWdk9UdHhLTG5Sd21PTFB2M0owdEZiTkxoZUFJVE1sdU5PV3ZMdGpqODhjZURPcGVSV0pwaXBwY3k0dDRkanVtOTJNN2FoYWtURUNZNUUxWHNLYWRJcGlvZDFzUUhFR0NtRDZXOGJVMmN0blNmdlFJTnB6b1E2STgtU2JURnJBMWs1dDdxaS15RmlRdW9hdFN0d3JHaFFiZm9aVzVFQmc4Z1NZYm8yc1RfQmFtdw?oc=5",
-          "source_type": "aggregator",
-          "source_quality": "thin",
-          "source_word_count": 14,
-          "source_recovery_status": ""
         }
       ],
-      "live_hero_headline": "Woman sought after allegedly urinating on belongings at Stuart bar",
-      "elapsed_seconds": 43.349
+      "generation_status": "success",
+      "budget_seconds": 180.0,
+      "final_publication_quality_rejections": [
+        {
+          "surface": "hero",
+          "headline": "Deputies seek woman accused of urinating on belongings, carpet at Stuart bar",
+          "source_url": "https://cbs12.com/news/local/woman-accused-of-urinating-on-chair-backpack-and-carpet-at-stuart-bar-after-cutoff-florida-news-local-news-florida-crime-local-crime",
+          "canonical_slug": "",
+          "material_update_authorized": false,
+          "reason": "independent_prose_review_hold",
+          "review_reason": "repair failed deterministic check: Article failed source, factual integrity, or minimum viability checks",
+          "review_unavailable": false
+        }
+      ],
+      "coverage_copy_retry_sources": [
+        {
+          "source_url": "https://cbs12.com/news/local/woman-accused-of-urinating-on-chair-backpack-and-carpet-at-stuart-bar-after-cutoff-florida-news-local-news-florida-crime-local-crime",
+          "source_title": "Woman accused of urinating on chair, backpack and carpet at Stuart bar after cutoff - WPEC",
+          "reason": "repair failed deterministic check: Article failed source, factual integrity, or minimum viability checks",
+          "attempts": 0
+        }
+      ],
+      "elapsed_seconds": 73.464
     },
     {
       "category_key": "business",
       "category_label": "Business & Development",
       "status": "quality_gate_archive_recovery",
-      "fetched_candidate_count": 24,
-      "fresh_candidate_count": 16,
-      "publishable_source_count": 9,
-      "selected_source_count": 1,
+      "fetched_candidate_count": 25,
+      "fresh_candidate_count": 17,
+      "publishable_source_count": 10,
+      "selected_source_count": 2,
       "cache_hit": false,
       "archive_recovery_requested": true,
       "attempt_count": 1,
@@ -762,11 +829,11 @@
         {
           "attempt": 1,
           "timeout_seconds": 120.0,
-          "elapsed_seconds": 48.749,
+          "elapsed_seconds": 47.839,
           "result": "success"
         }
       ],
-      "model_elapsed_seconds": 48.749,
+      "model_elapsed_seconds": 47.839,
       "failure_code": "publication_quality_rejected",
       "failure_summary": "Generated content did not pass final publication quality gates",
       "sports_expired_event_preview_count": 0,
@@ -777,7 +844,7 @@
       "article_framing_rejections": [],
       "category_eligibility_mode": "enforce",
       "category_eligibility_policy": "primary_business_development_focus_required",
-      "category_eligibility_assessed_count": 3,
+      "category_eligibility_assessed_count": 4,
       "category_eligibility_rejection_count": 2,
       "category_eligibility_rejections": [
         {
@@ -1033,6 +1100,12 @@
           "action": "preserve_existing_canonical"
         }
       ],
+      "coverage_retry_offered": [
+        {
+          "source_url": "https://www.wptv.com/news/treasure-coast/region-indian-river-county/new-i-95-interchange-opens-early-paves-way-for-growth-in-indian-river-county",
+          "attempt": 1
+        }
+      ],
       "new_publication_stale_rejected_count": 0,
       "source_depth_rejections": [
         {
@@ -1097,7 +1170,7 @@
       "final_publication_quality_rejections": [
         {
           "surface": "hero",
-          "headline": "Oslo Road I-95 interchange opens early, improves access in Indian River County",
+          "headline": "Oslo Road I-95 interchange improves access to Indian River County business land",
           "source_url": "https://www.wptv.com/news/treasure-coast/region-indian-river-county/new-i-95-interchange-opens-early-paves-way-for-growth-in-indian-river-county",
           "canonical_slug": "",
           "material_update_authorized": false,
@@ -1109,7 +1182,7 @@
             {
               "field": "body",
               "code": "chained_and",
-              "detail": "nomic activity within the Oslo Road and I-95 Commercial and Industrial Node, an area designated for commerc"
+              "detail": "nomic activity within the Oslo Road and I-95 Commercial and Industrial Node, an area identified for busines"
             }
           ]
         }
@@ -1119,10 +1192,10 @@
           "source_url": "https://www.wptv.com/news/treasure-coast/region-indian-river-county/new-i-95-interchange-opens-early-paves-way-for-growth-in-indian-river-county",
           "source_title": "New I-95 interchange opens early, paves way for growth in Indian River County",
           "reason": "deterministic_copydesk",
-          "attempts": 0
+          "attempts": 1
         }
       ],
-      "elapsed_seconds": 89.449
+      "elapsed_seconds": 92.641
     },
     {
       "category_key": "sports",
@@ -1186,14 +1259,6 @@
           "source_recovery_status": ""
         },
         {
-          "source_headline": "Buffalo’s Best Sports Moments of 2026|Schopp and Bulldog - Audacy",
-          "source_url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxNR2QzTDdyX3hkdnI4Y1YwTkJvdkhBNjZSazRGcVFiaGZLWDlMUmJoWE5xemtCd2NkVFlwS0Frckd1bFdoY2lkZVhDbG1fVEdoWFNJVGRuU1JxNERpMUF4VDdCNUZRSmRXOWJBeVJ2c0cwSVA2aVlRTmZxUHFhRHpqZ3FXN0JKdG0wLXIyLUFzUmFwZmcxQWRENlczaEJMVTV5aFE?oc=5",
-          "source_type": "aggregator",
-          "source_quality": "thin",
-          "source_word_count": 13,
-          "source_recovery_status": ""
-        },
-        {
           "source_headline": "Dan Quinn Is Well-Liked By Players, But Does That Mean He's The Right Coach? - Audacy",
           "source_url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxNNHkxdEdZblVROTdqMG1POTZWcG5sNk9FQ29WQ3B3QjdYeVpfOExHaERHYzZ5dThRcHBzUTZrU2hscTJHdkgyRzI3QU81UWxsZTExVkJ4SmxSdkJXa1ZSRVRJOFN2X1VPNzFxNDRpTXJzdUxvZVBrVmtVNXZiSEVoOUVIbXd5XzJZbDUyZVNwNmpIWmhXNnBQNnd4ZkZFejRwSHJFNTZRSWI5ejRvYUstMzRTcUstNzlVRmU4TA?oc=5",
           "source_type": "aggregator",
@@ -1210,6 +1275,14 @@
           "source_recovery_status": ""
         },
         {
+          "source_headline": "Sal Capaccio PREVIEWS a HUGE Bills-Dolphins Matchup! | WGR Middays - Audacy",
+          "source_url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxQcVlKZ251RlVRQ1FueHBjcmNWcm1KemxvX1ZrWl9tWDJMUzVNZVlBRDVGbDNBZGhTT1BNa0NvZ0dfREx5YjNFcUlZamRTVVlnSWRuTWMzME8yTGc0YzVjZ3lLaV9TdFh1UWdsdnNMSHhhcXhBZFdRQjJ0NGozWHhnVWxGcV8wZERjM0lSRGxESi1aX2JmbFl4djE0dEswY0hwNU12aHRYYzVrcjQ?oc=5",
+          "source_type": "aggregator",
+          "source_quality": "thin",
+          "source_word_count": 12,
+          "source_recovery_status": ""
+        },
+        {
           "source_headline": "Florio's Dolphins draft strategy: When trading down makes more sense - Audacy",
           "source_url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxNTi1ySmNZWU9YZElGQXhkS2hXSkRtOHd6TDhJY24xQjd3Sk5wMnNnUHJwdF9nV1hOc3ZLcFRxdlY0NzJPdWFLX3pkdGxGcTFEUVYxN0tjSXhSNy1FV0dpOFA4V0hKUG1XRUlTMzJncXdKMkRNQXNFUXAwa01oNDQ2OU5Ud3FfMG5IWVk1NVZRS3pLV2o5eXpMTk1zZTc3M1BKNDZ3c3oyS0NBZjVoR3c?oc=5",
           "source_type": "aggregator",
@@ -1218,11 +1291,27 @@
           "source_recovery_status": ""
         },
         {
+          "source_headline": "Is Bills Roster Better? - Audacy",
+          "source_url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE1kMk5sNnUyaHB1Qm40SzZYeFVWMnFkbkpyOHFQRlNvV1lCSnQzejlJYTV1dmtZY1BLUjUzZWFNTnRHd20teHdkdVVxbjVhSmVxNGpYamtGb2NLa3JKdUVXUFJTTmViUGhUQ0hlY3FQdGliWGdo?oc=5",
+          "source_type": "aggregator",
+          "source_quality": "thin",
+          "source_word_count": 7,
+          "source_recovery_status": ""
+        },
+        {
           "source_headline": "UPL was GOOD - Audacy",
           "source_url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE16UnAxbkR2WEhFOFMtd0hVN1kyN2NSaGdPRk9Kekp1TmhQclV0Z2J2am54eml5b19lV0ZlU3hMRmRRMjJKZEF5MkRvZ053S21saUFESHlaTWpReVh6TXBIZ3pqakt1TWM?oc=5",
           "source_type": "aggregator",
           "source_quality": "thin",
           "source_word_count": 6,
+          "source_recovery_status": ""
+        },
+        {
+          "source_headline": "Canes Fiesta Bowl Collapse: Did Utah Just Expose Every Flaw on Miami's Roster? - Audacy",
+          "source_url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxNbUVtWTU4VDlpeVE5UE54T19GaE84LVdLYmE4OENhNnRuYkJ5ZW84bGRYNExKYmJDbVBmWnJFc0E1Y0U4cDNmeFVGOFpVTGFOVVF5MGlVbkJ2c1M3TnFDcDZNUHVybU9mZWFvUjU3eTZPalVlUkFHdmF0VHpQQWxCeHRSdlR3TWFkWE9rZHpsZzFadzdIQ0tPZUFLWVZrOXBMdGtJdEJxNTN1V3lrRlA2SmVUdHhqLTE4dGc?oc=5",
+          "source_type": "aggregator",
+          "source_quality": "thin",
+          "source_word_count": 16,
           "source_recovery_status": ""
         },
         {
@@ -1271,6 +1360,14 @@
           "source_type": "aggregator",
           "source_quality": "thin",
           "source_word_count": 16,
+          "source_recovery_status": ""
+        },
+        {
+          "source_headline": "Martin County vs Goldsboro Boys Basketball - Jan 5, 2027 - Sports Illustrated",
+          "source_url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxNeWNObTViYnVNckFGeXM2T2pNck9LaXZTRGNjdFBNeEZEdEowa2VXQWtyUHR0LVNhdVNMTTNZVjB0em1LaUFnM2llM3BLazdQaWJocGFMTXByUkN2ei1iRzU2U1dxODlYVGR2Wk9mX25lTXJNSWY2UUVrS2hTSFpVSlFXQ2w1ZFJxckcwSmxIQ3NSelU2ajlOTnZJTy1Kam9oRTYySEh3?oc=5",
+          "source_type": "aggregator",
+          "source_quality": "thin",
+          "source_word_count": 13,
           "source_recovery_status": ""
         },
         {
@@ -1336,49 +1433,32 @@
           "source_quality": "thin",
           "source_word_count": 8,
           "source_recovery_status": ""
-        },
-        {
-          "source_headline": "Port St. Lucie Boys Varsity Basketball @ Okeechobee - MaxPreps",
-          "source_url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxPV21LVFBCTjVyZ3gwc3Y5RGlSU1QzdVpHdktOYThBeHZPZ3R0QzNKekxMQkxBdUVGZ1lJcHVGTjMxdGFpemRlbkpWYUItM2pCNEhiSFhSWHViNTdPVjF2ZjJYU2NIZXJLZHg1aGlUaV90WVdQcWUyeXRsWW1TVUpRT0NEclVwN2VZNEkwd2RRZWNkc2xNUENuSjY1cmFHeG5FQU1uTUxZenFLYUt6QXlidUtqa2l0NnlaWGhmUg?oc=5",
-          "source_type": "aggregator",
-          "source_quality": "thin",
-          "source_word_count": 10,
-          "source_recovery_status": ""
-        },
-        {
-          "source_headline": "Brevard HEAT Boys Varsity Basketball @ Master's Academy - MaxPreps",
-          "source_url": "https://news.google.com/rss/articles/CBMi3wFBVV95cUxNb0dvMFQyUjZqTTdvNG43ZERWRE8tc0dhaW1TTTNVOUZIRzNxME11eW8tbDM1WS1sdmpQcWFwakJrUXJSV2F5R1FEaXhLd1lieUlmMmExSXktN1lVeW51dGlJeVJzN1ZidUNuUVkxSVU2VkV2U2dIUXFWbnpmaG5BRE1IMFdwVl95RVNXbHQ0SWhhWFhtVHZOZmhhMVpIQWNKakpCZy10VkVmUTZNN3VyRWxlR2xrTFBwazk2WjB5bnpzX1NzcDRVakh5U2NjN09NblQtalIwbTZ5Qzdlb0s0?oc=5",
-          "source_type": "aggregator",
-          "source_quality": "thin",
-          "source_word_count": 10,
-          "source_recovery_status": ""
-        },
-        {
-          "source_headline": "Jensen Beach vs South Fork - Girls Junior Varsity Flag Football 03/12/2027 | Live & On Demand - NFHS Network",
-          "source_url": "https://news.google.com/rss/articles/CBMikwFBVV95cUxNOEVfVkVRaFh3ejdESzd1V1NTU3llaUtPcHFsSWRCR1RUSDdlbV96UHVSdjdiMUJzQVEzWEJqWmYtWkpvWEZBdFN5UmZpbVZkSGRSRlRoMFlROGVrWWJ0Yk1yaEptTVNEN0pRTWFLOUNmUjdsRXM0aHFiWmU0LUVtdmo1OEQzbVZXdXVBLXNIYV85UEU?oc=5",
-          "source_type": "aggregator",
-          "source_quality": "brief",
-          "source_word_count": 20,
-          "source_recovery_status": ""
         }
       ],
-      "elapsed_seconds": 26.058
+      "elapsed_seconds": 23.379
     },
     {
       "category_key": "things_to_do",
       "category_label": "Things To Do",
-      "status": "category_eligibility_archive_recovery",
+      "status": "quality_gate_archive_recovery",
       "fetched_candidate_count": 24,
-      "fresh_candidate_count": 21,
-      "publishable_source_count": 1,
-      "selected_source_count": 0,
+      "fresh_candidate_count": 23,
+      "publishable_source_count": 2,
+      "selected_source_count": 1,
       "cache_hit": false,
       "archive_recovery_requested": true,
-      "attempt_count": 0,
-      "attempts": [],
-      "model_elapsed_seconds": 0.0,
-      "failure_code": "no_category_eligible_sources",
-      "failure_summary": "No source passed Things To Do category eligibility contract",
+      "attempt_count": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "timeout_seconds": 120.0,
+          "elapsed_seconds": 10.268,
+          "result": "success"
+        }
+      ],
+      "model_elapsed_seconds": 10.268,
+      "failure_code": "publication_quality_rejected",
+      "failure_summary": "Generated content did not pass final publication quality gates",
       "sports_expired_event_preview_count": 0,
       "sports_expired_event_previews": [],
       "contextual_update_lead_rejection_count": 0,
@@ -1387,21 +1467,11 @@
       "article_framing_rejections": [],
       "category_eligibility_mode": "enforce",
       "category_eligibility_policy": "local_attendable_activity_required",
-      "category_eligibility_assessed_count": 0,
+      "category_eligibility_assessed_count": 1,
       "category_eligibility_rejection_count": 0,
       "category_eligibility_rejections": [],
-      "published_story_duplicate_suppression_count": 2,
+      "published_story_duplicate_suppression_count": 1,
       "published_story_duplicate_suppressions": [
-        {
-          "category_key": "things_to_do",
-          "source_headline": "Family-friendly New Year's Eve events across Palm Beach County and the Treasure Coast - WPBF",
-          "source_url": "https://www.wpbf.com/article/palm-beach-county-new-years-eve-family-events/74823424",
-          "editorial_story_id": "story_037525",
-          "canonical_slug": "2026-12-31-family-friendly-new-years-events-across-the-treasure-coast-and-palm-beach-county",
-          "canonical_headline": "Family-friendly New Year’s events across the Treasure Coast and Palm Beach County",
-          "basis": "exact_source_and_persistent_story_skip",
-          "reason": "registry_skip_story_already_published"
-        },
         {
           "category_key": "things_to_do",
           "source_headline": "8 Florida New Year's Eve events to ring in 2027 on the Treasure Coast - Treasure Coast News",
@@ -1420,21 +1490,6 @@
       "material_update_promotion_cache_hit_count": 0,
       "material_update_promotion_model_call_count": 0,
       "material_update_promotion_decisions": [
-        {
-          "category_key": "things_to_do",
-          "source_headline": "Family-friendly New Year's Eve events across Palm Beach County and the Treasure Coast - WPBF",
-          "source_url": "https://www.wpbf.com/article/palm-beach-county-new-years-eve-family-events/74823424",
-          "canonical_slug": "2026-12-31-family-friendly-new-years-events-across-the-treasure-coast-and-palm-beach-county",
-          "canonical_headline": "Family-friendly New Year’s events across the Treasure Coast and Palm Beach County",
-          "canonical_is_custom": false,
-          "identity_basis": "exact_source_and_persistent_story_skip",
-          "eligibility_reason": "incoming_not_newer_than_canonical",
-          "evaluated": false,
-          "promoted": false,
-          "cache_hit": false,
-          "model_call": false,
-          "action": "preserve_existing_canonical"
-        },
         {
           "category_key": "things_to_do",
           "source_headline": "8 Florida New Year's Eve events to ring in 2027 on the Treasure Coast - Treasure Coast News",
@@ -1598,6 +1653,14 @@
           "source_recovery_status": ""
         },
         {
+          "source_headline": "Best Miami Events Happening This February 2027 - The Miami Guide",
+          "source_url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE4tNFA3M2FHNUtvZWszNFdfTWVJWDVLalp2ZzNLT0xnVTBualVuN1dFdGhfS3ZiWG9zc1FHd2ZGeEdPaGRjYlRPczN3dHNRSmFNYVpEU3UxWjRhT0FX?oc=5",
+          "source_type": "aggregator",
+          "source_quality": "thin",
+          "source_word_count": 12,
+          "source_recovery_status": ""
+        },
+        {
           "source_headline": "This Quiet Beach Town Offers a Different Kind of Florida Vacation, With a Rich Arts Scene and 5,000-acre Wildlife Refuge - Travel + Leisure",
           "source_url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE9SZ00zeWZ0eEc2QUROSlZTTGNwRUFEc2doeVhhVlV2N0tjMFRRb1JtaXlZZG9qdy1yX3ZZdjQ0RnFhbXVGVXAzc25DdWZZTXg5bEVQSUJfNHltQTJZaktRUE9IQ2VCRUtBczI0MHByMWhkYnBm?oc=5",
           "source_type": "aggregator",
@@ -1614,14 +1677,36 @@
           "source_recovery_status": ""
         }
       ],
-      "elapsed_seconds": 25.525
+      "generation_status": "success",
+      "budget_seconds": 180.0,
+      "final_publication_quality_rejections": [
+        {
+          "surface": "hero",
+          "headline": "Palm City and Tradition Square plan New Year's Eve fireworks",
+          "source_url": "https://www.wpbf.com/article/palm-beach-county-new-years-eve-family-events/74823424",
+          "canonical_slug": "",
+          "material_update_authorized": false,
+          "reason": "independent_prose_review_hold",
+          "review_reason": "The headline materially narrows a regional family-event roundup to two fireworks celebrations. The lead reinforces that emphasis, although the verified story covers New Year’s Eve and New Year’s Day options across the Treasure Coast and Palm Beach County, including daytime countdowns and sensory-friendly activities. Align the headline and lead with that broader scope while retaining the useful eve",
+          "review_unavailable": false
+        }
+      ],
+      "coverage_copy_retry_sources": [
+        {
+          "source_url": "https://www.wpbf.com/article/palm-beach-county-new-years-eve-family-events/74823424",
+          "source_title": "Family-friendly New Year's Eve events across Palm Beach County and the Treasure Coast - WPBF",
+          "reason": "The headline materially narrows a regional family-event roundup to two fireworks celebrations. The lead reinforces that emphasis, although the verified story covers New Year’s Eve and New Year’s Day options across the Treasure Coast and Palm Beach County, including daytime countdowns and sensory-friendly activities. Align the headline and lead with that broader scope while retaining the useful eve",
+          "attempts": 0
+        }
+      ],
+      "elapsed_seconds": 71.08
     },
     {
       "category_key": "florida",
       "category_label": "Florida",
       "status": "no_publishable_sources",
       "fetched_candidate_count": 24,
-      "fresh_candidate_count": 21,
+      "fresh_candidate_count": 22,
       "publishable_source_count": 0,
       "selected_source_count": 0,
       "cache_hit": false,
@@ -1642,7 +1727,7 @@
       "category_eligibility_assessed_count": 0,
       "category_eligibility_rejection_count": 0,
       "category_eligibility_rejections": [],
-      "published_story_duplicate_suppression_count": 3,
+      "published_story_duplicate_suppression_count": 2,
       "published_story_duplicate_suppressions": [
         {
           "category_key": "florida",
@@ -1661,16 +1746,6 @@
           "editorial_story_id": "story_037340",
           "canonical_slug": "2026-12-30-former-florida-senator-floats-county-mergers-to-offset-property-tax-cuts",
           "canonical_headline": "Former Florida senator floats county mergers to offset property tax cuts",
-          "basis": "exact_source_and_persistent_story_skip",
-          "reason": "registry_skip_story_already_published"
-        },
-        {
-          "category_key": "florida",
-          "source_headline": "New report raises fresh allegations of abuse and neglect inside Florida's 'Deportation Depot'",
-          "source_url": "https://www.wptv.com/wptv-investigates/new-report-raises-fresh-allegations-of-abuse-and-neglect-inside-floridas-deportation-depot",
-          "editorial_story_id": "story_037342",
-          "canonical_slug": "2026-12-30-disability-rights-florida-alleges-neglect-at-deportation-depot-seeks-fixes-or-cl",
-          "canonical_headline": "Disability Rights Florida alleges neglect at 'Deportation Depot,' seeks fixes or closure",
           "basis": "exact_source_and_persistent_story_skip",
           "reason": "registry_skip_story_already_published"
         }
@@ -1703,21 +1778,6 @@
           "source_url": "https://www.wptv.com/money/real-estate-news/former-florida-senator-proposes-merging-some-counties-to-offset-amendment-3-tax-cuts",
           "canonical_slug": "2026-12-30-former-florida-senator-floats-county-mergers-to-offset-property-tax-cuts",
           "canonical_headline": "Former Florida senator floats county mergers to offset property tax cuts",
-          "canonical_is_custom": false,
-          "identity_basis": "exact_source_and_persistent_story_skip",
-          "eligibility_reason": "incoming_not_newer_than_canonical",
-          "evaluated": false,
-          "promoted": false,
-          "cache_hit": false,
-          "model_call": false,
-          "action": "preserve_existing_canonical"
-        },
-        {
-          "category_key": "florida",
-          "source_headline": "New report raises fresh allegations of abuse and neglect inside Florida's 'Deportation Depot'",
-          "source_url": "https://www.wptv.com/wptv-investigates/new-report-raises-fresh-allegations-of-abuse-and-neglect-inside-floridas-deportation-depot",
-          "canonical_slug": "2026-12-30-disability-rights-florida-alleges-neglect-at-deportation-depot-seeks-fixes-or-cl",
-          "canonical_headline": "Disability Rights Florida alleges neglect at 'Deportation Depot,' seeks fixes or closure",
           "canonical_is_custom": false,
           "identity_basis": "exact_source_and_persistent_story_skip",
           "eligibility_reason": "incoming_not_newer_than_canonical",
@@ -1763,6 +1823,22 @@
           "source_recovery_status": ""
         },
         {
+          "source_headline": "New Florida laws, including property tax cuts and voting rules, take effect Friday - Yahoo",
+          "source_url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxOQVFWZl9VaUxYUHRSNFdYeGd0b1dpYXMzX2lJdC1UVEsxX1FGSjUwbUNlMDRvdktsQUthcTRtbGNFX2hERXpEVldVcnRPSGU3MEprdWpzekx3NlFVYVN0a3FMY29fZlkyMHlSYkxlbDJTaHV5T0U4MndocWpuT25CR0Ywb2ZXZ3UwaWdVY2JXNGZFRHJ0cFZQYVFDdw?oc=5",
+          "source_type": "aggregator",
+          "source_quality": "thin",
+          "source_word_count": 16,
+          "source_recovery_status": ""
+        },
+        {
+          "source_headline": "Deerfield Beach condo residents evacuate high-rise after early morning blaze - CBS News",
+          "source_url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxQTzVMOWhTekF5cUxpcnlsSF9PS0s1dGRNLUttMGhKWVE3d05jVDEyV09HR25FX1RZUU9HSHJkRVZGUlNWMjhqNldEcXg0RHpIc0NpejRwQmFfS0tCZGRTSG9LWE9SZzhXa183eHRpcTNWdU41NnBxUEdQcngwOW5fSDFHbXFSTTJCcU83d0ZkU1JjM2lnWVhYZWdUU3ZWYm5odWpZZ21rOW1MZUF6bUh3R09QWQ?oc=5",
+          "source_type": "aggregator",
+          "source_quality": "thin",
+          "source_word_count": 14,
+          "source_recovery_status": ""
+        },
+        {
           "source_headline": "The Lowcountry's top weather highlights of 2026 - WCIV",
           "source_url": "https://news.google.com/rss/articles/CBMihAFBVV95cUxPcUV2cXVidFNOVU1BT3hEdjIyNlh3U2NzaF8ya0RZTV9kaks1UFczYV81WnY3RXlHWV9nb0lKOUVHbDhsdTJobXhySG5DY2pnTXEzY0ZKWjZicnlxU244SFdLY3JPYjJhMnhDSVlCZm9ZSGxCSWJLc0NFdGhDR2p2Qi10V1Y?oc=5",
           "source_type": "aggregator",
@@ -1776,6 +1852,14 @@
           "source_type": "aggregator",
           "source_quality": "thin",
           "source_word_count": 8,
+          "source_recovery_status": ""
+        },
+        {
+          "source_headline": "New Florida laws include gas tax hike, voter ID and Amendment 3 exemptions - Orlando Sentinel",
+          "source_url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxQMGtNYWpMRENnYUM3aGZ6eUlCQUhGUFYzdk8wM0E0VkJJTU1Hazc4WGxmVmZHV2FGak1Ed0hJRUJUOGd2dVpYejBOLU5uME5UaVZkWTRJY3NsVnNfODg5Mzc1b3l3eGF6enB1dTh2QzhIN3FwR3dVNXRJNEZpVHlzeE9UUHhQYXVnbkI5WWh5aTktbEZiNWJlWU95Rmttc2tYQWtlM1VkanBhWWlsTU5BTWkyOEtKWm03?oc=5",
+          "source_type": "aggregator",
+          "source_quality": "thin",
+          "source_word_count": 17,
           "source_recovery_status": ""
         },
         {
@@ -1795,14 +1879,6 @@
           "source_recovery_status": "no_discovery_locality_hint"
         },
         {
-          "source_headline": "A Florida Homeowner Settled Her Insurance Claim for $30,000, Then Her Insurer Went Insolvent. Appeals Judges Say the State’s Insurance Backstop Has to Pay It - AOL.com",
-          "source_url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxQM3REa1YxaE92OWFmb1djN1VsdFFKeVJfRGJWSzc4THZjVFlNQVkxSHBRb2FqQnJIeUU2MEdiUmZ0Tkd4Z1hYSmZrd2h3T0V2TExaekU0dW9fUzVRQkk0Q1ZNUGF5aml2aHhiQmFWQmxjVGZvZzQtWU85VWp3OGVTejdoaXQ3OFhCUUZj?oc=5",
-          "source_type": "aggregator",
-          "source_quality": "brief",
-          "source_word_count": 31,
-          "source_recovery_status": ""
-        },
-        {
           "source_headline": "Five new Florida laws will impact SW FL residents starting Jan. 1 - The News-Press",
           "source_url": "https://news.google.com/rss/articles/CBMi2gFBVV95cUxNekFvX1pFampDTGo0Slc0YXZVQWFpeTVwVUdtZkgxbm5pVGhTZVpLa0Yxb25oajRIeHJhOXZtZnlZaTFtbkpha2RRUnUxWFQ2eDdpeXkyY0FiczlreklvcEFzQk5lODJoQWl3dUJ6T2tWN3FxOEVkdURUZEo5akZnOGFJWlo5T1lKcXlQak9ZNk9nNjctWGFsUFhZcGsxVkxkYmJwZU1WOFQxblRSQVY4QnZLT0dlbW91Q1o3WHdacUoyZUdrYzhHb19kM3NrSHF5c2ZleGN6c1ZfQQ?oc=5",
           "source_type": "aggregator",
@@ -1819,11 +1895,11 @@
           "source_recovery_status": ""
         },
         {
-          "source_headline": "Florida homeowner paying $418 a month for electricity in modest home looks to solar for relief - The Cool Down",
-          "source_url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxPaEk3N2hnaV9KMEVfUlBVV3hIR1ByMUJ6TW5PbG9HUGgtS0dKaVpmeHdUSkRjdy1peW5keHFsa2FQUHhrSnkwcVk5NVFLUXNJdVFvYnJsQU4tYk82aGhoTDBCb01IaXBCOGNORklUTGI3azk1X1EwWEFuQ0F4TDV3LVFQNFd5X0xJeFhfLUYxVQ?oc=5",
+          "source_headline": "Florida homeowner paying $418 a month for electricity in modest home looks to solar for relief - Yahoo",
+          "source_url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxPYl90QndtNDg1STl6OXR3VWZVcXhGRHByRzNXbzZCMHhrQjBRcjhnTEpCXy1aaTl2RHR5VmN0RlpKd0RfeC03clhBdkhmakZYYVByeFlUNG1Eb2otNDBHeDZ1cXd1aXdoNll1RVlxNE0zOUsxUzI4eXluclA5bm94aG1WSUNNZ2lWdnlFQ0tTbkRhRllmeExvWjRGZjFYUjZ2MTZ5dU5oZHp3Y3JsbGpJQTJncVA?oc=5",
           "source_type": "aggregator",
-          "source_quality": "brief",
-          "source_word_count": 21,
+          "source_quality": "thin",
+          "source_word_count": 19,
           "source_recovery_status": ""
         },
         {
@@ -1889,38 +1965,23 @@
           "source_quality": "thin",
           "source_word_count": 14,
           "source_recovery_status": ""
-        },
-        {
-          "source_headline": "2026 Wrapped: Expanding Opportunity in Florida - Pioneer Institute",
-          "source_url": "https://news.google.com/rss/articles/CBMihAFBVV95cUxPckxTXzRRLWp2YU5XYVp5ZnI1MWRxb3FieDlVbjI0clI1alV3bHMwTlF0UDhrTkNpWkQ1MlVUODNieG4tenN2aEI5Slc5d3NWNGxuTW5CRzQyckxUOTNKVVlwNlVIaFhibmQwVmgweHNlcl9pTUlmQlUtbTRMUVU1VjJMcEs?oc=5",
-          "source_type": "aggregator",
-          "source_quality": "thin",
-          "source_word_count": 10,
-          "source_recovery_status": ""
         }
       ],
-      "elapsed_seconds": 29.134
+      "elapsed_seconds": 29.108
     },
     {
       "category_key": "martin",
       "category_label": "Martin County",
-      "status": "generated_live",
-      "fetched_candidate_count": 27,
-      "fresh_candidate_count": 23,
-      "publishable_source_count": 4,
+      "status": "cache_hit",
+      "fetched_candidate_count": 28,
+      "fresh_candidate_count": 25,
+      "publishable_source_count": 6,
       "selected_source_count": 2,
-      "cache_hit": false,
+      "cache_hit": true,
       "archive_recovery_requested": false,
-      "attempt_count": 1,
-      "attempts": [
-        {
-          "attempt": 1,
-          "timeout_seconds": 120.0,
-          "elapsed_seconds": 9.561,
-          "result": "success"
-        }
-      ],
-      "model_elapsed_seconds": 9.561,
+      "attempt_count": 0,
+      "attempts": [],
+      "model_elapsed_seconds": 0.0,
       "failure_code": "",
       "failure_summary": "",
       "sports_expired_event_preview_count": 0,
@@ -1931,10 +1992,10 @@
       "article_framing_rejections": [],
       "category_eligibility_mode": "existing_geographic_enforce",
       "category_eligibility_policy": "county_locality",
-      "category_eligibility_assessed_count": 4,
+      "category_eligibility_assessed_count": 6,
       "category_eligibility_rejection_count": 0,
       "category_eligibility_rejections": [],
-      "published_story_duplicate_suppression_count": 4,
+      "published_story_duplicate_suppression_count": 3,
       "published_story_duplicate_suppressions": [
         {
           "category_key": "martin",
@@ -1953,16 +2014,6 @@
           "editorial_story_id": "story_037571",
           "canonical_slug": "2026-12-31-lifeguards-rescue-drowning-teen-from-rip-current-at-tiger-shores-beach",
           "canonical_headline": "Lifeguards rescue drowning teen from rip current at Tiger Shores Beach",
-          "basis": "exact_source_and_persistent_story_skip",
-          "reason": "registry_skip_story_already_published"
-        },
-        {
-          "category_key": "martin",
-          "source_headline": "Family-friendly New Year's Eve events across Palm Beach County and the Treasure Coast - WPBF",
-          "source_url": "https://www.wpbf.com/article/palm-beach-county-new-years-eve-family-events/74823424",
-          "editorial_story_id": "story_037525",
-          "canonical_slug": "2026-12-31-family-friendly-new-years-events-across-the-treasure-coast-and-palm-beach-county",
-          "canonical_headline": "Family-friendly New Year’s events across the Treasure Coast and Palm Beach County",
           "basis": "exact_source_and_persistent_story_skip",
           "reason": "registry_skip_story_already_published"
         },
@@ -2016,21 +2067,6 @@
         },
         {
           "category_key": "martin",
-          "source_headline": "Family-friendly New Year's Eve events across Palm Beach County and the Treasure Coast - WPBF",
-          "source_url": "https://www.wpbf.com/article/palm-beach-county-new-years-eve-family-events/74823424",
-          "canonical_slug": "2026-12-31-family-friendly-new-years-events-across-the-treasure-coast-and-palm-beach-county",
-          "canonical_headline": "Family-friendly New Year’s events across the Treasure Coast and Palm Beach County",
-          "canonical_is_custom": false,
-          "identity_basis": "exact_source_and_persistent_story_skip",
-          "eligibility_reason": "incoming_not_newer_than_canonical",
-          "evaluated": false,
-          "promoted": false,
-          "cache_hit": false,
-          "model_call": false,
-          "action": "preserve_existing_canonical"
-        },
-        {
-          "category_key": "martin",
           "source_headline": "WATCH: Deputies use PIT maneuver to end 100 mph chase in Martin County, arrest driver - WPEC",
           "source_url": "https://cbs12.com/news/local/watch-deputies-use-pit-maneuver-to-end-100-mph-chase-in-martin-county-arrest-driver-florida-news-local-news-florida-crime-local-crime",
           "canonical_slug": "2026-12-31-deputies-end-christmas-eve-chase-from-jensen-beach-to-stuart-with-pit-maneuver",
@@ -2064,6 +2100,14 @@
           "source_recovery_status": ""
         },
         {
+          "source_headline": "Woman accused of urinating on chair, backpack and carpet at bar after cutoff - KUTV",
+          "source_url": "https://news.google.com/rss/articles/CBMirwJBVV95cUxOb0JSRF91NEw2d0FuejFZTVZCc3ZrMXJjelJQaHV2WlpGbnZacnFxN0JWVGdSVkxic2FEN0dtYnhuWGZaeHBrSDFndXNQQUtSUU5zLTFoNHJQZFFVOU9KM3ZKeGZwVnNDQ0wtN0xTRFliaV9vcGxGRlZyekRwLVRIZjE2Rlp3TzZNaGRiZk1GQUJSTjk3ZHdObkcwWnVERzNSeU9DdG5qbGd4YzRiTDhQOEV5SnM4SlZIa2pLUUVjT3U1MFJJRlBVNzBzRUJRWVF4QzBMbUZQZHhNUS1PalJvNzlkUDAxZ1VsMlpmamN1ODhPbzRPUFl0YWpZbHE0M0hLeVZZakVKSnd0dmx4SFRXY0Q0cE9NZml6aU11alZ6REEyNzBiVGhCcUtNa1NDVm8?oc=5",
+          "source_type": "aggregator",
+          "source_quality": "thin",
+          "source_word_count": 16,
+          "source_recovery_status": ""
+        },
+        {
           "source_headline": "Counselor in Florida jailed after grooming, sexual allegations - Treasure Coast News",
           "source_url": "https://news.google.com/rss/articles/CBMi2gFBVV95cUxOQktwSzJqek40c0hIR3ZSdHNBbXBIaHhMUFltNEdGcTBnNXdQbU92empiZjBRUmNTWFd1VE5LdEdydElLN3Rka2w1dFBfa1dZM1JZSl9ueTBtRWNhNTI2YVJqY2dXZXNpOTQtVW9MWF9hSGxhV283Ym5QWVJRTm9TSS1GalpzSkFJZlE4cXZzMi1MTHBqN3U4a1lfd2tqeklYRG5XOHRSUjR4RUJ1U09nMXBfVU5abUlKcE5wdzd3WGdaOWtWaExadDNHbTctNERpeFpaR0NDRTYwdw?oc=5",
           "source_type": "aggregator",
@@ -2088,11 +2132,11 @@
           "source_recovery_status": ""
         },
         {
-          "source_headline": "Woman accused of urinating on chair, backpack and carpet at bar after cutoff - WTOV",
-          "source_url": "https://news.google.com/rss/articles/CBMisAJBVV95cUxOcVpDeWk1enhYSDJpdXhiSi0wUVF3VXgzZXI0LWVfX0JxdmxZN3U4WEtZbU9vRFdUNE9VWGg0UjZKaFFaYlRKSFJYVlBFU0tUcEVrMEF2b2JmSG9mUGJjQ1RlQjVrVDRBaW9wUjhSXy1XNTc3UjdselZJaGdGbHhQNXhIQ1lWX3BoU1hzRTVQd1N0UHFQd1RmcjRadXd4bjFsTllVRnJZX1RTUl9QTzZzWjN5ME1tQ1RNaFdmR0oyRDhsLWtaaC1EeXQ5SzQ5QVdOUXV5UFZxS0pkZnhVR0hzbEQ2MmRHRjZteEJVN1RpeWpvOVg0V2thd19MeGFRQnI5bFg0R2JfVnpQc1BsWjhCVXNrY3hKdUZSU2E3LUJNM0RRZks1cEdVeTdxUW4zLXQx?oc=5",
+          "source_headline": "Palm Coast council to consider animal welfare rule changes Jan. 5 - WFTV",
+          "source_url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxNaTBfR2ZLcG5yMnhTdHhZSUh6c1kxMW5BNk5pUjVXOUw5RDRKQkhJb05YWlcxTktibVdtWE1oSndIa2IwNWpUMzRYTG04Snh3U3hiM2h5c21SZXpkTFAwaFo1VDFvVUZDWHgwTDBBSmtiN3I2N1dvR3I2eDVOaFFiQUp1MzhjVU1OT1Mzb1BGS3hoSEtrc3BUSDk5bXZnRnFySW5EanU5YTdHMkQ2cnNPZ2ZFVS1CZ0luTmVNZ1p30gHSAUFVX3lxTFBJRTRidzFoc3kzSm1GTVYxcjBPNUl4U3BaNkk4YngxbWdJRFVOWWN6b29sSEtxendZVWo3WFlhXzhOTXdnNXgyLXloQzVuS3pmVHRsMXJPZ09vbV9Qb0cxM1RMOFNUYXlLZXdqY1ZDT0wyQmFKRUVUelFzc3JfUERHN3ZWd2VHakY0S3Vya1dCYmdIcWR0cF9XR1k0Ui1hNFZwb1lCV0pPUlZwMVk1djNET1NkcHJ5T2JvaGwxWHFmWVBYM1VmM0RqZV9nNzZUMllJZw?oc=5",
           "source_type": "aggregator",
           "source_quality": "thin",
-          "source_word_count": 16,
+          "source_word_count": 14,
           "source_recovery_status": ""
         },
         {
@@ -2112,14 +2156,6 @@
           "source_recovery_status": ""
         },
         {
-          "source_headline": "Florida Property Tax Disclosure Deadline Nears; Free Calculator Covers All 67 Counties - The Detroit News",
-          "source_url": "https://news.google.com/rss/articles/CBMi2AFBVV95cUxPRDh1SU9vdEkxNWFtVm1zRW1hckN4OFMyX1pUYnNWTnRMVlhsY2lyQkF3TXBQOWFfdG5mNWFEOHlXQ1A2aTJINFhkU1ZqY2tyRlZJeGMxLTdvUXNhZjVTNVlUNVM2ZXRzX2ZwODgxb2ZpUVBFdkFVMTBweW41aHplY3NCUmRxazRaZnpJX21hTkFqU2o2UjlSbFotVmlvUWUwN3lsdkJsbHhXRWFtclBxZmM5NFlWMnBLa0JZYmotNUJNZ0VCZ1BPang1V3V0U3JjSHdrMVp4X3I?oc=5",
-          "source_type": "aggregator",
-          "source_quality": "thin",
-          "source_word_count": 17,
-          "source_recovery_status": ""
-        },
-        {
           "source_headline": "Woman accused of urinating on chair, backpack and carpet at bar after cutoff - WGME",
           "source_url": "https://news.google.com/rss/articles/CBMirwJBVV95cUxOWjFuX2JWLThicnVHcElPbmxKZHlua2FPbi03MFcwX0dXanNwS1ZsanBkay05SFNhTER0cWRrSWk5RDRlTS1mcXhqV1E3WFlFTVJ2ZVlSVmtfd3ZuTkdGQkh2MmZWUVRjYlBILWRoZ1VlV3hPQ21RVnJja0lCWkNfaEZZTXdpNXpmeWFTeWY0REdncnNjdF9xWG9qUHozQjltRHRyUXVnZHVCUTROS1FrWmdxV1QyWUFzckdGU0FUbmlEMmlhakRZSDlsS1MxVmJMT0tFLXF6RDZXVTZrSDE2RmhacjBybWFOQnA3MVJNZ0xhamhxdk84RktEcE1yOW81MTJBVHF0d0hsRzMzT3RkZERTbFRVQjloNFkyazY4UTRWZEdEVlpuRVFKOTBMcms?oc=5",
           "source_type": "aggregator",
@@ -2128,19 +2164,19 @@
           "source_recovery_status": ""
         },
         {
-          "source_headline": "Have we turned the corner on dengue outbreak in Florida? See latest numbers - Palm Beach Daily News",
-          "source_url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxNNmVkSHo3ZWh1bURQWmFJUTI3U2dZRmRqb0tGcEhfZlFpR2RPVFR4UjR3SE52ZHhmaE1lY0pUSDJLX2I5d2hJOThMSzltWGtBWElfUEZVVkN0YmVCdDRBZVhiUS1UWHBheWN3N1J2dXV6YVpodG1USWtHc05Td185X0NPUENwYi0zWXM4UDByTW01bmZMX214MzFOdUdEMURqM1V4V05SY19xclJyZzRvUzhhZjBmZ1hyQllF?oc=5",
-          "source_type": "aggregator",
-          "source_quality": "thin",
-          "source_word_count": 19,
-          "source_recovery_status": ""
-        },
-        {
           "source_headline": "Woman accused of urinating on chair, backpack and carpet at bar after cutoff - KOKH",
           "source_url": "https://news.google.com/rss/articles/CBMizwJBVV95cUxOX29NZ0xzUUFqVkFCdjBCYVVoRll5eWNVbXFwenlMeUVKaC00Y0NCN2trYnA5QmVJTWd6WVZ1Mnc4d3ZVaDZ4a1FrWHpsNHJrUllHVDVKWlo5SXh4OXZRc1p2bGsxOFphZlhSTG83c2xDb05NX1dEenFKTXdoYVhHWHotLWtJZlBBMEFCb0JMU3RiVkx2dTg4YXJBSWx4bjh1UmYycVE2WHg0dktuUmtKS0FmbEMwMnNtNW9oUE8xbWt4ekt3U2JvdjM4WHlWZGhMamJoVFBCekNxNHNBM3JYdDUwaVRtTjExcTE0ZTdTLUY4QUxZZHVKR1lZcjFFSmZSTkcySEwzcGU3NTBLV1NQQlZlR0FsUkNDZDhqOTRnRVl2R1J3dVFwUml0azZZNzdod1F2ai1NYjF4UEFVZ25XV01BdWdiTTlEdXdIRWZubw?oc=5",
           "source_type": "aggregator",
           "source_quality": "thin",
           "source_word_count": 16,
+          "source_recovery_status": ""
+        },
+        {
+          "source_headline": "Woman accused of urinating on chair, backpack and carpet at bar after cutoff - WLNE-TV (ABC6)",
+          "source_url": "https://news.google.com/rss/articles/CBMitwJBVV95cUxQQjZnQU9reUlYMWZWeXFrcEgzczhlMUxhRFFrSFZwWDNOaG1CZ3M4OEdmM0o3RzlfY0lHZXdnWDRtVmYwaU5lRG1TNGRud0cyQVNoblNCRDV5UTFQUXZqNUFBbVVFbDVvWnlRQ0lRa0o2c1c3dzNGZkdSbkhMRVBSZ3BySWluSFlQYmh1clZMdVhGWEpiUjNYRWJsZmEzdko0cDJRYkxmWVByd2JubTVMNmdfV0t2d2hmSk9qbmltMmp4dW4tM0YxMlRGVEowQXBMSDhGQ2s2aHBIOTBlWDZPZlc0eXRTd2RvaU1wdnNEZlI4bFZRazl2LUVOSDhYZ2NwU3VETU5wSC1BWTVXREkwcmtwYkIxcnZEeGRnN2tjeUZrQWJzSExLTkJRc2FvVUtSeTloYVZkWQ?oc=5",
+          "source_type": "aggregator",
+          "source_quality": "thin",
+          "source_word_count": 17,
           "source_recovery_status": ""
         },
         {
@@ -2168,14 +2204,6 @@
           "source_recovery_status": ""
         },
         {
-          "source_headline": "Orangewood Chr. vs Foundation Aca. - Boys Varsity Basketball 01/26/2027 | Live & On Demand - NFHS Network",
-          "source_url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxOanppRG9iTlZvN3dWMUhqQTMwZGRLVTNOUEdoVkV3bC1OcGZwRjVFV2V4VC1WdGQ1Z1pHTmtCUHZfcTcyNy15WlI1QkU5a1NnQnhOSjJtSF8xc1dqY0k3bnpTSldxdWRESnNCaGZEazd5QUUyWUItYkItdFZXdzNhUWd1d3d2YUcxaEc5NXJhVGNyQQ?oc=5",
-          "source_type": "aggregator",
-          "source_quality": "thin",
-          "source_word_count": 18,
-          "source_recovery_status": ""
-        },
-        {
           "source_headline": "Florida restaurants closed in 2026 in St. Lucie, Martin, Indian River - Treasure Coast News",
           "source_url": "https://news.google.com/rss/articles/CBMi_wFBVV95cUxNdUZxMGxTVEQ3NVRwLV9VOEVQNHZHa1ltSUJ0X29CSUdjbEg0djREMElINi1SVHRUS0ZqcFhUNnhrYW13RGt3X3dqNEFHVTFXVmdyLXZmd1FCZHRhOWF0b1pLbVAtRklrX0JKZWRHeEh5clZva1JNOEFyMmdoRVlIOHZXQ0NSZ0w4Vk9oTG90N1lWUmdNSC1mNng2WXJiYm91MUd4QjItMXBFa3lGamU2MkRCVTlfaGhCYjBXaElGbWNPdjFrNENpR25uMTR4YVZjUWtMRS1lVUpZUFdULUxraWFPVVVmOVBaNTJGQlJHTGpwcE5Fb1Y2Rzg2U0txZUE?oc=5",
           "source_type": "aggregator",
@@ -2192,52 +2220,47 @@
           "source_recovery_status": ""
         },
         {
-          "source_headline": "Dwyer Boys JV Basketball @ Martin County - MaxPreps",
-          "source_url": "https://news.google.com/rss/articles/CBMi3AFBVV95cUxNLWl6QUNGUFNnSkVxRUJfdEhNNkhHRnVlN2YxTDVlZ2FXVVIzQWZCSkNBMUFEa3J1Z2o2SUdjck1NVzRkZlhrU3hvS040RTJBRXphVU14djlWWnBzc21EdDdqU3ZnekFfZ21QeTMyUDl3aU1LMHRIcHk0VFFyaENucG5aZmQ2VFdRbUJ3LXFiOUpIbUMzZ3NuMEQ3dkJwZ3BBR1pfMDNVZVQ1ZEdJSUVzX216Vl9UUktWSVgzYzdIUDlNV0h6YzB1aFNrR1VGMzRMZzRaOWdsdWMzOG1B?oc=5",
+          "source_headline": "New Year's Eve hours for Florida Walmart, Publix, Target, Costco, Aldi - Treasure Coast News",
+          "source_url": "https://news.google.com/rss/articles/CBMi-gFBVV95cUxQQzl0Zm84MzltSDR5bmpBcXh2dS1NeEpMZ29BVnpDd2pUS1Q1eklhNHhWWERLaGxuNXdOamxmWU5RUHp5YU5KT0Z1a2hTeTR0VjV1ZnNGLWRSZ3Rtd05JSkZhMnBZb0ZOLTJKZmQwSEZ1TWxFREtKbG5qbjNZY3ppOVRIVU9sdkxkdWR1bFJnWXNiblBSMkpmTDVyX21zaHJpZmh1bjlhUnBNQnBLV3owR2ZWLXQ4Q1pIS2NDb2RndFpvWGxoZTF0cGUyM0RZZzVkUlp4WWxZSjlKWmwyWjdBbHMxbURhT1c0N3NSeGVSQ2dIeGo4RF9kZ19B?oc=5",
+          "source_type": "aggregator",
+          "source_quality": "thin",
+          "source_word_count": 16,
+          "source_recovery_status": ""
+        },
+        {
+          "source_headline": "Dwyer Boys Freshman Basketball @ Martin County - MaxPreps",
+          "source_url": "https://news.google.com/rss/articles/CBMi5AFBVV95cUxNMUpiUjBTbEFvWEUwenFHVzI4SmdmdlhfZjdvTldsSGwzUU5KS19oU3BBRklFR0lPc3d5aGNwNlloSXFtSl9yQXFUZFpEMTVXWXdnb3E0c2ZtNXRub19UNnV5aFlHMU1LQlRSRVZUVHdzZzhmWWljY0RiMFJNLTRDWkRfV2lscmJWdkFyNkdxeHRGMUFTV2huQWE4c3ljZHdZRWRtbDlnYzFMek11SWNBVjUzY1VROHpKbTRuUlpobWE2UG5xZDNDMXA2ZVlmUmlmTVZFd0hPcVNvRDRndXVfbmVEZ1M?oc=5",
           "source_type": "aggregator",
           "source_quality": "thin",
           "source_word_count": 9,
           "source_recovery_status": ""
         }
       ],
-      "generation_status": "success",
-      "budget_seconds": 180.0,
       "live_hero_headline": "Martin County family escapes fire that destroys home and backyard shed",
-      "generated_card_count": 0,
-      "elapsed_seconds": 56.285
+      "elapsed_seconds": 35.795
     },
     {
       "category_key": "st_lucie",
       "category_label": "St. Lucie County",
-      "status": "generation_failed_archive_recovery",
+      "status": "generated_live",
       "fetched_candidate_count": 30,
-      "fresh_candidate_count": 18,
+      "fresh_candidate_count": 19,
       "publishable_source_count": 5,
       "selected_source_count": 5,
       "cache_hit": false,
-      "archive_recovery_requested": true,
-      "attempt_count": 2,
+      "archive_recovery_requested": false,
+      "attempt_count": 1,
       "attempts": [
         {
           "attempt": 1,
           "timeout_seconds": 120.0,
-          "elapsed_seconds": 27.298,
-          "result": "article_framing_integrity",
-          "error_type": "ArticleFramingIntegrityError",
-          "error_summary": "Article framing integrity failed for hero: named_measure_undefined_in_lead — Fort Pierce cancels New Year’s Eve fireworks to prioritize essential services"
-        },
-        {
-          "attempt": 2,
-          "timeout_seconds": 120.0,
-          "elapsed_seconds": 32.502,
-          "result": "article_framing_integrity",
-          "error_type": "ArticleFramingIntegrityError",
-          "error_summary": "Article framing integrity failed for hero: surname_only_first_reference — Fort Pierce cancels New Year's Eve fireworks; downtown businesses plan celebrations"
+          "elapsed_seconds": 28.377,
+          "result": "success"
         }
       ],
-      "model_elapsed_seconds": 59.801,
-      "failure_code": "article_framing_integrity",
-      "failure_summary": "Article framing integrity failed for hero: surname_only_first_reference — Fort Pierce cancels New Year's Eve fireworks; downtown businesses plan celebrations",
+      "model_elapsed_seconds": 28.377,
+      "failure_code": "",
+      "failure_summary": "",
       "sports_expired_event_preview_count": 0,
       "sports_expired_event_previews": [],
       "contextual_update_lead_rejection_count": 0,
@@ -2249,7 +2272,7 @@
       "category_eligibility_assessed_count": 5,
       "category_eligibility_rejection_count": 0,
       "category_eligibility_rejections": [],
-      "published_story_duplicate_suppression_count": 12,
+      "published_story_duplicate_suppression_count": 11,
       "published_story_duplicate_suppressions": [
         {
           "category_key": "st_lucie",
@@ -2279,16 +2302,6 @@
           "canonical_slug": "2026-12-27-port-st-lucie-crash-kills-one-sends-two-to-hospital",
           "canonical_headline": "Vehicles topped 87 mph before fatal Port St. Lucie crash, police say",
           "basis": "same_event_and_persistent_story_skip",
-          "reason": "registry_skip_story_already_published"
-        },
-        {
-          "category_key": "st_lucie",
-          "source_headline": "Fort Pierce chimpanzee Roger becomes first known to receive a pacemaker - WPEC",
-          "source_url": "https://news.google.com/rss/articles/CBMiygFBVV95cUxQbVVxMzhCbzAyMFRRN0s5WDhUekFSYk00UXdVRTV5RlQzOG9fYlY4WUlNWW9OZ1Fpd0RNN3FUMVlXUjUyT3VTdjhLbV9ReUJaWHJPZkxjajhNTTFIWE4xcEpLWVZUUzdmTzNDWFo2QVFuWENoLWtZeG94enBocldHQzVrTC1YZFJyZkpwQlhfLUpnWHJNSmVwOUxIU2V4b2xTeTFNMC1HNWhzZUZRM3pGX3NZc1N4SWJZNWdkUy1IVlhaYmU2ZEhpMzN3",
-          "editorial_story_id": "story_034831",
-          "canonical_slug": "2026-12-18-fort-pierce-chimp-first-to-receive-a-pacemaker-has-normal-heart-reading",
-          "canonical_headline": "Fort Pierce chimp, first to receive a pacemaker, has normal heart reading",
-          "basis": "registry_same_event_and_persistent_story_skip",
           "reason": "registry_skip_story_already_published"
         },
         {
@@ -2372,32 +2385,8 @@
           "reason": "registry_skip_story_already_published"
         }
       ],
-      "story_aware_update_context_count": 1,
-      "story_aware_update_context_bindings": [
-        {
-          "source_headline": "Death sentence handed down for 67-year-old Otto Lenke in Fort Pierce killing case - cw34.com",
-          "source_url": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxNdk9SS2pfaUNPLURTbnl4YWFmYlNmN0ZlZ3lBcnBOdFo0N0MwM3VsdHFKZTNVdDNRYl8zeHRCLWVuODZpcTd4ekluQUVQRUhiWXk0WDF4a3BOa0d3eTBHbmt0alJqUUpvWHdIV1FQY0dGS2h3UXBlZ2tYY0c1OUluUlkwNUhnMmNfajJFOUZKUElkclY3TnVsbC1Qc1ZOdTBPUWZlcFBMdXdINFo3T0lCUnJia1RhcE1nOGNFSzJyb1IzcDFCa0QwWUlPTk43SzA4aTNtcw",
-          "publisher": "news.google.com",
-          "canonical_slug": "2026-07-31-inmate-awaiting-retrial-for-fort-pierce-murder-charged-with-attacking-convicted",
-          "canonical_headline": "Otto Lenke Formally Sentenced to Death for Fort Pierce Murder of Richard Benson",
-          "basis": "exact_structured_incident_key",
-          "identity_keys": [
-            "incident:named-person-death:otto-lenke",
-            "story:story_034713",
-            "source:https://news.google.com/rss/articles/CBMi1AFBVV95cUxNdk9SS2pfaUNPLURTbnl4YWFmYlNmN0ZlZ3lBcnBOdFo0N0MwM3VsdHFKZTNVdDNRYl8zeHRCLWVuODZpcTd4ekluQUVQRUhiWXk0WDF4a3BOa0d3eTBHbmt0alJqUUpvWHdIV1FQY0dGS2h3UXBlZ2tYY0c1OUluUlkwNUhnMmNfajJFOUZKUElkclY3TnVsbC1Qc1ZOdTBPUWZlcFBMdXdINFo3T0lCUnJia1RhcE1nOGNFSzJyb1IzcDFCa0QwWUlPTk43SzA4aTNtcw"
-          ],
-          "match_confidence": 0.99,
-          "evidence_dimensions": [
-            "incident"
-          ],
-          "decision_trace": [
-            "deterministic_identity_keys=incident:named-person-death:otto-lenke",
-            "write_authorized=True"
-          ],
-          "relationship": "same_event_verified",
-          "final_publication_action": "canonical_bound_before_generation"
-        }
-      ],
+      "story_aware_update_context_count": 0,
+      "story_aware_update_context_bindings": [],
       "material_update_promotion_evaluation_count": 1,
       "material_update_promotion_count": 0,
       "material_update_promotion_cache_hit_count": 1,
@@ -2442,21 +2431,6 @@
           "canonical_is_custom": false,
           "identity_basis": "same_event_and_persistent_story_skip",
           "eligibility_reason": "material_update_source_already_absorbed",
-          "evaluated": false,
-          "promoted": false,
-          "cache_hit": false,
-          "model_call": false,
-          "action": "preserve_existing_canonical"
-        },
-        {
-          "category_key": "st_lucie",
-          "source_headline": "Fort Pierce chimpanzee Roger becomes first known to receive a pacemaker - WPEC",
-          "source_url": "https://news.google.com/rss/articles/CBMiygFBVV95cUxQbVVxMzhCbzAyMFRRN0s5WDhUekFSYk00UXdVRTV5RlQzOG9fYlY4WUlNWW9OZ1Fpd0RNN3FUMVlXUjUyT3VTdjhLbV9ReUJaWHJPZkxjajhNTTFIWE4xcEpLWVZUUzdmTzNDWFo2QVFuWENoLWtZeG94enBocldHQzVrTC1YZFJyZkpwQlhfLUpnWHJNSmVwOUxIU2V4b2xTeTFNMC1HNWhzZUZRM3pGX3NZc1N4SWJZNWdkUy1IVlhaYmU2ZEhpMzN3",
-          "canonical_slug": "2026-12-18-fort-pierce-chimp-first-to-receive-a-pacemaker-has-normal-heart-reading",
-          "canonical_headline": "Fort Pierce chimp, first to receive a pacemaker, has normal heart reading",
-          "canonical_is_custom": false,
-          "identity_basis": "registry_same_event_and_persistent_story_skip",
-          "eligibility_reason": "insufficient_source_depth",
           "evaluated": false,
           "promoted": false,
           "cache_hit": false,
@@ -2598,14 +2572,14 @@
           "action": "preserve_existing_canonical"
         }
       ],
-      "new_publication_stale_rejected_count": 0,
+      "new_publication_stale_rejected_count": 1,
       "source_depth_rejections": [
         {
-          "source_headline": "Port St. Lucie Police Chief Describes Head-On Crash That Killed 57-Year-Old Man - NewsRadio WFLA",
-          "source_url": "https://news.google.com/rss/articles/CBMi4gFBVV95cUxPVW5yNGp6Mzd0c1ZwelFJNVc5NERUTWh4X0pjVWlNNHNobmpXb2RDd1E1WWpPaEdYX2pWNjNVdHhqamZzQkpzdVNaWS0yS3JuSW5zNWJnQ2hOUHpncXdpQUlWY1k2WWlGVy1SaHRQc2FXZlZNNWJ2NnNZeHNHbHR0RlNmcF9VNFZTSnpzWHlSWEFFdV9NbTBtQ0FFcnBVTDVOQ2lUNURuUFRWQTJsS0ZoeWtjclUwaUR5X2pWX2pVSlR0YWNkM3Z6eXJHUktUSXdhZ0gwMHR0aFBPQ3FzbFFHaTVB?oc=5",
+          "source_headline": "Port St. Lucie Police Chief Describes Head-On Crash That Killed 57-Year-Old Man - 98.7 The Gator - The Palm Beaches Rock Station",
+          "source_url": "https://news.google.com/rss/articles/CBMi5AFBVV95cUxNZm4ySDVlVHFwRjh0R3lhSkRfZXh0M3U1b1FOaC1KSXJ4OFRlSjVCSVZWZ3haWC1iM1BnbVhDS3NlZWVrQVVReDFzWGo5V1kxUlhJNUIwOTFxTTktS1lwa3JPVkd1UW5OT1QtaENYa1JKVkttOXVtNzk2ejBmeVU0YklnYkVobWVlQVFsWk55S0VBTnlRLXIxbDAybk1Ic3FZNmIxVUV0dUh5TVViVWd1MTdrTExQdVJCSlBaVDhXU25WVUhCWUo2dndsWHMzQXFCZ3UxV2Z6Sll3aU0tNTVpeGYybzE?oc=5",
           "source_type": "aggregator",
-          "source_quality": "thin",
-          "source_word_count": 16,
+          "source_quality": "brief",
+          "source_word_count": 23,
           "source_recovery_status": ""
         },
         {
@@ -2625,27 +2599,11 @@
           "source_recovery_status": ""
         },
         {
-          "source_headline": "Death sentence handed down for 67-year-old Otto Lenke in Fort Pierce killing case - cw34.com",
-          "source_url": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxNdk9SS2pfaUNPLURTbnl4YWFmYlNmN0ZlZ3lBcnBOdFo0N0MwM3VsdHFKZTNVdDNRYl8zeHRCLWVuODZpcTd4ekluQUVQRUhiWXk0WDF4a3BOa0d3eTBHbmt0alJqUUpvWHdIV1FQY0dGS2h3UXBlZ2tYY0c1OUluUlkwNUhnMmNfajJFOUZKUElkclY3TnVsbC1Qc1ZOdTBPUWZlcFBMdXdINFo3T0lCUnJia1RhcE1nOGNFSzJyb1IzcDFCa0QwWUlPTk43SzA4aTNtcw?oc=5",
-          "source_type": "aggregator",
-          "source_quality": "thin",
-          "source_word_count": 17,
-          "source_recovery_status": "insufficient_source_depth"
-        },
-        {
           "source_headline": "Florida restaurants closed in 2026 in St. Lucie, Martin, Indian River - Treasure Coast News",
           "source_url": "https://news.google.com/rss/articles/CBMi_wFBVV95cUxNdUZxMGxTVEQ3NVRwLV9VOEVQNHZHa1ltSUJ0X29CSUdjbEg0djREMElINi1SVHRUS0ZqcFhUNnhrYW13RGt3X3dqNEFHVTFXVmdyLXZmd1FCZHRhOWF0b1pLbVAtRklrX0JKZWRHeEh5clZva1JNOEFyMmdoRVlIOHZXQ0NSZ0w4Vk9oTG90N1lWUmdNSC1mNng2WXJiYm91MUd4QjItMXBFa3lGamU2MkRCVTlfaGhCYjBXaElGbWNPdjFrNENpR25uMTR4YVZjUWtMRS1lVUpZUFdULUxraWFPVVVmOVBaNTJGQlJHTGpwcE5Fb1Y2Rzg2U0txZUE?oc=5",
           "source_type": "aggregator",
           "source_quality": "thin",
           "source_word_count": 16,
-          "source_recovery_status": ""
-        },
-        {
-          "source_headline": "See TCPalm's 2026 nature photos of the year - Treasure Coast News",
-          "source_url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxPeGZ6dmkzNGF0UmhBaWxkMFVNR2xrQTlrd25CcFVTbDdLaThvMlpDMmYyd0FvcTEzaTF3VE5ac2NVX2NOYWR5aC1nZi1ucTVXeW1FeUpJZzRGa2lGN2tyZTk3d2JhOXhZYXhRc0dRTzk2a21yRU5Ed215UjQyVE1xcTBhRVZWYXZTRVI5VUdac09XOHFLX01Jc0I3VG4zeGlOejhXRXpnaVpyU1dQeTBr?oc=5",
-          "source_type": "aggregator",
-          "source_quality": "thin",
-          "source_word_count": 13,
           "source_recovery_status": ""
         },
         {
@@ -2703,19 +2661,57 @@
           "source_quality": "thin",
           "source_word_count": 16,
           "source_recovery_status": ""
+        },
+        {
+          "source_headline": "Sandhill Crossing, Port St. Lucie, FL - U.S. News Real Estate",
+          "source_url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxQb1dKVjM1eU9EcUU4YVRQYXNYQnU1eks5ZG5wQUZZa0RmY0lxeWRCS0c1WTdzb1ZyNTRsRld3UmF0Q21MdEZURjNjaDlHQTVpN0RWX2FrSjRjVkhXcHpiU1hsYkhmbFF4Ym9pZkpKY041bmM2cEZldnA4OWJWSHlmSjNCMjJ6LXM0eVdOaW5qTVB3MFVp?oc=5",
+          "source_type": "aggregator",
+          "source_quality": "thin",
+          "source_word_count": 13,
+          "source_recovery_status": ""
+        },
+        {
+          "source_headline": "Fire crews extinguish blaze in Fort Pierce home - Treasure Coast News",
+          "source_url": "https://news.google.com/rss/articles/CBMi7gFBVV95cUxNQktaVGtZZ3ZSS19zakdZc3Q5Y21nRXNSanFudjJtLUk3dGhIa3BKWG1OZDhDalEwREMzRzBwMlZLVXhaSDIxYUp3Y0lvX0xwa0NqV1NEMnNOT0stSU1xcVdkN1BGeVJ3M1ZZMDIyZmlBSmh2WWdOVXlZajVxWF9tZ3FKc21EME5Dbk10ZUVsUi15RjJ5TERYRGF2aGZUd3pNdVFyOXJOTUF6QjRIRl9DVVcwU3BDUVo4enBUQjNQM0t0dDZSUjYxYl80d1ZEMG1nbmIzR1VQTW9ZM0pFZ2RCaURfbnA3SUlLdmx5QlNn?oc=5",
+          "source_type": "aggregator",
+          "source_quality": "thin",
+          "source_word_count": 13,
+          "source_recovery_status": ""
         }
       ],
-      "generation_status": "failed",
+      "generation_status": "success",
       "budget_seconds": 180.0,
-      "elapsed_seconds": 97.313
+      "final_publication_quality_rejections": [
+        {
+          "surface": "hero",
+          "headline": "Fort Pierce cancels New Year's Eve fireworks, citing Amendment 3 budget concerns",
+          "source_url": "https://cw34.com/news/local/fort-pierce-cancels-new-years-eve-fireworks-over-amendment-3-community-weighs-in-florida-news-local-news-new-years-eve",
+          "canonical_slug": "",
+          "material_update_authorized": false,
+          "reason": "independent_prose_review_hold",
+          "review_reason": "The lead calls the canceled fireworks “tonight’s,” but the supplied evidence establishes only that this year’s New Year’s Eve display was canceled, not that publication is on Dec. 31. Correct the unsupported timing.",
+          "review_unavailable": false
+        }
+      ],
+      "coverage_copy_retry_sources": [
+        {
+          "source_url": "https://cw34.com/news/local/fort-pierce-cancels-new-years-eve-fireworks-over-amendment-3-community-weighs-in-florida-news-local-news-new-years-eve",
+          "source_title": "Fort Pierce cancels New Year's Eve fireworks over Amendment 3, community weighs in - cw34.com",
+          "reason": "The lead calls the canceled fireworks “tonight’s,” but the supplied evidence establishes only that this year’s New Year’s Eve display was canceled, not that publication is on Dec. 31. Correct the unsupported timing.",
+          "attempts": 0
+        }
+      ],
+      "live_hero_headline": "Fort Pierce police report cocaine, fentanyl and more than $194,000 seized",
+      "generated_card_count": 0,
+      "elapsed_seconds": 81.268
     },
     {
       "category_key": "indian_river",
       "category_label": "Indian River County",
       "status": "quality_gate_archive_recovery",
       "fetched_candidate_count": 26,
-      "fresh_candidate_count": 23,
-      "publishable_source_count": 6,
+      "fresh_candidate_count": 24,
+      "publishable_source_count": 7,
       "selected_source_count": 1,
       "cache_hit": false,
       "archive_recovery_requested": true,
@@ -2724,11 +2720,11 @@
         {
           "attempt": 1,
           "timeout_seconds": 120.0,
-          "elapsed_seconds": 47.369,
+          "elapsed_seconds": 44.116,
           "result": "success"
         }
       ],
-      "model_elapsed_seconds": 47.369,
+      "model_elapsed_seconds": 44.116,
       "failure_code": "publication_quality_rejected",
       "failure_summary": "Generated content did not pass final publication quality gates",
       "sports_expired_event_preview_count": 0,
@@ -2739,10 +2735,10 @@
       "article_framing_rejections": [],
       "category_eligibility_mode": "existing_geographic_enforce",
       "category_eligibility_policy": "county_locality",
-      "category_eligibility_assessed_count": 6,
+      "category_eligibility_assessed_count": 7,
       "category_eligibility_rejection_count": 0,
       "category_eligibility_rejections": [],
-      "published_story_duplicate_suppression_count": 3,
+      "published_story_duplicate_suppression_count": 2,
       "published_story_duplicate_suppressions": [
         {
           "category_key": "indian_river",
@@ -2762,16 +2758,6 @@
           "canonical_slug": "2026-12-31-two-vero-beach-men-arrested-on-false-name-charges-in-st-lucie-county",
           "canonical_headline": "Two Vero Beach men arrested on false-name charges in St. Lucie County",
           "basis": "exact_source_and_persistent_story_skip",
-          "reason": "registry_skip_story_already_published"
-        },
-        {
-          "category_key": "indian_river",
-          "source_headline": "Driver arrested in deadly Port St. Lucie crash involving vehicles traveling over 87 mph; 2nd driver sought",
-          "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/driver-arrested-in-deadly-port-st-lucie-crash-involving-vehicles-traveling-over-87-mph-2nd-driver-sought",
-          "editorial_story_id": "story_036639",
-          "canonical_slug": "2026-12-27-port-st-lucie-crash-kills-one-sends-two-to-hospital",
-          "canonical_headline": "Vehicles topped 87 mph before fatal Port St. Lucie crash, police say",
-          "basis": "registry_same_event_and_persistent_story_skip",
           "reason": "registry_skip_story_already_published"
         }
       ],
@@ -2811,21 +2797,12 @@
           "cache_hit": false,
           "model_call": false,
           "action": "preserve_existing_canonical"
-        },
+        }
+      ],
+      "coverage_retry_offered": [
         {
-          "category_key": "indian_river",
-          "source_headline": "Driver arrested in deadly Port St. Lucie crash involving vehicles traveling over 87 mph; 2nd driver sought",
-          "source_url": "https://www.wptv.com/news/local-news/our-community/port-st-lucie/driver-arrested-in-deadly-port-st-lucie-crash-involving-vehicles-traveling-over-87-mph-2nd-driver-sought",
-          "canonical_slug": "2026-12-27-port-st-lucie-crash-kills-one-sends-two-to-hospital",
-          "canonical_headline": "Vehicles topped 87 mph before fatal Port St. Lucie crash, police say",
-          "canonical_is_custom": false,
-          "identity_basis": "registry_same_event_and_persistent_story_skip",
-          "eligibility_reason": "material_update_source_already_absorbed",
-          "evaluated": false,
-          "promoted": false,
-          "cache_hit": false,
-          "model_call": false,
-          "action": "preserve_existing_canonical"
+          "source_url": "https://www.wptv.com/news/treasure-coast/region-indian-river-county/new-i-95-interchange-opens-early-paves-way-for-growth-in-indian-river-county",
+          "attempt": 1
         }
       ],
       "new_publication_stale_rejected_count": 0,
@@ -2836,14 +2813,6 @@
           "source_type": "aggregator",
           "source_quality": "thin",
           "source_word_count": 16,
-          "source_recovery_status": ""
-        },
-        {
-          "source_headline": "Space Coast helps pave way for historic year in space exploration - Bradenton Herald",
-          "source_url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE1sVVVQLVJONWNaZkRQSmVwVHc0ZEdDUlprTld3MWhFY05QUjcybjVDRGpJdzBQMDJFUjFQNkdHNzBwUkNtcEM2aDIydV9FbG5laTZKdWIxZF9qWTRXQVR4ZmZFNjRwbGc1TWk2eGdoUDA1RFI1?oc=5",
-          "source_type": "aggregator",
-          "source_quality": "thin",
-          "source_word_count": 15,
           "source_recovery_status": ""
         },
         {
@@ -2935,6 +2904,14 @@
           "source_recovery_status": ""
         },
         {
+          "source_headline": "SSG Landers Sends Three Injured Veterans to U.S. Rehab Camp - 조선일보",
+          "source_url": "https://news.google.com/rss/articles/CBMihgFBVV95cUxPeFlMOXc2Q01oNEJuMFBFeEpvR0dBUGd4WkpaMHRLWktYelB5TVFuckM2QVF3dGlPbG84QTRBQmxFZThDaEQxVU43MUpLYklwNzdVZmJ4OWFnVEphMFpFWEFkSFYyemFhLVNuOXByck9SMm5oLWlPY1RYOWxhRF9wS19fR2lmUQ?oc=5",
+          "source_type": "aggregator",
+          "source_quality": "thin",
+          "source_word_count": 14,
+          "source_recovery_status": ""
+        },
+        {
           "source_headline": "Indialantic Surf Report, Surf Forecast and Surf Cam - Surfline",
           "source_url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxNaHJ2YzdiM2dyT3p4a1h3M1R2Nm5uWDdwWE1QZnNQbEhsSk1NTXhrZzM0SFNKcDZTd2NQaHpFUDFlSVpNMlpDdWxCdUd6ZEpYMEVTcU1sZHNLUFFNNXRMOWtyZnVEYmhBU0FJZHQ4eFNqSTRVTjY3cjQwZC1CYkpmS21idzhaUnBvYU9oMlRlc014NG80MUpEa3d6S2pIU3R4RVRxVW1XV1ZaRDhjZmVUMHE1aTc?oc=5",
           "source_type": "aggregator",
@@ -2972,7 +2949,7 @@
       "final_publication_quality_rejections": [
         {
           "surface": "hero",
-          "headline": "Oslo Road I-95 interchange opened a year early in Indian River County",
+          "headline": "Oslo Road interchange adds I-95 access for southern Indian River County",
           "source_url": "https://www.wptv.com/news/treasure-coast/region-indian-river-county/new-i-95-interchange-opens-early-paves-way-for-growth-in-indian-river-county",
           "canonical_slug": "",
           "material_update_authorized": false,
@@ -2984,7 +2961,7 @@
             {
               "field": "body",
               "code": "chained_and",
-              "detail": "nomic activity within the Oslo Road and I-95 Commercial and Industrial Node, an area identified for commerc"
+              "detail": "he interchange serves the Oslo Road and I-95 Commercial and Industrial Node, an area identified for commerc"
             }
           ]
         }
@@ -2994,10 +2971,10 @@
           "source_url": "https://www.wptv.com/news/treasure-coast/region-indian-river-county/new-i-95-interchange-opens-early-paves-way-for-growth-in-indian-river-county",
           "source_title": "New I-95 interchange opens early, paves way for growth in Indian River County - WPTV",
           "reason": "deterministic_copydesk",
-          "attempts": 0
+          "attempts": 1
         }
       ],
-      "elapsed_seconds": 80.209
+      "elapsed_seconds": 79.614
     }
   ]
 }
