@@ -1,7 +1,7 @@
 {
   "schema_version": 5,
   "gate_version": "2.0",
-  "generated_at": "2027-01-01T21:51:11.633255+00:00",
+  "generated_at": "2027-01-01T23:53:59.376416+00:00",
   "policy": {
     "recent_window_days": 7,
     "max_candidates": 4,
@@ -62,15 +62,15 @@
     }
   },
   "summary": {
-    "evaluations": 0,
+    "evaluations": 1,
     "candidate_pairs": 0,
     "structured_conflict_overrides": 0,
     "model_calls": 0,
     "cache_hits": 0,
-    "no_candidate_passes": 0,
+    "no_candidate_passes": 1,
     "duplicates_preserved": 0,
     "canonical_updates_selected": 0,
-    "new_stories_allowed": 0,
+    "new_stories_allowed": 1,
     "retroactive_rows_retained": 0,
     "holds": 0,
     "retroactive_redirects": 0,
@@ -85,18 +85,18 @@
     "pre_generation_materiality_promotions": 0,
     "pre_generation_materiality_duplicates": 1,
     "pre_generation_materiality_holds": 0,
-    "pre_generation_materiality_model_calls": 1,
-    "pre_generation_materiality_cache_hits": 0,
-    "terminal_permalink_evaluations": 0,
-    "terminal_permalink_candidate_pairs": 0,
-    "terminal_permalink_model_calls": 0,
+    "pre_generation_materiality_model_calls": 0,
+    "pre_generation_materiality_cache_hits": 1,
+    "terminal_permalink_evaluations": 1,
+    "terminal_permalink_candidate_pairs": 12,
+    "terminal_permalink_model_calls": 1,
     "terminal_permalink_cache_hits": 0,
     "terminal_permalink_resolution_evaluations": 0,
     "terminal_permalink_resolution_model_calls": 0,
     "terminal_permalink_resolution_cache_hits": 0,
     "terminal_permalink_holds_resolved": 0,
     "terminal_permalink_new_authorized": 0,
-    "terminal_permalink_duplicates_blocked": 0,
+    "terminal_permalink_duplicates_blocked": 1,
     "terminal_permalink_updates_routed": 0,
     "terminal_permalink_holds": 0,
     "late_published_skip_materiality_evaluations": 0,
@@ -116,8 +116,8 @@
       "eligibility_reason": "newer_source_requires_materiality_decision",
       "evaluated": true,
       "promoted": false,
-      "cache_hit": false,
-      "model_call": true,
+      "cache_hit": true,
+      "model_call": false,
       "action": "preserve_existing_canonical",
       "semantic_status": "validated",
       "semantic_action": "duplicate_use_existing_canonical",
@@ -134,7 +134,202 @@
       "validation_errors": []
     }
   ],
-  "decisions": [],
+  "decisions": [
+    {
+      "phase": "forward_publication",
+      "incoming_headline": "Sheriff’s office seeks woman accused of urinating on belongings at Stuart bar",
+      "incoming_source_url": "https://cw34.com/news/local/woman-accused-of-urinating-on-chair-backpack-and-carpet-at-stuart-bar-after-cutoff-florida-news-local-news-florida-crime-local-crime?teaserSource=trending",
+      "incoming_story_id": "story_037384",
+      "candidates": [],
+      "decision": {
+        "status": "no_candidates",
+        "action": "new_story",
+        "selected_candidate_slug": "",
+        "same_real_world_event": false,
+        "material_new_update": false,
+        "independently_newsworthy_followup": false,
+        "confidence": 1.0,
+        "shared_anchors": [],
+        "novel_facts": [],
+        "reason": "No recent fuzzy candidates crossed the retrieval threshold.",
+        "validation_errors": []
+      }
+    },
+    {
+      "phase": "terminal_permalink_authority",
+      "gate_version": "1.2",
+      "resolution_version": "1.0",
+      "model": "gpt-6.1-sol",
+      "incoming_headline": "Sheriff’s office seeks woman accused of urinating on belongings at Stuart bar",
+      "incoming_source_url": "https://cw34.com/news/local/woman-accused-of-urinating-on-chair-backpack-and-carpet-at-stuart-bar-after-cutoff-florida-news-local-news-florida-crime-local-crime?teaserSource=trending",
+      "incoming_story_id": "story_037384",
+      "candidates": [
+        {
+          "slug": "2027-01-01-deputies-seek-woman-accused-of-urinating-on-chair-backpack-and-carpet-at-stuart",
+          "headline": "Deputies seek woman accused of urinating on chair, backpack and carpet at Stuart bar",
+          "terminal_recall_tier": 1,
+          "terminal_recall_score": 1.087,
+          "retrieval_score": 1.0,
+          "reasons": [
+            "strong_fuzzy_headline",
+            "strong_content_event_continuity",
+            "publication_gap_1_days"
+          ]
+        },
+        {
+          "slug": "2026-12-31-deputies-end-christmas-eve-chase-from-jensen-beach-to-stuart-with-pit-maneuver",
+          "headline": "Deputies end Christmas Eve chase from Jensen Beach to Stuart with PIT maneuver",
+          "terminal_recall_tier": 1,
+          "terminal_recall_score": 0.5682,
+          "retrieval_score": 0.4782,
+          "reasons": [
+            "publication_gap_0_days"
+          ]
+        },
+        {
+          "slug": "2026-12-30-two-fires-at-martin-county-property-displace-five-people-and-three-dogs",
+          "headline": "Two overnight fires destroy Martin County home and shed, displace five people",
+          "terminal_recall_tier": 1,
+          "terminal_recall_score": 0.5262,
+          "retrieval_score": 0.4392,
+          "reasons": [
+            "publication_gap_1_days"
+          ]
+        },
+        {
+          "slug": "2026-12-31-lifeguards-rescue-drowning-teen-from-rip-current-at-tiger-shores-beach",
+          "headline": "Lifeguards rescue drowning teen from rip current at Tiger Shores Beach",
+          "terminal_recall_tier": 1,
+          "terminal_recall_score": 0.4966,
+          "retrieval_score": 0.4566,
+          "reasons": [
+            "publication_gap_0_days"
+          ]
+        },
+        {
+          "slug": "2026-12-22-man-arrested-in-martin-county-after-allegedly-grabbing-14-year-old-in-car",
+          "headline": "Man arrested in Martin County after allegedly grabbing 14-year-old in car",
+          "terminal_recall_tier": 1,
+          "terminal_recall_score": 0.4764,
+          "retrieval_score": 0.4134,
+          "reasons": [
+            "publication_gap_9_days"
+          ]
+        },
+        {
+          "slug": "2026-12-18-desantis-orders-florida-to-review-scholarship-funded-private-schools-charities-a",
+          "headline": "DeSantis orders Florida to review scholarship-funded private schools, charities and state contracts for terrorist ties",
+          "terminal_recall_tier": 1,
+          "terminal_recall_score": 0.4445,
+          "retrieval_score": 0.3935,
+          "reasons": [
+            "publication_gap_13_days"
+          ]
+        },
+        {
+          "slug": "2026-12-25-surgeon-urges-christmas-e-bike-safety-as-martin-county-drafts-riding-rules",
+          "headline": "Surgeon urges Christmas e-bike safety as Martin County drafts riding rules",
+          "terminal_recall_tier": 1,
+          "terminal_recall_score": 0.4386,
+          "retrieval_score": 0.3666,
+          "reasons": [
+            "publication_gap_6_days"
+          ]
+        },
+        {
+          "slug": "2026-12-21-st-lucie-county-deputies-search-for-man-accused-of-setting-girlfriend-on-fire",
+          "headline": "$750,000 bond set for St. Lucie County man accused of setting girlfriend on fire",
+          "terminal_recall_tier": 1,
+          "terminal_recall_score": 0.4226,
+          "retrieval_score": 0.4096,
+          "reasons": [
+            "publication_gap_9_days"
+          ]
+        },
+        {
+          "slug": "2026-12-17-indian-river-county-sheriffs-office-warns-of-bank-impersonation-scams",
+          "headline": "Indian River County Sheriff's Office warns of bank impersonation scams",
+          "terminal_recall_tier": 1,
+          "terminal_recall_score": 0.4214,
+          "retrieval_score": 0.4214,
+          "reasons": [
+            "publication_gap_14_days"
+          ]
+        },
+        {
+          "slug": "2026-12-20-martin-county-lt-david-rosko-earns-hobe-sound-law-enforcement-honor",
+          "headline": "Martin County Lt. David Rosko earns Hobe Sound law enforcement honor",
+          "terminal_recall_tier": 1,
+          "terminal_recall_score": 0.4176,
+          "retrieval_score": 0.3606,
+          "reasons": [
+            "publication_gap_11_days"
+          ]
+        },
+        {
+          "slug": "2026-12-29-man-arrested-in-fort-pierce-burglary-accused-of-lying-beside-sleeping-child",
+          "headline": "Man arrested in Fort Pierce burglary, accused of lying beside sleeping child",
+          "terminal_recall_tier": 1,
+          "terminal_recall_score": 0.4054,
+          "retrieval_score": 0.3714,
+          "reasons": [
+            "publication_gap_2_days"
+          ]
+        },
+        {
+          "slug": "2026-12-30-former-florida-senator-floats-county-mergers-to-offset-property-tax-cuts",
+          "headline": "Former Florida senator floats county mergers to offset property tax cuts",
+          "terminal_recall_tier": 1,
+          "terminal_recall_score": 0.403,
+          "retrieval_score": 0.366,
+          "reasons": [
+            "publication_gap_1_days"
+          ]
+        }
+      ],
+      "initial_decision": {
+        "status": "validated",
+        "action": "duplicate_use_existing_canonical",
+        "recommended_action": "duplicate_use_existing_canonical",
+        "selected_candidate_slug": "2027-01-01-deputies-seek-woman-accused-of-urinating-on-chair-backpack-and-carpet-at-stuart",
+        "same_real_world_event": true,
+        "material_new_update": false,
+        "independently_newsworthy_followup": false,
+        "confidence": 1.0,
+        "shared_anchors": [
+          "Pearl Waterfront Bar in Stuart; management cut the woman off around 8 p.m. Tuesday.",
+          "Woman allegedly entered the office and urinated on an office chair, backpack and carpet.",
+          "Surveillance captured the incident, and the woman left before employees discovered the damage.",
+          "Martin County Sheriff's Office seeks a woman approximately 5 feet 3 inches tall wearing a white windbreaker and brown Gucci hat with green and white stripes."
+        ],
+        "novel_facts": [],
+        "reason": "The incoming article repeats the same incident, search status, allegations and suspect description already present in the canonical body. Different outlet attribution and minor wording changes add no material information.",
+        "validation_errors": [],
+        "consistency_repairs": []
+      },
+      "resolution_decision": {},
+      "decision": {
+        "status": "validated",
+        "action": "duplicate_use_existing_canonical",
+        "recommended_action": "duplicate_use_existing_canonical",
+        "selected_candidate_slug": "2027-01-01-deputies-seek-woman-accused-of-urinating-on-chair-backpack-and-carpet-at-stuart",
+        "same_real_world_event": true,
+        "material_new_update": false,
+        "independently_newsworthy_followup": false,
+        "confidence": 1.0,
+        "shared_anchors": [
+          "Pearl Waterfront Bar in Stuart; management cut the woman off around 8 p.m. Tuesday.",
+          "Woman allegedly entered the office and urinated on an office chair, backpack and carpet.",
+          "Surveillance captured the incident, and the woman left before employees discovered the damage.",
+          "Martin County Sheriff's Office seeks a woman approximately 5 feet 3 inches tall wearing a white windbreaker and brown Gucci hat with green and white stripes."
+        ],
+        "novel_facts": [],
+        "reason": "The incoming article repeats the same incident, search status, allegations and suspect description already present in the canonical body. Different outlet attribution and minor wording changes add no material information.",
+        "validation_errors": [],
+        "consistency_repairs": []
+      }
+    }
+  ],
   "archive_repairs": [],
   "material_update_compositions": [],
   "material_updates": [],
